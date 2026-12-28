@@ -424,9 +424,9 @@
       "summary": "Spravujte relace, přístupové klíče a spárované programy, kontrolujte auditní záznam a řiďte sdílení dokumentů odkazem."
     },
     "deepTestGuide": {
-      "navLabel": "Bezpečnostní kontroly DeepTest",
-      "title": "Proveďte bezpečnostní kontrolu repozitáře",
-      "summary": "Ověřte svou totožnost, podepište smlouvu, nechte DeepTest zkontrolovat repozitář a přečtěte si, co našel."
+      "navLabel": "Kontroly kódu s DeepTestem",
+      "title": "Zkontrolujte repozitář pomocí DeepTestu",
+      "summary": "Nechte DeepTest zkontrolovat architekturu nebo zabezpečení repozitáře, rozhodněte, co opravit, a nálezy převeďte na úkoly."
     },
     "desktopAppGuide": {
       "navLabel": "Desktopová aplikace",

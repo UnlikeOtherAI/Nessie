@@ -5,7 +5,7 @@ import {
 import { pathnameOf, queryOf, type CoreLayout } from './address'
 
 const RESERVED = 'directory(?:/|$)|security(?:/|$)|shared-boards(?:/|$)'
-const TABS = 'board|backlog|insights|docs|dashboards|settings'
+const TABS = 'board|backlog|insights|docs|dashboards|architecture|settings'
 const PROJECT_TAB = new RegExp(`^/projects/(?!${RESERVED})([^/]+)(?:/(?:${TABS}))?$`)
 
 /** The link of a board-source alert only finds the source's board: Back must not return to it and be sent on again. */

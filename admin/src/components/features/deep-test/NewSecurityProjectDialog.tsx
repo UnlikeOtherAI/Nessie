@@ -7,7 +7,6 @@ import { Button } from '../../primitives/Button'
 import { Checkbox } from '../../primitives/Checkbox'
 import { Icon } from '../../primitives/icons'
 import { Notice } from '../../primitives/Notice'
-import { ChoiceGroup } from '../../shared/ChoiceGroup'
 import { Dialog } from '../../shared/Dialog'
 import { FormActions, FormError } from '../../shared/FormActions'
 import { Input } from '../../shared/FormControls'
@@ -16,9 +15,13 @@ import { ProjectAvatar } from '../../shared/ProjectAvatar'
 import { RecipientBar } from '../../shared/RecipientBar'
 import { StepHeading } from '../../shared/StepHeading'
 import { StepStrip } from '../../shared/StepStrip'
-import type { RepositoryHost, ReviewLaunchConfig, ReviewPartKind } from '../../../lib/deep-test-model'
-import { useDeepTestWords } from './deep-test-words'
-import { defaultTrackPickerValue, toReviewLaunchConfig, TrackPicker, type TrackPickerValue } from './TrackPicker'
+import type {
+  InferenceId, InferenceOption, RepositoryHost, ReviewLaunchConfig, ReviewPartKind,
+} from '../../../lib/deep-test-model'
+import { DEFAULT_INFERENCE, InferenceChoice } from './InferenceChoice'
+import { emptyRepository, repositoryReady, toRepositoryInput } from './repository-form'
+import { RepositoryFields, RepositorySummary } from './RepositoryFields'
+import { defaultTrackPickerValue, toReviewLaunchConfig, TrackPicker, trackPickerReady, type TrackPickerValue } from './TrackPicker'
 
 export const NEW_PROJECT_STEPS = ['repository', 'permission', 'people', 'ready'] as const
 export type NewProjectStep = (typeof NEW_PROJECT_STEPS)[number]
@@ -27,6 +30,7 @@ export type NewSecurityProject = {
   branch: string
   decepticon?: ReviewLaunchConfig['decepticon']
   host: RepositoryHost
+  inference: InferenceId
   name: string
   /** The address the repository is cloned from. */
   repository: string
@@ -38,6 +42,7 @@ export type NewSecurityProject = {
 }
 
 export type NewSecurityProjectDialogProps = {
+  inference?: readonly InferenceOption[]
   initialHost?: RepositoryHost
   initialStep?: NewProjectStep
   onClose: () => void
@@ -64,45 +69,37 @@ const nameFromRepository = (repository: string): string => {
  * code is, that the organisation may test it, what the project is called and
  * who may open it. The declaration has a step of its own because it is the
  * promise the agreement rests on, made again for each repository. The first
- * review starts by itself once the project exists. DeepTest reads every host
- * the same way, with an address and a token that can read that one repository:
- * a team's GitHub connection never hands its own access to another service.
+ * review starts by itself once the project exists.
  */
 export const NewSecurityProjectDialog = ({
-  initialHost = 'github', initialStep = 'repository', onClose, onCreate, onOpenProject, open, organisation, users,
+  inference = DEFAULT_INFERENCE, initialHost = 'github', initialStep = 'repository', onClose, onCreate, onOpenProject, open,
+  organisation, users,
 }: NewSecurityProjectDialogProps) => {
   const { t } = useTranslation('deepTest')
-  const words = useDeepTestWords()
   const [step, setStep] = useState<NewProjectStep>(initialStep)
-  const [host, setHost] = useState<RepositoryHost>(initialHost)
-  const [address, setAddress] = useState('')
-  const [token, setToken] = useState('')
-  const [branch, setBranch] = useState('main')
+  const [source, setSource] = useState(() => emptyRepository(initialHost))
   const [allowed, setAllowed] = useState(initialStep !== 'repository' && initialStep !== 'permission')
   const [name, setName] = useState('')
   const [people, setPeople] = useState<Recipient[]>([])
   const [trackPicker, setTrackPicker] = useState<TrackPickerValue>(() => defaultTrackPickerValue(['security']))
+  const [runsOn, setRunsOn] = useState<InferenceId>('external')
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
   const [createdId, setCreatedId] = useState<string | null>(initialStep === 'ready' ? 'new' : null)
   const [readyText, setReadyText] = useState<'text' | 'notStarted' | 'notStartedAgain'>('text')
 
-  const repository = address.trim()
-  const repositoryReady = /^(https?:\/\/|ssh:\/\/|git@)\S+/.test(repository) && token.trim().length > 0
-    && branch.trim().length > 0
+  const repository = source.address.trim()
+  const sourceReady = repositoryReady(source, true)
+  const peopleReady = name.trim().length > 0 && trackPickerReady(trackPicker)
 
-  const chooseHost = (next: RepositoryHost) => {
-    setHost(next)
-    setAllowed(false)
-  }
   const create = async () => {
     setBusy(true)
     setFailed(false)
     try {
       const launch = toReviewLaunchConfig(trackPicker)
       const result = await onCreate({
-        branch: branch.trim(), host, name: name.trim(), repository,
-        token: token.trim(), userIds: people.map((person) => person.id),
+        ...toRepositoryInput(source), inference: runsOn, name: name.trim(),
+        token: source.token.trim(), userIds: people.map((person) => person.id),
         tracks: launch.tracks,
         ...(launch.decepticon ? { decepticon: launch.decepticon } : {}),
         ...(launch.scope ? { scope: launch.scope } : {}),
@@ -114,16 +111,6 @@ export const NewSecurityProjectDialog = ({
       } else setFailed(true)
     } finally { setBusy(false) }
   }
-  const summary = (
-    <div className="flex items-center gap-3 rounded-lg border border-[color:var(--sep)] px-3 py-2.5">
-      <Icon className="text-[color:var(--tx3)]" name="code" />
-      <div className="grid min-w-0 gap-0.5">
-        <span className="truncate font-mono text-sm text-[color:var(--tx)]">{repository}</span>
-        <span className="text-xs text-[color:var(--tx3)]">{words.host(host)} · {branch}</span>
-      </div>
-    </div>
-  )
-
   return (
     <Dialog dismissDisabled={busy} onClose={onClose} open={open} size="lg" title={t('newProject')}>
       <div className="grid gap-6" data-testid="deep-test-new-project-dialog">
@@ -133,31 +120,16 @@ export const NewSecurityProjectDialog = ({
         {step === 'repository' ? (
           <form className="grid gap-4" onSubmit={(event) => {
             event.preventDefault()
-            if (repositoryReady) { if (!name) setName(nameFromRepository(repository)); setStep('permission') }
+            if (sourceReady) { if (!name) setName(nameFromRepository(repository)); setStep('permission') }
           }}>
             <StepHeading text={t('new.repository.text')} title={t('new.repository.title')} />
-            <ChoiceGroup label={t('new.repository.host')} labelHidden onChange={chooseHost} options={[
-              { description: t('new.repository.githubText'), label: words.host('github'), value: 'github' },
-              { description: t('new.repository.gitlabText'), label: words.host('gitlab'), value: 'gitlab' },
-              { description: t('new.repository.gitText'), label: words.host('git'), value: 'git' },
-            ]} value={host} variant="card" />
-            <FormField help={t('new.repository.addressHelp')} label={t('new.repository.address')} required>
-              <Input autoComplete="off" mono onChange={(event) => { setAddress(event.target.value); setAllowed(false) }}
-                spellCheck={false} value={address} />
-            </FormField>
-            <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_11rem]">
-              <FormField label={t('new.repository.token')} required>
-                <Input autoComplete="off" mono onChange={(event) => setToken(event.target.value)} type="password" value={token} />
-              </FormField>
-              <FormField label={t('new.repository.branch')} required>
-                <Input autoComplete="off" mono onChange={(event) => setBranch(event.target.value)} spellCheck={false}
-                  value={branch} />
-              </FormField>
-            </div>
-            <p className="text-xs text-[color:var(--tx3)]">{t('new.repository.tokenHelp')}</p>
+            <RepositoryFields onChange={(next) => {
+              if (next.address !== source.address || next.host !== source.host) setAllowed(false)
+              setSource(next)
+            }} tokenNeeded value={source} />
             <FormActions wrap>
               <Button onClick={onClose}>{t('cancel')}</Button>
-              <Button disabled={!repositoryReady} type="submit" variant="primary">{t('continue')}</Button>
+              <Button disabled={!sourceReady} type="submit" variant="primary">{t('continue')}</Button>
             </FormActions>
           </form>
         ) : null}
@@ -165,7 +137,7 @@ export const NewSecurityProjectDialog = ({
         {step === 'permission' ? (
           <div className="grid gap-4">
             <StepHeading text={t('new.permission.text', { organisation })} title={t('new.permission.title', { organisation })} />
-            {summary}
+            <RepositorySummary branch={source.branch.trim()} host={source.host} label={repository} />
             <Checkbox checked={allowed} label={t('new.permission.declare', { organisation, repository })} onChange={setAllowed}
               target="touch" />
             <p className="text-xs text-[color:var(--tx3)]">{t('new.permission.records')}</p>
@@ -180,13 +152,14 @@ export const NewSecurityProjectDialog = ({
         {step === 'people' ? (
           <form className="grid gap-4" onSubmit={(event) => {
             event.preventDefault()
-            if (name.trim() && trackPicker.tracks.length > 0 && !busy) void create()
+            if (peopleReady && !busy) void create()
           }}>
             <StepHeading text={t('new.people.text')} title={t('new.people.title')} />
             <FormField label={t('new.people.name')} required>
               <Input disabled={busy} onChange={(event) => setName(event.target.value)} value={name} />
             </FormField>
             <TrackPicker disabled={busy} onChange={setTrackPicker} value={trackPicker} />
+            <InferenceChoice disabled={busy} onChange={setRunsOn} options={inference} value={runsOn} />
             <div className="grid gap-1.5">
               <RecipientBar agents={[]} closeAfterSelection disabled={busy} label={t('new.people.people')} onChange={setPeople}
                 placeholder={t('new.people.search')} recipients={people} token={null} users={users} />
@@ -196,7 +169,7 @@ export const NewSecurityProjectDialog = ({
             <FormError>{failed ? t('new.people.failed') : null}</FormError>
             <FormActions wrap>
               <Button disabled={busy} onClick={() => setStep('permission')}>{t('back')}</Button>
-              <Button data-testid="deep-test-new-create" disabled={!name.trim() || trackPicker.tracks.length === 0} loading={busy} type="submit" variant="primary">
+              <Button data-testid="deep-test-new-create" disabled={!peopleReady} loading={busy} type="submit" variant="primary">
                 {t(busy ? 'new.people.creating' : 'new.people.create')}
               </Button>
             </FormActions>

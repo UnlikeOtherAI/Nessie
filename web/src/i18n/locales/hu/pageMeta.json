@@ -424,9 +424,9 @@
       "summary": "Kezelje a munkameneteket, hozzáférési kulcsokat és párosított programokat, nézze meg a naplót, és szabályozza a dokumentumok linkes megosztását."
     },
     "deepTestGuide": {
-      "navLabel": "DeepTest biztonsági átvizsgálások",
-      "title": "Futtasson biztonsági átvizsgálást egy tárolón",
-      "summary": "Igazolja személyazonosságát, írja alá a megállapodást, kérje meg a DeepTestet, hogy vizsgálja át a tárolót, és olvassa el, mit talált."
+      "navLabel": "DeepTest kódátnézések",
+      "title": "Tárolóhely átnézése a DeepTesttel",
+      "summary": "A DeepTest átnézi egy tárolóhely architektúráját vagy biztonságát, Ön eldönti, mit kell javítani, a megállapításokból pedig feladatokat készít."
     },
     "desktopAppGuide": {
       "navLabel": "Asztali alkalmazás",

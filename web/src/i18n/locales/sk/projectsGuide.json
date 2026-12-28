@@ -8,7 +8,7 @@
   "where": {
     "title": "Kde ich nájdete",
     "items": [
-      "<strong>Projekty</strong> v hlavnej navigácii vypisuje projekty vo vašom tíme. Rozbaľte jeden, aby ste sa dostali k jeho <strong>Prehľadu</strong>, <strong>Nástenkám</strong>, <strong>Dokumentom</strong>, <strong>Dashboardom</strong> a <strong>Nastaveniam</strong>.",
+      "<strong>Projekty</strong> v hlavnej navigácii zobrazujú projekty vášho tímu. Rozbaľte jeden, aby ste sa dostali k jeho <strong>Prehľadu</strong>, <strong>Nástenkám</strong>, <strong>Dokumentom</strong>, <strong>Prehľadovým nástenkám</strong>, <strong>Architektúre</strong> a <strong>Nastaveniam</strong>.",
       "<strong>Prehľadávať všetky projekty</strong> pod zoznamom otvorí stránku <strong>Všetky projekty</strong>. Zobrazuje verejné projekty vášho aktuálneho tímu vrátane tých, ku ktorým ste sa nepripojili, a projekty, v ktorých ste. Chránené projekty, v ktorých nie ste, sa nezobrazujú, pokiaľ nie ste vlastník alebo správca organizácie.",
       "<strong>Nový projekt</strong> pod zoznamom a <strong>Vytvoriť nové</strong> → <strong>Projekt</strong> začnú nový.",
       "Na telefóne použite rozbalený projekt v <strong>Projekty</strong> a vyberte jeho časť; pozrite si <phone>Tabule a projekty na telefóne</phone>."
@@ -53,7 +53,7 @@
   "overview": {
     "title": "Prehľad",
     "text": [
-      "<strong>Prehľad</strong> je úvodná stránka projektu. Jej dlaždice otvárajú <strong>Tabule</strong>, <strong>Dokumenty</strong>, <strong>Panely</strong>, <strong>Kanály</strong>, <strong>Ľudia</strong> a <strong>Nastavenia</strong>."
+      "<strong>Prehľad</strong> je titulná stránka projektu. Jeho dlaždice otvárajú <strong>Nástenky</strong>, <strong>Dokumenty</strong>, <strong>Prehľadové nástenky</strong>, <strong>Architektúru</strong>, <strong>Kanály</strong>, <strong>Ľudí</strong> a <strong>Nastavenia</strong>."
     ]
   },
   "stalled": {
@@ -116,11 +116,12 @@
     ]
   },
   "docs": {
-    "title": "Dokumenty, konverzácie a dashboardy",
+    "title": "Dokumenty, konverzácie, prehľadové nástenky a architektúra",
     "items": [
       "Ak chcete prehľadávať poznámky, tabuľky, súbory a priečinky projektu, vyberte <strong>Dokumenty</strong> pod projektom na bočnom paneli alebo z jeho dlaždice <strong>Prehľad</strong>. Pozrite si <documents>Dokumenty</documents>, kde sa dozviete, ako s nimi pracovať.",
       "<strong>Kanály</strong> na prehľade otvoria najrušnejšiu konverzáciu projektu. Ak chcete pridať ďalší, prejdite na <strong>Kanály</strong> v hlavnej navigácii, otvorte ponuku v riadku projektu a vyberte <strong>Pridať kanál do projektu</strong>.",
-      "<strong>Dashboardy</strong> zobrazujú živé čísla zo služieb, ktoré projekt pripája. Začnite jedným z <strong>Prázdneho dashboardu</strong>, alebo opíšte, čo chcete, cez <strong>Opýtať sa Dizajnéra dashboardov</strong>; pozri <dashboards>Dashboardy</dashboards>."
+      "<strong>Dashboardy</strong> zobrazujú živé čísla zo služieb, ktoré projekt pripája. Začnite jedným z <strong>Prázdneho dashboardu</strong>, alebo opíšte, čo chcete, cez <strong>Opýtať sa Dizajnéra dashboardov</strong>; pozri <dashboards>Dashboardy</dashboards>.",
+      "<strong>Architektúra</strong> nechá DeepTest skontrolovať kód projektu a to, čo sa rozhodnete opraviť, sa premení na úlohy; pozri <deepTest>Kontrola repozitára s DeepTestom</deepTest>."
     ]
   },
   "general": {

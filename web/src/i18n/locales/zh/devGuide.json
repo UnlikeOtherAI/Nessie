@@ -279,8 +279,8 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "打开<strong>Dev → DeepTest</strong>，即可让某个代码库中的代码接受安全弱点审查。首次审查前，你需要验证自己的身份，并由你的组织签署 DeepTest 协议。",
-    "access": "<deepTest>对代码库进行安全审查</deepTest>说明每个步骤、如何阅读审查结果以及谁可以查看。"
+    "preview": "打开<strong>Dev → DeepTest</strong>，即可让代码仓库中的代码接受安全弱点审阅。首次安全审阅前，你需要验证身份，并且你的组织需签署 DeepTest 协议。架构审阅两者都不需要，可在任何项目中运行，位于<strong>架构</strong>下。",
+    "access": "<deepTest>使用 DeepTest 审阅代码仓库</deepTest>解释了每个步骤、如何阅读发现，以及谁能看到这些结果。"
   },
   "dashboard": {
     "title": "查看电脑负载与账户配额",

@@ -36,6 +36,7 @@ export const projectsSkill: SectionSkill = {
       + 'a native ticket and its comments. Removed files stay downloadable.',
   ],
   elsewhere: [
+    { section: 'code-reviews', for: 'Reviewing a project’s code' },
     { section: 'documents', for: 'Documents a ticket links to' },
     { section: 'clients-inbox', for: 'Tickets made from customer conversations (nessie_clients_conversation_tickets_list)' },
   ],

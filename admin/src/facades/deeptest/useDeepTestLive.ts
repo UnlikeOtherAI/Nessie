@@ -31,7 +31,6 @@ const REFRESH_DELAY_MS = 1_000
 export type DeepTestLiveState = {
   announcements: FindingAnnouncement[]
   clearAnnouncements: () => void
-  connected: boolean
   liveReview: Review | null
   trackParts: Partial<Record<ReviewPartKind, ReviewPart>>
 }
@@ -46,7 +45,6 @@ export const useDeepTestLive = (options: {
 }): DeepTestLiveState => {
   const { enabled, onFindingAnnouncement, projectId, reviewId, token } = options
   const queryClient = useQueryClient()
-  const [connected, setConnected] = useState(false)
   const [liveReview, setLiveReview] = useState<Review | null>(null)
   const [trackParts, setTrackParts] = useState<Partial<Record<ReviewPartKind, ReviewPart>>>({})
   const [announcements, setAnnouncements] = useState<FindingAnnouncement[]>([])
@@ -57,12 +55,10 @@ export const useDeepTestLive = (options: {
     setLiveReview(null)
     setTrackParts({})
     setAnnouncements([])
-    setConnected(false)
   }, [projectId, reviewId])
 
   useEffect(() => {
     if (!enabled || !projectId || !reviewId) {
-      setConnected(false)
       return
     }
     let closed = false
@@ -93,7 +89,6 @@ export const useDeepTestLive = (options: {
           const msg = JSON.parse(String(event.data)) as Record<string, unknown>
           if (msg.type === 'ready') {
             refused = 0
-            setConnected(true)
           } else if (msg.type === 'track.update' && msg.track && msg.part) {
             const track = msg.track as ReviewPartKind
             const part = msg.part as ReviewPart
@@ -130,7 +125,6 @@ export const useDeepTestLive = (options: {
 
       ws.addEventListener('close', (ev) => {
         if (closed) return
-        setConnected(false)
         // Do not aggressively reconnect when auth or project access is denied.
         if (ev.code === 4001 || ev.code === 4403 || ev.code === 4404 || ev.code === 4503) return
         retryTimer = setTimeout(connect, liveRetryDelayMs(refused))
@@ -157,7 +151,6 @@ export const useDeepTestLive = (options: {
   return {
     announcements,
     clearAnnouncements: () => setAnnouncements([]),
-    connected,
     liveReview,
     trackParts,
   }

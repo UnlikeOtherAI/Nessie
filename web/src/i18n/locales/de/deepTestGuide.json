@@ -2,19 +2,40 @@
   "purpose": {
     "title": "Wofür DeepTest da ist",
     "text": [
-      "DeepTest prüft den Code in einem Repository auf Sicherheitsschwächen und zeigt den Code hinter jeder davon. Sie verbinden ein Repository, die KI-Modelle von DeepTest lesen es, und ein zweiter, unabhängiger KI-Prüfer hinterfragt die ernsten Befunde, bevor Sie sie sehen. DeepTest ändert nie Ihren Code."
+      "DeepTest prüft den Code in einem Repository. Sie verbinden das Repository, die KI-Modelle von DeepTest lesen es, und ein zweiter, unabhängiger KI-Prüfer hinterfragt die schwerwiegenden Befunde, bevor Sie sich darauf verlassen. DeepTest ändert niemals Ihren Code.",
+      "Es gibt zwei Arten von Prüfung. Eine Architekturprüfung findet, was die Software schwer änderbar macht oder wahrscheinlich brechen lässt, und sie läuft in jedem Projekt. Eine Sicherheitsprüfung findet Schwachstellen, die jemand gegen Sie verwenden könnte, und sie läuft nur in einem Sicherheitsprojekt, das nur wenige öffnen können."
     ]
   },
   "where": {
     "title": "So finden Sie ihn",
     "items": [
-      "Wählen Sie <strong>Dev</strong>, dann <strong>DeepTest</strong>.",
+      "Für eine Architekturprüfung öffnen Sie ein Projekt in <strong>Projekte</strong> und wählen <strong>Architektur</strong>.",
+      "Für eine Sicherheitsprüfung wählen Sie <strong>Dev</strong> und dann <strong>DeepTest</strong>.",
       "Sicherheitsprojekte stehen auch im Menü <strong>Projekte</strong>, mit einem Warndreieck markiert. Ein Schloss bedeutet dagegen, dass Ihre Identität noch nicht bestätigt wurde.",
-      "Auf iPhone und Android finden Sie DeepTest unter <strong>Mehr</strong>, dann <strong>Dev</strong>."
+      "Auf iPhone und Android finden Sie DeepTest unter <strong>Mehr</strong>, dann <strong>Dev</strong>. <strong>Architektur</strong> ist einer der Reiter oben in einem Projekt."
     ]
   },
+  "architecture": {
+    "title": "Die Architektur eines Projekts prüfen",
+    "text": [
+      "Wer ein Projekt ändern darf, kann eine Prüfung starten. Sie braucht keine Identitätsprüfung und keine Vereinbarung, und alle, die das Projekt öffnen können, sehen, was sie findet."
+    ],
+    "steps": [
+      "Öffnen Sie das Projekt, wählen Sie <strong>Architektur</strong> und dann <strong>Prüfung starten</strong>.",
+      "Beim ersten Mal geben Sie an, wo der Code liegt: <strong>GitHub</strong>, <strong>GitLab</strong> oder <strong>Anderer Git-Server</strong>, die <strong>Repository-Adresse</strong> und den <strong>Branch</strong>. Ein privates Repository braucht außerdem ein <strong>Nur-Lese-Zugriffstoken</strong>.",
+      "Setzen Sie einen Haken bei der Erklärung, dass Ihre Organisation den Code besitzt oder die schriftliche Erlaubnis des Eigentümers hat, ihn zu prüfen.",
+      "Wählen Sie <strong>Prüfung starten</strong>. Befunde erscheinen auf der Seite, sobald DeepTest sie bestätigt."
+    ],
+    "after": [
+      "Eine Architekturprüfung kann auch Sicherheitsschwachstellen finden. Sollen nur wenige Personen sie sehen, prüfen Sie die Architektur stattdessen in einem Sicherheitsprojekt: Wählen Sie <strong>Architektur</strong> unter dessen Prüfungsspuren."
+    ],
+    "figure": {
+      "alt": "Die Seite Architektur eines Projekts: 38 Befunde, die Liste Zu entscheiden mit Suche und Schweregrad sowie die ersten Befunde mit Schweregrad, Datei und Sicherheit.",
+      "caption": "Die Befunde einer Architekturprüfung, die auf eine Entscheidung warten."
+    }
+  },
   "before": {
-    "title": "Bevor Sie beginnen",
+    "title": "Vor Ihrer ersten Sicherheitsprüfung",
     "text": [
       "Eine Liste der Schwachstellen in Ihrer Software ist in den falschen Händen gefährlich. DeepTest prüft deshalb, wer es nutzt, und Ihre Organisation legt fest, an welcher Software es eingesetzt werden darf. Sie müssen mit dem UnlikeOtherAI Authenticator angemeldet sein, und DeepTest muss auf Ihrem Nessie-Server eingerichtet sein.",
       "Bis Sie Zugriff haben, bietet die Seite <strong>Beispielbericht öffnen</strong> an: eine fertige Prüfung eines erfundenen Zahlungsdienstes mit sieben Befunden, damit Sie sehen, wie eine Prüfung aussieht."
@@ -50,24 +71,25 @@
   "review": {
     "title": "Eine Prüfung verfolgen",
     "steps": [
-      "Öffnen Sie das Projekt. Der Status oben zeigt, wo die Prüfung steht.",
+      "Öffnen Sie das Projekt und wählen Sie <strong>Architektur</strong> oder in einem Sicherheitsprojekt <strong>Sicherheit</strong>. Der Status oben zeigt, wo die Prüfung steht.",
       "Während eine Prüfung läuft, sehen Sie unter <strong>Erledigte Prüfungen</strong>, wie weit sie ist. Befunde erscheinen darunter, sobald DeepTest sie bestätigt.",
       "Verlassen Sie die Seite, wenn Sie möchten. Die Prüfung läuft weiter, und die Prüfung eines großen Repositories kann Stunden dauern.",
-      "Ist eine Prüfung beendet, wählen Sie <strong>Erneut prüfen</strong>, um eine weitere zu starten. Wählen Sie <strong>Prüfungen</strong>, um jede Prüfung des Repositories zu sehen, mit Startzeit, Ergebnis und Anzahl der Befunde."
+      "<strong>Pausieren</strong> hält eine Prüfung an, bis jemand <strong>Fortsetzen</strong> wählt. <strong>Stoppen</strong> beendet sie endgültig: Was sie bisher gefunden hat, bleibt erhalten, und wer weitermachen will, startet eine neue Prüfung.",
+      "Wenn eine Prüfung abgeschlossen ist, wählen Sie <strong>Erneut prüfen</strong>, um eine weitere auszuführen. Um nur das Geänderte zu prüfen, wählen Sie unter <strong>Prüfumfang</strong> die <strong>Teilprüfung</strong> und geben den Commit oder Branch an, mit dem verglichen werden soll.",
+      "Wählen Sie <strong>Prüfungen</strong>, um alle Prüfungen zu sehen: wann sie begonnen haben, ihr Ergebnis und wie viele Befunde sie hatten. Wählen Sie eine aus, um ihre Befunde zu lesen."
     ],
     "after": [
       "Die Startseite von DeepTest hat einen Reiter <strong>Projekte</strong>, der jedes Sicherheitsprojekt mit seiner letzten Prüfung, dem geprüften Anteil des Repositories und den offenen Befunden auflistet."
     ]
   },
   "tracks": {
-    "title": "Auswählen, was geprüft wird",
+    "title": "Wählen Sie, was die Prüfung eines Sicherheitsprojekts untersucht",
     "text": [
-      "Eine Prüfung führt bis zu drei Spuren nebeneinander aus. Sie wählen sie beim Anlegen eines Projekts oder beim Start einer Prüfung."
+      "Die Prüfung eines Sicherheitsprojekts läuft in bis zu drei Spuren nebeneinander. Wählen Sie eine oder mehrere davon, wenn Sie das Projekt anlegen oder eine Prüfung starten."
     ],
     "steps": [
       "Wählen Sie <strong>Prüfung starten</strong> oder <strong>Erneut prüfen</strong>, haken Sie unter <strong>Prüfspuren</strong> die Spuren an und starten Sie die Prüfung.",
-      "Um nur Änderungen zu prüfen, wählen Sie <strong>Teilprüfung</strong> und geben den Commit oder Branch zum Vergleich ein.",
-      "Jede Spur hat eine eigene Karte mit Fortschritt und Befunden. <strong>Pausieren</strong>, <strong>Fortsetzen</strong>, <strong>Wiederholen</strong> und <strong>Abbrechen</strong> gelten nur für diese Spur."
+      "Jede Spur hat eine eigene Karte mit Fortschritt und Befunden. <strong>Pausieren</strong>, <strong>Fortsetzen</strong>, <strong>Erneut versuchen</strong> und <strong>Stoppen</strong> wirken nur auf diese Spur."
     ],
     "terms": [
       {
@@ -76,24 +98,40 @@
       },
       {
         "term": "Architektur",
-        "meaning": "Liest, wie die Teile des Systems zusammenpassen und was wovon abhängt."
+        "meaning": "Liest, wie die Teile des Systems zusammenpassen und was wovon abhängt. Es ist dieselbe Prüfung, die ein gewöhnliches Projekt haben kann."
       },
       {
         "term": "Decepticon",
         "meaning": "Greift ein laufendes System an, um zu sehen, was nachgibt. Läuft nur, wo DeepTest dafür eingerichtet wurde, und nur gegen Ziele, die die genehmigten Regeln abdecken. Sonst schlägt die Spur fehl und nennt den Grund."
       }
+    ]
+  },
+  "inference": {
+    "title": "Wo die KI läuft",
+    "text": [
+      "Wenn Sie eine Prüfung starten, sagt <strong>Wo die KI läuft</strong>, was mit Ihrem Code geschieht."
     ],
-    "after": [
-      "Solange die Seite <strong>Live</strong> zeigt, erscheinen Fortschritt und neue Befunde sofort. Spuren, Live-Fortschritt und Berichte gibt es vorerst nur in der Web-App."
+    "terms": [
+      {
+        "term": "Externe Inferenz",
+        "meaning": "Ihr Code wird an KI-Anbieter außerhalb von Nessie gesendet."
+      },
+      {
+        "term": "Nessie-Inferenz",
+        "meaning": "Ihr Code bleibt auf den eigenen Rechnern von Nessie. Das ist noch nicht verfügbar und kann daher nicht gewählt werden."
+      }
     ]
   },
   "findings": {
     "title": "Die Befunde lesen",
+    "text": [
+      "Die Schweregrade unten sind die einer Sicherheitsprüfung. In einer Architekturprüfung zeigen sie, wie weit ein Problem reicht: Kritisch betrifft das ganze System, Hoch einen großen Teil davon, Mittel verbindet mehrere Teile miteinander und Niedrig macht einen Teil schwerer änderbar."
+    ],
     "steps": [
-      "Öffnen Sie das Projekt und wählen Sie <strong>Befunde</strong>. Jede Zeile hat einen Schweregrad, den Befund, wie sicher sich DeepTest ist, und das Ticket.",
-      "Wählen Sie einen Befund. Die Seite beginnt mit dem Fehler, danach folgen <strong>Wo</strong>, <strong>Beheben bis</strong>, <strong>Gefunden</strong> und <strong>Verletzte Regel</strong>.",
+      "Öffnen Sie die Prüfung und wählen Sie <strong>Befunde</strong>. Jede Zeile hat einen Schweregrad, den Befund, den Ort und die Sicherheit, mit der DeepTest ihn einschätzt.",
+      "Wählen Sie einen Befund. Die Seite beginnt damit, was falsch ist, dann <strong>Wo</strong>, <strong>Gefunden</strong> und <strong>Verletzte Regel</strong>. Ein Sicherheitsbefund hat außerdem ein Datum, bis zu dem er behoben sein sollte.",
       "Lesen Sie <strong>Was DeepTest gefunden hat</strong> und den <strong>Nachweis</strong>, also den Code, auf dem der Befund beruht. Dort steht, ob der Code dem geprüften Commit entspricht oder sich nicht mit ihm vergleichen ließ.",
-      "Lesen Sie <strong>Warum es wichtig ist</strong> und <strong>Wie es behoben wird</strong>.",
+      "Lesen Sie <strong>Warum es wichtig ist</strong> und <strong>Wie es behoben wird</strong>, wenn DeepTest sie geschrieben hat.",
       "Prüfen Sie die <strong>Zweite Meinung</strong>. Befunde unterhalb von Hoch gehen nicht an einen zweiten Prüfer."
     ],
     "terms": [
@@ -128,25 +166,35 @@
     ]
   },
   "tickets": {
-    "title": "Einen Befund in ein Ticket verwandeln",
+    "title": "Entscheiden Sie, welche Befunde zu Tickets werden",
     "text": [
-      "Ein Befund wird erst dann zu einem Ticket, wenn jemand eines verlangt."
+      "Nichts gelangt auf ein Board, bis Sie es bestätigen. Jeder Befund beginnt unter <strong>Zu entscheiden</strong>. Die anderen Listen sind <strong>Mit Ticket</strong>, <strong>Ignoriert</strong> und <strong>Alle</strong>. Sie können auch entscheiden, während die Prüfung noch läuft."
     ],
     "steps": [
-      "Öffnen Sie den Befund.",
-      "Wählen Sie im Kopfbereich <strong>Ticket</strong>. Nessie legt auf dem Board des Sicherheitsprojekts ein Ticket an und öffnet das Board bei diesem Ticket.",
-      "Später wählen Sie bei demselben Befund <strong>Ticket öffnen</strong>, um dorthin zurückzukehren."
+      "Um eine lange Liste einzugrenzen, durchsuchen Sie sie oder wählen einen Schweregrad. Um sie gruppenweise abzuarbeiten, wählen Sie <strong>Nach Schweregrad gruppiert</strong>, <strong>Nach Regel gruppiert</strong> oder <strong>Nach Ordner gruppiert</strong>.",
+      "Setzen Sie Haken bei den Befunden oder ganzen Gruppen, die zusammengehören. Auf einem Telefon wählen Sie zuerst <strong>Auswählen</strong>.",
+      "Wählen Sie <strong>Ignorieren</strong>, um sie beiseitezulegen. Spätere Prüfungen desselben Codes fragen nicht erneut nach ihnen.",
+      "Wählen Sie <strong>Tickets erstellen</strong>, um sie auf das Board zu legen. Ist nichts markiert, erstellt die Schaltfläche ein Ticket für jeden Befund auf der Liste.",
+      "Wählen Sie unter <strong>Epics</strong>, wie die Tickets sortiert werden: ein Epic für jeden Schweregrad, jede Regel oder jeden Ordner, eines für die ganze Prüfung oder keines.",
+      "Wählen Sie das <strong>Board</strong> und erstellen Sie die Tickets. Jedes Ticket sagt, was falsch ist und wo im Code.",
+      "Wählen Sie <strong>Board öffnen</strong>, um sie zu sehen."
     ],
     "after": [
-      "Die Ticketspalte zeigt bis dahin <strong>Noch kein Ticket</strong>, danach <strong>Zu erledigen</strong>, <strong>In Bearbeitung</strong> oder <strong>Behoben, nicht erneut geprüft</strong>."
-    ]
+      "Um über einen Befund zu entscheiden, öffnen Sie ihn und wählen <strong>Ticket erstellen</strong> oder <strong>Ignorieren</strong>. Hat er ein Ticket, öffnet die Schaltfläche dieses Ticket.",
+      "Um einen ignorierten Befund zurückzuholen, setzen Sie unter <strong>Ignoriert</strong> einen Haken und wählen <strong>Ignorieren beenden</strong>.",
+      "Ein Befund behält ein Ticket, solange es offen ist: Findet eine spätere Prüfung dasselbe, zeigt sie dieses Ticket und erstellt kein weiteres. Ist das Ticket erledigt, bringt eine Prüfung, die das Problem noch findet, es zurück unter <strong>Zu entscheiden</strong>. Die Liste zeigt den Stand der Arbeit: <strong>Zu erledigen</strong>, <strong>In Arbeit</strong> oder <strong>Behoben, nicht erneut geprüft</strong>."
+    ],
+    "figure": {
+      "alt": "Das Fenster Tickets erstellen: sieben Befunde mit Schweregrad Hoch, 21 Mittel und sieben Niedrig, sortiert in ein Epic für jeden Schweregrad, und das Board, auf das sie gehen.",
+      "caption": "Bevor etwas auf das Board gelangt, sehen Sie, wie viele Tickets entstehen und in welche Epics sie kommen."
+    }
   },
   "coverage": {
     "title": "Sehen, was geprüft wurde",
     "steps": [
-      "Öffnen Sie das Projekt und wählen Sie <strong>Was geprüft wurde</strong>.",
+      "Öffnen Sie die Prüfung und wählen Sie <strong>Was geprüft wurde</strong>.",
       "Lesen Sie <strong>Dateien</strong>. <strong>Geprüft</strong> sind Quelldateien, auf die jede Regel angewendet wurde. <strong>Zum Verständnis gelesen</strong> umfasst Konfiguration, Dokumentation und Tests, und <strong>Weggelassen</strong> umfasst Abhängigkeiten, generierten Code, Bilder und andere Dateien ohne etwas zu prüfen.",
-      "Lesen Sie <strong>Regeln</strong>. Zu jeder Regel zeigt es die Stellen, die geprüft wurden, bestanden haben, durchgefallen sind und offen blieben.",
+      "Lesen Sie <strong>Regeln</strong>. Für jede Regel zeigt sie die geprüften Stellen, bestanden, nicht bestanden und unklar.",
       "Lesen Sie <strong>Was diese Prüfung nicht sagen kann</strong>, bevor Sie ein sauberes Ergebnis als Beweis werten."
     ]
   },
@@ -154,15 +202,15 @@
     "title": "Einen Bericht erstellen",
     "steps": [
       "Öffnen Sie das Projekt und wählen Sie <strong>Berichte</strong>. DeepTest erstellt einen HTML- und einen JSON-Bericht, sobald eine Spur fertig ist.",
-      "Für einen weiteren wählen Sie eine Spur und ein Format (HTML, JSON, Markdown oder PDF) und dann <strong>Bericht erstellen</strong>.",
-      "Sobald dort <strong>Bereit</strong> steht, wählen Sie <strong>Ansehen</strong> zum Lesen oder <strong>Herunterladen</strong> zum Speichern. Ein PDF lässt sich nur herunterladen."
+      "Wählen Sie ein Format (PDF, HTML, Markdown oder JSON) und dann <strong>Bericht erstellen</strong>. In einem Sicherheitsprojekt mit mehreren Spuren wählen Sie auch die Spur.",
+      "Wenn der Bericht fertig ist, wählen Sie <strong>Herunterladen</strong>, um ihn zu speichern. Ein HTML-, Markdown- oder JSON-Bericht kann auch in Nessie mit <strong>Ansicht</strong> gelesen werden."
     ],
     "after": [
       "Ein Bericht nennt dieselben Schwachstellen wie die Befunde. Geben Sie ihn ebenso vorsichtig weiter."
     ]
   },
   "people": {
-    "title": "Festlegen, wer ein Projekt öffnen kann",
+    "title": "Wählen Sie, wer ein Sicherheitsprojekt öffnen kann",
     "steps": [
       "Öffnen Sie das Projekt und drücken Sie die Schaltfläche <strong>Mitglieder</strong>, die zeigt, wie viele es gibt.",
       "Um jemanden hinzuzufügen, suchen Sie die Person unter <strong>Personen, die es öffnen können</strong> und wählen Sie <strong>Zum Projekt hinzufügen</strong>.",
@@ -202,7 +250,7 @@
       },
       {
         "term": "Angehalten",
-        "meaning": "Die Prüfung wurde angehalten."
+        "meaning": "Jemand hat die Prüfung gestoppt. Ihre Befunde bleiben erhalten."
       },
       {
         "term": "Fehlgeschlagen",
@@ -213,11 +261,13 @@
   "good": {
     "title": "Gut zu wissen",
     "items": [
-      "DeepTest liest das Repository nur. Es schreibt nie ins Repository, öffnet keine Pull Requests und ändert keine Einstellungen. Der Code, den es liest, wird an die KI-Anbieter gesendet, die in der Vereinbarung genannt sind, und an Ihre Server sendet es nichts, außer Ihre Organisation unterzeichnet eine gesonderte Prüfgenehmigung.",
+      "DeepTest liest nur das Repository. Es pusht nie, öffnet keine Pull Requests und ändert keine Einstellungen. Es sendet nichts an Ihre Server, sofern Ihre Organisation keine gesonderte Prüfungsfreigabe unterzeichnet.",
       "Nessie speichert das Zugriffstoken verschlüsselt und verwendet es nur, um den Code für Prüfungen zu holen.",
       "Nur die Mitglieder eines Sicherheitsprojekts sehen dessen Befunde, und jede Person muss bestätigt sein. Team- und Organisationsadministratoren außerhalb des Projekts können sie nicht sehen. Befunde erscheinen nie in der Suche, unter <strong>Kanäle</strong> oder in anderen Projekten.",
+      "Alle, die ein gewöhnliches Projekt öffnen können, sehen dessen Architekturprüfung. Eine Prüfung zu starten, über Befunde zu entscheiden und das Repository zu ändern, braucht die Berechtigung, das Projekt zu ändern.",
       "Stripe behält die Fotos aus der Identitätsprüfung. Nessie erfährt nur das Ergebnis: Ihren geprüften Namen und das Datum.",
-      "Sicherheitsprojekte gehören zum ausgewählten Team. Ihre bestätigte Identität und die unterzeichnete Vereinbarung gelten für die ganze Organisation."
+      "Sicherheitsprojekte gehören zum ausgewählten Team. Ihre bestätigte Identität und die unterzeichnete Vereinbarung gelten für die ganze Organisation.",
+      "Sie können Ihren KI-Assistenten im Chat auch bitten, eine Prüfung zu starten, zu nennen, was die Prüfung gefunden hat, oder die Tickets zu erstellen. Ein mit Nessie verbundenes Programm kann dasselbe über den MCP-Bereich <strong>code-reviews</strong> tun."
     ]
   }
 }

@@ -8,7 +8,7 @@
   "where": {
     "title": "場所",
     "items": [
-      "メインのナビゲーションにある<strong>プロジェクト</strong>には、チームのプロジェクトが一覧表示されます。1つを展開すると、<strong>概要</strong>、<strong>ボード</strong>、<strong>Docs</strong>、<strong>ダッシュボード</strong>、<strong>設定</strong>に移動できます。",
+      "メインナビゲーションの<strong>プロジェクト</strong>には、チームのプロジェクトが一覧表示されます。1つ展開すると、<strong>概要</strong>、<strong>ボード</strong>、<strong>Docs</strong>、<strong>ダッシュボード</strong>、<strong>アーキテクチャ</strong>、<strong>設定</strong>にアクセスできます。",
       "リストの下にある<strong>すべてのプロジェクトを閲覧</strong>は、<strong>すべてのプロジェクト</strong>のページを開きます。ここには、現在のチームの公開プロジェクトが、参加していないものも含めて表示されます。参加しているプロジェクトも表示されます。組織の所有者または管理者でない限り、参加していない保護されたプロジェクトは一覧に出ません。",
       "一覧の下にある<strong>新しいプロジェクト</strong>と、<strong>新規作成</strong> → <strong>プロジェクト</strong>のどちらでも、新しいプロジェクトを開始できます。",
       "スマートフォンでは、<strong>プロジェクト</strong>で展開したプロジェクトを使い、セクションを選びます。<phone>スマートフォンでのボードとプロジェクト</phone>を参照してください。"
@@ -53,7 +53,7 @@
   "overview": {
     "title": "概要",
     "text": [
-      "<strong>概要</strong>はプロジェクトのトップページです。タイルから<strong>ボード</strong>、<strong>Docs</strong>、<strong>ダッシュボード</strong>、<strong>チャンネル</strong>、<strong>人</strong>、<strong>設定</strong>を開けます。"
+      "<strong>概要</strong>は、プロジェクトのトップページです。そのタイルから、<strong>ボード</strong>、<strong>Docs</strong>、<strong>ダッシュボード</strong>、<strong>アーキテクチャ</strong>、<strong>チャンネル</strong>、<strong>人</strong>、<strong>設定</strong>を開けます。"
     ]
   },
   "stalled": {
@@ -116,11 +116,12 @@
     ]
   },
   "docs": {
-    "title": "ドキュメント、会話、ダッシュボード",
+    "title": "ドキュメント、会話、ダッシュボード、アーキテクチャ",
     "items": [
       "サイドバーでプロジェクトの下にある<strong>Docs</strong>を選ぶか、<strong>概要</strong>のタイルから選び、メモ、スプレッドシート、ファイル、フォルダーを閲覧します。操作方法は<documents>ドキュメント</documents>を参照してください。",
       "概要の<strong>チャンネル</strong>からは、そのプロジェクトで最も活発な会話を開けます。チャンネルを追加するには、メインのナビゲーションの<strong>チャンネル</strong>に進み、そのプロジェクトの行にあるメニューを開いて、<strong>プロジェクトにチャンネルを追加</strong>を選びます。",
-      "<strong>ダッシュボード</strong>には、プロジェクトが接続しているサービスのライブの数値が表示されます。<strong>空のダッシュボード</strong>から開始するか、<strong>ダッシュボードデザイナーに質問</strong>で希望する内容を伝えます。詳しくは<dashboards>ダッシュボード</dashboards>をご覧ください。"
+      "<strong>ダッシュボード</strong>には、プロジェクトが接続しているサービスのライブの数値が表示されます。<strong>空のダッシュボード</strong>から開始するか、<strong>ダッシュボードデザイナーに質問</strong>で希望する内容を伝えます。詳しくは<dashboards>ダッシュボード</dashboards>をご覧ください。",
+      "<strong>アーキテクチャ</strong>では、DeepTestがプロジェクトのコードをレビューし、修正すると決めたものをチケットに変換します。詳しくは<deepTest>DeepTestでリポジトリをレビューする</deepTest>を参照してください。"
     ]
   },
   "general": {

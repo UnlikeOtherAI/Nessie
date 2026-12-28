@@ -424,9 +424,9 @@
       "summary": "Gestionați sesiunile, cheile de acces și programele asociate, verificați jurnalul de audit și controlați partajarea documentelor prin link."
     },
     "deepTestGuide": {
-      "navLabel": "Revizii de securitate DeepTest",
-      "title": "Faceți o revizie de securitate a unui depozit",
-      "summary": "Verificați identitatea, semnați acordul, lăsați DeepTest să revizuiască un depozit și citiți ce găsește."
+      "navLabel": "Revizuiri de cod DeepTest",
+      "title": "Revizuiți un depozit cu DeepTest",
+      "summary": "Lăsați DeepTest să revizuiască arhitectura sau securitatea unui depozit, decideți ce să remediați și transformați constatările în tichete."
     },
     "desktopAppGuide": {
       "navLabel": "Aplicația desktop",

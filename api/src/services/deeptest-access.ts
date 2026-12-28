@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { PrismaClient, TaskStatus } from '@prisma/client'
 import {
   createDeepTestClient,
   type DeepTestClient,
@@ -36,6 +36,10 @@ export type DeepTestServiceDeps = {
   uoaCompliance: UoaDeepTestComplianceClient | null
   deepTestIdentity: DeepTestIdentityService | null
   deepTestClient?: DeepTestClient | null
+  /** What the caller may do with an ordinary project, by the product's own project rules. */
+  projectAccess?: (projectId: string) => Promise<{ read: boolean; change: boolean }>
+  /** Tells every open board of the team that a ticket changed. */
+  announceTicket?: (taskId: string, status: TaskStatus) => Promise<void>
   /**
    * Resolves the set of active, non-guest UOA subjects currently belonging to
    * the caller's selected team. Wired in production routes from the live UOA

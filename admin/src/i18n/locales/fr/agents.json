@@ -876,6 +876,10 @@
         "label": "Projets et tickets",
         "description": "Créer des projets et gérer leurs tickets."
       },
+      "code-reviews": {
+        "label": "Examens de code",
+        "description": "Examiner l’architecture ou la sécurité d’un dépôt et créer des tickets pour les problèmes relevés."
+      },
       "agents": {
         "label": "Agents et délégation",
         "description": "Créer des agents, les associer à des canaux et déléguer du travail."

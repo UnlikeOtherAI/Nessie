@@ -17,7 +17,7 @@ import {
   NEW_PROJECT_STEPS, NewSecurityProjectDialog,
 } from '../../src/components/features/deep-test/NewSecurityProjectDialog'
 import { SecurityProjectGate } from '../../src/components/features/deep-test/SecurityProjectGate'
-import { SecurityReviewPage } from '../../src/components/features/deep-test/SecurityReviewPage'
+import { ReviewPage } from '../../src/components/features/deep-test/ReviewPage'
 import { EmptyState } from '../../src/components/shared/EmptyState'
 import { PageBody } from '../../src/components/shared/PageBody'
 import { ScreenHeader } from '../../src/components/shared/ScreenHeader'
@@ -30,10 +30,11 @@ import '../../src/styles.css'
 import { DEEP_TEST_PATH } from '../../src/components/features/deep-test/deep-test-paths'
 import { agreementDocument } from '../../src/components/features/deep-test/example/example-agreement'
 import {
-  accessPeople, checkoutFindings, ORGANISATION, paymentsCoverage, paymentsFindings,
-  paymentsReviews, projects as seededProjects, runningReview, SIGNER, startedReview, USERS, VIEWER, VIEWER_VERIFIED_AT,
-  waitingProjects,
+  accessPeople, checkoutFindings, exampleReviewProject, ORGANISATION, paymentsCoverage, paymentsFindings,
+  paymentsReports, paymentsReviews, projects as seededProjects, runningReview, SIGNER, startedReview, USERS, VIEWER,
+  VIEWER_VERIFIED_AT, waitingProjects,
 } from '../../src/components/features/deep-test/example/example-data'
+import { ArchitectureRoute } from './architecture'
 import { DevMenu, ProjectsMenu, securityPath } from './menus'
 
 /**
@@ -48,11 +49,14 @@ import { DevMenu, ProjectsMenu, securityPath } from './menus'
  *     /dev/deeptest/example[/findings/<id>]      the example report
  *     /projects/<id>/security[/findings/<id>]    a security project: payments (finished), checkout
  *                                                (being reviewed), gateway (made minutes ago)
+ *     /projects/website/architecture[/findings/<id>]  an ordinary project's Architecture section
  *     /projects                                  the Projects menu, on a phone
  *   identity=none|checking|refused|verified      the reader's identity check; none when absent
  *   reason=unreadable|mismatch|expired|cancelled why Stripe refused
  *   agreement=unsigned|asked|signed              the organisation's agreement; unsigned when absent
  *   review=none|running|paused|stuck|clean       the opened project's latest review, instead of its own
+ *   edit=0                                       a reader who may only look, in the Architecture section
+ *   start=1, import=1                            its start and import dialogs
  *   projects=none                                no security project exists yet
  *   new=1&step=repository|permission|people|ready&host=github|gitlab|git&start=failed
  *   ask=1                                        the "ask someone to sign" dialog
@@ -103,8 +107,11 @@ const reviewOverride = params.get('review')
 const findingsOf = (projectId: string) => {
   if (reviewOverride === 'none' || reviewOverride === 'clean') return []
   if (reviewOverride === 'running' || reviewOverride === 'paused' || reviewOverride === 'stuck') return checkoutFindings
-  return projectId === 'payments' ? paymentsFindings : projectId === 'checkout' ? checkoutFindings : []
+  return projectId === 'payments' ? decided : projectId === 'checkout' ? checkoutFindings : []
 }
+/** The finished review with two findings nobody has decided about. */
+const decided = paymentsFindings.map((finding) => finding.id === 'debug-mode' || finding.id === 'http-packages'
+  ? { ...finding, decision: 'new' as const, ticket: null } : finding)
 
 const TALL = params.get('shot') === '1'
 const CHECKING_PICTURE = params.get('identity') === 'checking'
@@ -148,20 +155,23 @@ const ProjectRoute = ({ finding = false, identity, projects, setProjects }: {
   const detail = findings.find((item) => item.id === findingId)
   if (finding && detail) {
     return <FindingPage commit={project.review?.commit ?? ''} finding={detail} {...helpOpen}
-      onBack={() => navigate(securityPath(found.id))} onOpenTicket={() => navigate(`/projects/${found.id}/board`)}
-      projectName={found.name} />
+      onBack={() => navigate(securityPath(found.id))} onIgnore={() => undefined}
+      onOpenTicket={() => navigate(`/projects/${found.id}/board`)} projectName={found.name} security />
   }
   return (
-    <SecurityReviewPage
+    <ReviewPage
       coverage={project.review && project.review.state !== 'stuck' && found.id === 'payments' ? paymentsCoverage : null}
+      decisions={{ busy: false, onCreateTickets: () => undefined, onIgnore: () => undefined }}
       findings={findings} {...helpOpen} memberCount={found.id === 'payments' ? 4 : 3}
       onControlReview={() => undefined}
-      onFixAccess={() => navigate(`/projects/${found.id}/settings`)}
+      onFixAccess={() => undefined}
       onOpenFinding={(id) => navigate(`${securityPath(found.id)}/findings/${id}`)}
+      onDownloadReport={async () => undefined} onRequestReport={async () => undefined}
+      reports={found.id === 'payments' && !reviewOverride ? paymentsReports : []}
       onOpenMembers={() => navigate(`/projects/${found.id}/settings?section=people`)}
       onStartReview={() => setProjects((all) => all.map((item) => item.id === found.id
         ? { ...item, review: startedReview(item, new Date().toISOString()) } : item))}
-      project={project} reviews={project.review && found.id === 'payments' && !reviewOverride ? paymentsReviews
+      project={exampleReviewProject(project, true)} reviews={project.review && found.id === 'payments' && !reviewOverride ? paymentsReviews
         : project.review ? [project.review] : []} />
   )
 }
@@ -174,12 +184,12 @@ const ExampleRoute = ({ finding = false }: { finding?: boolean }) => {
   const detail = paymentsFindings.find((item) => item.id === findingId)
   if (finding && detail) {
     return <FindingPage commit={project.review?.commit ?? ''} example finding={detail} {...helpOpen}
-      onBack={() => navigate(`${DEEP_TEST_PATH}/example`)} onOpenTicket={() => undefined} projectName={project.name} />
+      onBack={() => navigate(`${DEEP_TEST_PATH}/example`)} projectName={project.name} security />
   }
-  return <SecurityReviewPage backLabel="DeepTest" coverage={paymentsCoverage} example findings={paymentsFindings}
-    {...helpOpen} memberCount={4} onBack={() => navigate(DEEP_TEST_PATH)} onFixAccess={() => undefined}
-    onOpenFinding={(id) => navigate(`${DEEP_TEST_PATH}/example/findings/${id}`)} onOpenMembers={() => undefined}
-    onStartReview={() => undefined} project={project} reviews={paymentsReviews} />
+  return <ReviewPage backLabel="DeepTest" coverage={paymentsCoverage} example findings={paymentsFindings}
+    {...helpOpen} memberCount={4} onBack={() => navigate(DEEP_TEST_PATH)}
+    onOpenFinding={(id) => navigate(`${DEEP_TEST_PATH}/example/findings/${id}`)}
+    project={exampleReviewProject(project)} reviews={paymentsReviews} />
 }
 
 const Fixture = () => {
@@ -251,6 +261,8 @@ const Fixture = () => {
           <Route element={<ExampleRoute finding />} path={`${DEEP_TEST_PATH}/example/findings/:findingId`} />
           <Route element={<ProjectRoute {...project} />} path="/projects/:projectId/security" />
           <Route element={<ProjectRoute finding {...project} />} path="/projects/:projectId/security/findings/:findingId" />
+          <Route element={<ArchitectureRoute {...helpOpen} />} path="/projects/website/architecture" />
+          <Route element={<ArchitectureRoute finding {...helpOpen} />} path="/projects/website/architecture/findings/:findingId" />
           <Route element={<ProjectRoute {...project} />} path="/projects/:projectId/*" />
           <Route element={<Elsewhere />} path="*" />
         </Routes>

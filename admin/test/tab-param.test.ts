@@ -240,7 +240,7 @@ test('a project section switch replaces and reconciles the view in place', async
     bump = () => setCount((value) => value + 1)
     return h('p', null, String(count))
   }
-  const sections = ['', '/board', '/backlog', '/insights', '/docs', '/dashboards', '/settings']
+  const sections = ['', '/board', '/backlog', '/insights', '/docs', '/dashboards', '/architecture', '/settings']
   const router = createMemoryRouter(
     [
       { path: '/projects', element: h('p', null, 'Projects') },

@@ -424,9 +424,9 @@
       "summary": "Upravljajte sesijama, ključevima pristupa i uparenim programima, proverite dnevnik revizije i kontrolišite deljenje dokumenata putem linka."
     },
     "deepTestGuide": {
-      "navLabel": "DeepTest bezbednosni pregledi",
-      "title": "Pokrenite bezbednosni pregled repozitorijuma",
-      "summary": "Potvrdite svoj identitet, potpišite sporazum, zamolite DeepTest da pregleda repozitorijum i pročitajte šta nalazi."
+      "navLabel": "DeepTest pregledi koda",
+      "title": "Pregled repozitorijuma sa DeepTestom",
+      "summary": "Neka DeepTest pregleda arhitekturu ili bezbednost repozitorijuma, odlučite šta da popravite i pretvorite nalaze u kartice."
     },
     "desktopAppGuide": {
       "navLabel": "Desktop aplikacija",

@@ -2,19 +2,40 @@
   "purpose": {
     "title": "Hva DeepTest er til for",
     "text": [
-      "DeepTest gjennomgår koden i et repositorium for sikkerhetssvakheter og viser koden bak hver av dem. Du kobler til et repositorium, DeepTests KI-modeller leser det, og en andre, uavhengig KI-gjennomgåer utfordrer de alvorlige funnene før du ser dem. DeepTest endrer aldri koden din."
+      "DeepTest gjennomgår koden i et repository. Du kobler til repositoryet, DeepTests AI-modeller leser koden, og en andre, uavhengig AI-gjennomgåer utfordrer de alvorlige funnene før du stoler på dem. DeepTest endrer aldri koden din.",
+      "Det finnes to typer gjennomgang. En arkitekturgjennomgang finner det som gjør programvaren vanskelig å endre eller sannsynlig å knekke, og kjører i alle prosjekter. En sikkerhetsgjennomgang finner svakheter noen kan utnytte mot deg, og kjører bare i et sikkerhetsprosjekt, som få kan åpne."
     ]
   },
   "where": {
     "title": "Slik finner du den",
     "items": [
-      "Velg <strong>Dev</strong>, deretter <strong>DeepTest</strong>.",
+      "For en arkitekturgjennomgang åpner du et prosjekt under <strong>Prosjekter</strong> og velger <strong>Arkitektur</strong>.",
+      "For en sikkerhetsgjennomgang velger du <strong>Dev</strong>, og deretter <strong>DeepTest</strong>.",
       "Sikkerhetsprosjekter står også i menyen <strong>Prosjekter</strong>, merket med en varseltrekant. Et lås-symbol betyr i stedet at identiteten din ikke er bekreftet ennå.",
-      "På iPhone og Android ligger DeepTest under <strong>Mer</strong>, deretter <strong>Dev</strong>."
+      "På iPhone og Android ligger DeepTest under <strong>Mer</strong>, deretter <strong>Dev</strong>. <strong>Arkitektur</strong> er en av fanene øverst i et prosjekt."
     ]
   },
+  "architecture": {
+    "title": "Gjennomgå arkitekturen i et prosjekt",
+    "text": [
+      "Alle som kan endre et prosjekt, kan starte en gjennomgang. Det krever ingen identitetskontroll og ingen avtale, og alle som kan åpne prosjektet, ser hva den finner."
+    ],
+    "steps": [
+      "Åpne prosjektet, velg <strong>Arkitektur</strong> og deretter <strong>Start en gjennomgang</strong>.",
+      "Første gang må du si hvor koden ligger: <strong>GitHub</strong>, <strong>GitLab</strong> eller <strong>Annen Git-server</strong>, <strong>Repository-adresse</strong> og <strong>Branch</strong>. Et privat repository krever også et <strong>Tilgangstoken for lesing</strong>.",
+      "Kryss av for at organisasjonen din eier koden, eller har skriftlig tillatelse fra eieren til å gjennomgå den.",
+      "Velg <strong>Start en gjennomgang</strong>. Funn vises på siden etter hvert som DeepTest bekrefter dem."
+    ],
+    "after": [
+      "En arkitekturgjennomgang kan også finne sikkerhetssvakheter. Hvis bare noen få bør se dem, gjennomgå arkitekturen i et sikkerhetsprosjekt i stedet: velg <strong>Arkitektur</strong> blant gjennomgangssporene."
+    ],
+    "figure": {
+      "alt": "Arkitektur-siden i et prosjekt: 38 funn, listen Å avgjøre med søk og alvorlighetsgrad, og de første funnene med alvorlighetsgrad, fil og sikkerhet.",
+      "caption": "Funnene fra en arkitekturgjennomgang, som venter på en avgjørelse."
+    }
+  },
   "before": {
-    "title": "Før du begynner",
+    "title": "Før den første sikkerhetsgjennomgangen",
     "text": [
       "En liste over svake punkter i programvaren din er farlig i feil hender. DeepTest sjekker derfor hvem som bruker den, og organisasjonen din godtar hva den får brukes på. Du må være logget inn med UnlikeOtherAI Authenticator, og DeepTest må være satt opp på Nessie-serveren din.",
       "Inntil du har tilgang, tilbyr siden <strong>Åpne eksempelrapporten</strong>: en ferdig gjennomgang av en oppdiktet betalingstjeneste med sju funn, slik at du kan se hvordan en gjennomgang ser ut."
@@ -50,24 +71,25 @@
   "review": {
     "title": "Følg en gjennomgang",
     "steps": [
-      "Åpne prosjektet. Statusen øverst viser hvor gjennomgangen står.",
+      "Åpne prosjektet og velg <strong>Arkitektur</strong> eller, i et sikkerhetsprosjekt, <strong>Sikkerhet</strong>. Statusen øverst viser hvor gjennomgangen står.",
       "Mens en gjennomgang kjører, følg med på <strong>Sjekker utført</strong> for å se hvor langt den har kommet. Funn dukker opp nedenfor etter hvert som DeepTest bekrefter dem.",
       "Forlat siden hvis du vil. Gjennomgangen fortsetter å kjøre, og gjennomgang av et stort repositorium kan ta flere timer.",
-      "Når en gjennomgang er ferdig, velg <strong>Gjennomgå igjen</strong> for å kjøre en til. Velg <strong>Anmeldelser</strong> for å se alle gjennomganger av repositoriet, når de startet, resultatet og hvor mange funn de hadde."
+      "<strong>Pause</strong> holder en gjennomgang til noen velger <strong>Fortsett</strong>. <strong>Stopp</strong> avslutter den for godt: det den har funnet så langt blir stående, og å fortsette betyr en ny gjennomgang.",
+      "Når en gjennomgang er ferdig, velg <strong>Gjennomgå igjen</strong> for å kjøre en ny. For å sjekke bare det som er endret, velg <strong>Delvis gjennomgang</strong> under <strong>Omfang av gjennomgang</strong> og skriv inn committen eller branchen å sammenligne med.",
+      "Velg <strong>Anmeldelser</strong> for å se alle gjennomganger: når de startet, resultatet og hvor mange funn de hadde. Velg én for å lese funnene."
     ],
     "after": [
       "Startsiden til DeepTest har en fane <strong>Prosjekter</strong> som lister hvert sikkerhetsprosjekt med siste gjennomgang, hvor stor del av repositoriet som ble sjekket, og de åpne funnene."
     ]
   },
   "tracks": {
-    "title": "Velg hva som gjennomgås",
+    "title": "Velg hva gjennomgangen av et sikkerhetsprosjekt ser på",
     "text": [
-      "En gjennomgang kjører opptil tre spor side om side. Du velger dem når du oppretter et prosjekt eller starter en gjennomgang."
+      "En gjennomgang av et sikkerhetsprosjekt kjører opptil tre spor side om side. Velg hvilke som helst når du oppretter prosjektet eller starter en gjennomgang."
     ],
     "steps": [
       "Velg <strong>Start en gjennomgang</strong> eller <strong>Gjennomgå igjen</strong>, kryss av sporene under <strong>Gjennomgangsspor</strong> og start gjennomgangen.",
-      "Vil du bare kontrollere endringer, velger du <strong>Delvis gjennomgang</strong> og skriver inn commiten eller grenen det skal sammenlignes med.",
-      "Hvert spor har sitt eget kort med framdrift og funn. <strong>Pause</strong>, <strong>Fortsett</strong>, <strong>Prøv igjen</strong> og <strong>Avbryt</strong> gjelder bare det sporet."
+      "Hvert spor har sitt eget kort med fremdrift og funn. <strong>Pause</strong>, <strong>Fortsett</strong>, <strong>Prøv igjen</strong> og <strong>Stopp</strong> gjelder bare det sporet."
     ],
     "terms": [
       {
@@ -76,24 +98,40 @@
       },
       {
         "term": "Arkitektur",
-        "meaning": "Leser hvordan delene i systemet passer sammen, og hva som avhenger av hva."
+        "meaning": "Leser hvordan delene av systemet henger sammen og hva som avhenger av hva. Det er den samme gjennomgangen et vanlig prosjekt kan ha."
       },
       {
         "term": "Decepticon",
         "meaning": "Angriper et kjørende system for å se hva som gir etter. Det kjører bare der DeepTest er satt opp for det, og bare mot mål de godkjente reglene dekker. Ellers mislykkes sporet og sier hvorfor."
       }
+    ]
+  },
+  "inference": {
+    "title": "Hvor AI-en kjører",
+    "text": [
+      "Når du starter en gjennomgang, sier <strong>Hvor AI-en kjører</strong> hva som skjer med koden din."
     ],
-    "after": [
-      "Så lenge siden viser <strong>Direkte</strong>, vises framdrift og nye funn med en gang. Spor, direkte framdrift og rapporter finnes foreløpig bare i nettappen."
+    "terms": [
+      {
+        "term": "Ekstern inferens",
+        "meaning": "Koden din sendes til AI-leverandører utenfor Nessie."
+      },
+      {
+        "term": "Nessie-inferens",
+        "meaning": "Koden din blir på Nessies egne maskiner. Dette er ikke tilgjengelig ennå, så det kan ikke velges."
+      }
     ]
   },
   "findings": {
     "title": "Les funnene",
+    "text": [
+      "Alvorlighetsgradene nedenfor er de for en sikkerhetsgjennomgang. I en arkitekturgjennomgang sier de hvor langt et problem rekker: Kritisk rammer hele systemet, Høy mye av det, Medium knytter flere deler sammen og Lav gjør én del vanskeligere å endre."
+    ],
     "steps": [
-      "Åpne prosjektet og velg <strong>Funn</strong>. Hver rad har en alvorlighetsgrad, funnet, hvor sikker DeepTest er, og sin sak.",
-      "Velg et funn. Siden starter med hva som er feil, deretter <strong>Hvor</strong>, <strong>Fiks innen</strong>, <strong>Funnet</strong> og <strong>Brutt regel</strong>.",
+      "Åpne gjennomgangen og velg <strong>Funn</strong>. Hver rad har en alvorlighetsgrad, funnet, hvor det er, og hvor sikker DeepTest er.",
+      "Velg et funn. Siden begynner med hva som er galt, deretter <strong>Hvor</strong>, <strong>Funnet</strong> og <strong>Brutt regel</strong>. Et sikkerhetsfunn har også en dato for når det må være fikset.",
       "Les <strong>Hva DeepTest fant</strong> og <strong>Bevis</strong>, koden funnet bygger på. Den sier om koden stemmer med den gjennomgåtte committen, eller om den ikke kunne sammenlignes med den.",
-      "Les <strong>Hvorfor det betyr noe</strong> og <strong>Hvordan fikse det</strong>.",
+      "Les <strong>Hvorfor det betyr noe</strong> og <strong>Hvordan fikse det</strong> når DeepTest har skrevet dem.",
       "Sjekk <strong>Annen vurdering</strong>. Funn under Høy sendes ikke til en annen vurderer."
     ],
     "terms": [
@@ -128,25 +166,35 @@
     ]
   },
   "tickets": {
-    "title": "Gjør et funn om til en sak",
+    "title": "Bestem hvilke funn som blir oppgaver",
     "text": [
-      "Et funn blir ikke en sak før noen ber om det."
+      "Ingenting kommer til en tavle før du sier det. Hvert funn starter under <strong>Å avgjøre</strong>. De andre listene er <strong>Med oppgave</strong>, <strong>Ignorert</strong> og <strong>Alle</strong>. Du kan avgjøre mens gjennomgangen fortsatt kjører."
     ],
     "steps": [
-      "Åpne funnet.",
-      "Velg <strong>Sak</strong> i toppen. Nessie oppretter en sak på sikkerhetsprosjektets tavle og åpner tavlen ved den saken.",
-      "Senere velger du <strong>Åpne sak</strong> på det samme funnet for å gå tilbake til det."
+      "For å snevre inn en lang liste, søk i den eller velg en alvorlighetsgrad. For å ta dem gruppevis, velg <strong>Gruppert etter alvorlighetsgrad</strong>, <strong>Gruppert etter regel</strong> eller <strong>Gruppert etter mappe</strong>.",
+      "Kryss av funnene, eller hele gruppene, som hører sammen. På en telefon velger du <strong>Velg</strong> først.",
+      "Velg <strong>Ignorer</strong> for å legge dem til side. Senere gjennomganger av samme kode spør ikke om dem igjen.",
+      "Velg <strong>Opprett oppgaver</strong> for å legge dem på tavlen. Uten noe avkrysset lager knappen en oppgave for hvert funn på listen.",
+      "Under <strong>Epics</strong> velger du hvordan oppgavene skal sorteres: en epic for hver alvorlighetsgrad, hver regel eller hver mappe, én for hele gjennomgangen, eller ingen.",
+      "Velg <strong>Tavle</strong> og opprett oppgavene. Hver oppgave sier hva som er galt, og hvor det finnes i koden.",
+      "Velg <strong>Åpne tavlen</strong> for å se dem."
     ],
     "after": [
-      "Sakskolonnen viser <strong>Ingen sak ennå</strong> til da, og deretter <strong>Å gjøre</strong>, <strong>Pågår</strong> eller <strong>Fikset, ikke kontrollert på nytt</strong>."
-    ]
+      "For å avgjøre ett funn, åpne det og velg <strong>Opprett oppgave</strong> eller <strong>Ignorer</strong>. Når det har en oppgave, åpner knappen den oppgaven.",
+      "For å hente tilbake et ignorert funn, kryss av under <strong>Ignorert</strong> og velg <strong>Stopp å ignorere</strong>.",
+      "Et funn beholder én oppgave så lenge oppgaven er åpen: en senere gjennomgang som finner det samme, viser den oppgaven og lager ikke en ny. Når oppgaven er avsluttet, setter en gjennomgang som fortsatt finner problemet, funnet tilbake under <strong>Å avgjøre</strong>. Listen viser hvordan arbeidet står: <strong>Å gjøre</strong>, <strong>Pågår</strong> eller <strong>Fikset, ikke kontrollert igjen</strong>."
+    ],
+    "figure": {
+      "alt": "Vinduet Opprett 35 oppgaver: sju Høy-, 21 Medium- og sju Lav-funn, sortert i én epic for hver alvorlighetsgrad, og tavlen de går til.",
+      "caption": "Før noe kommer til tavlen ser du hvor mange oppgaver det lager, og epicene de går inn i."
+    }
   },
   "coverage": {
     "title": "Se hva som ble sjekket",
     "steps": [
-      "Åpne prosjektet og velg <strong>Hva ble sjekket</strong>.",
+      "Åpne gjennomgangen og velg <strong>Hva ble sjekket</strong>.",
       "Les <strong>Filer</strong>. <strong>Sjekket</strong> er kildefiler der hver regel ble brukt, <strong>Lest for sammenheng</strong> dekker konfigurasjon, dokumentasjon og tester, og <strong>Utelatt</strong> dekker avhengigheter, generert kode, bilder og andre filer uten noe å gjennomgå.",
-      "Les <strong>Regler</strong>. For hver regel viser den stedene som ble sjekket, bestått, ikke bestått og ikke avgjort.",
+      "Les <strong>Regler</strong>. For hver regel viser den stedene som er sjekket, bestått, ikke bestått og uklare.",
       "Les <strong>Hva denne gjennomgangen ikke kan fortelle deg</strong> før du tar et rent resultat som bevis."
     ]
   },
@@ -154,15 +202,15 @@
     "title": "Få en rapport",
     "steps": [
       "Åpne prosjektet og velg <strong>Rapporter</strong>. DeepTest lager en HTML- og en JSON-rapport hver gang et spor er ferdig.",
-      "Vil du lage en til, velger du et spor og et format (HTML, JSON, Markdown eller PDF) og deretter <strong>Lag rapport</strong>.",
-      "Når det står <strong>Klar</strong>, velger du <strong>Vis</strong> for å lese den eller <strong>Last ned</strong> for å lagre den. En PDF kan bare lastes ned."
+      "Velg et format (PDF, HTML, Markdown eller JSON) og deretter <strong>Lag rapport</strong>. I et sikkerhetsprosjekt med flere spor velger du også sporet.",
+      "Når rapporten er klar, velg <strong>Last ned</strong> for å lagre den. En HTML-, Markdown- eller JSON-rapport kan også leses i Nessie med <strong>Vis</strong>."
     ],
     "after": [
       "En rapport inneholder de samme svake punktene som funnene, så del den like forsiktig."
     ]
   },
   "people": {
-    "title": "Velg hvem som kan åpne et prosjekt",
+    "title": "Velg hvem som kan åpne et sikkerhetsprosjekt",
     "steps": [
       "Åpne prosjektet og trykk på knappen <strong>Medlemmer</strong>, som viser hvor mange det er.",
       "For å legge til noen, finn dem under <strong>Personer som kan åpne det</strong> og velg <strong>Legg til i prosjektet</strong>.",
@@ -202,7 +250,7 @@
       },
       {
         "term": "Stoppet",
-        "meaning": "Gjennomgangen ble stoppet."
+        "meaning": "Noen stoppet gjennomgangen. Funnene blir stående."
       },
       {
         "term": "Mislyktes",
@@ -213,11 +261,13 @@
   "good": {
     "title": "Greit å vite",
     "items": [
-      "DeepTest leser bare repositoriet. Det sender aldri noe, åpner aldri pull requests og endrer aldri innstillinger. Koden det leser, sendes til KI-leverandørene som er nevnt i avtalen, og det sender ingenting til serverne dine med mindre organisasjonen din signerer en egen testtillatelse.",
+      "DeepTest leser bare repositoryet. Det pusher aldri, åpner ikke pull requests og endrer ikke innstillinger. Det sender ingenting til serverne dine med mindre organisasjonen din signerer en egen testfullmakt.",
       "Nessie lagrer tilgangstokenet kryptert og bruker det bare til å hente koden for gjennomganger.",
       "Bare medlemmene av et sikkerhetsprosjekt ser funnene, og hver må være bekreftet. Team- og organisasjonsadministratorer utenfor prosjektet kan ikke se dem. Funn dukker aldri opp i søk, i <strong>Kanaler</strong> eller i andre prosjekter.",
+      "Alle som kan åpne et vanlig prosjekt, ser arkitekturgjennomgangen. Å starte en, avgjøre funn og endre repositoryet krever tillatelse til å endre prosjektet.",
       "Stripe beholder bildene fra identitetskontrollen. Nessie får bare resultatet: ditt bekreftede navn og datoen.",
-      "Sikkerhetsprosjekter hører til det valgte teamet. Din bekreftede identitet og den signerte avtalen gjelder for hele organisasjonen."
+      "Sikkerhetsprosjekter hører til det valgte teamet. Din bekreftede identitet og den signerte avtalen gjelder for hele organisasjonen.",
+      "Du kan også be assistenten din i chatten om å starte en gjennomgang, fortelle hva den fant eller opprette oppgavene. Et program koblet til Nessie kan gjøre det samme via MCP-seksjonen <strong>code-reviews</strong>."
     ]
   }
 }

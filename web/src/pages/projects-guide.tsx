@@ -14,6 +14,7 @@ const tags = linkTags({
   computers: '/docs/executors',
   cto: '/docs/cto-engineering',
   dashboards: '/docs/dashboards',
+  deepTest: '/docs/deeptest',
   development: '/docs/development',
   documents: '/docs/documents',
   guests: '/docs/people#invite-a-guest',

@@ -424,9 +424,9 @@
       "summary": "Bainistigh seisiúin, eochracha rochtana agus cláir phéireáilte, seiceáil an log iniúchta agus rialaigh doiciméid a roinntear le nasc."
     },
     "deepTestGuide": {
-      "navLabel": "Athbhreithnithe slándála DeepTest",
-      "title": "Rith athbhreithniú slándála ar stóras",
-      "summary": "Fíoraigh do aitheantas, sínigh an comhaontú, lig do DeepTest stóras a athbhreithniú agus léigh an méid a aimsíonn sé."
+      "navLabel": "Athbhreithnithe cóid DeepTest",
+      "title": "Athbhreithnigh stór le DeepTest",
+      "summary": "Iarr ar DeepTest ailtireacht nó slándáil stóir a athbhreithniú, socraigh cad a cheartófar, agus athraigh na torthaí ina dticéid."
     },
     "desktopAppGuide": {
       "navLabel": "Aip deisce",

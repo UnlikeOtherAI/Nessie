@@ -424,9 +424,9 @@
       "summary": "Zarządzaj sesjami, kluczami dostępu i sparowanymi programami, sprawdzaj dziennik audytu i kontroluj udostępnianie dokumentów przez link."
     },
     "deepTestGuide": {
-      "navLabel": "Przeglądy bezpieczeństwa DeepTest",
-      "title": "Przeprowadź przegląd bezpieczeństwa repozytorium",
-      "summary": "Potwierdź swoją tożsamość, podpisz umowę, zleć DeepTest przegląd repozytorium i przeczytaj, co znalazł."
+      "navLabel": "Przeglądy kodu DeepTest",
+      "title": "Przegląd repozytorium z DeepTest",
+      "summary": "Zleć DeepTest przegląd architektury lub bezpieczeństwa repozytorium, zdecyduj, co naprawić, i zamień ustalenia w zadania."
     },
     "desktopAppGuide": {
       "navLabel": "Aplikacja desktopowa",

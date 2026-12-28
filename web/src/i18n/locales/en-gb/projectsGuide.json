@@ -8,7 +8,7 @@
   "where": {
     "title": "Where to find them",
     "items": [
-      "<strong>Projects</strong> in the main navigation lists the projects in your team. Expand one to reach its <strong>Overview</strong>, <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> and <strong>Settings</strong>.",
+      "<strong>Projects</strong> in the main navigation lists the projects in your team. Expand one to reach its <strong>Overview</strong>, <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Architecture</strong> and <strong>Settings</strong>.",
       "<strong>Browse all projects</strong>, under the list, opens the <strong>All projects</strong> page. It shows the public projects of your current team, including ones you have not joined, and the projects you are in. Protected projects you are not in are not listed, unless you are an organisation owner or admin.",
       "<strong>New project</strong>, under the list, and <strong>Create new</strong> → <strong>Project</strong> both start a new one.",
       "On a phone, use the expanded project in <strong>Projects</strong> to choose its section; see <phone>Boards and projects on a phone</phone>."
@@ -53,7 +53,7 @@
   "overview": {
     "title": "The overview",
     "text": [
-      "<strong>Overview</strong> is the project's front page. Its tiles open <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> and <strong>Settings</strong>."
+      "<strong>Overview</strong> is the project's front page. Its tiles open <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Architecture</strong>, <strong>Channels</strong>, <strong>People</strong> and <strong>Settings</strong>."
     ]
   },
   "stalled": {
@@ -116,11 +116,12 @@
     ]
   },
   "docs": {
-    "title": "Docs, conversations and dashboards",
+    "title": "Docs, conversations, dashboards and architecture",
     "items": [
       "Choose <strong>Docs</strong> under the project in the sidebar or from its <strong>Overview</strong> tile to browse its notes, spreadsheets, files and folders. See <documents>Documents</documents> for working with them.",
       "<strong>Channels</strong> on the overview opens the project's busiest conversation. To add one, go to <strong>Channels</strong> in the main navigation, open the menu on the project's row and choose <strong>Add channel to project</strong>.",
-      "<strong>Dashboards</strong> shows live numbers from the services the project connects. Start one from a <strong>Blank dashboard</strong>, or describe what you want with <strong>Ask Dashboard Designer</strong>; see <dashboards>Dashboards</dashboards>."
+      "<strong>Dashboards</strong> shows live numbers from the services the project connects. Start one from a <strong>Blank dashboard</strong>, or describe what you want with <strong>Ask Dashboard Designer</strong>; see <dashboards>Dashboards</dashboards>.",
+      "<strong>Architecture</strong> has DeepTest review the project's code and turns what you choose to fix into tickets; see <deepTest>Review a repository with DeepTest</deepTest>."
     ]
   },
   "general": {

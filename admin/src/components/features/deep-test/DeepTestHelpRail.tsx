@@ -4,12 +4,13 @@ import { PageHelpPassages } from '../../shared/PageHelpPassages'
 
 /**
  * Where the reader stands: getting access (the welcome page, the agreement,
- * the list of projects), inside a security project, or on one finding.
+ * the list of projects), inside a security project, on one finding, or in the
+ * Architecture section of any other project.
  */
-export type DeepTestHelpTopic = 'finding' | 'project' | 'start'
+export type DeepTestHelpTopic = 'architecture' | 'finding' | 'project' | 'start'
 
 const TOPICS: Record<DeepTestHelpTopic, PageHelpTopic> = {
-  finding: 'securityFinding', project: 'securityProject', start: 'deepTest',
+  architecture: 'architectureReview', finding: 'securityFinding', project: 'securityProject', start: 'deepTest',
 }
 
 /**

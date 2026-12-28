@@ -8,24 +8,15 @@ import {
   DeepTestServiceError,
   requireDeepTestClient,
   resolveDeepTestContext,
-  type DeepTestServiceDeps,
 } from '../../services/deeptest-access.js'
-import { requireAuthorizedSecurityProject } from '../../services/deeptest-projects.js'
+import { requireReviewProject } from '../../services/deeptest-review-project.js'
 import {
   mapFindingAnnouncement,
   mapJobToReview,
   mapJobTrackToPart,
 } from '../../services/deeptest-mapper.js'
+import { serviceDeps } from './deeptest-support.js'
 import type { RouteDeps } from '../types.js'
-
-const serviceDeps = (deps: RouteDeps): DeepTestServiceDeps => ({
-  prisma: deps.prisma,
-  encryptionKeyRing: deps.encryptionKeyRing,
-  personDisplays: deps.personDisplays,
-  uoaCompliance: deps.uoaDeepTestCompliance ?? null,
-  deepTestIdentity: deps.deepTestIdentity ?? null,
-  deepTestClient: deps.deepTestClient ?? null,
-})
 
 /**
  * A stream opened from the beginning gets the review's whole history. Findings and reports
@@ -45,7 +36,7 @@ const relayableCloseCode = (code: number): number =>
 
 /**
  * Live WebSocket relay: streams separate per-track updates, live finding announcements,
- * and DB report readiness from DeepTest2 into Nessie Admin under full UOA KYC + project membership checks.
+ * and DB report readiness from DeepTest2 into Nessie Admin to whoever may read the project.
  */
 export const registerDeepTestWsRoute = (app: FastifyInstance, deps: RouteDeps): void => {
   app.get('/api/v1/integrations/deeptest/projects/:projectId/ws', { websocket: true }, (socket, request) => {
@@ -91,7 +82,6 @@ export const registerDeepTestWsRoute = (app: FastifyInstance, deps: RouteDeps): 
     socket.on('close', cleanup)
     socket.on('error', cleanup)
 
-    const sDeps = serviceDeps(deps)
     // The upgrade is authenticated once, but the stream can outlive a sign-out, a
     // revoked session or a removed project member, so each check starts from the session.
     const admit = async () => {
@@ -99,8 +89,9 @@ export const registerDeepTestWsRoute = (app: FastifyInstance, deps: RouteDeps): 
       if (!current || current.actorContext.actor.actorType !== 'user') {
         throw new DeepTestServiceError(401, 'DEEPTEST_SIGN_IN_REQUIRED', 'Authentication required')
       }
-      const ctx = await resolveDeepTestContext(sDeps, current.actorContext, request.id)
-      return { ctx, project: await requireAuthorizedSecurityProject(sDeps, ctx, projectId) }
+      const service = serviceDeps(deps, current.actorContext)
+      const ctx = await resolveDeepTestContext(service, current.actorContext, request.id)
+      return { ctx, project: await requireReviewProject(service, ctx, projectId), service }
     }
     const refuse = (error: unknown) => {
       if (!closed && socket.readyState <= 1) {
@@ -114,13 +105,13 @@ export const registerDeepTestWsRoute = (app: FastifyInstance, deps: RouteDeps): 
 
     void (async () => {
       try {
-        const { ctx, project } = await admit()
-        const latest = project.securityProjectReviews[0]
+        const { ctx, project, service } = await admit()
+        const latest = project.deepTestReviews[0]
         if (!latest) {
           socket.close(4404, 'No active review for this project')
           return
         }
-        const client = requireDeepTestClient(sDeps)
+        const client = requireDeepTestClient(service)
         if (!client.wsUpgradeConfig) {
           socket.close(4503, 'Live WebSocket bridge unavailable')
           return

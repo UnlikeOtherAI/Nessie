@@ -378,8 +378,8 @@
       "htmlEdit": "Če želite urediti datoteko HTML v Dokumentih, pomočniku posredujte besedilo, ki se v datoteki pojavi samo enkrat, in besedilo, s katerim naj ga zamenja.",
       "archiveUpload": "Prosite povezanega pomočnika, naj naloži datoteko ZIP v Dokumente. Arhiv lahko shrani, ga razširi v mapo ali uvozi <code>.wf.zip</code> kot osnutek vmesnika, ki ga je mogoče urejati.",
       "rows": {
-        "boardsRead": "Projekte, table, naloge (s komentarji, datotekami, oznakami, vrstami in kontrolnimi seznami), pripravljenost in signale kakovosti projekta ter zapomnjene razvojne popravke",
-        "boardsWrite": "Ustvarjajte table v projektih, ki jih lahko urejate; ustvarjajte, urejajte, premikajte in brišite naloge in kontrolne sezname v Nessie; upravljajte preverjanja kakovosti projekta; ter beležite, preverjajte, razrešujte ali upokojujte zapomnjene razvojne popravke.",
+        "boardsRead": "Projekti, table, naloge (s komentarji, datotekami, oznakami, vrstami in kontrolnimi seznami), pripravljenost kakovosti projekta in signali, pregledi kode in njihove ugotovitve ter zapomnjene inženirske popravke",
+        "boardsWrite": "Ustvarjanje tabel v projektih, ki jih lahko urejate; ustvarjanje, urejanje, premikanje in brisanje nalog Nessie in kontrolnih seznamov; upravljanje preverjanj kakovosti projekta; zagon pregledov kode in pretvorba njihovih ugotovitev v naloge; beleženje, preverjanje, reševanje ali umik zapomnjenih inženirskih popravkov.",
         "documentsRead": "Branje dostopnih prostotov znanja, dokumentov, preglednic in tabel.",
         "documentsWrite": "Ustvarjanje dokumentnih prostorov ekipe ter urejanje dokumentov in preglednic. Spreminjanje tabel ter brisanje vrstic, stolpcev ali tabel. Upravljanje politike souporabe in preklic javnih povezav, kjer je to dovoljeno.",
         "clientsRead": "Preberite pogovore, stike, novice, poročila o dostavi in nastavitve kanalov, do katerih imate dostop.",
@@ -460,6 +460,10 @@
         "projects": {
           "title": "Projekti in tiketi",
           "covers": "Projekti, table, tiketi, kontrolni seznami, evalvacije, oznake, vrste, odvisnosti, pripravljenost kakovosti in popravki inženiringa."
+        },
+        "codeReviews": {
+          "title": "Projekti: Pregledi kode",
+          "covers": "Pregledi DeepTest arhitekture projekta ali kode varnostnega projekta: zagon, začasna ustavitev in ustavitev, branje in razvrščanje ugotovitev, prezrtje ali pretvorba v naloge in epike ter pridobivanje poročil."
         },
         "documents": {
           "title": "Dokumenti",

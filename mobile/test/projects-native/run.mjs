@@ -42,6 +42,10 @@ const swift = readdirSync(join(ios, 'Projects/Tickets')).filter(name => name.end
 const kotlin = readdirSync(join(android, 'projects/tickets')).filter(name => name.endsWith('.kt'))
   .map(name => join(android, 'projects/tickets', name)).concat(join(android, 'projects/ProjectTicketSheet.kt'))
 
+/** Every text of a locale file with its full key. */
+const leaves = (words, key) => typeof words === 'string'
+  ? [[key, words]] : Object.entries(words).flatMap(([name, inner]) => leaves(inner, `${key}.${name}`))
+
 /** The catalogues, complete in every language, and holding every key the code names. */
 function words() {
   const tables = {
@@ -56,6 +60,14 @@ function words() {
           problems.push(`${table}.xcstrings: "${key}" has no ${language}`)
         }
       }
+    }
+  }
+  // The words of a code review are the website's own, which are the ones that get corrected.
+  for (const language of LANGUAGE.filter(each => each !== 'en')) {
+    const file = new URL(`../../../admin/src/i18n/locales/${language}/deepTest.json`, import.meta.url)
+    for (const [key, words] of leaves(JSON.parse(readFileSync(file, 'utf8')), 'deepTest')) {
+      const here = tables.Projects[key]?.localizations[language]?.stringUnit?.value
+      if (here && here !== words) problems.push(`Projects.xcstrings: "${key}" is not the website's in ${language}`)
     }
   }
   // A key built from a code the server sends is checked by its prefix, since the code is unknown until it arrives.

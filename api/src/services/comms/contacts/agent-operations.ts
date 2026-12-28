@@ -9,6 +9,7 @@ import { agentHoldsCommsChannelAccess, prepareCommsAgentEndpointAuthority, teamS
   type CommsAgentChannelAccess } from '@nessie/team-admin'
 import { z } from 'zod'
 
+import { createCodeReviewsAgentOperation } from '../../deeptest-agent-operation.js'
 import { authorizeUoaRequest } from '../../uoa-request-authorization.js'
 import { visibleCommsTeamIds } from '../access.js'
 import { createCrmRecordService } from '../crm-records/service.js'
@@ -61,6 +62,7 @@ const AffiliationConfirmation = z.object({
 const toolsFor = (operation: CommsContactAgentRequest['action']['operation']): readonly string[] => {
   switch (operation) {
     case 'client_management': throw new Error('Clients management uses its own live-run admission.')
+    case 'code_reviews': throw new Error('Code reviews use their own live-run admission.')
     case 'client_task_search':
     case 'client_task_read':
     case 'client_task_people':
@@ -188,6 +190,7 @@ const authorizedAgentConversation = async (deps: RouteDeps,
 export const createCommsContactAgentOperation = (deps: RouteDeps,
   services?: { crm?: ReturnType<typeof createCrmRecordService>; workspace?: ClientsWorkspace }) => {
   const management = createClientsManagementOperation(deps, services?.workspace)
+  const codeReviews = createCodeReviewsAgentOperation(deps)
   const deepCrm = { mcpUrl: deps.config.integrations.deepCrmMcpUrl,
     identity: deps.deepCrmMcpIdentity ?? null }
   const contacts = createContactServiceDeps({ personDisplays:deps.personDisplays,prisma: deps.prisma,
@@ -209,6 +212,7 @@ export const createCommsContactAgentOperation = (deps: RouteDeps,
   }
   return async (request: CommsContactAgentRequest): Promise<unknown> => {
     if (request.action.operation === 'client_management') return management(request, request.action)
+    if (request.action.operation === 'code_reviews') return codeReviews(request, request.action)
     const sponsor = await sponsorFor(deps, request)
     const teamId = sponsor.tenant.teamId!
     const { action } = request

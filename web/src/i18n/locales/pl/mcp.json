@@ -378,8 +378,8 @@
       "htmlEdit": "Aby edytować plik HTML w Dokumentach, podaj asystentowi fragment, który występuje w pliku tylko raz, oraz tekst, który ma go zastąpić.",
       "archiveUpload": "Poproś połączonego asystenta o przesłanie pliku ZIP do Dokumentów. Może zachować archiwum, rozpakować je do folderu lub zaimportować plik <code>.wf.zip</code> jako edytowalny szkic interfejsu.",
       "rows": {
-        "boardsRead": "Projekty, tablice, zgłoszenia (wraz z komentarzami, plikami, etykietami, typami i listami kontrolnymi), gotowość i sygnały jakości projektu oraz zapamiętane poprawki inżynierskie",
-        "boardsWrite": "Tworzenie tablic w projektach, które możesz edytować; tworzenie, edytowanie, przenoszenie i usuwanie zgłoszeń oraz list kontrolnych Nessie; zarządzanie kontrolami jakości projektu; oraz zapisywanie, weryfikowanie, rozwiązywanie i wycofywanie zapamiętanych poprawek inżynierskich.",
+        "boardsRead": "Projekty, tablice, zadania (z komentarzami, plikami, etykietami, typami i listami kontrolnymi), gotowość i sygnały jakości projektu, przeglądy kodu i ich ustalenia oraz zapamiętane poprawki techniczne",
+        "boardsWrite": "Tworzenie tablic w projektach, które możesz edytować; tworzenie, edycja, przenoszenie i usuwanie zadań i list kontrolnych Nessie; zarządzanie kontrolami jakości projektu; uruchamianie przeglądów kodu i zamienianie ich ustaleń w zadania; oraz zapisywanie, weryfikowanie, rozwiązywanie lub wycofywanie zapamiętanych poprawek technicznych.",
         "documentsRead": "Odczytywanie dostępnych przestrzeni wiedzy, dokumentów, arkuszy kalkulacyjnych i tabel.",
         "documentsWrite": "Tworzenie zespołowych przestrzeni dokumentów oraz edycja dokumentów i arkuszy kalkulacyjnych. Zmiana tabel oraz usuwanie wierszy, kolumn lub tabel. Zarządzanie polityką udostępniania i cofanie publicznych linków tam, gdzie jest to dozwolone.",
         "clientsRead": "Odczytywanie rozmów, kontaktów, biuletynów, raportów dostarczenia i ustawień kanałów, do których masz dostęp.",
@@ -460,6 +460,10 @@
         "projects": {
           "title": "Projekty i zgłoszenia",
           "covers": "Projekty, tablice, zgłoszenia, listy kontrolne, oceny, etykiety, typy, zależności, gotowość jakościowa i korekty inżynierskie."
+        },
+        "codeReviews": {
+          "title": "Projekty: Przeglądy kodu",
+          "covers": "Przeglądy architektury projektu lub kodu projektu bezpieczeństwa wykonywane przez DeepTest: uruchamianie, wstrzymywanie i zatrzymywanie; czytanie i grupowanie ustaleń; ignorowanie ich lub zamienianie w zadania i epiki; oraz pobieranie raportów."
         },
         "documents": {
           "title": "Dokumenty",

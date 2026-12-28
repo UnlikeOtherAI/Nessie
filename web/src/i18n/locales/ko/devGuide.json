@@ -279,8 +279,8 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "<strong>Dev → DeepTest</strong>를 열어 저장소의 코드를 보안 약점이 있는지 검토하세요. 처음 검토하기 전에 본인 신원을 확인하고, 조직이 DeepTest 계약에 서명해야 합니다.",
-    "access": "<deepTest>저장소 보안 검토 실행하기</deepTest>에서 각 단계, 결과를 읽는 방법, 결과를 볼 수 있는 사람을 설명합니다."
+    "preview": "<strong>Dev → DeepTest</strong>를 열면 저장소의 코드를 보안 취약점 측면에서 검토하도록 맡길 수 있습니다. 첫 보안 검토 전에 신원을 확인하고, 조직이 DeepTest 이용 동의서에 서명해야 합니다. 아키텍처 검토는 이 중 아무것도 필요하지 않으며, 모든 프로젝트에서 <strong>아키텍처</strong> 아래에 실행됩니다.",
+    "access": "<deepTest>DeepTest로 저장소 검토하기</deepTest>에서 각 단계, 발견 사항을 읽는 방법, 누가 볼 수 있는지를 설명합니다."
   },
   "dashboard": {
     "title": "컴퓨터의 부하와 계정 할당량 보기",

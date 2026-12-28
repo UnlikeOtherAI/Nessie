@@ -15,6 +15,7 @@ import {
 } from '../components/features/deep-test/deep-test-paths'
 import { DeepTestWelcome } from '../components/features/deep-test/DeepTestWelcome'
 import {
+  exampleReviewProject,
   paymentsCoverage,
   paymentsFindings,
   paymentsReviews,
@@ -22,7 +23,7 @@ import {
 } from '../components/features/deep-test/example/example-data'
 import { FindingPage } from '../components/features/deep-test/FindingPage'
 import { NewSecurityProjectDialog } from '../components/features/deep-test/NewSecurityProjectDialog'
-import { SecurityReviewPage } from '../components/features/deep-test/SecurityReviewPage'
+import { ReviewPage } from '../components/features/deep-test/ReviewPage'
 import { Button } from '../components/primitives/Button'
 import { Notice } from '../components/primitives/Notice'
 import { PageBody } from '../components/shared/PageBody'
@@ -36,6 +37,7 @@ import {
   useSignDeepTestAgreement,
   useStartDeepTestKyc,
 } from '../facades/deeptest/hooks'
+import { useReviewInference } from '../facades/deeptest/review-hooks'
 import { useUsers } from '../facades/users/hooks'
 import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
 import { RedirectRoute } from '../navigation/RedirectRoute'
@@ -76,6 +78,7 @@ export const DevDeepTestPage = () => {
   const createProject = useCreateSecurityProject()
 
   const [creating, setCreating] = useState(false)
+  const inferenceQuery = useReviewInference(creating)
   const [asking, setAsking] = useState(false)
   const refreshedReturnRef = useRef(false)
 
@@ -192,6 +195,7 @@ export const DevDeepTestPage = () => {
       />
       {creating ? (
         <NewSecurityProjectDialog
+          inference={inferenceQuery.data?.options}
           onClose={() => setCreating(false)}
           onCreate={async (created) => {
             try {
@@ -268,7 +272,6 @@ export const DevDeepTestAgreementPage = () => {
 }
 
 const EXAMPLE_PROJECT = exampleProjects[0]!
-const nothing = (): void => undefined
 
 /** The example report: a finished review of sample software, for first-time visitors on the Welcome page. */
 export const DevDeepTestExamplePage = () => {
@@ -276,20 +279,17 @@ export const DevDeepTestExamplePage = () => {
   const openRoute = useOpenRoute()
   const back = useBackTo(DEEP_TEST_PATH)
   return (
-    <SecurityReviewPage
+    <ReviewPage
       backLabel={t('title')}
       coverage={paymentsCoverage}
       example
       findings={paymentsFindings}
       memberCount={4}
       onBack={back}
-      onFixAccess={nothing}
       onOpenFinding={(findingId) => {
         void openRoute(deepTestExampleFindingPath(findingId))
       }}
-      onOpenMembers={nothing}
-      onStartReview={nothing}
-      project={EXAMPLE_PROJECT}
+      project={exampleReviewProject(EXAMPLE_PROJECT)}
       reviews={paymentsReviews}
     />
   )
@@ -307,8 +307,8 @@ export const DevDeepTestExampleFindingPage = () => {
       example
       finding={finding}
       onBack={back}
-      onOpenTicket={nothing}
       projectName={EXAMPLE_PROJECT.name}
+      security
     />
   )
 }

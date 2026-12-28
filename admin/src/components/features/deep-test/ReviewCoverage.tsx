@@ -18,16 +18,18 @@ export const ReviewCoverage = ({ coverage }: { coverage: Coverage }) => {
   const count = (value: number) => <span className="tabular-nums">{words.number(value)}</span>
   return (
     <div className="grid gap-8" data-testid="deep-test-coverage">
-      <Section description={t('coverage.files.text', { total: words.number(files.total) })} title={t('coverage.files.title')}>
-        <StatGrid>
-          <StatTile detail={t('coverage.files.checkedDetail')} label={t('coverage.files.checked')}
-            value={words.number(files.checked)} />
-          <StatTile detail={t('coverage.files.contextDetail')} label={t('coverage.files.context')}
-            value={words.number(files.context)} />
-          <StatTile detail={t('coverage.files.leftOutDetail')} label={t('coverage.files.leftOut')}
-            value={words.number(files.leftOut)} />
-        </StatGrid>
-      </Section>
+      {files ? (
+        <Section description={t('coverage.files.text', { total: words.number(files.total) })} title={t('coverage.files.title')}>
+          <StatGrid>
+            <StatTile detail={t('coverage.files.checkedDetail')} label={t('coverage.files.checked')}
+              value={words.number(files.checked)} />
+            <StatTile detail={t('coverage.files.contextDetail')} label={t('coverage.files.context')}
+              value={words.number(files.context)} />
+            <StatTile detail={t('coverage.files.leftOutDetail')} label={t('coverage.files.leftOut')}
+              value={words.number(files.leftOut)} />
+          </StatGrid>
+        </Section>
+      ) : null}
 
       <Section description={t('coverage.rules.text')} title={t('coverage.rules.title')}>
         <DataTable<CoverageRule>
@@ -65,11 +67,13 @@ export const ReviewCoverage = ({ coverage }: { coverage: Coverage }) => {
         />
       </Section>
 
-      <Section title={t('coverage.limits.title')}>
-        <ul className="grid max-w-3xl list-disc gap-2 pl-5 text-sm text-[color:var(--tx2)]">
-          {coverage.limits.map((limit) => <li key={limit}>{limit}</li>)}
-        </ul>
-      </Section>
+      {coverage.limits.length ? (
+        <Section title={t('coverage.limits.title')}>
+          <ul className="grid max-w-3xl list-disc gap-2 pl-5 text-sm text-[color:var(--tx2)]">
+            {coverage.limits.map((limit) => <li key={limit}>{limit}</li>)}
+          </ul>
+        </Section>
+      ) : null}
     </div>
   )
 }

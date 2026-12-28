@@ -2,19 +2,40 @@
   "purpose": {
     "title": "Vad DeepTest är till för",
     "text": [
-      "DeepTest granskar koden i ett förråd för säkerhetsbrister och visar koden bakom varje brist. Du ansluter ett förråd, DeepTests AI-modeller läser det, och en andra, oberoende AI-granskare utmanar de allvarliga fynden innan du ser dem. DeepTest ändrar aldrig din kod."
+      "DeepTest granskar koden i ett förråd. Du kopplar förrådet, DeepTests AI-modeller läser det, och en andra, oberoende AI-granskare utmanar de allvarliga fynden innan du litar på dem. DeepTest ändrar aldrig din kod.",
+      "Det finns två slags granskningar. En arkitekturgranskning hittar det som gör programvaran svår att ändra eller trolig att gå sönder, och den körs i alla projekt. En säkerhetsgranskning hittar svagheter som någon kan använda mot dig, och den körs bara i ett säkerhetsprojekt, som få personer kan öppna."
     ]
   },
   "where": {
     "title": "Så hittar du det",
     "items": [
-      "Välj <strong>Dev</strong>, sedan <strong>DeepTest</strong>.",
+      "För en arkitekturgranskning öppnar du ett projekt under <strong>Projekt</strong> och väljer <strong>Arkitektur</strong>.",
+      "För en säkerhetsgranskning väljer du <strong>Dev</strong> och sedan <strong>DeepTest</strong>.",
       "Säkerhetsprojekt listas också i menyn <strong>Projekt</strong>, markerade med en varningstriangel. Ett lås betyder i stället att din identitet ännu inte har verifierats.",
-      "På iPhone och Android finns DeepTest under <strong>Mer</strong>, sedan <strong>Dev</strong>."
+      "På iPhone och Android finns DeepTest under <strong>Mer</strong>, sedan <strong>Dev</strong>. <strong>Arkitektur</strong> är en av flikarna överst i ett projekt."
     ]
   },
+  "architecture": {
+    "title": "Granska arkitekturen i ett projekt",
+    "text": [
+      "Alla som kan ändra ett projekt kan starta en granskning. Det kräver ingen identitetskontroll och inget avtal, och alla som kan öppna projektet ser vad den hittar."
+    ],
+    "steps": [
+      "Öppna projektet, välj <strong>Arkitektur</strong> och sedan <strong>Starta en granskning</strong>.",
+      "Första gången anger du var koden finns: <strong>GitHub</strong>, <strong>GitLab</strong> eller <strong>Annan Git-server</strong>, <strong>Förrådsadress</strong> och <strong>Gren</strong>. Ett privat förråd kräver dessutom en <strong>Skrivskyddad åtkomsttoken</strong>.",
+      "Bocka i uttalandet att din organisation äger koden, eller har skriftligt tillstånd från ägaren att granska den.",
+      "Välj <strong>Starta en granskning</strong>. Fynden visas på sidan när DeepTest bekräftar dem."
+    ],
+    "after": [
+      "En arkitekturgranskning kan också hitta säkerhetsbrister. Om bara några få personer ska se dem, granska arkitekturen i ett säkerhetsprojekt i stället: välj <strong>Arkitektur</strong> bland dess granskningsspår."
+    ],
+    "figure": {
+      "alt": "Sidan Arkitektur i ett projekt: 38 fynd, listan Att besluta om med sök och allvarlighetsgrad, och de första fynden med deras allvarlighetsgrad, fil och säkerhet.",
+      "caption": "Fynden från en arkitekturgranskning, som väntar på ett beslut."
+    }
+  },
   "before": {
-    "title": "Innan du börjar",
+    "title": "Innan din första säkerhetsgranskning",
     "text": [
       "En lista över svaga punkter i din programvara är farlig i fel händer. DeepTest kontrollerar därför vem som använder det, och din organisation godkänner vad det får användas på. Du måste vara inloggad med UnlikeOtherAI Authenticator, och DeepTest måste vara inställt på din Nessie-server.",
       "Tills du har åtkomst erbjuder sidan <strong>Öppna exempelrapporten</strong>: en färdig granskning av en påhittad betaltjänst med sju fynd, så att du kan se hur en granskning ser ut."
@@ -50,24 +71,25 @@
   "review": {
     "title": "Följ en granskning",
     "steps": [
-      "Öppna projektet. Statusen överst visar var granskningen befinner sig.",
+      "Öppna projektet och välj <strong>Arkitektur</strong> eller, i ett säkerhetsprojekt, <strong>Säkerhet</strong>. Statusen överst visar var granskningen befinner sig.",
       "Medan en granskning körs, titta på <strong>Kontroller klara</strong> för att se hur långt den har kommit. Fynd visas nedanför när DeepTest bekräftar dem.",
       "Lämna sidan om du vill. Granskningen fortsätter att köra, och en granskning av ett stort förråd kan ta flera timmar.",
-      "När en granskning är klar, välj <strong>Granska igen</strong> för att köra en till. Välj <strong>Recensioner</strong> för att se varje granskning av förrådet, när den startade, dess resultat och hur många fynd den hade."
+      "<strong>Pausa</strong> håller en granskning tills någon väljer <strong>Återuppta</strong>. <strong>Stoppa</strong> avslutar den för gott: det som hittats hittills finns kvar, och om du vill fortsätta krävs en ny granskning.",
+      "När en granskning är klar väljer du <strong>Granska igen</strong> för att köra en ny. För att bara kontrollera det som ändrats väljer du <strong>Delvis granskning</strong> under <strong>Granskningsomfång</strong> och anger committen eller grenen att jämföra med.",
+      "Välj <strong>Recensioner</strong> för att se alla granskningar, när de startade, deras resultat och hur många fynd de hade. Välj en för att läsa dess fynd."
     ],
     "after": [
       "DeepTests startsida har en flik <strong>Projekt</strong> som listar varje säkerhetsprojekt med dess senaste granskning, hur stor del av förrådet som kontrollerades och de öppna fynden."
     ]
   },
   "tracks": {
-    "title": "Välj vad som granskas",
+    "title": "Välj vad granskningen av ett säkerhetsprojekt tittar på",
     "text": [
-      "En granskning kör upp till tre spår sida vid sida. Du väljer dem när du skapar ett projekt eller startar en granskning."
+      "En granskning av ett säkerhetsprojekt kör upp till tre spår sida vid sida. Välj vilka som helst när du skapar projektet eller startar en granskning."
     ],
     "steps": [
       "Välj <strong>Starta en granskning</strong> eller <strong>Granska igen</strong>, bocka för spåren under <strong>Granskningsspår</strong> och starta granskningen.",
-      "Om du bara vill granska ändringar väljer du <strong>Delvis granskning</strong> och anger den commit eller gren som ska jämföras.",
-      "Varje spår har ett eget kort med förlopp och fynd. <strong>Pausa</strong>, <strong>Återuppta</strong>, <strong>Försök igen</strong> och <strong>Avbryt</strong> gäller bara det spåret."
+      "Varje spår har sitt eget kort med framsteg och fynd. <strong>Pausa</strong>, <strong>Återuppta</strong>, <strong>Försök igen</strong> och <strong>Stoppa</strong> gäller bara det spåret."
     ],
     "terms": [
       {
@@ -76,24 +98,40 @@
       },
       {
         "term": "Arkitektur",
-        "meaning": "Läser hur systemets delar passar ihop och vad som beror på vad."
+        "meaning": "Läser hur systemets delar hänger ihop och vad som beror av vad. Det är samma granskning som ett vanligt projekt kan ha."
       },
       {
         "term": "Decepticon",
         "meaning": "Angriper ett system i drift för att se vad som ger efter. Det körs bara där DeepTest har ställts in för det och bara mot mål som de godkända reglerna omfattar. Annars misslyckas spåret och säger varför."
       }
+    ]
+  },
+  "inference": {
+    "title": "Var AI:n körs",
+    "text": [
+      "När du startar en granskning anger <strong>Var AI:n körs</strong> vad som händer med din kod."
     ],
-    "after": [
-      "Så länge sidan visar <strong>Live</strong> syns förlopp och nya fynd direkt. Spår, liveförlopp och rapporter finns tills vidare bara i webbappen."
+    "terms": [
+      {
+        "term": "Extern inferens",
+        "meaning": "Din kod skickas till AI-leverantörer utanför Nessie."
+      },
+      {
+        "term": "Nessie-inferens",
+        "meaning": "Din kod stannar på Nessies egna maskiner. Det här finns ännu inte, så det går inte att välja."
+      }
     ]
   },
   "findings": {
     "title": "Läs fynden",
+    "text": [
+      "Allvarlighetsgraderna nedan är de för en säkerhetsgranskning. I en arkitekturgranskning anger de hur långt ett problem når: Kritisk påverkar hela systemet, Hög en stor del av det, Medel binder ihop flera delar och Låg gör en del svårare att ändra."
+    ],
     "steps": [
-      "Öppna projektet och välj <strong>Fynd</strong>. Varje rad har en allvarlighetsgrad, fyndet, hur säker DeepTest är och dess ärende.",
-      "Välj ett fynd. Sidan börjar med vad som är fel, sedan <strong>Var</strong>, <strong>Åtgärda senast</strong>, <strong>Hittad</strong> och <strong>Regel som bryts</strong>.",
+      "Öppna granskningen och välj <strong>Fynd</strong>. Varje rad visar en allvarlighetsgrad, fyndet, var det finns och hur säker DeepTest är.",
+      "Välj ett fynd. Sidan börjar med vad som är fel, sedan <strong>Var</strong>, <strong>Hittat</strong> och <strong>Regel som bryts</strong>. Ett säkerhetsfynd har dessutom ett datum för när det ska vara åtgärdat.",
       "Läs <strong>Vad DeepTest hittade</strong> och <strong>Belägg</strong>, koden som fyndet bygger på. Där står om koden stämmer med den granskade incheckningen eller inte kunde jämföras med den.",
-      "Läs <strong>Varför det spelar roll</strong> och <strong>Så åtgärdar du det</strong>.",
+      "Läs <strong>Varför det spelar roll</strong> och <strong>Så åtgärdar du det</strong> när DeepTest har skrivit dem.",
       "Kontrollera <strong>Andra åsikt</strong>. Fynd under Hög skickas inte till en andra granskare."
     ],
     "terms": [
@@ -128,25 +166,35 @@
     ]
   },
   "tickets": {
-    "title": "Gör ett fynd till ett ärende",
+    "title": "Bestäm vilka fynd som blir ärenden",
     "text": [
-      "Ett fynd blir inte ett ärende förrän någon begär det."
+      "Inget når en tavla förrän du säger till. Varje fynd börjar under <strong>Att besluta om</strong>. De andra listorna är <strong>Med ärende</strong>, <strong>Ignorerade</strong> och <strong>Alla</strong>. Du kan besluta medan granskningen fortfarande körs."
     ],
     "steps": [
-      "Öppna fyndet.",
-      "Välj <strong>Ärende</strong> i sidhuvudet. Nessie skapar ett ärende på säkerhetsprojektets tavla och öppnar tavlan vid det ärendet.",
-      "Senare, välj <strong>Öppna ärende</strong> på samma fynd för att gå tillbaka till det."
+      "För att korta en lång lista söker du i den eller väljer en allvarlighetsgrad. För att ta dem en grupp i taget väljer du <strong>Grupperat efter allvarlighetsgrad</strong>, <strong>Grupperat efter regel</strong> eller <strong>Grupperat efter mapp</strong>.",
+      "Bocka i de fynd, eller hela grupper, som hör ihop. På en telefon väljer du först <strong>Markera</strong>.",
+      "Välj <strong>Ignorera</strong> för att lägga dem åt sidan. Senare granskningar av samma kod frågar inte efter dem igen.",
+      "Välj <strong>Skapa ärenden</strong> för att lägga dem på tavlan. Om inget är ikryssat skapar knappen ett ärende för varje fynd i listan.",
+      "Under <strong>Epics</strong> väljer du hur ärendena ska sorteras: ett epic för varje allvarlighetsgrad, för varje regel eller för varje mapp, ett för hela granskningen, eller inget.",
+      "Välj <strong>Tavla</strong> och skapa ärendena. Varje ärende anger vad som är fel och var i koden det finns.",
+      "Välj <strong>Öppna tavlan</strong> för att se dem."
     ],
     "after": [
-      "Ärendekolumnen visar <strong>Inget ärende än</strong> tills dess, och därefter <strong>Att göra</strong>, <strong>Pågår</strong> eller <strong>Åtgärdad, inte omkontrollerad</strong>."
-    ]
+      "För att besluta om ett enskilt fynd öppnar du det och väljer <strong>Skapa ärende</strong> eller <strong>Ignorera</strong>. När fyndet har ett ärende öppnar knappen i stället det ärendet.",
+      "För att återföra ett ignorerat fynd markerar du det under <strong>Ignorerade</strong> och väljer <strong>Sluta ignorera</strong>.",
+      "Ett fynd behåller ett ärende så länge ärendet är öppet: en senare granskning som hittar samma sak visar det ärendet och skapar inget nytt. När ärendet är avslutat sätter en granskning som fortfarande hittar problemet tillbaka fyndet under <strong>Att besluta om</strong>. Listan visar hur arbetet står: <strong>Att göra</strong>, <strong>Pågår</strong> eller <strong>Åtgärdat, ej kontrollerat igen</strong>."
+    ],
+    "figure": {
+      "alt": "Fönstret Skapa 35 ärenden: sju Höga, 21 Medel och sju Låga fynd, sorterade i ett epic för varje allvarlighetsgrad, och tavlan de går till.",
+      "caption": "Innan något når tavlan ser du hur många ärenden det skapar och vilka epics de hamnar i."
+    }
   },
   "coverage": {
     "title": "Se vad som kontrollerades",
     "steps": [
-      "Öppna projektet och välj <strong>Vad som kontrollerades</strong>.",
+      "Öppna granskningen och välj <strong>Vad som kontrollerades</strong>.",
       "Läs <strong>Filer</strong>. <strong>Kontrollerade</strong> filer är källfiler som varje regel tillämpades på, <strong>Lästa för sammanhang</strong> omfattar konfiguration, dokumentation och tester, och <strong>Lämnade utanför</strong> omfattar beroenden, genererad kod, bilder och andra filer utan något att granska.",
-      "Läs <strong>Regler</strong>. För varje regel visar den platserna som kontrollerats, godkänts, underkänts och ännu inte avgjorts.",
+      "Läs <strong>Regler</strong>. För varje regel visas var den kontrollerades, och hur många platser som klarade, underkändes eller var oklara.",
       "Läs <strong>Vad den här granskningen inte kan säga dig</strong> innan du behandlar ett rent resultat som bevis."
     ]
   },
@@ -154,15 +202,15 @@
     "title": "Skapa en rapport",
     "steps": [
       "Öppna projektet och välj <strong>Rapporter</strong>. DeepTest skapar en HTML- och en JSON-rapport varje gång ett spår blir klart.",
-      "För att skapa en till väljer du ett spår och ett format (HTML, JSON, Markdown eller PDF) och sedan <strong>Skapa rapport</strong>.",
-      "När det står <strong>Klar</strong> väljer du <strong>Visa</strong> för att läsa den eller <strong>Ladda ned</strong> för att spara den. En PDF kan bara laddas ned."
+      "Välj ett format (PDF, HTML, Markdown eller JSON) och sedan <strong>Skapa rapport</strong>. I ett säkerhetsprojekt med flera spår väljer du spåret också.",
+      "När rapporten är klar väljer du <strong>Ladda ner</strong> för att spara den. En HTML-, Markdown- eller JSON-rapport kan också läsas i Nessie med <strong>Visa</strong>."
     ],
     "after": [
       "En rapport innehåller samma svaga punkter som fynden, så dela den lika försiktigt."
     ]
   },
   "people": {
-    "title": "Välj vem som kan öppna ett projekt",
+    "title": "Välj vem som kan öppna ett säkerhetsprojekt",
     "steps": [
       "Öppna projektet och tryck på knappen <strong>Medlemmar</strong>, som visar hur många det finns.",
       "För att lägga till någon, hitta personen under <strong>Personer som kan öppna den</strong> och välj <strong>Lägg till i projekt</strong>.",
@@ -202,7 +250,7 @@
       },
       {
         "term": "Stoppad",
-        "meaning": "Granskningen stoppades."
+        "meaning": "Någon stoppade granskningen. Dess fynd finns kvar."
       },
       {
         "term": "Misslyckad",
@@ -213,11 +261,13 @@
   "good": {
     "title": "Bra att veta",
     "items": [
-      "DeepTest läser bara förrådet. Det skickar aldrig något, öppnar inga pull requests och ändrar inga inställningar. Koden det läser skickas till AI-leverantörerna som nämns i avtalet, och det skickar ingenting till dina servrar om inte din organisation signerar ett separat testtillstånd.",
+      "DeepTest läser bara förrådet. Det skriver aldrig till förrådet, öppnar inga pull requests och ändrar inga inställningar. Det skickar inget till era servrar, om inte er organisation skriver under ett separat testningstillstånd.",
       "Nessie lagrar åtkomsttoken krypterad och använder den bara för att hämta koden till granskningar.",
       "Bara medlemmarna i ett säkerhetsprojekt ser dess fynd, och var och en måste vara verifierad. Team- och organisationsadministratörer utanför projektet kan inte se dem. Fynd visas aldrig i sökning, i <strong>Kanaler</strong> eller i andra projekt.",
+      "Alla som kan öppna ett vanligt projekt ser dess arkitekturgranskning. Att starta en, besluta om fynd och ändra förrådet kräver behörighet att ändra projektet.",
       "Stripe behåller fotona från identitetskontrollen. Nessie får bara resultatet: ditt verifierade namn och datumet.",
-      "Säkerhetsprojekt hör till det valda teamet. Din verifierade identitet och det signerade avtalet gäller för hela organisationen."
+      "Säkerhetsprojekt hör till det valda teamet. Din verifierade identitet och det signerade avtalet gäller för hela organisationen.",
+      "Du kan också be din assistent i chatten att starta en granskning, säga vad den hittade eller skapa ärendena. Ett program kopplat till Nessie kan göra samma sak via MCP-avsnittet <strong>code-reviews</strong>."
     ]
   }
 }

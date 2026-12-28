@@ -68,8 +68,9 @@ func projectsShareAccessLabel(_ access: String) -> String {
   return text == key ? access.capitalized : text
 }
 
-/// Top tab strip shared across a project's sections (`Overview`, `Board`, `Docs`, `Dashboards`, `Settings`,
-/// the web's `projectSections`) so switching sections inside a project stays one tap away on phone and iPad.
+/// Top tab strip shared across a project's sections (`Overview`, `Board`, `Docs`, `Dashboards`, `Architecture`,
+/// `Settings`, the web's `projectSections`) so switching sections inside a project stays one tap away on phone
+/// and iPad.
 /// The backlog and insights pages still open from a direct link and then have no tab of their own.
 struct ProjectSectionTabs: View {
   let projectID: String
@@ -86,6 +87,7 @@ struct ProjectSectionTabs: View {
         case .board: navigate(ProjectsRoute.project(projectID, tab: "board"))
         case .docs: navigate(ProjectsRoute.project(projectID, tab: "docs"))
         case .dashboards: navigate(ProjectsRoute.project(projectID, tab: "dashboards"))
+        case .architecture: navigate(ProjectsRoute.review(projectID, security: false))
         case .settings: navigate(ProjectsRoute.project(projectID, tab: "settings"))
         default: break
         }
@@ -98,6 +100,7 @@ struct ProjectSectionTabs: View {
       NessieTab(.board, projectsText("navigation.tileLabels.board")),
       NessieTab(.docs, projectsText("navigation.tileLabels.docs")),
       NessieTab(.dashboards, projectsText("navigation.tileLabels.dashboards")),
+      NessieTab(.architecture, projectsText("navigation.tileLabels.architecture")),
       NessieTab(.settings, projectsText("navigation.tileLabels.settings"))
     ])
   }

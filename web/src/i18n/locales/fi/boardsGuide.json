@@ -377,7 +377,7 @@
       "iPhone- ja Android-sovelluksissa on omat näkymät projekteille ja tauluille."
     ],
     "items": [
-      "Kun valitset projektin kohdasta <strong>Projektit</strong>, puhelimessa avautuu sen taulu ja tabletissa <strong>Yleiskatsaus</strong>. Yläreunan välilehdet vaihtavat projektin osioiden välillä, mukaan lukien <strong>Yleiskatsaus</strong>, <strong>Taulut</strong>, <strong>Dokumentit</strong>, <strong>Koontinäytöt</strong> ja <strong>Asetukset</strong>.",
+      "Kun valitset projektin kohdasta <strong>Projektit</strong>, puhelimessa avautuu sen taulu ja tabletissa sen <strong>Yleiskatsaus</strong>. Välilehdillä yläreunassa siirrytään projektin osiosta toiseen: <strong>Yleiskatsaus</strong>, <strong>Taulut</strong>, <strong>Dokumentit</strong>, <strong>Koontinäytöt</strong>, <strong>Arkkitehtuuri</strong> ja <strong>Asetukset</strong>.",
       "Kun projektissa on useampi taulu, niiden nimet ovat tikettien yläpuolella. Kortti- ja riirinäkymissä valitse <strong>Kaikki</strong> tai jonkin sarakkeen nimi niiden alta, niin lista rajautuu siihen sarakkeeseen.",
       "Plus-painike lisää tiketin. Taulun yläreunassa voit suodattaa sitä, avata <strong>Taulun asetukset…</strong>-valinnan ja avata valikon, jossa synkronoidaan yhdistetyt lähteet, arkistoidaan valmiit tiketit, näytetään projektin jäsenet ja luodaan <strong>Uusi taulu…</strong>. Näkyvät kohdat riippuvat taulusta ja käyttöoikeudestasi.",
       "Tiketti avautuu paneelina. Muokattuasi sen otsikkoa tai kuvausta valitse <strong>Tallenna</strong>.",

@@ -3,4 +3,4 @@ export type PageHelpTopic =
   | 'templates' | 'agent' | 'computers' | 'models' | 'modelProfiles' | 'modelPlan' | 'numbers' | 'callsOnly'
   | 'numberApplication' | 'teamNumber' | 'personalNumber' | 'emailAddresses' | 'personalEmail' | 'platformSkills'
   | 'clients' | 'websiteChat' | 'calendar' | 'newsletters' | 'signupForms' | 'newsletterBuilder' | 'outreach'
-  | 'tables' | 'deepTest' | 'securityProject' | 'securityFinding' | 'mail'
+  | 'tables' | 'deepTest' | 'securityProject' | 'securityFinding' | 'architectureReview' | 'mail'

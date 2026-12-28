@@ -279,8 +279,8 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Atveriet <strong>Dev → DeepTest</strong>, lai repozitorija kodu pārbaudītu, vai tajā nav drošības vājību. Pirms pirmās pārbaudes jūs apstiprināt savu identitāti, un jūsu organizācija paraksta DeepTest līgumu.",
-    "access": "<deepTest>Repozitorija drošības pārbaude</deepTest> izskaidro katru soli, kā lasīt atradumus un kas tos var redzēt."
+    "preview": "Atveriet <strong>Dev → DeepTest</strong>, lai repozitorija kodu pārskatītu drošības vājību atrašanai. Pirms pirmā drošības pārskata jūs apstiprināt savu identitāti, un jūsu organizācija paraksta DeepTest līgumu. Arhitektūras pārskatam nekas no tā nav vajadzīgs, un tas darbojas jebkurā projektā sadaļā <strong>Arhitektūra</strong>.",
+    "access": "<deepTest>Repozitorija pārskatīšana ar DeepTest</deepTest> izskaidro katru soli, kā lasīt atradumus un kas tos var redzēt."
   },
   "dashboard": {
     "title": "Datora slodzes un konta kvotu skatīšana",

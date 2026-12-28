@@ -279,8 +279,8 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Obre <strong>Dev → DeepTest</strong> per fer revisar el codi d’un repositori per detectar punts febles de seguretat. Abans de la primera revisió verifiques la teva identitat i la teva organització signa l’acord de DeepTest.",
-    "access": "<deepTest>Fes una revisió de seguretat d’un repositori</deepTest> explica cada pas, com llegir els resultats i qui els pot veure."
+    "preview": "Obriu <strong>Dev → DeepTest</strong> per fer que es revisi el codi d’un repositori en cerca de debilitats de seguretat. Abans de la primera revisió de seguretat verifiqueu la vostra identitat i la vostra organització signa l’acord de DeepTest. Una revisió d’arquitectura no necessita cap de les dues coses i s’executa en qualsevol projecte, sota <strong>Arquitectura</strong>.",
+    "access": "<deepTest>Revisa un repositori amb DeepTest</deepTest> explica cada pas, com llegir les troballes i qui les pot veure."
   },
   "dashboard": {
     "title": "Mira la càrrega d’un ordinador i les quotes dels comptes",

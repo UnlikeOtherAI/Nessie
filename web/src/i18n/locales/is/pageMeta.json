@@ -424,9 +424,9 @@
       "summary": "Stýrðu setum, aðgangslyklum og pöruðum forritum, skoðaðu aðgerðaskrána og stjórnaðu deilingu skjala með hlekk."
     },
     "deepTestGuide": {
-      "navLabel": "DeepTest öryggisyfirferðir",
-      "title": "Láttu fara yfir öryggi í safni",
-      "summary": "Staðfestu auðkenni þitt, undirritaðu samkomulagið, láttu DeepTest fara yfir safn og lestu það sem það finnur."
+      "navLabel": "Kóðayfirferðir DeepTest",
+      "title": "Yfirfara geymslu með DeepTest",
+      "summary": "Láttu DeepTest yfirfara arkitektúr eða öryggi geymslu, ákveddu hvað á að laga og breyttu niðurstöðunum í miða."
     },
     "desktopAppGuide": {
       "navLabel": "Skjáborðsforrit",

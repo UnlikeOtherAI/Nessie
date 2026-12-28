@@ -279,8 +279,8 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Öffnen Sie <strong>Dev → DeepTest</strong>, um den Code in einem Repository auf Sicherheitsschwächen prüfen zu lassen. Vor Ihrer ersten Prüfung bestätigen Sie Ihre Identität, und Ihre Organisation unterzeichnet die DeepTest-Vereinbarung.",
-    "access": "<deepTest>Eine Sicherheitsprüfung eines Repositorys durchführen</deepTest> erklärt jeden Schritt, wie Sie die Ergebnisse lesen und wer sie sehen kann."
+    "preview": "Öffnen Sie <strong>Dev → DeepTest</strong>, um den Code in einem Repository auf Sicherheitsschwachstellen prüfen zu lassen. Vor Ihrer ersten Sicherheitsprüfung bestätigen Sie Ihre Identität, und Ihre Organisation unterzeichnet die DeepTest-Vereinbarung. Eine Architekturprüfung braucht keines von beiden und läuft in jedem Projekt unter <strong>Architektur</strong>.",
+    "access": "<deepTest>Ein Repository mit DeepTest prüfen</deepTest> erklärt jeden Schritt, wie Sie die Befunde lesen und wer sie sehen kann."
   },
   "dashboard": {
     "title": "Die Last eines Rechners und die Kontolimits beobachten",

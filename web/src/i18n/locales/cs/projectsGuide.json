@@ -8,7 +8,7 @@
   "where": {
     "title": "Kde je najdete",
     "items": [
-      "<strong>Projekty</strong> v hlavní navigaci vypisují projekty vašeho týmu. Rozbalte jeden a dostanete se k jeho <strong>Přehledu</strong>, <strong>Nástěnkám</strong>, <strong>Dokumentům</strong>, <strong>Dashboardům</strong> a <strong>Nastavení</strong>.",
+      "<strong>Projekty</strong> v hlavní navigaci vypisuje projekty vašeho týmu. Rozbalte jeden a dostanete se k jeho <strong>Přehledu</strong>, <strong>Nástěnkám</strong>, <strong>Dokumentům</strong>, <strong>Dashboardům</strong>, <strong>Architektuře</strong> a <strong>Nastavení</strong>.",
       "<strong>Procházet všechny projekty</strong> pod seznamem otevře stránku <strong>Všechny projekty</strong>. Ukazuje veřejné projekty vašeho aktuálního týmu, včetně těch, do kterých jste se nepřipojili, a projekty, ve kterých jste. Chráněné projekty, ve kterých nejste, se nevypisují, pokud nejste vlastník nebo správce organizace.",
       "<strong>Nový projekt</strong> pod seznamem a <strong>Vytvořit nové</strong> → <strong>Projekt</strong> založí nový.",
       "V telefonu použijte rozbalený projekt v <strong>Projekty</strong> a zvolte jeho sekci; viz <phone>Nástěnky a projekty v telefonu</phone>."
@@ -53,7 +53,7 @@
   "overview": {
     "title": "Přehled",
     "text": [
-      "<strong>Přehled</strong> je úvodní stránkou projektu. Jeho dlaždice otevírají <strong>Panely</strong>, <strong>Dokumenty</strong>, <strong>Dashboardy</strong>, <strong>Kanály</strong>, <strong>Lidi</strong> a <strong>Nastavení</strong>."
+      "<strong>Přehled</strong> je titulní stránka projektu. Jeho dlaždice otevírají <strong>Nástěnky</strong>, <strong>Dokumenty</strong>, <strong>Dashboardy</strong>, <strong>Architekturu</strong>, <strong>Kanály</strong>, <strong>Lidi</strong> a <strong>Nastavení</strong>."
     ]
   },
   "stalled": {
@@ -116,11 +116,12 @@
     ]
   },
   "docs": {
-    "title": "Dokumenty, konverzace a dashboardy",
+    "title": "Dokumenty, konverzace, dashboardy a architektura",
     "items": [
       "Volbou <strong>Dokumenty</strong> pod projektem v postranním panelu nebo z jeho dlaždice <strong>Přehled</strong> procházejte poznámky, tabulky, soubory a složky. Viz <documents>Dokumenty</documents>, kde najdete práci s nimi.",
       "<strong>Kanály</strong> v přehledu otevřou nejrušnější konverzaci projektu. Chcete-li přidat další, přejděte na <strong>Kanály</strong> v hlavní navigaci, otevřete nabídku na řádku projektu a zvolte <strong>Přidat kanál do projektu</strong>.",
-      "<strong>Dashboardy</strong> ukazují živá čísla ze služeb, které projekt připojuje. Spusťte jeden z <strong>Prázdného dashboardu</strong>, nebo popište, co chcete, přes <strong>Zeptat se Dashboard Designeru</strong>; viz <dashboards>Dashboardy</dashboards>."
+      "<strong>Dashboardy</strong> ukazují živá čísla ze služeb, které projekt připojuje. Spusťte jeden z <strong>Prázdného dashboardu</strong>, nebo popište, co chcete, přes <strong>Zeptat se Dashboard Designeru</strong>; viz <dashboards>Dashboardy</dashboards>.",
+      "<strong>Architektura</strong> nechá DeepTest zkontrolovat kód projektu a to, co se rozhodnete opravit, se převede na úkoly; viz <deepTest>Zkontrolujte repozitář pomocí DeepTestu</deepTest>."
     ]
   },
   "general": {

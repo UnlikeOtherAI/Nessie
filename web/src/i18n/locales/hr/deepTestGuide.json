@@ -2,19 +2,40 @@
   "purpose": {
     "title": "Čemu služi DeepTest",
     "text": [
-      "DeepTest pregledava kod u repozitoriju tražeći sigurnosne slabosti i prikazuje kod iza svake od njih. Povežete repozitorij, AI modeli DeepTesta ga čitaju, a drugi, neovisni AI recenzent provjerava ozbiljne nalaze prije nego ih vidite. DeepTest nikada ne mijenja vaš kod."
+      "DeepTest pregledava kod u repozitoriju. Vi povežete repozitorij, AI modeli DeepTesta ga čitaju, a drugi, neovisni AI recenzent osporava ozbiljne nalaze prije nego što se oslonite na njih. DeepTest nikada ne mijenja vaš kod.",
+      "Postoje dvije vrste pregleda. Pregled arhitekture pronalazi što softver čini teškim za promjenu ili vjerojatno podložnim kvarovima, a radi u svakom projektu. Sigurnosni pregled pronalazi slabosti koje bi netko mogao iskoristiti protiv vas, a radi samo u sigurnosnom projektu, koji može otvoriti malo ljudi."
     ]
   },
   "where": {
     "title": "Gdje ga pronaći",
     "items": [
-      "Odaberite <strong>Dev</strong>, zatim <strong>DeepTest</strong>.",
+      "Za pregled arhitekture otvorite projekt pod <strong>Projekti</strong> i odaberite <strong>Arhitektura</strong>.",
+      "Za sigurnosni pregled odaberite <strong>Dev</strong>, zatim <strong>DeepTest</strong>.",
       "Sigurnosni projekti navode se i u izborniku <strong>Projekti</strong>, označeni trokutom upozorenja. Katanac znači da vaš identitet još nije potvrđen.",
-      "Na iPhoneu i Androidu DeepTest je pod <strong>Više</strong>, zatim <strong>Dev</strong>."
+      "Na iPhoneu i Androidu DeepTest se nalazi pod <strong>Više</strong>, zatim <strong>Dev</strong>. <strong>Arhitektura</strong> je jedna od kartica pri vrhu projekta."
     ]
   },
+  "architecture": {
+    "title": "Pregledajte arhitekturu projekta",
+    "text": [
+      "Svatko tko može mijenjati projekt može ga pokrenuti. Ne traži provjeru identiteta ni suglasnost, a svatko tko može otvoriti projekt vidi što je pronađeno."
+    ],
+    "steps": [
+      "Otvorite projekt, odaberite <strong>Arhitektura</strong>, zatim <strong>Pokreni pregled</strong>.",
+      "Prvi put recite gdje je kod: <strong>GitHub</strong>, <strong>GitLab</strong> ili <strong>Drugi Git poslužitelj</strong>, <strong>Adresu repozitorija</strong> i <strong>Granu</strong>. Privatni repozitorij treba i <strong>Token za pristup samo za čitanje</strong>.",
+      "Označite izjavu da vaša organizacija posjeduje kod ili ima pisanu dozvolu vlasnika za njegov pregled.",
+      "Odaberite <strong>Pokreni pregled</strong>. Nalazi se pojavljuju na stranici čim ih DeepTest potvrdi."
+    ],
+    "after": [
+      "Pregled arhitekture može pronaći i sigurnosne slabosti. Ako ih smiju vidjeti samo rijetki, pregledajte arhitekturu umjesto toga u sigurnosnom projektu: odaberite <strong>Arhitektura</strong> među njegovim trakama pregleda."
+    ],
+    "figure": {
+      "alt": "Stranica Arhitektura projekta: 38 nalaza, popis Za odluku s pretraživanjem i ozbiljnošću te prvi nalazi s ozbiljnošću, datotekom i pouzdanošću.",
+      "caption": "Nalazi pregleda arhitekture koji čekaju odluku."
+    }
+  },
   "before": {
-    "title": "Prije nego što počnete",
+    "title": "Prije prvog sigurnosnog pregleda",
     "text": [
       "Popis slabih točaka vašeg softvera opasan je u pogrešnim rukama. DeepTest zato provjerava tko ga koristi, a vaša organizacija potvrđuje na čemu smije biti korišten. Trebate biti prijavljeni s UnlikeOtherAI Authenticatorom, a DeepTest mora biti postavljen na vašem Nessie poslužitelju.",
       "Dok nemate pristup, stranica nudi <strong>Otvori primjer izvješća</strong>: gotov pregled izmišljene usluge plaćanja sa sedam nalaza, da vidite kako pregled izgleda."
@@ -50,24 +71,25 @@
   "review": {
     "title": "Pratite pregled",
     "steps": [
-      "Otvorite projekt. Status na vrhu pokazuje gdje je pregled.",
+      "Otvorite projekt i odaberite <strong>Arhitektura</strong> ili, u sigurnosnom projektu, <strong>Sigurnost</strong>. Status pri vrhu pokazuje gdje je pregled.",
       "Dok pregled traje, pratite <strong>Dovršene provjere</strong> da vidite koliko je odmakao. Nalazi se pojavljuju ispod kako ih DeepTest potvrđuje.",
       "Možete napustiti stranicu. Pregled nastavlja raditi, a pregled velikog repozitorija može trajati satima.",
-      "Kad je pregled završen, odaberite <strong>Pregledaj ponovno</strong> da pokrenete još jedan. Odaberite <strong>Recenzije</strong> da vidite svaki pregled repozitorija, kada je počeo, njegov rezultat i koliko je nalaza imao."
+      "<strong>Pauziraj</strong> zadržava pregled dok netko ne odabere <strong>Nastavi</strong>. <strong>Zaustavi</strong> ga trajno završava: nalazi pronađeni do tada ostaju, a nastavak znači novi pregled.",
+      "Kad je pregled završen, odaberite <strong>Pregledaj ponovno</strong> za novi pregled. Da provjerite samo ono što se promijenilo, odaberite <strong>Djelomični pregled</strong> pod <strong>Opseg pregleda</strong> i upišite commit ili granu za usporedbu.",
+      "Odaberite <strong>Recenzije</strong> da vidite svaki pregled: kada je počeo, njegov rezultat i koliko je nalaza imao. Odaberite jedan da pročitate njegove nalaze."
     ],
     "after": [
       "Početna stranica DeepTesta ima karticu <strong>Projekti</strong> koja navodi svaki sigurnosni projekt s njegovim zadnjim pregledom, koliko je repozitorija provjereno i otvorenim nalazima."
     ]
   },
   "tracks": {
-    "title": "Odaberite što se pregledava",
+    "title": "Odaberite što pregled sigurnosnog projekta gleda",
     "text": [
-      "Pregled istodobno izvodi do tri smjera. Birate ih kad izrađujete projekt ili pokrećete pregled."
+      "Pregled sigurnosnog projekta pokreće do tri trake usporedno. Odaberite bilo koju od njih pri stvaranju projekta ili pokretanju pregleda."
     ],
     "steps": [
       "Odaberite <strong>Pokreni pregled</strong> ili <strong>Pregledaj ponovno</strong>, označite smjerove pod <strong>Smjerovi pregleda</strong> i pokrenite pregled.",
-      "Da provjerite samo promjene, odaberite <strong>Djelomični pregled</strong> i unesite commit ili granu za usporedbu.",
-      "Svaki smjer ima svoju karticu s napretkom i nalazima. <strong>Pauziraj</strong>, <strong>Nastavi</strong>, <strong>Pokušaj ponovno</strong> i <strong>Odustani</strong> vrijede samo za taj smjer."
+      "Svaka traka ima vlastitu karticu s napretkom i nalazima. <strong>Pauziraj</strong>, <strong>Nastavi</strong>, <strong>Pokušaj ponovno</strong> i <strong>Zaustavi</strong> djeluju samo na tu traku."
     ],
     "terms": [
       {
@@ -76,24 +98,40 @@
       },
       {
         "term": "Arhitektura",
-        "meaning": "Čita kako se dijelovi sustava uklapaju i što o čemu ovisi."
+        "meaning": "Čita kako se dijelovi sustava uklapaju i što o čemu ovisi. Riječ je o istom pregledu koji može imati i običan projekt."
       },
       {
         "term": "Decepticon",
         "meaning": "Napada sustav u radu da vidi što popušta. Radi samo ondje gdje je DeepTest za to postavljen i samo protiv ciljeva koje pokrivaju odobrena pravila. Inače smjer ne uspije i kaže zašto."
       }
+    ]
+  },
+  "inference": {
+    "title": "Gdje AI radi",
+    "text": [
+      "Kad pokrenete pregled, <strong>Gdje AI radi</strong> kaže što se događa s vašim kodom."
     ],
-    "after": [
-      "Dok stranica prikazuje <strong>Uživo</strong>, napredak i novi nalazi pojavljuju se odmah. Smjerovi, napredak uživo i izvješća zasad su samo u web-aplikaciji."
+    "terms": [
+      {
+        "term": "Vanjska inferencija",
+        "meaning": "Vaš kod šalje se pružateljima AI usluga izvan Nessieja."
+      },
+      {
+        "term": "Nessie inferencija",
+        "meaning": "Vaš kod ostaje na Nessiejevim vlastitim strojevima. To još nije dostupno, pa se ne može odabrati."
+      }
     ]
   },
   "findings": {
     "title": "Čitajte nalaze",
+    "text": [
+      "Ozbiljnosti u nastavku su one sigurnosnog pregleda. U pregledu arhitekture pokazuju koliko daleko problem seže: Kritično utječe na cijeli sustav, Visoko na velik dio njega, Srednje povezuje više dijelova, a Nisko čini jedan dio težim za promjenu."
+    ],
     "steps": [
-      "Otvorite projekt i odaberite <strong>Nalazi</strong>. Svaki redak ima ozbiljnost, nalaz, koliko je DeepTest siguran i njegov zadatak.",
-      "Odaberite nalaz. Stranica počinje opisom što nije u redu, zatim <strong>Gdje</strong>, <strong>Popraviti do</strong>, <strong>Pronađeno</strong> i <strong>Prekršeno pravilo</strong>.",
+      "Otvorite pregled i odaberite <strong>Nalazi</strong>. Svaki redak ima ozbiljnost, nalaz, mjesto i koliko je DeepTest siguran.",
+      "Odaberite nalaz. Stranica počinje time što nije u redu, zatim <strong>Gdje</strong>, <strong>Pronađeno</strong> i <strong>Pravilo prekršeno</strong>. Sigurnosni nalaz ima i rok do kojeg ga treba popraviti.",
       "Pročitajte <strong>Što je DeepTest pronašao</strong> i <strong>Dokaze</strong>, kod na kojem se nalaz temelji. Piše održava li se kod u skladu s pregledanim commitom ili se nije mogao usporediti s njim.",
-      "Pročitajte <strong>Zašto je važno</strong> i <strong>Kako to popraviti</strong>.",
+      "Pročitajte <strong>Zašto je važno</strong> i <strong>Kako to popraviti</strong> kada ih DeepTest napiše.",
       "Provjerite <strong>Drugo mišljenje</strong>. Nalazi ispod Visoke ozbiljnosti ne šalju se drugom recenzentu."
     ],
     "terms": [
@@ -128,25 +166,35 @@
     ]
   },
   "tickets": {
-    "title": "Pretvorite nalaz u zadatak",
+    "title": "Odlučite koji nalazi postaju tiketi",
     "text": [
-      "Nalaz ne postaje zadatak dok ga netko ne zatraži."
+      "Ništa ne stiže na ploču dok to ne kažete. Svaki nalaz počinje pod <strong>Za odluku</strong>. Ostali popisi su <strong>S tiketom</strong>, <strong>Zanemareni</strong> i <strong>Sve</strong>. Možete odlučivati dok pregled još traje."
     ],
     "steps": [
-      "Otvorite nalaz.",
-      "Odaberite <strong>Zadatak</strong> u zaglavlju. Nessie stvara zadatak na ploči sigurnosnog projekta i otvara ploču na tom zadatku.",
-      "Kasnije odaberite <strong>Otvori zadatak</strong> na istom nalazu da se vratite na njega."
+      "Da suzite dugi popis, pretražite ga ili odaberite ozbiljnost. Da ga obrađujete grupu po grupu, odaberite <strong>Grupirano po ozbiljnosti</strong>, <strong>Grupirano po pravilu</strong> ili <strong>Grupirano po mapi</strong>.",
+      "Označite nalaze, ili cijele grupe, koji spadaju zajedno. Na telefonu prvo odaberite <strong>Odaberi</strong>.",
+      "Odaberite <strong>Zanemari</strong> da ih stavite na stranu. Kasniji pregledi istog koda o njima više neće pitati.",
+      "Odaberite <strong>Stvori tikete</strong> da ih stavite na ploču. Bez ičega označenog, gumb stvara tiket za svaki nalaz na popisu.",
+      "Pod <strong>Epici</strong> odaberite kako sortirati tikete: epic za svaku ozbiljnost, svako pravilo ili svaku mapu, jedan za cijeli pregled ili nijedan.",
+      "Odaberite <strong>Ploču</strong> i stvorite tikete. Svaki tiket navodi što nije u redu i gdje je u kodu.",
+      "Odaberite <strong>Otvori ploču</strong> da ih vidite."
     ],
     "after": [
-      "Stupac zadataka prikazuje <strong>Nema zadatka još</strong> dok se ne stvori, a poslije <strong>Za napraviti</strong>, <strong>U tijeku</strong> ili <strong>Popravljeno, nije ponovno provjereno</strong>."
-    ]
+      "Za odluku o jednom nalazu otvorite ga i odaberite <strong>Stvori tiket</strong> ili <strong>Zanemari</strong>. Kad ima tiket, gumb otvara taj tiket.",
+      "Da vratite zanemareni nalaz, označite ga pod <strong>Zanemareni</strong> i odaberite <strong>Prestani zanemarivati</strong>.",
+      "Nalaz zadržava jedan tiket dok je taj tiket otvoren: kasniji pregled koji pronađe isto prikazuje taj tiket i ne stvara novi. Kad je tiket završen, pregled koji i dalje pronalazi problem vraća ga pod <strong>Za odluku</strong>. Popis pokazuje stanje posla: <strong>Za napraviti</strong>, <strong>U tijeku</strong> ili <strong>Popravljeno, nije ponovno provjereno</strong>."
+    ],
+    "figure": {
+      "alt": "Prozor Stvori 35 tiketa: sedam Visokih, 21 Srednji i sedam Niskih nalaza, razvrstanih u jedan epic za svaku ozbiljnost, te ploča na koju idu.",
+      "caption": "Prije nego što išta stigne na ploču, vidite koliko tiketa stvara i u koje epice idu."
+    }
   },
   "coverage": {
     "title": "Pogledajte što je provjereno",
     "steps": [
-      "Otvorite projekt i odaberite <strong>Što je provjereno</strong>.",
+      "Otvorite pregled i odaberite <strong>Što je provjereno</strong>.",
       "Pročitajte <strong>Datoteke</strong>. <strong>Provjerene</strong> datoteke su izvorne datoteke na koje je primijenjeno svako pravilo, <strong>Pročitano radi konteksta</strong> obuhvaća konfiguraciju, dokumentaciju i testove, a <strong>Izostavljeno</strong> obuhvaća ovisnosti, generirani kod, slike i druge datoteke bez ičega za pregled.",
-      "Pročitajte <strong>Pravila</strong>. Za svako pravilo prikazuje mjesta provjerena, prošla, neuspjela i neodlučena.",
+      "Pročitajte <strong>Pravila</strong>. Za svako pravilo prikazuje mjesta koja su provjerena, prošla, pala i nejasna.",
       "Pročitajte <strong>Što vam ovaj pregled ne može reći</strong> prije nego čisti rezultat smatrate dokazom."
     ]
   },
@@ -154,15 +202,15 @@
     "title": "Izradite izvješće",
     "steps": [
       "Otvorite projekt i odaberite <strong>Izvješća</strong>. DeepTest izradi HTML i JSON izvješće svaki put kad smjer završi.",
-      "Za još jedno odaberite smjer i oblik (HTML, JSON, Markdown ili PDF), a zatim <strong>Izradi izvješće</strong>.",
-      "Kad piše <strong>Spremno</strong>, odaberite <strong>Prikaži</strong> da ga pročitate ili <strong>Preuzmi</strong> da ga spremite. PDF se može samo preuzeti."
+      "Odaberite format (PDF, HTML, Markdown ili JSON), zatim <strong>Izradi izvješće</strong>. U sigurnosnom projektu s više traka odaberite i traku.",
+      "Kad je izvješće spremno, odaberite <strong>Preuzmi</strong> da ga spremite. HTML, Markdown ili JSON izvješće može se čitati i u Nessieju pomoću <strong>Prikaz</strong>."
     ],
     "after": [
       "Izvješće navodi iste slabe točke kao i nalazi, zato ga dijelite jednako oprezno."
     ]
   },
   "people": {
-    "title": "Odaberite tko može otvoriti projekt",
+    "title": "Odaberite tko može otvoriti sigurnosni projekt",
     "steps": [
       "Otvorite projekt i pritisnite gumb <strong>Članovi</strong>, koji pokazuje koliko ih ima.",
       "Da dodate nekoga, pronađite ga pod <strong>Osobe koje ga mogu otvoriti</strong> i odaberite <strong>Dodaj u projekt</strong>.",
@@ -202,7 +250,7 @@
       },
       {
         "term": "Zaustavljeno",
-        "meaning": "Pregled je zaustavljen."
+        "meaning": "Netko je zaustavio pregled. Njegovi nalazi ostaju."
       },
       {
         "term": "Neuspjelo",
@@ -213,11 +261,13 @@
   "good": {
     "title": "Dobro je znati",
     "items": [
-      "DeepTest samo čita repozitorij. Nikada ne šalje promjene, ne otvara pull requestove niti mijenja postavke. Kod koji čita šalje se AI pružateljima navedenima u ugovoru, a ništa ne šalje vašim poslužiteljima osim ako vaša organizacija ne potpiše zasebno odobrenje za testiranje.",
+      "DeepTest samo čita repozitorij. Nikada ne šalje promjene, ne otvara pull requeste i ne mijenja postavke. Ne šalje ništa na vaše poslužitelje, osim ako vaša organizacija ne potpiše zasebno odobrenje za testiranje.",
       "Nessie čuva token za pristup šifriran i koristi ga samo za dohvaćanje koda za preglede.",
       "Nalaze sigurnosnog projekta vide samo članovi tog projekta, a svaki mora biti potvrđen. Administratori tima i organizacije izvan projekta ne mogu ih vidjeti. Nalazi se nikada ne pojavljuju u pretrazi, u <strong>Kanali</strong> ili u drugim projektima.",
+      "Svatko tko može otvoriti običan projekt vidi njegov pregled arhitekture. Pokretanje pregleda, odlučivanje o nalazima i mijenjanje repozitorija zahtijevaju dopuštenje za izmjenu projekta.",
       "Stripe čuva fotografije iz provjere identiteta. Nessie dobiva samo rezultat: vaše potvrđeno ime i datum.",
-      "Sigurnosni projekti pripadaju odabranom timu. Vaš potvrđeni identitet i potpisani ugovor vrijede za cijelu organizaciju."
+      "Sigurnosni projekti pripadaju odabranom timu. Vaš potvrđeni identitet i potpisani ugovor vrijede za cijelu organizaciju.",
+      "U razgovoru možete i asistenta zamoliti da pokrene pregled, kaže što je pronašao ili napravi tikete. Program povezan s Nessiejem može obaviti isto preko odjeljka MCP <strong>code-reviews</strong>."
     ]
   }
 }

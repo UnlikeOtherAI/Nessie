@@ -424,9 +424,9 @@
       "summary": "Menaxhoni seancat, çelësat e aksesit dhe programet e çiftuara, kontrolloni regjistrin e auditimit dhe kontrolloni ndarjen e dokumenteve me lidhje."
     },
     "deepTestGuide": {
-      "navLabel": "Rishikimet e sigurisë me DeepTest",
-      "title": "Bëni një rishikim sigurie të një depoje",
-      "summary": "Verifikoni identitetin tuaj, nënshkruani marrëveshjen, kërkoni që DeepTest të rishikojë një depo dhe lexoni çfarë gjen."
+      "navLabel": "Shqyrtimet e kodit me DeepTest",
+      "title": "Shqyrto një depo me DeepTest",
+      "summary": "Lëre DeepTest të shqyrtojë arkitekturën ose sigurinë e një depoje, vendos çfarë të rregullohet dhe shndërroji gjetjet në kartela."
     },
     "desktopAppGuide": {
       "navLabel": "Aplikacioni desktop",

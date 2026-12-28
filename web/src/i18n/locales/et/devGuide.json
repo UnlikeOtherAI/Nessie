@@ -279,8 +279,8 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Ava <strong>Dev → DeepTest</strong>, et lasta repositooriumi kood üle vaadata turvanõrkuste suhtes. Enne esimest ülevaatust kinnitad oma isikut ja sinu organisatsioon kirjutab alla DeepTesti lepingule.",
-    "access": "<deepTest>Repositooriumi turvaülevaatuse tegemine</deepTest> selgitab iga sammu, kuidas leide lugeda ja kes neid näha saavad."
+    "preview": "Ava <strong>Dev → DeepTest</strong>, et lasta repositooriumi kood üle vaadata turvanõrkuste suhtes. Enne esimest turvaülevaatust kinnitad oma isikut ja su organisatsioon kirjutab alla DeepTesti lepingule. Arhitektuuri ülevaatus ei nõua kumbagi ning töötab igas projektis jaotises <strong>Arhitektuur</strong>.",
+    "access": "<deepTest>Vaata repositooriumi DeepTestiga üle</deepTest> selgitab iga sammu, seda, kuidas leide lugeda, ja seda, kes neid näha saavad."
   },
   "dashboard": {
     "title": "Jälgi arvuti koormust ja konto limiite",

@@ -8,7 +8,7 @@
   "where": {
     "title": "Unde le găsiți",
     "items": [
-      "<strong>Proiecte</strong> din navigarea principală listează proiectele echipei dvs. Extindeți unul ca să ajungeți la <strong>Prezentare generală</strong>, <strong>Tablouri</strong>, <strong>Documente</strong>, <strong>Tablouri de bord</strong> și <strong>Setări</strong>.",
+      "<strong>Proiecte</strong> din navigarea principală listează proiectele echipei dvs. Extindeți unul pentru a ajunge la <strong>Prezentare generală</strong>, <strong>Tablouri</strong>, <strong>Documente</strong>, <strong>Tablouri de bord</strong>, <strong>Arhitectură</strong> și <strong>Setări</strong>.",
       "<strong>Răsfoiește toate proiectele</strong>, sub listă, deschide pagina <strong>Toate proiectele</strong>. Arată proiectele publice ale echipei dumneavoastră curente, inclusiv cele la care nu v-ați alăturat, și proiectele în care sunteți. Proiectele protejate în care nu sunteți nu apar în listă, decât dacă sunteți proprietar sau administrator al organizației.",
       "<strong>Proiect nou</strong>, sub listă, și <strong>Creați nou</strong> → <strong>Proiect</strong> încep unul nou.",
       "Pe telefon, folosiți proiectul extins din <strong>Proiecte</strong> ca să alegeți secțiunea lui; vedeți <phone>Panouri și proiecte pe telefon</phone>."
@@ -53,7 +53,7 @@
   "overview": {
     "title": "Prezentarea generală",
     "text": [
-      "<strong>Overview</strong> este prima pagină a proiectului. Plăcile sale deschid <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> și <strong>Settings</strong>."
+      "<strong>Prezentare generală</strong> este pagina de start a proiectului. Plăcile ei deschid <strong>Tablouri</strong>, <strong>Documente</strong>, <strong>Tablouri de bord</strong>, <strong>Arhitectură</strong>, <strong>Canale</strong>, <strong>Persoane</strong> și <strong>Setări</strong>."
     ]
   },
   "stalled": {
@@ -116,11 +116,12 @@
     ]
   },
   "docs": {
-    "title": "Documente, conversații și tablouri de bord",
+    "title": "Documente, conversații, tablouri de bord și arhitectură",
     "items": [
       "Alegeți <strong>Docs</strong> sub proiect din bara laterală sau din panoul <strong>Overview</strong> pentru a-și răsfoi notele, foile de calcul, fișierele și folderele. Consultați <documents>Documents</documents> pentru a lucra cu ele.",
       "<strong>Canale</strong> din prezentarea generală deschide cea mai aglomerată conversație a proiectului. Ca să adăugați una, mergeți la <strong>Canale</strong> din navigarea principală, deschideți meniul rândului proiectului și alegeți <strong>Add channel to project</strong>.",
-      "<strong>Tablouri de bord</strong> arată cifre live din serviciile conectate de proiect. Porniți unul dintr-un <strong>Tablou de bord gol</strong>, sau descrieți ce doriți cu <strong>Întrebați Dashboard Designer</strong>; vedeți <dashboards>Tablouri de bord</dashboards>."
+      "<strong>Tablouri de bord</strong> arată cifre live din serviciile conectate de proiect. Porniți unul dintr-un <strong>Tablou de bord gol</strong>, sau descrieți ce doriți cu <strong>Întrebați Dashboard Designer</strong>; vedeți <dashboards>Tablouri de bord</dashboards>.",
+      "<strong>Arhitectură</strong> îl lasă pe DeepTest să revizuiască codul proiectului, iar ce alegeți să remediați devine tichete; vedeți <deepTest>Revizuiți un depozit cu DeepTest</deepTest>."
     ]
   },
   "general": {

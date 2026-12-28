@@ -279,8 +279,8 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Åbn <strong>Dev → DeepTest</strong> for at få koden i et repository gennemgået for sikkerhedssvagheder. Før din første gennemgang bekræfter du din identitet, og din organisation underskriver DeepTest-aftalen.",
-    "access": "<deepTest>Kør en sikkerhedsgennemgang af et repository</deepTest> forklarer hvert trin, hvordan man læser resultaterne, og hvem der kan se dem."
+    "preview": "Åbn <strong>Dev → DeepTest</strong> for at få koden i et repository gennemgået for sikkerhedssvagheder. Før din første sikkerhedsgennemgang bekræfter du din identitet, og din organisation underskriver DeepTest-aftalen. En arkitekturgennemgang kræver ingen af delene, og den kører i alle projekter under <strong>Arkitektur</strong>.",
+    "access": "<deepTest>Gennemgå et repository med DeepTest</deepTest> forklarer hvert trin, hvordan man læser fundene, og hvem der kan se dem."
   },
   "dashboard": {
     "title": "Følg en computers belastning og kontokvoter",

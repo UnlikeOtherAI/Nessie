@@ -424,9 +424,9 @@
       "summary": "Pārvaldiet sesijas, piekļuves atslēgas un sapārotās programmas, pārbaudiet auditācijas žurnālu un kontrolējiet dokumentu koplietošanu pēc saites."
     },
     "deepTestGuide": {
-      "navLabel": "DeepTest drošības pārskati",
-      "title": "Veiciet repozitorija drošības pārskatu",
-      "summary": "Pārbaudiet savu identitāti, parakstiet vienošanos, lūdziet DeepTest pārskatīt repozitoriju un izlasiet, ko tas atrod."
+      "navLabel": "DeepTest koda pārskati",
+      "title": "Repozitorija pārskatīšana ar DeepTest",
+      "summary": "Liekiet DeepTest pārskatīt repozitorija arhitektūru vai drošību, izlemiet, ko labot, un pārvērtiet atradumus uzdevumos."
     },
     "desktopAppGuide": {
       "navLabel": "Darbvirsmas lietotne",

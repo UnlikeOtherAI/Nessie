@@ -10,6 +10,7 @@ const CHECKS = [
   ['node', 'mobile/test/clients-record-finance/run.mjs'],
   ['node', 'mobile/test/clients-routes/run.mjs'],
   ['node', 'mobile/test/dashboard-arrange/run.mjs'],
+  ['node', 'mobile/test/deep-test-native/run.mjs'],
   ['node', 'mobile/test/dev-monitor/run.mjs'],
   ['node', 'mobile/test/dev-native/run.mjs'],
   ['node', 'mobile/test/docs-native/run.mjs'],

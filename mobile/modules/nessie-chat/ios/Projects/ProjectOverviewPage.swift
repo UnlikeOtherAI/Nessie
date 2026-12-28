@@ -155,6 +155,11 @@ struct ProjectOverviewPage: View {
           }
           ProjectDoorwayRows(api: api, projectID: projectID, navigate: navigate)
           NessieListRow(
+            projectsText("navigation.tileLabels.architecture"),
+            leading: .icon(.ruler),
+            accessory: .chevron
+          ) { navigate(ProjectsRoute.review(projectID, security: false)) }
+          NessieListRow(
             projectsText("navigation.tileLabels.settings"),
             leading: .icon(.settings),
             accessory: .chevron

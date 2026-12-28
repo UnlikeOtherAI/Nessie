@@ -8,7 +8,7 @@
   "where": {
     "title": "Di mana menemukannya",
     "items": [
-      "<strong>Proyek</strong> di navigasi utama mencantumkan proyek di tim Anda. Perluas salah satunya untuk menjangkau <strong>Ikhtisar</strong>, <strong>Papan</strong>, <strong>Dokumen</strong>, <strong>Dasbor</strong>, dan <strong>Pengaturan</strong>-nya.",
+      "<strong>Proyek</strong> di navigasi utama mencantumkan proyek di tim Anda. Buka salah satunya untuk sampai ke <strong>Ikhtisar</strong>, <strong>Papan</strong>, <strong>Dokumen</strong>, <strong>Dasbor</strong>, <strong>Arsitektur</strong> dan <strong>Pengaturan</strong>.",
       "<strong>Jelajahi semua proyek</strong>, di bawah daftar, membuka halaman <strong>Semua proyek</strong>. Halaman ini menampilkan proyek publik dari tim Anda saat ini, termasuk yang belum Anda ikuti, dan proyek yang Anda ikuti. Proyek terlindungi yang tidak Anda ikuti tidak ditampilkan, kecuali Anda pemilik atau admin organisasi.",
       "<strong>Proyek baru</strong>, di bawah daftar, dan <strong>Buat baru</strong> → <strong>Proyek</strong> sama-sama memulai proyek baru.",
       "Di ponsel, gunakan proyek yang diperluas di <strong>Proyek</strong> untuk memilih bagiannya; lihat <phone>Papan dan proyek di ponsel</phone>."
@@ -53,7 +53,7 @@
   "overview": {
     "title": "Ikhtisar",
     "text": [
-      "<strong>Ikhtisar</strong> adalah halaman depan proyek. Petaknya membuka <strong>Board</strong>, <strong>Dokumen</strong>, <strong>Dasbor</strong>, <strong>Kanal</strong>, <strong>Orang</strong>, dan <strong>Pengaturan</strong>."
+      "<strong>Ikhtisar</strong> adalah halaman depan proyek. Kartu-kartunya membuka <strong>Papan</strong>, <strong>Dokumen</strong>, <strong>Dasbor</strong>, <strong>Arsitektur</strong>, <strong>Kanal</strong>, <strong>Orang</strong> dan <strong>Pengaturan</strong>."
     ]
   },
   "stalled": {
@@ -116,11 +116,12 @@
     ]
   },
   "docs": {
-    "title": "Dokumen, percakapan, dan dasbor",
+    "title": "Dokumen, percakapan, dasbor dan arsitektur",
     "items": [
       "Pilih <strong>Dokumen</strong> di bawah proyek pada sidebar atau dari petak <strong>Ikhtisar</strong> untuk menelusuri catatan, spreadsheet, file, dan foldernya. Lihat <documents>Dokumen</documents> untuk cara menggunakannya.",
       "<strong>Saluran</strong> di ikhtisar membuka percakapan proyek yang paling sibuk. Untuk menambahkan satu, buka <strong>Saluran</strong> di navigasi utama, buka menu pada baris proyek, lalu pilih <strong>Tambahkan saluran ke proyek</strong>.",
-      "<strong>Dasbor</strong> menampilkan angka langsung dari layanan yang dihubungkan proyek. Mulai dari <strong>Dasbor kosong</strong>, atau jelaskan apa yang Anda inginkan dengan <strong>Tanyakan kepada Perancang Dasbor</strong>; lihat <dashboards>Dasbor</dashboards>."
+      "<strong>Dasbor</strong> menampilkan angka langsung dari layanan yang dihubungkan proyek. Mulai dari <strong>Dasbor kosong</strong>, atau jelaskan apa yang Anda inginkan dengan <strong>Tanyakan kepada Perancang Dasbor</strong>; lihat <dashboards>Dasbor</dashboards>.",
+      "<strong>Arsitektur</strong> meminta DeepTest meninjau kode proyek dan mengubah apa pun yang Anda pilih untuk diperbaiki menjadi tiket; lihat <deepTest>Tinjau repositori dengan DeepTest</deepTest>."
     ]
   },
   "general": {

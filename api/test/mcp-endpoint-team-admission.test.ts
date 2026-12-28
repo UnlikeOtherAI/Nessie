@@ -533,7 +533,7 @@ test('the HTTP endpoint lists discovery and runner tools and returns selected sc
     sections: { id: string; title: string; when: string; missingScopes: string[]; tools?: unknown }[]
   }
   assert.deepEqual(sections.map(section => section.id), [
-    'projects', 'documents', 'spreadsheets', 'approvals', 'agents', 'calendar', 'builds', 'coding-sessions',
+    'projects', 'code-reviews', 'documents', 'spreadsheets', 'approvals', 'agents', 'calendar', 'builds', 'coding-sessions',
     'finance-cash', 'finance-billing', 'finance-payables', 'finance-ledger', 'finance-reports',
     'website', 'mail', 'channels-inbox',
     'clients-inbox', 'clients-outbox', 'clients-signatures', 'clients-contacts', 'clients-crm',

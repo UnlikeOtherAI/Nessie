@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { BUILTIN_TOOL_DEFINITIONS, LIVE_PROGRESS_START_TOOL_ID, MEMORY_SAVE_TOOL_ID } from '@nessie/runtime'
+import { CODE_REVIEWS_READ_TOOL_ID } from '@nessie/schemas'
 
 import type { McpToolset } from '../mcp-toolset.js'
 import { createRunToolCatalog } from '../tool-catalog-adapter.js'
@@ -15,9 +16,10 @@ const started = (contextWindowTokens: number, liveRequester: boolean, held = BUI
   holdStartupTools(catalog, { liveRequester, ticketWork })
   return catalog
 }
-const HELPING = [MEMORY_SAVE_TOOL_ID, ...HELPING_HAND_TOOL_IDS, 'kelpie_browsers', LIVE_PROGRESS_START_TOOL_ID]
+const HELPING = [MEMORY_SAVE_TOOL_ID, ...HELPING_HAND_TOOL_IDS, 'kelpie_browsers', LIVE_PROGRESS_START_TOOL_ID,
+  CODE_REVIEWS_READ_TOOL_ID]
 
-test('a person talking to the agent finds memory, help, the report offer and live progress loaded', () => {
+test('a person talking to the agent finds memory, help, the report offer, live progress and code reviews loaded', () => {
   const { activeIds } = started(128_000, true).snapshot()
   for (const id of ['memory_search', 'system_tool_feedback', ...HELPING]) assert.ok(activeIds.includes(id), id)
 })
@@ -45,7 +47,10 @@ test('a small model keeps what it already held, and loads the rest when it needs
   assert.ok(catalog.isActive('memory_search'))
   const left = HELPING.filter((id) => !catalog.isActive(id))
   assert.ok(left.length > 0, 'the window is too small for all of them')
-  for (const id of left) assert.equal(catalog.execute({ action: 'load', operationIds: [id] }).success, true, id)
+  // Reading code reviews is larger than all the room this model has for schemas: `capability_use` does it instead.
+  const fits = left.filter((id) => id !== CODE_REVIEWS_READ_TOOL_ID)
+  for (const id of fits) assert.equal(catalog.execute({ action: 'load', operationIds: [id] }).success, true, id)
+  assert.equal(started(16_384, true).execute({ action: 'load', operationIds: [CODE_REVIEWS_READ_TOOL_ID] }).success, true)
 })
 
 test('an operation the run withheld is not brought back', () => {
