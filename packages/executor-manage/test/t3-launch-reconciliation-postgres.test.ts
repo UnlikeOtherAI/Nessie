@@ -5,8 +5,9 @@ import { t3BrokerFixture } from './t3-broker.fixture.js'
 import { lockExecutorConnection } from '../src/executor-daemon-proof.js'
 import { readT3LaunchAttempt, requireUnrecordedT3Launch } from '../src/t3-session/broker/launch-attempt.js'
 import { expireT3Deliveries } from '../src/t3-session/receipts/expiry.js'
-import { acknowledgeT3RelayFrame, cancelT3Relay } from '../src/t3-session/broker/reader.js'
-import type { T3BrokerDeps } from '../src/t3-session/broker/exchange.js'
+import { acknowledgeT3RelayFrame, cancelT3Reader, cancelT3Relay } from '../src/t3-session/broker/reader.js'
+import { exchangeExecutorT3Operations, type T3BrokerDeps } from '../src/t3-session/broker/exchange.js'
+import { activeT3Relay } from '../src/t3-session/broker/retire.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -20,15 +21,26 @@ databaseTest('launch mailbox survives acknowledgement or caller disconnect until
     const relay = await f.prisma.executorT3Relay.create({ data: { ...identity, readerId: randomUUID(),
       connectionEpoch: 1n, runtimeGeneration: 'runtime:1', stream: false, final: true, state: 'responding',
       requestCiphertext: 'fixture-request', responseCiphertext: 'fixture-response', responseBytes: 16,
-      responseOrdinal: 1, authorityReference: { fixture: 'not-authority' },
+      responseOrdinal: 0, authorityReference: { fixture: 'not-authority' },
       requestDigest: 'hmac-sha256:' + 'a'.repeat(64), fingerprintKeyVersion: 'fixture',
       expiresAt: new Date(Date.now() + 60_000) } })
     if (disconnect) await cancelT3Relay(deps, relay, true)
-    else await acknowledgeT3RelayFrame(deps, relay, 1, true)
+    else await acknowledgeT3RelayFrame(deps, relay, 0, true)
+    await acknowledgeT3RelayFrame(deps, relay, 0, true)
+    await cancelT3Relay(deps, relay)
+    await cancelT3Reader(deps, relay.readerId)
+    assert.equal(await f.prisma.executorT3Relay.count({ where: { executorId: f.executorId, ...activeT3Relay } }), 0)
+    const target = { environmentId: f.environmentId, correlationId: relay.correlationId,
+      runtimeGeneration: relay.runtimeGeneration }
+    const exchange = await exchangeExecutorT3Operations(deps, f.signed('t3_operations', {
+      operation: 't3.operations.exchange', frames: [], runtimes: [], active: [target],
+    }), f.now)
+    assert.deepEqual(exchange.offers, [])
+    assert.deepEqual(exchange.controls, [{ ...target, state: 'cancel', nextOrdinal: 0 }])
     const attempt = await f.prisma.$transaction(tx => readT3LaunchAttempt(tx, identity))
-    assert.equal(attempt.relay?.state, 'complete')
-    assert.equal(attempt.relay?.acknowledgedOrdinal, 1)
-    assert.equal(attempt.relay?.requestCiphertext, relay.requestCiphertext)
+    assert.equal(attempt.relay?.state, 'responding')
+    assert.equal(attempt.relay?.acknowledgedOrdinal, 0)
+    assert.equal(attempt.relay?.requestCiphertext, null)
     assert.equal(attempt.relay?.responseCiphertext, relay.responseCiphertext)
     assert.equal(attempt.relay?.responseBytes, relay.responseBytes)
     assert.deepEqual(attempt.relay?.expiresAt, relay.expiresAt)

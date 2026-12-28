@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Keep T3 launch replies available for recovery",
+  "changes": [
+    "After a launch finishes, the broker clears the request and keeps the encrypted reply until the original deadline. Acknowledging a result or disconnecting no longer violates the database rules for completed relays."
+  ]
+}

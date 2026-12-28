@@ -527,9 +527,11 @@ relay or command receipt. The last outcome permits a new command ID while the
 old inspection stays as the original command's fence. Terminal readback requires a final mailbox,
 exact saved reader/command/correlation/HMAC/delivery and a separately restored
 normal operation admission, live runtime and canonical result projection.
-MCP launch acknowledgement or disconnect after a final frame closes the mailbox
-and clears delivery payloads. The encrypted request and final reply count
-towards the existing buffer cap and expire at the original mailbox deadline.
+MCP launch acknowledgement or disconnect after a final frame erases the relay
+request and delivery payload. The acknowledged relay stays in `responding` with
+no active reader or daemon demand. Only reconciliation can read its encrypted
+reply. The reply counts towards the buffer cap until the original mailbox
+deadline. Completed, cancelled and expired relays carry no payloads.
 Admission and `provider_observed` receipt metadata cannot reconstruct a reply.
 Unknown outcomes require reconciliation with the same command ID. A separate
 `getThreadProjection` suggestion is present only when the original input names
