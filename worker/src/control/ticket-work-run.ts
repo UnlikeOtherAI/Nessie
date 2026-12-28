@@ -3,7 +3,7 @@ import {
   closeTicketWorkQuestion, recordTicketWorkActivity, syncTicketWorkClock, writeTicketWorkThreadRow,
 } from '@nessie/executor-manage'
 import {
-  AuthorizedActionContextSchema, GoalMetadataSchema, goalView, HumanAuthorizationOriginSchema,
+  AuthorizedActionContextSchema, HumanAuthorizationOriginSchema,
   TICKET_WORK_PURPOSE,
   TicketWorkKickoffMetadataSchema,
   withActionContext,
@@ -15,6 +15,7 @@ import { insertMessageBasis } from '@nessie/runtime'
 import { channelRoomTeamId } from '@nessie/db'
 
 import { buildAgentActorContext, startAgentRun } from './agent-run-start.js'
+import { goalAllowsTicketWake } from './ticket-work-eligibility.js'
 import { loadTicketWorkKickoffFacts, renderTicketWorkKickoff } from './ticket-work-kickoff.js'
 import type { DescribedWakeEvent } from './ticket-work-events.js'
 import { claimThreadRunOrPend, lockThreadRunSlot } from '../run/thread-serialization.js'
@@ -166,9 +167,7 @@ export const rerenderTicketWorkKickoff = async (
   return content
 }
 
-// Call only under the Goal lock, with the proposed status after this wake.
-export const goalAllowsTicketWake = (id: string, status: string, metadata: Prisma.JsonValue) =>
-  !metadata || goalView({ kind: 'ticket_work', id }, status, GoalMetadataSchema.parse(metadata)).state === 'active'
+export { goalAllowsTicketWake }
 
 export const queueTicketWorkRun = async (
   tx: Prisma.TransactionClient,

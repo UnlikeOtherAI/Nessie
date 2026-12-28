@@ -7,6 +7,104 @@ import { coordinationFixture, type Parent } from './dev-ticket-coordination-fixt
 import type { TicketWorkSeed } from './ticket-work-fixture.js'
 
 export function registerReviewerApprovalTests(fixture: () => { ctx: Parent; seed: TicketWorkSeed }) {
+  it('recovers an earlier visible delegation behind the request cursor without reopening the reviewer', async () => {
+    const { ctx, seed } = fixture()
+    for (const permitted of [false, true]) {
+      const f = await coordinationFixture(ctx, seed, 'ordinary')
+      f.remote.childOrigin = permitted ? f.remote.latest! : randomUUID()
+      f.finish()
+      await f.send('Check the next revision')
+      assert.notEqual(f.remote.latest, f.remote.childOrigin)
+      f.remote.priorChild = true
+      f.remote.position = 2769
+      const where = { id: f.sessionId }
+      await f.prisma.devThreadLink.update({ where, data: { pollPosition: 2769,
+        ticketHistoryScan: { parent: 'before-a-move', cursor: 88, due: Date.now() + 3_600_000 } } })
+      const before = await f.wakes()
+      const scan = async () => (await f.prisma.devThreadLink.findUniqueOrThrow({ where }))
+        .ticketHistoryScan as { parent: string; cursor: number; due: number }
+      const start = f.calls.length
+      await f.check()
+      const first = await scan()
+      assert.equal(first.cursor, 1, 'a different parent starts at the first directory page')
+      assert.notEqual(first.parent, 'before-a-move')
+      assert.ok(first.due > Date.now())
+      // Another worker can resume with only the saved checkpoint and the live binding.
+      await f.prisma.devThreadLink.update({ where, data: { ticketHistoryScan: { ...first, due: 0 } } })
+      await f.check()
+      const complete = await scan()
+      assert.equal(complete.cursor, 0)
+      assert.ok(complete.due > Date.now() + 3_500_000)
+      await f.check()
+      assert.deepEqual(f.calls.slice(start).filter(c => c.name === 't3_thread_list' && !c.args.statuses)
+        .map(c => c.args.cursor), [0, 1])
+      const rows = await f.prisma.devTicketSessionHistory.findMany({ where: { writerId: f.sessionId } })
+      assert.equal(rows.filter(r => r.role === 'child').length, Number(permitted))
+      assert.equal((await f.prisma.devThreadLink.findUniqueOrThrow({ where })).pollPosition, 2769)
+      assert.equal(await f.wakes(), before)
+      const proof = f.calls.filter(c => c.name === 't3_thread_read'
+        && c.args.itemId === 'turn-item:delegated-task:command%3Afixture')
+      assert.equal(proof.length, 1, 'one item check, even across repeated polls')
+      assert.equal(f.calls.some(c => c.name === 't3_thread_read'
+        && c.args.threadId === 'thread:delegated-task:command%3Afixture'), false)
+      assert.equal(f.classificationInputs.length, 0)
+    }
+  })
+
+  it('recovers only the earlier visible review after a turn without a project audience finishes', async () => {
+    const { ctx, seed } = fixture()
+    for (const earlier of [false, true]) {
+      const f = await coordinationFixture(ctx, seed, 'ordinary')
+      const visible = f.remote.latest!
+      f.finish()
+      await f.send('Recheck the publication')
+      const latest = f.remote.latest!
+      assert.notEqual(latest, visible)
+      assert.equal(await f.prisma.$executeRaw`UPDATE dev_ticket_turns SET receipt = receipt - 'audience'
+        WHERE writer_id = ${f.sessionId}::uuid AND run_id = ${latest} AND receipt ? 'audience'`, 1)
+      f.remote.childOrigin = earlier ? visible : latest
+      f.remote.priorChild = true
+      f.remote.position = 2769
+      const where = { id: f.sessionId }
+      const read = () => f.prisma.devThreadLink.findUniqueOrThrow({ where })
+      await f.prisma.devThreadLink.update({ where, data: { pollPosition: 2769 } })
+      await f.check()
+      assert.equal((await read()).ticketHistoryScan, null, 'a busy private turn does not start a scan')
+      f.finish()
+      await f.check()
+      const first = (await read()).ticketHistoryScan as { parent: string; cursor: number; due: number }
+      assert.equal(first.cursor, 1)
+      const before = await f.wakes()
+      await f.prisma.devThreadLink.update({ where, data: { ticketHistoryScan: { ...first, due: 0 } } })
+      await f.check()
+      const children = await f.prisma.devTicketSessionHistory.count({ where: { writerId: f.sessionId, role: 'child' } })
+      assert.equal(children, Number(earlier))
+      assert.equal((await read()).pollPosition, 2769)
+      assert.equal(await f.wakes(), before)
+      assert.equal(f.calls.some(c => c.name === 't3_thread_read'
+        && c.args.threadId === 'thread:delegated-task:command%3Afixture'), false)
+      assert.equal(f.classificationInputs.length, 0)
+    }
+  })
+
+  it('records a short completed delegation only when its originating turn is visible', async () => {
+    const { ctx, seed } = fixture()
+    const f = await coordinationFixture(ctx, seed, 'ordinary')
+    f.remote.completedChild = true
+    f.remote.childOrigin = randomUUID()
+    const children = () => f.prisma.devTicketSessionHistory.count({ where: {
+      writerId: f.sessionId, role: 'child',
+    } })
+    await f.check()
+    assert.equal(await children(), 0)
+    f.remote.childOrigin = undefined
+    await f.check()
+    assert.equal(await children(), 1, 'a second thread without a delegation item cannot be inferred')
+    assert.equal((await f.query()).filter(row => row.verdict === 'approval').length, 0)
+    assert.equal(f.calls.some(c => c.name === 't3_thread_read'
+      && c.args.threadId === 'thread:delegated-task:command%3Afixture'), false)
+  })
+
   it('routes a delegated approval privately for an ordinary writer with no parent questions', async () => {
     const { ctx, seed } = fixture()
     const f = await coordinationFixture(ctx, seed, 'ordinary')
@@ -16,6 +114,14 @@ export function registerReviewerApprovalTests(fixture: () => { ctx: Parent; seed
     await Promise.all([f.check(), f.check()])
     await f.check()
     const rows = await f.query()
+    const history = await f.prisma.devTicketSessionHistory.findMany({ where: { writerId: f.sessionId } })
+    assert.equal(history.length, 2, 'repeated sweeps index the parent and exact delegate once, never a fork')
+    const parent = history.find(item => item.role === 'writer')!
+    const reviewer = history.find(item => item.role === 'child')!
+    assert.equal(reviewer.parentKey, parent.sessionKey)
+    assert.equal(reviewer.wasBound, false)
+    assert.equal(parent.wasBound, true)
+    assert.doesNotMatch(JSON.stringify(history), /command%3Afixture|protected prompt text/)
     assert.equal(rows.filter(row => row.kind === 'questions').length, 1)
     assert.equal(rows.filter(row => row.verdict === 'approval').length, 1)
     const child = rows.find(row => row.verdict === 'approval')!
@@ -27,6 +133,9 @@ export function registerReviewerApprovalTests(fixture: () => { ctx: Parent; seed
     assert.equal(f.sentAnswers.size, 0)
     assert.equal(f.classificationInputs.length, 0)
     f.remote.queued = randomUUID()
+    await assert.rejects(runDevThread('dev_thread_publish', { sessionId: f.sessionId, head: 'a'.repeat(40) },
+      f.ctx, f.connect, f.routes, async () => assert.fail('must not publish ahead of queued work')),
+    /follow-up queued/)
     await f.check()
     assert.equal((await readWriter(f.prisma, f.sessionId))?.lastRunId, f.remote.latest)
     assert.equal((await f.query()).find(row => row.id === child.id)?.status, 'human')

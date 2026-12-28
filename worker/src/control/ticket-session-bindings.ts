@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client'
+import { archiveAuthority } from '../run/dev-ticket-archive.js'
 import { endedWriter, readWriter, WriterWithdrawn } from '../run/dev-ticket-writer.js'
 
 // The earlier writer must be fully released. A failed launch without a
@@ -59,7 +60,8 @@ export const referenceEdges = Prisma.sql`${eligible}
 
 // Use the inventory's current grant, assignment and repository checks also
 // when computing a status hint. An old reference never keeps a grant alive.
-export async function readableSession(db: Prisma.TransactionClient, id: string, workId: string) {
+export async function readableSession(db: Prisma.TransactionClient, id: string, workId: string,
+  archivedUnsettled = false) {
   const writer = await readWriter(db, id)
   const link = await db.devThreadLink.findUnique({ where: { id } })
   if (!writer || !link || (link.fencedAt && !writer.releasedAt) || writer.workId !== workId
@@ -67,7 +69,8 @@ export async function readableSession(db: Prisma.TransactionClient, id: string, 
     || link.remoteProjectId !== writer.intent.t3ProjectId || link.projectId !== writer.projectId
     || link.teamId !== writer.teamId || link.taskId !== writer.taskId) return false
   try {
-    await endedWriter(db, writer, link)
+    if (archivedUnsettled) await archiveAuthority(db, writer, link)
+    else await endedWriter(db, writer, link)
     return true
   } catch (error) {
     if (error instanceof WriterWithdrawn) return false

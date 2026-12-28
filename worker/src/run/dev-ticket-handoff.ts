@@ -7,7 +7,7 @@ import { rememberSessionMove } from '../control/ticket-session-history.js'
 import { deliveryReceipt } from './ticket-work-delivery.js'
 import { coordinationScope, endChildNotices } from './dev-ticket-coordination.js'
 import { confirmImport, discoverImports, observeActiveImports, sameRepository, selectImport,
-  type Discovery } from './dev-ticket-import.js'
+  type Candidate, type Discovery } from './dev-ticket-import.js'
 import { idlePage, type Page } from './dev-ticket-import-proof.js'
 import { choiceScope, digest, type Choice, type TicketWorkspace, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { currentWriter, launchGrant, readWriter, type LaunchIntent, type TicketWriter } from './dev-ticket-writer.js'
@@ -26,6 +26,7 @@ type SelectionOption = { id: string; value: string | boolean }
 export type RebindTarget = {
   verify?: (tx: Prisma.TransactionClient) => Promise<unknown>
   supersede?: string
+  recordSettledMove?: (tx: Prisma.TransactionClient, current: TicketWriter, link: DevThreadLink) => Promise<void>
   env: { id: string; instanceId: string; machineId: string }
   route: TicketWorkspace
   credentialDigest: string
@@ -91,6 +92,7 @@ export async function rebindTicketSession(
     const sameMachine = target.env.machineId === writer.machineId
     const admission = await devThreadAdmission(tx, encryption, envRow, writer.taskId, ownerUserId, {
       id: link.id, active: sameMachine && liveDevThreadStates.some(s => s === link.state),
+      settledMove: target.recordSettledMove && target.state === 'closed' ? 'destination' : undefined,
     })
     if (admission) throw new Error(admission)
     const targetGrant = await launchGrant(tx, writer, target.env.instanceId)
@@ -179,6 +181,10 @@ export async function rebindTicketSession(
     }
     const freshWriter = await readWriter(tx, writer.id)
     if (!freshWriter) throw new Error('Stale ticket writer.')
+    if (target.recordSettledMove) {
+      if (!target.supersede || !target.verify) throw new Error('Missing move receipt.')
+      await target.recordSettledMove(tx, freshWriter, freshLink)
+    }
     return { writer: freshWriter, link: freshLink }
   }, { timeout: 30_000 })
 }
@@ -224,6 +230,22 @@ export async function followHandedOffSession(deps: Discovery & {
   const { thread } = chosen.page
   if (deps.destination && (deps.destination.environmentId !== chosen.env.remoteEnvironmentId
     || deps.destination.threadId !== thread.threadId)) return null
+  const target = handoffTarget(chosen, encryption)
+  const { choice, turns } = target
+  if (deps.move) turns.push({ writerId: writer.id, requestKey: deps.move.requestKey, digest: deps.move.digest,
+    runId: 'move:' + deps.move.requestKey, receipt: { sessionId: writer.id, environmentId: chosen.env.id,
+      t3ProjectId: thread.projectId, mode: 'adopted', state: t3State(thread.status), choice } })
+  const rebound = await rebindTicketSession(db, writer, link, readRoutes, encryption, ownerUserId, {
+    supersede: pending ?? undefined,
+    verify: tx => confirmImport(tx, deps, chosen, true),
+    ...target,
+  })
+  return { ...rebound, route: chosen.route, client: chosen.client, credentialDigest: chosen.credentialDigest,
+    page: chosen.page, env: chosen.env }
+}
+
+export function handoffTarget(chosen: Candidate, encryption: EncryptionKeyRingInput) {
+  const { thread } = chosen.page
   const turns = chosen.proof.rows
   const choice: Choice = {
     choiceId: devT3ChoiceId(choiceScope(chosen.route, encryption), thread.providerInstanceId),
@@ -232,12 +254,7 @@ export async function followHandedOffSession(deps: Discovery & {
   }
   const matchedRun = chosen.page.recentRuns?.find(run => run.runId === thread.latestRunId
     && run.providerInstanceId === thread.providerInstanceId && run.model === thread.model)
-  if (deps.move) turns.push({ writerId: writer.id, requestKey: deps.move.requestKey, digest: deps.move.digest,
-    runId: 'move:' + deps.move.requestKey, receipt: { sessionId: writer.id, environmentId: chosen.env.id,
-      t3ProjectId: thread.projectId, mode: 'adopted', state: t3State(thread.status), choice } })
-  const rebound = await rebindTicketSession(db, writer, link, readRoutes, encryption, ownerUserId, {
-    supersede: pending ?? undefined,
-    verify: tx => confirmImport(tx, deps, chosen, true),
+  return {
     env: chosen.env,
     route: chosen.route,
     credentialDigest: chosen.credentialDigest,
@@ -252,7 +269,5 @@ export async function followHandedOffSession(deps: Discovery & {
     state: t3State(thread.status),
     openUrl: publicThreadUrl(thread.link),
     turns,
-  })
-  return { ...rebound, route: chosen.route, client: chosen.client, credentialDigest: chosen.credentialDigest,
-    page: chosen.page, env: chosen.env }
+  }
 }

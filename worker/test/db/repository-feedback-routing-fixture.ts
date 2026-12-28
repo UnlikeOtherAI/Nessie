@@ -99,7 +99,7 @@ export async function feedbackRoutingFixture(t: TestContext, provider: 'github' 
   const transport = {
     moved: false, connected: true, busy: false, stopped: false, settled: false, readOnly: false, snoozed: false, questions: 0,
     status: 'completed', loss: null as 'accepted' | 'before' | null, textLimit: Number.POSITIVE_INFINITY,
-    refused: false, beforeAccept: undefined as (() => Promise<void>) | undefined,
+    refused: false, queued: false, beforeAccept: undefined as (() => Promise<void>) | undefined,
     afterRead: undefined as (() => Promise<void>) | undefined,
   }
   const interruptions: string[] = []
@@ -167,7 +167,8 @@ export async function feedbackRoutingFixture(t: TestContext, provider: 'github' 
     if (!receipt) {
       notices.push(String(args.message))
       latest = 'feedback-' + notices.length
-      receipt = { threadId: remoteThread, runId: latest, messageId: latest, status: 'completed', delivery: 'started' }
+      receipt = { threadId: remoteThread, runId: latest, messageId: latest,
+        status: transport.queued ? 'queued' : 'completed', delivery: transport.queued ? 'queued' : 'started' }
       accepted.set(key, receipt)
     }
     if (transport.loss === 'accepted') { transport.loss = null; throw new Error('Lost receipt after accept') }
@@ -214,6 +215,6 @@ export async function feedbackRoutingFixture(t: TestContext, provider: 'github' 
   const acceptedRows = () => db.agentTriggerDelivery.findMany({ where: { triggerId: repository.id,
     source: provider + ':issue_comment' } })
   const advance = (ms: number) => { elapsed += ms }
-  return { db, seed, task, work, machine, env, route, repository, source, writer, host, link,
+  return { db, seed, task, work, machine, env, route, repository, source, writer, host, link, makeClient,
     transport, notices, attempts, interruptions, sweep, deps, nextCheck, advance, from, send, sendReview, acceptedRows }
 }

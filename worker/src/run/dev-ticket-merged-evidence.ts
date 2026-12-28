@@ -54,8 +54,20 @@ export async function verifyReleasedMerge(writer: TicketWriter, request: Request
   expected?: { head: string; pullRequestUrl?: string }) {
   const url = writerPullRequestUrl(writer)
   if (!writer.releasedAt || !writer.withdrawnAt || writer.pendingTurn || writer.publication || !writer.prHead
-    || !writer.prNumber || (expected?.pullRequestUrl && expected.pullRequestUrl !== url)) {
+    || !writer.prNumber) {
     throw new Error('No released ticket PR to verify.')
+  }
+  const supplied = expected?.pullRequestUrl?.toLowerCase()
+  if (supplied && supplied !== url.toLowerCase()) {
+    const repo = writer.intent.repository
+    // GitHub retains the numeric repository ID through transfers. The caller
+    // cannot choose which host, repository or pull number we read.
+    const live = repo.provider === 'github' && z.object({ id: z.number().positive().int().safe(),
+      full_name: z.string().min(1) }).parse(await request(repositoryRoot(repo)))
+    if (!live || String(live.id) !== repo.repositoryId
+      || supplied !== ('https://' + repo.host + '/' + live.full_name + '/pull/' + writer.prNumber).toLowerCase()) {
+      throw new Error('No released ticket PR to verify.')
+    }
   }
   const evidence = await mergedTicketEvidence(writer, request)
   if (evidence.merges[0]?.onBase !== true || expected && evidence.prHead !== expected.head) {

@@ -259,6 +259,8 @@ export const DevT3SelectionSchema = z.object({
 }).strict()
 export const DevT3ReadinessInputSchema = z.object({
   projectId: z.string().uuid().optional().describe('Nessie project ID for project-specific history. A direct conversation can check team registrations without it.'),
+  ticketStatus: z.literal(true).optional().describe('With projectId, check your visible assignments without opening sessions.'),
+  after: z.string().uuid().optional().describe('Continue a ticketStatus page using its returned cursor.'),
   environmentId: z.string().uuid().optional(), t3ProjectId: z.string().min(1).max(200).optional(),
   announced: z.array(t3Model).max(20).optional(), selection: DevT3SelectionSchema.optional(),
 }).strict()

@@ -106,9 +106,15 @@ export async function discoverImports(deps: Discovery, pendingMove?: { environme
         })
         if (watchOnly) continue
         const attempt = writer.intent.importAttempt
-        if (attempt?.environmentId === id && !pages.some(p => p.thread.threadId === attempt.threadId)) {
-          const saved = await remote.client.read(attempt.threadId, { limit: 1 }, 50)
-          if (saved.thread.settled && saved.thread.projectId === project.t3ProjectId) pages.push(saved)
+        // The branch list deliberately excludes settled threads. Read only the exact
+        // destination in T3's move receipt or the existing settlement attempt. Never
+        // turn a historical ticket reference or a branch match into read authority.
+        const exact = attempt?.environmentId === id ? attempt.threadId
+          : !attempt && !pages.length ? movedTo?.threadId : undefined
+        if (exact && !pages.some(p => p.thread.threadId === exact)) {
+          const saved = await remote.client.read(exact, { limit: 1 }, 50)
+          if (saved.thread.threadId === exact && saved.thread.settled
+            && saved.thread.projectId === project.t3ProjectId) pages.push(saved)
         }
         for (const page of pages) {
           const t = page.thread
@@ -168,12 +174,13 @@ export function selectImport(scan: Scan, token?: string) {
 }
 
 // Call again under the physical thread lock before mutation, including after a prior lost reply.
-export async function confirmImport(tx: Prisma.TransactionClient, deps: Discovery, c: Candidate, mutate: boolean) {
+export async function confirmImport(tx: Prisma.TransactionClient, deps: Discovery, c: Candidate,
+  mutate: boolean | 'settledMove') {
   const { writer, link, readRoutes } = deps
   const { env, page, route } = c
   const t = page.thread
   const policy = await physicalT3OrganizePolicy(tx, { threadId: t.threadId, registrationId: env.id,
-    executorId: env.machineId }, { lock: mutate })
+    executorId: env.machineId }, { lock: !!mutate })
   const routes = await readRoutes(writer)
   const current = routes.find(r => r.environmentId === env.id && r.machineId === env.machineId)
   if (policy.links.length || !current || digest({ ...current, t3ProjectId: route.t3ProjectId }) !== digest(route)
@@ -191,6 +198,11 @@ export async function confirmImport(tx: Prisma.TransactionClient, deps: Discover
     || !(await matchingProjects(route, fresh.client, [route.t3ProjectId])).length) {
     throw new Error('T3 sign-in or project changed.')
   }
+  const settledMove = mutate === 'settledMove'
+  if (settledMove && (!c.source.movedTo || !t.settledAt || !t.settled
+    || (await fresh.client.branchThreads(route.t3ProjectId, writer.branch, true)).length)) {
+    throw new Error('Verify the settled move and the absence of another writer.')
+  }
   const original = await old.client.read(c.source.threadId, { limit: 1 }, 50)
   const latest = await fresh.client.read(t.threadId, { limit: 1 }, 50)
   const { thread: source } = original
@@ -201,7 +213,8 @@ export async function confirmImport(tx: Prisma.TransactionClient, deps: Discover
     || t3TurnBusy(source) || pendingRun(original) || source.archived !== c.source.archived
     || thread.parentThreadId || identity(thread) !== identity(t) || thread.archived || thread.readOnly || thread.movedTo
     || (mutate && (pullLinks(thread) !== pullLinks(t) || !idlePage(page) || !idlePage(latest)
-      || source.snoozed || thread.settled || t.settled))) {
+      || source.snoozed || thread.settled !== settledMove || t.settled !== settledMove
+      || (settledMove && thread.settledAt !== t.settledAt)))) {
     throw new Error('The T3 import changed or is busy. Inspect it again. Do not launch another writer.')
   }
   return latest

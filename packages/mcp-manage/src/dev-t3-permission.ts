@@ -38,14 +38,14 @@ const triggerAuthority = ({ config, ...trigger }: { config: Prisma.JsonValue } &
   return { ...trigger, settings, origin }
 }
 
-/** `revision` is how sessions started before the trigger's authority was compared recorded their grant. */
-export async function ticketLaunchGrants(tx: Prisma.TransactionClient, scope: LaunchScope, instanceId: string) {
+async function currentGrant(tx: Prisma.TransactionClient, scope: LaunchScope, instanceId: string) {
   const { organizationId, agentId } = scope
   const [grant, work, allowed] = await Promise.all([
     tx.toolGrant.findFirst({ where: { agentId, roleId: null,
       tool: { mcpInstanceId: instanceId, organizationId, toolId: `mcp:${instanceId}:${DEV_T3_GRANT.name}` } },
     select: { id: true, updatedAt: true } }),
-    tx.agentTicketWork.findFirst({ where: { id: scope.workId, trigger: { enabled: true, status: 'active', agentId } },
+    tx.agentTicketWork.findFirst({ where: { id: scope.workId,
+      trigger: { enabled: true, status: 'active', retiredAt: null, type: 'ticket_changed', agentId } },
       select: { trigger: { select: { id: true, launchRevision: true, agentId: true, type: true, config: true,
         targetChannelId: true, targetThreadId: true, scopeProjectId: true, scopeBoardId: true,
         personalInferenceAuthorizationRevision: true } } } }),
@@ -54,6 +54,22 @@ export async function ticketLaunchGrants(tx: Prisma.TransactionClient, scope: La
   if (!grant || !work?.trigger || !allowed.includes(agentId)) return null
   const { launchRevision, ...trigger } = work.trigger
   const tool = [grant.id, grant.updatedAt.toISOString()]
-  return { current: digest([...tool, triggerAuthority(trigger)]),
-    revision: digest([...tool, trigger.id, launchRevision]) }
+  return { current: digest([...tool, triggerAuthority(trigger)]), triggerId: trigger.id, launchRevision,
+    atRevision: (revision: string) => digest([...tool, trigger.id, revision]) }
+}
+
+/** `revision` is how sessions started before the trigger's authority was compared recorded their grant. */
+export async function ticketLaunchGrants(tx: Prisma.TransactionClient, scope: LaunchScope, instanceId: string) {
+  const grant = await currentGrant(tx, scope, instanceId)
+  return grant && { current: grant.current, revision: grant.atRevision(grant.launchRevision) }
+}
+
+/** History only. Both receipts must bind the same live descriptor grant, including its update time.
+ * Never add an older revision to the launch, read, send or handoff grants above. */
+export async function matchesArchiveDelivery(tx: Prisma.TransactionClient, scope: LaunchScope, instanceId: string,
+  proof: { triggerId: string; launchRevision: string; previous: string; replacement: string }) {
+  const grant = await currentGrant(tx, scope, instanceId)
+  return !!grant && grant.triggerId === proof.triggerId && !!proof.launchRevision
+    && grant.launchRevision !== proof.launchRevision && proof.replacement === grant.current
+    && proof.previous === grant.atRevision(proof.launchRevision)
 }

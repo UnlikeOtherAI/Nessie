@@ -4,6 +4,7 @@ import { test } from 'node:test'
 import { feedbackChanges, repositoryFeedbackMessage, retainNotifiedFeedback,
   retainUnverified } from '../src/run/repository-feedback-changes.js'
 import { mergedTicketEvidence, verifyReleasedMerge } from '../src/run/dev-ticket-merged-evidence.js'
+import { releasedPublication } from '../src/run/dev-ticket-pull-request.js'
 import { readRepositoryFeedback } from '../src/run/repository-feedback-read.js'
 import type { TicketWriter } from '../src/run/dev-ticket-writer.js'
 import { feedbackHost, HEAD, injection, OTHER_HEAD } from './db/repository-feedback-host-fixture.js'
@@ -47,6 +48,14 @@ for (const provider of ['forgejo', 'github'] as const) {
     assert.equal(proof.recordedHead, HEAD)
     assert.equal(proof.prHead, OTHER_HEAD)
     assert.ok(proof.headChanged && proof.readOnly && !proof.launched && !proof.published && !proof.reviewCarried)
+    const retry = releasedPublication.parse({ sessionId: writer.id, head: OTHER_HEAD, merged: true,
+      pullRequestUrl: 'https://github.com/Transferred/app/pull/12' })
+    const transferred = (id: number) => verifyReleasedMerge(ended, async (path, body, policy) =>
+      path === '/repositories/987' ? { id, full_name: 'transferred/app' } : request(path, body, policy), retry)
+    await assert.rejects(verifyReleasedMerge(ended, request, retry), /No released/)
+    await assert.rejects(transferred(1001), /No released/)
+    assert.deepEqual(await transferred(987), proof)
+    assert.ok(!releasedPublication.safeParse({ ...retry, settlementRef: randomUUID() }).success)
     assert.equal(ended.prHead, HEAD)
     host.state.mergeCommit = 'e'.repeat(40)
     await assert.rejects(verify(OTHER_HEAD), /current base/)

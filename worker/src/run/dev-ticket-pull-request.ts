@@ -8,6 +8,9 @@ import { digest, repositoryRoot, withPublisher, type TicketWorkspace, type Works
 
 export const publication = z.object({ sessionId: z.string().uuid(), head: sha,
   pullRequestUrl: z.string().url().max(1024).optional() }).strict()
+// A writer can be released between a merged-head check and its retry. Accept
+// the same evidence request, never a settlement decision, on the read-only path.
+export const releasedPublication = publication.extend({ merged: z.literal(true).optional() })
 type Publication = z.infer<typeof publication>
 export class PublicationRejected extends Error {}
 export class PublicationMissing extends Error {}

@@ -6,7 +6,9 @@ export type MockThread = {
   pullRequests?: { url: string; state: string | null }[]
   pending?: number
   background?: boolean
-  loseSettle?: boolean
+  loseSettle?: boolean | 'disconnect'
+  settledAt?: string
+  loseReopen?: boolean
   movedTo?: { environmentId: string; threadId: string }
   threadId: string; projectId: string; branch: string; worktreePath: string; providerInstanceId: string; model: string
   options: { id: string; value: string | boolean }[]; status: 'running' | 'completed' | 'idle'
@@ -81,7 +83,7 @@ export function createMockHost(spec: {
       return ok({
         thread: { threadId: t.threadId, projectId: t.projectId, title: 'Ticket', status: t.status,
           pullRequests: t.pullRequests, pendingBackgroundTasks: t.background ? [{}] : [], movedTo: t.movedTo,
-          archived: t.archived, settled: t.settled, pendingRequestCount: t.pending ?? 0,
+          archived: t.archived, settled: t.settled, settledAt: t.settledAt, pendingRequestCount: t.pending ?? 0,
           ...(t.readOnly ? { readOnly: true } : {}),
           branch: t.branch, worktreePath: t.worktreePath, latestRunId: t.latestRunId, activeRunId: t.activeRunId,
           providerInstanceId: t.providerInstanceId, model: t.model, updatedAt: at,
@@ -119,8 +121,18 @@ export function createMockHost(spec: {
         questions: [{ id: '1', header: 'Process', question: 'Run tests?', options: [], initialAnswer: 'private' }] })
     }
     if (tool === 't3_thread_organize') {
+      if (args.action === 'unsettle') {
+        t.settled = false
+        delete t.settledAt
+        if (t.loseReopen) {
+          offline = true
+          throw new Error('Lost reply and connection')
+        }
+      }
       if (args.action === 'settle') {
         t.settled = true
+        t.settledAt ??= new Date().toISOString()
+        if (t.loseSettle === 'disconnect') offline = true
         if (t.loseSettle) throw new Error('Lost reply')
       }
       if (args.action === 'archive') t.archived = true
