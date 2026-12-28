@@ -44,6 +44,13 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
   const tables = new Map<string, TableListItem>()
   const listed = switches.list === 'many' ? MANY
     : switches.list === 'returning' ? RETURNING : []
+  // Direct detail fixtures share the store but don't belong to the list.
+  // Created, imported and restored tables do, including the first one back.
+  const listIds = new Set(listed.map(table => table.id))
+  const putOnList = (table: TableListItem) => {
+    tables.set(table.id, table)
+    listIds.add(table.id)
+  }
   for (const table of [RETURNING[0]!, ...listed, DELETED, PLAIN]) tables.set(table.id, table)
   // A deleted table is read where it stands: the same id, now in the bin.
   if (switches.table === 'deleted') {
@@ -78,7 +85,7 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
   const updates: TableUpdateRequest[] = []
   const viewUpdates: { viewId: string; update: TableViewUpdateRequest }[] = []
   const query = installQueryApi(switches.query)
-  const transfer = installTransferApi(switches.transfer, (table) => tables.set(table.id, table))
+  const transfer = installTransferApi(switches.transfer, putOnList)
   // Scout, at work: each announced change ticks Researched on one Venues row first.
   query.installSocket(TABLE_ID.venues, () => {
     const row = grids.get(TABLE_ID.venues)?.rows.find((candidate) => candidate.id === 'r-2')
@@ -88,10 +95,9 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
 
   const listResponse = (): TableListResponse => ({
     database: switches.list === 'creating' ? 'creating' : switches.list === 'failed' ? 'failed'
-      : switches.list === 'first' || switches.list === 'firstDeleted' ? 'none' : 'ready',
+      : switches.list === 'first' && listIds.size === 0 ? 'none' : 'ready',
     ...(switches.list === 'failed' && switches.failureCode ? { failureCode: 'permission' as const } : {}),
-    tables: [...tables.values()].filter((table) => !table.deletedAt && listed.some((entry) => entry.id === table.id)
-      || (!table.deletedAt && table.id === TABLE_ID.created)),
+    tables: [...tables.values()].filter(table => !table.deletedAt && listIds.has(table.id)),
     limits: TABLE_DEFAULT_LIMITS,
   })
 
@@ -107,6 +113,7 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
       rowQueries.push(body)
       if (switches.recover === 'row' && rowQueries.length === 1) return refuse(500, 'internal_error')
     }
+    if (method === 'POST' && path === `/api/v1/tables/${TABLE_ID.deleted}/query`) rowQueries.push(body)
     if (method === 'GET' && (path === '/api/v1/tables' || path === '/api/v1/tables/bin')) {
       const key = path === '/api/v1/tables' ? 'list' : 'bin'
       reads[key] += 1
@@ -132,7 +139,7 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
       const created = item({ id: TABLE_ID.created, key: 'new_table', name: request.name,
         description: request.description ?? '', rows: 0, columns: request.columns?.length ?? 0, by: ASHA, minutes: 0,
         project: request.projectId ? PROJECTS.find((project) => project.id === request.projectId) ?? null : null })
-      tables.set(created.id, created)
+      putOnList(created)
       const columns = (request.columns ?? []).map((definition, index) =>
         TableColumnSchema.parse(servedColumn(definition, index + 1)))
       details.set(created.id, detailOf(created, { columns }))
@@ -174,7 +181,11 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
         return ok(detail(table.id))
       }
       if (rest === '/restore' && method === 'POST') {
-        tables.set(table.id, { ...table, deletedAt: null, deletedBy: null, deletedByDisplay: null })
+        if (!table.deletedAt) return refuse(404, 'not_available')
+        putOnList({ ...table, deletedAt: null, deletedBy: null, deletedByDisplay: null })
+        if (table.id === DELETED.id && !grids.has(table.id)) {
+          grids.set(table.id, installGridApi(switches.grid, fixtureRows(table.rowCount)))
+        }
         return ok(detail(table.id))
       }
       const viewMatch = /^\/views\/([^/]+)$/.exec(rest)
