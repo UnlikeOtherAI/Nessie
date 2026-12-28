@@ -32,5 +32,5 @@ export const codingSessionsSkill: SectionSkill = {
     { section: 'agents', for: 'Computers and agents (nessie_agent_list, nessie_agent_config_get)' },
     { section: 'projects', for: 'Projects, quality readiness and remembered corrections (nessie_project_list)' },
   ],
-  toolSetHash: 'fa43169f71041254',
+  toolSetHash: '27c9c566cc156a5e',
 }
