@@ -2,8 +2,8 @@ import { T3LocalThreadIdSchema, type AuthorizedActionContext } from '@nessie/sch
 import { prepareActorHumanAuthority } from '@nessie/runtime'
 import { z } from 'zod'
 import {
-  activeRun, interruptT3Session, readT3Session, readT3SessionHistory, readT3SessionItem, respondToT3Session,
-  sendT3SessionMessage, type T3SessionFailure, type T3SessionTarget,
+  activeRun, interruptT3Session, readT3Session, readT3SessionHistory, readT3SessionItem, repeatKey,
+  respondToT3Session, sendT3SessionMessage, type T3SessionFailure, type T3SessionTarget,
 } from '../../services/dev-t3-session-actions.js'
 import {
   listT3Sessions, reachT3Session, T3_SESSION_STATES, type T3CatalogueQuery,
@@ -177,7 +177,7 @@ export const t3SessionTools = (): McpToolDefinition[] => [
       baseBranch: z.string().min(1).max(200).regex(/^[\w-][\w./-]*$/u).optional()
         .describe('Work in a new worktree from this branch on origin, such as main. Otherwise in the project folder.'),
       requestId: z.string().min(1).max(120).optional()
-        .describe('Your own id for this start. Repeating it returns the same session.'),
+        .describe('Your own id for this start. The same id and message return the same session.'),
     },
   }, async ({ deps, actor }, input, context) => {
     const result = await startT3Session(deps, actor, input as T3SessionStart)
@@ -195,7 +195,7 @@ export const t3SessionTools = (): McpToolDefinition[] => [
       provider: z.string().min(1).max(60).optional().describe('Switch provider and model from this turn on. Pass both.'),
       model: z.string().min(1).max(120).optional(),
       requestId: z.string().min(1).max(100).optional()
-        .describe('Your own id for this message. Repeating it does not send it twice.'),
+        .describe('Your own id for this message. The same id and message are not sent twice.'),
     },
   }, async ({ deps, actor }, input) => {
     const at = targetOf(input)
@@ -204,10 +204,11 @@ export const t3SessionTools = (): McpToolDefinition[] => [
     }
     const reached = await reachT3Session(deps, actor, at)
     if (!reached.ok) return refusal(reached)
+    const message = input.message as string
     const result = await sendT3SessionMessage(deps, actor, at, {
-      message: input.message as string, mode: input.mode as 'auto' | 'queue' | undefined,
+      message, mode: input.mode as 'auto' | 'queue' | undefined,
       provider: input.provider as string | undefined, model: input.model as string | undefined,
-      clientActionId: input.requestId as string | undefined,
+      ...(input.requestId ? { clientActionId: repeatKey(at.threadId, input.requestId as string, message) } : {}),
     })
     return result.ok ? { delivered: true, executorId: at.executorId, threadId: at.threadId } : refusal(result)
   }),

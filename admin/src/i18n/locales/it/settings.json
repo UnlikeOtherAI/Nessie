@@ -883,7 +883,7 @@
     "reviewCode": "Controlla le autorizzazioni",
     "t3Launch": {
       "title": "Avviare sessioni di programmazione",
-      "description": "Scegli l’ambiente T3 che il programma può usare e l’agente Nessie di cui può usare i permessi per avviare sessioni nel team.",
+      "description": "Questo programma può già avviare sessioni sui tuoi computer. Per fargli avviare sessioni anche con i permessi di un agente Nessie, scegli l’ambiente T3 e l’agente Nessie.",
       "empty": "Non è disponibile alcun ambiente T3 o agente Nessie idoneo.",
       "failed": "Impossibile caricare o modificare l’autorizzazione di avvio T3.",
       "unavailable": "Non disponibile",

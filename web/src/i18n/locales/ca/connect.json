@@ -1,5 +1,5 @@
 {
-  "codingLaunch": "Per iniciar sessions de programació des d’una aplicació connectada, obre La teva configuració → Seguretat → Nessie MCP. Tria l’aplicació, un entorn T3 i un agent de Nessie i confirma el permís. El pots revocar a la mateixa pàgina.",
+  "codingLaunch": "Una aplicació connectada pot llistar les teves sessions de T3 Code a tots els teus ordinadors i llegir-les. Si també li permets controlar la feina de programació, pot enviar un missatge a una sessió, respondre’n una pregunta, aturar-la o iniciar una sessió nova. L’ordinador ha d’estar encès, amb Nessie Computer i T3 Code en marxa. Abans que una aplicació pugui iniciar sessions en un ordinador, connecta-hi T3 Code des de Dev → Machines. Aprovaràs tu les ordres i introduiràs tu mateix les dades secretes.",
   "approvals": {
     "heading": "Permisos d’aprovació",
     "body": "Quan connectis una aplicació, tria <code>approvals_read</code> perquè pugui veure les sol·licituds pendents de la teva decisió en aquest equip. Tria <code>approvals_write</code> si vols que les pugui aprovar o rebutjar en nom teu."

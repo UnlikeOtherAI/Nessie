@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Work with T3 sessions from ChatGPT and other connected apps",
+  "changes": [
+    "A connected app can now list your T3 Code sessions on all your computers in one step, with each session’s project, model, state and ticket. You no longer need to look up any IDs.",
+    "It can read a session, send it a message, answer its question, stop its work and start a new session on a computer where you connected T3 Code. Approving commands and entering secrets stays with you.",
+    "If a computer does not answer, the app tells you which one and why."
+  ]
+}

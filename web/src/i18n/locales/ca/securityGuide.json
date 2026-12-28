@@ -110,7 +110,7 @@
   "codingSessions": {
     "title": "Deixa que un programa iniciï sessions de programació",
     "text": [
-      "Això s’ofereix per al teu propi programa actiu que té el permís <strong>Controla la feina de programació</strong>."
+      "Un programa amb el permís <strong>Controla la feina de programació</strong> pot iniciar sessions de T3 Code als teus propis ordinadors. Segueix aquests passos només si el teu programa també ha d’iniciar sessions amb els permisos d’un agent de Nessie."
     ],
     "steps": [
       "Obre el programa des de <strong>Programes amb la teva sessió</strong>.",

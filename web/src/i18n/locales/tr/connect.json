@@ -1,5 +1,5 @@
 {
-  "codingLaunch": "Bağlı bir uygulamadan kodlama oturumları başlatmak için Ayarlarınız → Güvenlik → Nessie MCP bölümünü açın. Uygulamayı, bir T3 ortamını ve bir Nessie aracısını seçip izni onaylayın. İzni aynı sayfadan geri alabilirsiniz.",
+  "codingLaunch": "Bağlı bir uygulama, tüm bilgisayarlarınızdaki T3 Code oturumlarınızı listeleyebilir ve okuyabilir. Ona kodlama işini yönetme izni de verirseniz, bir oturuma mesaj gönderebilir, sorusunu yanıtlayabilir, oturumu durdurabilir veya yeni bir oturum başlatabilir. Bilgisayar açık olmalı ve Nessie Computer ile T3 Code çalışıyor olmalıdır. Bir uygulama bir bilgisayarda oturum başlatabilmeden önce, o bilgisayarda Dev → Machines bölümünden T3 Code’u bağlayın. Komutları siz onaylarsınız ve gizli bilgileri kendiniz girersiniz.",
   "approvals": {
     "heading": "Onay izinleri",
     "body": "Bir uygulamayı bağlarken, bu ekipte kararınızı bekleyen istekleri görebilmesi için <code>approvals_read</code> iznini seçin. İstekleri sizin adınıza onaylayabilmesini veya reddedebilmesini istiyorsanız <code>approvals_write</code> iznini seçin."

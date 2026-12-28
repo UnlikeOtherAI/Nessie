@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from 'node:crypto'
+import { randomUUID } from 'node:crypto'
 import {
   awaitT3SessionLists, readDevMachines, t3OrganizeViewer, verifiedDevEnvironmentMachines,
 } from '@nessie/executor-manage'
@@ -6,7 +6,7 @@ import {
   createMcpSecretResolver, DEV_T3_CATALOG_ID, devT3Connection, DevT3Error, DevT3Refusal, type DevT3Client,
 } from '@nessie/mcp-manage'
 import type { AuthorizedActionContext, DevMachine } from '@nessie/schemas'
-import { t3SessionFailure, type T3SessionFailure, type T3SessionResult } from './dev-t3-session-actions.js'
+import { repeatKey, t3SessionFailure, type T3SessionFailure, type T3SessionResult } from './dev-t3-session-actions.js'
 import { matchComputers } from './dev-t3-session-catalogue.js'
 import type { T3SessionDeps } from './dev-t3-local-session.js'
 
@@ -220,9 +220,8 @@ export async function startT3Session(deps: T3SessionDeps, actor: AuthorizedActio
   try {
     const launched = await client.launch({
       projectId: project.id,
-      // T3 answers a repeated id with the session it already started. The person's id keeps ids of two people apart.
-      clientRequestId: 'nessie-' + createHash('sha256')
-        .update(JSON.stringify([actor.actor.actorId, requestId])).digest('hex').slice(0, 40),
+      // T3 answers a repeated id with the session it already started.
+      clientRequestId: 'nessie-' + repeatKey(actor.actor.actorId, project.id, requestId, input.message),
       title,
       message: input.message,
       ...(selection.selection ? { modelSelection: selection.selection } : {}),
@@ -240,7 +239,7 @@ export async function startT3Session(deps: T3SessionDeps, actor: AuthorizedActio
     if (error instanceof DevT3Error && error.state === 'signed_out') return t3Failure(error)
     if (!(error instanceof DevT3Error)) throw error
     return t3SessionFailure(504, 'START_UNCONFIRMED', 'T3 Code did not confirm the start, so the session may exist. '
-      + `Look for it with nessie_t3_session_list, or repeat this call with requestId ${requestId}: that cannot start `
-      + 'a second one.')
+      + `Look for it with nessie_t3_session_list, or repeat this call unchanged with requestId ${requestId}: that `
+      + 'cannot start a second one.')
   }
 }

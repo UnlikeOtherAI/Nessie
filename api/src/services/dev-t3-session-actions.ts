@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { createMcpSecretResolver, devT3Connection, linkedThreadLog } from '@nessie/mcp-manage'
 import {
   callT3LocalBridge, readT3LocalBridgeStatus, readT3SessionLists, refreshT3OrganizeList,
@@ -193,6 +193,13 @@ export async function readT3SessionItem(deps: T3SessionDeps, actor: AuthorizedAc
   const result = await local<{ item?: unknown }>(deps, actor, executorId, { kind: 'turn_item', threadId, itemId })
   return result.ok ? done({ item: result.data?.item ?? null }) : bridgeFailure(result)
 }
+
+/**
+ * T3 Code drops a command whose id it has seen. Programs reuse short ids such as "1", so what is asked is part of
+ * the key: only the same request is a repeat, and a new one is never lost behind an old id.
+ */
+export const repeatKey = (...parts: readonly string[]) =>
+  createHash('sha256').update(JSON.stringify(parts)).digest('hex').slice(0, 40)
 
 export type T3SessionMessage = {
   message: string

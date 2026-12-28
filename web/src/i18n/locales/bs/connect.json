@@ -1,5 +1,5 @@
 {
-  "codingLaunch": "Za pokretanje sesija kodiranja iz povezane aplikacije otvorite Vaše postavke → Sigurnost → Nessie MCP. Odaberite aplikaciju, T3 okruženje i Nessie agenta te potvrdite dopuštenje. Opozovite ga na istoj stranici.",
+  "codingLaunch": "Povezana aplikacija može prikazati popis Vaših sesija T3 Code na svim računarima i čitati ih. Ako joj dozvolite i da upravlja radom na kodu, može poslati poruku sesiji, odgovoriti na njeno pitanje, zaustaviti je ili pokrenuti novu sesiju. Računar mora biti uključen, a na njemu moraju raditi Nessie Computer i T3 Code. Prije nego što aplikacija može pokretati sesije na računaru, povežite na njemu T3 Code u Dev → Mašine. Naredbe odobravate Vi, a povjerljive podatke unosite sami.",
   "approvals": {
     "heading": "Dozvole za odobravanje",
     "body": "Pri povezivanju aplikacije odaberite <code>approvals_read</code> kako bi mogla vidjeti zahtjeve koji čekaju vašu odluku u ovom timu. Odaberite <code>approvals_write</code> ako aplikacija može odobravati ili odbijati u vaše ime."

@@ -151,8 +151,13 @@ dbTest('a connected app lists every session without an id, then reads, steers, a
       { ...ask, message: 'Keep it short', requestId: 'one' }), acting)
     assert.equal(sent.delivered, true, JSON.stringify(sent))
     assert.equal(commands.at(-1)!.type, 'message.dispatch')
-    assert.equal(commands.at(-1)!.commandId, 'nessie-one')
     assert.equal(commands.at(-1)!.text, 'Keep it short')
+    for (const message of ['Keep it short', 'And in Czech']) {
+      await computer.answering(run('write', 'nessie_t3_session_send', { ...ask, message, requestId: 'one' }), acting)
+    }
+    const [once, again, other] = commands.map(command => command.commandId)
+    assert.equal(once, again, 'the same request is not delivered twice')
+    assert.notEqual(once, other, 'a reused id does not swallow another message')
     const answer = (args: Record<string, unknown>) =>
       computer.answering(run('write', 'nessie_t3_session_answer', { ...ask, ...args }), acting)
     assert.equal((await answer({ requestId: 'req-q', action: 'answer', answers: { tone: 'Plain' } })).answered, true)
@@ -256,7 +261,8 @@ dbTest('a session starts on the person’s own computer through their T3 Code co
       assert.deepEqual(second!.workspaceStrategy, { type: 'worktree', startFromOrigin: true, baseRef: 'origin/main' })
       assert.deepEqual(second!.modelSelection, { instanceId: 'codex', model: 'gpt' })
       await start({ requestId: 'r2' })
-      assert.notEqual(launches()[2]!.clientRequestId, first!.clientRequestId)
+      await start({ requestId: 'r1', message: 'Another task' })
+      assert.equal(new Set(launches().map(launch => launch.clientRequestId)).size, 3)
 
       const count = launches().length
       const unknown = await start({ project: 'Finance' })
