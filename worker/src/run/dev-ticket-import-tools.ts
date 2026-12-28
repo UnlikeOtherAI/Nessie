@@ -1,4 +1,4 @@
-import { mergedWriterTarget } from '../control/ticket-merge-reconciliation.js'
+import { mergedWriterTarget } from '../control/verified-writer-merge.js'
 import { publicThreadUrl } from '@nessie/mcp-manage'
 import { redactDetectedSecrets } from '@nessie/schemas'
 import { authorizeDevThread, hasDevTicketLaunchTool } from './dev-thread-authority.js'

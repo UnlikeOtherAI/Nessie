@@ -8,7 +8,7 @@ import { confirmImport, discoverImports, importBinding, selectImport } from '../
 import { idlePage, pullLinks } from '../run/dev-ticket-import-proof.js'
 import { currentWorkspace, readWriter } from '../run/dev-ticket-writer.js'
 import { ticketWorkspaces, type WorkspaceReader } from '../run/dev-ticket-workspace.js'
-import { mergedWriterTarget } from './ticket-merge-reconciliation.js'
+import { mergedWriterTarget } from './verified-writer-merge.js'
 
 /** Source archival and PR delivery do not depend on finding a copy. Only the exact attempt
  * can be read back after a lost reply. Never re-settle a copy someone may have reopened. */

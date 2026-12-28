@@ -7,13 +7,19 @@ import { lockRetainedTicketTrigger, lockTicketWake } from './ticket-wake-lock.js
 type Scope = { organizationId: string; projectId: string; taskId: string; agentId: string; workId: string }
 type Facts = { review: boolean; state: string; released: boolean; merged: boolean | null; settled: boolean;
   importPending: boolean | null; pendingSend?: boolean; watched?: boolean; overdue?: boolean; stale?: boolean
-  archivedUnsettled?: boolean; personal?: boolean; protectedRequest?: boolean; progressing?: boolean }
+  movedMerge?: boolean; archivedUnsettled?: boolean
+  personal?: boolean; protectedRequest?: boolean; progressing?: boolean }
 
 /** A hint for an existing reminder, never authority to move a ticket or settle a session. */
 export function sessionCheckNote(facts: Facts): string {
   if (facts.archivedUnsettled) return 'A superseded T3 session was archived without settlement. '
     + 'Check the earlier session, its replacement and pending work. Only when verified idle with no open PR, '
     + 'use dev_thread_organize with action:settle and retire:true on the superseded session. Verify the receipt.'
+  if (!facts.released && facts.movedMerge && facts.merged && !facts.settled) {
+    return 'A merged PR on a moved session has no settlement receipt. Verify the final head and outstanding work. '
+      + 'Use dev_thread_publish with merged:true, sessionId, pullRequestUrl and head, even for a linked PR. '
+      + 'Confirm settlementRef only for the same idle turn with no other work. Keep private turns withheld.'
+  }
   if (facts.personal) return ''
   if (!facts.released && facts.pendingSend) return 'A T3 send has no acceptance receipt. Reconcile the original request. '
     + 'Do not resend new instructions, retire the session or start another writer.'
@@ -43,6 +49,9 @@ async function comparison(db: Prisma.TransactionClient, scope: Scope) {
   const facts = await db.$queryRaw<(Facts & { id: string })[]>`
     SELECT d.id, t.status = 'review' AS review, l.state, d.released_at IS NOT NULL AS released,
       t.assignee_user_id IS NOT NULL AS personal,
+      d.last_run_id IN (d.intent->>'unconfirmedMoveRun', d.intent->>'resumedRun')
+        AND d.intent->>'approvedMoveSettlement' IS NULL AND d.pending_turn IS NULL
+        AND w.awaiting_answer_at IS NULL AS "movedMerge",
       (${supersededWriter}) AND d.pr_number IS NULL AND d.publication IS NULL AND d.pending_turn IS NULL
         AND l.organize_state->>'archived' = 'true' AND l.organize_state->>'settled' = 'false'
         AND w.awaiting_answer_at IS NULL AND NOT (d.intent ? 'importWatch') AS "archivedUnsettled",

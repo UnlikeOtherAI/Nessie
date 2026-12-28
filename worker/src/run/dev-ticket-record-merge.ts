@@ -1,6 +1,6 @@
 import type { DevThreadLink, Prisma } from '@prisma/client'
 import { lockT3PhysicalThread } from '@nessie/executor-manage'
-import { lockGoal } from '@nessie/team-admin'
+import { mergedWriterTarget } from '../control/verified-writer-merge.js'
 import { goalAllowsTicketWake } from '../control/ticket-work-run.js'
 import { projectTurn } from './dev-ticket-follow.js'
 import { idlePage, identity, importReference, pullLinks, type Page } from './dev-ticket-import-proof.js'
@@ -32,6 +32,9 @@ export async function canRecordMerge(tx: Prisma.TransactionClient, writer: Ticke
   return work.triggerId
 }
 
+export const movedTurn = (writer: TicketWriter) => Boolean(writer.lastRunId
+  && (writer.intent.unconfirmedMoveRun === writer.lastRunId || writer.intent.resumedRun === writer.lastRunId))
+
 // A move that overtook a send provides identity, never permission to close a
 // private turn. Bind a separate ticket-agent decision to that exact observation.
 export const moveSettlement = (writer: TicketWriter, link: DevThreadLink, page: Page, number: number,
@@ -48,7 +51,9 @@ export async function recordTicketMerge(ctx: BuiltinToolRuntimeContext, writer: 
   revalidate: () => Promise<void>, host = publisher) {
   const db = ctx.prisma
   const route = await currentWriter(db, writer, link, routes)
-  if (writer.workUnitId || writer.prNumber || writer.publication || writer.pendingTurn || !writer.lastRunId
+  const linked = writer.prNumber
+  if (writer.workUnitId || (linked && (!movedTurn(writer) || writer.prHead !== input.head))
+    || writer.publication || writer.pendingTurn || !writer.lastRunId
     || !link.threadId || link.role !== 'implementer' || route.isolation !== 'stock'
     || !await canRecordMerge(db, writer)) {
     throw refused()
@@ -61,11 +66,14 @@ export async function recordTicketMerge(ctx: BuiltinToolRuntimeContext, writer: 
   if (!idlePage(page) || thread.settled || thread.latestRunId !== runId || thread.threadId !== threadId
     || thread.projectId !== writer.intent.t3ProjectId || thread.branch !== writer.branch
     || thread.worktreePath !== writer.worktree || thread.model !== writer.intent.choice.model
-    || thread.providerInstanceId !== writer.intent.provider || !links.length) throw refused()
+    || thread.providerInstanceId !== writer.intent.provider || (!linked && !links.length)) throw refused()
   const request = await host(route)
-  const { closed, followUp, liveName } = await checkTicketPulls(writer, links, request)
-  if (followUp || closed.length !== 1) throw refused()
-  const found = closed[0]
+  // A session can have linked its PR before it moved. T3 may remove
+  // closed links. Keep the original binding, marker and merge receipt.
+  const inspect = linked ? [...links, { url: writerPullRequestUrl(writer), state: null }] : links
+  const { closed, followUp, liveName } = await checkTicketPulls({ ...writer, prNumber: null }, inspect, request)
+  if (followUp || (!linked && closed.length !== 1)) throw refused()
+  const found = linked ? closed.find(item => item.number === linked) : closed[0]
   if (!found || found.snapshot.head !== input.head) throw refused()
   await checkBranch(writer, request, liveName)
   const { number, snapshot, mergeCommit } = found
@@ -74,7 +82,6 @@ export async function recordTicketMerge(ctx: BuiltinToolRuntimeContext, writer: 
   if (![url, liveUrl].some(u => u.toLowerCase() === input.pullRequestUrl.toLowerCase())) throw refused()
   await revalidate()
   const result = await db.$transaction(async tx => {
-    await lockGoal(tx, { kind: 'ticket_work', id: writer.workId })
     await lockT3PhysicalThread(tx, threadId)
     await currentWriter(tx, writer, link, routes, true)
     const triggerId = await canRecordMerge(tx, writer)
@@ -86,13 +93,32 @@ export async function recordTicketMerge(ctx: BuiltinToolRuntimeContext, writer: 
       throw refused()
     }
     const visible = await projectTurn(tx, writer)
-    const selected = !visible && writer.intent.unconfirmedMoveRun === runId
+    if (linked) {
+      const prior = await mergedWriterTarget(tx, writer, link)
+      if (visible || prior?.sha !== mergeCommit || prior.head !== input.head || prior.triggerId !== triggerId) {
+        throw refused()
+      }
+    }
+    const selected = !visible && movedTurn(writer)
       ? moveSettlement(writer, link, fresh, number, input.head, mergeCommit) : undefined
     if (input.settlementRef && (!selected || input.settlementRef !== importReference(selected))) throw refused()
     if (selected && !input.settlementRef) return { settlementRef: importReference(selected),
       recorded: false, state: 'merged', head: input.head, number, published: false, reviewCarried: false,
       notice: 'T3 confirmed the move. The last turn is withheld. Verify the merged work covers the ticket and '
         + 'no work is pending. Only then repeat this call with settlementRef to select this idle copy for settlement.' }
+    if (linked) {
+      if (!selected) throw refused()
+      const pinned = await tx.$executeRaw`UPDATE dev_ticket_writers
+        SET intent = intent || ${JSON.stringify({ approvedMoveSettlement: selected })}::jsonb
+        WHERE id = ${writer.id}::uuid AND session_id = ${threadId} AND last_run_id = ${runId}
+          AND pr_number = ${number} AND pr_head = ${input.head} AND feedback_state->>'mergeWake' = ${mergeCommit}
+          AND feedback_state->>'settledMerge' IS NULL AND feedback_state->>'outbox' IS NULL
+          AND feedback_claim IS NULL AND pending_turn IS NULL AND publication IS NULL
+          AND withdrawn_at IS NULL AND released_at IS NULL`
+      if (pinned !== 1) throw refused()
+      return { recorded: true, state: 'merged', number, head: input.head, mergeCommit, published: false,
+        reviewCarried: false, notice: 'Selection recorded. Verify the settlement receipt and acceptance evidence.' }
+    }
     // The agent handling this merge is already awake. No synthetic review,
     // test, board transition, approval, or settlement receipt is created.
     const evidence = { status: 'confirmed', snapshot, mergeWake: mergeCommit }

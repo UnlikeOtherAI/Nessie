@@ -2,8 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { Prisma } from '@prisma/client'
 import { devThreadAdmission, lockT3PhysicalThread, lockWriterFence, reserveTicketWriter } from '@nessie/executor-manage'
 import { devT3ChoiceId, publicThreadUrl } from '@nessie/mcp-manage'
-import { lockGoal } from '@nessie/team-admin'
-import { mergedWriterTarget } from '../control/ticket-merge-reconciliation.js'
+import { mergedWriterTarget } from '../control/verified-writer-merge.js'
 import { rememberSessionMove } from '../control/ticket-session-history.js'
 import { goalAllowsTicketWake } from '../control/ticket-work-run.js'
 import { confirmImport, type Candidate, type Discovery } from './dev-ticket-import.js'
@@ -46,7 +45,6 @@ export async function resumeFollowUp(ctx: BuiltinToolRuntimeContext, deps: Disco
     request, async () => false)
   await reauthorize()
   return db.$transaction(async tx => {
-    await lockGoal(tx, { kind: 'ticket_work', id: workId })
     await lockT3PhysicalThread(tx, thread.threadId)
     await tx.$queryRaw`SELECT id FROM dev_environments WHERE id = ${env.id}::uuid FOR UPDATE`
     if (!await lockWriterFence(tx, writer)) throw refused()

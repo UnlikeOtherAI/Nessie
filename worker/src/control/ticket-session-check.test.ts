@@ -12,6 +12,14 @@ test('Review can legitimately follow a merge. A missing receipt needs verificati
   assert.equal(sessionCheckNote({ ...merged, merged: null, importPending: true }), '')
 })
 
+test('a moved writer can need a decision even when its PR was already linked', () => {
+  const moved = { ...merged, released: false, settled: false, personal: true, movedMerge: true }
+  assert.match(sessionCheckNote(moved), /settlementRef/)
+  assert.equal(sessionCheckNote({ ...moved, settled: true }), '')
+  assert.equal(sessionCheckNote({ ...moved, released: true }), '')
+  assert.equal(sessionCheckNote({ ...moved, merged: false }), '')
+})
+
 test('flag active review work and waiting sessions, ignoring stale reports from released writers', () => {
   const live = { ...merged, released: false, merged: false, settled: false, state: 'working' }
   assert.match(sessionCheckNote(live), /Review/)

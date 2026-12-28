@@ -12,6 +12,7 @@ import { truncateToolResult } from '../../src/run/tool-util.js'
 import { replay } from './dev-ticket-imports.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { checkTicketPulls } from '../../src/run/dev-ticket-linked-pulls.js'
+import { readRepositoryFeedback } from '../../src/run/repository-feedback-read.js'
 import type { Request } from '../../src/run/dev-ticket-pull-request.js'
 import { pullRequestMarker, readWriter } from '../../src/run/dev-ticket-writer.js'
 import type { WorkspaceReader } from '../../src/run/dev-ticket-workspace.js'
@@ -69,6 +70,7 @@ export async function checkRecoveredPulls(base: Context, seed: Seed, a: Host, b:
   const tip = 'b'.repeat(40)
   const later = 'c63df2a69b84e52c7548907d61b3caf8dc3e29a0'
   const login = 'ticket-bot'
+  let followUpMerged = false
   let openBranch = false
   let verified = false
   let onBase = true
@@ -93,10 +95,10 @@ export async function checkRecoveredPulls(base: Context, seed: Seed, a: Host, b:
     }
     const number = Number(rest.slice('/pulls/'.length))
     assert.ok([20, 23, 24].includes(number))
-    const merged = number !== 24
+    const merged = number !== 24 || followUpMerged
     return { number, html_url: url(number), user: { login }, body: verified ? pullRequestMarker(writer) : 'no marker',
       state: merged ? 'closed' : 'open', merged, merge_commit_sha: merged ? head : null,
-      base: { repo, ref: 'main', sha: tip }, head: { repo, ref: writer.branch, sha: merged ? head : later },
+      base: { repo, ref: 'main', sha: tip }, head: { repo, ref: writer.branch, sha: number === 24 ? later : head },
       updated_at: new Date().toISOString() }
   }
   const tool = (name: string, args: object) => runDevThread(name, args, ctx, connect, routes, async () => host)
@@ -197,6 +199,23 @@ export async function checkRecoveredPulls(base: Context, seed: Seed, a: Host, b:
   assert.ok('recorded' in recorded && recorded.recorded)
   const reconcile = () => reconcileWithdrawnWriter(db, sessionId, ctx.mcpSecrets!.resolver,
     connect, routes, async () => host, key)
+  const setIntent = (data: object) => db.devTicketWriter.update({ where: { id: sessionId },
+    data: { intent: { ...writer.intent, ...data } as Prisma.InputJsonValue } })
+  const mergeState = () => db.devTicketWriter.findUniqueOrThrow({ where: { id: sessionId },
+    select: { feedbackState: true, prNumber: true, prHead: true } })
+  const receipt = await mergeState()
+  await setIntent({ recoveredMergeRun: writer.lastRunId })
+  await reconcile()
+  assert.equal(source.settled, false, 'a private turn does not inherit authority from a recovered merge')
+  await setIntent({ unconfirmedMoveRun: writer.lastRunId })
+  await reconcile()
+  assert.equal(source.settled, false, 'a PR linked before a move needs an explicit decision too')
+  const fresh = await claim()
+  assert.ok('settlementRef' in fresh && typeof fresh.settlementRef === 'string')
+  await reconcile()
+  assert.equal(source.settled, false, 'an unanswered selection prompt grants nothing')
+  await claim(fresh.settlementRef)
+  assert.deepEqual(await mergeState(), receipt, 'selecting a linked writer must not rewrite the original PR')
   source.queued = true
   await reconcile()
   assert.ok(!source.settled, 'a queued run prevents settlement even if the parent looks finished')
@@ -280,4 +299,25 @@ export async function checkRecoveredPulls(base: Context, seed: Seed, a: Host, b:
   const mutations = ['t3_thread_send', 't3_thread_launch', 't3_thread_organize']
   assert.ok(!b.calls.slice(before).some(c => mutations.includes(c.tool)))
   assert.equal(await db.devTicketWriter.count({ where: { taskId: task.id, releasedAt: null } }), 1)
+  // Even a verified merge on the new PR does not transfer a private turn.
+  openBranch = false
+  followUpMerged = true
+  const snapshot = await readRepositoryFeedback(current, host, { singlePull: true, stateOnly: true })
+  assert.equal(snapshot.state, 'merged')
+  await db.devTicketWriter.update({ where: { id: current.id },
+    data: { feedbackState: { status: 'confirmed', snapshot, mergeWake: head } as Prisma.InputJsonValue } })
+  await db.agentTicketWork.update({ where: { id: work.id }, data: { lastPrState: 'MERGED' } })
+  const settleFollowUp = () => reconcileWithdrawnWriter(db, current.id, ctx.mcpSecrets!.resolver,
+    connect, routes, async () => host, key)
+  await settleFollowUp()
+  assert.equal(destination.settled, false)
+  const decide = (settlementRef?: string) => tool('dev_thread_publish', replay('dev_thread_publish',
+    { sessionId: current.id, head: later, pullRequestUrl: url(24), merged: true,
+      ...(settlementRef ? { settlementRef } : {}) }))
+  const offered = await decide()
+  assert.ok('settlementRef' in offered && typeof offered.settlementRef === 'string')
+  await assert.rejects(decide(fresh.settlementRef))
+  await decide(offered.settlementRef)
+  await settleFollowUp()
+  assert.equal(destination.settled, true)
 }

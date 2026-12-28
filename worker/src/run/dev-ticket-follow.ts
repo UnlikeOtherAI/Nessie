@@ -81,7 +81,8 @@ export async function projectTurn(tx: Prisma.TransactionClient, writer: TicketWr
 }
 
 /** Said when the current turn is one Nessie does not show. */
-export async function withheldTurn(db: PrismaClient, writer: TicketWriter, link: Pick<DevThreadLink, 'projectId'>) {
+export async function withheldTurn(db: Prisma.TransactionClient, writer: TicketWriter,
+  link: Pick<DevThreadLink, 'projectId'>) {
   if (!writer.lastRunId) return null
   const turns = await db.devTicketTurn.findMany({ where: { writerId: writer.id, runId: writer.lastRunId },
     select: { receipt: true } })

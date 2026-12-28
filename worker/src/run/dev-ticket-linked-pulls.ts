@@ -49,7 +49,9 @@ export async function checkBranch(writer: TicketWriter, request: Request, name: 
   }
   const row = rows[0]
   if (rows.length !== 1 || !row || row.number !== expected.number || row.head.sha !== expected.head
-    || row.head.ref !== writer.branch || String(row.head.repo.id) !== writer.intent.repository.repositoryId) throw unknown()
+    || row.head.ref !== writer.branch || String(row.head.repo.id) !== writer.intent.repository.repositoryId) {
+    throw unknown()
+  }
 }
 
 // A superseded session can reference another writer's PR. Verify closure

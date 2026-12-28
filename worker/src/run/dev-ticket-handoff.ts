@@ -2,7 +2,6 @@ import { Prisma, type DevThreadLink, type PrismaClient } from '@prisma/client'
 import { allowsExternalTicketLaunch, devThreadAdmission, liveDevThreadStates, lockT3PhysicalThread } from '@nessie/executor-manage'
 import { devT3ChoiceId, publicThreadUrl, t3State, type DevT3Client } from '@nessie/mcp-manage'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
-import { lockGoal } from '@nessie/team-admin'
 import { goalAllowsTicketWake } from '../control/ticket-work-run.js'
 import { rememberSessionMove } from '../control/ticket-session-history.js'
 import { deliveryReceipt } from './ticket-work-delivery.js'
@@ -59,7 +58,6 @@ export async function rebindTicketSession(
   target: RebindTarget,
 ) {
   return db.$transaction(async tx => {
-    if (target.supersede) await lockGoal(tx, { kind: 'ticket_work', id: writer.workId })
     for (const threadId of [...new Set([link.threadId, target.threadId].filter((v): v is string => !!v))].sort()) {
       await lockT3PhysicalThread(tx, threadId)
     }
