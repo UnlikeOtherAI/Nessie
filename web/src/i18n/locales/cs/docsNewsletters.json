@@ -63,7 +63,7 @@
     ],
     "items": [
       "<strong>Váš obor</strong>: návrhy se ukazují s obrázky tohoto oboru, dokud nepoužijete vlastní.",
-      "<strong>Vaše stránky</strong>: váš web, e-mailová adresa a sociální sítě. Sociální ikony v každém návrhu vedou sem. U každé stiskněte <strong>Přidat stránku</strong>.",
+      "<strong>Vaše stránky</strong>: váš web, e-mailová adresa a sociální sítě. Sociální ikony v každém návrhu vedou sem. U každé stiskněte <strong>Přidat stránku</strong>. Na webu zůstane uložený odkaz beze změny, pokud zadáte neúplnou adresu. Smažete ho tlačítkem pro odebrání.",
       "<strong>Vaše obrázky</strong>: váš vlastní obrázek pro každé místo, které návrh má, třeba hlavní scénu, banner nebo osobu. Prázdné místo ukáže obrázek z vašeho oboru. Vaše obrázky pocházejí ze složky s obrázky, proto nejdřív zvolte tuto složku v části <strong>Nastavení</strong> › <strong>Obrázky</strong>."
     ],
     "after": [

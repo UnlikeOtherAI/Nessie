@@ -63,7 +63,7 @@
     ],
     "items": [
       "<strong>Il tuo settore</strong>: i modelli vengono mostrati con le immagini di questo settore finché non usi le tue.",
-      "<strong>Le tue pagine</strong>: il tuo sito web, il tuo indirizzo email e le tue pagine social. Le icone social di ogni modello portano qui. Premi <strong>Aggiungi una pagina</strong> per ciascuna.",
+      "<strong>Le tue pagine</strong>: il tuo sito web, il tuo indirizzo email e le tue pagine social. Le icone social di ogni modello portano qui. Premi <strong>Aggiungi una pagina</strong> per ciascuna. Sul web, un indirizzo incompleto lascia invariato il link salvato. Per eliminarlo, usa il pulsante di rimozione.",
       "<strong>Le tue immagini</strong>: la tua immagine per ogni posto che ha un modello, come una scena principale, un banner o una persona. Un posto vuoto mostra un’immagine del tuo settore. Le tue immagini vengono dalla cartella delle immagini, quindi scegli prima quella cartella in <strong>Impostazioni</strong> › <strong>Immagini</strong>."
     ],
     "after": [

@@ -63,7 +63,7 @@
     ],
     "items": [
       "<strong>Je branche</strong>: de ontwerpen worden getoond met de afbeeldingen van deze branche totdat je je eigen gebruikt.",
-      "<strong>Je pagina’s</strong>: je website, e-mailadres en sociale pagina’s. De sociale pictogrammen in elk ontwerp verwijzen hiernaartoe. Druk voor elke pagina op <strong>Pagina toevoegen</strong>.",
+      "<strong>Je pagina’s</strong>: je website, e-mailadres en sociale pagina’s. De sociale pictogrammen in elk ontwerp verwijzen hiernaartoe. Druk voor elke pagina op <strong>Pagina toevoegen</strong>. Op het web blijft de opgeslagen link bij een onvolledig adres ongewijzigd. Gebruik de verwijderknop om de link te wissen.",
       "<strong>Je afbeeldingen</strong>: je eigen afbeelding voor elke plek in een ontwerp, zoals een hoofdbeeld, een banner of een persoon. Een lege plek toont een afbeelding uit je branche. Je afbeeldingen komen uit de afbeeldingenmap, dus kies die map eerst onder <strong>Instellingen</strong> › <strong>Afbeeldingen</strong>."
     ],
     "after": [

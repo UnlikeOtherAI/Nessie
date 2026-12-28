@@ -63,7 +63,7 @@
     ],
     "items": [
       "<strong>Twoja branża</strong>: projekty pokazują obrazy tej branży, dopóki nie użyjesz własnych.",
-      "<strong>Twoje strony</strong>: twoja strona internetowa, adres e-mail i strony w mediach społecznościowych. Ikony mediów społecznościowych w każdym projekcie prowadzą tutaj. Naciśnij <strong>Dodaj stronę</strong> dla każdej z nich.",
+      "<strong>Twoje strony</strong>: twoja strona internetowa, adres e-mail i strony w mediach społecznościowych. Ikony mediów społecznościowych w każdym projekcie prowadzą tutaj. Naciśnij <strong>Dodaj stronę</strong> dla każdej z nich. W wersji internetowej niepełny adres nie zmienia zapisanego linku. Aby go skasować, użyj przycisku usuwania.",
       "<strong>Twoje obrazy</strong>: twój obraz dla każdego miejsca, jakie ma projekt, na przykład główna scena, baner lub osoba. Puste miejsce pokazuje obraz z twojej branży. Twoje obrazy pochodzą z folderu obrazów, więc najpierw wybierz ten folder w <strong>Ustawienia</strong> › <strong>Obrazy</strong>."
     ],
     "after": [

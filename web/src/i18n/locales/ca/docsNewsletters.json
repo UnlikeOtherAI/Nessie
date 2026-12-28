@@ -63,7 +63,7 @@
     ],
     "items": [
       "<strong>El teu sector</strong>: els dissenys es mostren amb les imatges d'aquest sector fins que n'usis de pròpies.",
-      "<strong>Les teves pàgines</strong>: el teu lloc web, la teva adreça de correu i les pàgines de xarxes socials. Les icones de xarxes socials de cada disseny porten aquí. Prem <strong>Afegeix una pàgina</strong> per a cadascuna.",
+      "<strong>Les teves pàgines</strong>: el teu lloc web, la teva adreça de correu i les pàgines de xarxes socials. Les icones de xarxes socials de cada disseny porten aquí. Prem <strong>Afegeix una pàgina</strong> per a cadascuna. Al web, una adreça incompleta deixa intacte l’enllaç desat. Per esborrar-lo, fes servir el botó d’eliminació.",
       "<strong>Les teves imatges</strong>: la teva pròpia imatge per a cada lloc del disseny, com una escena principal, un bàner o una persona. Un lloc buit mostra una imatge del teu sector. Les teves imatges surten de la carpeta d'imatges, així que tria primer aquesta carpeta a <strong>Configuració</strong> › <strong>Imatges</strong>."
     ],
     "after": [

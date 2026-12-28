@@ -3,6 +3,30 @@ import test from 'node:test'
 import type { NewsletterBrand, NewsletterSocialLink, NewsletterStockSlot } from '@nessie/schemas'
 
 import { createBrandSiteAgentCapabilities } from '../src/components/features/comms/newsletter/designs/brand-site-agent'
+import { socialPageWrites, type PageRow } from '../src/components/features/comms/newsletter/designs/social-page-writes'
+
+test('social page edits run in order against the last accepted list, including repeated networks', async () => {
+  const page = (id: number, name: string): PageRow => ({ id, link: { network: 'website', url: 'https://example.test/' + name } })
+  const first = page(0, 'first')
+  const second = page(1, 'second')
+  const changed = page(0, 'changed')
+  const added = page(2, 'added')
+  const save = socialPageWrites([first, second])
+  const writes: NewsletterSocialLink[][] = []
+  const delayed = Promise.withResolvers<boolean>()
+  const edit = save({ set: changed }, links => { writes.push(links); return delayed.promise })
+  const refuse = save({ set: page(1, 'refused') }, async links => { writes.push(links); return false })
+  const insert = save({ set: added }, async links => { writes.push(links); return true })
+  await Promise.resolve()
+  assert.deepEqual(writes, [[changed.link, second.link]])
+  delayed.resolve(true)
+  assert.deepEqual(await Promise.all([edit, refuse, insert]), [true, false, true])
+  assert.deepEqual(writes.at(-1), [changed.link, second.link, added.link])
+  assert.equal(await save({ remove: 1 }, async links => { writes.push(links); return true }), true)
+  assert.deepEqual(writes.at(-1), [changed.link, added.link])
+  assert.equal(await save({ replace: [first] }, async links => { writes.push(links); return true }), true)
+  assert.deepEqual(writes.at(-1), [first.link])
+})
 
 type Inventory = Record<string, unknown> & { observation: string
   places: Array<{ place: string; own: boolean }>; pages: Array<{ url: string; finished: boolean }> }

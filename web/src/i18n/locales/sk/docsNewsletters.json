@@ -63,7 +63,7 @@
     ],
     "items": [
       "<strong>Vaše odvetvie</strong>: dizajny sa zobrazujú s obrázkami tohto odvetvia, kým nepoužijete vlastné.",
-      "<strong>Vaše stránky</strong>: webová stránka, e-mailová adresa a stránky na sociálnych sieťach. Ikony sociálnych sietí v každom dizajne vedú sem. Pre každú stlačte <strong>Pridať stránku</strong>.",
+      "<strong>Vaše stránky</strong>: webová stránka, e-mailová adresa a stránky na sociálnych sieťach. Ikony sociálnych sietí v každom dizajne vedú sem. Pre každú stlačte <strong>Pridať stránku</strong>. Na webe zostane uložený odkaz pri zadaní neúplnej adresy nezmenený. Vymažete ho tlačidlom na odstránenie.",
       "<strong>Vaše obrázky</strong>: váš vlastný obrázok pre každé miesto, ktoré dizajn má, napríklad hlavnú scénu, banner alebo osobu. Prázdne miesto zobrazí obrázok z vášho odvetvia. Vaše obrázky pochádzajú z priečinka obrázkov, preto najprv vyberte tento priečinok v <strong>Nastavenia</strong> › <strong>Obrázky</strong>."
     ],
     "after": [

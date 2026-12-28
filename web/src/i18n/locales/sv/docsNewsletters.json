@@ -63,7 +63,7 @@
     ],
     "items": [
       "<strong>Din bransch</strong>: designs visas med den branschens bilder tills du använder dina egna.",
-      "<strong>Dina sidor</strong>: din webbplats, e-postadress och sociala sidor. Ikonerna för sociala medier i varje design leder hit. Tryck på <strong>Lägg till en sida</strong> för varje.",
+      "<strong>Dina sidor</strong>: din webbplats, e-postadress och sociala sidor. Ikonerna för sociala medier i varje design leder hit. Tryck på <strong>Lägg till en sida</strong> för varje. I webbversionen ändrar en ofullständig adress inte den sparade länken. Använd knappen för att ta bort länken om du vill radera den.",
       "<strong>Dina bilder</strong>: din egen bild för varje plats en design har, till exempel en huvudbild, en banderoll eller en person. En tom plats visar en bild från din bransch. Dina bilder kommer från bildmappen, så välj den mappen först under <strong>Inställningar</strong> › <strong>Bilder</strong>."
     ],
     "after": [

@@ -13,7 +13,8 @@ import type { SiteAgentCapabilityDefinition } from '@nessie/site-agent-browser'
 import { objectSchema, observationLease, pageTool, refSchema, refuse } from './page-tool-kit'
 
 /** An address the pages row keeps: the same test the row applies before it saves. */
-export const isPageAddress = (url: string): boolean => /^(https?:\/\/|mailto:)\S+$/i.test(url.trim())
+export const isPageAddress = (url: string): boolean =>
+  url.trim().length <= NEWSLETTER_EMAIL_LIMITS.urlCharacters && /^(https?:\/\/|mailto:)\S+$/i.test(url.trim())
 
 /** What the brand panel shows now, read from the same state its controls set. */
 export type BrandAgentView = {

@@ -1808,6 +1808,7 @@
       "pagesHelp": "Dove portano le tue icone social. Le icone di ogni modello usano questi indirizzi.",
       "network": "Rete",
       "address": "Indirizzo della tua pagina {{name}}",
+      "invalidAddress": "Inserisci un indirizzo completo, ad esempio https://example.com o mailto:hello@example.com.",
       "addPage": "Aggiungi una pagina",
       "removePage": "Rimuovi {{name}}",
       "pictures": "Le tue immagini",

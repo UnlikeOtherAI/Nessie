@@ -1808,6 +1808,7 @@
       "pagesHelp": "Où mènent vos icônes de réseaux sociaux. Les icônes de chaque modèle utilisent ces adresses.",
       "network": "Réseau",
       "address": "Adresse de votre page {{name}}",
+      "invalidAddress": "Saisissez une adresse complète, par exemple https://example.com ou mailto:hello@example.com.",
       "addPage": "Ajouter une page",
       "removePage": "Retirer {{name}}",
       "pictures": "Vos images",

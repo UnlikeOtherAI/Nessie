@@ -63,7 +63,7 @@
     ],
     "items": [
       "<strong>Tu sector</strong>: los diseños se muestran con las imágenes de este sector hasta que uses las tuyas.",
-      "<strong>Tus páginas</strong>: tu sitio web, tu dirección de correo y tus redes sociales. Los iconos de redes sociales de cada diseño llevan aquí. Pulsa <strong>Añadir una página</strong> para cada una.",
+      "<strong>Tus páginas</strong>: tu sitio web, tu dirección de correo y tus redes sociales. Los iconos de redes sociales de cada diseño llevan aquí. Pulsa <strong>Añadir una página</strong> para cada una. En la web, si escribes una dirección incompleta, el enlace guardado se conserva. Para borrarlo, usa el botón de eliminar.",
       "<strong>Tus imágenes</strong>: tu propia imagen para cada lugar que tiene un diseño, como una escena principal, un banner o una persona. Un lugar vacío muestra una imagen de tu sector. Tus imágenes salen de la carpeta de imágenes, así que elige primero esa carpeta en <strong>Ajustes</strong> › <strong>Imágenes</strong>."
     ],
     "after": [

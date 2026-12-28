@@ -63,7 +63,7 @@
     ],
     "items": [
       "<strong>O seu setor</strong>: os desenhos mostram as imagens deste setor até usar as suas.",
-      "<strong>As suas páginas</strong>: o seu site, endereço de email e páginas nas redes sociais. Os ícones sociais de cada desenho levam para aqui. Carregue em <strong>Acrescentar uma página</strong> para cada uma.",
+      "<strong>As suas páginas</strong>: o seu site, endereço de email e páginas nas redes sociais. Os ícones sociais de cada desenho levam para aqui. Carregue em <strong>Acrescentar uma página</strong> para cada uma. Na web, um endereço incompleto não altera a ligação guardada. Para a apagar, use o botão de remoção.",
       "<strong>As suas imagens</strong>: a sua imagem para cada sítio que um desenho tem, como uma cena principal, um banner ou uma pessoa. Um sítio vazio mostra uma imagem do seu setor. As suas imagens vêm da pasta de imagens, por isso escolha essa pasta primeiro em <strong>Definições</strong> › <strong>Imagens</strong>."
     ],
     "after": [

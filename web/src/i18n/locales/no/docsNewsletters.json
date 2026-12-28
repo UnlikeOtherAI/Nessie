@@ -63,7 +63,7 @@
     ],
     "items": [
       "<strong>Din bransje</strong>: designene vises med denne bransjens bilder til du bruker egne.",
-      "<strong>Dine sider</strong>: nettstedet, e-postadressen og sidene dine i sosiale medier. Ikonene for sosiale medier i hvert design fører hit. Trykk på <strong>Legg til en side</strong> for hver.",
+      "<strong>Dine sider</strong>: nettstedet, e-postadressen og sidene dine i sosiale medier. Ikonene for sosiale medier i hvert design fører hit. Trykk på <strong>Legg til en side</strong> for hver. I nettversjonen endrer ikke en ufullstendig adresse den lagrede lenken. Bruk knappen for å fjerne lenken hvis du vil slette den.",
       "<strong>Dine bilder</strong>: ditt eget bilde for hvert sted et design har, for eksempel et hovedbilde, en banner eller en person. Et tomt sted viser et bilde fra bransjen din. Bildene dine kommer fra bildemappen, så velg den mappen først under <strong>Innstillinger</strong> › <strong>Bilder</strong>."
     ],
     "after": [

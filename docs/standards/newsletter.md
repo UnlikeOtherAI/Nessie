@@ -186,6 +186,13 @@ See [newsletter signup forms](newsletter-signup-forms.md).
 
 ## The admin
 
+In **Settings → Your brand → Your pages**, the web editor saves each finished
+row on blur or a change of network. The API replaces the entire list, so writes
+run in order against the last accepted list, including when networks repeat.
+A blank or incomplete address stays in the editor with an inline error. Other
+rows can save without dropping the previous address. Remove deletes a row.
+The page tool waits for unfinished edits to be resolved before replacing the list.
+
 Loaded campaign setup, reports and both kinds of form pass the same Back action
 to `ScreenHeader` as their loading states. The shell resolves Back when present.
 The page fallback returns to campaigns, signup forms or contact forms respectively.

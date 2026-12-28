@@ -63,7 +63,7 @@
     ],
     "items": [
       "<strong>Jūsu nozare</strong>: dizaini tiek rādīti ar šīs nozares attēliem, līdz izmantojat savus.",
-      "<strong>Jūsu lapas</strong>: jūsu tīmekļa vietne, e-pasta adrese un sociālo tīklu lapas. Sociālo tīklu ikonas katrā dizainā ved šeit. Katrai nospiediet <strong>Pievienot lapu</strong>.",
+      "<strong>Jūsu lapas</strong>: jūsu tīmekļa vietne, e-pasta adrese un sociālo tīklu lapas. Sociālo tīklu ikonas katrā dizainā ved šeit. Katrai nospiediet <strong>Pievienot lapu</strong>. Tīmekļa versijā nepilnīga adrese nemaina saglabāto saiti. Lai to dzēstu, izmantojiet noņemšanas pogu.",
       "<strong>Jūsu attēli</strong>: jūsu pašu attēls katrai dizaina vietai, piemēram, galvenajai ainai, baneriem vai personai. Tukša vieta rāda attēlu no jūsu nozares. Attēli nāk no attēlu mapes, tāpēc vispirms izvēlieties to sadaļā <strong>Iestatījumi</strong> › <strong>Attēli</strong>."
     ],
     "after": [
