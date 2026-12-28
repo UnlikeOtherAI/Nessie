@@ -40,6 +40,7 @@
     "title": "Llegir i organitzar el correu",
     "items": [
       "Amb dues bústies o més, <strong>Totes les bústies</strong> n’ajunta el correu, el més recent primer. En obrir una conversa, el missatge més nou apareix a dalt.",
+      "Quan obres un correu, Nessie el marca com a llegit. Si no el pot marcar, el pots llegir igualment.",
       "La fletxa d’una bústia en mostra les carpetes: <strong>Safata d’entrada</strong>, <strong>Marcats</strong>, <strong>Esborranys</strong>, <strong>Enviats</strong>, <strong>Arxiu</strong>, <strong>Correu brossa</strong>, <strong>Paperera</strong> i les teves carpetes o etiquetes. Els missatges enviats sense resposta romanen a Enviats fins que algú respongui.",
       "Mostra <strong>Tots</strong>, <strong>No llegits</strong>, <strong>Marcats</strong> o <strong>Fitxers</strong>. A la cerca, afina amb <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> o <code>since:2026-01-31</code>.",
       "Selecciona diverses converses per marcar-les com a llegides, senyalar-les, arxivar-les, moure-les o llençar-les alhora."

@@ -12,7 +12,7 @@ export function createNativeDevFixture() {
   const base = createTabletNavigationFixtures()
   let machines = structuredClone(devMachines)
   let empty = false
-  let t3 = createSteeringSession(machines.machines[0])
+  let t3 = createSteeringSession(machines.machines)
   /** Every write the app or the page made, newest last: method and address only. */
   let writes = []
   const answers = () => createDevWorkAnswers({ empty: () => empty, machines: () => machines.machines, noT3: false })
@@ -22,7 +22,7 @@ export function createNativeDevFixture() {
     if (method === 'POST' && action === 'reset') {
       machines = structuredClone(devMachines)
       empty = false
-      t3 = createSteeringSession(machines.machines[0])
+      t3 = createSteeringSession(machines.machines)
       writes = []
       answer = answers()
     } else if (method === 'POST' && (action === 'empty' || action === 'filled')) {
@@ -75,35 +75,75 @@ export function createNativeDevFixture() {
 
 // The first send commits but the app loses the receipt. Reopening and retrying must
 // use the same request ID and content. A second ID would deliver a second message.
-function createSteeringSession(machine) {
+function createSteeringSession([machine, other]) {
   const list = '/api/v1/executors/dev/machines/t3-sessions'
   const environmentId = '30000000-0000-4000-8000-000000000001'
   const row = {
     id: 'proof-review', title: 'Review the print proof', projectTitle: 'Launch', branch: 'review-proof',
     updatedAt: '2026-12-18T09:30:00.000Z', running: false, section: 'active', status: 'input',
-    provider: 'codex', model: 'gpt-6.2-sol', pullRequestCount: 1,
+    provider: 'codex', model: 'gpt-6.2-sol', pullRequestCount: 1, projectMonogram: 'LA', canOrganize: true,
   }
+  const archive = Array.from({ length: 17 }, (_, index) => ({
+    id: 'previous-' + index, title: 'Previous edition ' + (index + 1), projectTitle: 'Store', projectMonogram: 'ST',
+    updatedAt: row.updatedAt, archived: true, status: 'ready', provider: 'claude',
+  }))
+  const otherRows = [{
+    id: 'basket', title: 'Check the cart total', projectTitle: 'Store', branch: 'fix/cart', pinned: true,
+    projectMonogram: 'ST', updatedAt: row.updatedAt, status: 'ready', provider: 'claude',
+  }, ...archive]
+  const otherEnvironment = '30000000-0000-4000-8000-000000000002'
+  const otherPath = '/api/v1/executors/' + other.id + '/t3-sessions/'
   const detail = `/api/v1/executors/${machine.id}/t3-sessions/${row.id}`
   const messages = [{ id: '1', kind: 'assistant', text: 'Which paper should I use?', at: row.updatedAt }]
   let running = true
   const attempts = new Map()
   let submitted = 0
   return {
-    owns: path => path === list || path === detail || ['/send', '/history', '/interrupt'].some(suffix => path === detail + suffix),
+    owns: path => path === list || path.startsWith(otherPath) || path === detail ||
+      ['/send', '/history', '/interrupt', '/inspect', '/organize'].some(suffix => path === detail + suffix),
     counts: () => ({ submitted, delivered: attempts.size }),
     respond(path, request, empty) {
       const method = request.method()
       if (path === list && method === 'GET') return { json: { data: empty ? [] : [{
         executorId: machine.id, label: machine.label, enabled: true, available: true, serviceOnly: false,
         snapshot: { environmentId, rows: [row], more: false },
+      }, {
+        executorId: other.id, label: other.label, enabled: true, available: true, serviceOnly: false,
+        snapshot: { environmentId: otherEnvironment, rows: otherRows, more: false },
       }] } }
+      if (!empty && path.startsWith(otherPath) && method === 'GET') {
+        const item = otherRows.find(entry => otherPath + entry.id === path)
+        if (!item) return { status: 404, json: {} }
+        return { json: { data: {
+          executorId: other.id, machineLabel: other.label, environmentId: otherEnvironment, threadId: item.id,
+          session: item, canSend: false, bridgeReady: false, runs: [], providers: [],
+          messages: Array.from({ length: 40 }, (_, index) => ({
+            id: 'review-' + index, at: item.updatedAt, kind: index % 2 ? 'assistant' : 'user',
+            text: index % 2 ? 'The **order total** includes the discount.' : 'Check order ' + (1 + index / 2) + '.',
+          })),
+        } } }
+      }
       if (!empty && path === detail && method === 'GET') return { json: { data: {
         executorId: machine.id, machineLabel: machine.label, environmentId, threadId: row.id,
         session: row, messages, launchingAgent: null, canSend: true, bridgeReady: true,
-        historyCursor: 'before+1=/2', hasMoreHistory: true,
+        historyCursor: 'before+1=/2', hasMoreHistory: true, thread: { worktreePath: '/studio/proof' },
         runs: running ? [{ id: 'proof-run', status: 'running', ordinal: 1 }] : [],
         providers: [{ provider: row.provider, models: [row.model] }],
       } } }
+      if (!empty && path === detail + '/organize' && method === 'POST') {
+        const { action, snoozedUntil } = JSON.parse(request.postData() || '{}')
+        if (action === 'pin' || action === 'unpin') row.pinned = action === 'pin'
+        else if (action === 'settle' || action === 'unsettle') row.settled = action === 'settle'
+        else if (action === 'snooze' || action === 'unsnooze') row.snoozedUntil = snoozedUntil ?? null
+        else return { status: 400, json: {} }
+        return { json: { data: { ok: true } } }
+      }
+      if (!empty && path === detail + '/inspect' && method === 'POST') {
+        const { kind } = JSON.parse(request.postData() || '{}')
+        const result = kind === 'diff' ? { diff: '-margin: 4mm;\n+margin: 6mm;' }
+          : { entries: [{ path: 'cover.css' }, { path: 'proof.pdf' }] }
+        return { json: { data: { result } } }
+      }
       if (!empty && path === detail + '/history' && method === 'GET'
         && new URL(request.url()).searchParams.get('cursor') === 'before+1=/2') {
         return { json: { data: { messages: [{ id: '0', kind: 'user', text: 'Prepare the proof.' }],
@@ -115,8 +155,11 @@ function createSteeringSession(machine) {
         return { json: { data: { interrupted: true } } }
       }
       if (empty || path !== detail + '/send' || method !== 'POST') return { status: 404, json: {} }
-      const { message, provider, model, steer, targetRunId, clientActionId } = JSON.parse(request.postData() || '{}')
-      if (!clientActionId || !message || steer !== running || (running && targetRunId !== 'proof-run')
+      const { message, provider, model, mode, steer, targetRunId, clientActionId } = JSON.parse(request.postData() || '{}')
+      const dispatch = mode ?? (steer ? 'steer' : 'start')
+      const valid = dispatch === 'steer' ? running && targetRunId === 'proof-run'
+        : !targetRunId && dispatch === (running ? 'queue' : 'start')
+      if (!clientActionId || !message || !valid
         || (provider && provider !== row.provider) || (model && model !== row.model)) {
         return { status: 400, json: {} }
       }
@@ -124,7 +167,7 @@ function createSteeringSession(machine) {
       const prior = attempts.get(clientActionId)
       if (prior && prior.text !== message) return { status: 409, json: {} }
       if (!prior) {
-        const sent = { id: clientActionId, kind: 'user', text: message, at: new Date().toISOString() }
+        const sent = { id: 'nessie-' + clientActionId, kind: 'user', text: message, at: new Date().toISOString() }
         attempts.set(clientActionId, sent)
         messages.push(sent)
         return { status: 503, json: { error: { code: 'UNAVAILABLE' } } }

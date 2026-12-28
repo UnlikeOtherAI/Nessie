@@ -22,7 +22,7 @@
       },
       {
         "title": "Freigabe",
-        "text": "Sie beantworten seine Fragen in T3 Code oder Dev."
+        "text": "Wartet eine Sitzung auf Sie, steht oben ein Hinweis. Bei einer T3-Code-Sitzung drücken Sie In T3 Code antworten und antworten dort. Bei einer Nessie-Computer-Sitzung drücken Sie Antworten, um auf ihrer Seite in Dev zu antworten."
       },
       {
         "title": "Review",
@@ -151,7 +151,7 @@
       "<strong>Modelle.</strong> Ihr Team ordnet seine Modelle nach Art der Arbeit, zum Beispiel ein starkes für die Architektur, ein schnelles für kleine Aufgaben und ein anderes für das Review, jeweils mit eigener Aufwandsstufe. Agenten wählen aus dem, was Ihre verbundenen Computer tatsächlich anbieten."
     ],
     "after": [
-      "Coding-Sitzungen laufen in T3 Code, der Open-Source-App, die viele Entwickler bereits nutzen, oder in Nessie Computer selbst. Sie verwenden die Coding-Konten, die auf diesem Rechner angemeldet sind. Sie können jede Sitzung in Dev verfolgen und vom Schreibtisch oder vom Smartphone aus antworten."
+      "Wartet eine Sitzung auf Sie, steht oben ein Hinweis. Bei einer T3-Code-Sitzung drücken Sie <strong>In T3 Code antworten</strong> und antworten dort. Bei einer Nessie-Computer-Sitzung drücken Sie <strong>Antworten</strong>, um auf ihrer Seite in Dev zu antworten."
     ]
   },
   "example": {

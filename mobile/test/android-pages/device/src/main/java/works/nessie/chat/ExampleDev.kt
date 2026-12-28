@@ -6,7 +6,8 @@ import org.json.JSONObject
 
 internal class ExampleDev {
     private val thread = """{"id":"review","title":"Review the print proof","projectTitle":"Print studio",
-        "updatedAt":"2026-12-18T09:30:00Z","canOrganize":true,"section":"active","status":"ready"}"""
+        "projectMonogram":"PS","branch":"proof/margins","provider":"codex","model":"Proofreader",
+        "pullRequestCount":1,"updatedAt":"2026-12-18T09:30:00Z","canOrganize":true,"section":"active","status":"ready"}"""
     private fun history(start: Int, end: Int) = JSONArray().apply {
         for (index in start..end) put(cardJson("id" to "proof-$index", "kind" to "assistant",
             "text" to "Print proof $index. Check the margins before printing."))
@@ -53,7 +54,11 @@ internal class ExampleDev {
                 "rows":[{"executorId":"studio","executorLabel":"Studio Mac","sessionId":"print","title":"Build the preview"}]}]}"""
             session -> """{"machineLabel":"Studio Mac","environmentId":"print","threadId":"review",
                 "session":$thread,"bridgeReady":true,"canSend":true,"messages":$messages,
-                "hasMoreHistory":true,"historyCursor":"before1","providers":[],"runs":[]}"""
+                "thread":{"worktreePath":"/studio/proof"},"hasMoreHistory":true,"historyCursor":"before1",
+                "providers":[{"provider":"codex","models":["Proofreader","Editor"]}],"runs":[]}"""
+            "$session/inspect" -> if (JSONObject(requireNotNull(body)).text("kind") == "diff") {
+                """{"result":{"diff":"-margin: 4mm;\n+margin: 6mm;"}}"""
+            } else """{"result":{"entries":[{"path":"cover.css"},{"path":"proof.pdf"}]}}"""
             "$session/history" -> when (android.net.Uri.parse(path).getQueryParameter("cursor")) {
                 "before1" -> """{"messages":${history(17, 33)},"hasMoreHistory":true,"nextCursor":"before+2=/"}"""
                 "before+2=/" -> """{"messages":${history(1, 17)},"hasMoreHistory":false}"""

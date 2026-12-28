@@ -9,7 +9,7 @@
       "Avage jaotises Dev töövaade ja valige töövood. Alustage mallist või tühjalt lõuendilt. Muutmiseks puudutage sammu. Salvestage mustand ja avaldage versioon. Pileti plaani saate muuta selle sõltuvuste all.",
       "Ava põhikülgribal <strong>Dev</strong>, jaotise <strong>Projects</strong> (Projektid) all. See avaneb lehel <strong>Work</strong> (Töö).",
       "Dev-i menüüs on kuus lehte: <strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> ja <strong>Model preferences</strong>. Järel on <strong>Needs you</strong> ja <strong>Tickets in progress</strong>, kumbki ühe reaga iga ticketi kohta. Sinu T3 Code seansid on nende all jaotises <strong>T3 Sessions</strong>. Loendi avamiseks või sulgemiseks vajuta seda.",
-      "Telefonis avaneb Dev menüüga. Vali sealt <strong>Work</strong> või pilet.",
+      "Ava iOS-is või Androidis Dev. Kui sul on T3 seansse, leiad valiku Work jaotisest <strong>Work and tools</strong>. Otsi seansse või filtreeri neid arvuti või projekti järgi. Seansis puuduta allanoolt, et naasta uusima sõnumi juurde.",
       "Masina leht avaneb selle realt lehel <strong>Machines</strong>. Sellel on vahekaardid <strong>Monitor</strong> (Seire), <strong>Computer sessions</strong> (Arvutiseansid) ja <strong>Availability</strong> (Saadavus) ning üleval <strong>Pause all work</strong> (Peata kogu töö). <strong>Monitor</strong> näitab graafikul protsessori ja graafikakaardi kasutust viimase 60 sekundi jooksul; telefoni- ja tahvlirakendustes puuduta graafikut, et näha kindla hetke väärtust."
     ]
   },
@@ -32,7 +32,8 @@
       "Ava jaotises Dev kohalik T3 Code’i seanss, et lugeda varasemaid sõnumeid, saata juhiseid või peatada töö. Uuesti sisse logida pole vaja. T3 Code’i seansis üles kerides laaditakse vanemad sõnumid automaatselt.",
       "<strong>Lõim, mille Nessie pileti jaoks alustab, on tavaline T3 Code'i lõim.</strong> See on näha T3 Code'i rakendustes arendaja teiste lõimede kõrval ning kannab projekti ja töö nime, näiteks <strong>Veebisait: Paranda sisselogimisvorm</strong>. Üks lõim teeb ära kogu pileti: koodi, testid ja muudatuse ülevaatuse. Ülesandel näete tööharu ja viimati kasutatud mudelit. Pärast ühenduse katkemist jätkake sama seanssi. Pärast iga muudatuste saatmist on vaja uut ülevaatust. Arvuti omanik kinnitab iga seadistustaotluse eraldi. Dev-vaates saab piletite vestlusi ainult lugeda."
     ],
-    "native": "Dev loetleb T3 Code'i seansid. Kodeerimisseansid, mida Nessie Computer ise käitab, töötavad nagu enne: ava üks selle tööülesande või seda alustanud vestluse kaudu."
+    "native": "Dev loetleb T3 Code'i seansid. Kodeerimisseansid, mida Nessie Computer ise käitab, töötavad nagu enne: ava üks selle tööülesande või seda alustanud vestluse kaudu.",
+    "personal": "Ava isiklik seanss jaotises Dev → Töö → T3 seansid. Töö ajal saad panna sõnumi järgmise vooru järjekorda või suunata praegust vooru. Kui käivitamine katkeb, proovi sama taotlust uuesti. Võrguühenduseta saad lugeda salvestatud ajalugu. Pärast ühenduse taastumist värskenda loendit."
   },
   "work": {
     "title": "Vaata, milliseid pileteid arendatakse",

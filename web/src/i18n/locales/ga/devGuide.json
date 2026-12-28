@@ -9,7 +9,7 @@
       "In Dev, oscail Obair agus roghnaigh Sreafaí oibre. Tosaigh le teimpléad nó le canbhás bán. Tapáil céim lena cur in eagar. Sábháil an dréacht agus foilsigh leagan. Cuir plean an ticéid in eagar faoi spleáchais an ticéid.",
       "Oscail <strong>Dev</strong> sa phríomh-chliathán, faoi <strong>Projects</strong> (Tionscadail). Osclaíonn sé ar <strong>Work</strong> (Obair).",
       "Tá sé ag roghchlár Dev sé leathanach, <strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> agus <strong>Model preferences</strong>, agus ansin <strong>Needs you</strong> agus <strong>Tickets in progress</strong> le sraith amháin do gach ticéad. Tá do sheisiúin T3 Code faoi <strong>T3 Sessions</strong> ina ndiaidh; brúigh é chun an liosta a oscailt nó a dhúnadh.",
-      "Ar ghuthán, osclaíonn Dev ar a roghchlár. Roghnaigh <strong>Work</strong> nó ticéad as.",
+      "Ar iOS agus Android, oscail Dev. Má tá seisiúin T3 agat, gheobhaidh tú Work faoi <strong>Work and tools</strong>. Cuardaigh seisiún nó scag de réir ríomhaire nó tionscadail. I seisiún, tapáil an tsaighead síos chun filleadh ar an teachtaireacht is déanaí.",
       "Osclaítear leathanach meaisín óna shraith ar <strong>Machines</strong>. Tá na cluaisíní <strong>Monitor</strong> (Monatóireacht), <strong>Computer sessions</strong> (Seisiúin ríomhaire) agus <strong>Availability</strong> (Infhaighteacht) air, agus <strong>Pause all work</strong> (Cuir an obair ar fad ar sos) ag a bharr. Taispeánann <strong>Monitor</strong> úsáid an phróiseálaí agus na grafaice le 60 soicind anuas i gcairt; sna haipeanna fóin agus táibléid, teagmhaigh leis an gcairt chun nóiméad ar leith a léamh."
     ]
   },
@@ -32,7 +32,8 @@
       "In Dev, oscail do sheisiún áitiúil T3 Code chun teachtaireachtaí níos sine a léamh, treoracha a sheoladh nó rith a stopadh. Ní gá duit síniú isteach arís. Scrollaigh suas i seisiún T3 Code chun teachtaireachtaí níos sine a lódáil go huathoibríoch.",
       "<strong>Gnáthshnáithe T3 Code is ea snáithe a thosaíonn Nessie do thicéad.</strong> Feictear é in aipeanna T3 Code féin in aice le snáitheanna eile an fhorbróra, agus tugtar ainm an tionscadail agus na hoibre air, mar shampla <strong>Suíomh gréasáin: Deisigh an fhoirm sínithe isteach</strong>. Déanann snáithe amháin an ticéad ar fad: an cód, na tástálacha agus athbhreithniú an athraithe. Taispeánann an ticéad an brainse oibre agus an tsamhail a úsáideadh sa rith deireanach. Má chailltear an nasc, lean ar aghaidh sa seisiún céanna. Teastaíonn athbhreithniú nua gach uair a sheoltar athruithe. Ceadaíonn úinéir an ríomhaire gach iarratas ar shocrú ar leithligh. In Dev, ní féidir ach snáitheanna na dticéad a léamh."
     ],
-    "native": "Liostaíonn Dev seisiúin T3 Code. Oibríonn seisiúin códaithe a ritheann Nessie Computer féin mar a bhí: oscail ceann acu ón ticéad nó ón gcomhrá a thosaigh é."
+    "native": "Liostaíonn Dev seisiúin T3 Code. Oibríonn seisiúin códaithe a ritheann Nessie Computer féin mar a bhí: oscail ceann acu ón ticéad nó ón gcomhrá a thosaigh é.",
+    "personal": "Oscail do sheisiún pearsanta ó Dev → Obair → Seisiúin T3. Agus é ar siúl, cuir teachtaireacht sa scuaine don chéad chasadh eile nó treoraigh an casadh reatha. Má chuirtear isteach ar an seoladh, bain triail eile as an iarratas céanna. Is féidir an stair shábháilte a léamh as líne. Athnuaigh an liosta nuair a fhilleann an nasc."
   },
   "work": {
     "title": "Féach cé na ticéid atá á bhforbairt",

@@ -9,7 +9,7 @@
       "Öffne in Dev unter Arbeit die Workflows. Beginne mit einer Vorlage oder einer leeren Arbeitsfläche. Tippe auf einen Schritt, um ihn zu bearbeiten. Speichere den Entwurf und veröffentliche eine Version. Den Ticketplan bearbeitest du unter Ticketabhängigkeiten.",
       "Öffnen Sie <strong>Dev</strong> in der Hauptseitenleiste unter <strong>Projekte</strong>. Es öffnet sich auf <strong>Arbeit</strong>.",
       "Das Dev-Menü hat sechs Seiten: <strong>Arbeit</strong>, <strong>Rechner</strong>, <strong>Builderella</strong>, <strong>Fehlgeschlagene CI-Prüfungen</strong>, <strong>DeepTest</strong> und <strong>Modellpräferenzen</strong>. Danach folgen <strong>Wartet auf Sie</strong> und <strong>Tickets in Arbeit</strong> mit je einer Zeile pro Ticket. Ihre T3-Code-Sitzungen stehen danach unter <strong>T3-Sitzungen</strong>. Drücken Sie darauf, um die Liste zu öffnen oder zu schließen.",
-      "Auf dem Smartphone öffnet sich Dev mit seinem Menü. Wählen Sie dort <strong>Arbeit</strong> oder ein Ticket.",
+      "Öffnen Sie unter iOS oder Android das Menü Dev. Wenn T3-Sitzungen verfügbar sind, finden Sie Arbeit unter <strong>Arbeit und Werkzeuge</strong>. Suchen Sie nach Sitzungen oder filtern Sie nach Computer oder Projekt. Tippen Sie in einer Sitzung auf den Pfeil nach unten, um zur neuesten Nachricht zurückzukehren.",
       "Die Seite eines Rechners öffnen Sie über seine Zeile unter <strong>Rechner</strong>. Sie hat die Tabs <strong>Überwachung</strong>, <strong>Computersitzungen</strong> und <strong>Verfügbarkeit</strong> und oben <strong>Alle Arbeit pausieren</strong>. <strong>Überwachung</strong> zeigt die Auslastung von Prozessor und Grafik in den letzten 60 Sekunden als Diagramm; in den Telefon- und Tablet-Apps tippen Sie auf das Diagramm, um einen Zeitpunkt abzulesen."
     ]
   },
@@ -32,7 +32,8 @@
       "Öffne in Dev deine lokale T3 Code-Sitzung, um ältere Nachrichten zu lesen, Anweisungen zu senden oder einen Lauf zu stoppen. Eine weitere Anmeldung ist nicht erforderlich. Wenn du in einer T3 Code-Sitzung nach oben scrollst, werden ältere Nachrichten automatisch geladen.",
       "<strong>Ein Thread, den Nessie für ein Ticket startet, ist ein gewöhnlicher T3-Code-Thread.</strong> Er erscheint in den Apps von T3 Code neben den anderen Threads des Entwicklers und heißt nach Projekt und Aufgabe, zum Beispiel <strong>Website: Anmeldeformular reparieren</strong>. Ein Thread erledigt das ganze Ticket: Code, Tests und die Prüfung der Änderung. Im Ticket sehen Sie den Arbeitsbranch und das Modell des letzten Laufs. Setzen Sie nach einem Verbindungsabbruch dieselbe Sitzung fort. Nach jedem Push ist eine neue Prüfung erforderlich. Der Eigentümer des Computers genehmigt jede Einrichtungsanfrage einzeln. In Dev können Sie Ticket-Threads nur lesen."
     ],
-    "native": "Dev listet T3-Code-Sitzungen auf. Coding-Sitzungen, die Nessie Computer selbst ausführt, funktionieren wie bisher: Öffnen Sie eine davon über ihr Ticket oder über die Unterhaltung, die sie gestartet hat."
+    "native": "Dev listet T3-Code-Sitzungen auf. Coding-Sitzungen, die Nessie Computer selbst ausführt, funktionieren wie bisher: Öffnen Sie eine davon über ihr Ticket oder über die Unterhaltung, die sie gestartet hat.",
+    "personal": "Öffnen Sie Ihre persönliche Sitzung unter Dev → Arbeit → T3-Sitzungen. Während sie läuft, können Sie eine Nachricht für den nächsten Durchlauf einreihen oder den aktuellen steuern. Wird der Start unterbrochen, versuchen Sie dieselbe Anfrage erneut. Offline können Sie den gespeicherten Verlauf lesen. Aktualisieren Sie die Liste nach der erneuten Verbindung."
   },
   "work": {
     "title": "Sehen, welche Tickets entwickelt werden",

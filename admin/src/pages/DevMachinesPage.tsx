@@ -45,7 +45,7 @@ export const DevMachinesPage = () => {
   const noInventory = useNoComputersYet()
   const noComputers = noInventory && machines.isSuccess && all.length === 0
   // A computer sends its load only while somebody is looking; reading its monitor is what says so.
-  const monitors = useExecutorMonitors(all.map(machine => machine.id), !noComputers && view === 'capacity')
+  const monitors = useExecutorMonitors(all, !noComputers && view === 'capacity')
   const presence = new Map(all.map((machine, index) => {
     const monitor = monitors[index]
     return [machine.id, monitor?.isSuccess ? monitor.data?.online : undefined] as const

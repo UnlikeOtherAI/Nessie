@@ -9,6 +9,8 @@ from threading import Thread
 
 MAILBOX = "/api/v1/comms/mail/accounts/mailbox/10000000-0000-4000-8000-000000000001"
 THREADS = MAILBOX + "/threads?folder=Studio%2BReview"
+MARK_READ = MAILBOX + "/threads/t1/read"
+APP_ORIGIN = "https://app.example.test"
 SEND = MAILBOX + "/send"
 QUEUE = "/api/v1/comms/overview/queue"
 DOWNLOAD = "/api/attachments/file"
@@ -20,6 +22,7 @@ LEAVING = "/api/v1/leaving"
 EXPECTED = [
     ("GET", THREADS, "Bearer expired-read", None, None),
     ("GET", THREADS, "Bearer renewed-read", None, None),
+    ("POST", MARK_READ, "Bearer mail-reader", APP_ORIGIN, {"messageIds": ["m1"]}),
     ("POST", SEND, "Bearer renewed-read", "loopback", {"body": "fixture message"}),
     ("GET", "/api/v1/comms/mail/accounts", "Bearer renewed-write", None, None),
     ("GET", QUEUE, "Bearer renewed-write", None, None),
@@ -78,6 +81,7 @@ class Fixture(BaseHTTPRequestHandler):
             self.wfile.write(b"x" * (1024 * 1024))
             return
         proof = {
+            ("POST", MARK_READ, "Bearer mail-reader"): "marked-read",
             ("GET", THREADS, "Bearer renewed-read"): "renewed-read",
             ("POST", UPLOAD, "Bearer renewed-download"): "uploaded",
             ("GET", "/api/v1/comms/mail/accounts", "Bearer renewed-write"): "renewed-write",
@@ -87,7 +91,10 @@ class Fixture(BaseHTTPRequestHandler):
             ("POST", NATIVE + "/write", "Bearer native-fresh"): "native-write",
             ("POST", NATIVE + "/stream", "Bearer native-fresh"): "native-stream",
         }.get((self.command, self.path, bearer))
-        if proof:
+        if self.path == MARK_READ and origin != APP_ORIGIN:
+            self.send_response(403)
+            payload = {"error": {"code": "ORIGIN_FORBIDDEN"}}
+        elif proof:
             self.send_response(200)
             payload = {"data": {"proof": proof}}
         else:

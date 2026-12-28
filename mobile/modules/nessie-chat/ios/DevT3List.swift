@@ -64,6 +64,26 @@ private struct DevShelf: Identifiable {
   var inGroup = false
 }
 
+/// The source rows rarely change between polls. Reuse the grouping and sorting until the
+/// rows, locale or next snooze deadline changes.
+private final class DevShelfProjection {
+  private var lists: [ChatValue]?
+  private var locale: Locale?
+  private var expires = Date.distantPast
+  private var projected: [DevShelf] = []
+
+  func shelves(for lists: [ChatValue], build: () -> [DevShelf]) -> [DevShelf] {
+    let locale = chatLocale()
+    if self.lists != lists || self.locale != locale || expires <= Date() {
+      self.lists = lists
+      self.locale = locale
+      projected = build()
+      expires = projected.first(where: { $0.id == "snoozed" })?.rows.first?.snoozedUntil ?? .distantFuture
+    }
+    return projected
+  }
+}
+
 struct DevThreads: View {
   let api: ChatAPI
   let lists: [ChatValue]
@@ -73,7 +93,9 @@ struct DevThreads: View {
   let machine: String?
   let navigate: (String) -> Void
   let refresh: () -> Void
-  @State private var toggled: Set<String> = []
+  var ownsDiscover = true
+  @State private var projection = DevShelfProjection()
+  @State private var shelfChoices: [String: Bool] = [:]
   @State private var limits: [String: Int] = [:]
 
   private var threads: [DevThread] {
@@ -104,7 +126,9 @@ struct DevThreads: View {
       if let machine, let list = lists.first(where: { $0["executorId"].text == machine }), !list["enabled"].yes {
         NessieButton(devText("executors.localT3.show"), variant: .plain, size: .compact) { navigate(target) }
       }
-      NessieButton(devText("executors.retainedImport.discover"), variant: .plain, size: .compact) { navigate(target) }
+      if ownsDiscover {
+        NessieButton(devText("executors.retainedImport.discover"), variant: .plain, size: .compact) { navigate(target) }
+      }
     }
   }
 
@@ -155,16 +179,18 @@ struct DevThreads: View {
   }
 
   var body: some View {
-    let threads = self.threads
+    let shelves = projection.shelves(for: lists) { self.shelves(threads) }
     let groups = devKnownGroups(lists)
-    if titled {
+    if titled || shelves.isEmpty {
       Section {
-        if threads.isEmpty { NessieNotice(devText(emptyKey)) }
-      } header: { Text(devText("nav.t3Sessions")) }
+        if shelves.isEmpty { NessieNotice(devText(emptyKey)) }
+      } header: {
+        if titled { Text(devText("nav.t3Sessions")) }
+      }
     }
-    Section { doorway(empty: threads.isEmpty) }
-    ForEach(shelves(threads)) { shelf in
-      let open = toggled.contains(shelf.id) ? !shelf.startsOpen : shelf.startsOpen
+    Section { doorway(empty: shelves.isEmpty) }
+    ForEach(shelves) { shelf in
+      let open = shelfChoices[shelf.id] ?? shelf.startsOpen
       Section {
         if open {
           let limit = shelf.paged ? limits[shelf.id] ?? 15 : shelf.rows.count
@@ -186,7 +212,7 @@ struct DevThreads: View {
             title + " (" + String(shelf.rows.count) + ")",
             !open && waiting > 0 ? devCount("t3Organize.needsYou", waiting) : ""
           )) {
-            if !toggled.insert(shelf.id).inserted { toggled.remove(shelf.id) }
+            shelfChoices[shelf.id] = !open
           }
         }
       }
@@ -203,24 +229,10 @@ private struct DevCatalogRow: View {
   let navigate: (String) -> Void
   let refresh: () -> Void
 
-  private var subtitle: String {
-    let row = item.row
-    let computer = item.computer["label"].text
-    let group = inGroup ? "" : row["group"]["name"].text
-    let pinned = row["pinned"].yes || !row["pinnedAt"].text.isEmpty ? devText("t3Organize.pinned") : ""
-    if slim { return devDetails(computer, group, pinned) }
-    let requests = row["pullRequestCount"].count
-    return devDetails(computer, row["projectTitle"].text, group, row["branch"].text,
-                      requests > 0 ? "PR +" + String(requests) : "", row["model"].text, pinned)
-  }
-
-  /// The status word, with how long it has been working.
-  private var state: (text: String, tone: NessieTone)? {
-    let tones: [String: NessieTone] = [
-      "approval": .warning, "input": .accent, "action": .accent, "request": .warning, "preparing": .info,
-      "working": .info, "waiting": .neutral, "failed": .danger, "limited": .warning, "done": .success, "woke": .info
-    ]
-    guard !slim, item.snoozedUntil == nil, let tone = tones[item.status] else { return nil }
+  private var state: String {
+    let phases = ["approval", "input", "action", "request", "preparing", "working",
+                  "waiting", "failed", "limited", "done", "woke"]
+    guard !slim, item.snoozedUntil == nil, phases.contains(item.status) else { return "" }
     var text = devText("t3Session.status." + item.status)
     if item.status == "working", let started = DevTime.date(item.row["workingStartedAt"].text) {
       let seconds = max(0, Int(Date().timeIntervalSince(started)))
@@ -228,7 +240,7 @@ private struct DevCatalogRow: View {
       text += " " + (seconds < 60 ? "\(seconds)s" : minutes < 60 ? "\(minutes)m"
         : minutes % 60 == 0 ? "\(minutes / 60)h" : "\(minutes / 60)h \(minutes % 60)m")
     }
-    return (text, tone)
+    return text
   }
 
   private var when: String {
@@ -241,12 +253,20 @@ private struct DevCatalogRow: View {
   }
 
   var body: some View {
-    HStack(spacing: 0) {
-      NessieListRow(
-        item.title, subtitle: subtitle, meta: state == nil ? when : nil,
-        leading: t3ProviderMark(item.row["provider"].text).map { .mark($0) } ?? .none,
-        accessory: state.map { .pill($0.text, tone: $0.tone) } ?? .chevron, isEmphasized: item.needsYou
-      ) { navigate(item.path) }
+    let row = item.row
+    let icon = row["projectIcon"]
+    let glyph = [icon["emoji"], icon["text"], row["projectMonogram"]].map(\.text).first { !$0.isEmpty }
+    let group = inGroup ? "" : row["group"]["name"].text
+    let pulls = row["pullRequestCount"].count
+    HStack(spacing: NessieSpace.s0) {
+      Button { navigate(item.path) } label: {
+        DevT3ThreadLabel(
+          title: item.title, project: row["projectTitle"].text, glyph: glyph,
+          computer: devDetails(item.computer["label"].text, group), provider: row["provider"].text,
+          time: state.isEmpty ? when : DevTime.relative(item.activity), status: state, phase: item.status,
+          pulls: pulls > 0 ? String(pulls) : "", pinned: item.section == "pinned" ? devText("t3Organize.pinned") : "",
+          emphasized: item.needsYou)
+      }.buttonStyle(.nessiePressable)
       if item.row["canOrganize"].yes {
         DevOrganizeMenu(
           api: api,

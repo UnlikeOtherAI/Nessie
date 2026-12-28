@@ -9,7 +9,7 @@
       "Åpne Arbeid under Dev og velg Arbeidsflyter. Start med en mal eller et tomt lerret. Trykk på et trinn for å redigere det. Lagre utkastet og publiser en versjon. Rediger planen for saken under avhengighetene.",
       "Åpne <strong>Dev</strong> i hovedsidemenyen, under <strong>Prosjekter</strong>. Den åpnes på <strong>Arbeid</strong>.",
       "Dev-menyen har seks sider, <strong>Arbeid</strong>, <strong>Maskiner</strong>, <strong>Builderella</strong>, <strong>Feilende CI</strong>, <strong>DeepTest</strong> og <strong>Modellpreferanser</strong>, deretter <strong>Trenger deg</strong> og <strong>Oppgaver under arbeid</strong> med én rad per oppgave. Dine T3 Code-økter ligger under <strong>T3 Sessions</strong> etter dem. Trykk på den for å åpne eller lukke listen.",
-      "På en telefon åpnes Dev på menyen. Velg <strong>Arbeid</strong> eller en sak derfra.",
+      "Åpne Dev på iOS eller Android. Hvis du har T3-økter, finner du Arbeid under <strong>Arbeid og verktøy</strong>. Søk etter en økt eller filtrer etter datamaskin eller prosjekt. Trykk på pil ned i en økt for å gå tilbake til den nyeste meldingen.",
       "En maskins egen side åpnes fra raden i <strong>Maskiner</strong>. Den har fanene <strong>Overvåking</strong>, <strong>Datamaskinøkter</strong> og <strong>Tilgjengelighet</strong>, og <strong>Sett alt arbeid på pause</strong> øverst. <strong>Overvåking</strong> viser en graf over bruken av prosessor og grafikk de siste 60 sekundene; i telefon- og nettbrettappene kan du ta på grafen for å lese av et bestemt tidspunkt."
     ]
   },
@@ -32,7 +32,8 @@
       "Åpne den lokale T3 Code-økten i Dev for å lese tidligere meldinger, sende instruksjoner eller stoppe en kjøring. Du trenger ikke å logge inn på nytt. Rull opp i en T3 Code-økt for å laste inn eldre meldinger automatisk.",
       "<strong>En tråd som Nessie starter for en sak, er en vanlig T3 Code-tråd.</strong> Den vises i T3 Codes egne apper ved siden av utviklerens andre tråder og er oppkalt etter prosjektet og arbeidet, for eksempel <strong>Nettsted: Rett påloggingsskjemaet</strong>. Én tråd gjør hele saken: koden, testene og gjennomgangen av endringen. Saken viser arbeidsgrenen og modellen fra siste kjøring. Fortsett i samme økt hvis tilkoblingen brytes. Hver gang du sender endringer, må de gjennomgås på nytt. Eieren av datamaskinen godkjenner hver forespørsel om oppsett separat. I Dev kan du bare lese tråder som er knyttet til saker."
     ],
-    "native": "Dev viser T3 Code-økter. Kodeøkter som Nessie Computer kjører selv, virker som før: åpne dem fra saken sin eller fra samtalen som startet dem."
+    "native": "Dev viser T3 Code-økter. Kodeøkter som Nessie Computer kjører selv, virker som før: åpne dem fra saken sin eller fra samtalen som startet dem.",
+    "personal": "Åpne den personlige økten fra Dev → Arbeid → T3-økter. Mens den kjører, kan du legge en melding i kø for neste runde eller styre den pågående runden. Hvis starten avbrytes, prøver du den samme forespørselen på nytt. Frakoblet kan du lese lagret historikk. Oppdater listen når forbindelsen er tilbake."
   },
   "work": {
     "title": "Se hvilke saker som utvikles",

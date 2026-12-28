@@ -9,7 +9,7 @@
       "În Dev, deschideți Lucru și alegeți Fluxuri de lucru. Porniți de la un șablon sau o planșă goală. Atingeți un pas pentru a-l edita. Salvați schița și publicați o versiune. Modificați planul tichetului în secțiunea de dependențe.",
       "Deschideți <strong>Dev</strong> din bara laterală principală, sub <strong>Projects</strong> (Proiecte). Se deschide pe <strong>Work</strong> (Lucru).",
       "Meniul Dev are șase pagini: <strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> și <strong>Preferințe modele</strong>, apoi <strong>Necesită atenția dvs.</strong> și <strong>Tickete în lucru</strong>, cu un rând pentru fiecare ticket. Sesiunile dvs. T3 Code sunt sub <strong>T3 Sessions</strong>, după ele. Apăsați-l ca să deschideți sau să închideți lista.",
-      "Pe telefon, Dev se deschide pe meniul său. Alegeți de acolo <strong>Work</strong> sau un tichet.",
+      "Pe iOS și Android, deschideți Dev. Dacă aveți sesiuni T3, găsiți Work în <strong>Work and tools</strong>. Căutați o sesiune sau filtrați după computer ori proiect. Într-o sesiune, atingeți săgeata în jos pentru a reveni la cel mai recent mesaj.",
       "Pagina unei mașini se deschide din rândul ei din <strong>Machines</strong>. Are filele <strong>Monitor</strong> (Monitorizare), <strong>Computer sessions</strong> (Sesiuni ale computerelor) și <strong>Availability</strong> (Disponibilitate), iar sus <strong>Pause all work</strong> (Pune pe pauză tot lucrul). <strong>Monitor</strong> arată într-un grafic utilizarea procesorului și a plăcii grafice din ultimele 60 de secunde; în aplicațiile pentru telefon și tabletă, atingeți graficul ca să citiți un anumit moment."
     ]
   },
@@ -32,7 +32,8 @@
       "În Dev, deschide sesiunea locală T3 Code pentru a citi mesajele anterioare, a trimite instrucțiuni sau a opri o execuție. Nu trebuie să te autentifici din nou. Derulează în sus într-o sesiune T3 Code pentru a încărca automat mesajele mai vechi.",
       "<strong>Un fir pe care Nessie îl pornește pentru un tichet este un fir T3 Code obișnuit.</strong> Apare în aplicațiile T3 Code lângă celelalte fire ale dezvoltatorului și poartă numele proiectului și al lucrării, de exemplu <strong>Site web: Repară formularul de conectare</strong>. Un singur fir face tot tichetul: codul, testele și verificarea modificării. Tichetul arată ramura de lucru și modelul folosit la ultima rulare. Dacă se întrerupe conexiunea, reia aceeași sesiune. Fiecare trimitere de modificări invalidează verificarea anterioară. Proprietarul computerului aprobă separat fiecare solicitare de configurare. În Dev, conversațiile asociate tichetelor pot fi doar citite."
     ],
-    "native": "Dev afișează sesiunile T3 Code. Sesiunile de programare pe care le rulează însuși Nessie Computer funcționează ca înainte: deschideți-o din tichetul ei sau din conversația care a pornit-o."
+    "native": "Dev afișează sesiunile T3 Code. Sesiunile de programare pe care le rulează însuși Nessie Computer funcționează ca înainte: deschideți-o din tichetul ei sau din conversația care a pornit-o.",
+    "personal": "Deschide sesiunea personală din Dev → Lucru → Sesiuni T3. Cât timp rulează, pune mesajul în coadă pentru runda următoare sau îndrumă runda în curs. Dacă pornirea este întreruptă, reîncearcă solicitarea inițială. Offline poți citi istoricul salvat. Actualizează lista după reconectare."
   },
   "work": {
     "title": "Vedeți ce tichete sunt în dezvoltare",

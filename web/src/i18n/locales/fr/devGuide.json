@@ -9,7 +9,7 @@
       "Dans Dev, ouvrez Travail puis Flux de travail. Partez d’un modèle ou d’un canevas vierge. Touchez une étape pour la modifier. Enregistrez le brouillon puis publiez une version. Modifiez le plan du ticket dans ses dépendances.",
       "Ouvrez <strong>Dev</strong> dans la barre latérale principale, sous <strong>Projets</strong>. Il s’ouvre sur <strong>Travail</strong>.",
       "Le menu de Dev compte six pages, <strong>Travail</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Échecs CI</strong>, <strong>DeepTest</strong> et <strong>Préférences de modèles</strong>, puis <strong>Vous attend</strong> et <strong>Tickets en cours</strong>, avec une ligne par ticket. Vos sessions T3 Code se trouvent sous <strong>Sessions T3</strong>, après elles ; appuyez dessus pour ouvrir ou fermer la liste.",
-      "Sur un téléphone, Dev s’ouvre sur son menu. Choisissez-y <strong>Travail</strong> ou un ticket.",
+      "Sur iOS et Android, ouvrez Dev. Si vous avez des sessions T3, vous trouverez Travail sous <strong>Travail et outils</strong>. Recherchez une session ou filtrez la liste par ordinateur ou par projet. Dans une session, touchez la flèche vers le bas pour revenir au dernier message.",
       "La page d’une machine s’ouvre depuis sa ligne dans <strong>Machines</strong>. Elle comporte les onglets <strong>Surveillance</strong>, <strong>Sessions des ordinateurs</strong> et <strong>Disponibilité</strong>, avec <strong>Mettre tout le travail en pause</strong> en haut. <strong>Surveillance</strong> affiche sous forme de graphique l’utilisation du processeur et de la carte graphique au cours des 60 dernières secondes ; dans les applications pour téléphone et tablette, touchez le graphique pour lire un instant précis."
     ]
   },
@@ -32,7 +32,8 @@
       "Dans Dev, ouvrez votre session T3 Code locale pour lire les messages précédents, envoyer des instructions ou arrêter une exécution. Vous n’avez pas besoin de vous reconnecter. Faites défiler la session T3 Code vers le haut pour charger automatiquement les messages précédents.",
       "<strong>Un fil que Nessie démarre pour un ticket est un fil T3 Code ordinaire.</strong> Il apparaît dans les applications de T3 Code à côté des autres fils du développeur et porte le nom du projet et du travail, par exemple <strong>Site web : Corriger le formulaire de connexion</strong>. Un seul fil fait tout le ticket : le code, les tests et la revue de la modification. Le ticket indique la branche de travail et le modèle utilisé lors de la dernière exécution. Après une déconnexion, reprenez la même session. Chaque envoi de modifications annule la validation précédente. Le propriétaire de l’ordinateur approuve chaque demande de configuration séparément. Dans Dev, les fils des tickets sont en lecture seule."
     ],
-    "native": "Dev affiche les sessions T3 Code. Les sessions de programmation que Nessie Computer exécute lui-même fonctionnent comme avant : ouvrez-en une depuis son ticket ou depuis la conversation qui l'a lancée."
+    "native": "Dev affiche les sessions T3 Code. Les sessions de programmation que Nessie Computer exécute lui-même fonctionnent comme avant : ouvrez-en une depuis son ticket ou depuis la conversation qui l'a lancée.",
+    "personal": "Ouvrez votre session personnelle dans Dev → Travail → Sessions T3. Pendant son exécution, mettez un message en file d’attente pour le prochain tour ou orientez le tour en cours. Si le lancement est interrompu, réessayez la demande initiale. Hors connexion, vous pouvez lire l’historique enregistré. Actualisez la liste après la reconnexion."
   },
   "work": {
     "title": "Voir quels tickets sont en développement",

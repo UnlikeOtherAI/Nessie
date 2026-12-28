@@ -159,11 +159,21 @@ private fun DevFirstWork(session: PageSession) {
 
 @Composable
 private fun DevWork(session: PageSession, view: String?) {
-    val chosen = view ?: "open"
+    val chosen = if (view == "done") "done" else "open"
     val actions = rememberActions()
-    val read = devRead(session, "$DEV_API/work?view=$chosen", actions)
-    if (chosen == "open") RefreshVisiblePage(session, read.loading, 10_000L, actions::refresh)
-    DevScreen(session, session.dev("work.title"), actions) {
+    val paging = rememberActions()
+    var pageGeneration by remember(chosen) { mutableIntStateOf(0) }
+    var continuation by remember(chosen) { mutableStateOf<List<JSONObject>>(emptyList()) }
+    val read = devRead(session, cardQuery("$DEV_API/work", "view" to chosen), actions)
+    if (chosen == "open") {
+        RefreshVisiblePage(session, read.loading, 10_000L, actions::refresh)
+    }
+    DevScreen(session, session.dev("work.title"), actions, onRefresh = {
+        pageGeneration++
+        continuation = emptyList()
+        paging.clearError()
+        actions.refresh()
+    }) {
         NessieButtonRow {
             listOf("open", "done").forEach { choice ->
                 NessieButton(session.dev("work.view.$choice"), onClick = {
@@ -173,7 +183,9 @@ private fun DevWork(session: PageSession, view: String?) {
             }
         }
         DevReadResult(session, read, actions, "work.loadError") { data ->
-            val rows = data.rows("items")
+            // Keep the first page used for this cursor chain while the Work feed keeps refreshing.
+            val pages = continuation.ifEmpty { listOf(data) }
+            val rows = pages.flatMap { it.rows("items") }.distinctBy { it.text("taskId") }
             if (rows.isEmpty() && chosen == "open") DevFirstWork(session)
             else NessieSection {
                 if (rows.isEmpty()) NessieText(session.dev("work.empty.$chosen"))
@@ -184,6 +196,20 @@ private fun DevWork(session: PageSession, view: String?) {
                         accessory = NessieRowAccessory.Chevron, onClick = { session.open(devTicketPath(id)) })
                     DevPullLink(session, ticket)
                 }
+            }
+            val cursor = pages.last().text("nextCursor")
+            if (cursor.isNotBlank()) {
+                val loading = paging.busy != null
+                val fetch = {
+                    val generation = pageGeneration
+                    paging.submit(cursor, session.dev("work.loadError")) {
+                        val next = session.get(cardQuery("$DEV_API/work", "view" to chosen, "cursor" to cursor))
+                        if (pageGeneration == generation) continuation = pages + next
+                    }
+                }
+                paging.error?.let { NessieErrorState(it, onRetry = fetch, layout = NessieStateLayout.Inline) }
+                if (paging.error == null) NessieLoadMore(
+                    if (loading) NessiePagingState.Loading else NessiePagingState.More, onClick = fetch)
             }
         }
         if (chosen == "open") DevCatalog(session, actions)

@@ -270,39 +270,7 @@ internal object DevSnapshots {
             ownDeferred?.complete(combined)
             combined
         } catch (failure: PageFailure) {
-            var deleteFiles: Pair<File, File?>? = null
-            var clearAll = false
-            synchronized(memoryLock) {
-                if ((failure.accessLost || failure.code == "HTTP_410") && session.active()) {
-                    epoch++
-                    if (failure.code == "HTTP_401") {
-                        clearAll = true
-                    } else {
-                        memory.remove(key)
-                        savedDigests.remove(key)
-                        etags.remove(key)
-                        val transcriptFile = if (path.contains("/view?conversation=")) {
-                            val tPath = path.substringBefore("/view?") + "/transcript"
-                            val tKey = memoryKey(session, tPath)
-                            memory.remove(tKey)
-                            savedDigests.remove(tKey)
-                            etags.remove(tKey)
-                            file(context, session.route, tPath).also { requests.remove(it.name) }
-                        } else null
-                        deleteFiles = target to transcriptFile
-                    }
-                    requests.remove(target.name)
-                }
-            }
-            if (clearAll) clear(context)
-            deleteFiles?.let { (main, sibling) ->
-                diskExecutor.execute {
-                    synchronized(diskLock) {
-                        AtomicFile(main).delete()
-                        sibling?.let { AtomicFile(it).delete() }
-                    }
-                }
-            }
+            if (failure.accessLost) withdraw(context, session, path, failure)
             ownDeferred?.completeExceptionally(failure)
             throw failure
         } catch (error: Throwable) {
@@ -313,6 +281,31 @@ internal object DevSnapshots {
                 if (requests[target.name] === ticket) requests.remove(target.name)
                 if (ownDeferred != null && inFlight[key] === ownDeferred) inFlight.remove(key)
             }
+        }
+    }
+
+    fun withdraw(context: Context, session: PageSession, path: String, failure: PageFailure) {
+        if (!session.active()) return
+        if (failure.code == "HTTP_401") {
+            clear(context)
+            return
+        }
+        val paths = if (path.contains("/view?conversation=")) {
+            listOf(path, path.substringBefore("/view?") + "/transcript")
+        } else listOf(path)
+        val files = synchronized(memoryLock) {
+            epoch++
+            paths.map { address ->
+                val key = memoryKey(session, address)
+                memory.remove(key)
+                savedDigests.remove(key)
+                etags.remove(key)
+                inFlight.remove(key)
+                file(context, session.route, address).also { requests.remove(it.name) }
+            }
+        }
+        diskExecutor.execute {
+            synchronized(diskLock) { files.forEach { AtomicFile(it).delete() } }
         }
     }
 
@@ -368,11 +361,7 @@ internal object DevSnapshots {
             val current = synchronized(memoryLock) { memory[key]?.value } ?: load(target) ?: return@withContext null
             if (!session.active() || current.text("historyCursor") != cursor ||
                 current.text("environmentId") != env) return@withContext null
-            val updated = JSONObject(current.toString())
-            for (name in listOf("items", "messages")) {
-                updated.put(name, devJoin(page.rows(name), current.rows(name)))
-            }
-            updated.put("historyCursor", page.opt("nextCursor")).put("hasMoreHistory", page.optBoolean("hasMoreHistory"))
+            val updated = devJoinT3History(current, page)
             val currentEpoch = synchronized(memoryLock) { epoch }
             if (putMemory(key, updated, System.currentTimeMillis(), session.route.generation, currentEpoch)) {
                 scheduleSave(target, key, updated, currentEpoch)
@@ -383,7 +372,7 @@ internal object DevSnapshots {
 }
 
 internal fun devItemKey(row: JSONObject) = row.id.ifEmpty { row.text("sourceThreadId") + ":" + row.text("sourceItemId") }
-private fun devJoin(first: List<JSONObject>, last: List<JSONObject>) =
+internal fun devJoin(first: List<JSONObject>, last: List<JSONObject>) =
     JSONArray((first + last).asReversed().distinctBy(::devItemKey).asReversed())
 
 /** A late answer must not replace a newer list. A restarted feed counts from one again, so the computer's
@@ -441,24 +430,14 @@ internal fun devRefresh(path: String, previous: JSONObject?, next: JSONObject): 
     if (!path.contains("/t3-sessions/") || previous.text("environmentId").isEmpty() ||
         next.text("environmentId") != previous.text("environmentId") || next.text("threadId") != previous.text("threadId")) return next
     if (next.text("bridgeError").isNotEmpty() && !next.optBoolean("bridgeReady") && next.rows("messages").isEmpty()) {
-        return previous.put("bridgeError", next.text("bridgeError"))
+        return (display(previous) as JSONObject).put("bridgeReady", false)
+            .put("runs", JSONArray()).put("bridgeError", next.text("bridgeError"))
             .put("bridgeErrorCode", next.text("bridgeErrorCode"))
     }
-    if (!next.isNull("snapshotSequence") && next.optLong("snapshotSequence") < previous.optLong("snapshotSequence")) return previous
+    if (!next.isNull("snapshotSequence") && next.optLong("snapshotSequence") < previous.optLong("snapshotSequence") &&
+        next.optBoolean("bridgeReady")) return display(previous) as JSONObject
     next.put("expandedItems", previous.opt("expandedItems"))
-    if (!next.optBoolean("hasMoreHistory")) return next
-    val fields = listOf("items", "messages")
-    val primary = fields.firstOrNull { next.rows(it).isNotEmpty() } ?: return next
-    for (field in fields) {
-        val fresh = next.rows(field)
-        val first = fresh.firstOrNull()?.let(::devItemKey) ?: continue
-        val old = previous.rows(field)
-        val overlap = old.indexOfFirst { devItemKey(it) == first }
-        if (overlap < 0 && field == primary) return next
-        if (overlap > 0) next.put(field, devJoin(old.take(overlap), fresh))
-    }
-    return next.put("historyCursor", previous.opt("historyCursor"))
-        .put("hasMoreHistory", previous.optBoolean("hasMoreHistory"))
+    return devMergeT3History(previous, next)
 }
 
 @Composable

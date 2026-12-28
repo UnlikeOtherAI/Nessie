@@ -40,6 +40,7 @@
     "title": "Čitanje i razvrstavanje pošte",
     "items": [
       "Uz dva ili više sandučeta <strong>Sva sandučad</strong> prikazuju poštu zajedno, najnoviju prvu. Otvaranjem razgovora najnovija poruka je na vrhu.",
+      "Kada otvorite imejl, Nessie ga označava kao pročitan. Ako to ne uspe, i dalje možete da pročitate poruku.",
       "Strelica uz sanduče prikazuje foldere: <strong>Primljeno</strong>, <strong>Označeno</strong>, <strong>Nacrti</strong>, <strong>Poslano</strong>, <strong>Arhiva</strong>, <strong>Neželjeno</strong>, <strong>Smeće</strong> i vaše foldere ili oznake. Poruke koje pošaljete bez odgovora ostaju u Poslano dok neko ne odgovori.",
       "Prikažite <strong>Sve</strong>, <strong>Nepročitano</strong>, <strong>Označeno</strong> ili <strong>Datoteke</strong>. U pretrazi suzite rezultate sa <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> ili <code>since:2026-01-31</code>.",
       "Odaberite više razgovora da ih zajedno označite pročitanim, istaknete, arhivirate, premestite ili bacite."

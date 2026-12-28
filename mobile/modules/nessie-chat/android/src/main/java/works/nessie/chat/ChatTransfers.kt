@@ -5,6 +5,7 @@ import android.net.Uri
 import java.io.ByteArrayOutputStream
 import java.io.File
 import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.Request
@@ -17,6 +18,20 @@ import org.json.JSONObject
 
 private const val COPY_BUFFER = 16_384
 private const val AVATAR_LIMIT = 5 * 1024 * 1024
+
+internal fun pageOrigin(text: String): HttpUrl {
+    val url = text.toHttpUrl()
+    require(url.encodedPath == "/" && url.query == null && url.fragment == null
+        && url.username.isEmpty() && url.password.isEmpty()
+        && (url.isHttps || url.host in setOf("localhost", "127.0.0.1", "::1")))
+    return url
+}
+
+/** The API receives the request. The app that opened the page is its origin, as at sign-in. */
+internal fun PageRoute.pageRequest(target: HttpUrl, method: String): Request.Builder =
+    Request.Builder().url(target).apply {
+        if (method != "GET") header("Origin", pageOrigin(adminOrigin).toString().removeSuffix("/"))
+    }
 
 /** Finance answers in its newer shapes only to an app that says it can read them. */
 internal fun Request.Builder.financeReadHeaders(method: String, target: HttpUrl) {

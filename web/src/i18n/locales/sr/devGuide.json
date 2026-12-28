@@ -9,7 +9,7 @@
       "U Dev-u otvorite Rad i izaberite Tokove rada. Počnite od šablona ili praznog platna. Dodirnite korak da ga izmenite. Sačuvajte nacrt, pa objavite reviziju. Otvorite zavisnosti zadatka da izmenite njegov plan.",
       "Otvorite <strong>Dev</strong> u glavnoj bočnoj traci, ispod <strong>Projekti</strong>. Otvara se na stranici <strong>Rad</strong>.",
       "Meni za Dev ima šest strana: <strong>Rad</strong>, <strong>Mašine</strong>, <strong>Builderella</strong>, <strong>CI koji ne prolazi</strong>, <strong>DeepTest</strong> i <strong>Podešavanja modela</strong>, zatim <strong>Čeka vašu odluku</strong> i <strong>Zadaci u toku</strong>, sa jednim redom za svaki zadatak. Vaše T3 Code sesije nalaze se pod <strong>T3 Sessions</strong> posle njih. Pritisnite to da otvorite ili zatvorite spisak.",
-      "Na telefonu se Dev otvara na svom meniju. Odatle izaberite <strong>Rad</strong> ili zadatak.",
+      "Na iOS-u i Androidu otvorite Dev. Ako imate T3 sesije, Rad ćete pronaći u odeljku <strong>Rad i alati</strong>. Potražite sesiju ili filtrirajte po računaru ili projektu. U sesiji dodirnite strelicu nadole za povratak na najnoviju poruku.",
       "Stranica pojedine mašine otvara se iz njenog reda na stranici <strong>Mašine</strong>. Ima kartice <strong>Nadzor</strong>, <strong>Sesije računara</strong> i <strong>Dostupnost</strong>, a pri vrhu <strong>Pauziraj sav rad</strong>. <strong>Nadzor</strong> na grafikonu prikazuje opterećenje procesora i grafičke kartice u poslednjih 60 sekundi; u aplikacijama za telefon i tablet dodirnite grafikon da očitate određeni trenutak."
     ]
   },
@@ -32,7 +32,8 @@
       "U Dev-u otvorite svoju lokalnu T3 Code sesiju da pročitate ranije poruke, pošaljete uputstva ili zaustavite rad. Ne morate ponovo da se prijavljujete. Pomerite se na gore u T3 Code sesiji da se starije poruke učitaju same.",
       "<strong>Nit koju Nessie pokrene za zadatak je obična T3 Code nit.</strong> Pojavljuje se u T3 Code-ovim aplikacijama pored ostalih niti programera, nazvana po projektu i poslu, na primer <strong>Web-mesto: Popravi obrazac za prijavu</strong>. Jedna nit obavlja ceo zadatak: kod, testove i pregled promene. Zadatak prikazuje radnu granu i model prijavljen za poslednji rad. Posle prekida povežite istu sesiju. Novo slanje briše prethodni pregled. Vlasnik računara odobrava svaki zahtev za podešavanje posebno. U Dev-u su niti zadataka samo za čitanje."
     ],
-    "native": "Dev navodi sesije T3 Code. Sesije kodiranja koje Nessie Computer sam pokreće i dalje rade kao pre: otvorite ih iz njihovog zadatka ili iz razgovora koji ih je pokrenuo."
+    "native": "Dev navodi sesije T3 Code. Sesije kodiranja koje Nessie Computer sam pokreće i dalje rade kao pre: otvorite ih iz njihovog zadatka ili iz razgovora koji ih je pokrenuo.",
+    "personal": "Отворите личну сесију преко Dev → Рад → T3 сесије. Док ради, ставите поруку у ред за следећи корак или усмерите тренутни. Ако се покретање прекине, поновите првобитни захтев. Без везе можете да читате сачувану историју. Освежите списак након поновног повезивања."
   },
   "work": {
     "title": "Pogledajte koji se zadaci razvijaju",

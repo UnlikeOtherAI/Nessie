@@ -22,7 +22,7 @@
       },
       {
         "title": "Samþykki",
-        "text": "Þú svarar spurningum þess í T3 Code eða Dev."
+        "text": "Ef lota bíður eftir þér segir tilkynning efst frá því. Fyrir T3 Code-lotu ýtirðu á Answer in T3 Code (Svara í T3 Code) og svarar þar. Fyrir Nessie Computer-lotu ýtirðu á Answer it (Svara henni) til að svara á síðu hennar í Dev."
       },
       {
         "title": "Yfirferð",
@@ -151,7 +151,7 @@
       "<strong>Líkön.</strong> Teymið þitt raðar líkönum eftir tegund vinnu, til dæmis öflugu fyrir arkitektúr, skjótu fyrir smáverk og öðru fyrir yfirferð, hverju með sitt áreynslustig. Umboðsmenn velja úr því sem tengdu tölvurnar þínar bjóða raunverulega."
     ],
     "after": [
-      "Kóðalotur keyra í T3 Code, opnu forriti sem margir forritarar nota nú þegar, eða í Nessie Computer sjálfu. Þær nota kóðaaðgangana sem skráðir eru inn á þá vél. Þú getur fylgst með hverri lotu í Dev og svarað henni frá skrifborðinu eða símanum."
+      "Ef lota bíður eftir þér segir tilkynning efst frá því. Fyrir T3 Code-lotu ýtirðu á <strong>Answer in T3 Code</strong> (Svara í T3 Code) og svarar þar. Fyrir Nessie Computer-lotu ýtirðu á <strong>Answer it</strong> (Svara henni) til að svara á síðu hennar í Dev."
     ]
   },
   "example": {

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "ios",
+  "title": "Keep your place in Dev on iPhone and iPad",
+  "changes": [
+    "Open older tickets and sessions, keep your shelf choices as work moves, and see when a source has no sessions to show.",
+    "Retry an interrupted launch with its original settings and see the question heading before choosing an answer."
+  ]
+}

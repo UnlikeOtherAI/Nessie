@@ -7,7 +7,6 @@ import expo.modules.kotlin.modules.ModuleDefinition
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.HttpUrl
-import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
@@ -157,10 +156,7 @@ class NessieChatModule : Module() {
     private fun clearOutbox() { OutboxStore.clear(); OutboxOrder.clear(); OutboxEdits.clear() }
 
     private fun admit(data: Map<String, String>, origin: String) {
-        val url = origin.toHttpUrl()
-        require(url.encodedPath == "/" && url.query == null && url.fragment == null
-            && url.username.isEmpty() && url.password.isEmpty()
-            && (url.isHttps || url.host in setOf("localhost", "127.0.0.1", "::1")))
+        val url = pageOrigin(origin)
         val owner = data.getValue("owner")
         UUID.fromString(owner)
         // A session may follow its page to another query, and to nothing else.
@@ -318,11 +314,11 @@ class NessieChatModule : Module() {
             require(path.startsWith("/api/") && !path.contains('\\'))
             val target = requireNotNull(grant.origin.resolve(path))
             require(sameOrigin(target, grant.origin) && target.encodedPath.startsWith("/api/"))
-            val builder = Request.Builder().url(target).header("Authorization", "Bearer ${grant.token}")
+            val builder = routes.value.getValue(owner).pageRequest(target, method)
+                .header("Authorization", "Bearer ${grant.token}")
             NativeDeltaHttp.attachHeaders(builder, delta, options)
             builder.financeReadHeaders(method, target)
             builder.buildReadHeaders(method, target)
-            if (method != "GET") builder.header("Origin", grant.origin.toString().removeSuffix("/"))
             if (kind == "stream") {
                 builder.header("Accept", "text/event-stream")
                 options["after"]?.takeIf { it.isNotEmpty() }?.let { builder.header("Last-Event-ID", it) }

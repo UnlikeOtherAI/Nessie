@@ -9,7 +9,7 @@
       "En Dev, abre Trabajo y elige Flujos de trabajo. Empieza con una plantilla o un lienzo vacío. Toca un paso para editarlo. Guarda el borrador y publica una versión. Edita el plan del ticket en sus dependencias.",
       "Abre <strong>Dev</strong> en la barra lateral principal, debajo de <strong>Proyectos</strong>. Se abre en <strong>Trabajo</strong>.",
       "El menú de Dev tiene seis páginas: <strong>Trabajo</strong>, <strong>Máquinas</strong>, <strong>Builderella</strong>, <strong>Comprobaciones CI fallidas</strong>, <strong>DeepTest</strong> y <strong>Preferencias de modelos</strong>; después, <strong>Te necesita</strong> y <strong>Tickets en curso</strong>, con una fila por ticket. Tus sesiones de T3 Code están debajo, en <strong>Sesiones T3</strong>; pulsa para abrir o cerrar la lista.",
-      "En el móvil, Dev se abre en su menú. Elige ahí <strong>Trabajo</strong> o un ticket.",
+      "En iOS y Android, abre Dev. Si tienes sesiones de T3, encontrarás Trabajo en <strong>Trabajo y herramientas</strong>. Busca sesiones o filtra por ordenador o proyecto. En una sesión, toca la flecha hacia abajo para volver al último mensaje.",
       "La página de una máquina se abre desde su fila en <strong>Máquinas</strong>. Tiene las pestañas <strong>Supervisión</strong>, <strong>Sesiones de ordenadores</strong> y <strong>Disponibilidad</strong>, y <strong>Pausar todo el trabajo</strong> arriba. <strong>Supervisión</strong> muestra en una gráfica el uso del procesador y de los gráficos durante los últimos 60 segundos; en las apps para teléfono y tableta, toca la gráfica para leer un momento concreto."
     ]
   },
@@ -32,7 +32,8 @@
       "En Dev, abre tu sesión local de T3 Code para leer mensajes anteriores, enviar instrucciones o detener una ejecución. No hace falta volver a iniciar sesión. Al desplazarte hacia arriba en una sesión de T3 Code, los mensajes anteriores se cargan automáticamente.",
       "<strong>Un hilo que Nessie inicia para un ticket es un hilo normal de T3 Code.</strong> Aparece en las aplicaciones de T3 Code junto a los demás hilos del desarrollador, con el nombre del proyecto y del trabajo, por ejemplo <strong>Sitio web: Corregir el formulario de acceso</strong>. Un solo hilo hace todo el ticket: el código, las pruebas y la revisión del cambio. El ticket muestra la rama de trabajo y el modelo de la última ejecución. Si se pierde la conexión, reanuda la misma sesión. Cada envío de cambios invalida la revisión anterior. El propietario del equipo aprueba cada solicitud de configuración por separado. En Dev, los hilos de los tickets son de solo lectura."
     ],
-    "native": "Dev muestra las sesiones de T3 Code. Las sesiones de programación que ejecuta el propio Nessie Computer funcionan como antes: ábrelas desde su ticket o desde la conversación que las inició."
+    "native": "Dev muestra las sesiones de T3 Code. Las sesiones de programación que ejecuta el propio Nessie Computer funcionan como antes: ábrelas desde su ticket o desde la conversación que las inició.",
+    "personal": "Abre tu sesión personal en Dev → Trabajo → Sesiones de T3. Mientras está en marcha, pon un mensaje en cola para el siguiente turno o dirige el turno actual. Si se interrumpe el inicio, vuelve a intentar la solicitud original. Sin conexión puedes leer el historial guardado. Actualiza la lista al recuperar la conexión."
   },
   "work": {
     "title": "Ver qué tickets se están desarrollando",

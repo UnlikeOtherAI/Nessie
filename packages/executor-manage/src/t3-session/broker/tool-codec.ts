@@ -44,6 +44,10 @@ export function t3CodingSessionToolResult(reply: ExecutorT3LaneReply, commandId?
  */
 export function t3LaunchReconciliationToolResult(result: T3LaunchReconciliation) {
   if (result.outcome === 'terminal') return t3CodingSessionToolResult(result.reply, result.commandId)
+  if (result.outcome === 'not_dispatched') return boundedCodingSessionToolResult({
+    content: [{ type: 'text', text: JSON.stringify({ error: 'CODING_SESSION_INSPECTION_EXPIRED', ...result }) }],
+    isError: true,
+  }, result.commandId)
   return boundedCodingSessionToolResult({ content: [{ type: 'text', text: JSON.stringify({
     error: 'CODING_SESSION_OUTCOME_UNKNOWN', outcome: result.outcome,
     commandId: result.commandId, correlationId: result.correlationId,
