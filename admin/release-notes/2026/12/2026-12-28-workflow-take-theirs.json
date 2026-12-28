@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Load the latest workflow after a conflict",
+  "changes": [
+    "In the web designer, choosing Take theirs now loads the workflow name and steps from the same revision. Your next edit builds on that revision."
+  ]
+}

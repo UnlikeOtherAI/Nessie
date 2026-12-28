@@ -80,7 +80,7 @@ Canvas standard: `/admin/automations/workflows/designer` (`admin/src/pages/Workf
 
 ## Recovery and permissions
 
-The Admin frame hides the header eyebrow. A version conflict therefore belongs in an alert below the title, with **Take theirs** and **Keep mine** together at every width. Taking theirs reads the current graph and version. Only an explicit Keep mine sends an unconditional update.
+The Admin frame hides the header eyebrow. A version conflict therefore belongs in an alert below the title, with **Take theirs** and **Keep mine** together at every width. Take theirs applies the name, graph and version from the same successful refetch before dismissing the alert. The next edit uses that version for `If-Match`. Only an explicit Keep mine sends an unconditional update.
 
 - Selected team+ticket entitlement gate plan/blockers/evidence reads; managers only edit plan; read-only keeps pan/zoom. Dashed = bounded returns, dotted = observers (neither is dependency).
 - Failed validation/read retains step error+Retry. Denied authority pauses until original person restores+resumes. Lost commit reply→reconcile same op+durable receipt on resume. Cancel stops without claiming undo of committed action. Missing notification destination fails step+marks install for repair.

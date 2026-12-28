@@ -40,7 +40,7 @@
       "<strong>V aplikacích pro telefon:</strong> přetažením krok přesunete. Chcete-li spojit dva kroky, klepněte na výstup prvního a z seznamu vyberte další."
     ],
     "after": [
-      "Pokud pracovní postup uloží někdo jiný, zatímco ho upravujete, záhlaví napíše <strong>Toto workflow mezitím uložil někdo jiný. Vaše plátno zůstalo zachováno.</strong> Zvolte <strong>Ponechat moji</strong>, chcete-li uložit svůj, nebo <strong>Použít jejich verzi</strong>, chcete-li načíst jejich. Obě možnosti najdete v upozornění. Ponecháte-li své změny, přepíšete novější verzi. Pokud se uložený pracovní postup nenačte, zkuste to znovu, abyste viděli jeho kroky.",
+      "Pokud pracovní postup uloží někdo jiný, zatímco ho upravujete, záhlaví napíše <strong>Toto workflow mezitím uložil někdo jiný. Vaše plátno zůstalo zachováno.</strong> Zvolte <strong>Ponechat moji</strong>, chcete-li uložit svůj, nebo <strong>Použít jejich verzi</strong>, chcete-li načíst jejich. Obě možnosti najdete v upozornění. Ponecháte-li své změny, přepíšete novější verzi. Pokud se uložený pracovní postup nenačte, zkuste to znovu, abyste viděli jeho kroky. Když načtete verzi druhého uživatele, název a kroky pracovního postupu z této verze nahradí vaše úpravy.",
       "Můžete také požádat svého osobního asistenta, aby navrhl pracovní postup, a pak ho zde otevřete."
     ]
   },

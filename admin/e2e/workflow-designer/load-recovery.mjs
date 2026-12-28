@@ -88,12 +88,14 @@ export async function checkWorkflowSaveRetry(context) {
       await take.click()
       await conflict.waitFor({ state: 'hidden' })
       assert.equal(await title.inputValue(), 'Another revision')
+      assert.equal(await page.getByRole('button', { name: 'Read the new releases', exact: true }).isVisible(), true)
       assert.equal(await page.evaluate(() => window.__workflowDesignerFixture.writes.length), 2)
       await title.fill('After taking theirs')
     } else {
       await keep.click()
       await conflict.waitFor({ state: 'hidden' })
       assert.equal(await title.inputValue(), 'Review at noon')
+      assert.equal(await page.getByRole('button', { name: 'Fetch releases page', exact: true }).isVisible(), true)
     }
     const next = answer === 'take' ? 'After taking theirs' : 'Review at noon'
     await page.waitForFunction(name => Object.values(window.__workflowDesignerFixture.templates)
@@ -101,6 +103,9 @@ export async function checkWorkflowSaveRetry(context) {
     const final = await page.evaluate(() => window.__workflowDesignerFixture.writes)
     assert.equal(final.length, 3)
     assert.equal(final[2].ifMatch, answer === 'take' ? '4' : undefined, 'only Keep mine drops the precondition')
+    assert.equal(final[2].body.name, next)
+    assert.equal(final[2].body.graph.steps.find(step => step.id === 'fetch').title,
+      answer === 'take' ? 'Read the new releases' : 'Fetch releases page', 'the chosen graph and version stay together')
   }
   assert.deepEqual(errors, [])
   await page.close()

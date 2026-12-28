@@ -198,7 +198,13 @@ const write = (method: string) => async (path: string, body: unknown, headers?: 
   if (template && (method === 'PUT' || method === 'PATCH')) {
     const save = new URLSearchParams(location.search).get('save')
     if (state.writes.length === 1 && (save === 'retry' || save === 'changed')) {
-      if (save === 'changed') state.templates[template.id] = { ...template, name: 'Another revision', version: 4 }
+      if (save === 'changed') {
+        const steps = template.graph.steps.map(step =>
+          step.id === 'fetch' ? { ...step, title: 'Read the new releases' } : step)
+        state.templates[template.id] = {
+          ...template, name: 'Another revision', version: 4, graph: { ...template.graph, steps },
+        }
+      }
       throw new ApiClientError('Temporary failure', 'UNAVAILABLE', 503)
     }
     if (new URLSearchParams(location.search).has('holdWrite') && state.writes.length === 1) {
