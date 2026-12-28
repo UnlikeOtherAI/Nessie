@@ -275,6 +275,7 @@ extension ChatAPI {
       for: req, allowNotModified: includeValidators && cached != nil, requestBody: body
     )
     let syncAt = http.value(forHTTPHeaderField: "X-Nessie-Sync-At")
+    try Task.checkCancellation()
     let resolved = resolveDeltaResponse(
       path: path, method: method, body: body, status: http.statusCode,
       headers: http.allHeaderFields, data: data, cached: cached,
@@ -311,7 +312,7 @@ final class ChatSessionPool: @unchecked Sendable {
 final class ChatInFlightReads: @unchecked Sendable {
   static let shared = ChatInFlightReads()
   private let lock = NSLock()
-  private var tasks: [String: Task<(ChatValue, String?), Error>] = [:]
+  private var tasks: [String: ChatReadTask<(ChatValue, String?)>] = [:]
   private var mutationVersion: UInt64 = 0
 
   func noteMutation() {
@@ -325,17 +326,18 @@ final class ChatInFlightReads: @unchecked Sendable {
     baseKey: String,
     operation: @escaping () async throws -> (ChatValue, String?)
   ) async throws -> (ChatValue, String?) {
-    let (key, task, isOwner): (String, Task<(ChatValue, String?), Error>, Bool) = lock.withLock {
+    let reader = UUID()
+    let (key, task, isOwner): (String, ChatReadTask<(ChatValue, String?)>, Bool) = lock.withLock {
       let key = "\(baseKey)|\(mutationVersion)"
-      if let existing = tasks[key] { return (key, existing, false) }
-      let created = Task { try await operation() }
+      if let existing = tasks[key], existing.join(reader) { return (key, existing, false) }
+      let created = ChatReadTask(Task { try await operation() }, reader: reader)
       tasks[key] = created
       return (key, created, true)
     }
     if isOwner {
-      defer { lock.withLock { if tasks[key] == task { tasks.removeValue(forKey: key) } } }
-      return try await task.value
+      defer { lock.withLock { if tasks[key] === task { tasks.removeValue(forKey: key) } } }
+      return try await task.value(for: reader)
     }
-    return try await task.value
+    return try await task.value(for: reader)
   }
 }

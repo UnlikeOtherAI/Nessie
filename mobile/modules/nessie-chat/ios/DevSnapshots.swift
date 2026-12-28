@@ -150,7 +150,7 @@ actor DevSnapshots {
   }
 
   private var tickets: [String: UUID] = [:]
-  private var inFlight: [String: Task<ChatValue, Error>] = [:]
+  private var inFlight: [String: ChatReadTask<ChatValue>] = [:]
   private var writesSincePrune = 0
 
   private nonisolated static func key(_ api: ChatAPI, _ path: String) -> String {
@@ -307,12 +307,14 @@ actor DevSnapshots {
       let fresh = memory.fresh(cacheKey, generation: api.generation, window: Self.freshWindowFor(path), now: now) {
       return fresh
     }
-    if request == nil, let existing = inFlight[cacheKey] {
-      return try await existing.value
+    let reader = UUID()
+    let startEpoch = memory.currentEpoch()
+    let requestKey = "\(cacheKey)\u{1f}\(api.instanceID)\u{1f}\(api.generation)\u{1f}\(startEpoch)"
+    if request == nil, let existing = inFlight[requestKey], existing.join(reader) {
+      return try await existing.value(for: reader)
     }
     let url = file(api, path)
     let ticket = UUID()
-    let startEpoch = memory.currentEpoch()
     tickets[url.path] = ticket
     let isT3List = request == nil && path.contains("/machines/t3-sessions")
     let priorEntry = memory.get(cacheKey)
@@ -337,7 +339,7 @@ actor DevSnapshots {
       }
       try Task.checkCancellation()
       guard api.isActive else { throw CancellationError() }
-      let prior = priorEntry?.value ?? self.read(api, path)
+      let prior = self.read(api, path) ?? priorEntry?.value
       let merged = notModified ? value : DevSync.refresh(prior, value, path: path)
       let finishedAt = Date().timeIntervalSinceReferenceDate
       if api.allowsDeltaCache {
@@ -352,15 +354,16 @@ actor DevSnapshots {
       }
       return merged
     }
-    if request == nil { inFlight[cacheKey] = task }
+    let shared = ChatReadTask(task, reader: reader)
+    if request == nil { inFlight[requestKey] = shared }
     defer {
       if tickets[url.path] == ticket { tickets[url.path] = nil }
-      if request == nil, inFlight[cacheKey] == task { inFlight[cacheKey] = nil }
+      if request == nil, inFlight[requestKey] === shared { inFlight[requestKey] = nil }
     }
     do {
-      return try await task.value
+      return try await shared.value(for: reader)
     } catch {
-      if api.isActive, let failure = error as? ChatFailure,
+      if tickets[url.path] == ticket, api.isActive, let failure = error as? ChatFailure,
         let status = failure.status, [401, 403, 404, 410].contains(status) {
         if status == 401 { clear() } else {
           if let separator = path.range(of: "/view?conversation=") {
@@ -433,9 +436,8 @@ actor DevSnapshots {
     if let saved, saved["environmentId"] != current["environmentId"] || saved["historyCursor"].text != cursor {
       throw CancellationError()
     }
-    let merged = DevSync.prepend(page, to: current)
-    if api.allowsDeltaCache {
-      let persisted = DevSync.prepend(page, to: saved ?? current)
+    if api.allowsDeltaCache, let saved {
+      let persisted = DevSync.prepend(page, to: saved)
       let cacheKey = Self.key(api, path)
       let currentEpoch = memory.currentEpoch()
       _ = memory.put(
@@ -446,6 +448,6 @@ actor DevSnapshots {
       )
       scheduleSave(persisted, to: file(api, path), key: cacheKey, expectedEpoch: currentEpoch)
     }
-    return merged
+    return page
   }
 }
