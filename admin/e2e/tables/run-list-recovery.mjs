@@ -109,9 +109,10 @@ async function checkPreviewRecovery(page, fixture) {
 /** A stale upload in the address must never take priority over a running or completed import. */
 async function checkImportRecovery(page, fixture) {
   const progress = '/api/v1/tables/imports/7f000000-0000-4000-8000-000000000002'
-  const done = page.getByTestId('import-done')
+  const slot = page.getByTestId('table-import-slot')
+  const done = slot.getByTestId('import-done')
   const open = done.getByRole('button', { name: 'Open table', exact: true })
-  const retry = page.getByRole('alert').filter({ hasText: "That didn't work. Try again in a moment." })
+  const retry = slot.getByRole('alert').filter({ hasText: "That didn't work. Try again in a moment." })
     .getByRole('button', { name: 'Retry', exact: true })
   for (const [query, progressReads, detailsRead] of [
     ['recover=table', [], 2],
@@ -129,7 +130,18 @@ async function checkImportRecovery(page, fixture) {
       assert.equal(await done.count(), 0)
     }
     const before = await page.locator('main').getAttribute('data-fixture-search')
-    await retry.click()
+    // Target the failed read inside the scrolling import pane. Keep real
+    // pointer actionability checks on desktop and use touch on the phone.
+    try {
+      await retry.scrollIntoViewIfNeeded()
+      if (page.viewportSize()?.width === 390) await retry.tap()
+      else await retry.click()
+    } catch (error) {
+      // The runner reports only the first line. Keep the failing case and
+      // the browser's hit-test or disabled-state explanation with it.
+      const reason = String(error).split('\n').find(line => /intercepts pointer|not enabled|not stable|detached/.test(line))
+      throw new Error(`Retry (${query}) ${reason?.trim() ?? ''} ${error}`, { cause: error })
+    }
     await retry.waitFor({ state: 'hidden' })
     if (progressReads.length) {
       const count = query.includes('run=skipped') ? '4,318' : '4,340'
