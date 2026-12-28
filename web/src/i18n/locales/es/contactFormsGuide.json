@@ -54,7 +54,7 @@
     "title": "Pedir consentimiento de marketing",
     "text": [
       "La casilla de marketing nunca es obligatoria. Escribirte no equivale a aceptar el marketing, así que un formulario solo añade personas a listas que requieren consentimiento.",
-      "Quien marca la casilla recibe un correo de confirmación. Las campañas a la lista solo le llegan después de que pulse su enlace. Si no lo pulsa en 30 días, el mensaje muestra <strong>Nunca confirmado</strong>."
+      "Quien marca la casilla recibe un correo de confirmación. Las campañas a la lista solo le llegan después de que pulse su enlace. Si no lo pulsa en 30 días, el mensaje muestra <strong>Nunca confirmado</strong>. Si el enlace de confirmación caduca, los visitantes pueden seleccionar el título del formulario para volver a abrirlo mientras siga aceptando respuestas."
     ]
   },
   "install": {

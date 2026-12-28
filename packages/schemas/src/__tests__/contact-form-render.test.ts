@@ -9,7 +9,7 @@ import {
   renderContactFormMarkup,
   renderContactFormPreviewDocument,
 } from '../contact-form-render.js'
-import { CONTACT_FORM_WORDS } from '../contact-form-words.js'
+import { CONTACT_FORM_WORDS, fillContactFormWords } from '../contact-form-words.js'
 import {
   CONTACT_FORM_PUBLIC_PATHS,
   ContactFormFieldsSchema,
@@ -131,5 +131,16 @@ test('every language renders a complete form', () => {
     const html = renderContactFormMarkup(form({ language }), ORIGINS)
     assert.ok(!html.includes('{{'), language)
     assert.ok(html.includes(CONTACT_FORM_WORDS[language].indicatesRequired), language)
+  }
+})
+
+test('hosted contact receipts need only the email address and invalid links need no interpolation', () => {
+  for (const language of UiLanguageSchema.options) {
+    const words = CONTACT_FORM_WORDS[language]
+    assert.ok(!words.invalidPage.lead.includes('{{'), language)
+    for (const page of [words.sentPage, words.marketingConfirmedPage]) {
+      const lead = fillContactFormWords(page.lead, { email: 'visitor@example.org' })
+      assert.ok(lead.includes('visitor@example.org') && !lead.includes('{{'), language)
+    }
   }
 })

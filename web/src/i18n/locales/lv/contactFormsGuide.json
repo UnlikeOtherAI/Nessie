@@ -54,7 +54,7 @@
     "title": "Pieprasīt piekrišanu mārketingam",
     "text": [
       "Mārketinga atzīmes lodziņš nekad nav obligāts. Rakstīt jums nenozīmē piekrišanu mārketingam, tāpēc veidlapa aizpilda tikai sarakstus, kam vajag piekrišanu.",
-      "Tas, kas atzīmē lodziņu, saņem apstiprinājuma e-pastu. Kampaņas uz sarakstu sasniedz viņus tikai pēc tam, kad viņi nospiež tā saiti. Ja viņi to nenospiež 30 dienu laikā, ziņojumā parādās <strong>Never confirmed</strong>."
+      "Tas, kas atzīmē lodziņu, saņem apstiprinājuma e-pastu. Kampaņas uz sarakstu sasniedz viņus tikai pēc tam, kad viņi nospiež tā saiti. Ja viņi to nenospiež 30 dienu laikā, ziņojumā parādās <strong>Never confirmed</strong>. Ja apstiprinājuma saites derīguma termiņš beidzas, apmeklētāji var vēlreiz atvērt veidlapu, atlasot tās nosaukumu, kamēr tā vēl pieņem atbildes."
     ]
   },
   "install": {

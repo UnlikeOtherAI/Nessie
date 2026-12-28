@@ -60,7 +60,7 @@ export const signupRoutes = (signup: SignupState, state: MockState): MockRoute[]
     language: form.language,
     style: form.style,
     successMessage: form.successMessage,
-    brandName: 'Acme Coffee',
+      brandName: form.title,
     title: form.title,
   })
 

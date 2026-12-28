@@ -54,7 +54,7 @@
     "title": "Cereți acordul pentru marketing",
     "text": [
       "Caseta de bifare pentru marketing nu este niciodată obligatorie. A scrie către dvs. nu înseamnă acord pentru marketing, deci un formular completează doar listele care cer acordul.",
-      "Cine bifează caseta primește un e-mail de confirmare. Campaniile către listă ajung la el doar după ce apasă linkul. Dacă nu îl apasă în 30 de zile, mesajul arată <strong>Niciodată confirmat</strong>."
+      "Cine bifează caseta primește un e-mail de confirmare. Campaniile către listă ajung la el doar după ce apasă linkul. Dacă nu îl apasă în 30 de zile, mesajul arată <strong>Niciodată confirmat</strong>. Dacă linkul de confirmare expiră, vizitatorii pot selecta titlul formularului pentru a-l redeschide cât timp acesta mai acceptă răspunsuri."
     ]
   },
   "install": {

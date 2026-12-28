@@ -54,7 +54,7 @@
     "title": "Bed om samtykke til markedsføring",
     "text": [
       "Afkrydsningsfeltet for markedsføring er aldrig påkrævet. At skrive til dig er ikke en accept af markedsføring, så en formular fylder kun lister, der kræver samtykke.",
-      "Den, der sætter flueben i feltet, får en bekræftelsesmail. Kampagner til listen når dem først, når de trykker på dens link. Trykker de ikke på det inden for 30 dage, viser beskeden <strong>Aldrig bekræftet</strong>."
+      "Den, der sætter flueben i feltet, får en bekræftelsesmail. Kampagner til listen når dem først, når de trykker på dens link. Trykker de ikke på det inden for 30 dage, viser beskeden <strong>Aldrig bekræftet</strong>. Hvis bekræftelseslinket udløber, kan besøgende vælge formularens titel for at åbne den igen, så længe den tager imod svar."
     ]
   },
   "install": {

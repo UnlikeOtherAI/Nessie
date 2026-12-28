@@ -182,7 +182,7 @@
       "A <strong>Afegeix-lo a la teva web</strong>, prem <strong>Copia el codi</strong> i enganxa'l a la teva web, o comparteix l'<strong>Enllaç al formulari</strong> que aloja Nessie."
     ],
     "after": [
-      "Cada subscripció es confirma per correu electrònic abans de comptar, de manera que ningú no s'afegeix perquè algú altre escrigui la seva adreça. La pestanya <strong>Subscripcions</strong> mostra cadascuna, marca les adreces d'un sol ús o sospitoses, i pot tornar a enviar la confirmació.",
+      "Cada subscripció es confirma per correu electrònic abans de comptar, de manera que ningú no s'afegeix perquè algú altre escrigui la seva adreça. La pestanya <strong>Subscripcions</strong> mostra cadascuna, marca les adreces d'un sol ús o sospitoses, i pot tornar a enviar la confirmació. Si caduca l’enllaç de confirmació, els visitants poden seleccionar el títol del formulari per tornar-lo a obrir mentre encara accepti respostes.",
       "Desplega una subscripció bloquejada per veure’n el motiu."
     ]
   },

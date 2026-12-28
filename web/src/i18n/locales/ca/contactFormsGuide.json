@@ -54,7 +54,7 @@
     "title": "Demana consentiment de màrqueting",
     "text": [
       "La casella de màrqueting mai no és obligatòria. Escriure’s a vosaltres no vol dir acceptar màrqueting, així que un formulari només omple llistes que requereixen consentiment.",
-      "Qui marca la casella rep un correu de confirmació. Les campanyes a la llista només li arriben després que premi el seu enllaç. Si no el prem en 30 dies, el missatge mostra <strong>Mai confirmat</strong>."
+      "Qui marca la casella rep un correu de confirmació. Les campanyes a la llista només li arriben després que premi el seu enllaç. Si no el prem en 30 dies, el missatge mostra <strong>Mai confirmat</strong>. Si caduca l’enllaç de confirmació, els visitants poden seleccionar el títol del formulari per tornar-lo a obrir mentre encara accepti respostes."
     ]
   },
   "install": {

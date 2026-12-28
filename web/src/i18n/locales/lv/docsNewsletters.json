@@ -182,7 +182,7 @@
       "Sadaļā <strong>Pievienot savai vietnei</strong> nospiediet <strong>Kopēt kodu</strong> un ielīmējiet to savā tīmekļa vietnē vai dalieties ar <strong>Saiti uz veidlapu</strong>, ko mitina Nessie."
     ],
     "after": [
-      "Katra reģistrācija tiek apstiprināta pa e-pastu, pirms tā skaitās, tāpēc neviens netiek pievienots, kad kāds cits ieraksta viņa adresi. Cilne <strong>Reģistrācijas</strong> rāda katru no tām, atzīmē īslaicīgas vai aizdomīgas un var nosūtīt apstiprinājumu vēlreiz.",
+      "Katra reģistrācija tiek apstiprināta pa e-pastu, pirms tā skaitās, tāpēc neviens netiek pievienots, kad kāds cits ieraksta viņa adresi. Cilne <strong>Reģistrācijas</strong> rāda katru no tām, atzīmē īslaicīgas vai aizdomīgas un var nosūtīt apstiprinājumu vēlreiz. Ja apstiprinājuma saites derīguma termiņš beidzas, apmeklētāji var vēlreiz atvērt veidlapu, atlasot tās nosaukumu, kamēr tā vēl pieņem atbildes.",
       "Izvērsiet bloķēto pieteikumu, lai skatītu bloķēšanas iemeslu."
     ]
   },

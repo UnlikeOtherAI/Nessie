@@ -182,7 +182,7 @@
       "Under <strong>Lägg till på din webbplats</strong> trycker du på <strong>Kopiera kod</strong> och klistrar in den på din webbplats, eller delar <strong>Länk till formuläret</strong> som Nessie är värd för."
     ],
     "after": [
-      "Varje anmälan bekräftas via e-post innan den räknas, så ingen läggs till för att någon annan skrivit in deras adress. Fliken <strong>Anmälningar</strong> visar varje anmälan, flaggar tillfälliga eller misstänkta, och kan skicka bekräftelsen igen.",
+      "Varje anmälan bekräftas via e-post innan den räknas, så ingen läggs till för att någon annan skrivit in deras adress. Fliken <strong>Anmälningar</strong> visar varje anmälan, flaggar tillfälliga eller misstänkta, och kan skicka bekräftelsen igen. Om bekräftelselänken går ut kan besökare välja formulärets rubrik för att öppna det igen så länge det tar emot svar.",
       "Fäll ut en blockerad anmälan för att se orsaken."
     ]
   },

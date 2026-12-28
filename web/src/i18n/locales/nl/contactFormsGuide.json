@@ -54,7 +54,7 @@
     "title": "Toestemming voor marketing vragen",
     "text": [
       "Het selectievakje voor marketing is nooit verplicht. Dat je iemand schrijft, is geen toestemming voor marketing, dus een formulier vult alleen lijsten die toestemming vereisen.",
-      "Wie het vakje aanvinkt, krijgt een bevestigingsmail. Campagnes naar de lijst bereiken hen pas nadat ze op de link hebben gedrukt. Drukken ze er niet binnen 30 dagen op, dan toont het bericht <strong>Nooit bevestigd</strong>."
+      "Wie het vakje aanvinkt, krijgt een bevestigingsmail. Campagnes naar de lijst bereiken hen pas nadat ze op de link hebben gedrukt. Drukken ze er niet binnen 30 dagen op, dan toont het bericht <strong>Nooit bevestigd</strong>. Als de bevestigingslink verloopt, kunnen bezoekers het formulier via de titel opnieuw openen zolang het nog reacties accepteert."
     ]
   },
   "install": {

@@ -54,7 +54,7 @@
     "title": "Zahtevajte soglasje za trženje",
     "text": [
       "Potrditveno polje za trženje nikoli ni obvezno. Pisanje vam ni soglasje za trženje, zato obrazec napolni samo sezname, ki zahtevajo soglasje.",
-      "Kdor označi polje, dobi potrditveno e-pošto. Kampanje na seznam dosežejo nanj šele, ko pritisne njegovo povezavo. Če je ne pritisne v 30 dneh, sporočilo pokaže <strong>Nikoli potrjeno</strong>."
+      "Kdor označi polje, dobi potrditveno e-pošto. Kampanje na seznam dosežejo nanj šele, ko pritisne njegovo povezavo. Če je ne pritisne v 30 dneh, sporočilo pokaže <strong>Nikoli potrjeno</strong>. Če povezava za potrditev poteče, lahko obiskovalci s klikom na naslov znova odprejo obrazec, dokler ta še sprejema odgovore."
     ]
   },
   "install": {

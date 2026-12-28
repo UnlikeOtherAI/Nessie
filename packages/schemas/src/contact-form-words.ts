@@ -86,7 +86,7 @@ const ENGLISH: ContactFormWords = {
   },
   indicatesRequired: 'indicates required',
   invalidPage: {
-    lead: 'This link has expired or was already used. You can still write to {{team}} through their form.',
+    lead: 'This link can no longer confirm your subscription.',
     title: 'Link no longer valid',
   },
   marketingEmail: {
@@ -98,7 +98,7 @@ const ENGLISH: ContactFormWords = {
     subject: 'Confirm your email for news from {{team}}',
   },
   marketingConfirmedPage: {
-    lead: '{{email}} will get news and offers from {{team}}. Every email has a link to stop them.',
+    lead: 'News and offers will go to {{email}}. Every email includes an unsubscribe link.',
     title: 'Confirmed',
   },
   notAcceptingPage: { lead: 'This form is not taking messages right now.' },
@@ -109,7 +109,7 @@ const ENGLISH: ContactFormWords = {
     ticked: 'They also asked for news and offers. A confirmation email is on its way to them.',
   },
   sentPage: {
-    lead: 'Thanks for writing to {{team}}. They will reply to {{email}}.',
+    lead: 'Thanks for your message. Any reply will go to {{email}}.',
     title: 'Message sent',
   },
   thanks: 'Thanks! Your message has been sent.',
@@ -137,7 +137,7 @@ const CZECH: ContactFormWords = {
   },
   indicatesRequired: 'označuje povinné pole',
   invalidPage: {
-    lead: 'Platnost tohoto odkazu vypršela, nebo už byl použit. Přes formulář {{team}} můžete napsat i nadále.',
+    lead: 'Tímto odkazem už nelze potvrdit odběr.',
     title: 'Odkaz už neplatí',
   },
   marketingEmail: {
@@ -149,7 +149,7 @@ const CZECH: ContactFormWords = {
     subject: 'Potvrďte svůj e-mail pro novinky od {{team}}',
   },
   marketingConfirmedPage: {
-    lead: 'Na adresu {{email}} budou chodit novinky a nabídky od {{team}}. V každém e-mailu najdete odkaz pro odhlášení.',
+    lead: 'Novinky a nabídky budou chodit na adresu {{email}}. V každém e-mailu najdete odkaz pro odhlášení.',
     title: 'Potvrzeno',
   },
   notAcceptingPage: { lead: 'Tento formulář teď zprávy nepřijímá.' },
@@ -160,7 +160,7 @@ const CZECH: ContactFormWords = {
     ticked: 'Zároveň žádá o novinky a nabídky. Potvrzovací e-mail je už na cestě.',
   },
   sentPage: {
-    lead: 'Děkujeme za vaši zprávu pro {{team}}. Odpověď přijde na {{email}}.',
+    lead: 'Děkujeme za zprávu. Případná odpověď přijde na adresu {{email}}.',
     title: 'Zpráva odeslána',
   },
   thanks: 'Děkujeme! Vaše zpráva byla odeslána.',
@@ -188,7 +188,7 @@ const GERMAN: ContactFormWords = {
   },
   indicatesRequired: 'Pflichtfeld',
   invalidPage: {
-    lead: 'Dieser Link ist abgelaufen oder wurde bereits verwendet. Über das Formular können Sie {{team}} trotzdem schreiben.',
+    lead: 'Mit diesem Link lässt sich Ihr Abonnement nicht mehr bestätigen.',
     title: 'Link nicht mehr gültig',
   },
   marketingEmail: {
@@ -200,7 +200,7 @@ const GERMAN: ContactFormWords = {
     subject: 'Bitte bestätigen Sie Ihre E-Mail-Adresse für Neuigkeiten von {{team}}',
   },
   marketingConfirmedPage: {
-    lead: '{{email}} erhält Neuigkeiten und Angebote von {{team}}. Jede E-Mail enthält einen Abmeldelink.',
+    lead: 'Sie erhalten Neuigkeiten und Angebote an {{email}}. Jede E-Mail enthält einen Abmeldelink.',
     title: 'Bestätigt',
   },
   notAcceptingPage: { lead: 'Dieses Formular nimmt gerade keine Nachrichten an.' },
@@ -211,7 +211,7 @@ const GERMAN: ContactFormWords = {
     ticked: 'Die Person hat außerdem um Neuigkeiten und Angebote gebeten. Eine Bestätigungs-E-Mail ist zu ihr unterwegs.',
   },
   sentPage: {
-    lead: 'Danke für Ihre Nachricht an {{team}}. Die Antwort kommt an {{email}}.',
+    lead: 'Vielen Dank für Ihre Nachricht. Eine Antwort erhalten Sie gegebenenfalls an {{email}}.',
     title: 'Nachricht gesendet',
   },
   thanks: 'Danke! Ihre Nachricht wurde gesendet.',
@@ -239,7 +239,7 @@ const SPANISH: ContactFormWords = {
   },
   indicatesRequired: 'indica un campo obligatorio',
   invalidPage: {
-    lead: 'Este enlace ha caducado o ya se usó. Aun así, puedes escribir a {{team}} a través de su formulario.',
+    lead: 'Este enlace ya no sirve para confirmar la suscripción.',
     title: 'El enlace ya no es válido',
   },
   marketingEmail: {
@@ -251,7 +251,7 @@ const SPANISH: ContactFormWords = {
     subject: 'Confirma tu correo para recibir novedades de {{team}}',
   },
   marketingConfirmedPage: {
-    lead: '{{email}} recibirá novedades y ofertas de {{team}}. Cada correo incluye un enlace para darse de baja.',
+    lead: 'Recibirás novedades y ofertas en {{email}}. Cada correo incluye un enlace para darte de baja.',
     title: 'Confirmado',
   },
   notAcceptingPage: { lead: 'Este formulario no admite mensajes ahora mismo.' },
@@ -262,7 +262,7 @@ const SPANISH: ContactFormWords = {
     ticked: 'También ha pedido recibir novedades y ofertas. Ya va de camino un correo de confirmación.',
   },
   sentPage: {
-    lead: 'Gracias por escribir a {{team}}. Te responderán en {{email}}.',
+    lead: 'Gracias por tu mensaje. Si hay una respuesta, la recibirás en {{email}}.',
     title: 'Mensaje enviado',
   },
   thanks: '¡Gracias! Tu mensaje se ha enviado.',
@@ -290,7 +290,7 @@ const FRENCH: ContactFormWords = {
   },
   indicatesRequired: 'champ obligatoire',
   invalidPage: {
-    lead: 'Ce lien a expiré ou a déjà été utilisé. Vous pouvez toujours écrire à {{team}} via son formulaire.',
+    lead: 'Ce lien ne permet plus de confirmer votre inscription.',
     title: 'Lien expiré',
   },
   marketingEmail: {
@@ -302,7 +302,7 @@ const FRENCH: ContactFormWords = {
     subject: 'Confirmez votre e-mail pour recevoir les actualités de {{team}}',
   },
   marketingConfirmedPage: {
-    lead: '{{email}} recevra les actualités et les offres de {{team}}. Chaque e-mail contient un lien de désinscription.',
+    lead: 'Vous recevrez les actualités et les offres à l’adresse {{email}}. Chaque e-mail contient un lien de désinscription.',
     title: 'Confirmé',
   },
   notAcceptingPage: { lead: 'Ce formulaire n’accepte pas de messages pour le moment.' },
@@ -313,7 +313,7 @@ const FRENCH: ContactFormWords = {
     ticked: 'La personne a aussi demandé à recevoir les actualités et les offres. Un e-mail de confirmation est en route.',
   },
   sentPage: {
-    lead: 'Merci d’avoir écrit à {{team}}. La réponse arrivera à {{email}}.',
+    lead: 'Merci pour votre message. Toute réponse sera envoyée à l’adresse {{email}}.',
     title: 'Message envoyé',
   },
   thanks: 'Merci ! Votre message a été envoyé.',
@@ -341,7 +341,7 @@ const ITALIAN: ContactFormWords = {
   },
   indicatesRequired: 'campo obbligatorio',
   invalidPage: {
-    lead: 'Questo link è scaduto o è già stato usato. Puoi comunque scrivere a {{team}} tramite il suo modulo.',
+    lead: 'Questo link non consente più di confermare la tua iscrizione.',
     title: 'Link non più valido',
   },
   marketingEmail: {
@@ -353,7 +353,7 @@ const ITALIAN: ContactFormWords = {
     subject: 'Conferma la tua e-mail per le novità di {{team}}',
   },
   marketingConfirmedPage: {
-    lead: '{{email}} riceverà novità e offerte da {{team}}. Ogni e-mail contiene un link per annullare l’iscrizione.',
+    lead: 'Riceverai novità e offerte all’indirizzo {{email}}. Ogni e-mail contiene un link per annullare l’iscrizione.',
     title: 'Confermato',
   },
   notAcceptingPage: { lead: 'Questo modulo al momento non accetta messaggi.' },
@@ -364,7 +364,7 @@ const ITALIAN: ContactFormWords = {
     ticked: 'Ha anche chiesto di ricevere novità e offerte. Un’e-mail di conferma è in arrivo.',
   },
   sentPage: {
-    lead: 'Grazie per aver scritto a {{team}}. La risposta arriverà a {{email}}.',
+    lead: 'Grazie per il tuo messaggio. Le eventuali risposte arriveranno all’indirizzo {{email}}.',
     title: 'Messaggio inviato',
   },
   thanks: 'Grazie! Il tuo messaggio è stato inviato.',

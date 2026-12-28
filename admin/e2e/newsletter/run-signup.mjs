@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { verifyFormBack } from './detail-back.mjs'
+import { verifyHostedOutcome } from './hosted-outcomes.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
@@ -52,6 +53,8 @@ const SCREENS = [
   { headline: 'Almost finished', name: 'public-sent', query: page(`${HOSTED}/sent?email=jana%40example.cz`) },
   { headline: 'Subscription confirmed', name: 'public-confirmed', query: page(`${HOSTED}/confirmed?email=jana%40example.cz`) },
   { headline: 'Link no longer valid', name: 'public-invalid', query: page(`${HOSTED}/invalid`) },
+  { headline: 'Link no longer valid', name: 'public-closed-invalid',
+    query: page('/newsletter/subscribe/80000000-0000-4000-8000-000000000003/invalid') },
   { headline: 'not taking signups', name: 'public-not-accepting', query: page('/newsletter/subscribe/80000000-0000-4000-8000-000000000003') },
   { headline: 'This link is not valid', name: 'public-missing', query: page('/newsletter/subscribe/80000000-0000-4000-8000-000000000999') },
   { headline: 'acmecoffee.co.uk', name: 'channels-websites', query: page('/fixture/channels') },
@@ -113,6 +116,7 @@ try {
         await see(tab, screen.headline, 120_000)
       }
       await shoot(tab, `${screen.name}-${width}.png`, { fullPage: !screen.open })
+      await verifyHostedOutcome(tab, screen.name, HOSTED, 'Get the Acme Coffee letter')
       if (screen.name === 'dialog-record-consent') {
         const dialog = tab.getByRole('dialog', { name: 'Record consent', exact: true })
         if (expectInlineValidation) {

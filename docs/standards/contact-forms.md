@@ -106,6 +106,10 @@ ticked, lands on `invalidPage`; a token that names nobody is `404`. A link
 checker's `HEAD` is told where it leads and confirms nothing. Nothing a
 contact form does ever records `declined`.
 
+The hosted receipt and confirmation name the email address, never the form title as a sender.
+An invalid confirmation links back to the same form by its title only while it accepts messages.
+The link carries no address or token and submitting a message remains a separate action.
+
 ## After a submit
 
 `contact.form-submitted` (`worker/src/control/contact/form-submitted.ts`)

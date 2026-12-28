@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Return to a form from an expired confirmation link",
+  "changes": [
+    "Visitors can reopen a contact or newsletter signup form from an expired link if the form is still open. Confirmation pages no longer use the form title as a sender’s name."
+  ]
+}

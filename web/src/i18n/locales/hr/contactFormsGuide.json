@@ -54,7 +54,7 @@
     "title": "Zatražite pristanak za marketing",
     "text": [
       "Potvrdni okvir za marketing nikada nije obavezan. Pisanje vama nije pristanak na marketing, pa obrazac puni samo popise koji traže pristanak.",
-      "Osoba koja označi okvir dobiva e-poštu s potvrdom. Kampanje za popis dopiru do nje tek nakon što pritisne njezinu poveznicu. Ako je ne pritisne u roku od 30 dana, poruka prikazuje <strong>Nikada nije potvrđeno</strong>."
+      "Osoba koja označi okvir dobiva e-poštu s potvrdom. Kampanje za popis dopiru do nje tek nakon što pritisne njezinu poveznicu. Ako je ne pritisne u roku od 30 dana, poruka prikazuje <strong>Nikada nije potvrđeno</strong>. Ako poveznica za potvrdu istekne, posjetitelji mogu odabrati naslov obrasca kako bi ga ponovno otvorili dok još prima odgovore."
     ]
   },
   "install": {

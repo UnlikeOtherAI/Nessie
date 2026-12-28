@@ -11,6 +11,7 @@ import {
 import {
   newsletterSignupEmbedConfig,
   newsletterSignupPageUrl,
+  newsletterSignupPageWords,
   renderNewsletterSignupAssistantBrief,
   renderNewsletterSignupEmbedCode,
   renderNewsletterSignupMarkup,
@@ -21,6 +22,18 @@ import { NEWSLETTER_SIGNUP_WORDS } from '../newsletter-signup-words.js'
 
 const ORIGINS = { admin: 'https://app.example.test/', api: 'https://api.example.test' }
 const FORM_ID = '7b4d7c3e-2a1f-4c7b-9f0e-1a2b3c4d5e6f'
+
+test('signup receipts name the address without using the form title as a business name', () => {
+  for (const language of UiLanguageSchema.options) {
+    const source = { language, title: 'Get the Acme Coffee letter', brandName: 'Get the Acme Coffee letter' }
+    const receipt = newsletterSignupPageWords(source)
+    for (const page of [receipt.sent('visitor@example.org'), receipt.confirmed('visitor@example.org')]) {
+      assert.ok(page.lead.includes('visitor@example.org'), language)
+      assert.ok(!page.lead.includes(source.title) && !page.lead.includes('{{'), language)
+    }
+    assert.ok(receipt.sent('').lead.length > 0 && !receipt.sent('').lead.includes('{{'), language)
+  }
+})
 
 const form = (over: Partial<NewsletterSignupFormPublic> = {}): NewsletterSignupFormPublic =>
   NewsletterSignupFormPublicSchema.parse({

@@ -54,7 +54,7 @@
     "title": "Demander le consentement marketing",
     "text": [
       "La case marketing n’est jamais obligatoire. Vous écrire ne vaut pas accord pour recevoir du marketing : un formulaire n’alimente donc que les listes qui exigent un consentement.",
-      "Une personne qui coche la case reçoit un e-mail de confirmation. Les campagnes envoyées à la liste ne l’atteignent qu’après qu’elle a appuyé sur son lien. Si elle ne le fait pas dans les 30 jours, le message affiche <strong>Jamais confirmé</strong>."
+      "Une personne qui coche la case reçoit un e-mail de confirmation. Les campagnes envoyées à la liste ne l’atteignent qu’après qu’elle a appuyé sur son lien. Si elle ne le fait pas dans les 30 jours, le message affiche <strong>Jamais confirmé</strong>. Si le lien de confirmation expire, les visiteurs peuvent sélectionner le titre du formulaire pour le rouvrir tant qu’il accepte encore des réponses."
     ]
   },
   "install": {

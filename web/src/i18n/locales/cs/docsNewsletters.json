@@ -182,7 +182,7 @@
       "Na záložce <strong>Přidat na váš web</strong> stiskněte <strong>Kopírovat kód</strong> a vložte ho na svůj web, nebo sdílejte <strong>Odkaz na formulář</strong>, který hostuje Nessie."
     ],
     "after": [
-      "Každá přihláška se před započtením potvrzuje e-mailem, takže nikoho nepřidá, že by někdo jiný napsal jeho adresu. Záložka <strong>Přihlášky</strong> ukazuje každou z nich, označuje jednorázové nebo podezřelé a může potvrzovací e-mail poslat znovu.",
+      "Každá přihláška se před započtením potvrzuje e-mailem, takže nikoho nepřidá, že by někdo jiný napsal jeho adresu. Záložka <strong>Přihlášky</strong> ukazuje každou z nich, označuje jednorázové nebo podezřelé a může potvrzovací e-mail poslat znovu. Pokud platnost potvrzovacího odkazu vyprší, návštěvníci mohou formulář znovu otevřít kliknutím na jeho název, dokud přijímá odpovědi.",
       "Rozbalte zablokované přihlášení k odběru a zjistěte důvod zablokování."
     ]
   },
