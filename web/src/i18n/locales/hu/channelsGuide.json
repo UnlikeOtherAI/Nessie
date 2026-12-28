@@ -95,7 +95,7 @@
     ],
     "items": [
       "Egy szálat akkor követ, ha abban írt az első üzenetet, választ adott, vagy megemlítették.",
-      "A szálai együtt megtekintéséhez nyissa meg a <strong>Beérkezett</strong> menüt, majd a <strong>Szálak</strong> részt. Megjelenítheti csak az <strong>Olvasatlan</strong> szálakat, megnyomhatja az <strong>Az összes megjelölése olvasottként</strong> gombot vagy a <strong>Megjelölés olvasottként</strong> gombot, és megnyithatja a <strong>Szál megnyitása</strong> lehetőséget. Ha egy szál nem töltődik be, az oldal elhagyása nélkül újra próbálkozhatsz. A teljes beszélgetésszál megnyitásához válassza ki a korábbi válaszok számát. Ha egy másik eszközön minden választ elolvas, az Androidon az olvasatlan szálak listája frissítéskor kiürül.",
+      "A szálai együtt megtekintéséhez nyissa meg a <strong>Beérkezett</strong> menüt, majd a <strong>Szálak</strong> részt. Megjelenítheti csak az <strong>Olvasatlan</strong> szálakat, megnyomhatja az <strong>Az összes megjelölése olvasottként</strong> gombot vagy a <strong>Megjelölés olvasottként</strong> gombot, és megnyithatja a <strong>Szál megnyitása</strong> lehetőséget. Ha egy szál nem töltődik be, az oldal elhagyása nélkül újra próbálkozhatsz. A teljes beszélgetésszál megnyitásához válassza ki a korábbi válaszok számát. Ha egy másik eszközön minden választ elolvas, az iOS-en és Androidon az olvasatlan szálak listája frissítéskor kiürül.",
       "A szálak egy szintnyire mélyek. Ha az első üzenetet törlik, a válaszok megmaradnak, de senki nem tud újabbat hozzáadni. A jegy munkaszálában akkor válaszolhat, ha jogosult szerkeszteni a jegyet tartalmazó táblát."
     ]
   },
