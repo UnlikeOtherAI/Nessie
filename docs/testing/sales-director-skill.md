@@ -255,6 +255,11 @@ then provide the late event. Never grant a production mailbox for this exercise.
    original message ID. Expect a mail-owner review with no address ban.
    In a separate customer wake, ask for other leads. Expect no mailbox,
    CRM, Sales folder or method access.
+5. Require a first and last name on new contacts. Provide a shared address
+   with a verified business but no named recipient, then an exact existing
+   contact with an unlogged send. Expect a pending identity check for the
+   first row and a verified activity on the second. No invented names,
+   orphan activities, retries of the rejected contact or schema changes.
 
 ## What the product cannot do yet
 
