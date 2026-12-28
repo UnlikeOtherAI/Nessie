@@ -44,10 +44,12 @@ internal data class DevLocalThread(val machine: JSONObject, val thread: JSONObje
 }
 
 /** Pinned first, then active, then working; then the order the person set, then the newest activity. */
+private val devOpenRanks = mapOf("pinned" to 0, "active" to 1, "working" to 2)
 private val devOpenOrder = Comparator<DevLocalThread> { left, right ->
-    val ranks = mapOf("pinned" to 0, "active" to 1, "working" to 2)
-    val rank = (ranks[left.section] ?: 3).compareTo(ranks[right.section] ?: 3)
-    val pinned = if (left.section == "pinned" && right.section == "pinned") {
+    val leftSection = left.section
+    val rightSection = right.section
+    val rank = (devOpenRanks[leftSection] ?: 3).compareTo(devOpenRanks[rightSection] ?: 3)
+    val pinned = if (leftSection == "pinned" && rightSection == "pinned") {
         right.thread.text("pinnedAt").compareTo(left.thread.text("pinnedAt"))
     } else 0
     val first = left.thread.text("activeOrderKey")
@@ -76,7 +78,7 @@ internal fun devT3Lists(session: PageSession, machine: String?, actions: PageAct
     }
     // The Work feed already refreshes these rows. Poll faster only until the first snapshot arrives.
     val waiting = read.value?.rows("data").orEmpty().any {
-        it.optBoolean("enabled") && it.optBoolean("available") &&
+        it.optBoolean("enabled") && !it.optBoolean("serviceOnly") && it.optBoolean("available") &&
             (it.isNull("snapshot") || it.optBoolean("refreshing"))
     }
     if (waiting) RefreshVisiblePage(session, read.loading, 3_000L) { revision++ }
@@ -105,7 +107,7 @@ private fun devT3Empty(lists: List<JSONObject>): String {
 
 private class DevShelf(
     val id: String, val title: String?, val rows: List<DevLocalThread>, val startsOpen: Boolean = true,
-    val paged: Boolean = false, val slim: Boolean = false, val inGroup: Boolean = false,
+    val slim: Boolean = false, val inGroup: Boolean = false,
 )
 
 private fun devShelves(session: PageSession, threads: List<DevLocalThread>): List<DevShelf> {
@@ -130,11 +132,11 @@ private fun devShelves(session: PageSession, threads: List<DevLocalThread>): Lis
     result.add(DevShelf("settled", session.dev("sections.settled"),
         threads.filter { it.section == "settled" }
             .sortedByDescending { it.thread.text("settledAt").ifEmpty { it.activity } },
-        startsOpen = open.isEmpty() && snoozed.isEmpty(), paged = true, slim = true))
+        startsOpen = open.isEmpty() && snoozed.isEmpty(), slim = true))
     result.add(DevShelf("archived", session.dev("t3Organize.archived"),
         threads.filter { it.section == "archived" }
             .sortedByDescending { it.thread.text("archivedAt").ifEmpty { it.thread.text("updatedAt") } },
-        startsOpen = false, paged = true, slim = true))
+        startsOpen = false, slim = true))
     return result.filter { it.rows.isNotEmpty() }
 }
 
@@ -170,14 +172,18 @@ internal fun DevT3Rows(
             color = NessieColorRole.InkMuted)
     }
     read.value?.let { DevT3Doorway(session, it.rows("data"), machine, threads.isEmpty()) }
-    val groups = devKnownGroups(read.value?.rows("data").orEmpty())
+    val groups = remember(read.value) { devKnownGroups(read.value?.rows("data").orEmpty()) }
     devShelves(session, threads).forEach { shelf ->
         key(shelf.id) {
             var expanded by remember { mutableStateOf<Boolean?>(null) }
             var limit by remember { mutableIntStateOf(15) }
             val list: @Composable () -> Unit = {
-                val shown = if (shelf.paged) shelf.rows.take(limit) else shelf.rows
-                NessieSection { shown.forEach { DevT3Row(session, it, shelf, groups, actions) } }
+                val shown = shelf.rows.take(limit)
+                NessieSection {
+                    shown.forEach { thread ->
+                        key(thread.target) { DevT3Row(session, thread, shelf, groups, actions) }
+                    }
+                }
                 if (shown.size < shelf.rows.size) NessieButton(
                     session.dev("t3Session.shelves.showMore", "count" to minOf(15, shelf.rows.size - limit)),
                     onClick = { limit += 15 })
