@@ -442,7 +442,7 @@
     "ownWindow": {
       "title": "Otvorenie dokumentu vo vlastnom okne",
       "text": [
-        "V <desktop>desktopovej aplikácii Nessie</desktop> dostane dokument alebo súbor po otvorení vlastné okno s názvom. Má tie isté prílohy, históriu verzií, komentáre a editor, bez bočného panela. V prehliadači sa dokumenty otvárajú vedľa vašich priečinkov."
+        "V <desktop>desktopovej aplikácii Nessie</desktop> dostane dokument alebo súbor po otvorení vlastné okno s názvom. Má tie isté prílohy, históriu verzií, komentáre a editor, bez bočného panela. V prehliadači sa dokumenty otvárajú vedľa vašich priečinkov. V počítačovej aplikácii otvárajte priečinky z hlavného okna."
       ]
     },
     "download": {

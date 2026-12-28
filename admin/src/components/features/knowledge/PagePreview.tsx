@@ -166,19 +166,23 @@ export const PagePreview = ({
       <>
         <div className={`kb-reader mx-auto my-8 w-full rounded-xl px-4 py-8 sm:px-8 ${isDeepWaterReport(page.metadata) ? 'max-w-6xl' : 'max-w-3xl'}`}>
         <nav aria-label={t('pageBreadcrumbs')} className="mb-5 flex flex-wrap items-center gap-1 text-xs text-[color:var(--tx3)]">
-          <button className="hover:text-[color:var(--tx)]" onClick={onBrowseRoot} type="button">
-            {spaceName}
-          </button>
+          {hideNavigation ? <span>{spaceName}</span> : (
+            <button className="hover:text-[color:var(--tx)]" onClick={onBrowseRoot} type="button">
+              {spaceName}
+            </button>
+          )}
           {breadcrumbPages.map((breadcrumb) => (
             <span className="flex items-center gap-1" key={breadcrumb.id}>
               <span aria-hidden="true">/</span>
-              <button
-                className="hover:text-[color:var(--tx)]"
-                onClick={() => onOpenBreadcrumb(breadcrumb.id)}
-                type="button"
-              >
-                {breadcrumb.title}
-              </button>
+              {hideNavigation ? <span>{breadcrumb.title}</span> : (
+                <button
+                  className="hover:text-[color:var(--tx)]"
+                  onClick={() => onOpenBreadcrumb(breadcrumb.id)}
+                  type="button"
+                >
+                  {breadcrumb.title}
+                </button>
+              )}
             </span>
           ))}
           <span aria-hidden="true">/</span>

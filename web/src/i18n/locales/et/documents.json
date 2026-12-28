@@ -442,7 +442,7 @@
     "ownWindow": {
       "title": "Ava dokument omaette aknas",
       "text": [
-        "<desktop>Nessie töölauarakenduses</desktop> saab dokument või fail oma akna, mille pealkiri on selle nimi. Sellel on samad manused, versioonide ajalugu, kommentaarid ja redaktor, kuid ilma külgribata. Brauseris avanevad dokumendid sinu kaustade kõrval."
+        "<desktop>Nessie töölauarakenduses</desktop> saab dokument või fail oma akna, mille pealkiri on selle nimi. Sellel on samad manused, versioonide ajalugu, kommentaarid ja redaktor, kuid ilma külgribata. Brauseris avanevad dokumendid sinu kaustade kõrval. Töölauarakenduses ava kaustad peaaknast."
       ]
     },
     "download": {

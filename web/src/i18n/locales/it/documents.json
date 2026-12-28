@@ -442,7 +442,7 @@
     "ownWindow": {
       "title": "Aprire un documento nella sua finestra",
       "text": [
-        "Nell’<desktop>app desktop di Nessie</desktop>, aprire un documento o un file gli dà una finestra propria, con il nome come titolo. Ha gli stessi allegati, la cronologia delle versioni, i commenti e l’editor, senza la barra laterale. In un browser, i documenti si aprono accanto alle tue cartelle."
+        "Nell’<desktop>app desktop di Nessie</desktop>, aprire un documento o un file gli dà una finestra propria, con il nome come titolo. Ha gli stessi allegati, la cronologia delle versioni, i commenti e l’editor, senza la barra laterale. In un browser, i documenti si aprono accanto alle tue cartelle. Nell’app desktop, apri le cartelle dalla finestra principale."
       ]
     },
     "download": {

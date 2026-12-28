@@ -442,7 +442,7 @@
     "ownWindow": {
       "title": "Abrir un documento en su propia ventana",
       "text": [
-        "En la <desktop>aplicación de escritorio de Nessie</desktop>, al abrir un documento o archivo se le da una ventana propia, con su nombre como título. Tiene los mismos adjuntos, historial de versiones, comentarios y editor, sin la barra lateral. En un navegador, los documentos se abren junto a tus carpetas."
+        "En la <desktop>aplicación de escritorio de Nessie</desktop>, al abrir un documento o archivo se le da una ventana propia, con su nombre como título. Tiene los mismos adjuntos, historial de versiones, comentarios y editor, sin la barra lateral. En un navegador, los documentos se abren junto a tus carpetas. En la aplicación de escritorio, abre las carpetas desde la ventana principal."
       ]
     },
     "download": {

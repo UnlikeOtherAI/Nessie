@@ -442,7 +442,7 @@
     "ownWindow": {
       "title": "Otevření dokumentu v samostatném okně",
       "text": [
-        "V aplikaci <desktop>Nessie Desktop</desktop> dostane dokument nebo soubor po otevření vlastní okno s názvem. Má stejné přílohy, historii verzí, komentáře a editor, bez postranního panelu. V prohlížeči se dokumenty otevírají vedle vašich složek."
+        "V aplikaci <desktop>Nessie Desktop</desktop> dostane dokument nebo soubor po otevření vlastní okno s názvem. Má stejné přílohy, historii verzí, komentáře a editor, bez postranního panelu. V prohlížeči se dokumenty otevírají vedle vašich složek. V desktopové aplikaci otevírejte složky z hlavního okna."
       ]
     },
     "download": {

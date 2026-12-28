@@ -442,7 +442,7 @@
     "ownWindow": {
       "title": "Odprite dokument v njegovem lastnem oknu",
       "text": [
-        "V <desktop>namizni aplikaciji Nessie</desktop> odprtje dokumenta ali datoteke dobi svoje okno z imenom. Ima enake priponke, zgodovino različic, komentarje in urejevalnik, brez stranske vrstice. V brskalniku se dokumenti odprejo poleg vaših map."
+        "V <desktop>namizni aplikaciji Nessie</desktop> odprtje dokumenta ali datoteke dobi svoje okno z imenom. Ima enake priponke, zgodovino različic, komentarje in urejevalnik, brez stranske vrstice. V brskalniku se dokumenti odprejo poleg vaših map. V namizni aplikaciji odpirajte mape v glavnem oknu."
       ]
     },
     "download": {

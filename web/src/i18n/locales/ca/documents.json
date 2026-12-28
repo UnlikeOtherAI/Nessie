@@ -442,7 +442,7 @@
     "ownWindow": {
       "title": "Obre un document en la seva pròpia finestra",
       "text": [
-        "A l’<desktop>aplicació d’escriptori de Nessie</desktop>, obrir un document o fitxer li dona una finestra pròpia, amb el seu nom al títol. Té els mateixos adjunts, historial de versions, comentaris i editor, sense la barra lateral. En un navegador, els documents s’obren al costat de les carpetes."
+        "A l’<desktop>aplicació d’escriptori de Nessie</desktop>, obrir un document o fitxer li dona una finestra pròpia, amb el seu nom al títol. Té els mateixos adjunts, historial de versions, comentaris i editor, sense la barra lateral. En un navegador, els documents s’obren al costat de les carpetes. A l’aplicació d’escriptori, obre les carpetes des de la finestra principal."
       ]
     },
     "download": {

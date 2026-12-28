@@ -442,7 +442,7 @@
     "ownWindow": {
       "title": "Dokumenta atvēršana savā logā",
       "text": [
-        "<desktop>Nessie Desktop lietotnē</desktop> dokumenta vai faila atvēršana piešķir tam savu logu ar tā nosaukumu. Tam ir tie paši pielikumi, versiju vēsture, komentāri un redaktors, bez sānjoslas. Pārlūkprogrammā dokumenti atveras blakus jūsu mapēm."
+        "<desktop>Nessie Desktop lietotnē</desktop> dokumenta vai faila atvēršana piešķir tam savu logu ar tā nosaukumu. Tam ir tie paši pielikumi, versiju vēsture, komentāri un redaktors, bez sānjoslas. Pārlūkprogrammā dokumenti atveras blakus jūsu mapēm. Datora lietotnē mapes atveriet no galvenā loga."
       ]
     },
     "download": {

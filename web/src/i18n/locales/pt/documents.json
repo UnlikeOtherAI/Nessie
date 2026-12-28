@@ -442,7 +442,7 @@
     "ownWindow": {
       "title": "Abrir um documento na sua própria janela",
       "text": [
-        "Na <desktop>aplicação desktop do Nessie</desktop>, abrir um documento ou ficheiro dá-lhe uma janela própria, com o nome como título. Tem os mesmos anexos, histórico de versões, comentários e editor, sem a barra lateral. Num navegador, os documentos abrem ao lado das suas pastas."
+        "Na <desktop>aplicação desktop do Nessie</desktop>, abrir um documento ou ficheiro dá-lhe uma janela própria, com o nome como título. Tem os mesmos anexos, histórico de versões, comentários e editor, sem a barra lateral. Num navegador, os documentos abrem ao lado das suas pastas. Na aplicação para computador, abra as pastas a partir da janela principal."
       ]
     },
     "download": {

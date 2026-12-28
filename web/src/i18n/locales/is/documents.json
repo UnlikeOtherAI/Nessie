@@ -442,7 +442,7 @@
     "ownWindow": {
       "title": "Opnaðu skjal í sínum eigin glugga",
       "text": [
-        "Í <desktop>Nessie skjáforritinu</desktop> fær skjal eða skrá sem þú opnar sinn eigin glugga, með nafni sínu sem titli. Hann hefur sömu viðhengi, útgáfusögu, athugasemdir og ritil, án hliðarstikunnar. Í vafra opnast skjöl við hliðina á möppunum þínum."
+        "Í <desktop>Nessie skjáforritinu</desktop> fær skjal eða skrá sem þú opnar sinn eigin glugga, með nafni sínu sem titli. Hann hefur sömu viðhengi, útgáfusögu, athugasemdir og ritil, án hliðarstikunnar. Í vafra opnast skjöl við hliðina á möppunum þínum. Í tölvuforritinu opnarðu möppur úr aðalglugganum."
       ]
     },
     "download": {

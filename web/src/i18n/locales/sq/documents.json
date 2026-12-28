@@ -442,7 +442,7 @@
     "ownWindow": {
       "title": "Hapni një dokument në dritaren e vet",
       "text": [
-        "Te <desktop>aplikacioni desktop i Nessie</desktop>, hapja e një dokumenti ose skedari i jep një dritare të vetën, me emrin e tij. Ka të njëjtat bashkëngjitje, historik versionesh, koment dhe redaktues, pa shiritin anësor. Në një shfletues, dokumentet hapen pranë dosjeve tuaja."
+        "Te <desktop>aplikacioni desktop i Nessie</desktop>, hapja e një dokumenti ose skedari i jep një dritare të vetën, me emrin e tij. Ka të njëjtat bashkëngjitje, historik versionesh, koment dhe redaktues, pa shiritin anësor. Në një shfletues, dokumentet hapen pranë dosjeve tuaja. Në aplikacionin për kompjuter, hapini dosjet nga dritarja kryesore."
       ]
     },
     "download": {

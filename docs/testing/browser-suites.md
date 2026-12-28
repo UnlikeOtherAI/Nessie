@@ -215,7 +215,10 @@ They run locally on request, never in GitHub Actions; the rules are in
   web opens a document on the tap that selects it, the desktop shell takes two
   and the first one must open *nothing*. It also walks
   `/documents/<spaceId>/<pageId>` — the address the shell points a new window
-  at — and asserts the admin shell is absent from it. The shell is simulated by
+  at — and asserts the admin shell is absent from it. The main reader’s
+  breadcrumbs open folders. A standalone window shows the same path as text,
+  including a nested document’s parent, so it keeps its own document open.
+  The shell is simulated by
   publishing `__nessieDesktopPlatform`, the way the real init script does.
 - **Member-management browser coverage:** run
   `pnpm --filter @nessie/admin test:e2e:member-management`. An explicitly flagged manual build includes

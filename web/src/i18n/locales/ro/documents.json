@@ -442,7 +442,7 @@
     "ownWindow": {
       "title": "Deschideți un document în propria fereastră",
       "text": [
-        "În <desktop>aplicația desktop Nessie</desktop>, deschiderea unui document sau fișier îi dă o fereastră proprie, cu numele lui în titlu. Are aceleași atașamente, istoric al versiunilor, comentarii și editor, fără bara laterală. Într-un browser, documentele se deschid lângă dosarele dvs."
+        "În <desktop>aplicația desktop Nessie</desktop>, deschiderea unui document sau fișier îi dă o fereastră proprie, cu numele lui în titlu. Are aceleași atașamente, istoric al versiunilor, comentarii și editor, fără bara laterală. Într-un browser, documentele se deschid lângă dosarele dvs. În aplicația pentru desktop, deschideți dosarele din fereastra principală."
       ]
     },
     "download": {

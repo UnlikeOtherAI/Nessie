@@ -442,7 +442,7 @@
     "ownWindow": {
       "title": "Buka dokumen di jendelanya sendiri",
       "text": [
-        "Di <desktop>aplikasi desktop Nessie</desktop>, membuka dokumen atau berkas memberinya jendela sendiri, dengan judul sesuai namanya. Jendela ini memiliki lampiran, riwayat versi, komentar, dan editor yang sama, tanpa bilah sisi. Di browser, dokumen terbuka di samping folder Anda."
+        "Di <desktop>aplikasi desktop Nessie</desktop>, membuka dokumen atau berkas memberinya jendela sendiri, dengan judul sesuai namanya. Jendela ini memiliki lampiran, riwayat versi, komentar, dan editor yang sama, tanpa bilah sisi. Di browser, dokumen terbuka di samping folder Anda. Di aplikasi desktop, buka folder dari jendela utama."
       ]
     },
     "download": {

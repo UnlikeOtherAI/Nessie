@@ -442,7 +442,7 @@
     "ownWindow": {
       "title": "Avaa dokumentti omaan ikkunaan",
       "text": [
-        "<desktop>Nessie-työpöytäsovelluksessa</desktop> dokumentin tai tiedoston avaaminen antaa sille oman ikkunan, jonka otsikossa on sen nimi. Siinä on samat liitteet, versiohistoria, kommentit ja editori, mutta ei sivupalkkia. Selaimessa dokumentit avautuvat kansiosi viereen."
+        "<desktop>Nessie-työpöytäsovelluksessa</desktop> dokumentin tai tiedoston avaaminen antaa sille oman ikkunan, jonka otsikossa on sen nimi. Siinä on samat liitteet, versiohistoria, kommentit ja editori, mutta ei sivupalkkia. Selaimessa dokumentit avautuvat kansiosi viereen. Avaa kansiot työpöytäsovelluksen pääikkunasta."
       ]
     },
     "download": {

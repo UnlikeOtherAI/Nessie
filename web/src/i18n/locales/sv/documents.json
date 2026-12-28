@@ -442,7 +442,7 @@
     "ownWindow": {
       "title": "Öppna ett dokument i ett eget fönster",
       "text": [
-        "I <desktop>Nessie-skrivbordsappen</desktop> får ett öppnat dokument eller en fil ett eget fönster, med dess namn som titel. Det har samma bilagor, versionshistorik, kommentarer och redigerare, utan sidopanelen. I en webbläsare öppnas dokument bredvid dina mappar."
+        "I <desktop>Nessie-skrivbordsappen</desktop> får ett öppnat dokument eller en fil ett eget fönster, med dess namn som titel. Det har samma bilagor, versionshistorik, kommentarer och redigerare, utan sidopanelen. I en webbläsare öppnas dokument bredvid dina mappar. I skrivbordsappen öppnar du mappar från huvudfönstret."
       ]
     },
     "download": {

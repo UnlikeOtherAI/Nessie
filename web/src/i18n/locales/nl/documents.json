@@ -442,7 +442,7 @@
     "ownWindow": {
       "title": "Een document in een eigen venster openen",
       "text": [
-        "In de <desktop>Nessie-desktopapp</desktop> krijgt een document of bestand dat je opent een eigen venster, met zijn naam als titel. Het heeft dezelfde bijlagen, versiegeschiedenis, opmerkingen en editor, zonder de zijbalk. In een browser openen documenten naast je mappen."
+        "In de <desktop>Nessie-desktopapp</desktop> krijgt een document of bestand dat je opent een eigen venster, met zijn naam als titel. Het heeft dezelfde bijlagen, versiegeschiedenis, opmerkingen en editor, zonder de zijbalk. In een browser openen documenten naast je mappen. Open mappen in de desktopapp vanuit het hoofdvenster."
       ]
     },
     "download": {

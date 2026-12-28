@@ -442,7 +442,7 @@
     "ownWindow": {
       "title": "Ein Dokument in einem eigenen Fenster öffnen",
       "text": [
-        "In der <desktop>Nessie-Desktop-App</desktop> bekommt ein geöffnetes Dokument oder eine Datei ein eigenes Fenster, das seinen Namen trägt. Es hat dieselben Anhänge, denselben Versionsverlauf, dieselben Kommentare und denselben Editor, aber ohne die Seitenleiste. Im Browser öffnen sich Dokumente neben Ihren Ordnern."
+        "In der <desktop>Nessie-Desktop-App</desktop> bekommt ein geöffnetes Dokument oder eine Datei ein eigenes Fenster, das seinen Namen trägt. Es hat dieselben Anhänge, denselben Versionsverlauf, dieselben Kommentare und denselben Editor, aber ohne die Seitenleiste. Im Browser öffnen sich Dokumente neben Ihren Ordnern. Öffnen Sie Ordner in der Desktop-App über das Hauptfenster."
       ]
     },
     "download": {
