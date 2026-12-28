@@ -51,6 +51,42 @@ export function registerReviewerApprovalTests(fixture: () => { ctx: Parent; seed
     }
   })
 
+  it('recovers only the earlier visible review after a turn without a project audience finishes', async () => {
+    const { ctx, seed } = fixture()
+    for (const earlier of [false, true]) {
+      const f = await coordinationFixture(ctx, seed, 'ordinary')
+      const visible = f.remote.latest!
+      f.finish()
+      await f.send('Recheck the publication')
+      const latest = f.remote.latest!
+      assert.notEqual(latest, visible)
+      assert.equal(await f.prisma.$executeRaw`UPDATE dev_ticket_turns SET receipt = receipt - 'audience'
+        WHERE writer_id = ${f.sessionId}::uuid AND run_id = ${latest} AND receipt ? 'audience'`, 1)
+      f.remote.childOrigin = earlier ? visible : latest
+      f.remote.priorChild = true
+      f.remote.position = 2769
+      const where = { id: f.sessionId }
+      const read = () => f.prisma.devThreadLink.findUniqueOrThrow({ where })
+      await f.prisma.devThreadLink.update({ where, data: { pollPosition: 2769 } })
+      await f.check()
+      assert.equal((await read()).ticketHistoryScan, null, 'a busy private turn does not start a scan')
+      f.finish()
+      await f.check()
+      const first = (await read()).ticketHistoryScan as { parent: string; cursor: number; due: number }
+      assert.equal(first.cursor, 1)
+      const before = await f.wakes()
+      await f.prisma.devThreadLink.update({ where, data: { ticketHistoryScan: { ...first, due: 0 } } })
+      await f.check()
+      const children = await f.prisma.devTicketSessionHistory.count({ where: { writerId: f.sessionId, role: 'child' } })
+      assert.equal(children, Number(earlier))
+      assert.equal((await read()).pollPosition, 2769)
+      assert.equal(await f.wakes(), before)
+      assert.equal(f.calls.some(c => c.name === 't3_thread_read'
+        && c.args.threadId === 'thread:delegated-task:command%3Afixture'), false)
+      assert.equal(f.classificationInputs.length, 0)
+    }
+  })
+
   it('records a short completed delegation only when its originating turn is visible', async () => {
     const { ctx, seed } = fixture()
     const f = await coordinationFixture(ctx, seed, 'ordinary')

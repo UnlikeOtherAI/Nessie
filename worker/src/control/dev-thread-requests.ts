@@ -274,8 +274,11 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
   }
   // Historical proofs never change the request cursor or delay a permission
   // signal. The ordinary write below rechecks the assignment and grant.
+  // A later private turn can finish after a visible review. Once idle, look
+  // up earlier delegations using their own audience, never the newer turn's.
+  const canScanHistory = page.latestTurnVisible || (!closed && !t3TurnBusy(thread))
   const history = writer && !unresolved && !queued && !link.requestHintAt && !awaiting && !childApproval
-    && !raw.hasMore && page.latestTurnVisible && link.pollPosition !== null
+    && !raw.hasMore && canScanHistory && link.pollPosition !== null
     ? await priorTicketChildren(db, client, writer, link, thread, visibleRuns).catch(() => undefined)
     : undefined
   for (const id of history?.children ?? []) children.add(id)
