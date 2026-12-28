@@ -114,7 +114,7 @@
     "title": "Archivia una ricevuta e registra la spesa",
     "steps": [
       "Apri <strong>Finanze</strong> › <strong>Ricevute</strong> e scegli <strong>Aggiungi giustificativo</strong>.",
-      "Allega il <strong>File originale</strong> con <strong>Scegli file</strong>: XML, PDF, JPEG o PNG, fino a 10 MiB. Dal telefono puoi usare <strong>Fotografa la ricevuta</strong>. Controlla che data e totale siano leggibili.",
+      "Allega il <strong>File originale</strong> con <strong>Scegli file</strong>: XML, PDF, JPEG o PNG, fino a 10 MiB. Dal telefono puoi usare <strong>Fotografa la ricevuta</strong>. Controlla che data e totale siano leggibili. Dopo che hai scelto un file o scattato una foto, l’app web chiede conferma prima di scartare le modifiche, anche se non hai ancora scritto nulla.",
       "Se vuoi, scegli <strong>Leggi i dati della ricevuta</strong> per compilare esercente, data, valuta, totale e IVA stampata. Usa il modello del tuo team, può comportare dei costi e non funziona per gli XML. Controlla ogni valore.",
       "Inserisci <strong>Descrizione</strong>, <strong>Data</strong>, <strong>Valuta</strong> e <strong>Importo</strong> indicati sulla ricevuta, più l’eventuale <strong>Fornitore salvato</strong> e altri dettagli, poi salva. Se il file è già archiviato, scegli <strong>Apri la ricevuta conservata</strong>.",
       "Apri la ricevuta salvata e scegli <strong>Registra spesa</strong>. Seleziona un <strong>Account</strong> nella valuta della ricevuta e la <strong>Data di pagamento</strong>. La spesa viene registrata e la ricevuta passa in <strong>Registrato</strong>."

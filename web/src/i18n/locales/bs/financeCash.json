@@ -114,7 +114,7 @@
     "title": "Arhivirajte priznanicu i evidentirajte trošak",
     "steps": [
       "Otvorite <strong>Finansije</strong> › <strong>Priznanice</strong> i izaberite <strong>Dodaj priznanicu</strong>.",
-      "Priložite <strong>Originalnu datoteku</strong> sa <strong>Izaberi datoteku</strong>: XML, PDF, JPEG ili PNG, do 10 MiB. Na telefonu možete koristiti <strong>Fotografiši priznanicu</strong>. Provjerite da su datum i ukupan iznos čitljivi.",
+      "Priložite <strong>Originalnu datoteku</strong> sa <strong>Izaberi datoteku</strong>: XML, PDF, JPEG ili PNG, do 10 MiB. Na telefonu možete koristiti <strong>Fotografiši priznanicu</strong>. Provjerite da su datum i ukupan iznos čitljivi. Čim odaberete datoteku ili snimite fotografiju, web aplikacija traži potvrdu prije odbacivanja izmjena, čak i ako još ništa niste upisali.",
       "Ako želite, izaberite <strong>Pročitaj podatke priznanice</strong> da popunite trgovca, datum, valutu, ukupan iznos i odštampani PDV. Koristi model vašeg tima, može donijeti troškove i ne radi za XML. Provjerite svaku vrijednost.",
       "Unesite <strong>Opis</strong>, <strong>Datum</strong>, <strong>Valutu</strong> i <strong>Iznos</strong> sa priznanice, plus <strong>Sačuvanog dobavljača</strong> i ostale podatke, zatim sačuvajte. Ako je datoteka već arhivirana, izaberite <strong>Otvori sačuvanu priznanicu</strong>.",
       "Otvorite sačuvanu priznanicu i izaberite <strong>Evidentiraj trošak</strong>. Izaberite <strong>Račun</strong> u valuti priznanice i <strong>Datum plaćanja</strong>. Trošak se evidentira, a priznanica prelazi na <strong>Evidentirano</strong>."

@@ -114,7 +114,7 @@
     "title": "Shranite potrdilo in zabeležite strošek",
     "steps": [
       "Odprite <strong>Finance</strong> › <strong>Potrdila</strong> in izberite <strong>Dodaj potrdilo</strong>.",
-      "Priložite <strong>Izvirno datoteko</strong> z <strong>Izberi datoteko</strong>: XML, PDF, JPEG ali PNG, do 10 MiB. Na telefonu lahko uporabite <strong>Fotografiraj potrdilo</strong>. Preverite, ali sta datum in skupni znesek berljiva.",
+      "Priložite <strong>Izvirno datoteko</strong> z <strong>Izberi datoteko</strong>: XML, PDF, JPEG ali PNG, do 10 MiB. Na telefonu lahko uporabite <strong>Fotografiraj potrdilo</strong>. Preverite, ali sta datum in skupni znesek berljiva. Ko izberete datoteko ali posnamete fotografijo, spletna aplikacija pred zavrženjem sprememb zahteva potrditev, tudi če še niste ničesar vnesli.",
       "Če želite, izberite <strong>Preberi podatke potrdila</strong>, da se izpolnijo trgovec, datum, valuta, skupni znesek in natisnjen DDV. Uporablja model vaše ekipe, morda zaračuna stroške in ne deluje za XML. Preverite vsako vrednost.",
       "Vnesite <strong>Opis</strong>, <strong>Datum</strong>, <strong>Valuto</strong> in <strong>Znesek</strong>, kot so navedeni na potrdilu, ter morebiten <strong>Shranjen dobavitelj</strong> in druge podatke, nato shranite. Če je datoteka že shranjena, izberite <strong>Odpri shranjeno potrdilo</strong>.",
       "Odprite shranjeno potrdilo in izberite <strong>Knjiži strošek</strong>. Izberite <strong>Račun</strong> v valuti potrdila in <strong>Datum plačila</strong>. Strošek se zabeleži, potrdilo pa se premakne v <strong>Zabeleženo</strong>."

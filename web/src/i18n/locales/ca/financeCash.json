@@ -114,7 +114,7 @@
     "title": "Arxiva un justificant i registra la despesa",
     "steps": [
       "Obre <strong>Finances</strong> › <strong>Justificants</strong> i tria <strong>Afegeix un justificant</strong>.",
-      "Adjunta el <strong>Fitxer original</strong> amb <strong>Tria un fitxer</strong>: XML, PDF, JPEG o PNG, fins a 10 MiB. Al telèfon pots fer servir <strong>Fes una foto del justificant</strong>. Comprova que la data i el total es llegeixin bé.",
+      "Adjunta el <strong>Fitxer original</strong> amb <strong>Tria un fitxer</strong>: XML, PDF, JPEG o PNG, fins a 10 MiB. Al telèfon pots fer servir <strong>Fes una foto del justificant</strong>. Comprova que la data i el total es llegeixin bé. Quan tries un fitxer o fas una foto, l’aplicació web et demana confirmació abans de descartar els canvis, encara que no hagis escrit res.",
       "Si vols, tria <strong>Llegeix els detalls del justificant</strong> per omplir el comerciant, la data, la divisa, el total i l’IVA imprès. Fa servir el model del teu equip, pot tenir càrrecs i no funciona amb XML. Comprova cada valor.",
       "Escriu la <strong>Descripció</strong>, la <strong>Data</strong>, la <strong>Divisa</strong> i l’<strong>Import</strong> que mostra el justificant, més qualsevol <strong>Proveïdor desat</strong> i altres detalls, i desa. Si el fitxer ja està arxivat, tria <strong>Obre el justificant desat</strong>.",
       "Obre el justificant desat i tria <strong>Registra la despesa</strong>. Selecciona un <strong>Compte</strong> en la divisa del justificant i la <strong>Data de pagament</strong>. La despesa es registra i el justificant passa a <strong>Registrat</strong>."

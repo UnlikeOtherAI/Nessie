@@ -114,7 +114,7 @@
     "title": "Skráðu kvittun og skráðu kostnaðinn",
     "steps": [
       "Opnaðu <strong>Fjármál</strong> › <strong>Kvittanir</strong> og veldu <strong>Bæta við kvittun</strong>.",
-      "Hengdu <strong>Upprunalega skrá</strong> við með <strong>Velja skrá</strong>: XML, PDF, JPEG eða PNG, allt að 10 MiB. Í síma geturðu notað <strong>Taka mynd af kvittun</strong>. Athugaðu að dagsetningin og heildarupphæðin séu læsileg.",
+      "Hengdu <strong>Upprunalega skrá</strong> við með <strong>Velja skrá</strong>: XML, PDF, JPEG eða PNG, allt að 10 MiB. Í síma geturðu notað <strong>Taka mynd af kvittun</strong>. Athugaðu að dagsetningin og heildarupphæðin séu læsileg. Þegar þú hefur valið skrá eða tekið mynd biður vefforritið um staðfestingu áður en breytingum er hent, jafnvel þótt þú hafir ekkert skrifað.",
       "Ef þú vilt skaltu velja <strong>Lesa upplýsingar kvittunar</strong> til að fylla inn söluaðila, dagsetningu, gjaldmiðil, heildarupphæð og prentaðan virðisaukaskatt. Það notar líkan teymisins þíns, getur kostað eitthvað og virkar ekki fyrir XML. Athugaðu hvert gildi.",
       "Sláðu inn <strong>Lýsingu</strong>, <strong>Dagsetningu</strong>, <strong>Gjaldmiðil</strong> og <strong>Fjárhæð</strong> sem sjást á kvittuninni, ásamt <strong>Vistuðum birgi</strong> og öðrum upplýsingum, og vistaðu síðan. Ef skráin er þegar skráð skaltu velja <strong>Opna vistaða kvittun</strong>.",
       "Opnaðu vistuðu kvittunina og veldu <strong>Skrá kostnað</strong>. Veldu <strong>Reikning</strong> í gjaldmiðli kvittunarinnar og <strong>Greiðsludagsetningu</strong>. Kostnaðurinn er skráður og kvittunin færist yfir í <strong>Skráð</strong>."

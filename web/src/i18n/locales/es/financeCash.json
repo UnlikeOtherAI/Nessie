@@ -114,7 +114,7 @@
     "title": "Archiva un recibo y registra el gasto",
     "steps": [
       "Abre <strong>Finanzas</strong> › <strong>Recibos</strong> y elige <strong>Añadir recibo</strong>.",
-      "Adjunta el <strong>Archivo original</strong> con <strong>Elegir archivo</strong>: XML, PDF, JPEG o PNG, de hasta 10 MiB. En un teléfono puedes usar <strong>Fotografiar el recibo</strong>. Comprueba que la fecha y el total se lean bien.",
+      "Adjunta el <strong>Archivo original</strong> con <strong>Elegir archivo</strong>: XML, PDF, JPEG o PNG, de hasta 10 MiB. En un teléfono puedes usar <strong>Fotografiar el recibo</strong>. Comprueba que la fecha y el total se lean bien. Cuando eliges un archivo o haces una foto, la aplicación web pide confirmación antes de descartar los cambios, aunque no hayas escrito nada.",
       "Si quieres, elige <strong>Leer los datos del recibo</strong> para rellenar el comercio, la fecha, la moneda, el total y el IVA impreso. Usa el modelo de tu equipo, puede tener costes y no funciona con XML. Revisa cada valor.",
       "Introduce la <strong>Descripción</strong>, la <strong>Fecha</strong>, la <strong>Moneda</strong> y el <strong>Importe</strong> que aparecen en el recibo, además de cualquier <strong>Proveedor guardado</strong> y otros datos, y guarda. Si el archivo ya está archivado, elige <strong>Abrir el recibo conservado</strong>.",
       "Abre el recibo guardado y elige <strong>Registrar gasto</strong>. Selecciona una <strong>Cuenta</strong> en la moneda del recibo y la <strong>Fecha de pago</strong>. El gasto se registra y el recibo pasa a <strong>Registrado</strong>."

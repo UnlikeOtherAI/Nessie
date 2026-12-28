@@ -114,7 +114,7 @@
     "title": "Arkiver en kvittering og registrer utgiften",
     "steps": [
       "Åpne <strong>Økonomi</strong> › <strong>Kvitteringer</strong> og velg <strong>Legg til kvittering</strong>.",
-      "Legg ved <strong>Originalfil</strong> med <strong>Velg fil</strong>: XML, PDF, JPEG eller PNG, opptil 10 MiB. På en telefon kan du bruke <strong>Ta bilde av kvittering</strong>. Sjekk at datoen og totalbeløpet er lesbare.",
+      "Legg ved <strong>Originalfil</strong> med <strong>Velg fil</strong>: XML, PDF, JPEG eller PNG, opptil 10 MiB. På en telefon kan du bruke <strong>Ta bilde av kvittering</strong>. Sjekk at datoen og totalbeløpet er lesbare. Når du har valgt en fil eller tatt et bilde, ber nettappen om bekreftelse før endringene forkastes, selv om du ikke har skrevet noe ennå.",
       "Hvis du vil, velg <strong>Les kvitteringsdetaljer</strong> for å fylle ut butikken, datoen, valutaen, totalbeløpet og trykt mva. Det bruker teamets modell, kan medføre kostnader og fungerer ikke for XML. Sjekk hver verdi.",
       "Skriv inn <strong>Beskrivelse</strong>, <strong>Dato</strong>, <strong>Valuta</strong> og <strong>Beløp</strong> som vises på kvitteringen, pluss en eventuell <strong>Lagret leverandør</strong> og andre opplysninger, og lagre. Hvis filen allerede er arkivert, velg <strong>Åpne lagret kvittering</strong>.",
       "Åpne den lagrede kvitteringen og velg <strong>Registrer utgift</strong>. Velg en <strong>Konto</strong> i kvitteringens valuta og <strong>Betalingsdato</strong>. Utgiften registreres, og kvitteringen flyttes til <strong>Registrert</strong>."

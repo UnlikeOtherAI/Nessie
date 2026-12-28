@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep a receipt photo when you choose to stay",
+  "changes": [
+    "After you attach a file or take a photo in Add receipt on the web, Finance asks before discarding it, even if you haven’t typed anything yet."
+  ]
+}
