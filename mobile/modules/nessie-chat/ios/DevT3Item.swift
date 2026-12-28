@@ -190,12 +190,17 @@ private struct DevT3Prompt: View {
       }
     } else {
       ForEach(questions, id: \.id) { question in
+        let header = question["header"].text
+        if !header.isEmpty {
+          NessieSectionHeader(header)
+        }
         Text(question["question"].text)
         let current = answers[question.id] ?? []
         ForEach(question["options"].items, id: \.self) { option in
           let value = option["value"].text.isEmpty ? option["label"].text : option["value"].text
-          NessieListRow(option["label"].text, subtitle: option["description"].text,
-                        isEmphasized: current.contains(value)) {
+          NessieChoiceRow(option["label"].text, detail: option["description"].text,
+                          kind: question["multiSelect"].yes ? .multiple : .single,
+                          isSelected: current.contains(value)) {
             if !question["multiSelect"].yes {
               answers[question.id] = [value]
             } else {
