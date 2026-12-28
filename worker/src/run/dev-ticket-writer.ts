@@ -9,7 +9,7 @@ export class WriterWithdrawn extends Error {}
 
 type Db = Prisma.TransactionClient
 export type LaunchIntent = {
-  archiveRetirement?: { key: string; step: 'unarchive' | 'settle' | 'archive' }
+  archiveRetirement?: { key: string; id: string; step: 'unarchive' | 'settle' | 'archive' }
   importBinding?: string
   importSuccessor?: string
   recoveredMergeRun?: string

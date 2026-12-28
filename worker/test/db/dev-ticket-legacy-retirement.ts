@@ -19,8 +19,8 @@ export async function checkRetiredSessions(ctx: BuiltinToolRuntimeContext, write
   const { organizationId, projectId, taskId, teamId, agentId, workId, id: sessionId } = writer
   const { environmentId } = writer.intent
   const original = await db.devThreadLink.findUniqueOrThrow({ where: { id: sessionId } })
-  const earlier = { ...source, threadId: randomUUID(), archived: true, pending: 0, worktreePath: '/wt/retired',
-    pullRequests: [{ ...link(23), state: 'open' }] }
+  const earlier: MockThread = { ...source, threadId: randomUUID(), archived: true, pending: 0,
+    worktreePath: '/wt/retired', pullRequests: [{ ...link(23), state: 'open' }] }
   a.threads.set(earlier.threadId, earlier)
   const retiredId = randomUUID()
   const requestKey = randomUUID()
@@ -57,6 +57,28 @@ export async function checkRetiredSessions(ctx: BuiltinToolRuntimeContext, write
   await assert.rejects(settle(), /linked pull/)
   earlier.pullRequests = [{ ...link(23), state: 'open' }]
   assert.equal(earlier.settled, false)
+  const reservations: unknown[] = []
+  earlier.beforeOrganize = async () => {
+    // Use a different connection to confirm the reservation was already committed.
+    const saved = await db.devTicketWriter.findUniqueOrThrow({ where: { id: retiredId } })
+    reservations.push(((saved.intent as Prisma.JsonObject).archiveRetirement as Prisma.JsonObject)?.step)
+  }
+  earlier.refuseArchive = true
+  await assert.rejects(settle())
+  assert.deepEqual(reservations, ['unarchive', 'settle', 'archive'])
+  assert.ok(earlier.settled && !earlier.archived)
+  delete earlier.refuseArchive
+  earlier.settled = false
+  delete earlier.settledAt
+  await assert.rejects(settle(), /reversed/)
+  assert.equal(earlier.settled, false, 'never settle again after an owner reopens the session')
+  await db.agentTicketWork.update({ where: { id: workId }, data: { awaitingAnswerAt: new Date() } })
+  assert.match((await oldStatus())?.notice ?? '', /Wait for the open answer/)
+  await db.agentTicketWork.update({ where: { id: workId }, data: { awaitingAnswerAt: null } })
+  // The owner finishes the work. Only a readback is due now.
+  earlier.archived = true
+  earlier.settled = true
+  earlier.settledAt = new Date().toISOString()
   await settle()
   await settle()
   const actions = a.calls.filter(c => c.tool === 't3_thread_organize' && c.args.threadId === earlier.threadId)
@@ -64,11 +86,11 @@ export async function checkRetiredSessions(ctx: BuiltinToolRuntimeContext, write
   assert.ok(earlier.archived && earlier.settled)
   assert.equal((await oldStatus())?.settled, true)
   assert.doesNotMatch(await oldCheck(), /archived without settlement/)
-  await checkLegacyRetirement(ctx, writer, writerAt, a, source, tool, routes, openBranch)
+  await checkLegacyRetirement(ctx, writer, writerAt, retiredId, a, source, tool, routes, openBranch)
 }
 
 async function checkLegacyRetirement(ctx: BuiltinToolRuntimeContext, writer: TicketWriter, writerAt: Date,
-  host: ReturnType<typeof createMockHost>, source: MockThread,
+  sibling: string, host: ReturnType<typeof createMockHost>, source: MockThread,
   tool: (name: string, args: object, routes?: WorkspaceReader) => Promise<unknown>,
   routes: WorkspaceReader, openBranch: (open: boolean) => void) {
   const db = ctx.prisma
@@ -236,15 +258,22 @@ async function checkLegacyRetirement(ctx: BuiltinToolRuntimeContext, writer: Tic
   old.pinned = true
   await assert.rejects(settle())
   old.pinned = false
+  old.pullRequests = [{ url: 'https://github.com/transferred/app/pull/23', state: 'open' }]
   old.disconnectAfter = 'unarchive'
   await assert.rejects(settle())
   assert.equal(old.archived, false)
   assert.equal(writes(), 1)
   host.setOffline(false)
   delete old.disconnectAfter
+  // T3 omits a stale link after it synchronizes the already merged PR.
+  old.pullRequests = []
   assert.equal((await status())?.retirementPending, true)
   assert.match(await check(), /archived without settlement/)
+  await assert.rejects(tool('dev_thread_read', { sessionId: id }))
   await forbiddenActions()
+  old.pullRequests = [{ url: 'https://github.com/transferred/app/pull/24', state: 'open' }]
+  await assert.rejects(settle(), /linked pull/)
+  old.pullRequests = []
   const originalRun = old.latestRunId
   old.latestRunId = randomUUID()
   await assert.rejects(settle())
@@ -263,6 +292,14 @@ async function checkLegacyRetirement(ctx: BuiltinToolRuntimeContext, writer: Tic
   assert.equal(old.archived, false)
   host.setOffline(false)
   delete old.loseSettle
+  const receipt = old.settledAt
+  assert.ok(receipt)
+  old.settled = false
+  delete old.settledAt
+  await assert.rejects(settle(), /reversed/)
+  assert.equal(writes(), 2, 'never retry an ambiguous settlement after someone reopens the session')
+  old.settled = true
+  old.settledAt = receipt
   old.background = true
   await assert.rejects(settle())
   old.background = false
@@ -272,7 +309,11 @@ async function checkLegacyRetirement(ctx: BuiltinToolRuntimeContext, writer: Tic
   assert.ok(old.archived && old.settled)
   host.setOffline(false)
   delete old.disconnectAfter
+  // A different eligible replacement provides exactly the same authority.
+  const current = await db.devTicketWriter.findUniqueOrThrow({ where: { id: sibling } })
+  await db.devTicketWriter.update({ where: { id: sibling }, data: { createdAt: new Date(+writerAt + 1_000) } })
   await settle()
+  await db.devTicketWriter.update({ where: { id: sibling }, data: { createdAt: current.createdAt } })
   await settle()
   assert.deepEqual(host.calls.filter(c => c.tool === 't3_thread_organize' && c.args.threadId === old.threadId)
     .map(c => c.args.action), ['unarchive', 'settle', 'archive'])

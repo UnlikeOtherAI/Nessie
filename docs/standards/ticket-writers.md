@@ -228,8 +228,12 @@ T3 refuses to settle an archived thread. On an explicit settlement with
 settles it and archives it again. It rechecks the assignment, access, linked PRs,
 run and pending work between changes. A pinned thread is left alone. If the
 connection drops, the next check shows `retirementPending`. Repeat the same
-decision only after rechecking the ticket. Nessie reads the current step back
-before acting. Both archived and settled must be confirmed to finish.
+decision only after rechecking the ticket. Each step is reserved before the
+T3 call. A retry can confirm it and continue, but cannot repeat an ambiguous
+command or undo a reopening. Respect a reversed step and check with the owner.
+A replacement with the same verified grant can take over as proof. T3 can drop
+closed links between steps. Nessie rechecks the current links and branch each
+time and requires both archive and settlement on readback.
 
 The repository monitor leaves its last claim on a writer after a successful
 poll. For a confirmed merge, recovery locks the writer and checks the receipt

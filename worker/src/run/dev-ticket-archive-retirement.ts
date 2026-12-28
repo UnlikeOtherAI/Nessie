@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { t3OrganizeFailureText } from '@nessie/executor-manage'
 import { applyDevT3Organize, observeDevThread, t3TurnBusy, type DevT3Client } from '@nessie/mcp-manage'
 import type { DevThreadLink, Prisma, PrismaClient } from '@prisma/client'
@@ -15,8 +16,8 @@ const steps = ['unarchive', 'settle', 'archive'] as const
 type Step = typeof steps[number]
 const changed = () => new Error('Check the superseded session, its replacement and outstanding work again.')
 
-// Bind the cleanup, never the right to send a turn, to one physical copy and
-// its replacement. Only lifecycle flags and the update time may advance.
+// Pin the original physical session and authority. A new eligible replacement
+// can prove the same grant. T3 drops closed PR links when a thread reopens.
 async function retirementKey(db: Tx, { retired: old, link, writer, page }: Guard) {
   const t = page.thread
   if (!old.releasedAt || !old.withdrawnAt || !old.lastRunId || old.lastRunId !== t.latestRunId
@@ -28,55 +29,84 @@ async function retirementKey(db: Tx, { retired: old, link, writer, page }: Guard
     || !await canRecordMerge(db, old)) throw changed()
   return digest(['archive-retirement:1', old.id, old.workId, old.assignmentRevision, old.generation,
     old.intent.grant, old.intent.policy, old.machineId, link.credentialDigest, link.environmentId, link.runId,
-    writer.id, writer.intent.grant, identity(t), pullLinks(t)])
+    writer.intent.grant, identity(t)])
 }
 
-// T3 refuses settle on archives. Persist the decision before exposing the
-// session. A lost reply or process restart resumes from observed state, never
-// the last command sent. Each operation gets a fresh locked authority check.
+type Attempt = NonNullable<TicketWriter['intent']['archiveRetirement']>
+const options = { timeout: 30_000 }
+const stage = ({ archived, settled }: Page['thread']): Step | undefined =>
+  archived ? settled ? undefined : 'unarchive' : settled ? 'archive' : 'settle'
+
+// Only a caller that never invoked T3 can release its own reservation. A lost
+// response or a crash is ambiguous and must never undo an owner's reopen.
+async function restore(db: PrismaClient, id: string, reserved: Attempt, previous: Attempt | undefined) {
+  const saved = JSON.stringify(previous ? { archiveRetirement: previous } : {})
+  await db.$executeRaw`UPDATE dev_ticket_writers
+    SET intent = (intent - 'archiveRetirement') || ${saved}::jsonb
+    WHERE id = ${id}::uuid AND intent->'archiveRetirement' = ${JSON.stringify(reserved)}::jsonb`
+}
+
+// After every committed reservation, only the caller that obtained it can
+// issue the command. Compare live links within each step, never across steps.
 export async function settleArchived(db: PrismaClient, client: DevT3Client, prior: Guard,
   request: Request, locked: (tx: Tx) => Promise<Guard>) {
   const key = await retirementKey(db, prior)
   const initial = prior.retired.intent.archiveRetirement
   if (initial ? initial.key !== key : !prior.page.thread.archived) throw changed()
-  let sent: Step | undefined
-  let armed = Boolean(initial)
-  // Reserve once, make at most three transitions and confirm the final pair.
-  for (let attempt = 0; attempt < 5; attempt++) {
-    if (attempt === 0 || sent === 'unarchive' || sent === 'settle') {
-      await verifyRetiredPulls(prior.retired, prior.page.thread.pullRequests ?? [], request)
-    }
-    const result: { observedAt?: string; sent?: Step } = await db.$transaction(async tx => {
+  for (let i = 0; i <= steps.length; i++) {
+    const current = i === 0 ? prior : await db.$transaction(locked, options)
+    if (key !== await retirementKey(db, current)) throw changed()
+    const { thread } = current.page
+    const step = stage(thread)
+    const links = pullLinks(thread)
+    await verifyRetiredPulls(current.retired, thread.pullRequests ?? [], request)
+    const verify = async (tx: Tx) => {
       const state = await locked(tx)
-      const { retired, link, page } = state
-      const { archived, settled } = page.thread
-      const saved = retired.intent.archiveRetirement
-      if (key !== await retirementKey(tx, state) || (saved && saved.key !== key)) throw changed()
-      if (archived && settled) {
+      const live = state.page.thread
+      if (key !== await retirementKey(tx, state) || stage(live) !== step || links !== pullLinks(live)
+        || (state.retired.intent.archiveRetirement?.key ?? key) !== key) throw changed()
+      return state
+    }
+    if (!step) {
+      // No action, just the receipt for the same physical session and run.
+      return db.$transaction(async tx => {
+        const { link, page, retired } = await verify(tx)
+        const saved = retired.intent.archiveRetirement
         const { snapshot } = observeDevThread(saved ? { remoteProjectId: link.remoteProjectId } : link, page)
         await tx.devThreadLink.update({ where: { id: link.id }, data: { ...snapshot, title: link.title } })
         if (saved) await tx.$executeRaw`UPDATE dev_ticket_writers SET intent = intent - 'archiveRetirement'
           WHERE id = ${link.id}::uuid`
-        return { observedAt: snapshot.lastCheckedAt.toISOString() }
+        return { sessionId: link.id, action: 'settle' as const, observedAt: snapshot.lastCheckedAt.toISOString(),
+          settled: true, archived: true }
+      }, options)
+    }
+    if (i === steps.length || (prior.page.thread.settled && !thread.settled)) throw changed()
+    const reserved = { key, step, id: randomUUID() }
+    const previous = await db.$transaction(async tx => {
+      const { retired, link } = await verify(tx)
+      const saved = retired.intent.archiveRetirement
+      if (saved && steps.indexOf(saved.step) >= steps.indexOf(step)) {
+        throw new Error('A prior retirement step may have been reversed. Leave it alone and check with the owner.')
       }
-      const step: Step = archived ? 'unarchive' : settled ? 'archive' : 'settle'
-      if (prior.page.thread.settled && !settled || armed && !saved || !saved && !archived
-        || (saved && steps.indexOf(saved.step) > steps.indexOf(step))
-        || (sent && steps.indexOf(sent) >= steps.indexOf(step))) throw changed()
-      if (saved?.step !== step) {
-        const pin = JSON.stringify({ archiveRetirement: { key, step } })
-        await tx.$executeRaw`UPDATE dev_ticket_writers SET intent = intent || ${pin}::jsonb
-          WHERE id = ${link.id}::uuid`
-      }
-      if (!saved) return {}
-      const failure = await applyDevT3Organize(client, { action: step }, page, link)
-      if (failure && failure !== 'unknown') throw new Error(t3OrganizeFailureText({ ok: false, code: failure }))
-      return { sent: step }
-    }, { timeout: 30_000 })
-    if (result.observedAt) return { sessionId: prior.link.id, action: 'settle' as const,
-      observedAt: result.observedAt, settled: true, archived: true }
-    armed = true
-    sent = result.sent
+      if (!saved && (initial || i > 0 || step !== 'unarchive')) throw changed()
+      const pin = JSON.stringify({ archiveRetirement: reserved })
+      await tx.$executeRaw`UPDATE dev_ticket_writers SET intent = intent || ${pin}::jsonb
+        WHERE id = ${link.id}::uuid`
+      return saved
+    }, options)
+    let dispatched = false
+    try {
+      await db.$transaction(async tx => {
+        const { retired, page, link } = await verify(tx)
+        if (retired.intent.archiveRetirement?.id !== reserved.id) throw changed()
+        dispatched = true
+        const error = await applyDevT3Organize(client, { action: step }, page, link)
+        if (error && error !== 'unknown') throw new Error(t3OrganizeFailureText({ ok: false, code: error }))
+      }, options)
+    } catch (error) {
+      if (!dispatched) await restore(db, prior.link.id, reserved, previous)
+      throw error
+    }
   }
   throw changed()
 }

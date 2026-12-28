@@ -10,6 +10,8 @@ export type MockThread = {
   settledAt?: string
   loseReopen?: boolean
   disconnectAfter?: 'unarchive' | 'archive'
+  refuseArchive?: boolean
+  beforeOrganize?: () => Promise<void>
   pinned?: boolean
   movedTo?: { environmentId: string; threadId: string }
   threadId: string; projectId: string; branch: string; worktreePath: string; providerInstanceId: string; model: string
@@ -124,9 +126,10 @@ export function createMockHost(spec: {
         questions: [{ id: '1', header: 'Process', question: 'Run tests?', options: [], initialAnswer: 'private' }] })
     }
     if (tool === 't3_thread_organize') {
-      if (t.archived && args.action !== 'unarchive') return err('invalid_request', 'Thread is archived.')
+      await t.beforeOrganize?.()
+      if (t.archived && args.action !== 'unarchive') return err('orchestration_error', 'Thread is archived.')
       if (args.action === 'unarchive') {
-        if (!t.archived) return err('invalid_request', 'Thread is not archived.')
+        if (!t.archived) return err('orchestration_error', 'Thread is not archived.')
         t.archived = false
       }
       if (args.action === 'unsettle') {
@@ -143,6 +146,7 @@ export function createMockHost(spec: {
         if (t.loseSettle === 'disconnect') offline = true
         if (t.loseSettle) throw new Error('Lost reply')
       }
+      if (args.action === 'archive' && t.refuseArchive) return err('orchestration_error')
       if (args.action === 'archive') t.archived = true
       if (t.disconnectAfter && args.action === t.disconnectAfter) {
         offline = true

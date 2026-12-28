@@ -82,10 +82,10 @@ export async function runDevThreadOrganize(name: string, raw: unknown, ctx: Buil
     && !workUnitId && before.task.status !== 'done'
   const prior = settlingOld ? await client.read(threadId, { limit: 1 }, 50, 4_000) : null
   const cleanup = prior && archive && (archive.archiveOnly || prior.thread.archived
-    || archive.retired.intent.archiveRetirement || DevSessionOrganizeStateSchema.safeParse(link.organizeState).data?.archived)
+    || archive.retired.intent.archiveRetirement
+    || DevSessionOrganizeStateSchema.safeParse(link.organizeState).data?.archived)
   const locked = async (tx: Prisma.TransactionClient) => {
     await lockT3PhysicalThread(tx, threadId)
-    const page = await client.read(threadId, { limit: 1 }, 50, 4_000)
     const all = await physicalT3OrganizePolicy(tx, physical, { lock: true })
     const policy = all.policies.find(candidate => candidate.link.id === link.id)
     if (!policy?.task || policy.link.credentialDigest !== credentialDigest
@@ -94,9 +94,6 @@ export async function runDevThreadOrganize(name: string, raw: unknown, ctx: Buil
       || policy.writer && policy.writer.workId !== auth.workId
       || (policy.writer?.workUnitId ?? undefined) !== workUnitId) throw denied()
     if (retiresT3Thread(requested) && all.holds.some(hold => hold.link.id !== link.id)) throw denied()
-    if (page.thread.threadId !== threadId || page.thread.projectId !== link.remoteProjectId) throw denied()
-    const refusal = checkT3Organize(requested, policy, t3TurnBusy(page.thread) || pendingRun(page))
-    if (refusal) throw new Error(t3OrganizeFailureText(refusal))
     const checked = await releasedPermission(tx, policy.link, policy, requested)
     if (archive?.writer.id !== checked?.writer.id || archive?.archiveOnly !== checked?.archiveOnly
       || archive?.retired.lastRunId !== checked?.retired.lastRunId
@@ -108,10 +105,16 @@ export async function runDevThreadOrganize(name: string, raw: unknown, ctx: Buil
     if (cleanup) {
       if (!checked || !policy.retired || policy.task.status === 'done' || checked.awaitingAnswer) throw denied()
       await currentWorkspace(tx, checked.writer, checked.link, routes)
-    } else if (settlingOld && (page.thread.archived || checked?.retired.intent.archiveRetirement)) throw denied()
+    }
     const refreshed = await authorizeDevThread(ctx, link.environmentId, link.taskId, true)
     if (refreshed.workId !== auth.workId || refreshed.env.instanceId !== auth.env.instanceId
       || !await verifiedDevEnvironmentMachine(tx, auth.env, auth.env.instanceId, executorId)) throw denied()
+    // A turn can arrive while we wait for the locks or the grant checks.
+    const page = await client.read(threadId, { limit: 1 }, 50, 4_000)
+    if (page.thread.threadId !== threadId || page.thread.projectId !== link.remoteProjectId) throw denied()
+    if (!cleanup && settlingOld && (page.thread.archived || checked?.retired.intent.archiveRetirement)) throw denied()
+    const refusal = checkT3Organize(requested, policy, t3TurnBusy(page.thread) || pendingRun(page))
+    if (refusal) throw new Error(t3OrganizeFailureText(refusal))
     return { page, policy, checked }
   }
   if (cleanup && archive && prior) {

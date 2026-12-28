@@ -91,8 +91,8 @@ export async function ticketReferences(ctx: BuiltinToolRuntimeContext, raw: unkn
       checkedAt: link.lastCheckedAt, released: !!writer.releasedAt,
       ...(owns && writer.intent.archiveRetirement ? { archiveOnly: true, retirementPending: true,
         notice: archive?.awaitingAnswer ? 'Wait for the open answer before resuming settlement.'
-          : 'Archive cleanup is incomplete. Recheck the replacement and holds, then repeat settle with retire:true. '
-            + 'Nessie will verify the current step. Do not send work or start a copy.' }
+          : 'Cleanup is incomplete. Recheck the replacement and holds, then verify with settle and retire:true. '
+            + 'A reversed step stops cleanup. Respect a reopening. Do not send work or start a copy.' }
         : archiveOnly ? { archiveOnly: true, notice: archive?.awaitingAnswer
         ? 'Earlier archived session. Await the open answer before requesting settlement.'
         : 'Archived session. No transcript access. Verify the replacement and any holds before settlement.' } : {}),

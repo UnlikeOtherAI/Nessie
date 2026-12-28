@@ -13,14 +13,16 @@ import { endedWriter, readWriter, type TicketWriter, WriterWithdrawn } from './d
 export async function archiveAuthority(db: Prisma.TransactionClient, writer: TicketWriter, link: DevThreadLink) {
   try {
     await endedWriter(db, writer, link)
-    return { writer, link, archiveOnly: false, awaitingAnswer: false }
+    const awaitingAnswer = writer.intent.archiveRetirement
+      && (await reconciliationWork(db, writer))?.awaitingAnswerAt
+    return { writer, link, archiveOnly: false, awaitingAnswer: Boolean(awaitingAnswer) }
   } catch (error) {
     if (!(error instanceof WriterWithdrawn)) throw error
   }
   const denied = () => new WriterWithdrawn('No authority over this archived session.')
   const state = DevSessionOrganizeStateSchema.safeParse(link.organizeState).data
   if (!writer.releasedAt || !writer.withdrawnAt || !writer.sessionId || !writer.lastRunId || writer.workUnitId
-    || !writer.branch || writer.prNumber || writer.prHead || writer.prAttemptAt
+    || !writer.branch || !writer.worktree || writer.prNumber || writer.prHead || writer.prAttemptAt
     || writer.publication || writer.pendingTurn
     || writer.intent.recoveredMergeRun || writer.intent.approvedMoveSettlement || writer.intent.importWatch
     || writer.intent.resumedRun || writer.intent.originalEnvironmentId

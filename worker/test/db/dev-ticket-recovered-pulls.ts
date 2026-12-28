@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { Prisma } from '@prisma/client'
+import { stateSchema } from '../../src/control/repository-feedback-records.js'
 import { checkTicketSession } from '../../src/control/ticket-session-check.js'
 import { settleTicketImport } from '../../src/control/ticket-import-settlement.js'
 import { backfillSessionHistory } from '../../src/control/ticket-session-history.js'
@@ -256,7 +257,23 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
   const poll = async (id: string) => {
     const feedbackClaim = randomUUID()
     await db.devTicketWriter.update({ where: { id }, data: { feedbackClaim, feedbackCheckedAt: new Date() } })
-    return async () => (await db.devTicketWriter.count({ where: { id, feedbackClaim } })) === 1
+    // Simulate a late observation using the same token fence as the monitor.
+    return async () => (await db.devTicketWriter.updateMany({ where: { id, feedbackClaim },
+      data: { feedbackCheckedAt: new Date() } })).count === 1
+  }
+  const pendingFeedback = async (action: () => Promise<unknown>) => {
+    const { feedbackState } = await mergeState()
+    const state = stateSchema.parse(feedbackState)
+    assert.ok(state.snapshot)
+    const outbox = { key: randomUUID(), historyId: randomUUID(), triggerId: randomUUID(), generation: randomUUID(),
+      launchRevision: 'revision', workRevision: 'work', message: 'Review pending',
+      snapshot: state.snapshot, deliveredSnapshot: state.snapshot }
+    const pending = stateSchema.parse({ ...state, outbox })
+    const where = { id: sessionId }
+    await db.devTicketWriter.update({ where, data: { feedbackState: pending } })
+    await assert.rejects(action())
+    assert.deepEqual((await mergeState()).feedbackState, pending)
+    await db.devTicketWriter.update({ where, data: { feedbackState: feedbackState as Prisma.InputJsonValue } })
   }
   // The PR was linked on an earlier head. The confirmed merge record
   // and the live publisher, not that earlier publication, pin the decision.
@@ -275,6 +292,8 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
   assert.ok('settlementRef' in fresh && typeof fresh.settlementRef === 'string')
   await reconcile()
   assert.equal(source.settled, false, 'an unanswered selection prompt grants nothing')
+  const selection = fresh.settlementRef
+  await pendingFeedback(() => claim(selection))
   assert.ok(await firstPoll())
   await claim(fresh.settlementRef)
   assert.ok(!await firstPoll())
@@ -395,6 +414,9 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
   assert.ok(!b.calls.slice(before).some(c => c.tool === 't3_thread_organize'))
   const mergePoll = await poll(sessionId)
   const historical = await mergeState()
+  await pendingFeedback(reopen)
+  assert.ok(await mergePoll())
+  assert.ok(destination.settled)
   destination.loseReopen = true
   await assert.rejects(reopen())
   assert.equal(destination.settled, false)
