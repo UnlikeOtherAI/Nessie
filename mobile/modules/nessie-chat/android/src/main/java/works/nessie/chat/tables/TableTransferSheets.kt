@@ -94,7 +94,7 @@ internal fun TableTransferSheets(
         confirm = NessieSheetAction(
             title = if (export.busy) session.tables("transfer.export.preparing")
             else session.tables("transfer.export.export"),
-            enabled = !export.busy,
+            enabled = !export.busy && !export.selectionTooLarge,
             isLoading = export.busy,
         ) {
             scope.launch {

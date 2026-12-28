@@ -299,6 +299,14 @@ const exportJourney = async (page, output, width) => {
   }
   await page.getByRole('button', { name: 'Export selected' }).click()
   await look(page, 'The ticked rows (2)')
+  await page.getByTestId('table-export').getByRole('button', { name: 'Cancel' }).click()
+  await page.getByTestId('table-export').waitFor({ state: 'detached' })
+  assert.deepEqual((await transfer(page)).exports, [])
+  for (const label of ['Select row 1', 'Select row 2']) {
+    assert.equal(await page.getByLabel(label, { exact: true }).isChecked(), true)
+  }
+  await page.getByRole('button', { name: 'Export selected' }).click()
+  await look(page, 'The ticked rows (2)')
   download = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Export', exact: true }).click()
   await download

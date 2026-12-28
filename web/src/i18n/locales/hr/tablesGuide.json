@@ -136,7 +136,7 @@
       "title": "Izvoz",
       "steps": [
         "Otvorite izbornik <strong>Više</strong> tablice i odaberite <strong>Izvoz</strong>, ili pritisnite <strong>Izvezi ove retke</strong> nakon pitanja. Pri izvozu prikazanih redaka Nessie koristi pretraživanje i filtre koji su bili aktivni kad ste otvorili prozor za izvoz.",
-        "Odaberite prikazane retke ili cijelu tablicu, te Excel ili CSV. Odaberite prikazane retke da biste zadržali redoslijed sortiranja i izostavili skrivene stupce.",
+        "Odaberite prikazane retke ili cijelu tablicu, te Excel ili CSV. Odaberite prikazane retke da biste zadržali redoslijed sortiranja i izostavili skrivene stupce. Ako je odabir prevelik, odaberite manje redaka ili filtrirajte tablicu i izvezite prikazane retke.",
         "Pritisnite <strong>Izvezi</strong>. Datoteka se preuzima; velika datoteka prvo prikazuje <strong>Pripremamo vašu datoteku…</strong>."
       ]
     },

@@ -136,7 +136,7 @@
       "title": "Útflutningur",
       "steps": [
         "Opnaðu valmyndina <strong>Meira</strong> á töflunni og veldu <strong>Flytja út</strong>, eða ýttu á <strong>Flytja út þessar raðir</strong> eftir spurningu. Þegar sýnilegar línur eru fluttar út notar Nessie leitina og síurnar sem voru virkar þegar þú opnaðir útflutningsgluggann.",
-        "Veldu raðirnar sem sjást eða alla töfluna, og Excel eða CSV. Veldu línurnar sem birtast til að halda röðuninni og sleppa földum dálkum.",
+        "Veldu raðirnar sem sjást eða alla töfluna, og Excel eða CSV. Veldu línurnar sem birtast til að halda röðuninni og sleppa földum dálkum. Ef valið er of stórt skaltu velja færri línur eða sía töfluna og flytja út línurnar sem sjást.",
         "Ýttu á <strong>Flytja út</strong>. Skráin sækist; stór skrá sýnir fyrst <strong>Undirbý skrána…</strong>."
       ]
     },

@@ -13,6 +13,10 @@ enum TableQueryLimit {
   static let sorts = 3
   static let groups = 3
   static let searchLength = 200
+  static let inValues = 100
+  static let booleanItems = 16
+  static let predicateNodes = 64
+  static let documentBytes = 32 * 1024
   /// The most rows one write by filter may change (`maxRowsPerFilterWrite`).
   static let filterWrite = 50_000
 }

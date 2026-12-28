@@ -136,7 +136,7 @@
       "title": "Eksportēt",
       "steps": [
         "Atveriet tabulas izvēlni <strong>Vairāk</strong> un izvēlieties <strong>Eksportēt</strong>, vai pēc jautājuma nospiediet <strong>Eksportēt šīs rindas</strong>. Eksportējot parādītās rindas, Nessie izmanto meklēšanu un filtrus, kas bija spēkā eksportēšanas loga atvēršanas brīdī.",
-        "Izvēlieties redzamās rindas vai visu tabulu un Excel vai CSV. Izvēlieties parādītās rindas, lai saglabātu kārtošanas secību un izlaistu paslēptās kolonnas.",
+        "Izvēlieties redzamās rindas vai visu tabulu un Excel vai CSV. Izvēlieties parādītās rindas, lai saglabātu kārtošanas secību un izlaistu paslēptās kolonnas. Ja atlase ir pārāk liela, atlasiet mazāk rindu vai filtrējiet tabulu un eksportējiet parādītās rindas.",
         "Nospiediet <strong>Eksportēt</strong>. Fails tiek lejupielādēts; liels fails vispirms rāda <strong>Sagatavojam jūsu failu…</strong>."
       ]
     },

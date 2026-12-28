@@ -13,6 +13,8 @@ final class TableExportModel: ObservableObject {
   /// The rows a selection or an answer named; nil from the menu.
   @Published var target: TableExportTarget?
   @Published private(set) var view: TableExportView?
+  private var chosen: TableQueryDocument?
+  var selectionTooLarge: Bool { what == .chosen && chosen == nil }
   @Published var format = "xlsx"
   @Published var busy = false
   @Published var problem: String?
@@ -21,6 +23,7 @@ final class TableExportModel: ObservableObject {
   func prepare(_ view: TableExportView, target: TableExportTarget?) {
     self.view = view
     self.target = target
+    chosen = target?.document(tableKey: view.tableKey, showing: view.query)
     what = target != nil ? .chosen : view.parts.offersViewExport ? .showing : .whole
     format = "xlsx"
     problem = nil
@@ -37,8 +40,8 @@ final class TableExportModel: ObservableObject {
     case .whole: query = nil
     case .showing: query = view.query
     case .chosen:
-      guard let target else { return false }
-      query = target.document(tableKey: detail.table.key, showing: view.query)
+      guard let chosen else { return false }
+      query = chosen
     }
     do {
       let data = try await client.export(detail.table.id, format: format, query: query)
@@ -63,7 +66,9 @@ struct TableExportForm: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: NessieSpace.s16) {
-      if let problem = export.problem {
+      if export.selectionTooLarge {
+        NessieNotice(tablesText("transfer.export.selectionTooLarge"), tone: .danger)
+      } else if let problem = export.problem {
         NessieNotice(problem, tone: .danger)
       }
       if offersViewExport || export.target != nil {

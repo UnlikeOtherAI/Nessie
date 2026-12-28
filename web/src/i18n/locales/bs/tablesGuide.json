@@ -136,7 +136,7 @@
       "title": "Izvoz",
       "steps": [
         "Otvorite meni <strong>Više</strong> tabele i izaberite <strong>Izvezi</strong>, ili pritisnite <strong>Izvezi ove redove</strong> nakon pitanja. Za izvoz prikazanih redova koriste se pretraga i filteri koji su bili aktivni kada ste otvorili prozor za izvoz.",
-        "Izaberite redove koji se prikazuju ili cijelu tabelu, i Excel ili CSV. Odaberite prikazane redove da zadržite redoslijed sortiranja i izostavite skrivene kolone.",
+        "Izaberite redove koji se prikazuju ili cijelu tabelu, i Excel ili CSV. Odaberite prikazane redove da zadržite redoslijed sortiranja i izostavite skrivene kolone. Ako je odabir prevelik, odaberite manje redova ili filtrirajte tabelu i izvezite prikazane redove.",
         "Pritisnite <strong>Izvezi</strong>. Datoteka se preuzima; velika prvo prikazuje <strong>Pripremamo vašu datoteku…</strong>."
       ]
     },

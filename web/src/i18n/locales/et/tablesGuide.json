@@ -136,7 +136,7 @@
       "title": "Eksport",
       "steps": [
         "Ava andmetabeli menüü <strong>Veel</strong> ja vali <strong>Ekspordi</strong>, või vajuta pärast küsimust <strong>Ekspordi need read</strong>. Kuvatud ridade eksportimisel kasutab Nessie ekspordiakna avamise ajal kehtinud otsingut ja filtreid.",
-        "Vali kuvatavad read või kogu andmetabel ning Excel või CSV. Valige kuvatud read, et säilitada sortimisjärjestus ja jätta peidetud veerud välja.",
+        "Vali kuvatavad read või kogu andmetabel ning Excel või CSV. Valige kuvatud read, et säilitada sortimisjärjestus ja jätta peidetud veerud välja. Kui valik on liiga suur, vali vähem ridu või filtreeri tabelit ja ekspordi kuvatavad read.",
         "Vajuta <strong>Ekspordi</strong>. Fail laaditakse alla; suur fail näitab kõigepealt <strong>Valmistame sinu faili ette…</strong>."
       ]
     },

@@ -42,6 +42,8 @@ internal class TableExportModel(private val session: PageSession) {
         private set
     var view by mutableStateOf<TableExportView?>(null)
         private set
+    private var chosen by mutableStateOf<TableQueryDocument?>(null)
+    val selectionTooLarge get() = what == TableExportWhat.CHOSEN && chosen == null
     var format by mutableStateOf("xlsx")
     var busy by mutableStateOf(false)
         private set
@@ -51,6 +53,7 @@ internal class TableExportModel(private val session: PageSession) {
     fun prepare(view: TableExportView, target: TableExportTarget?) {
         this.view = view
         this.target = target
+        chosen = target?.document(view.tableKey, view.query)
         what = when {
             target != null -> TableExportWhat.CHOSEN
             view.parts.offersViewExport -> TableExportWhat.SHOWING
@@ -67,7 +70,7 @@ internal class TableExportModel(private val session: PageSession) {
         val query = when (what) {
             TableExportWhat.WHOLE -> null
             TableExportWhat.SHOWING -> showing
-            TableExportWhat.CHOSEN -> target?.document(detail.table.key, showing) ?: return null
+            TableExportWhat.CHOSEN -> chosen ?: return null
         }
         busy = true
         problem = null
@@ -106,7 +109,11 @@ internal fun TableExportForm(
         )
     }
     TableStack {
-        export.problem?.let { NessieNotice(it, tone = NessieTone.Danger) }
+        if (export.selectionTooLarge) {
+            NessieNotice(session.tables("transfer.export.selectionTooLarge"), tone = NessieTone.Danger)
+        } else {
+            export.problem?.let { NessieNotice(it, tone = NessieTone.Danger) }
+        }
         val target = export.target
         if (offersViewExport || target != null) {
             NessieFormField(session.tables("transfer.export.what")) {

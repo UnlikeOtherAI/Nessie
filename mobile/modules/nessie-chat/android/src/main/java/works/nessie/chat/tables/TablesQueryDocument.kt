@@ -16,6 +16,8 @@ internal object TableQueryLimit {
     const val SORTS = 3
     const val GROUPS = 3
     const val SEARCH_LENGTH = 200
+    const val PREDICATE_NODES = 64
+    const val DOCUMENT_BYTES = 32 * 1024
     /** The most rows one write by filter may change (`maxRowsPerFilterWrite`). */
     const val FILTER_WRITE = 50_000
 }

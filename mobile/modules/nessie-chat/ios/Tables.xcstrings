@@ -25193,6 +25193,59 @@
         }
       }
     },
+    "transfer.export.selectionTooLarge": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vyberte méně řádků nebo tabulku vyfiltrujte a exportujte zobrazené řádky."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wählen Sie weniger Zeilen aus oder filtern Sie die Tabelle und exportieren Sie die angezeigten Zeilen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select fewer rows, or filter the table and export the rows showing."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select fewer rows, or filter the table and export the rows showing."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select fewer rows, or filter the table and export the rows showing."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selecciona menos filas o filtra la tabla y exporta las filas que se muestran."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sélectionnez moins de lignes ou filtrez le tableau et exportez les lignes affichées."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seleziona meno righe o filtra la tabella ed esporta le righe mostrate."
+          }
+        }
+      }
+    },
     "transfer.export.showing": {
       "extractionState": "manual",
       "localizations": {

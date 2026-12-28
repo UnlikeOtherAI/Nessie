@@ -16,6 +16,7 @@
     "title": "Exportieren",
     "what": "Was",
     "as": "Als",
+    "selectionTooLarge": "Wählen Sie weniger Zeilen aus oder filtern Sie die Tabelle und exportieren Sie die angezeigten Zeilen.",
     "showing": "Die angezeigten Zeilen",
     "showingCount_one": "Die angezeigte Zeile ({{formatted}})",
     "showingCount_other": "Die angezeigten Zeilen ({{formatted}})",

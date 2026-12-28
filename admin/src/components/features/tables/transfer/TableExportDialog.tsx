@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TableDetailResponse } from '@nessie/schemas'
 import { claimError } from '../../../../lib/claimed-errors'
@@ -53,9 +53,11 @@ export const TableExportDialog = ({ detail, onClose, state, target }: TableExpor
   const choices = exportChoices({ target: target !== null, offersViewExport })
   const options = choices.map((value) => ({ label: labels[value](), value }))
   const rows = detail.table.rowCount
+  const request = useMemo(() => exportRequest({
+    format, showing, target, tableKey: detail.table.key, what,
+  }), [detail.table.key, format, showing, target, what])
   const submit = () => {
-    run.mutate({ name: detail.table.name, request: exportRequest({ format, showing, target,
-      tableKey: detail.table.key, what }) }, { onError: claimError, onSuccess: onClose })
+    if (request) run.mutate({ name: detail.table.name, request }, { onError: claimError, onSuccess: onClose })
   }
 
   return (
@@ -71,16 +73,18 @@ export const TableExportDialog = ({ detail, onClose, state, target }: TableExpor
         <ChoiceGroup label={t('export.as')} onChange={setFormat} options={[
           { label: t('export.excel'), value: 'xlsx' as const }, { label: t('export.csv'), value: 'csv' as const },
         ]} value={format} />
-        {run.isError ? (
-          <p className="text-xs text-[color:var(--danger-text)]" role="alert">{tableRefusalMessage(run.error)}</p>
+        {!request || run.isError ? (
+          <p className="text-xs text-[color:var(--danger-text)]" role="alert">
+            {!request ? t('export.selectionTooLarge') : tableRefusalMessage(run.error)}
+          </p>
         ) : null}
         <div className="flex justify-end gap-2 pt-1">
           <button className="admin-button admin-button-secondary" disabled={run.isPending} onClick={onClose}
             type="button">
             {common('cancel')}
           </button>
-          <button aria-busy={run.isPending} className="admin-button admin-button-primary" disabled={run.isPending}
-            onClick={submit} type="button">
+          <button aria-busy={run.isPending} className="admin-button admin-button-primary"
+            disabled={!request || run.isPending} onClick={submit} type="button">
             {run.isPending ? t('export.preparing') : t('export.export')}
           </button>
         </div>

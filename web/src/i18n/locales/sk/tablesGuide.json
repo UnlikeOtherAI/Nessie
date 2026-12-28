@@ -136,7 +136,7 @@
       "title": "Export",
       "steps": [
         "Otvorte ponuku <strong>Viac</strong> tabuľky a zvoľte <strong>Exportovať</strong>, alebo po otázke stlačte <strong>Exportovať tieto riadky</strong>. Pri exporte zobrazených riadkov sa použije vyhľadávanie a filtre platné v čase otvorenia okna exportu.",
-        "Zvoľte zobrazené riadky alebo celú tabuľku, a Excel alebo CSV. Výberom zobrazených riadkov zachováte poradie zoradenia a vynecháte skryté stĺpce.",
+        "Zvoľte zobrazené riadky alebo celú tabuľku, a Excel alebo CSV. Výberom zobrazených riadkov zachováte poradie zoradenia a vynecháte skryté stĺpce. Ak je výber príliš veľký, vyberte menej riadkov alebo vyfiltrujte tabuľku a exportujte zobrazené riadky.",
         "Stlačte <strong>Exportovať</strong>. Súbor sa stiahne; veľký súbor najskôr zobrazí <strong>Pripravujeme váš súbor…</strong>."
       ]
     },

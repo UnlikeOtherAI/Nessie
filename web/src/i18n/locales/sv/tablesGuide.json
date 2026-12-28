@@ -136,7 +136,7 @@
       "title": "Exportera",
       "steps": [
         "Öppna tabellens meny <strong>Mer</strong> och välj <strong>Exportera</strong>, eller tryck på <strong>Exportera de här raderna</strong> efter en fråga. När du exporterar raderna som visas använder Nessie den sökning och de filter som var aktiva när du öppnade exportfönstret.",
-        "Välj de rader som visas eller hela tabellen, och Excel eller CSV. Välj raderna som visas för att behålla sorteringsordningen och utelämna dolda kolumner.",
+        "Välj de rader som visas eller hela tabellen, och Excel eller CSV. Välj raderna som visas för att behålla sorteringsordningen och utelämna dolda kolumner. Om urvalet är för stort väljer du färre rader eller filtrerar tabellen och exporterar raderna som visas.",
         "Tryck på <strong>Exportera</strong>. Filen laddas ner; en stor fil visar först <strong>Förbereder din fil…</strong>."
       ]
     },

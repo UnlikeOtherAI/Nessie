@@ -45,6 +45,16 @@ class TableGridLogicTest {
     }
 
     @Test
+    fun tickedRowsKeepTheLastIdOrRefuseTheEntireSelection() {
+        val ids = List(1601) { "r-$it" }
+        val filter = tableRowIdSets(ids) as TablePredicate.AnyOf
+        assertEquals(17, filter.conditionCount)
+        assertEquals(tableRowIdSets(listOf("r-1600")), filter.items.last())
+        assertNull(tableRowIdSets(emptyList()))
+        assertNull(tableRowIdSets(List(6001) { it.toString() }))
+    }
+
+    @Test
     fun exportCapturesTheSearchBeforeTheNextRead() {
         val parts = TableQueryParts(search = "Earlier")
         val view = TableExportView("venues", parts, " Gull ", listOf("name", "email"))
