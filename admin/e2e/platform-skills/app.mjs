@@ -35,8 +35,10 @@ try {
     const action = async (name) => {
       await waitForStackSettled(page)
       const button = page.getByRole('button', { name, exact: true }).filter({ visible: true })
+      const more = visible(page.getByRole('button', { name: 'More page actions', exact: true }))
+      await visible(button.or(more)).waitFor()
       if (await button.count()) { await button.last().click(); return }
-      await visible(page.getByRole('button', { name: 'More page actions', exact: true })).click()
+      await more.click()
       const menu = page.getByRole('menu')
       await menu.waitFor()
       // The header can move an action out of overflow as the folder loads.
@@ -218,6 +220,7 @@ try {
       assert.equal(state.skills[0].publishedReleaseId, null, 'Raw unpublished receipt accepted')
       await shoot('unpublished')
       await row('archive').click()
+      await page.getByRole('heading', { name: 'archive', exact: true }).waitFor()
       await action('Archive')
       await page.getByRole('dialog').getByRole('button', { name: 'Archive', exact: true }).click()
       await page.getByText('Item archived. Publish the remaining guidance when ready.', { exact: true }).last().waitFor()
