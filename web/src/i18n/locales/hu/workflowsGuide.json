@@ -42,7 +42,8 @@
     "after": [
       "Ha valaki más menti ugyanazt a munkafolyamatot, miközben Ön szerkeszti, a fejléc ezt írja: <strong>Valaki más mentette ezt a munkafolyamatot — a vászna megmarad</strong>. A <strong>Sajátom megtartása</strong> gombbal menti az Önét, vagy az <strong>Az övéké betöltése</strong> gombbal betölti az övékét. A figyelmeztetésben mindkét lehetőség megjelenik. Ha megtartod a módosításaidat, felülírod az újabb verziót. Ha egy mentett munkafolyamat nem töltődik be, próbáld újra a lépések megtekintéséhez. Ha betölti a másik felhasználó verzióját, az általa mentett munkafolyamat neve és lépései felülírják az Ön módosításait.",
       "Személyi asszisztensét is megkérheti, hogy készítsen munkafolyamat-vázlatot, majd nyissa meg itt.",
-      "Ha a weben visszavon egy módosítást, amelyet nem sikerült menteni, majd visszaállítja, ismét megjelenik a mentés újrapróbálásának lehetősége."
+      "Ha a weben visszavon egy módosítást, amelyet nem sikerült menteni, majd visszaállítja, ismét megjelenik a mentés újrapróbálásának lehetősége.",
+      "Ha a webes felületen a munkafolyamat létrehozása közben visszalép, a szerkesztő zárva marad. A későbbi módosítások megmaradnak a piszkozatban."
     ]
   },
   "kinds": {

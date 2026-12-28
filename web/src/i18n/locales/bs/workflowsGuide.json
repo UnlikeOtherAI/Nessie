@@ -42,7 +42,8 @@
     "after": [
       "Ako neko drugi sačuva isti tok rada dok vi uređujete, zaglavlje kaže <strong>Neko drugi je sačuvao ovaj tok rada — vaše platno je sačuvano</strong>. Izaberite <strong>Zadrži moje</strong> da sačuvate svoje, ili <strong>Uzmi njihovo</strong> da učitate njihovo. Upozorenje prikazuje obje mogućnosti. Ako zadržite svoje izmjene, one će zamijeniti noviju verziju. Ako se sačuvani tok rada ne učita, pokušajte ponovo da biste vidjeli njegove korake. Kad učitate tuđu verziju, naziv toka rada i koraci iz te verzije zamjenjuju vaše izmjene.",
       "Možete i zamoliti svog Ličnog asistenta da napravi nacrt toka rada, a zatim ga ovdje otvorite.",
-      "Ako na webu poništite izmjenu koja se nije spremila pa je vratite, ponovo se pojavljuje opcija za ponovni pokušaj spremanja."
+      "Ako na webu poništite izmjenu koja se nije spremila pa je vratite, ponovo se pojavljuje opcija za ponovni pokušaj spremanja.",
+      "Ako se na webu vratite nazad dok Nessie kreira radni tok, uređivač ostaje zatvoren. Naknadne izmjene ostaju u nacrtu."
     ]
   },
   "kinds": {

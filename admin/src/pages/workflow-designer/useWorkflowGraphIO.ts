@@ -2,7 +2,7 @@ import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
 import i18n from '../../i18n/i18n'
 import { claimError } from '../../lib/claimed-errors'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useLocation } from 'react-router-dom'
@@ -74,6 +74,11 @@ export const useWorkflowGraphIo = ({
   setWorkflowName,
 }: UseWorkflowGraphIoInput) => {
   const contentContext = useRef(readTeamContentContext()).current
+  const mounted = useRef(false)
+  useLayoutEffect(() => {
+    mounted.current = true
+    return () => { mounted.current = false }
+  }, [])
   const navigate = useOpenRoute()
   const queryClient = useQueryClient()
   const location = useLocation()
@@ -299,6 +304,20 @@ export const useWorkflowGraphIo = ({
       }
       if (!isCurrentTeamContent(contentContext)) return null
 
+      // Reopening before a fresh GET completes must hydrate the accepted version.
+      queryClient.setQueryData<WorkflowTemplateRecord>(
+        workflowKeys.template(savedWorkflow.id, contentContext.generation),
+        (current) => current && current.version > savedWorkflow.version ? current : savedWorkflow,
+      )
+      if (!workflowTemplateId && !mounted.current) {
+        // Back flushed the last edit. A late Create owns only the submitted
+        // draft, never a newer one or the route the person has since opened.
+        if (draftKey && readStoredString(draftKey) === JSON.stringify({ connections, nodes, workflowName })) {
+          clearWorkflowDraft(undefined, contentContext)
+        }
+        return savedWorkflow
+      }
+
       expectedVersionRef.current = savedWorkflow.version
       lastFailedSignatureRef.current = null
       setVersionConflict(false)
@@ -312,12 +331,6 @@ export const useWorkflowGraphIo = ({
       else clearNewDraft()
       setSaveMessage(mode === 'auto' ? i18n.t('draftSaved', { ns: 'workflows' }) : i18n.t('workflowSaved', { ns: 'workflows' }))
 
-      // When the editor has left, invalidation alone leaves the old template
-      // in cache. Reopening would hydrate that version before the fresh GET.
-      queryClient.setQueryData<WorkflowTemplateRecord>(
-        workflowKeys.template(savedWorkflow.id, contentContext.generation),
-        (current) => current && current.version > savedWorkflow.version ? current : savedWorkflow,
-      )
       if (!workflowTemplateId) {
         hydratedWorkflowIdRef.current = savedWorkflow.id
         onCreated?.(savedWorkflow.id)
@@ -336,6 +349,7 @@ export const useWorkflowGraphIo = ({
       connections,
       clearNewDraft,
       createWorkflowTemplate,
+      draftKey,
       hasWorkflowToSave,
       reloading,
       versionConflict,

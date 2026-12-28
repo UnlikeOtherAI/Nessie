@@ -42,7 +42,8 @@
     "after": [
       "Jos joku muu tallentaa saman työnkulun, kun muokkaat sitä, otsikossa lukee <strong>Joku muu tallensi tämän työnkulun — piirtoalueesi säilyy</strong>. Valitse <strong>Säilytä omani</strong> tallentaaksesi oman, tai <strong>Ota heidän</strong> ladataksesi heidän. Varoituksessa näkyvät molemmat vaihtoehdot. Jos säilytät omat muutoksesi, ne korvaavat uudemman version. Jos tallennettu työnkulku ei lataudu, yritä uudelleen nähdäksesi sen vaiheet. Kun lataat toisen käyttäjän version, hänen tallentamansa työnkulun nimi ja vaiheet korvaavat muutoksesi.",
       "Voit myös pyytää Henkilökohtaista avustajaasi laatimaan työnkulun ja avata sen täällä.",
-      "Jos kumoat verkkoversiossa muutoksen, jonka tallennus epäonnistui, ja palautat sen, Yritä uudelleen tulee taas näkyviin."
+      "Jos kumoat verkkoversiossa muutoksen, jonka tallennus epäonnistui, ja palautat sen, Yritä uudelleen tulee taas näkyviin.",
+      "Jos palaat verkkoversiossa edelliselle sivulle, kun Nessie luo työnkulkua, editori pysyy kiinni. Myöhemmät muutokset säilyvät luonnoksessa."
     ]
   },
   "kinds": {

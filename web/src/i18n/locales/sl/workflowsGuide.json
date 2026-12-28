@@ -42,7 +42,8 @@
     "after": [
       "Če nekdo drug shrani isti delovni tok, medtem ko urejate, glava pove <strong>Nekdo drug je shranil ta delovni tok — vaše platno je ohranjeno</strong>. Izberite <strong>Ohrani moje</strong>, da shranite svojega, ali <strong>Vzemi njegovega</strong>, da naložite njihovega. V opozorilu sta obe možnosti. Če obdržite svoje spremembe, boste prepisali novejšo različico. Če se shranjeni potek dela ne naloži, poskusite znova, da si ogledate njegove korake. Ko naložite različico drugega uporabnika, ime in koraki delovnega toka iz te različice nadomestijo vaše spremembe.",
       "Lahko tudi prosite svojega osebnega pomočnika, naj pripravi osnutek delovnega toka, nato ga odprete tukaj.",
-      "Če v spletni različici razveljavite spremembo, ki je ni bilo mogoče shraniti, in jo nato obnovite, se znova prikaže možnost Poskusi znova."
+      "Če v spletni različici razveljavite spremembo, ki je ni bilo mogoče shraniti, in jo nato obnovite, se znova prikaže možnost Poskusi znova.",
+      "Če se v spletni različici med ustvarjanjem poteka dela vrnete nazaj, urejevalnik ostane zaprt. Poznejše spremembe ostanejo v osnutku."
     ]
   },
   "kinds": {

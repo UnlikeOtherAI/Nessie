@@ -42,7 +42,8 @@
     "after": [
       "Jeśli ktoś inny zapisze ten sam przepływ, gdy go edytujesz, nagłówek pokaże <strong>Ktoś inny zapisał ten przepływ — twoje płótno zostaje zachowane</strong>. Wybierz <strong>Zachowaj moje</strong>, aby zapisać swoje, albo <strong>Weź ich wersję</strong>, aby wczytać ich. Ostrzeżenie pokazuje obie opcje. Zachowanie własnych zmian spowoduje nadpisanie nowszej wersji. Jeśli zapisany przepływ pracy się nie wczyta, spróbuj ponownie, aby zobaczyć jego kroki. Gdy wczytasz wersję drugiej osoby, zapisana przez nią nazwa i kroki przepływu pracy zastąpią Twoje zmiany.",
       "Możesz też poprosić swojego Asystenta osobistego, aby przygotował przepływ, a potem otworzyć go tutaj.",
-      "Jeśli w wersji internetowej cofniesz zmianę, której nie udało się zapisać, a następnie ją przywrócisz, ponownie pojawi się opcja Spróbuj ponownie."
+      "Jeśli w wersji internetowej cofniesz zmianę, której nie udało się zapisać, a następnie ją przywrócisz, ponownie pojawi się opcja Spróbuj ponownie.",
+      "Jeśli w wersji internetowej wrócisz do poprzedniej strony podczas tworzenia przepływu pracy, edytor pozostanie zamknięty. Późniejsze zmiany zostaną w wersji roboczej."
     ]
   },
   "kinds": {

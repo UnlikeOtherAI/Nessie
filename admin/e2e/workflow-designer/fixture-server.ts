@@ -168,6 +168,12 @@ const write = (method: string) => async (path: string, body: unknown, headers?: 
   const ifMatch = headers?.['if-match']
   state.writes.push({ body, method, path, ...(ifMatch ? { ifMatch } : {}) })
   const url = new URL(path, location.origin)
+  const template = templateFromPath(url.pathname)
+  if ((url.pathname === '/api/v1/workflows' || template)
+    && state.writes.length === 1 && new URLSearchParams(location.search).has('holdWrite')) {
+    await new Promise<void>((resolve) => { state.releaseWrite = resolve })
+    state.releaseWrite = undefined
+  }
   if (readRun && url.pathname.startsWith('/api/v1/workflows/v2/')) return readRun(url.pathname.slice('/api/v1/workflows/v2/'.length), body)
   if (url.pathname === '/api/v1/workflows/v2/workflow_capabilities_list') return { canManage: true }
   if (url.pathname === '/api/v1/workflows/v2/workflow_list') return [...definitions.values()]
@@ -208,7 +214,6 @@ const write = (method: string) => async (path: string, body: unknown, headers?: 
     state.templates[created.id] = created
     return created
   }
-  const template = templateFromPath(url.pathname)
   if (template && (method === 'PUT' || method === 'PATCH')) {
     const save = new URLSearchParams(location.search).get('save')
     if (state.writes.length === 1 && (save === 'retry' || save === 'changed')) {
@@ -220,10 +225,6 @@ const write = (method: string) => async (path: string, body: unknown, headers?: 
         }
       }
       throw new ApiClientError('Temporary failure', 'UNAVAILABLE', 503)
-    }
-    if (new URLSearchParams(location.search).has('holdWrite') && state.writes.length === 1) {
-      await new Promise<void>((resolve) => { state.releaseWrite = resolve })
-      state.releaseWrite = undefined
     }
     if (ifMatch && ifMatch !== String(template.version)) {
       throw new ApiClientError('Newer workflow', 'WORKFLOW_TEMPLATE_VERSION_CONFLICT', 409)

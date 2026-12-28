@@ -42,7 +42,8 @@
     "after": [
       "Hvis noen andre lagrer den samme arbeidsflyten mens du redigerer, sier overskriften <strong>Noen andre lagret denne arbeidsflyten — lerretet ditt beholdes</strong>. Velg <strong>Behold mitt</strong> for å lagre ditt, eller <strong>Ta deres</strong> for å laste inn deres. Advarselen viser begge valgene. Hvis du beholder endringene dine, overskriver du den nyere versjonen. Hvis en lagret arbeidsflyt ikke lastes inn, kan du prøve på nytt for å se trinnene. Når du laster inn den andres versjon, erstattes endringene dine med navnet og trinnene som den andre har lagret for arbeidsflyten.",
       "Du kan også be din personlige assistent utkaste en arbeidsflyt og deretter åpne den her.",
-      "Hvis du på nettet angrer en endring som ikke ble lagret, og så gjenoppretter den, vises Prøv igjen på nytt."
+      "Hvis du på nettet angrer en endring som ikke ble lagret, og så gjenoppretter den, vises Prøv igjen på nytt.",
+      "Hvis du går tilbake på nettet mens Nessie oppretter arbeidsflyten, forblir redigeringsverktøyet lukket. Senere endringer blir værende i utkastet."
     ]
   },
   "kinds": {

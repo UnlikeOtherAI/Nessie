@@ -42,7 +42,8 @@
     "after": [
       "Si algú altre desa el mateix flux de treball mentre l’edites, la capçalera diu <strong>Algú més ha desat aquest flux de treball; el teu llenç es conserva</strong>. Tria <strong>Mantén el meu</strong> per desar el teu, o <strong>Pren el seu</strong> per carregar el d’aquella persona. L’avís mostra les dues opcions. Si conserves els teus canvis, substituiran la versió més recent. Si un flux de treball desat no es carrega, torna-ho a provar per veure’n els passos. Quan carregues la versió de l’altra persona, el nom i els passos del flux de treball d’aquella versió substitueixen els teus canvis.",
       "També pots demanar al teu Assistent personal que n’esbossi un flux de treball i després obrir-lo aquí.",
-      "Al web, si desfeu un canvi que no s’ha pogut desar i el refeu, torna a aparèixer l’opció de tornar-ho a provar."
+      "Al web, si desfeu un canvi que no s’ha pogut desar i el refeu, torna a aparèixer l’opció de tornar-ho a provar.",
+      "Al web, si torneu enrere mentre la Nessie crea el flux de treball, l’editor queda tancat. Els canvis posteriors es conserven a l’esborrany."
     ]
   },
   "kinds": {

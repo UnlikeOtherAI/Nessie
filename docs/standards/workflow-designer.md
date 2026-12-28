@@ -21,6 +21,7 @@ Canvas standard: `/admin/automations/workflows/designer` (`admin/src/pages/Workf
 - After an uncertain update, Retry repeats the versioned save of the displayed graph without installing or running it. A conflicting version still requires Keep mine or Take theirs. Validation, creation and test run failures have their own controls. On iOS and Android, detach the completed debounce timer before settling so the writer cannot cancel itself.
 - On web, the failed graph and name keep their error until another save attempt. Returning to the saved version hides the error. Restoring the failed edit shows the same explanation and Retry again without sending another update.
 - On web, a new sequential workflow uses the shared draft buffer under its existing team and person key. Back and page hide flush the name, steps and connections. Opening the draft leaves it in storage until creation succeeds or the canvas returns to its empty default.
+- If Create finishes after Back, cache the accepted template without navigating. Clear the local draft only if it still matches the submitted name, steps and connections. Later edits remain available in New workflow.
 - A saved sequential workflow opens its canvas only after the requested template has loaded. A failed first read, a different template ID or loss of access shows Back and Retry. Retrying only reads that workflow. A transient refresh failure leaves a loaded canvas intact.
 
 ## Installed mobile apps

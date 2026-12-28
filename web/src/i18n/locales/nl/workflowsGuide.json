@@ -42,7 +42,8 @@
     "after": [
       "Als iemand anders dezelfde workflow opslaat terwijl jij hem bewerkt, staat er in de kop <strong>Iemand anders heeft deze workflow opgeslagen — je canvas blijft bewaard</strong>. Kies <strong>Mijn behouden</strong> om die van jou op te slaan, of <strong>Hun laden</strong> om die van hen te laden. De waarschuwing toont beide opties. Als je je eigen wijzigingen behoudt, overschrijf je de nieuwere versie. Als een opgeslagen workflow niet wordt geladen, probeer het dan opnieuw om de stappen te bekijken. Als je de versie van de ander laadt, worden je wijzigingen vervangen door de naam en stappen van de workflow die de ander heeft opgeslagen.",
       "Je kunt je Persoonlijke assistent ook vragen om een workflow op te stellen en die daarna hier te openen.",
-      "Als je op het web een wijziging die niet kon worden opgeslagen ongedaan maakt en daarna herstelt, verschijnt Opnieuw proberen weer."
+      "Als je op het web een wijziging die niet kon worden opgeslagen ongedaan maakt en daarna herstelt, verschijnt Opnieuw proberen weer.",
+      "Als je op het web teruggaat terwijl Nessie de workflow aanmaakt, blijft de editor gesloten. Latere wijzigingen blijven bewaard in je concept."
     ]
   },
   "kinds": {
