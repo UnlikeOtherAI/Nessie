@@ -11,6 +11,13 @@ export function createPairingFixture(id, ownerUserId) {
   let refuseRead = true
   let everyone = false
   let refusePerson = true
+  const delay = Number(process.env.ADMIN_NATIVE_PAIRING_RECOVERY_MS) || 0
+  let refusePreview = delay > 0
+  let refuseClaim = delay > 0
+  const respond = async next => {
+    if (delay > 0) await new Promise(resolve => setTimeout(resolve, delay))
+    return next()
+  }
   return (request, result, reject, context) => {
     const { pathname, searchParams } = new URL(request.url())
     const method = request.method()
@@ -18,18 +25,28 @@ export function createPairingFixture(id, ownerUserId) {
     if (method === 'GET' && pathname === base + 'options') return result({
       organization: { id: context.organizationId }, teams: [{ id: context.teamId }],
     })
-    if (method === 'POST' && pathname === base + 'preview') return result({
-      pairingId, machineName: 'Studio Mac', fingerprint: 'fixture', platformFacts: { platform: { os: 'macos' } },
-      expiresAt: new Date(Date.now() + 600000).toISOString(),
+    if (method === 'POST' && pathname === base + 'preview') return respond(() => {
+      if (refusePreview) {
+        refusePreview = false
+        return reject(503, 'UNAVAILABLE', 'Preview refused.')
+      }
+      return result({
+        pairingId, machineName: 'Studio Mac', fingerprint: 'fixture', platformFacts: { platform: { os: 'macos' } },
+        expiresAt: new Date(Date.now() + 600000).toISOString(),
+      })
     })
-    if (method === 'POST' && pathname === base + 'claim') {
+    if (method === 'POST' && pathname === base + 'claim') return respond(() => {
       const body = request.postDataJSON()
       if (claimed || body.teamId !== context.teamId || body.scope?.kind !== 'private') {
         return reject(403, 'FORBIDDEN', 'Expected one private claim for the selected team.')
       }
+      if (refuseClaim) {
+        refuseClaim = false
+        return reject(503, 'UNAVAILABLE', 'Claim refused.')
+      }
       claimed = true
       return result({ executorId: id(73), pairingId, status: 'confirmed' })
-    }
+    })
     if (method === 'GET' && pathname === base + pairingId + '/outcome') {
       return result({ status: 'reused', retainedExecutorId: executorId })
     }

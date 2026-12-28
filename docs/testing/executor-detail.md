@@ -34,6 +34,14 @@ the refused read, check that Robin King cannot be added again, then choose
 the team and Marek Novák. After the refusal the team stays checked and locked.
 Save again without reselecting Marek. Only the pending change can succeed.
 
+On a fresh tablet fixture with the same flags, add `ADMIN_NATIVE_PAIRING_RECOVERY_MS=4000`.
+On iOS and Android, enter the synthetic digits above and choose Continue. Try editing the
+code and using the form’s Back button during the check. Both stay disabled. The first
+check fails. Edit a digit to dismiss the error, restore it and retry. Confirm Studio Mac
+and the selected team. During Connect, the option to use a different code stays disabled.
+The first connection fails and both options become available again. Retry Connect and
+check that the same computer reconnects. Use a fresh fixture for each platform.
+
 Use the standalone sample only. Append `&readFailure=agents` or `&readFailure=sharing`.
 Overview and the matching Agents or People tab show the same failed read.
 Retry restores the control on that tab. With `agents-refresh` or

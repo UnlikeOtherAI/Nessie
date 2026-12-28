@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "ios",
+  "title": "Keep the pairing code in sync with the computer you confirm",
+  "changes": [
+    "While Nessie checks a code or connects a computer, you can’t switch codes. If the check fails, editing the code clears the error."
+  ]
+}

@@ -44,7 +44,7 @@ struct AdminComputerPairing: View {
       switch step {
       case .installed: installed
       case .code: getCode
-      case .enter: enter
+      case .enter: enter.disabled(busy)
       case .testing: testing
       case .connected: connected
       case .share:
@@ -150,7 +150,10 @@ struct AdminComputerPairing: View {
       NessieFormField(adminText("computersHome.add.enter.label")) {
         NessieTextField(
           adminText("computersHome.add.enter.label"),
-          text: Binding(get: { code }, set: { code = String($0.prefix(9)) }))
+          text: Binding(get: { code }, set: { value in
+            code = String(value.prefix(9))
+            refusal = ""
+          }))
           .keyboardType(.numberPad)
       }
       .nessiePageMargin()

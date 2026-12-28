@@ -24,7 +24,7 @@
     "steps": [
       "Mac arba Windows kompiuteryje atidarykite Nessie Computer ir pasirinkite <strong>Pridėti kitą komandą</strong>. Nukopijuokite aštuonių skaitmenų kodą. Organizacijos nuosavam serveriui pasirinkite <strong>Nuosavas Nessie serveris</strong> ir pirmiausia įveskite jo adresą. Linux paleiskite toliau pateiktą komandą.",
       "Nessie eikite į <strong>Administravimas</strong> › <strong>Kompiuteriai</strong> ir pasirinkite <strong>Pridėti kompiuterį</strong> arba susiejimo dialoge pasirinkite <strong>Atidaryti Nessie ir užbaigti</strong>.",
-      "Įveskite kodą ir pasirinkite <strong>Tęsti</strong>. Patikrinkite kompiuterio pavadinimą bei pasirinktą komandą, tada pasirinkite <strong>Prijungti</strong>. Kodas veikia vieną kartą ir baigia galioti po dešimties minučių. Jei jo galiojimas baigėsi, Nessie Computer pasirinkite <strong>Gauti naują kodą</strong>.",
+      "Įveskite kodą ir pasirinkite <strong>Tęsti</strong>. Patikrinkite kompiuterio pavadinimą bei pasirinktą komandą, tada pasirinkite <strong>Prijungti</strong>. Kodas veikia vieną kartą ir baigia galioti po dešimties minučių. Jei jo galiojimas baigėsi, Nessie Computer pasirinkite <strong>Gauti naują kodą</strong>. Prieš keisdami kodą palaukite, kol baigsis patikra. Redaguojant kodą ankstesnis klaidos pranešimas dingsta.",
       "Kol Nessie tikrina ryšį, laikykite Nessie Computer atidarytą, o mašiną – aktyvią. Kai matote <strong>Kompiuteris prijungtas</strong>, peržiūrėkite rodomus aplankus ir programas."
     ],
     "desktop": "Nessie Desktop sistemoje Windows, jei diegimo skirtuke siūloma <strong>Prijungti šį kompiuterį</strong>, pasirinkite ją, kad prijungtumėte kompiuterį, kuriuo naudojatės."

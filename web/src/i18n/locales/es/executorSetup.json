@@ -24,7 +24,7 @@
     "steps": [
       "En Mac o Windows, abre Nessie Computer y elige <strong>Añadir otro equipo</strong>. Copia el código de ocho dígitos. Para el servidor propio de una organización, elige <strong>Servidor de Nessie propio</strong> e introduce primero su dirección. En Linux, ejecuta el comando siguiente.",
       "En Nessie, ve a <strong>Administración</strong> › <strong>Ordenadores</strong> y elige <strong>Añadir un ordenador</strong>, o elige <strong>Abrir Nessie para terminar</strong> en el cuadro de diálogo de vinculación.",
-      "Introduce el código y elige <strong>Continuar</strong>. Comprueba el nombre del ordenador y el equipo seleccionado y, después, elige <strong>Conectar</strong>. El código funciona una sola vez y caduca después de diez minutos. Si caduca, elige <strong>Obtener un código nuevo</strong> en Nessie Computer.",
+      "Introduce el código y elige <strong>Continuar</strong>. Comprueba el nombre del ordenador y el equipo seleccionado y, después, elige <strong>Conectar</strong>. El código funciona una sola vez y caduca después de diez minutos. Si caduca, elige <strong>Obtener un código nuevo</strong> en Nessie Computer. Espera a que termine la comprobación antes de cambiar el código. Al editarlo, desaparece el mensaje de error anterior.",
       "Mantén Nessie Computer abierto y la máquina activa mientras Nessie prueba la conexión. Cuando veas <strong>Ordenador conectado</strong>, revisa las carpetas y los programas mostrados."
     ],
     "desktop": "En Nessie Desktop en Windows, si la pestaña de instalación ofrece <strong>Conectar este ordenador</strong>, elígela para conectar el equipo que estás usando."

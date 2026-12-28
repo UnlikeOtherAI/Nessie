@@ -24,7 +24,7 @@
     "steps": [
       "Á Mac eða Windows skaltu opna Nessie Computer og velja <strong>Add another team</strong>. Afritaðu átta stafa kóðann. Fyrir eigin netþjón fyrirtækis skaltu velja <strong>Own Nessie server</strong> og slá fyrst inn vistfang hans. Á Linux skaltu keyra skipunina hér að neðan.",
       "Í Nessie skaltu fara í <strong>Admin</strong> › <strong>Computers</strong> og velja <strong>Add a computer</strong> eða velja <strong>Open Nessie to finish</strong> í pörunarglugganum.",
-      "Sláðu inn kóðann og veldu <strong>Continue</strong>. Athugaðu heiti tölvunnar og valið teymi og veldu síðan <strong>Connect</strong>. Kóðinn virkar einu sinni og rennur út eftir tíu mínútur. Ef hann rennur út skaltu velja <strong>Get a new code</strong> í Nessie Computer.",
+      "Sláðu inn kóðann og veldu <strong>Continue</strong>. Athugaðu heiti tölvunnar og valið teymi og veldu síðan <strong>Connect</strong>. Kóðinn virkar einu sinni og rennur út eftir tíu mínútur. Ef hann rennur út skaltu velja <strong>Get a new code</strong> í Nessie Computer. Bíddu þar til athuguninni lýkur áður en þú breytir kóðanum. Þegar þú breytir kóðanum hverfa fyrri villuboð.",
       "Hafðu Nessie Computer opið og vélina vakandi meðan Nessie prófar tenginguna. Þegar þú sérð <strong>Computer connected</strong> skaltu fara yfir möppurnar og forritin sem sýnd eru."
     ],
     "desktop": "Í Nessie Desktop á Windows, ef uppsetningarflipinn býður <strong>Connect this computer</strong>, veldu hann til að tengja vélina sem þú notar."

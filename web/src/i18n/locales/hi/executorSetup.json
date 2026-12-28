@@ -24,7 +24,7 @@
     "steps": [
       "Mac या Windows पर Nessie Computer खोलें और <strong>Add another team</strong> चुनें। आठ अंकों का कोड कॉपी करें। संगठन के अपने सर्वर के लिए पहले <strong>Own Nessie server</strong> चुनकर उसका पता दर्ज करें। Linux पर नीचे दी कमांड चलाएँ।",
       "Nessie में <strong>Admin</strong> › <strong>Computers</strong> पर जाएँ और <strong>Add a computer</strong> चुनें, या पेयरिंग डायलॉग में <strong>Open Nessie to finish</strong> चुनें।",
-      "कोड दर्ज करें और <strong>Continue</strong> चुनें। कंप्यूटर नाम और चुनी टीम जाँचें, फिर <strong>Connect</strong> चुनें। कोड एक बार काम करता है और दस मिनट बाद समाप्त हो जाता है। समाप्त होने पर Nessie Computer में <strong>Get a new code</strong> चुनें।",
+      "कोड दर्ज करें और <strong>Continue</strong> चुनें। कंप्यूटर नाम और चुनी टीम जाँचें, फिर <strong>Connect</strong> चुनें। कोड एक बार काम करता है और दस मिनट बाद समाप्त हो जाता है। समाप्त होने पर Nessie Computer में <strong>Get a new code</strong> चुनें। कोड बदलने से पहले जाँच पूरी होने तक इंतज़ार करें। कोड में बदलाव करते ही पिछला त्रुटि संदेश हट जाता है।",
       "कनेक्शन जाँचते समय Nessie Computer खुला रखें और मशीन को जागृत रखें। <strong>Computer connected</strong> दिखने पर दिखाए गए फ़ोल्डर और प्रोग्राम की समीक्षा करें।"
     ],
     "desktop": "Windows पर Nessie Desktop में, अगर इंस्टॉल टैब <strong>Connect this computer</strong> दे, तो उसे चुनिए ताकि आप जो मशीन इस्तेमाल कर रहे हैं वह जुड़ जाए।"

@@ -24,7 +24,7 @@
     "steps": [
       "Në Mac ose Windows, hapni Nessie Computer dhe zgjidhni <strong>Shto një ekip tjetër</strong>. Kopjoni kodin tetëshifror. Për serverin e vetë organizatës, zgjidhni <strong>Serveri yt Nessie</strong> dhe vendosni adresën fillimisht. Në Linux, ekzekutoni komandën më poshtë.",
       "Në Nessie, shkoni te <strong>Administrimi</strong> › <strong>Kompjuterët</strong> dhe zgjidhni <strong>Shto një kompjuter</strong>, ose zgjidhni <strong>Hap Nessie për të përfunduar</strong> në dialogun e çiftimit.",
-      "Vendosni kodin dhe zgjidhni <strong>Vazhdo</strong>. Kontrolloni emrin e kompjuterit dhe ekipin e zgjedhur, pastaj zgjidhni <strong>Lidhu</strong>. Kodi funksionon një herë dhe skadon pas dhjetë minutash. Nëse skadon, zgjidhni <strong>Merr kod të ri</strong> në Nessie Computer.",
+      "Vendosni kodin dhe zgjidhni <strong>Vazhdo</strong>. Kontrolloni emrin e kompjuterit dhe ekipin e zgjedhur, pastaj zgjidhni <strong>Lidhu</strong>. Kodi funksionon një herë dhe skadon pas dhjetë minutash. Nëse skadon, zgjidhni <strong>Merr kod të ri</strong> në Nessie Computer. Prisni të përfundojë verifikimi para se të ndryshoni kodin. Kur redaktoni kodin, mesazhi i mëparshëm i gabimit zhduket.",
       "Mbajeni Nessie Computer të hapur dhe makinën zgjuar ndërsa Nessie teston lidhjen. Kur shihni <strong>Kompjuteri u lidh</strong>, rishikoni dosjet dhe programet e shfaqura."
     ],
     "desktop": "Në Nessie Desktop në Windows, nëse skeda e instalimit ofron <strong>Lidh këtë kompjuter</strong>, zgjidhni atë për të lidhur makinën që po përdorni."

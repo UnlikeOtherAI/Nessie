@@ -24,7 +24,7 @@
     "steps": [
       "MacまたはWindowsでNessie Computerを開き、<strong>別のチームを追加</strong>を選びます。8桁のコードをコピーします。組織独自のサーバーでは、先に<strong>自分のNessieサーバー</strong>を選んでアドレスを入力します。Linuxでは、以下のコマンドを実行します。",
       "Nessieで<strong>管理</strong> › <strong>コンピューター</strong>に移動して<strong>コンピューターを追加</strong>を選ぶか、ペアリングダイアログで<strong>Nessieを開いて完了</strong>を選びます。",
-      "コードを入力して<strong>続行</strong>を選びます。コンピューター名と選択したチームを確認して<strong>接続</strong>を選びます。コードは1回だけ使え、10分後に期限切れになります。期限切れの場合は、Nessie Computerで<strong>新しいコードを取得</strong>を選びます。",
+      "コードを入力して<strong>続行</strong>を選びます。コンピューター名と選択したチームを確認して<strong>接続</strong>を選びます。コードは1回だけ使え、10分後に期限切れになります。期限切れの場合は、Nessie Computerで<strong>新しいコードを取得</strong>を選びます。確認が終わるまでコードは変更できません。コードを編集すると、前のエラーメッセージが消えます。",
       "Nessie Computerを開いたままにし、Nessieが接続をテストしている間はマシンを起動したままにします。<strong>コンピューターが接続されました</strong>と表示されたら、表示されたフォルダーとプログラムを確認します。"
     ],
     "desktop": "Windows の Nessie Desktop で、インストールのタブに<strong>このコンピューターを接続</strong>が表示されたら、それを選んで使っているコンピューターを接続します。"

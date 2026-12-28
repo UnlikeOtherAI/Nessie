@@ -167,6 +167,7 @@ internal fun AdminComputerPairing(session: AdminSession, initial: String, finish
                 ) { claim() }
                 AdminComputerButton(
                     session.adminText("computersHome.add.confirm.otherCode"), NessieButtonVariant.Plain,
+                    enabled = !busy,
                 ) {
                     found = null
                     code = ""
@@ -181,7 +182,13 @@ internal fun AdminComputerPairing(session: AdminSession, initial: String, finish
                     val label = session.adminText("computersHome.add.enter.label")
                     NessieFormField(label) {
                         NessieTextField(
-                            code, { code = it.take(9) }, label,
+                            code,
+                            {
+                                code = it.take(9)
+                                refusal = ""
+                            },
+                            label,
+                            enabled = !busy,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         )
                     }
@@ -191,7 +198,9 @@ internal fun AdminComputerPairing(session: AdminSession, initial: String, finish
                     else session.adminText("computersHome.add.enter.next"),
                     busy = busy,
                 ) { preview() }
-                AdminComputerButton(session.adminText("computersHome.back"), NessieButtonVariant.Plain) {
+                AdminComputerButton(
+                    session.adminText("computersHome.back"), NessieButtonVariant.Plain, enabled = !busy,
+                ) {
                     step = AdminComputerPairingStep.Code
                 }
             }
