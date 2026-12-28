@@ -322,7 +322,7 @@
     "customTheme": {
       "title": "Prenesite vlastitu temu",
       "text": [
-        "Administratori tima mogu dodati teme za svoj tim. Administratori organizacije mogu ih dodati za tim ili za cijelu organizaciju."
+        "Administratori tima mogu dodati teme za svoj tim. Administratori organizacije mogu ih dodati za tim ili za cijelu organizaciju. Na webu se pretpregled zatvara ako izgubite dozvolu za prijenos tema za odabrani tim ili organizaciju."
       ],
       "steps": [
         "Na <strong>Boje</strong> pritisnite <strong>Prenesi vlastitu temu</strong>.",

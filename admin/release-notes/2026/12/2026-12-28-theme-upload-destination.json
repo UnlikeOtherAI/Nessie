@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep a theme upload tied to the audience you chose",
+  "changes": [
+    "If you lose permission to upload a theme for your organisation, the web preview closes. You can reopen it to choose a theme for your team."
+  ]
+}

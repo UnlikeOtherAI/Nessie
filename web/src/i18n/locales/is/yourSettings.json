@@ -322,7 +322,7 @@
     "customTheme": {
       "title": "Hladdu upp þínu eigin þema",
       "text": [
-        "Stjórnendur teyma geta bætt þemum við teymið sitt. Stjórnendur stofnunar geta bætt þeim við eitt teymi eða alla stofnunina."
+        "Stjórnendur teyma geta bætt þemum við teymið sitt. Stjórnendur stofnunar geta bætt þeim við eitt teymi eða alla stofnunina. Í vefútgáfunni lokast forskoðunin ef þú missir heimild til að hlaða upp þemum fyrir teymið eða stofnunina sem þú valdir."
       ],
       "steps": [
         "Undir <strong>Litir</strong>, ýttu á <strong>Hlaða upp sérsniðnu þema</strong>.",

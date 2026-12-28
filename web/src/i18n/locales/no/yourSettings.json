@@ -322,7 +322,7 @@
     "customTheme": {
       "title": "Last opp ditt eget tema",
       "text": [
-        "Teamadministratorer kan legge til temaer for teamet sitt. Administratorer i organisasjonen kan legge dem til for et team eller for hele organisasjonen."
+        "Teamadministratorer kan legge til temaer for teamet sitt. Administratorer i organisasjonen kan legge dem til for et team eller for hele organisasjonen. På nettet lukkes forhåndsvisningen hvis du mister tillatelsen til å laste opp temaer for teamet eller organisasjonen du valgte."
       ],
       "steps": [
         "Under <strong>Farger</strong> trykker du <strong>Last opp eget tema</strong>.",

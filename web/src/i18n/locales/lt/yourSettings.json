@@ -322,7 +322,7 @@
     "customTheme": {
       "title": "Įkelti savo temą",
       "text": [
-        "Komandos administratoriai gali pridėti temas savo komandai. Organizacijos administratoriai gali jas pridėti komandai arba visai organizacijai."
+        "Komandos administratoriai gali pridėti temas savo komandai. Organizacijos administratoriai gali jas pridėti komandai arba visai organizacijai. Žiniatinklio versijoje peržiūra uždaroma, jei netenkate teisės įkelti temų pasirinktai komandai ar organizacijai."
       ],
       "steps": [
         "Skiltyje <strong>Spalvos</strong> paspauskite <strong>Įkelti pasirinktinę temą</strong>.",

@@ -322,7 +322,7 @@
     "customTheme": {
       "title": "Augšupielādēt savu motīvu",
       "text": [
-        "Komandas administratori var pievienot motīvus savai komandai. Organizācijas administratori var pievienot tos komandai vai visai organizācijai."
+        "Komandas administratori var pievienot motīvus savai komandai. Organizācijas administratori var pievienot tos komandai vai visai organizācijai. Tīmekļa versijā priekšskatījums tiek aizvērts, ja zaudējat tiesības augšupielādēt dizainus izvēlētajai komandai vai organizācijai."
       ],
       "steps": [
         "Sadaļā <strong>Krāsas</strong> nospiediet <strong>Augšupielādēt pielāgotu motīvu</strong>.",

@@ -322,7 +322,7 @@
     "customTheme": {
       "title": "Lataa oma teema",
       "text": [
-        "Tiimin ylläpitäjät voivat lisätä teemoja omalle tiimilleen. Organisaation ylläpitäjät voivat lisätä niitä tiimille tai koko organisaatiolle."
+        "Tiimin ylläpitäjät voivat lisätä teemoja omalle tiimilleen. Organisaation ylläpitäjät voivat lisätä niitä tiimille tai koko organisaatiolle. Verkkoversiossa esikatselu sulkeutuu, jos menetät oikeuden ladata teemoja valitulle tiimille tai organisaatiolle."
       ],
       "steps": [
         "Kohdassa <strong>Värit</strong> paina <strong>Lataa oma teema</strong>.",

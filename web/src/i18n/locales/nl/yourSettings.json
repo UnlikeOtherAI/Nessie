@@ -322,7 +322,7 @@
     "customTheme": {
       "title": "Je eigen thema uploaden",
       "text": [
-        "Teambeheerders kunnen thema's voor hun team toevoegen. Beheerders van de organisatie kunnen ze voor een team of voor de hele organisatie toevoegen."
+        "Teambeheerders kunnen thema's voor hun team toevoegen. Beheerders van de organisatie kunnen ze voor een team of voor de hele organisatie toevoegen. Op het web sluit de voorvertoning als je geen thema’s meer mag uploaden voor het gekozen team of de gekozen organisatie."
       ],
       "steps": [
         "Tik bij <strong>Kleuren</strong> op <strong>Eigen thema uploaden</strong>.",

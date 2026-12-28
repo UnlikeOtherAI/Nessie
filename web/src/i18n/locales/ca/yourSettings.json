@@ -322,7 +322,7 @@
     "customTheme": {
       "title": "Puja el teu propi tema",
       "text": [
-        "Els administradors d’equip poden afegir temes per al seu equip. Els administradors de l’organització els poden afegir per a un equip o per a tota l’organització."
+        "Els administradors d’equip poden afegir temes per al seu equip. Els administradors de l’organització els poden afegir per a un equip o per a tota l’organització. Al web, la previsualització es tanca si perds el permís per pujar temes per a l’equip o l’organització que has triat."
       ],
       "steps": [
         "A <strong>Colors</strong>, prem <strong>Puja un tema personalitzat</strong>.",

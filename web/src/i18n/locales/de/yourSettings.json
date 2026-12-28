@@ -322,7 +322,7 @@
     "customTheme": {
       "title": "Ein eigenes Design hochladen",
       "text": [
-        "Teamadministratoren können Designs für ihr Team hinzufügen. Administratoren der Organisation können sie für ein Team oder für die ganze Organisation hinzufügen."
+        "Teamadministratoren können Designs für ihr Team hinzufügen. Administratoren der Organisation können sie für ein Team oder für die ganze Organisation hinzufügen. In der Webversion schließt sich die Vorschau, wenn du für das gewählte Team oder die gewählte Organisation keine Designs mehr hochladen darfst."
       ],
       "steps": [
         "Wählen Sie unter <strong>Farben</strong> die Option <strong>Eigenes Design hochladen</strong>.",

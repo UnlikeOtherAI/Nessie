@@ -1,15 +1,18 @@
 import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import {
-  classifyEmailDomain, domainVerificationRecordName, domainVerificationRecordValue,
+  classifyEmailDomain, domainVerificationRecordName, domainVerificationRecordValue, exampleCustomTheme,
   type AutomaticMembershipDomainRecord,
 } from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, MemoryRouter, Route, Routes } from 'react-router-dom'
 import {
   AutomaticMembershipRulesPanel,
 } from '../../src/components/features/settings/AutomaticMembershipRulesPanel'
 import { CreateSecretDialog } from '../../src/components/features/settings/CreateSecretDialog'
+import { UploadThemeDialog } from '../../src/components/features/settings/UploadThemeDialog'
+import { Button } from '../../src/components/primitives/Button'
 import { CreateTeamDialog } from '../../src/layouts/admin-shell/CreateTeamDialog'
 import { StatusSection } from '../../src/layouts/admin-shell/user-menu/StatusSection'
 import { automaticMembershipKeys } from '../../src/facades/automatic-membership/keys'
@@ -156,6 +159,7 @@ const api = {
   getPage: async () => ({ data: [], meta: { hasMore: false, nextCursor: null, total: 0 } }),
   post: async (path: string, body?: unknown) => {
     calls.push({ body, path })
+    if (surface === 'theme' && path === '/api/v1/identity/themes/preview') return { manifest: exampleCustomTheme() }
     if (path === `${automaticPath}/domains`) return addDomain(body)
     if (surface === 'status-list' || surface === 'status-visibility') {
       statusList.writes.push(path)
@@ -223,7 +227,24 @@ const scheduleMutation = {
     return status
   },
 }
+const ThemeReview = () => {
+  const [access, setAccess] = useState('both')
+  const [open, setOpen] = useState(true)
+  useEffect(() => {
+    const refresh = (event: Event) => {
+      if (event instanceof CustomEvent && typeof event.detail === 'string') setAccess(event.detail)
+    }
+    window.addEventListener('theme-access', refresh)
+    return () => window.removeEventListener('theme-access', refresh)
+  }, [])
+  if (!open) return access === 'none' ? <p>Read only</p>
+    : <Button onClick={() => setOpen(true)}>Open theme review</Button>
+  return <UploadThemeDialog open canManageTeam={access !== 'none'} canManageOrganization={access === 'both'}
+    onClose={() => setOpen(false)} />
+}
+
 const Screen = () => {
+  if (surface === 'theme') return <ThemeReview />
   if (surface === 'login') return <ThemeProvider><LoginPage /></ThemeProvider>
   if (surface === 'bootstrap') return <BootstrapPage />
   if (surface === 'automatic') return <AutomaticMembershipRulesPanel scope="organization" />

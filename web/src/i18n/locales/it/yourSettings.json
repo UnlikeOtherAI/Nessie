@@ -322,7 +322,7 @@
     "customTheme": {
       "title": "Carica un tema tuo",
       "text": [
-        "Gli amministratori del team possono aggiungere temi per il proprio team. Gli amministratori dell’organizzazione possono aggiungerli per un team o per l’intera organizzazione."
+        "Gli amministratori del team possono aggiungere temi per il proprio team. Gli amministratori dell’organizzazione possono aggiungerli per un team o per l’intera organizzazione. Sul web, l’anteprima si chiude se perdi il permesso di caricare temi per il team o l’organizzazione che hai scelto."
       ],
       "steps": [
         "Su <strong>Colori</strong>, premi <strong>Carica tema personalizzato</strong>.",

@@ -4,9 +4,10 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkThemeReview } from './theme-review.mjs'
 
 const surfaces = [
-  'login', 'bootstrap', 'automatic', 'secrets', 'telephone', 'apns', 'fcm',
+  'login', 'bootstrap', 'automatic', 'theme', 'secrets', 'telephone', 'apns', 'fcm',
   'status-create', 'status-list', 'status-visibility', 'status-edit', 'status-schedule', 'team-create',
 ]
 const selected = process.argv.find((arg) => arg.startsWith('--surface='))?.slice('--surface='.length)
@@ -89,7 +90,7 @@ try {
     for (const [width, height] of [[1280, 800], [390, 844]]) {
       const context = await browser.newContext({
         viewport: { width, height }, hasTouch: width === 390,
-        ...(surface === 'automatic' ? { locale: 'en-GB' } : {}),
+        ...(surface === 'automatic' || surface === 'theme' ? { locale: 'en-GB' } : {}),
         ...(surface === 'status-schedule' ? { timezoneId: 'America/Los_Angeles' } : {}),
       })
       if (surface === 'login') {
@@ -177,6 +178,8 @@ try {
           assert.deepEqual(writes, ['non-domain', 'person@example.test', 'co.uk', 'gmail.com', 'Studio.Example.test'])
           await checkAccessReview(page)
         }
+      } else if (surface === 'theme') {
+        if (!baseline) await checkThemeReview(page)
       } else if (surface === 'secrets') {
         const key = page.getByRole('dialog').locator('input').nth(0)
         const value = page.getByRole('dialog').locator('input[type="password"]')

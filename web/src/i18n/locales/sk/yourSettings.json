@@ -322,7 +322,7 @@
     "customTheme": {
       "title": "Nahrajte vlastnú tému",
       "text": [
-        "Správcovia tímu môžu pridávať témy pre svoj tím. Správcovia organizácie ich môžu pridávať pre tím alebo pre celú organizáciu."
+        "Správcovia tímu môžu pridávať témy pre svoj tím. Správcovia organizácie ich môžu pridávať pre tím alebo pre celú organizáciu. Vo webovej aplikácii sa ukážka zavrie, ak stratíte oprávnenie nahrávať motívy pre vybraný tím alebo organizáciu."
       ],
       "steps": [
         "V časti <strong>Farby</strong> stlačte <strong>Nahrať vlastnú tému</strong>.",

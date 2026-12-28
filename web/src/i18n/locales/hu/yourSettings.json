@@ -322,7 +322,7 @@
     "customTheme": {
       "title": "Saját téma feltöltése",
       "text": [
-        "A csapat-adminok témákat adhatnak a csapatuknak. A szervezeti adminok egy csapatnak vagy az egész szervezetnek adhatnak témát."
+        "A csapat-adminok témákat adhatnak a csapatuknak. A szervezeti adminok egy csapatnak vagy az egész szervezetnek adhatnak témát. A webes felületen az előnézet bezárul, ha már nem tölthetsz fel témákat a kiválasztott csapat vagy szervezet számára."
       ],
       "steps": [
         "A <strong>Színek</strong> alatt nyomja meg az <strong>Egyéni téma feltöltése</strong> gombot.",

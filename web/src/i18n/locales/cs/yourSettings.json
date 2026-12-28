@@ -322,7 +322,7 @@
     "customTheme": {
       "title": "Nahrajte vlastní motiv",
       "text": [
-        "Správci týmu mohou přidávat motivy pro svůj tým. Správci organizace je mohou přidávat pro tým nebo pro celou organizaci."
+        "Správci týmu mohou přidávat motivy pro svůj tým. Správci organizace je mohou přidávat pro tým nebo pro celou organizaci. Ve webové aplikaci se náhled zavře, pokud ztratíte oprávnění nahrát motiv pro vybraný tým nebo organizaci."
       ],
       "steps": [
         "V části <strong>Barvy</strong> stiskněte <strong>Nahrát vlastní motiv</strong>.",

@@ -322,7 +322,7 @@
     "customTheme": {
       "title": "Încărcați propria temă",
       "text": [
-        "Administratorii echipei pot adăuga teme pentru echipa lor. Administratorii organizației le pot adăuga pentru o echipă sau pentru întreaga organizație."
+        "Administratorii echipei pot adăuga teme pentru echipa lor. Administratorii organizației le pot adăuga pentru o echipă sau pentru întreaga organizație. În versiunea web, previzualizarea se închide dacă pierzi permisiunea de a încărca teme pentru echipa sau organizația aleasă."
       ],
       "steps": [
         "La <strong>Culori</strong>, apăsați <strong>Încarcă tema personalizată</strong>.",
