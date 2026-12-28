@@ -1,59 +1,52 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
 import { useBindAgent } from '../../../facades/agents/hooks'
-import type { ChannelPendingAgentInvite } from '../../../facades/messages/hooks'
+import type { ChannelPendingAgentInvite, PendingAgentInvite } from '../../../facades/messages/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
+import type { ChannelRecord } from '../../../lib/api-client'
+import { claimError } from '../../../lib/claimed-errors'
+import { useChannelVisit } from './useChannelVisit'
+
+type PendingInvite = PendingAgentInvite & { triggerMessageId: string; error?: string }
 
 export const useChannelComposerInvites = (
-  channelId: string | null | undefined,
+  channel: ChannelRecord | null,
   threadId: string | undefined,
+  draftKey: string | null,
 ) => {
   const { t } = useTranslation('channels')
   const bindAgent = useBindAgent()
-  const [pendingAgentInvites, setPendingAgentInvites] = useState<ChannelPendingAgentInvite[]>([])
-  const [pendingInviteMessageIds, setPendingInviteMessageIds] = useState<Record<string, string>>({})
+  const channelId = channel?.id
+  const canBind = channel?.viewerCanManageAgents === true
+  const visit = useChannelVisit(JSON.stringify([channelId, threadId, draftKey]))
+  const [pending, setPending] = useState<PendingInvite[]>([])
   const [invitingAgentId, setInvitingAgentId] = useState<string | null>(null)
-  const [inviteErrors, setInviteErrors] = useState<Record<string, string>>({})
+  const inviting = useRef(false)
 
-  useEffect(() => {
-    setPendingAgentInvites([])
-    setPendingInviteMessageIds({})
-    setInviteErrors({})
-  }, [channelId, threadId])
-
-  const clearInviteError = useCallback((agentId: string) => {
-    setInviteErrors((current) => {
-      if (!(agentId in current)) return current
-      const next = { ...current }
-      delete next[agentId]
-      return next
-    })
-  }, [])
+  useLayoutEffect(() => {
+    inviting.current = false
+    setInvitingAgentId(null)
+    setPending(current => current.length ? [] : current)
+  }, [visit])
 
   const dismissPendingAgent = useCallback((agentId: string) => {
-    setPendingAgentInvites((current) => current.filter((invite) => invite.id !== agentId))
-    setPendingInviteMessageIds((current) => {
-      const next = { ...current }
-      delete next[agentId]
-      return next
-    })
-    clearInviteError(agentId)
-  }, [clearInviteError])
+    setPending(current => current.filter(invite => invite.id !== agentId))
+  }, [])
 
   const invitePendingAgent = useCallback(async (agentId: string) => {
-    if (!channelId) return
+    const invite = pending.find(entry => entry.id === agentId)
+    if (!channelId || !canBind || !invite || !visit.isOpen() || inviting.current) return
+    inviting.current = true
     setInvitingAgentId(agentId)
-    clearInviteError(agentId)
     try {
-      const triggerMessageId = pendingInviteMessageIds[agentId]
-      await bindAgent.mutateAsync({
-        agentId,
-        channelId,
-        ...(triggerMessageId ? { triggerMessageId } : {}),
-      })
-      dismissPendingAgent(agentId)
+      await bindAgent.mutateAsync({ agentId, channelId, triggerMessageId: invite.triggerMessageId })
+      // Dismissal and a later mention can create a new prompt for the same agent.
+      // Only the prompt that initiated this binding owns the result.
+      if (visit.isOpen()) setPending(current => current.filter(entry => entry !== invite))
     } catch (error) {
+      claimError(error)
+      if (!visit.isOpen()) return
       const message = error instanceof ApiClientError && error.status === 403
         && error.code === 'POLICY_DENIED'
         ? t('child.inviteAgentPolicyDenied')
@@ -64,51 +57,40 @@ export const useChannelComposerInvites = (
             && error.code === 'AGENT_NOT_FOUND'
             ? t('child.inviteAgentUnavailable')
             : formErrorMessage(error, t('child.inviteAgentError'))
-      setInviteErrors((current) => ({ ...current, [agentId]: message }))
+      setPending(current => current.map(entry => entry === invite ? { ...entry, error: message } : entry))
     } finally {
-      setInvitingAgentId(null)
+      if (visit.isOpen()) {
+        inviting.current = false
+        setInvitingAgentId(null)
+      }
     }
-  }, [bindAgent, channelId, clearInviteError, dismissPendingAgent, pendingInviteMessageIds, t])
+  }, [bindAgent, canBind, channelId, pending, t, visit])
 
-  const recordPendingInvites = useCallback(
-    (
-      agents: ReadonlyArray<{ id: string; name: string }>,
-      messageId: string,
-      channel: { label: string; viewerCanManageAgents?: boolean },
-    ) => {
-      if (agents.length === 0) return
-      setPendingAgentInvites((current) => {
-        const seen = new Set(current.map((agent) => agent.id))
-        return [
-          ...current,
-          ...agents
-            .filter((agent) => !seen.has(agent.id))
-            .map((agent) => ({
-              ...agent,
-              channelLabel: channel.label,
-              // Only a viewer the API says may manage agents can bind one here.
-              canBind: channel.viewerCanManageAgents === true,
-            })),
-        ]
-      })
-      setPendingInviteMessageIds((current) => {
-        const next = { ...current }
-        for (const agent of agents) next[agent.id] ??= messageId
-        return next
-      })
-    },
-    [],
-  )
+  const recordPendingInvites = useCallback((agents: readonly PendingAgentInvite[], messageId: string) => {
+    if (!visit.isOpen() || agents.length === 0) return
+    setPending(current => {
+      const byId = new Map(current.map(invite => [invite.id, invite]))
+      for (const agent of agents) {
+        if (!byId.has(agent.id)) byId.set(agent.id, { ...agent, triggerMessageId: messageId })
+      }
+      return [...byId.values()]
+    })
+  }, [visit])
 
+  const pendingAgentInvites: ChannelPendingAgentInvite[] = []
+  const inviteErrors: Record<string, string> = {}
+  if (channel) {
+    for (const { id, name, error } of pending) {
+      pendingAgentInvites.push({ id, name, channelLabel: channel.label, canBind })
+      if (canBind && error && invitingAgentId !== id) inviteErrors[id] = error
+    }
+  }
   return {
     dismissPendingAgent,
     inviteErrors,
     invitePendingAgent,
     invitingAgentId,
     pendingAgentInvites,
-    pendingInviteMessageIds,
     recordPendingInvites,
-    setPendingAgentInvites,
-    setPendingInviteMessageIds,
   }
 }

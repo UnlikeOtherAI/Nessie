@@ -66,7 +66,7 @@
       "<strong>Reageren.</strong> Druk bij een bericht op <strong>Emoji-reactie toevoegen</strong>. Druk op een reactie onder het bericht om je eigen reactie toe te voegen of weer weg te halen. In een gesprek dat je alleen kunt lezen, zie je het aantal reacties, maar kun je je eigen reactie niet toevoegen of verwijderen."
     ],
     "after": [
-      "Als een agent die je noemt niet in het kanaal zit, antwoordt die pas als hij is toegevoegd. Nessie biedt aan hem toe te voegen en te antwoorden. Open op het web in hetzelfde gesprek opnieuw het paneel van dezelfde agent om een concept af te maken of een bericht opnieuw te proberen te versturen. Als Nessie de naam van de agent toevoegt, krijgen mensen met dezelfde naam geen melding."
+      "Als een agent die je noemt niet in het kanaal zit, antwoordt die pas als hij is toegevoegd. Nessie biedt aan hem toe te voegen en te antwoorden. Open op het web in hetzelfde gesprek opnieuw het paneel van dezelfde agent om een concept af te maken of een bericht opnieuw te proberen te versturen. Als Nessie de naam van de agent toevoegt, krijgen mensen met dezelfde naam geen melding. Als je meerdere agenten noemt, voeg je ze een voor een toe."
     ]
   },
   "change": {

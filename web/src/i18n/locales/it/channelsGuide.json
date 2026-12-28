@@ -66,7 +66,7 @@
       "<strong>Reagisci.</strong> Premi <strong>Aggiungi reazione emoji</strong> su un messaggio. Premi una reazione sotto il messaggio per aggiungere la tua o toglierla. In una conversazione di sola lettura puoi vedere il numero di reazioni, ma non puoi aggiungere o rimuovere la tua."
     ],
     "after": [
-      "Se un agente che menzioni non è nel canale, non risponde finché non viene aggiunto. Nessie propone di aggiungerlo e di rispondere. Sul web, riapri il pannello dello stesso agente nella stessa conversazione per completare una bozza o riprovare a inviare un messaggio. Quando Nessie aggiunge il nome dell’agente, le persone con lo stesso nome non ricevono notifiche."
+      "Se un agente che menzioni non è nel canale, non risponde finché non viene aggiunto. Nessie propone di aggiungerlo e di rispondere. Sul web, riapri il pannello dello stesso agente nella stessa conversazione per completare una bozza o riprovare a inviare un messaggio. Quando Nessie aggiunge il nome dell’agente, le persone con lo stesso nome non ricevono notifiche. Se menzioni più agenti, aggiungili uno alla volta."
     ]
   },
   "change": {

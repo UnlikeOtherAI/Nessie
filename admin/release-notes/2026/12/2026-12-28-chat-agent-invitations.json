@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Add mentioned agents one at a time",
+  "changes": [
+    "On the web, adding an agent to a channel pauses the other invitations in that message box. If you switch channels, the previous invitation can no longer change a prompt in the new channel."
+  ]
+}

@@ -197,7 +197,7 @@ export const ChannelComposer = ({
                   {agent.canBind && (
                     <button
                       className="admin-button admin-button-primary"
-                      disabled={invitingAgentId === agent.id}
+                      disabled={invitingAgentId !== null}
                       onClick={() => onInvitePendingAgent(agent.id)}
                       type="button"
                     >

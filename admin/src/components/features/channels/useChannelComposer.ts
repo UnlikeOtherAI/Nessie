@@ -89,7 +89,7 @@ export const useChannelComposer = ({
   const [sendError, setSendError] = useState<string | null>(null)
   const [requiresConfirmation, setRequiresConfirmation] = useState(false)
   const viewerIsOrganizationAdmin = useIsOrganizationAdmin()
-  const invites = useChannelComposerInvites(activeChannel?.id, activeThreadId)
+  const invites = useChannelComposerInvites(activeChannel, activeThreadId, draftKey)
   const { recordPendingInvites } = invites
   const {
     capture: secretCapture,
@@ -313,7 +313,7 @@ export const useChannelComposer = ({
         // Surface @mentioned agents that aren't members of this channel so the
         // user can invite them; they were not dispatched.
         if (result && result.pendingAgentInvites.length > 0) {
-          recordPendingInvites(result.pendingAgentInvites, result.message.id, activeChannel)
+          recordPendingInvites(result.pendingAgentInvites, result.message.id)
         }
         if (delivered) delivered()
       } catch (error) {
