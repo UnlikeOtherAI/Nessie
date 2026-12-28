@@ -6,14 +6,19 @@ import { waitForStackSettled } from '../navigation/lib/freeze.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { installTransport } from './transport.mjs'
+import { verifyDraftRecovery } from './draft-recovery.mjs'
 import { verifySkillSaveOwnership } from './save-ownership.mjs'
 
 const output = resolve(process.env.PLATFORM_SKILLS_SCREENSHOT_DIRECTORY ?? 'e2e/platform-skills/screenshots')
 const home = '/admin/advanced/skills'
+const draftOnly = process.env.PLATFORM_SKILLS_DRAFT_ONLY === '1'
 const saveOwnershipOnly = process.env.PLATFORM_SKILLS_SAVE_OWNERSHIP_ONLY === '1'
 const publicationAccessOnly = process.env.PLATFORM_SKILLS_PUBLICATION_ACCESS_ONLY === '1'
 assert(!(saveOwnershipOnly && publicationAccessOnly), 'Choose one focused Skills journey')
-const server = await startAdmin({ reuseExisting: process.env.PLATFORM_SKILLS_REUSE_SERVER === '1' })
+const server = await startAdmin({
+  reuseExisting: process.env.PLATFORM_SKILLS_REUSE_SERVER === '1',
+  env: { NESSIE_PLATFORM_SKILLS_E2E_FIXTURE: '1' },
+})
 const browser = await launchBrowser()
 try {
   await mkdir(output, { recursive: true })
@@ -30,11 +35,20 @@ try {
     const action = async (name) => {
       await waitForStackSettled(page)
       const button = page.getByRole('button', { name, exact: true }).filter({ visible: true })
+      const more = visible(page.getByRole('button', { name: 'More page actions', exact: true }))
+      await visible(button.or(more)).waitFor()
       if (await button.count()) { await button.last().click(); return }
-      await visible(page.getByRole('button', { name: 'More page actions', exact: true })).click()
-      await page.getByRole('menu').waitFor()
-      // The responsive strip can move this action out of overflow while the menu opens.
-      return visible(button.or(page.getByRole('menu').getByText(name, { exact: true }))).click()
+      await more.click()
+      const menu = page.getByRole('menu')
+      await menu.waitFor()
+      // The header can move an action out of overflow as the folder loads.
+      // A press outside the open menu only dismisses it. Close it before using the toolbar.
+      const item = menu.getByText(name, { exact: true })
+      await visible(button.or(item)).waitFor()
+      if (await item.isVisible()) return item.click()
+      await page.keyboard.press('Escape')
+      await menu.waitFor({ state: 'hidden' })
+      return button.last().click()
     }
     const shoot = async (name) => {
       await waitForStackSettled(page)
@@ -47,9 +61,13 @@ try {
       assert.deepEqual(errors, [], name)
     }
     try {
+      if (draftOnly || (!publicationAccessOnly && !saveOwnershipOnly)) {
+        await verifyDraftRecovery({ page, state, id, home, open, row, visible, action, shoot })
+        if (draftOnly) continue
+      }
       if (!publicationAccessOnly) {
-        await open('/admin/advanced/tools')
-        await visible(page.getByRole('link', { name: 'Skills', exact: true })).click()
+        await open('/admin/advanced/super-users')
+        await visible(page.locator('.admin-section-links').getByRole('link', { name: 'Skills', exact: true })).click()
         await row('Browser automation').waitFor()
         assert.equal(new URL(page.url()).pathname, home)
         await shoot('library')
@@ -202,6 +220,7 @@ try {
       assert.equal(state.skills[0].publishedReleaseId, null, 'Raw unpublished receipt accepted')
       await shoot('unpublished')
       await row('archive').click()
+      await page.getByRole('heading', { name: 'archive', exact: true }).waitFor()
       await action('Archive')
       await page.getByRole('dialog').getByRole('button', { name: 'Archive', exact: true }).click()
       await page.getByText('Item archived. Publish the remaining guidance when ready.', { exact: true }).last().waitFor()
@@ -222,12 +241,18 @@ try {
       await action('Save version')
       await page.getByText('Start with the conclusion.', { exact: true }).last().waitFor()
       assert(state.pages.some((item) => item.skillId === id(500) && item.title === 'SKILL.md'))
-      state.denied = true
       await action('Edit')
       await visible(page.getByRole('heading', { name: 'Edit document', exact: true })).waitFor()
-      await visible(page.getByLabel('Markdown source', { exact: true })).fill('Unsaved words')
+      await waitForStackSettled(page)
+      // The stack keeps the new-document form mounted behind the current editor.
+      // Revoke access after editing, so it is the save that tests the denial.
+      const currentSource = page.getByRole('textbox', { name: 'Markdown source', exact: true })
+      assert.equal(await currentSource.inputValue(), '# Reports\n\nStart with the conclusion.')
+      await currentSource.fill('Unsaved words')
+      state.denied = true
       await action('Save version')
       await visible(page.getByText('Platform superuser access required', { exact: true })).last().waitFor()
+      await page.getByLabel('Markdown source').first().waitFor({ state: 'detached' })
       assert.equal(await page.getByLabel('Markdown source').count(), 0, 'Revocation removes loaded private body')
       await shoot('revoked')
       state.denied = false; state.empty = true
@@ -238,11 +263,11 @@ try {
       for (const role of ['owner', 'admin', 'member']) {
         state.superAdmin = false; state.role = role; state.calls.length = 0
         for (const at of [home, `${home}/${id(1)}/pages/${id(70)}`]) {
-        await open(at)
-        await visible(page.getByText('Only platform superusers can manage skills. Organisation owners and admins do not have access.',
-          { exact: true })).waitFor()
-        assert.equal(await page.getByRole('link', { name: 'Skills', exact: true }).count(), 0)
-        assert.deepEqual(state.calls, [], `${role} receives no platform reads`)
+          // SuperAdminRoute refuses both URLs before the editor mounts.
+          await open(at)
+          await visible(page.getByText('Instance super-admin access required', { exact: true })).waitFor()
+          assert.equal(await page.getByRole('link', { name: 'Skills', exact: true }).count(), 0)
+          assert.deepEqual(state.calls, [], `${role} receives no platform reads`)
         }
       }
       await shoot('denied')
@@ -252,7 +277,7 @@ try {
       throw error
     } finally { await context.close() }
   }
-  const scope = saveOwnershipOnly ? 'introduction and save ownership'
+  const scope = draftOnly ? 'draft recovery' : saveOwnershipOnly ? 'introduction and save ownership'
     : publicationAccessOnly ? 'authoring, history, publication and access'
       : 'introduction, save ownership, authoring, history, publication and access'
   console.log(`Real Skills ${scope} journey passed: ${output}`)

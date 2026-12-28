@@ -830,6 +830,7 @@
     "saving": "Wird gespeichert…",
     "saveSecretError": "Dieser Schlüssel konnte nicht gespeichert werden.",
     "approvalGate": {
+      "skillChanged": "Diese Fähigkeit wurde geändert. Prüfen Sie die aktuelle Version und beantragen Sie die Veröffentlichung erneut.",
       "document": {
         "published": "Die geprüfte Version wurde veröffentlicht.",
         "changed": "Das Dokument wurde geändert oder verschoben. Diese Freigabe hat nichts veröffentlicht. Eine zuvor veröffentlichte Version bleibt erhalten.",

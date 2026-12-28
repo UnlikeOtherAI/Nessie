@@ -19,6 +19,7 @@ export const APPROVAL_RESOLVE_ERROR_MAP: Record<ApprovalResolveErrorCode, { code
   OUTREACH_RENDERING_STALE: { code: 409, message: 'Review the batch before sending it.' },
   OUTREACH_REVISION_CONFLICT: { code: 409, message: 'The batch changed; review it again.' },
   DOCUMENT_REVIEW_REQUIRED: { code: 409, message: 'Request publication again to review the current draft.' },
+  PLATFORM_SKILL_CHANGED: { code: 409, message: 'This skill changed. Check the current version and request publication again.' },
   PUBLICATION_CHANGED: { code: 409, message: 'This ticket draft changed or its work access ended. Prepare a new draft.' },
   ALREADY_RESOLVED: { code: 409, message: 'Approval already resolved' },
   SELF_APPROVAL: { code: 403, message: 'Cannot approve your own request' },

@@ -290,8 +290,10 @@ private struct AdvancedSkillPublication: View {
 
   private var standing: some View {
     let draft = skill["publishedReleaseId"].text.isEmpty
+    let changes = !draft && skill["hasUnpublishedChanges"].yes
+    let status = draft ? "platformSkills.draft" : "platformSkills.published"
     return NessieListRow(
-      draft ? adminText("platformSkills.draft") : adminText("platformSkills.published"),
+      changes ? adminText("agentStore.templates.state.changes") : adminText(status),
       subtitle: draft ? adminText("platformSkills.draftHelp") : adminText("platformSkills.publishedHelp"),
       meta: AdvancedSkill.classification(skill, clean: state == "clean"), subtitleLines: 4)
   }

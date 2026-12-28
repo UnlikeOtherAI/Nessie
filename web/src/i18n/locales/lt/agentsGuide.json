@@ -208,7 +208,8 @@
       "<strong>… gali tai naudoti</strong>, su agento vardu — agentas žino, kad įgūdis egzistuoja, ir atidaro jį, kai užduočiai to reikia.",
       "<strong>Skaityti kiekvienos užduoties pradžioje</strong> — agentas gauna pagrindinį įgūdžio puslapį kiekvienos užduoties pradžioje. Įgūdis gali turėti ir daugiau puslapių. Agentui pasakomi jų pavadinimai ir jis skaito puslapį tik tada, kai užduočiai to reikia."
     ],
-    "note": "Todėl įgūdis, skaitomas kiekvienos užduoties pradžioje, pagrindiniame puslapyje turi turėti tai, ko reikia kiekvienai užduočiai. Jei įgūdis, nustatytas skaityti kiekvienos užduoties pradžioje, atšauktas, agentas negali pradėti užduoties, kol jis vėl nepaskelbtas. Jei šių įgūdžių pagrindiniai puslapiai kartu per ilgi, kad tilptų šalia užduoties, agentas netilpusius perskaito prieš pradėdamas darbą."
+    "note": "Todėl įgūdis, skaitomas kiekvienos užduoties pradžioje, pagrindiniame puslapyje turi turėti tai, ko reikia kiekvienai užduočiai. Jei įgūdis, nustatytas skaityti kiekvienos užduoties pradžioje, atšauktas, agentas negali pradėti užduoties, kol jis vėl nepaskelbtas. Jei šių įgūdžių pagrindiniai puslapiai kartu per ilgi, kad tilptų šalia užduoties, agentas netilpusius perskaito prieš pradėdamas darbą.",
+    "publish": "Įrašius įgūdžio puslapį, atnaujinamas tas pats juodraštis. Agentai toliau naudoja paskelbtą versiją. Susietas MCP įrankis gali prašyti paskelbti versiją. Prisijunkite, peržiūrėkite patikrintą versiją ir patvirtinkite ją, kad būtų paskelbta."
   },
   "access": {
     "title": "Pasirinkite, ką jis gali naudoti",

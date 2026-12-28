@@ -12,6 +12,15 @@
 - **Attribution on context:** verifier sets `agentCredentialId` on `actionContext`; `emitAuditEvent` stamps it on every event.
 - **Org pairing switch:** `agents.pairing` rides [scoped-settings](scoped-settings.md) (org → team → person; absent = allowed), checked at **approval** against the exact minted `teamId`. Only org level has a UI (`/admin/security?tab=programs`, locks key when off). Org owners see/revoke all org credentials; personal list stays self-only.
 
+## Platform skill instructions
+
+A paired person with current Admin access in the selected team and platform superuser authority can use the following tools in Approvals. The platform catalogue is installation-wide. Team administration alone does not grant access.
+
+- Read every affected path with `nessie_platform_skill_get` using `approvals_read` and `agents_read`. Use `view: published` to read the paths and Markdown pinned to the live release. Continue a draft with the same revision and digest, or a published page with the release ID and version ID.
+- With `approvals_write` and `agents_write`, `nessie_platform_skill_write` saves one existing page with its page and bundle revisions or starts a content check. Saving and checking leave the existing release in place.
+- `nessie_platform_skill_publish` requests a private decision with the same write scopes, current revision, digest, prior release ID and latest completed clean check ID. Repeating a request reuses the pending decision. A paired app cannot confirm it or endorse an unavailable check. Only the named, signed-in platform superuser can approve. The server rechecks the grant, team and exact bundle before recording the decision and releasing it together. A changed bundle, lost grant or stale decision cannot publish.
+- Treat `awaiting_approval` as pending. Check `privateCardDelivered` and tell the operator if delivery failed. After approval verify the actual live release and first agent use.
+
 ## Account access for paired apps
 
 - **Your settings › Security › Nessie MCP** toggle (**Let paired apps use my access**, signed-in session only) lets ordinary device-paired credentials use the person's live permissions in the connected team (off restores original grants next call; revoke ends access).

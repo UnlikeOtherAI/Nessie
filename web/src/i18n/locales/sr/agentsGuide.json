@@ -208,7 +208,8 @@
       "<strong>… može ovo da koristi</strong>, sa imenom agenta — agent zna da veština postoji i otvara je kada je zadatak treba.",
       "<strong>Pročitaj je na početku svakog zadatka</strong> — agent na početku svakog zadatka dobija glavnu stranicu veštine. Veština može imati još stranica. Agentu su poznati njihovi nazivi i čita stranicu samo kada je zadatak treba."
     ],
-    "note": "Veština koja se čita na početku svakog zadatka zato treba da ima na glavnoj stranici ono što treba svaki zadatak. Ako je veština podešena za čitanje na početku svakog zadatka povučena, agent ne može da započne nijedan zadatak dok se ponovo ne objavi. Ako su glavne stranice tih veština zajedno predugačke da stanu uz zadatak, agent pročita one koje nisu stale pre nego što počne da radi."
+    "note": "Veština koja se čita na početku svakog zadatka zato treba da ima na glavnoj stranici ono što treba svaki zadatak. Ako je veština podešena za čitanje na početku svakog zadatka povučena, agent ne može da započne nijedan zadatak dok se ponovo ne objavi. Ako su glavne stranice tih veština zajedno predugačke da stanu uz zadatak, agent pročita one koje nisu stale pre nego što počne da radi.",
+    "publish": "Čuvanjem stranice veštine ažurirate isti nacrt. Agenti i dalje koriste objavljenu verziju. Upareni MCP alat može da zatraži objavljivanje. Prijavite se, pregledajte proverenu verziju i odobrite je za objavljivanje."
   },
   "access": {
     "title": "Izaberite šta sme da koristi",

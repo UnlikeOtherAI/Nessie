@@ -5,7 +5,7 @@ import { allowsExternalTicketLaunch, devThreadAdmission, physicalT3OrganizePolic
 import { DEV_T3_CATALOG_ID, t3TurnBusy, type devT3Connection, type SecretResolver } from '@nessie/mcp-manage'
 import { canAdoptThreadModel } from './dev-ticket-config.js'
 import { coordinationSession } from './dev-ticket-coordination.js'
-import { identity, idle, importProof, pullLinks, type Page } from './dev-ticket-import-proof.js'
+import { identity, idlePage, importProof, pendingRun, pullLinks, type Page } from './dev-ticket-import-proof.js'
 import { currentWorkspace, currentWriter, endedWriter, launchGrant, type TicketWriter } from './dev-ticket-writer.js'
 import { digest, matchingProjects, type TicketWorkspace, type WorkspaceReader } from './dev-ticket-workspace.js'
 
@@ -43,7 +43,7 @@ async function authority(tx: Prisma.TransactionClient, deps: Discovery, env: Env
   return launchGrant(tx, writer, env.instanceId)
 }
 
-export async function discoverImports(deps: Discovery) {
+export async function discoverImports(deps: Discovery, pendingMove?: { environmentId: string; threadId: string }) {
   const { db, writer, link, route, readRoutes, resolver, connect, triggerId } = deps
   const candidates: Candidate[] = []
   const watch = { ...writer.intent.importWatch }
@@ -51,7 +51,7 @@ export async function discoverImports(deps: Discovery) {
   const denied = { candidates, incomplete: true, movedTo: null, watch }
   if (writer.intent.environmentId !== link.environmentId || writer.intent.t3ProjectId !== link.remoteProjectId
     || writer.teamId !== link.teamId || writer.taskId !== link.taskId || writer.projectId !== link.projectId
-    || writer.organizationId !== link.organizationId || writer.workUnitId || writer.pendingTurn
+    || writer.organizationId !== link.organizationId || writer.workUnitId || (writer.pendingTurn && !pendingMove)
     || !link.threadId || writer.sessionId !== link.threadId
     || route.isolation !== 'stock' || (await coordinationSession(db, writer))?.kind === 'session') return denied
   if (writer.withdrawnAt) {
@@ -61,9 +61,15 @@ export async function discoverImports(deps: Discovery) {
   const { organizationId, teamId } = writer
   const old = await connect(db, resolver, organizationId, writer.intent.instanceId, triggerId)
   if (old.credentialDigest !== link.credentialDigest) return denied
-  const { thread: source } = await old.client.read(link.threadId, { limit: 1 }, 50)
+  const original = await old.client.read(link.threadId, { limit: 1 }, 50)
+  const { thread: source } = original
   const movedTo = source.movedTo ?? null
-  const watchOnly = (!movedTo && !source.archived) || t3TurnBusy(source)
+  if (pendingMove && (!writer.pendingTurn || writer.withdrawnAt || writer.releasedAt
+    || !movedTo || source.snoozed || t3TurnBusy(source) || pendingRun(original)
+    || movedTo.environmentId !== pendingMove.environmentId || movedTo.threadId !== pendingMove.threadId)) {
+    return denied
+  }
+  const watchOnly = (!movedTo && !source.archived) || t3TurnBusy(source) || pendingRun(original)
   if (watchOnly && !outstanding.size) return { ...denied, movedTo }
   const routes = await readRoutes(writer)
   const environments = await db.devEnvironment.findMany({ where: {
@@ -147,6 +153,14 @@ export async function observeActiveImports(deps: Discovery) {
   return { ...scan, held }
 }
 
+// Historical association only. A new turn changes the action reference, but does
+// not turn the same physical import into a new writer or confer any authority.
+export function importBinding(writer: TicketWriter, candidate: Candidate) {
+  const { thread } = candidate.page
+  return digest(['ticket-import-v1', writer.workId, writer.id, writer.sessionId,
+    candidate.env.remoteEnvironmentId, thread.projectId, thread.threadId])
+}
+
 export type Scan = Awaited<ReturnType<typeof discoverImports>>
 export function selectImport(scan: Scan, token?: string) {
   const matches = token ? scan.candidates.filter(c => c.token === token) : scan.candidates
@@ -177,13 +191,18 @@ export async function confirmImport(tx: Prisma.TransactionClient, deps: Discover
     || !(await matchingProjects(route, fresh.client, [route.t3ProjectId])).length) {
     throw new Error('T3 sign-in or project changed.')
   }
-  const { thread: source } = await old.client.read(c.source.threadId, { limit: 1 }, 50)
-  const { thread } = await fresh.client.read(t.threadId, { limit: 1 }, 50)
-  if (source.settled !== c.source.settled || identity(source) !== identity(c.source)
-    || t3TurnBusy(source) || source.archived !== c.source.archived
+  const original = await old.client.read(c.source.threadId, { limit: 1 }, 50)
+  const latest = await fresh.client.read(t.threadId, { limit: 1 }, 50)
+  const { thread: source } = original
+  const { thread } = latest
+  if (source.snoozed !== c.source.snoozed || (writer.pendingTurn && source.snoozed)
+    || source.settled !== c.source.settled
+    || identity(source) !== identity(c.source)
+    || t3TurnBusy(source) || pendingRun(original) || source.archived !== c.source.archived
     || thread.parentThreadId || identity(thread) !== identity(t) || thread.archived || thread.readOnly || thread.movedTo
-    || (mutate && (pullLinks(thread) !== pullLinks(t) || !idle(t) || !idle(thread) || thread.settled || t.settled))) {
+    || (mutate && (pullLinks(thread) !== pullLinks(t) || !idlePage(page) || !idlePage(latest)
+      || source.snoozed || thread.settled || t.settled))) {
     throw new Error('The T3 import changed or is busy. Inspect it again. Do not launch another writer.')
   }
-  return thread
+  return latest
 }

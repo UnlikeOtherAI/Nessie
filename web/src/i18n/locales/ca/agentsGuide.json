@@ -208,7 +208,8 @@
       "<strong>… pot fer-la servir</strong>, amb el nom de l'agent — l'agent sap que l'habilitat existeix i l'obre quan una tasca la necessita.",
       "<strong>Llegeix-la a l'inici de cada tasca</strong> — l'agent rep la pàgina principal de l'habilitat a l'inici de cada tasca. Una habilitat pot tenir més pàgines. Se li diuen els noms i només en llegeix una quan la tasca ho necessita."
     ],
-    "note": "Per això, una habilitat que es llegeix a l'inici de cada tasca ha de tenir a la pàgina principal el que necessita cada tasca. Si es retira una habilitat configurada per llegir-se a l'inici de cada tasca, l'agent no pot començar cap tasca fins que es torni a publicar. Si les pàgines principals d'aquestes habilitats juntes són massa llargues per cabre al costat de la tasca, l'agent llegeix les que no hi han cabut abans de començar a treballar."
+    "note": "Per això, una habilitat que es llegeix a l'inici de cada tasca ha de tenir a la pàgina principal el que necessita cada tasca. Si es retira una habilitat configurada per llegir-se a l'inici de cada tasca, l'agent no pot començar cap tasca fins que es torni a publicar. Si les pàgines principals d'aquestes habilitats juntes són massa llargues per cabre al costat de la tasca, l'agent llegeix les que no hi han cabut abans de començar a treballar.",
+    "publish": "Quan deses una pàgina d’una habilitat, actualitzes el mateix esborrany. Els agents continuen utilitzant la versió publicada. Una eina MCP vinculada pot sol·licitar la publicació. Inicia la sessió, revisa la versió comprovada i aprova-la per publicar-la."
   },
   "access": {
     "title": "Tria què pot fer servir",

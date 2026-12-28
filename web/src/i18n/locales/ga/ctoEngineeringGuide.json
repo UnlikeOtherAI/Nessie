@@ -21,7 +21,8 @@
   "lifecycle": {
     "title": "Conas a bhogann obair ó smaoineamh go heisiúint fhíoraithe",
     "text": [
-      "Oibríonn gníomhaire CTO is fearr nuair a leanann sé lúb shoiléir amháin in ionad léim díreach isteach in eagarthóireacht. Fanann tusa i gceannas ar threo an táirge, cumaisc rioscúla agus rialacha fadtéarmacha; láimhseálann an gníomhaire fionnachtain, cur i bhfeidhm, seiceálacha agus ullmhúchán athbhreithnithe."
+      "Oibríonn gníomhaire CTO is fearr nuair a leanann sé lúb shoiléir amháin in ionad léim díreach isteach in eagarthóireacht. Fanann tusa i gceannas ar threo an táirge, cumaisc rioscúla agus rialacha fadtéarmacha; láimhseálann an gníomhaire fionnachtain, cur i bhfeidhm, seiceálacha agus ullmhúchán athbhreithnithe.",
+      "Is féidir le ticéad amháin roinnt seisiún T3 a rialú. Is féidir le ticéid eile a stádas a rianú. Gach uair an chloig, seiceálann Nessie an bhfuil moill ar obair atá ar siúl nó an bhfuil deimhniú ar iarraidh gur cuireadh deireadh le seisiún. Is féidir le hiarratas ar chead seiceáil níos luaithe a spreagadh. Ní mór d’úinéir an naisc gníomhartha cosanta a cheadú."
     ],
     "legend": [
       "<strong>Smaoineamh agus ceistiú</strong>: tástáil iarratas garbh le ceisteanna gearra dírithe sula scríobhann aon duine cód.",

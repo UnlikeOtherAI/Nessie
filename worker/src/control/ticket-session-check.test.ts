@@ -12,10 +12,29 @@ test('Review can legitimately follow a merge. A missing receipt needs verificati
   assert.equal(sessionCheckNote({ ...merged, merged: null, importPending: true }), '')
 })
 
+test('a moved writer can need a decision even when its PR was already linked', () => {
+  const moved = { ...merged, released: false, settled: false, personal: true, movedMerge: true }
+  assert.match(sessionCheckNote(moved), /settlementRef/)
+  assert.equal(sessionCheckNote({ ...moved, settled: true }), '')
+  assert.equal(sessionCheckNote({ ...moved, released: true }), '')
+  assert.equal(sessionCheckNote({ ...moved, merged: false }), '')
+})
+
 test('flag active review work and waiting sessions, ignoring stale reports from released writers', () => {
   const live = { ...merged, released: false, merged: false, settled: false, state: 'working' }
   assert.match(sessionCheckNote(live), /Review/)
   assert.equal(sessionCheckNote({ ...live, review: false }), '')
   assert.match(sessionCheckNote({ ...live, state: 'waiting' }), /input/)
   assert.equal(sessionCheckNote({ ...live, state: 'waiting', released: true }), '')
+})
+
+test('distinguish a lost send, an uncertain move, a human decision and an overdue writer', () => {
+  const live = { ...merged, released: false, state: 'idle', merged: false }
+  assert.equal(sessionCheckNote(live), '')
+  assert.match(sessionCheckNote({ ...live, pendingSend: true, stale: true }), /no acceptance receipt/)
+  assert.match(sessionCheckNote({ ...live, watched: true }), /destination/)
+  assert.match(sessionCheckNote({ ...live, protectedRequest: true }), /privateCardDelivered/)
+  assert.match(sessionCheckNote({ ...live, stale: true, overdue: true }), /connectivity/)
+  assert.match(sessionCheckNote({ ...live, overdue: true }), /hour/)
+  assert.equal(sessionCheckNote({ ...live, released: true, overdue: true, pendingSend: true }), '')
 })

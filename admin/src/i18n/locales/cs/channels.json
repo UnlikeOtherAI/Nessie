@@ -832,6 +832,7 @@
     "saving": "Ukládání…",
     "saveSecretError": "Tajemství se nepodařilo uložit.",
     "approvalGate": {
+      "skillChanged": "Dovednost se změnila. Zkontrolujte aktuální verzi a znovu požádejte o zveřejnění.",
       "document": {
         "published": "Zkontrolovaná verze byla zveřejněna.",
         "changed": "Dokument se změnil nebo byl přesunut. Tímto schválením se nic nezveřejnilo. Případná dříve zveřejněná verze zůstala zachována.",

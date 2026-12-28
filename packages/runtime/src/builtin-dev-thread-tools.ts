@@ -44,9 +44,13 @@ export const DEV_THREAD_TOOLS = [
     'Reuse the request key from dev_machines. Set refresh to follow a model change or a completed T3 move. '
     + 'The new Computer must have the same owner and repository and its own team grant. Alternatively pass only '
     + 'sessionId and importRef to select a verified idle import. For an already merged and released writer, '
-    + 'add settleOnly:true to request cleanup of that copy without reading private turns. Verify the receipt.',
+    + 'add settleOnly:true to request cleanup of that copy without reading private turns. Verify the receipt. '
+    + 'If inspection returns an open followUp for a completed move, pass that object instead of settleOnly to '
+    + 'bind the existing copy to its follow-up PR. This requires current launch authority and a fresh review.',
     { taskId: { type: 'string', format: 'uuid' }, environmentId: { type: 'string', format: 'uuid' }, requestKey,
-      refresh: { type: 'boolean' }, sessionId, importRef, settleOnly: { type: 'boolean' } }, [], false),
+      refresh: { type: 'boolean' }, sessionId, importRef, settleOnly: { type: 'boolean' },
+      followUp: { type: 'object', properties: { number: { type: 'integer' }, head: { type: 'string' } },
+        additionalProperties: false, required: ['number', 'head'] } }, [], false),
   tool('dev_thread_provision', 'Ask the Computer owner about setup',
     'Ask the Computer owner to approve setup for a ticket.',
     'Ask for a human decision before an operator installs a dependency or SDK or provisions a Computer. For a standalone start, omit taskId and environmentId. Setup still requires the owner’s decision.',
@@ -67,8 +71,12 @@ export const DEV_THREAD_TOOLS = [
     'For a released session, the final merged head returns read-only evidence without publishing or carrying reviews. After the writer pushes its assigned branch, verify the full head SHA with the host and open or recover this ticket’s one PR. '
     + 'If the session opened the pull request itself, this links it to the ticket, also while the session works. Then Nessie '
     + 'follows its state, conflicts and comments, and tells the session. The answer has the state on the host right now: '
-    + 'head, base, draft and conflicts. Call it again with the current head to check, or to retry after a lost reply.',
-    { sessionId, head: { type: 'string', pattern: '^[0-9a-f]{40}$' }, pullRequestUrl: { type: 'string' } },
+    + 'head, base, draft and conflicts. Call it again with the current head to check, or to retry after a lost reply. '
+    + 'For a single PR that merged before linking, set merged:true with pullRequestUrl and its final head on the '
+    + 'idle ticket writer. This cannot create or merge a PR. If it returns settlementRef, verify that the move is '
+    + 'finished with no remaining work before repeating the exact call with that reference for settlement.',
+    { sessionId, head: { type: 'string', pattern: '^[0-9a-f]{40}$' }, pullRequestUrl: { type: 'string' },
+      merged: { type: 'boolean', enum: [true] }, settlementRef: { type: 'string', format: 'uuid' } },
     ['sessionId', 'head'], false),
   tool('dev_thread_coordinate', 'Coordinate ticket specialists',
     'Answer ticket writers’ engineering questions and coordinate specialists.',
@@ -125,18 +133,22 @@ export const DEV_THREAD_TOOLS = [
     + 'Use mergedEvidence: true with only sessionId to verify merged PRs, checks and base ancestry directly on the host, '
     + 'even if the original T3 session is offline. Null ancestry is unknown. With imports:true inspect verified destinations, '
     + 'their shareable work and pending questions. Pass importRef to inspect one copy. Check imports and merged '
-    + 'evidence separately. Only activity uses limit, before and after. Never duplicate a busy writer.',
-    { sessionId, imports: { type: 'boolean' }, importRef, mergedEvidence: { type: 'boolean' },
+    + 'evidence separately. To list all ticket sessions and shared status references pass only references:true '
+    + 'and optional after from the previous page. Other modes require sessionId. Never steer a statusOnly reference.',
+    { sessionId, references: { type: 'boolean', enum: [true] }, imports: { type: 'boolean' }, importRef, mergedEvidence: { type: 'boolean' },
       before: { type: 'string' }, after: { type: 'string' }, limit: { type: 'integer', minimum: 1, maximum: 100 } },
-    ['sessionId'], true),
+    [], true),
   tool('dev_thread_wait', 'Wait for ticket thread', 'Wait up to 30 seconds for a linked ticket thread.', null,
     { sessionId, timeoutMs: { type: 'integer', maximum: 30_000 } }, ['sessionId'], true),
   tool('dev_thread_organize', 'Organize ticket session',
     'Move, snooze or retire a specific ticket session.',
     'Change an exact session of this ticket or work unit. Keep its main writer open through review. '
+    + 'Use reference or unreference with sessionId and ticketId to share status with another active ticket '
+    + 'under the same assignment rule. Only the owning ticket can manage the session. '
     + 'Snooze requires snoozedUntil. Use retire only to settle or archive an explicitly superseded writer.',
     { sessionId, workUnitId: { type: 'string', format: 'uuid', description: 'Required when the session is linked to a work unit.' },
-      action: { type: 'string', enum: ['pin', 'unpin', 'snooze', 'unsnooze', 'settle', 'unsettle', 'archive', 'unarchive'] },
+      ticketId: { type: 'string', format: 'uuid' },
+      action: { type: 'string', enum: ['reference', 'unreference', 'pin', 'unpin', 'snooze', 'unsnooze', 'settle', 'unsettle', 'archive', 'unarchive'] },
       snoozedUntil: { type: 'string', format: 'date-time' }, retire: { type: 'boolean', enum: [true] } },
     ['sessionId', 'action'], false),
   tool('dev_thread_group', 'Group ticket session',

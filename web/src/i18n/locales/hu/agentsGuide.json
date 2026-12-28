@@ -208,7 +208,8 @@
       "<strong>… can use this</strong>, az ügynök nevével — az ügynök tudja, hogy a készség létezik, és megnyitja, ha egy feladat igényli.",
       "<strong>Read it at the start of every task</strong> — az ügynök minden feladat elején megkapja a készség főoldalát. Egy készségnek több oldala is lehet. Az ügynök megtudja a nevüket, és csak akkor olvas el egy oldalt, ha a feladat megkívánja."
     ],
-    "note": "Ezért egy minden feladat elején elolvasott készség főoldalának tartalmaznia kell mindazt, amire minden feladatnak szüksége van. Ha egy minden feladat elején elolvasott készséget visszavonnak, az ügynök nem indíthat feladatot, amíg újra közzé nem teszik. Ha ezeknek a készségeknek a főoldalai együtt túl hosszúak ahhoz, hogy elférjenek a feladat mellett, az ügynök a munka megkezdése előtt elolvassa azokat, amelyek nem fértek el."
+    "note": "Ezért egy minden feladat elején elolvasott készség főoldalának tartalmaznia kell mindazt, amire minden feladatnak szüksége van. Ha egy minden feladat elején elolvasott készséget visszavonnak, az ügynök nem indíthat feladatot, amíg újra közzé nem teszik. Ha ezeknek a készségeknek a főoldalai együtt túl hosszúak ahhoz, hogy elférjenek a feladat mellett, az ügynök a munka megkezdése előtt elolvassa azokat, amelyek nem fértek el.",
+    "publish": "A készség oldalának mentésekor ugyanaz a piszkozat frissül. Az ügynökök továbbra is a közzétett verziót használják. A párosított MCP-eszköz kérheti a közzétételt. Jelentkezzen be, tekintse át az ellenőrzött verziót, és hagyja jóvá a közzétételét."
   },
   "access": {
     "title": "Válassza ki, mit használhat",

@@ -1,4 +1,6 @@
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
+import { followHandedOffSession } from '../run/dev-ticket-handoff.js'
+import { deliveryReceipt } from '../run/ticket-work-delivery.js'
 import { observeActiveImports } from '../run/dev-ticket-import.js'
 import { settleMergedWriter } from './ticket-merge-reconciliation.js'
 import { coordinationSession, retireCoordination } from '../run/dev-ticket-coordination.js'
@@ -20,7 +22,7 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
     if (writer.withdrawnAt) await reconcilePublication(db, writer, routes, publicationHost)
     if (writer.withdrawnAt && writer.prNumber && !writer.workUnitId) {
       const archived = await db.devThreadLink.findUnique({ where: { id } })
-      if (archived) await settleMergedWriter(db, writer, archived, resolver, connect, routes)
+      if (archived) await settleMergedWriter(db, writer, archived, resolver, connect, routes, publicationHost)
     }
     return
   }
@@ -29,16 +31,17 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
     || link.teamId !== writer.teamId || writer.taskId !== link.taskId || writer.agentId !== link.agentId) return
   if (!writer.withdrawnAt) {
     const work = await db.agentTicketWork.findUnique({ where: { id: writer.workId },
-      select: { status: true, endedAt: true, triggerId: true,
+      select: { status: true, endedAt: true, triggerId: true, deliveryReceipt: true,
         task: { select: { assignmentRevision: true, startGeneration: true } } } })
     // Parking or waiting for a Computer retains the reservation and the original outcome.
     const parked = work && !work.endedAt && ['parked', 'waiting_machine', 'queued'].includes(work.status)
       && work.task.assignmentRevision === writer.assignmentRevision
       && work.task.startGeneration === writer.generation
+    let observedMove = false
     try {
       const route = parked
         ? await currentWorkspace(db, writer, link, routes) : await currentWriter(db, writer, link, routes)
-      if (parked && writer.intent.importWatch) return
+      if (parked && (writer.intent.importWatch || writer.pendingTurn)) return
       // A log refresh can independently observe the archived source as closed. Check for a
       // move before withdrawing. Re-arm the ordinary poll even if the last turn already woke it.
       if (!parked && encryption && work?.triggerId && !writer.workUnitId && !writer.pendingTurn
@@ -62,7 +65,7 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
       }
       if (!parked && writer.intent.importWatch && !writer.pendingTurn) return
       if (!parked && writer.prNumber && !writer.pendingTurn && !writer.workUnitId && link.threadId
-        && await settleMergedWriter(db, writer, link, resolver, connect, routes)) return
+        && await settleMergedWriter(db, writer, link, resolver, connect, routes, publicationHost)) return
       const coordination = await coordinationSession(db, writer)
       if (coordination?.status === 'stopped' && coordination.requestId && link.threadId && link.state !== 'closed') {
         const remote = await connect(db, resolver, writer.organizationId, writer.intent.instanceId, null)
@@ -85,23 +88,38 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
         })
         return
       }
-      if (link.state !== 'closed' && (coordination?.kind === 'session' || link.state !== 'failed')) {
-        if (!writer.pendingTurn || !link.threadId) return
+      // The normal request poll excludes unconfirmed sends. A handoff can
+      // finish while a reply is lost, even if the log already looks closed.
+      const live = link.state !== 'closed' && (coordination?.kind === 'session' || link.state !== 'failed')
+      if (!writer.pendingTurn && live) return
+      if (writer.pendingTurn && link.threadId) {
         const remote = await connect(db, resolver, writer.organizationId, writer.intent.instanceId, null)
         if (remote.credentialDigest !== link.credentialDigest) return
         try {
           const { thread } = await remote.client.read(link.threadId, { limit: 1 }, 50)
+          if (thread.movedTo) {
+            observedMove = true
+            if (encryption && work?.triggerId && !writer.workUnitId && route.isolation === 'stock'
+              && !deliveryReceipt.parse(work.deliveryReceipt ?? {}).hold && coordination?.kind !== 'session') {
+              await followHandedOffSession({ db, writer, link, route, readRoutes: routes, resolver, connect,
+                encryption, triggerId: work.triggerId, ownerUserId: null, pendingMove: thread.movedTo })
+            }
+            return
+          }
           if (!thread.archived && !thread.settled
             && (coordination?.kind === 'session' || thread.status !== 'failed')) return
         } catch (readError) {
-          if (!(readError instanceof DevT3Refusal && readError.code === 'thread_not_found')) throw readError
+          if (observedMove || !(readError instanceof DevT3Refusal && readError.code === 'thread_not_found')) {
+            throw readError
+          }
         }
       }
     } catch (error) {
-      if (!(error instanceof WriterWithdrawn)) throw error
+      if (observedMove || !(error instanceof WriterWithdrawn)) throw error
     }
     if (!await db.$executeRaw`UPDATE dev_ticket_writers SET withdrawn_at = now()
       WHERE id = ${id}::uuid AND released_at IS NULL AND withdrawn_at IS NULL
+        AND pending_turn IS NOT DISTINCT FROM ${writer.pendingTurn}::uuid
         AND last_run_id IS NOT DISTINCT FROM ${writer.lastRunId}
         AND session_id IS NOT DISTINCT FROM ${writer.sessionId}
         AND intent->'importWatch' IS NOT DISTINCT FROM ${writer.intent.importWatch

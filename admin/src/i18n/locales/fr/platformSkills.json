@@ -42,7 +42,7 @@
     "authorityTitle": "Gestion de la plateforme",
     "authority": "Seuls les superutilisateurs de la plateforme peuvent créer, modifier ou publier ces compétences.",
     "publishTitle": "Publier une fois prêt",
-    "publish": "L’enregistrement conserve une nouvelle version à vérifier. La publication rend tous les documents et détails actuels accessibles aux agents. L’historique restaure un ancien document dans une nouvelle version."
+    "publish": "Chaque document a un seul brouillon, mis à jour à chaque enregistrement. Vérifiez la compétence, puis publiez tous ses documents et détails en même temps. Si vous restaurez une version antérieure, la version actuelle reste dans l’historique."
   },
   "author": {
     "user": "une personne",
@@ -117,6 +117,7 @@
   "readAtStartSkill": "La lire au début de chaque tâche: {{skill}}",
   "addedByNessie": "Ajoutée par Nessie",
   "agentConflict": "Quelqu’un d’autre a modifié ces compétences. Les interrupteurs affichent maintenant ce qui est enregistré.",
+  "recoveredText": "Vos modifications avant le rechargement",
   "reloadLatest": "Recharger la dernière version",
   "creating": "Création…",
   "detailRequired": "Une compétence doit avoir un nom et une description."

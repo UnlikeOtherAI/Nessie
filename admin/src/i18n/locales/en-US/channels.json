@@ -830,6 +830,7 @@
     "saving": "Saving…",
     "saveSecretError": "Could not save this secret.",
     "approvalGate": {
+      "skillChanged": "This skill changed. Check the current version and request publication again.",
       "document": {
         "published": "The reviewed version was published.",
         "changed": "The document changed or moved. This approval published nothing. Any earlier published version was kept.",

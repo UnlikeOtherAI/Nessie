@@ -142,7 +142,8 @@ const E2E_FIXTURES: readonly FixtureSpec[] = [
   { env: 'NESSIE_EMAIL_SIGNATURES_E2E_FIXTURE', inputs: { emailSignatures: 'e2e/email-signatures/index.html' }, optimizeDeps: ['e2e/email-signatures/index.html'], sourceAlias: true },
   { env: 'NESSIE_ATTACHMENT_VIEWER_E2E_FIXTURE', optimizeDeps: ['e2e/attachment-viewer/index.html'], sourceAlias: true },
   { env: 'NESSIE_SHARED_DOCUMENT_E2E_FIXTURE', sourceAlias: true },
-  { env: 'NESSIE_PLATFORM_SKILLS_E2E_FIXTURE', inputs: { platformSkills: 'e2e/platform-skills/index.html' } },
+  { env: 'NESSIE_PLATFORM_SKILLS_E2E_FIXTURE', inputs: { platformSkills: 'e2e/platform-skills/index.html' },
+    optimizeDeps: ['e2e/platform-skills/index.html'], sourceAlias: true },
   { env: 'NESSIE_NEWSLETTER_E2E_FIXTURE', inputs: { newsletter: 'e2e/newsletter/index.html' } },
 ]
 

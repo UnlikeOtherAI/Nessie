@@ -37,6 +37,12 @@ import { replayableUoaIdentity, slideAgentCredentialExpiry } from './agent-crede
  * on the next call, not at expiry.
  */
 
+// Bind a standing proof to the selected UOA team. The caller must still
+// check that the proof covers all teams and that this team admits the user.
+export function standingTeamIdentity(identity: UoaSessionIdentity, organizationId: string, teamId: string) {
+  return { ...identity, organizationId, teamId }
+}
+
 export type AgentConnectionTeam = {
   /** The team the connection was approved in. */
   home: boolean

@@ -208,7 +208,8 @@
       "<strong>… může tuto dovednost používat</strong>, se jménem agenta — agent o dovednosti ví a otevře ji, když ji úkol potřebuje.",
       "<strong>Přečíst ji na začátku každého úkolu</strong> — agent dostane hlavní stránku dovednosti na začátku každého úkolu. Dovednost může mít další stránky. Agent zná jejich názvy a přečte stránku, jen když ji úkol potřebuje."
     ],
-    "note": "Dovednost čtená na začátku každého úkolu proto má mít na hlavní stránce to, co potřebuje každý úkol. Pokud je dovednost nastavená ke čtení na začátku každého úkolu stažena, agent nemůže začít žádný úkol, dokud se znovu nezveřejní. Pokud se hlavní stránky těchto dovedností dohromady nevejdou vedle úkolu, agent si ty, které se nevešly, přečte dřív, než začne pracovat."
+    "note": "Dovednost čtená na začátku každého úkolu proto má mít na hlavní stránce to, co potřebuje každý úkol. Pokud je dovednost nastavená ke čtení na začátku každého úkolu stažena, agent nemůže začít žádný úkol, dokud se znovu nezveřejní. Pokud se hlavní stránky těchto dovedností dohromady nevejdou vedle úkolu, agent si ty, které se nevešly, přečte dřív, než začne pracovat.",
+    "publish": "Při ukládání stránky dovednosti se aktualizuje stále stejný koncept. Agenti dál používají zveřejněnou verzi. Spárovaný nástroj MCP může požádat o zveřejnění. Přihlaste se, projděte si zkontrolovanou verzi a schválením ji zveřejněte."
   },
   "access": {
     "title": "Vyberte, co smí používat",

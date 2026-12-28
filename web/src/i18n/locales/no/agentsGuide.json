@@ -208,7 +208,8 @@
       "<strong>… kan bruke denne</strong>, med agentens navn — agenten vet at skillen finnes og åpner den når en oppgave trenger den.",
       "<strong>Les den i starten av hver oppgave</strong> — agenten får hovedsiden til skillen i starten av hver oppgave. En skill kan ha flere sider. Agenten får vite navnene deres og leser en side bare når oppgaven trenger den."
     ],
-    "note": "En skill som leses i starten av hver oppgave, bør altså ha det alle oppgaver trenger på hovedsiden. Trekkes en skill som er satt til å leses i starten av hver oppgave, tilbake, kan ikke agenten starte en oppgave før den er publisert igjen. Hvis hovedsidene til disse skillene til sammen er for lange til å få plass ved siden av oppgaven, leser agenten de som ikke fikk plass, før den begynner å jobbe."
+    "note": "En skill som leses i starten av hver oppgave, bør altså ha det alle oppgaver trenger på hovedsiden. Trekkes en skill som er satt til å leses i starten av hver oppgave, tilbake, kan ikke agenten starte en oppgave før den er publisert igjen. Hvis hovedsidene til disse skillene til sammen er for lange til å få plass ved siden av oppgaven, leser agenten de som ikke fikk plass, før den begynner å jobbe.",
+    "publish": "Når du lagrer en side i en skill, oppdaterer du det samme utkastet. Agentene bruker fortsatt den publiserte versjonen. Et paret MCP-verktøy kan be om publisering. Logg inn, gå gjennom den kontrollerte versjonen og godkjenn den for publisering."
   },
   "access": {
     "title": "Velg hva den kan bruke",

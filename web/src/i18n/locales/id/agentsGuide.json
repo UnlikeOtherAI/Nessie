@@ -208,7 +208,8 @@
       "<strong>… dapat menggunakan ini</strong>, dengan nama agen — agen tahu keterampilan itu ada dan membukanya saat tugas membutuhkannya.",
       "<strong>Baca di awal setiap tugas</strong> — agen mendapat halaman utama keterampilan itu di awal setiap tugas. Sebuah keterampilan dapat memiliki halaman lain. Agen diberi tahu namanya dan hanya membaca halaman saat tugas membutuhkannya."
     ],
-    "note": "Jadi keterampilan yang dibaca di awal setiap tugas sebaiknya memuat di halaman utamanya apa yang dibutuhkan setiap tugas. Jika keterampilan yang diatur untuk dibaca di awal setiap tugas ditarik, agen tidak dapat memulai tugas sampai diterbitkan lagi. Jika halaman utama keterampilan-keterampilan itu bersama-sama terlalu panjang untuk muat di samping tugas, agen membaca yang tidak muat sebelum mulai bekerja."
+    "note": "Jadi keterampilan yang dibaca di awal setiap tugas sebaiknya memuat di halaman utamanya apa yang dibutuhkan setiap tugas. Jika keterampilan yang diatur untuk dibaca di awal setiap tugas ditarik, agen tidak dapat memulai tugas sampai diterbitkan lagi. Jika halaman utama keterampilan-keterampilan itu bersama-sama terlalu panjang untuk muat di samping tugas, agen membaca yang tidak muat sebelum mulai bekerja.",
+    "publish": "Saat Anda menyimpan halaman keterampilan, draf yang sama diperbarui. Agen tetap menggunakan versi yang dipublikasikan. Alat MCP yang dipasangkan dapat meminta publikasi. Masuk, tinjau versi yang sudah diperiksa, lalu setujui untuk memublikasikannya."
   },
   "access": {
     "title": "Pilih apa yang boleh digunakannya",

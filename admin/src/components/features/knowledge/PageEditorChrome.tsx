@@ -11,6 +11,7 @@ export type PageEditorChromeProps = {
   bodyFormat?: 'markdown'
   bodyRef?: (element: HTMLDivElement | null) => void
   formError?: string
+  recoveredText?: { label: string; body: string }
   formId: string
   hideNavigation?: boolean
   labelsEditable: boolean
@@ -41,6 +42,7 @@ export const PageEditorChrome = ({
   bodyFormat,
   bodyRef,
   formError,
+  recoveredText,
   formId,
   hideNavigation = false,
   labelsEditable,
@@ -91,6 +93,7 @@ export const PageEditorChrome = ({
         bodyFormat={bodyFormat}
         bodyRef={bodyRef}
         formError={formError}
+        recoveredText={recoveredText}
         formId={formId}
         labelsEditable={labelsEditable}
         locationEditable={locationEditable}

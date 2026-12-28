@@ -18,7 +18,7 @@ All 14 skills live under `docs/platform-skills/` and are generated into `api/src
 - **Measured targets.** Improvement tickets (`to-tickets`) carry the measured starting value, a target, the command that measures it and a stop condition. `implement` works to that target and reports a shortfall instead of moving it.
 - **Batches.** Tickets from one request share an epic and a short title tag. Pull requests opened by `dev_thread_publish` keep their fixed title.
 - **Repair until it passes.** `code-review` has no limit on rounds: fix, test and review again until no Blocker or High finding is left and every Eval passes. Nobody has to approve another round. A finding that returns a third time needs another approach. Project policy or a person can set a limit; reaching it is never a pass.
-- **One session per ticket.** `t3-mcp` says how an agent works with a coding session: one per ticket, driven by messages, with reviews inside it and a check after every step.
+- **One controlling ticket per session.** `t3-mcp` says how an agent works with a coding session: one active writer per ticket or workflow unit, driven by messages, with reviews inside it and a check after every step.
 - **Hand-back.** `implement` returns when work is ready, not needed or blocked on a person.
 - **Failure evals.** `retro` reads T3 Code threads as well as Nessie runs. A failure seen in two or more runs becomes a small failing case before anyone changes a rule (`retro/references/failure-evals.md`).
 

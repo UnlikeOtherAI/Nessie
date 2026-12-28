@@ -208,7 +208,8 @@
       "<strong>… darf sie verwenden</strong>, mit dem Namen des Agenten – der Agent weiß, dass der Skill existiert, und öffnet ihn, wenn eine Aufgabe ihn braucht.",
       "<strong>Zu Beginn jeder Aufgabe lesen</strong> – der Agent erhält die Hauptseite des Skills zu Beginn jeder Aufgabe. Ein Skill kann weitere Seiten haben. Der Agent kennt deren Namen und liest eine Seite nur, wenn die Aufgabe es verlangt."
     ],
-    "note": "Ein Skill, der zu Beginn jeder Aufgabe gelesen wird, sollte also auf seiner Hauptseite enthalten, was jede Aufgabe braucht. Wird ein Skill, der zu Beginn jeder Aufgabe gelesen werden soll, zurückgezogen, kann der Agent keine Aufgabe beginnen, bis er wieder veröffentlicht ist. Sind die Hauptseiten dieser Skills zusammen zu lang, um neben die Aufgabe zu passen, liest der Agent die übrigen, bevor er mit der Arbeit beginnt."
+    "note": "Ein Skill, der zu Beginn jeder Aufgabe gelesen wird, sollte also auf seiner Hauptseite enthalten, was jede Aufgabe braucht. Wird ein Skill, der zu Beginn jeder Aufgabe gelesen werden soll, zurückgezogen, kann der Agent keine Aufgabe beginnen, bis er wieder veröffentlicht ist. Sind die Hauptseiten dieser Skills zusammen zu lang, um neben die Aufgabe zu passen, liest der Agent die übrigen, bevor er mit der Arbeit beginnt.",
+    "publish": "Beim Speichern einer Skill-Seite wird derselbe Entwurf aktualisiert. Die Agenten verwenden weiterhin die veröffentlichte Version. Ein gekoppeltes MCP-Werkzeug kann die Veröffentlichung anfordern. Melden Sie sich an, sehen Sie sich die geprüfte Version an und geben Sie sie zur Veröffentlichung frei."
   },
   "access": {
     "title": "Wählen Sie, was er verwenden darf",

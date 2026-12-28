@@ -23,7 +23,7 @@ export {
 } from './agent-skill-portable.js'
 export { PlatformSkillError } from './platform-skill-release.js'
 export {
-  listPlatformSkills, readPublishedPlatformSkill, authorizePublishedPlatformSkillVersion,
+  listPlatformSkills, readPublishedPlatformSkill, readPlatformSkillReleasePage, authorizePublishedPlatformSkillVersion,
   authorizePublishedPlatformSkillMetadata,
 } from './platform-skill-read.js'
 export {
@@ -40,6 +40,7 @@ export {
 export {
   createPlatformSkill, updatePlatformSkill, createPlatformSkillPage, updatePlatformSkillPage,
   restorePlatformSkillVersion, publishPlatformSkill, unpublishPlatformSkill,
+  reviewPlatformSkillPublication, applyPlatformSkillPublication,
 } from './platform-skill-write.js'
 export {
   DocumentStructureError, assertBundlePath, assertDocumentFilename, assertFolderHasNoContent, sliceDocumentRevision,

@@ -65,5 +65,5 @@ export type WorkerIntegrationSubscriptionDeps = Pick<
 
 export type WorkerSweepDeps = Pick<
   WorkerCoreSubscriptionDeps,
-  'personDisplays' | 'humanAuthorityAdmission' | 'uoaAssuranceResolver' | 'abortSignal' | 'cloudBrowser' | 'encryptionKeyRing' | 'modelClient' | 'pool' | 'prisma' | 'realtimeTransport' | 'runnerLabelPrefix'
+  'personDisplays' | 'humanAuthorityAdmission' | 'uoaAssuranceResolver' | 'abortSignal' | 'pgListener' | 'cloudBrowser' | 'encryptionKeyRing' | 'modelClient' | 'pool' | 'prisma' | 'realtimeTransport' | 'runnerLabelPrefix'
 > & { automaticMembershipEnabled: boolean }

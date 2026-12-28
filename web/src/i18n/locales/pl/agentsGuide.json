@@ -208,7 +208,8 @@
       "<strong>… może z tego korzystać</strong>, z nazwą agenta — agent wie, że umiejętność istnieje, i otwiera ją, gdy zadanie jej potrzebuje.",
       "<strong>Czytaj ją na początku każdego zadania</strong> — agent dostaje główną stronę umiejętności na początku każdego zadania. Umiejętność może mieć kolejne strony. Agent zna ich nazwy i czyta stronę tylko wtedy, gdy zadanie jej potrzebuje."
     ],
-    "note": "Umiejętność czytana na początku każdego zadania powinna więc mieć na głównej stronie to, czego potrzebuje każde zadanie. Jeśli umiejętność ustawiona do czytania na początku każdego zadania zostanie wycofana, agent nie może rozpocząć żadnego zadania, dopóki nie zostanie ponownie opublikowana. Jeśli główne strony tych umiejętności razem są zbyt długie, by zmieścić się obok zadania, agent przed rozpoczęciem pracy czyta te, które się nie zmieściły."
+    "note": "Umiejętność czytana na początku każdego zadania powinna więc mieć na głównej stronie to, czego potrzebuje każde zadanie. Jeśli umiejętność ustawiona do czytania na początku każdego zadania zostanie wycofana, agent nie może rozpocząć żadnego zadania, dopóki nie zostanie ponownie opublikowana. Jeśli główne strony tych umiejętności razem są zbyt długie, by zmieścić się obok zadania, agent przed rozpoczęciem pracy czyta te, które się nie zmieściły.",
+    "publish": "Po zapisaniu strony umiejętności aktualizuje się ta sama wersja robocza. Agenci nadal korzystają z opublikowanej wersji. Sparowane narzędzie MCP może poprosić o publikację. Zaloguj się, przejrzyj sprawdzoną wersję i zatwierdź ją, aby ją opublikować."
   },
   "access": {
     "title": "Wybierz, z czego może korzystać",

@@ -21,7 +21,8 @@
   "lifecycle": {
     "title": "Kako posao napreduje od ideje do provjerenog izdanja",
     "text": [
-      "CTO agent najbolje radi kada slijedi jednu jasnu petlju umjesto da odmah krene uređivati kod. Vi ostajete odgovorni za smjer proizvoda, rizična spajanja i dugoročna pravila; agent preuzima istraživanje, provedbu, provjere i pripremu pregleda."
+      "CTO agent najbolje radi kada slijedi jednu jasnu petlju umjesto da odmah krene uređivati kod. Vi ostajete odgovorni za smjer proizvoda, rizična spajanja i dugoročna pravila; agent preuzima istraživanje, provedbu, provjere i pripremu pregleda.",
+      "Jedan zadatak može upravljati s više sesija T3. Ostali zadaci mogu pratiti njihovo stanje. Nessie svaki sat provjerava kasni li rad na aktivnim zadacima i nedostaju li potvrde o završetku sesija. Zahtjev za dopuštenje može pokrenuti raniju provjeru. Zaštićene radnje mora odobriti vlasnik veze."
     ],
     "legend": [
       "<strong>Ideja i propitivanje</strong>: testirajte grubi zahtjev kratkim, ciljanim pitanjima prije nego što itko napiše kod.",

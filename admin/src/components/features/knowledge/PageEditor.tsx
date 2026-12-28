@@ -19,6 +19,8 @@ import { readPageCreationRecovery, type PageCreationRecovery } from '../../../fa
 // One unsent page edit. Kept whole so leaving the editor loses nothing,
 // including where a new page will sit in the hierarchy.
 type PageDraft = PageFormValues & {
+  baseRevision?: number
+  recoveredText?: string
   creation?: PageCreationRecovery
 }
 
@@ -43,6 +45,7 @@ type PageEditorProps = {
   locationEditable?: boolean
   editorTitle?: string
   draftIdentity?: string
+  revisionGuard?: { changed: string; reload: string; recovered: string }
   errorMessage?: (error: unknown) => string
   submissionError?: string
   // Prefills the title in 'create' mode — used when the editor is opened from
@@ -78,9 +81,9 @@ export const PageEditor = (props: PageEditorProps) => {
 
 export const usePageSubmission = ({
   createAction = 'publish', errorMessage, initialTitle, locationEditable = false, mode, onSubmit,
-  page, parentPageId, pending, spaceId, storageKey,
+  page, parentPageId, pending, revisionGuard, spaceId, storageKey,
 }: Pick<PageEditorProps, 'createAction' | 'errorMessage' | 'initialTitle' | 'locationEditable' | 'mode' |
-  'onSubmit' | 'page' | 'parentPageId' | 'pending' | 'spaceId'> & { storageKey: string | null }) => {
+  'onSubmit' | 'page' | 'parentPageId' | 'pending' | 'revisionGuard' | 'spaceId'> & { storageKey: string | null }) => {
   const { t } = useTranslation('knowledgeContent')
   const [titleError, setTitleError] = useState<string | undefined>()
   const [formError, setFormError] = useState<string | undefined>()
@@ -97,6 +100,7 @@ export const usePageSubmission = ({
   // field: existing summaries remain API/search metadata, not page furniture.
   const baseline = useMemo<PageDraft>(
     () => ({
+      ...(revisionGuard && page ? { baseRevision: page.revision } : {}),
       body: page?.latestVersion?.body ?? '',
       changeComment: '',
       labels: page?.labels.join(', ') ?? '',
@@ -104,7 +108,7 @@ export const usePageSubmission = ({
       parentPageId: mode === 'create' ? parentPageId ?? null : page?.parentPageId ?? null,
       title: page?.title ?? initialTitle ?? '',
     }),
-    [initialTitle, mode, page, parentPageId],
+    [initialTitle, mode, page, parentPageId, revisionGuard],
   )
 
   // Drafts (docs/navigation/overview.md → "Drafts"): keyed by the page, so
@@ -114,6 +118,7 @@ export const usePageSubmission = ({
   // page autosaves instead (`PageAutosaveEditor`).
   const pageDraft = useDraft<PageDraft>(storageKey, {
     initial: baseline,
+    local: { protectOtherTabs: !!revisionGuard },
   })
   const { body, changeComment, labels, parentPageId: draftParentPageId, title } = pageDraft.draft
   const setDraft = pageDraft.setDraft
@@ -128,6 +133,16 @@ export const usePageSubmission = ({
     [setDraft, t, titleError],
   )
   const committedLabels = splitLabels(labels)
+  // Drafts predating revision tracking are unverified too. Loading the current
+  // server copy leaves the old words available to copy until a successful save.
+  const conflict = !!revisionGuard && !!page && pageDraft.draft.baseRevision !== page.revision
+  const reload = () => {
+    if (!conflict) return
+    const local = pageDraft.readDraft()
+    const recoveredText = [local.title, local.body, local.changeComment, local.recoveredText]
+      .filter(Boolean).join('\n\n')
+    setDraft({ ...baseline, recoveredText })
+  }
   const labelInput = pageDraft.draft.labelInput ?? ''
 
   useEffect(() => {
@@ -136,7 +151,7 @@ export const usePageSubmission = ({
   }, [page, initialTitle])
 
   const save = async (publish = true) => {
-    if (submitting.current || pending) return
+    if (submitting.current || pending || conflict) return
     const shouldPublish = mode === 'create' && createAction === 'publish' && publish
     const issue = documentTitleIssue(title)
     if (issue) {
@@ -151,7 +166,14 @@ export const usePageSubmission = ({
     let ownsEditor = () => true
     const ownsCurrentDraft = () => mounted.current && !coveredRef.current && ownsEditor()
       && authoredDraftSignature(pageDraft.readDraft()) === submitted
+    const baseRevision = pageDraft.readDraft().baseRevision
     const attempt: PageSaveAttempt = {
+      baseRevision,
+      acknowledgeRevision: next => {
+        if (!mounted.current || !ownsEditor() || coveredRef.current || baseRevision === undefined
+          || pageDraft.readDraft().baseRevision !== baseRevision || next <= baseRevision) return
+        patchDraft({ baseRevision: next })
+      },
       bindEditorOwner: (guard) => { ownsEditor = guard },
       completeDraft: () => {
         if (!ownsCurrentDraft()) return false
@@ -190,7 +212,7 @@ export const usePageSubmission = ({
   const isDraftSaving = isSaving && pendingAction === 'draft'
   const isPrimarySaving = isCreatePublish ? (isSaving && pendingAction !== 'draft') : isSaving
 
-  return { formError, isCreatePublish, isDraftSaving, isPrimarySaving, isSaving,
+  return { conflict, reload, formError, isCreatePublish, isDraftSaving, isPrimarySaving, isSaving,
     patchDraft, save, titleError, values: pageDraft.draft }
 }
 
@@ -199,6 +221,7 @@ const PageEditorSession = ({
   createAction = 'publish',
   errorMessage,
   submissionError,
+  revisionGuard,
   initialTitle,
   labelsEditable = true,
   locationEditable = false,
@@ -220,10 +243,10 @@ const PageEditorSession = ({
   const { t } = useTranslation('knowledgeContent')
   const formId = useId()
   const publishOnCreate = useRef(true)
-  const { formError, isCreatePublish, isDraftSaving, isPrimarySaving, isSaving,
+  const { conflict, reload, formError, isCreatePublish, isDraftSaving, isPrimarySaving, isSaving,
     patchDraft, save, titleError, values } = usePageSubmission({
       createAction, errorMessage, initialTitle, locationEditable, mode, onSubmit,
-      page, parentPageId, pending, spaceId, storageKey,
+      page, parentPageId, pending, revisionGuard, spaceId, storageKey,
     })
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -254,6 +277,11 @@ const PageEditorSession = ({
       submit: true,
     },
   ]
+
+  if (conflict && revisionGuard) {
+    actions[1] = { id: 'reload-current-page', label: revisionGuard.reload, onSelect: reload,
+      disabled: isSaving, primary: true, priority: 100 }
+  }
 
   if (isCreatePublish) {
     actions.splice(1, 0, {
@@ -291,7 +319,9 @@ const PageEditorSession = ({
       <PageEditorChrome
         actions={actions}
         bodyFormat={bodyFormat}
-        formError={formError ?? submissionError}
+        formError={conflict ? revisionGuard?.changed : formError ?? submissionError}
+        recoveredText={revisionGuard && values.recoveredText
+          ? { label: revisionGuard.recovered, body: values.recoveredText } : undefined}
         formId={formId}
         hideNavigation={hideNavigation}
         labelsEditable={labelsEditable}

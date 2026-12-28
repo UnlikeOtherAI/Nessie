@@ -42,7 +42,7 @@
     "authorityTitle": "Plattformverwaltung",
     "authority": "Nur Plattform-Superuser können diese Fähigkeiten erstellen, bearbeiten oder veröffentlichen.",
     "publishTitle": "Veröffentlichen, sobald bereit",
-    "publish": "Speichern hält eine neue Version zur Prüfung fest. Veröffentlichung stellt alle aktuellen Dokumente und Details den Agenten bereit. Der Verlauf stellt frühere Dokumente als neue Version wieder her."
+    "publish": "Jedes Dokument hat einen Entwurf. Beim Speichern wird er aktualisiert. Prüfen Sie die Fähigkeit und veröffentlichen Sie dann alle Dokumente und Details zusammen. Wenn Sie eine frühere Version wiederherstellen, bleibt die aktuelle im Verlauf erhalten."
   },
   "author": {
     "user": "einer Person",
@@ -117,6 +117,7 @@
   "readAtStartSkill": "Zu Beginn jeder Aufgabe lesen: {{skill}}",
   "addedByNessie": "Von Nessie hinzugefügt",
   "agentConflict": "Jemand anderes hat diese Fähigkeiten geändert. Die Schalter zeigen jetzt den gespeicherten Stand.",
+  "recoveredText": "Ihre Änderungen vor dem Neuladen",
   "reloadLatest": "Aktuelle Version laden",
   "creating": "Wird erstellt…",
   "detailRequired": "Eine Fähigkeit braucht einen Namen und eine Beschreibung."

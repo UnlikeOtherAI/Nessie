@@ -51,6 +51,24 @@ test('external merge wakes the ticket once even when the writer is offline and a
   assert.ok(transport.settled)
 })
 
+test('a later ordinary turn is not bound to an earlier move or its publication head', dbOnly, async t => {
+  const { db, host, writer, work, transport, sweep, deps, link } = await feedbackRoutingFixture(t, 'github')
+  await db.agentTicketWork.update({ where: { id: work.id }, data: { pullRequestUrl: writerPullRequestUrl(writer) } })
+  host.state.pull.state = 'closed'
+  host.state.pull.merged = true
+  host.state.mergeCommit = HEAD
+  await sweep()
+  await db.$executeRaw`UPDATE dev_ticket_writers SET
+    intent = intent || '{"resumedRun":"prior-run","unconfirmedMoveRun":"older-run"}'::jsonb,
+    pr_head = ${'f'.repeat(40)} WHERE id = ${writer.id}::uuid`
+  const current = await readWriter(db, writer.id)
+  assert.ok(current)
+  assert.notEqual(current.lastRunId, current.intent.resumedRun)
+  const remote = deps()
+  assert.equal(await settleMergedWriter(db, current, link, remote.resolver, remote.connect, remote.routes()), true)
+  assert.ok(transport.settled)
+})
+
 test('a retired writer with an already observed external merge still wakes active work', dbOnly, async t => {
   const { db, host, writer, work, sweep, notices, deps, transport, link } = await feedbackRoutingFixture(t, 'github')
   await db.agentTicketWork.update({ where: { id: work.id },

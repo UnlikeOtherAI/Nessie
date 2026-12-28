@@ -21,7 +21,8 @@
   "lifecycle": {
     "title": "Sådan bevæger arbejdet sig fra idé til en verificeret release",
     "text": [
-      "En CTO-agent fungerer bedst, når den følger ét klart loop i stedet for at hoppe direkte ud i rettelser. Du beholder styringen over produktretning, risikable merges og langsigtede regler; agenten tager sig af afklaring, implementering, tjek og forberedelse af gennemgang."
+      "En CTO-agent fungerer bedst, når den følger ét klart loop i stedet for at hoppe direkte ud i rettelser. Du beholder styringen over produktretning, risikable merges og langsigtede regler; agenten tager sig af afklaring, implementering, tjek og forberedelse af gennemgang.",
+      "Én opgave kan styre flere T3-sessioner. Andre opgaver kan følge deres status. Hver time tjekker Nessie, om aktivt arbejde er forsinket, eller om der mangler bekræftelser på afsluttede sessioner. En anmodning om tilladelse kan udløse et tidligere tjek. Beskyttede handlinger skal godkendes af forbindelsens ejer."
     ],
     "legend": [
       "<strong>Idé og afklaring</strong>: trykprøv en grov forespørgsel med korte, målrettede spørgsmål, før nogen skriver kode.",

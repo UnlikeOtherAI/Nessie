@@ -90,9 +90,14 @@ export async function persistProgress(tx: Prisma.TransactionClient, writer: Tick
     return
   }
   if (!n) return
+  const activity = page.items.filter(item => item.runId === n.turn && item.visibility === 'local'
+    && item.sourceThreadId === page.thread.threadId && item.status === 'completed'
+    && ['assistant_message', 'dynamic_tool', 'command_execution'].includes(item.type))
+    .reduce((latest, item) => Math.max(latest, Date.parse(item.updatedAt)), 0)
+  const activityAt = !page.thread.pullRequests?.length && activity && activity <= Date.now() ? new Date(activity) : null
   const changed = await tx.$executeRaw`
-    INSERT INTO workflow_progress_cursors (writer_id, monitor_id, turn, after_position, concern)
-    SELECT ${n.writerId}::uuid, ${n.monitorId}, ${n.turn}, ${n.afterPosition}, ${n.concern}
+    INSERT INTO workflow_progress_cursors (writer_id, monitor_id, turn, after_position, concern, activity_at)
+    SELECT ${n.writerId}::uuid, ${n.monitorId}, ${n.turn}, ${n.afterPosition}, ${n.concern}, ${activityAt}::timestamp
     WHERE (${!n.concern} OR EXISTS (
       SELECT 1 FROM workflow_progress_cursors WHERE writer_id = ${n.writerId}::uuid
         AND monitor_id = ${n.monitorId} AND turn = ${n.turn}
@@ -102,6 +107,7 @@ export async function persistProgress(tx: Prisma.TransactionClient, writer: Tick
       WHERE r.id = ${n.workflow?.id ?? null}::uuid AND r.version = ${n.workflow?.version ?? null}
         AND i.revoked_at IS NULL AND (r.grant_id IS NULL OR r.grant_id = i.grant_id)))
     ON CONFLICT (writer_id, monitor_id, turn) DO UPDATE SET
+      activity_at = GREATEST(workflow_progress_cursors.activity_at, excluded.activity_at),
       after_position = excluded.after_position, concern = excluded.concern, checked_at = CURRENT_TIMESTAMP
     WHERE workflow_progress_cursors.checked_at = ${n.previous?.checkedAt ?? null}::timestamp
       AND workflow_progress_cursors.after_position <= excluded.after_position`

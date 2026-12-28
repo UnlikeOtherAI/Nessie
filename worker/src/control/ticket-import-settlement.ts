@@ -1,20 +1,23 @@
-import { otherWork } from '../run/dev-ticket-import-tools.js'
+import { publisher } from '../run/dev-ticket-pull-request.js'
+import { otherWork } from '../run/dev-ticket-linked-pulls.js'
 import { lockT3WriterRows } from '@nessie/executor-manage'
 import { devT3Connection, type SecretResolver } from '@nessie/mcp-manage'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
-import { confirmImport, discoverImports, selectImport } from '../run/dev-ticket-import.js'
-import { idle, pullLinks } from '../run/dev-ticket-import-proof.js'
+import { confirmImport, discoverImports, importBinding, selectImport } from '../run/dev-ticket-import.js'
+import { idlePage, pullLinks } from '../run/dev-ticket-import-proof.js'
 import { currentWorkspace, readWriter } from '../run/dev-ticket-writer.js'
 import { ticketWorkspaces, type WorkspaceReader } from '../run/dev-ticket-workspace.js'
-import { mergedWriterTarget } from './ticket-merge-reconciliation.js'
+import { mergedWriterTarget } from './verified-writer-merge.js'
 
 /** Source archival and PR delivery do not depend on finding a copy. Only the exact attempt
  * can be read back after a lost reply. Never re-settle a copy someone may have reopened. */
 export async function settleTicketImport(db: PrismaClient, id: string, resolver: SecretResolver,
-  encryption: EncryptionKeyRingInput, connect = devT3Connection, readRoutes: WorkspaceReader = ticketWorkspaces(db)) {
+  encryption: EncryptionKeyRingInput, connect = devT3Connection, readRoutes: WorkspaceReader = ticketWorkspaces(db),
+  host = publisher) {
   const writer = await readWriter(db, id)
-  if (!writer?.releasedAt || !writer.withdrawnAt || writer.intent.importSettlement) return false
+  if (!writer?.releasedAt || !writer.withdrawnAt || writer.intent.importSettlement
+    || writer.intent.importSuccessor) return false
   const link = await db.devThreadLink.findUnique({ where: { id } })
   if (!link) return false
   const target = await mergedWriterTarget(db, writer, link, true)
@@ -32,20 +35,30 @@ export async function settleTicketImport(db: PrismaClient, id: string, resolver:
   // A lost reply needs only a read-back. Changed PR links block new actions, never evidence of a prior one.
   const blocked = !prior && ((cleanup && (!selected || cleanup.pulls !== pullLinks(thread)))
     || (!selected && !chosen.proof.visible.has(thread.latestRunId!))
-    || await otherWork(deps, chosen).catch(() => true))
-  if (!idle(thread) || blocked) {
-    // The reminder needs only the time of a verified discrepancy. Never retain a private turn or route.
-    if (!thread.settled) await db.$executeRaw`UPDATE dev_ticket_writers
-      SET intent = intent || jsonb_build_object('unsettledImportAt', ${new Date().toISOString()}::text)
+    || await otherWork(deps, chosen, host).catch(() => true))
+  if (!idlePage(chosen.page) || blocked) {
+    // Index a verified legacy copy even while requests, other PRs or private turns block settlement.
+    // Never promote the index to an action pin. The separate timestamp still expires after one hour.
+    if (thread.settled) return false
+    const binding = importBinding(writer, chosen)
+    if (binding !== writer.intent.importBinding
+      && (await confirmImport(db, deps, chosen, false)).thread.settled) return false
+    await db.$executeRaw`UPDATE dev_ticket_writers
+      SET intent = intent || jsonb_build_object('unsettledImportAt', ${new Date().toISOString()}::text,
+        'importBinding', ${binding}::text)
       WHERE id = ${id}::uuid AND released_at IS NOT NULL AND withdrawn_at IS NOT NULL
-        AND feedback_state->>'settledMerge' = ${sha} AND NOT intent ? 'importSettlement'
+        AND work_id = ${writer.workId}::uuid AND session_id = ${writer.sessionId}
+        AND feedback_state->>'settledMerge' = ${sha}
+        AND NOT intent ? 'importSettlement' AND NOT intent ? 'importSuccessor'
+        AND intent->>'importBinding' IS NOT DISTINCT FROM ${writer.intent.importBinding ?? null}::text
+        AND intent->'importAttempt' IS NOT DISTINCT FROM ${prior ? JSON.stringify(prior) : null}::jsonb
         AND intent->>'importToken' IS NOT DISTINCT FROM ${writer.intent.importToken ?? null}::text`
     return false
   }
   const attempt = { token: chosen.token, threadId: thread.threadId, environmentId: chosen.env.id }
   const check = async (dispatch: boolean) => db.$transaction(async tx => {
-    const t = await confirmImport(tx, deps, chosen, dispatch)
-    if (!idle(t)) return false
+    const observed = await confirmImport(tx, deps, chosen, dispatch)
+    if (!idlePage(observed)) return false
     await lockT3WriterRows(tx, [writer])
     const current = await mergedWriterTarget(tx, writer, link, true)
     if (current?.sha !== sha || current.triggerId !== triggerId || await tx.devTicketWriter.count({
@@ -54,17 +67,18 @@ export async function settleTicketImport(db: PrismaClient, id: string, resolver:
     if (dispatch) {
       const saved = await tx.$executeRaw`UPDATE dev_ticket_writers
         SET intent = intent || jsonb_build_object('importAttempt', ${JSON.stringify(attempt)}::jsonb)
-        WHERE id = ${id}::uuid AND NOT (intent ? 'importAttempt' OR intent ? 'importSettlement')
+        WHERE id = ${id}::uuid AND NOT (intent ? 'importAttempt' OR intent ? 'importSettlement'
+          OR intent ? 'importSuccessor')
           AND intent->'importCleanup' IS NOT DISTINCT FROM ${cleanup ? JSON.stringify(cleanup) : null}::jsonb
           AND intent->>'importToken' IS NOT DISTINCT FROM ${writer.intent.importToken ?? null}::text`
       return saved === 1
     }
-    if (!t.settled) return false
+    if (!observed.thread.settled) return false
     const changed = await tx.$executeRaw`UPDATE dev_ticket_writers
       SET intent = intent || jsonb_build_object('importSettlement',
         jsonb_build_object('token', ${attempt.token}::text, 'sha', ${sha}::text))
       WHERE id = ${id}::uuid AND intent->'importAttempt' = ${JSON.stringify(attempt)}::jsonb
-        AND NOT intent ? 'importSettlement'`
+        AND NOT intent ? 'importSettlement' AND NOT intent ? 'importSuccessor'`
     return changed === 1
   }, { timeout: 30_000 })
   if (!prior) {
@@ -81,7 +95,7 @@ export async function settleTicketImport(db: PrismaClient, id: string, resolver:
         })) return
         const pinned = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM dev_ticket_writers
           WHERE id = ${id}::uuid AND intent->'importAttempt' = ${JSON.stringify(attempt)}::jsonb
-            AND NOT intent ? 'importSettlement' FOR UPDATE`
+            AND NOT intent ? 'importSettlement' AND NOT intent ? 'importSuccessor' FOR UPDATE`
         if (!pinned.length) return
         dispatched = true
         await chosen.client.organizeThread(thread.threadId, { action: 'settle' }).catch(() => undefined)
@@ -90,7 +104,7 @@ export async function settleTicketImport(db: PrismaClient, id: string, resolver:
       // Only remove a reservation when no T3 call was made. A lost response must never trigger another call.
       if (!dispatched) await db.$executeRaw`UPDATE dev_ticket_writers SET intent = intent - 'importAttempt'
         WHERE id = ${id}::uuid AND intent->'importAttempt' = ${JSON.stringify(attempt)}::jsonb
-          AND NOT intent ? 'importSettlement'`
+          AND NOT intent ? 'importSettlement' AND NOT intent ? 'importSuccessor'`
     }
     if (!dispatched) return false
   }
@@ -103,7 +117,8 @@ export async function reconcileTicketImports(db: PrismaClient, resolver: SecretR
     SELECT id FROM dev_ticket_writers WHERE source = 't3' AND work_unit_id IS NULL
       AND released_at IS NOT NULL AND withdrawn_at IS NOT NULL AND shutdown->>'archived' = 'true'
       AND shutdown->>'missing' IS NULL AND feedback_state->>'mergeWake' = feedback_state->>'settledMerge'
-      AND NOT intent ? 'importSettlement' AND (checked_at IS NULL OR checked_at < now() - interval '10 minutes')
+      AND NOT intent ? 'importSettlement' AND NOT intent ? 'importSuccessor'
+      AND (checked_at IS NULL OR checked_at < now() - interval '10 minutes')
       AND EXISTS (SELECT 1 FROM agent_ticket_work w WHERE w.id = dev_ticket_writers.work_id
         AND w.status = 'active' AND w.ended_at IS NULL AND w.last_pr_state = 'MERGED')
     ORDER BY checked_at NULLS FIRST, id LIMIT 2 FOR UPDATE SKIP LOCKED

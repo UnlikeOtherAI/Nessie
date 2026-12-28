@@ -208,7 +208,8 @@
       "<strong>… peut l’utiliser</strong>, avec le nom de l’agent — l’agent sait que la compétence existe et l’ouvre quand une tâche en a besoin.",
       "<strong>La lire au début de chaque tâche</strong> — l’agent reçoit la page principale de la compétence au début de chaque tâche. Une compétence peut avoir d’autres pages. L’agent en reçoit les noms et ne lit une page que si la tâche en a besoin."
     ],
-    "note": "Une compétence lue au début de chaque tâche doit donc réunir sur sa page principale ce dont chaque tâche a besoin. Si une compétence réglée pour être lue au début de chaque tâche est retirée, l’agent ne peut plus commencer de tâche tant qu’elle n’est pas publiée de nouveau. Si les pages principales de ces compétences sont ensemble trop longues pour tenir à côté de la tâche, l’agent lit celles qui n’ont pas tenu avant de commencer le travail."
+    "note": "Une compétence lue au début de chaque tâche doit donc réunir sur sa page principale ce dont chaque tâche a besoin. Si une compétence réglée pour être lue au début de chaque tâche est retirée, l’agent ne peut plus commencer de tâche tant qu’elle n’est pas publiée de nouveau. Si les pages principales de ces compétences sont ensemble trop longues pour tenir à côté de la tâche, l’agent lit celles qui n’ont pas tenu avant de commencer le travail.",
+    "publish": "Chaque enregistrement d’une page de compétence met à jour le même brouillon. Les agents continuent d’utiliser la version publiée. Un outil MCP associé peut demander la publication. Connectez-vous, relisez la version contrôlée et approuvez-la pour la publier."
   },
   "access": {
     "title": "Choisir ce qu’il peut utiliser",

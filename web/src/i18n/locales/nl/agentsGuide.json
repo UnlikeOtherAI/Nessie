@@ -208,7 +208,8 @@
       "<strong>… mag dit gebruiken</strong>, met de naam van de agent — de agent weet dat de skill bestaat en opent hem wanneer een taak dat nodig heeft.",
       "<strong>Lees het aan het begin van elke taak</strong> — de agent krijgt de hoofdpagina van de skill aan het begin van elke taak. Een skill kan meer pagina’s hebben. De agent kent hun namen en leest een pagina alleen als de taak dat nodig heeft."
     ],
-    "note": "Een skill die aan het begin van elke taak wordt gelezen, moet dus op zijn hoofdpagina hebben wat elke taak nodig heeft. Wordt een skill die aan het begin van elke taak gelezen moet worden ingetrokken, dan kan de agent geen taak starten tot hij weer is gepubliceerd. Zijn de hoofdpagina's van deze skills samen te lang om naast de taak te passen, dan leest de agent de pagina's die niet pasten voordat hij aan het werk gaat."
+    "note": "Een skill die aan het begin van elke taak wordt gelezen, moet dus op zijn hoofdpagina hebben wat elke taak nodig heeft. Wordt een skill die aan het begin van elke taak gelezen moet worden ingetrokken, dan kan de agent geen taak starten tot hij weer is gepubliceerd. Zijn de hoofdpagina's van deze skills samen te lang om naast de taak te passen, dan leest de agent de pagina's die niet pasten voordat hij aan het werk gaat.",
+    "publish": "Als je een pagina van een skill opslaat, werk je hetzelfde concept bij. Agenten blijven de gepubliceerde versie gebruiken. Een gekoppeld MCP-hulpmiddel kan om publicatie vragen. Meld je aan, bekijk de gecontroleerde versie en keur deze goed om de versie te publiceren."
   },
   "access": {
     "title": "Kies wat hij mag gebruiken",

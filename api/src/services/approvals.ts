@@ -34,6 +34,7 @@ import { emitAuditEvent } from './audit.js'
 import { approvalDecisionRefusal } from './approval-eligibility.js'
 import { claimPairedApproval, type PairedApprovalDecision } from './paired-approval-decision.js'
 import { pairedApprovalWhere } from './approval-visibility.js'
+import { decideSkillPublication, signedInSkillApprover } from './platform-skill-publication.js'
 import { ticketCodingDecisionCurrent } from './ticket-coding-decision-review.js'
 
 // The approval creator — the advisory-locked, deduplicating, ceiling-checked
@@ -182,6 +183,10 @@ export const resolveApprovalRequest = async (
   })
 
   if (!approval) return null
+  const skillRequest = approval.action === APPROVAL_ACTIONS.platformSkillPublish
+  if (skillRequest && (paired || !signedInSkillApprover(actorContext, approval))) {
+    return { error: 'APPROVER_REQUIRED' as const, approval: mapApprovalRequest(approval) }
+  }
   if (isFinanceProposalApprovalAction(approval.action))
     return { error: 'FINANCE_REVIEW_REQUIRED' as const, approval: mapApprovalRequest(approval) }
   // A customer-facing send requires a person's authority.
@@ -210,7 +215,8 @@ export const resolveApprovalRequest = async (
   // Check expiry. Guard the transition on `status === 'pending'` so a
   // concurrent resolve can't be clobbered, and skip writing if it already
   // moved off pending.
-  if (approval.expiresAt < new Date()) {
+  // Skill decisions expire the request and private card under the same signed authority.
+  if (!skillRequest && approval.expiresAt < new Date()) {
     // An MCP decision must pass its locked admission even when the request expired.
     // The normal expiry sweep will close it.
     if (paired) return { error: 'EXPIRED' as const, approval: mapApprovalRequest(approval) }
@@ -293,7 +299,7 @@ export const resolveApprovalRequest = async (
   const claimResolution = (db: Prisma.TransactionClient) => db.approvalRequest.updateMany({
     where: resolutionWhere, data,
   })
-  const claim = paired
+  const claim = skillRequest ? await decideSkillPublication(prisma, approval, actorContext, data) : paired
     ? await claimPairedApproval(prisma, approval, actorContext, resolution, resolutionWhere, data, paired)
     : approval.action === APPROVAL_ACTIONS.ticketCodingDecision
       ? await prisma.$transaction(async tx => {
@@ -310,6 +316,9 @@ export const resolveApprovalRequest = async (
           return { count: 0 }
         })
         : await claimResolution(prisma)
+  if ('expired' in claim) return {
+    error: claim.error, approval: mapApprovalRequest(claim.expired), expiredNow: true,
+  }
   if ('error' in claim) return { error: claim.error, approval: mapApprovalRequest(approval) }
 
   if (claim.count === 0) {
@@ -338,7 +347,7 @@ export const resolveApprovalRequest = async (
 
   // The decision row itself is the durable effect intent. Inline delivery
   // preserves immediate feedback; the maintenance sweep owns crash/retry recovery.
-  await deliverApprovalEffect(prisma, approvalId, humanAuthority, services)
+  if (!skillRequest) await deliverApprovalEffect(prisma, approvalId, humanAuthority, services)
   updated = await prisma.approvalRequest.findFirstOrThrow({ where: { id: approvalId } })
 
   const auditAction = resolution === 'approved' ? 'approval.approved' : 'approval.rejected'

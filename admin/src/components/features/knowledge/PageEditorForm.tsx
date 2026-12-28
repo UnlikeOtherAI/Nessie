@@ -91,6 +91,7 @@ export const PageEditorForm = ({
   bodyFormat,
   bodyRef,
   formError,
+  recoveredText,
   formId,
   labelsEditable,
   locationEditable,
@@ -111,6 +112,7 @@ export const PageEditorForm = ({
   /** The writing canvas itself, for a layer that measures its headings. */
   bodyRef?: Ref<HTMLDivElement>
   formError?: string
+  recoveredText?: { label: string; body: string }
   formId: string
   labelsEditable: boolean
   locationEditable: boolean
@@ -219,6 +221,10 @@ export const PageEditorForm = ({
         ) : null}
 
         <DocxImportNotice page={page} />
+        {recoveredText && <details className="mt-4 text-sm">
+          <summary className="cursor-pointer font-medium">{recoveredText.label}</summary>
+          <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-words py-3">{recoveredText.body}</pre>
+        </details>}
         <FormError className="mt-4">{formError}</FormError>
         {page?.kind !== 'folder' ? <div className="mt-8 flex min-h-[28rem] flex-1 flex-col">
           {bodyFormat === 'markdown' || (page?.latestVersion?.body && !isKnowledgeHtml(page.latestVersion.body)) ? (

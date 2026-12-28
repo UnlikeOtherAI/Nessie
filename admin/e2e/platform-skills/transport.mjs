@@ -35,7 +35,7 @@ SOFTWARE.` }] }
 const classification = skill => skill.origin === 'nessie' ? 'nessie_made'
   : skill.endorsed ? 'nessie_approved' : skill.latestReview?.state === 'clean' ? 'checked' : 'public_unverified'
 const skill = (n, name, category) => ({ id: id(n), slug: `skill-${n}`, name, category, categoryId: id(800),
-  origin: 'nessie', source: null, defaultLoadMode: null, currentDigest: null, latestReview: null, endorsed: false,
+  origin: 'nessie', source: null, defaultLoadMode: null, currentDigest: 'a'.repeat(64), latestReview: null, endorsed: false,
   description: 'Use this guidance when a task needs a real browser.', revision: 1,
   publishedReleaseId: id(90), createdAt: date, updatedAt: date })
 const version = (n, pageId, versionNumber, body) => ({ id: id(n), pageId, versionNumber, body,
@@ -164,7 +164,7 @@ export const installTransport = async (context) => {
           && (!query || item.name.toLowerCase().includes(query.toLowerCase()))
           && (!status || Boolean(item.publishedReleaseId) === (status === 'published'))), row => row.id)
       }
-      const [, , , skillId, section, pageId, action] = path.split('/')
+      const [skillId, section, pageId, action] = path.slice('/api/v1/agents/platform-skills/'.length).split('/')
       const current = state.skills.find((item) => item.id === skillId)
       if (!current) return error(404, 'Skill not found')
       if (section === 'check') {
@@ -176,7 +176,7 @@ export const installTransport = async (context) => {
         return send(method === 'POST' ? review : { digest: 'a'.repeat(64), review })
       }
       if (section === 'publish') {
-        current.publishedReleaseId = id(900); current.revision++
+        current.publishedReleaseId = id(900); current.revision++; current.hasUnpublishedChanges = false
         return send({ releaseId: current.publishedReleaseId })
       }
       if (section === 'unpublish') {
@@ -215,7 +215,7 @@ export const installTransport = async (context) => {
         if ('parentPageId' in body) page.parentPageId = body.parentPageId
         page.path = page.parentPageId ? `${state.pages.find((item) => item.id === page.parentPageId).title}/${page.title}`
           : page.title
-        page.revision++; current.revision++
+        page.revision++; current.revision++; current.hasUnpublishedChanges = true
       }
       return send(page)
     }

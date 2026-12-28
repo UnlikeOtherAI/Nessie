@@ -208,7 +208,8 @@
       "<strong>… jista’ jużaha</strong>, bl-isem tal-aġent — l-aġent jaf li l-ħila teżisti u jiftaħha meta kompitu jkun jeħtiġha.",
       "<strong>Taqrha fil-bidu ta’ kull kompitu</strong> — l-aġent jieħu l-paġna ewlenija tal-ħila fil-bidu ta’ kull kompitu. Ħila tista’ jkollha aktar paġni. L-aġent jingħata ismijiethom u jaqra paġna biss meta l-kompitu jkun jeħtiġha."
     ],
-    "note": "Għalhekk, ħila li tinqara fil-bidu ta’ kull kompitu għandu jkollha fuq il-paġna ewlenija dak li jeħtieġ kull kompitu. Jekk ħila ssettjata biex tinqara fil-bidu ta’ kull kompitu titneħħa, l-aġent ma jistax jibda kompitu sakemm terġa’ tiġi ppubblikata. Jekk il-paġni ewlenin ta’ dawn il-ħiliet flimkien ikunu twal wisq biex joqogħdu ħdejn il-kompitu, l-aġent jaqra dawk li ma daħlux qabel ma jibda jaħdem."
+    "note": "Għalhekk, ħila li tinqara fil-bidu ta’ kull kompitu għandu jkollha fuq il-paġna ewlenija dak li jeħtieġ kull kompitu. Jekk ħila ssettjata biex tinqara fil-bidu ta’ kull kompitu titneħħa, l-aġent ma jistax jibda kompitu sakemm terġa’ tiġi ppubblikata. Jekk il-paġni ewlenin ta’ dawn il-ħiliet flimkien ikunu twal wisq biex joqogħdu ħdejn il-kompitu, l-aġent jaqra dawk li ma daħlux qabel ma jibda jaħdem.",
+    "publish": "Meta tissejvja paġna ta’ ħila, taġġorna l-istess abbozz. L-aġenti jibqgħu jużaw il-verżjoni ppubblikata. Għodda MCP imqabbda tista’ titlob il-pubblikazzjoni. Idħol fil-kont, irrevedi l-verżjoni li ġiet iċċekkjata u approvaha biex tippubblikaha."
   },
   "access": {
     "title": "Agħżel x’jista’ juża",

@@ -208,7 +208,8 @@
       "<strong>… var to izmantot</strong>, ar aģenta vārdu — aģents zina, ka prasme pastāv, un atver to, kad uzdevumam tā vajadzīga.",
       "<strong>Lasīt katra uzdevuma sākumā</strong> — aģents saņem prasmes galveno lapu katra uzdevuma sākumā. Prasmei var būt vairāk lapu. Aģentam pasaka to nosaukumus, un tas lasa lapu tikai tad, kad uzdevumam tā vajadzīga."
     ],
-    "note": "Tāpēc prasmei, ko lasa katra uzdevuma sākumā, galvenajā lapā jāietver tas, kas vajadzīgs katram uzdevumam. Ja prasme, kas iestatīta lasīšanai katra uzdevuma sākumā, tiek atsaukta, aģents nevar sākt uzdevumu, kamēr tā netiek publicēta atkal. Ja šo prasmju galvenās lapas kopā ir pārāk garas, lai ietilptu blakus uzdevumam, aģents izlasa neietilpušās, pirms sāk darbu."
+    "note": "Tāpēc prasmei, ko lasa katra uzdevuma sākumā, galvenajā lapā jāietver tas, kas vajadzīgs katram uzdevumam. Ja prasme, kas iestatīta lasīšanai katra uzdevuma sākumā, tiek atsaukta, aģents nevar sākt uzdevumu, kamēr tā netiek publicēta atkal. Ja šo prasmju galvenās lapas kopā ir pārāk garas, lai ietilptu blakus uzdevumam, aģents izlasa neietilpušās, pirms sāk darbu.",
+    "publish": "Saglabājot prasmes lapu, tiek atjaunināts tas pats melnraksts. Aģenti joprojām izmanto publicēto versiju. Pārī savienots MCP rīks var pieprasīt publicēšanu. Pierakstieties, pārskatiet pārbaudīto versiju un apstipriniet to publicēšanai."
   },
   "access": {
     "title": "Izvēlieties, ko tas drīkst izmantot",

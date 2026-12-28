@@ -830,6 +830,7 @@
     "saving": "Enregistrement…",
     "saveSecretError": "Impossible d’enregistrer ce secret.",
     "approvalGate": {
+      "skillChanged": "Cette compétence a changé. Vérifiez la version actuelle et demandez à nouveau sa publication.",
       "document": {
         "published": "La version vérifiée a été publiée.",
         "changed": "Le document a été modifié ou déplacé. Cette approbation n’a rien publié. Toute version publiée auparavant a été conservée.",

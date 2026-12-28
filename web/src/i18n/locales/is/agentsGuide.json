@@ -208,7 +208,8 @@
       "<strong>… má nota þetta</strong>, með nafni umboðsmannsins — umboðsmaðurinn veit að færnin er til og opnar hana þegar verkefni þarf á henni að halda.",
       "<strong>Lesa í upphafi hvers verkefnis</strong> — umboðsmaðurinn fær aðalsíðu færninnar í upphafi hvers verkefnis. Færni getur haft fleiri síður. Umboðsmanninum eru sögð nöfn þeirra og hann les síðu aðeins þegar verkefnið þarf á henni að halda."
     ],
-    "note": "Færni sem er lesin í upphafi hvers verkefnis ætti því að hafa á aðalsíðunni það sem hvert verkefni þarf. Sé færni, sem stillt er á að lesa í upphafi hvers verkefnis, dregin til baka getur umboðsmaðurinn ekki hafið verkefni fyrr en hún er gefin út aftur. Ef aðalsíður þessarar færni eru samanlagt of langar til að komast fyrir við hlið verkefnisins les umboðsmaðurinn þær sem komust ekki fyrir áður en hann hefst handa."
+    "note": "Færni sem er lesin í upphafi hvers verkefnis ætti því að hafa á aðalsíðunni það sem hvert verkefni þarf. Sé færni, sem stillt er á að lesa í upphafi hvers verkefnis, dregin til baka getur umboðsmaðurinn ekki hafið verkefni fyrr en hún er gefin út aftur. Ef aðalsíður þessarar færni eru samanlagt of langar til að komast fyrir við hlið verkefnisins les umboðsmaðurinn þær sem komust ekki fyrir áður en hann hefst handa.",
+    "publish": "Þegar þú vistar færnisíðu uppfærirðu sömu drögin. Fulltrúar nota áfram útgefnu útgáfuna. Parað MCP-verkfæri getur óskað eftir birtingu. Skráðu þig inn, farðu yfir útgáfuna sem var athuguð og samþykktu hana til birtingar."
   },
   "access": {
     "title": "Veldu hvað hann má nota",

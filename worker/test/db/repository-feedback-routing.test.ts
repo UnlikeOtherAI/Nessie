@@ -227,6 +227,24 @@ test('feedback and another environment admit the same Computer before locking th
   }).finally(async () => { await competing })
 })
 
+test('a moved writer closes an absent feedback send on the source without replay', dbOnly, async t => {
+  const { db, writer, host, transport, attempts, notices, sweep } = await feedbackRoutingFixture(t, 'github')
+  await sweep()
+  host.state.comment = 'Please check this change'
+  transport.loss = 'before'
+  await sweep()
+  assert.ok((await readWriter(db, writer.id))?.pendingTurn)
+  transport.moved = true
+  transport.loss = null
+  await sweep()
+  const row = await db.devTicketWriter.findUniqueOrThrow({ where: { id: writer.id } })
+  assert.equal(row.pendingTurn, null)
+  assert.equal(Object.hasOwn(row.feedbackState as object, 'outbox'), false)
+  await sweep()
+  assert.equal(attempts.length, 1)
+  assert.equal(notices.length, 0)
+})
+
 test('lost acceptance on a disabled trigger still records and interrupts the accepted run', dbOnly, async t => {
   const { db, writer, repository, host, transport, notices, attempts, interruptions, sweep } =
     await feedbackRoutingFixture(t, 'github')

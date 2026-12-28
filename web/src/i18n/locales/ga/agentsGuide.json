@@ -208,7 +208,8 @@
       "<strong>… can use this</strong>, le hainm an ghníomhaire — tá a fhios ag an ngníomhaire go bhfuil an scil ann agus osclaíonn sé í nuair a bhíonn gá léi ag tasc.",
       "<strong>Read it at the start of every task</strong> — faigheann an gníomhaire príomhleathanach na scile ag tús gach tasc. Is féidir níos mó leathanach a bheith ag scil. Insítear a n-ainmneacha don ghníomhaire agus ní léann sé leathanach ach nuair a bhíonn gá leis ag an tasc."
     ],
-    "note": "Mar sin ba chóir go mbeadh sa phríomhleathanach de scil a léitear ag tús gach tasc gach rud a dteastaíonn ó gach tasc. Má tharraingítear siar scil atá socraithe le léamh ag tús gach tasc, ní féidir leis an ngníomhaire tasc a thosú go dtí go bhfoilsítear arís í. Má tá príomhleathanaigh na scileanna sin le chéile rófhada le luí in aice leis an tasc, léann an gníomhaire na cinn nár luigh sula dtosaíonn sé ag obair."
+    "note": "Mar sin ba chóir go mbeadh sa phríomhleathanach de scil a léitear ag tús gach tasc gach rud a dteastaíonn ó gach tasc. Má tharraingítear siar scil atá socraithe le léamh ag tús gach tasc, ní féidir leis an ngníomhaire tasc a thosú go dtí go bhfoilsítear arís í. Má tá príomhleathanaigh na scileanna sin le chéile rófhada le luí in aice leis an tasc, léann an gníomhaire na cinn nár luigh sula dtosaíonn sé ag obair.",
+    "publish": "Nuair a shábhálann tú leathanach scile, déantar an dréacht céanna a nuashonrú. Úsáideann na gníomhairí an leagan foilsithe fós. Is féidir le huirlis MCP phéireáilte foilsiú a iarraidh. Sínigh isteach, léigh an leagan a seiceáladh agus ceadaigh é lena fhoilsiú."
   },
   "access": {
     "title": "Roghnaigh cad is féidir leis a úsáid",

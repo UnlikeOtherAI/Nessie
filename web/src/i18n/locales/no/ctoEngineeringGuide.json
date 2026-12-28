@@ -21,7 +21,8 @@
   "lifecycle": {
     "title": "Slik går arbeid fra idé til verifisert utgivelse",
     "text": [
-      "En CTO-agent fungerer best når den følger én tydelig sløyfe i stedet for å hoppe rett inn i endringer. Du beholder ansvaret for produktretning, risikable sammenslåinger og langsiktige regler; agenten tar seg av kartlegging, implementering, sjekker og klargjøring for gjennomgang."
+      "En CTO-agent fungerer best når den følger én tydelig sløyfe i stedet for å hoppe rett inn i endringer. Du beholder ansvaret for produktretning, risikable sammenslåinger og langsiktige regler; agenten tar seg av kartlegging, implementering, sjekker og klargjøring for gjennomgang.",
+      "Én sak kan styre flere T3-økter. Andre saker kan følge statusen deres. Hver time kontrollerer Nessie om pågående arbeid er forsinket, eller om det mangler bekreftelser på avsluttede økter. En forespørsel om tillatelse kan utløse en tidligere kontroll. Eieren av tilkoblingen må godkjenne beskyttede handlinger."
     ],
     "legend": [
       "<strong>Idé og utforskning</strong>: trykktest et grovt ønske med korte, målrettede spørsmål før noen skriver kode.",
