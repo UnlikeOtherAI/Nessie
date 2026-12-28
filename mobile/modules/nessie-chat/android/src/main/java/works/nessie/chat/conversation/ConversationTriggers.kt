@@ -34,6 +34,8 @@ internal fun canStartTrigger(status: String, type: String, sentry: Boolean) = st
 private fun JSONObject.inConversation(thread: String) =
     segment(id).isNotEmpty() && (thread.isEmpty() || text("targetThreadId") == thread)
 
+internal fun completedTriggerId(entry: JSONObject) = entry.obj("trigger").id
+
 @Composable
 internal fun ConversationTriggers(
     session: PageSession, route: ConversationRoute, agent: JSONObject, actions: PageActions,
@@ -53,7 +55,7 @@ internal fun ConversationTriggers(
         }
     }
     val (history, pages) = key(identity) {
-        pagedFeed(false, actions) { cursor ->
+        pagedFeed(false, actions, ::completedTriggerId) { cursor ->
             if (access.reader == null) return@pagedFeed Feed(emptyList(), null, 0)
             try {
                 val data = session.page(conversationQuery("$path/done", "limit" to "15",
@@ -134,7 +136,7 @@ internal fun ConversationTriggers(
         if (access.reader == TriggerReader.Manager) TriggerControls(session, trigger, actions, agent)
     }
     if (completed.isNotEmpty() || pages.page.next != null) NessieSection(title = t("Completed")) {
-        for (entry in completed) key(entry.obj("trigger").id) {
+        for (entry in completed) key(completedTriggerId(entry)) {
             val trigger = entry.obj("trigger")
             val opens = access.reader != null && (access.reader != TriggerReader.Personal ||
                 TriggerFacts.isWatch(trigger) || TriggerFacts.isEmailReceived(trigger))

@@ -348,7 +348,10 @@ internal fun PageButton(title: String, enabled: Boolean = true, margin: Boolean 
         enabled = enabled)
 }
 
-internal data class Feed(val items: List<JSONObject>, val next: String?, val count: Int)
+internal data class Feed(val items: List<JSONObject>, val next: String?, val count: Int) {
+    fun after(earlier: List<JSONObject>, keyOf: (JSONObject) -> String): Feed =
+        copy(items = (earlier + items).associateBy(keyOf).values.toList())
+}
 
 internal class FeedState {
     var page by mutableStateOf(Feed(emptyList(), null, 0))
@@ -356,14 +359,14 @@ internal class FeedState {
 }
 
 @Composable
-internal fun pagedFeed(filter: Boolean, actions: PageActions, load: suspend (String?) -> Feed): Pair<Read<Feed>, FeedState> {
+internal fun pagedFeed(
+    filter: Boolean, actions: PageActions, keyOf: (JSONObject) -> String, load: suspend (String?) -> Feed,
+): Pair<Read<Feed>, FeedState> {
     val state = remember(filter, actions.version, LocalGrantRevision.current) { FeedState() }
     val cursor = state.cursor
     val read = readPage(filter to cursor, actions.version) {
-        val result = load(cursor)
-        val items = if (cursor == null) result.items else state.page.items + result.items
-        result.copy(items = items.associateBy { it.id.ifEmpty { it.text("rootMessageId").ifEmpty { it.text("threadId") } } }.values.toList())
-            .also { state.page = it }
+        val earlier = if (cursor == null) emptyList() else state.page.items
+        load(cursor).after(earlier, keyOf).also { state.page = it }
     }
     read.value?.let { value ->
         if (state.page != value) state.page = value

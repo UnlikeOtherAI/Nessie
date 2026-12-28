@@ -90,7 +90,8 @@ conversation's Triggers tab and the dashboard designer's schedule list.
   `threadId`, which a conversation's Triggers tab sends, and answers
   `{ trigger, lastOutcome }` rows newest first with a total. The outcome rides
   with the row so the activity read never has to walk every schedule an agent
-  finished.
+  finished. In the Android conversation tab, use the nested `trigger.id` for
+  both page deduplication and rendering. The wrapper has no ID of its own.
 - **The reads keep the list's gate.** All three use `holderForRead`. An owner
   or admin manages a shared agent's triggers. In their own session, a member
   can also read triggers they set up for their own DM with that agent in the
