@@ -79,6 +79,8 @@ test('a message is named by either of its two parameters, and by an id only', ()
 test('each address has one presenter for the platform and its layout', () => {
   assert.equal(presenterOf('/channels', IPHONE), 'menu')
   assert.equal(presenterOf('/comms', IPHONE), 'menu')
+  // Dev's sessions are a list screen of their own, also where Dev's menu has a column.
+  for (const layout of [IPHONE, IPAD, ANDROID_PHONE]) assert.equal(presenterOf('/dev/sessions', layout), 'menu')
   assert.equal(presenterOf(room(1), IPHONE), 'chat')
   assert.equal(presenterOf('/comms/inbox?view=all', IPHONE), 'page')
   assert.equal(presenterOf('/compose/project', IPHONE), 'sheet')

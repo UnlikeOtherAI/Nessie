@@ -70,6 +70,19 @@ test('the root of a section, asked for by name, is its tab and not a copy', () =
   assert.deepEqual(addresses(state, 'channels'), ['/channels', room(1)])
 })
 
+test('Back goes from a coding session to Sessions and from there to Dev', () => {
+  const listed = after(start(), select('dev'), push('/dev/sessions'), push('/dev/t3/m1/s1'))
+  assert.deepEqual(addresses(listed), ['/dev', '/dev/sessions', '/dev/t3/m1/s1'])
+  assert.deepEqual(addresses(after(listed, BACK)), ['/dev', '/dev/sessions'])
+  assert.deepEqual(addresses(after(listed, BACK, BACK)), ['/dev'])
+  // An alert or a link passes through the same screens, on an iPad too.
+  for (const layout of [IPHONE, IPAD, ANDROID_PHONE]) {
+    const linked = after(start(layout), link('/dev/t3/m1/s1'))
+    assert.deepEqual(addresses(linked).slice(-2), ['/dev/sessions', '/dev/t3/m1/s1'])
+    assert.equal(stackOf(linked).at(-2)?.presenter, 'menu')
+  }
+})
+
 test('a document opens over what named it, so Back returns there', () => {
   const tabs = [...TABS, { key: 'knowledge', path: '/knowledge-base' }]
   const first = '/knowledge-base/pages/p1'

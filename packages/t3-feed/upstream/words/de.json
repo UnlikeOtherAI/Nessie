@@ -85,6 +85,7 @@
    }
   ]
  ],
+ "\"Open thread\"": "Thread öffnen",
  "\"Cancelled\"": "Abgebrochen",
  "\"Copied\"": "Kopiert",
  "\"Steer\"": "Umlenken",
@@ -7924,6 +7925,7 @@
  ],
  "\"Unavailable\"": "Nicht verfügbar",
  "\"Show full message\"": "Vollständige Nachricht anzeigen",
+ "\"Stop agent\"": "Agent stoppen",
  "[[\"title\"],\" \",[\"before\"],\" → \",[\"after\"],\" tokens\"]": [
   [
    "title"
@@ -7939,6 +7941,9 @@
   " Tokens"
  ],
  "\"Context compaction\"": "Kontextkomprimierung",
+ "\"Copy message\"": "Nachricht kopieren",
+ "\"Share response\"": "Antwort teilen",
+ "\"Context handoff pending\"": "Kontextübergabe ausstehend",
  "[\"Remove from favorites: \",[\"provider\"],\", \",[\"model\"]]": [
   "Aus Favoriten entfernen: ",
   [
@@ -7959,6 +7964,7 @@
    "model"
   ]
  ],
+ "\"Scroll to end\"": "Zum Ende scrollen",
  "\"Steer · waiting to be read\"": "Umlenkung · wartet darauf, gelesen zu werden",
  "\"Steer waiting for the agent to read it after the running command finishes\"": "Umlenkung wartet darauf, dass der Agent sie nach Ende des laufenden Befehls liest",
  "\"Stopped before the agent confirmed reading this. It may not have been delivered.\"": "Gestoppt, bevor der Agent das Lesen bestätigt hat. Die Nachricht wurde möglicherweise nicht zugestellt.",

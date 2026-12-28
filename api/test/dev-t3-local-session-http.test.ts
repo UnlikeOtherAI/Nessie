@@ -153,6 +153,49 @@ dbTest('local T3 session bridge streams bounded history, paginates, loads items 
     assert.equal(detail.providers[0].provider, 'codex')
     assert.equal(detail.bridgeErrorCode, null)
 
+    // A phone that asks for the model catalogue gets it once, and then only its key until it changes.
+    assert.equal(detail.catalogKey, undefined)
+    const modelSelection = { instanceId: 'codex', model: 'gpt-6.3-astra', options: [{ id: 'effort', value: 'high' }] }
+    const catalog = { providers: [{ instanceId: 'codex', models: [] }], settings: { favorites: [] } }
+    const withCatalogue = (held: string) => driveBridge(app.inject({ url: `${base}?catalog=${held}` }), () => ({
+      environmentId: envId, providers: [], catalog, catalogKey: 'key-1',
+      snapshot: { snapshotSequence: 43, hasMoreHistory: false, projection: {
+        thread: { id: threadId, title: 'Local Factory Plan', modelSelection }, visibleTurnItems: [], runtimeRequests: [],
+        runs: [{ id: 'run-1', status: 'running', ordinal: 1, startedAt: '2026-12-20T12:00:01Z', modelSelection }],
+      } },
+    }))
+    const asked = (await withCatalogue('')).json().data
+    assert.deepEqual(asked.catalog, catalog)
+    assert.equal(asked.catalogKey, 'key-1')
+    assert.deepEqual(asked.thread.modelSelection, modelSelection)
+    assert.deepEqual(asked.runs[0].modelSelection, modelSelection)
+    assert.equal(asked.runs[0].startedAt, '2026-12-20T12:00:01Z')
+    const held = (await withCatalogue('key-1')).json().data
+    assert.equal(held.catalogKey, 'key-1')
+    assert.equal(held.catalog, undefined)
+
+    const picked = await driveBridge(
+      app.inject({ url: `${base}/model`, method: 'PUT',
+        payload: { provider: 'codex', model: 'gpt-6.3-astra', options: [{ id: 'effort', value: 'high' }] } }),
+      req => {
+        assert.equal(req.operation.kind === 'dispatch' && req.operation.command.type, 'thread.model-selection.set')
+        if (req.operation.kind === 'dispatch' && req.operation.command.type === 'thread.model-selection.set') {
+          assert.deepEqual(req.operation.command.modelSelection, modelSelection)
+        }
+        return { sequence: 44 }
+      },
+    )
+    assert.equal(picked.statusCode, 200, picked.body)
+    const changes = [{ provider: 'codex', model: 'gpt-6.3-astra', favorite: true }]
+    const starred = await driveBridge(
+      app.inject({ url: `${base}/favorites`, method: 'POST', payload: { changes } }),
+      req => {
+        assert.deepEqual(req.operation, { kind: 'favorites', threadId, changes })
+        return { saved: true }
+      },
+    )
+    assert.equal(starred.statusCode, 200, starred.body)
+
     // A computer that cannot read the session says why, by a code a client can word.
     const refusedRes = await driveBridge(app.inject({ url: base, method: 'GET' }), () => null,
       { status: 503, code: 't3_offline', error: 'T3 Code is not running on this computer.' })

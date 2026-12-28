@@ -146,7 +146,8 @@ type EnabledSettings = {
 export const resolveReportedProviderEnabled = (
   settings: EnabledSettings, projectId: string | null, provider: { instanceId: string; enabled: boolean },
 ): boolean => (projectId === null ? undefined
-  : settings.projectSettingsOverrides?.[projectId]?.providerInstances?.[provider.instanceId]?.enabled) ?? provider.enabled
+  : settings.projectSettingsOverrides?.[projectId]?.providerInstances?.[provider.instanceId]?.enabled)
+  ?? provider.enabled
 /** The message a move starts a thread with; it is drawn as a divider. */
 export const isThreadMoveMessage = (message: { id: string; linkedSender?: unknown }): boolean =>
   message.linkedSender !== undefined && /^thread:import:[0-9a-f]+:continue$/.test(message.id)

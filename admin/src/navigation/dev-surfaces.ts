@@ -23,7 +23,7 @@ export const createDevSurfaces = (devRoot: string): Surface[] => [
   {
     depth: 1,
     parentOf: () => ({ label: 'Back to Dev', pathname: devRoot }),
-    pattern: /^\/dev\/(?:work|machines|builderella|failing-ci|model-preferences|deeptest)$/,
+    pattern: /^\/dev\/(?:work|machines|sessions|builderella|failing-ci|model-preferences|deeptest)$/,
     root: devRoot,
     section: 'dev',
     type: 'detail',
@@ -87,11 +87,11 @@ export const createDevSurfaces = (devRoot: string): Surface[] => [
     type: 'detail',
   },
   {
-    depth: 1,
+    depth: 2,
     fillsViewport: true,
     identityOf: (match) => `dev-t3-session:${match[1]}:${match[2]}`,
     keyScope: () => 'dev-session',
-    parentOf: () => ({ label: 'Back to Work', pathname: devRoot }),
+    parentOf: () => ({ label: 'Back to Sessions', pathname: '/dev/sessions' }),
     pattern: /^\/dev\/t3\/([^/]+)\/([^/]+)$/,
     root: devRoot,
     section: 'dev',

@@ -29,10 +29,23 @@ const HistoryQuerySchema = z.object({
   view: z.enum(['conversation', 'activity', 'work']).optional(),
   throughEntryId: z.string().min(1).max(1024).optional(),
 }).strict()
-const SendBodySchema = z.object({
+/** The catalogue a phone already holds, by its key; empty asks for it. */
+const DetailQuerySchema = z.object({ catalog: z.string().max(64).optional() })
+const ModelSchema = z.object({
+  provider: z.string().min(1).max(60),
+  model: z.string().min(1).max(120),
+  options: z.array(z.object({
+    id: z.string().min(1).max(120), value: z.union([z.string().max(1024), z.boolean()]),
+  }).strict()).max(40).optional(),
+}).strict()
+const FavoritesBodySchema = z.object({
+  changes: z.array(z.object({
+    provider: z.string().min(1).max(60), model: z.string().min(1).max(200), favorite: z.boolean(),
+  }).strict()).min(1).max(20),
+}).strict()
+const SendBodySchema = ModelSchema.partial().extend({
   message: z.string().min(1).max(32_000),
-  provider: z.string().min(1).max(60).optional(),
-  model: z.string().min(1).max(120).optional(),
+  runtimeMode: z.enum(['approval-required', 'auto-accept-edits', 'auto', 'full-access']).optional(),
   steer: z.boolean().optional(),
   mode: z.enum(['auto', 'steer', 'queue', 'start']).optional(),
   targetRunId: z.string().min(1).max(256).optional(),
@@ -63,6 +76,8 @@ export function registerDevT3LocalSessionRoutes(app: FastifyInstance, deps: Rout
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const params = parseInput(ThreadParamsSchema, request.params, reply)
     if (!params) return reply
+    const query = parseInput(DetailQuerySchema, request.query, reply)
+    if (!query) return reply
     reply.header('Cache-Control', 'no-store')
     const [lists, initialBridgeStatus, authorized] = await Promise.all([
       readT3SessionLists(deps.prisma, deps.encryptionKeyRing, actor, params.id),
@@ -90,6 +105,7 @@ export function registerDevT3LocalSessionRoutes(app: FastifyInstance, deps: Rout
     }
 
     let liveProviders: ProviderOption[] = []
+    let catalogue: { catalogKey?: string; catalog?: unknown } = {}
     let items: unknown[] = []
     let messages: FlatMessage[] = []
     let runs: ReturnType<typeof summarizeT3Runs> = []
@@ -117,6 +133,8 @@ export function registerDevT3LocalSessionRoutes(app: FastifyInstance, deps: Rout
         environmentId?: string
         snapshot?: Record<string, unknown>
         providers?: ProviderOption[]
+        catalog?: unknown
+        catalogKey?: string
       }>(actor, params.id, {
         kind: 'bounded_snapshot',
         threadId: params.threadId,
@@ -127,6 +145,10 @@ export function registerDevT3LocalSessionRoutes(app: FastifyInstance, deps: Rout
         canControl = bridgeRes.canControl
         bridgeEnvironmentId = bridgeRes.data.environmentId ?? bridgeRes.environmentId
         liveProviders = Array.isArray(bridgeRes.data.providers) ? bridgeRes.data.providers : []
+        const { catalog, catalogKey } = bridgeRes.data
+        if (query.catalog !== undefined && catalog && catalogKey) {
+          catalogue = { catalogKey, ...(query.catalog === catalogKey ? {} : { catalog }) }
+        }
         const snap = asRecord(bridgeRes.data.snapshot)
         const projection = asRecord(snap?.projection)
         snapshotSequence = typeof snap?.snapshotSequence === 'number' ? snap.snapshotSequence : null
@@ -181,6 +203,7 @@ export function registerDevT3LocalSessionRoutes(app: FastifyInstance, deps: Rout
       session: row,
       thread,
       providers,
+      ...catalogue,
       messages,
       items,
       runs,
@@ -287,8 +310,15 @@ export function registerDevT3LocalSessionRoutes(app: FastifyInstance, deps: Rout
           ? { type: 'steer_active' as const, targetRunId }
           : { type: 'start_immediately' as const }
       const modelSelection = body.provider && body.model
-        ? { instanceId: body.provider, model: body.model }
+        ? { instanceId: body.provider, model: body.model, ...(body.options ? { options: body.options } : {}) }
         : undefined
+      if (body.runtimeMode) {
+        const mode = await local(actor, params.id, { kind: 'dispatch', command: {
+          type: 'thread.runtime-mode.set', commandId: `${commandId}-mode`, threadId: params.threadId,
+          runtimeMode: body.runtimeMode,
+        } })
+        if (!mode.ok) return sendApiError(reply, mode.status, mode.code.toUpperCase(), mode.error)
+      }
       const dispatchRes = await local(actor, params.id, {
         kind: 'dispatch',
         command: {
@@ -343,6 +373,37 @@ export function registerDevT3LocalSessionRoutes(app: FastifyInstance, deps: Rout
     return createApiResponse(
       await sendViaAuthorizedT3Link(deps, actor, authorized, list.executorId, params.threadId, body),
     )
+  })
+
+  // A model of the same account is the session's from the moment it is picked, as in T3.
+  app.put('/api/v1/executors/:id/t3-sessions/:threadId/model', async (request, reply) => {
+    const actor = deps.requireActorContext(request, reply)
+    if (!actor || !deps.requireUserActor(actor, reply)) return reply
+    const params = parseInput(ThreadParamsSchema, request.params, reply)
+    if (!params) return reply
+    const body = parseInput(ModelSchema, request.body, reply)
+    if (!body) return reply
+    const { provider: instanceId, ...selection } = body
+    const result = await local(actor, params.id, { kind: 'dispatch', command: {
+      type: 'thread.model-selection.set', commandId: randomUUID(), threadId: params.threadId,
+      modelSelection: { instanceId, ...selection },
+    } })
+    if (!result.ok) return sendApiError(reply, result.status, result.code.toUpperCase(), result.error)
+    return createApiResponse({ saved: true })
+  })
+
+  app.post('/api/v1/executors/:id/t3-sessions/:threadId/favorites', async (request, reply) => {
+    const actor = deps.requireActorContext(request, reply)
+    if (!actor || !deps.requireUserActor(actor, reply)) return reply
+    const params = parseInput(ThreadParamsSchema, request.params, reply)
+    if (!params) return reply
+    const body = parseInput(FavoritesBodySchema, request.body, reply)
+    if (!body) return reply
+    const result = await local(actor, params.id, {
+      kind: 'favorites', threadId: params.threadId, changes: body.changes,
+    })
+    if (!result.ok) return sendApiError(reply, result.status, result.code.toUpperCase(), result.error)
+    return createApiResponse({ saved: true })
   })
 
   app.post('/api/v1/executors/:id/t3-sessions/:threadId/interrupt', async (request, reply) => {

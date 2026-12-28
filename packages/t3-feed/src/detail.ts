@@ -1,4 +1,4 @@
-import { phrases, toolCallLines, toolItemForDisplay, turnItemOutputText, type Item } from '../upstream/t3.js'
+import { phrases, toolCallLines, turnItemOutputText, type Item } from '../upstream/t3.js'
 import type { Words } from './words.js'
 
 /** What an opened tool row shows under itself. `prose` is Markdown, the rest is code. */
@@ -11,13 +11,14 @@ export type WorkDetail = {
 }
 const textOf = (value: unknown): string => (typeof value === 'string' ? value : '')
 
-export const workDetail = (raw: Item, { say }: Words): WorkDetail => {
-  if (raw.type === 'reasoning') return { prose: textOf(raw['text']) }
-  const item = toolItemForDisplay(raw)
+export const workDetail = (item: Item, { say }: Words): WorkDetail => {
+  if (item.type === 'reasoning') return { prose: textOf(item['text']) }
   if (item.type === 'file_change') return { output: textOf(item['diffStr']) || textOf(item['fileName']) }
   if (item.type === 'todo_list') {
     const steps = Array.isArray(item['steps']) ? item['steps'] as Array<{ text?: string; status?: string }> : []
-    return { prose: steps.map(({ status, text }) => `- [${status === 'completed' ? 'x' : ' '}] ${text ?? ''}`).join('\n') }
+    return {
+      prose: steps.map(({ status, text }) => `- [${status === 'completed' ? 'x' : ' '}] ${text ?? ''}`).join('\n'),
+    }
   }
   const call = item.type === 'command_execution' ? toolCallLines({ command: textOf(item['input']) })
     : item.type === 'dynamic_tool' ? toolCallLines({ args: item['input'] })

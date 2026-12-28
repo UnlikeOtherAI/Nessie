@@ -1,4 +1,5 @@
 import type { ChatModule } from '../../../../modules/nessie-chat/platform'
+import type { T3SessionAsk, T3Sessions } from '../t3-sessions'
 import type { HtmlPage, HtmlRequest } from './html-file'
 import type { DraftFile, WireframePlayer } from './wireframe'
 
@@ -14,8 +15,9 @@ type StartDesign = {
 }
 
 /**
- * Pages made elsewhere, read here and drawn by the native screens. Swift and Kotlin send one request at a time over
- * the app's own module and get one reply; nothing in a page is run and nothing it names is fetched.
+ * Pages and coding sessions made elsewhere, read here and drawn by the native screens. Swift and Kotlin send one
+ * request at a time over the app's own module and get one reply; nothing in a page is run and nothing it names is
+ * fetched.
  */
 type Request = { screen: string } & (
   | { action: 'openWireframe'; body: string; siblings: string[]; path?: string; close: string; draft?: DraftFile[] }
@@ -24,6 +26,7 @@ type Request = { screen: string } & (
   | { action: 'act'; name: string }
   | { action: 'answer'; name: string; value: string }
   | StartDesign
+  | { action: 'session'; ask: T3SessionAsk }
   | { action: 'leave' }
 )
 
@@ -31,6 +34,7 @@ export class DrawingService {
   /** The packages and HTML files that screens have open, by the screen's own name. */
   private readonly players = new Map<string, WireframePlayer>()
   private readonly pages = new Map<string, HtmlPage>()
+  private sessions: T3Sessions | null = null
 
   async run(request: Request): Promise<unknown> {
     switch (request.action) {
@@ -64,15 +68,22 @@ export class DrawingService {
       case 'act':
         return (this.players.get(request.screen) ?? this.pages.get(request.screen))?.act(request.name) ?? null
       case 'answer': return this.players.get(request.screen)?.answer(request.name, request.value) ?? null
+      case 'session': {
+        const { T3Sessions } = await import('../t3-sessions')
+        this.sessions ??= new T3Sessions()
+        return this.sessions.run(request.screen, request.ask)
+      }
       case 'leave':
+        this.sessions?.leave(request.screen)
         this.players.delete(request.screen)
         this.pages.delete(request.screen)
         return null
       default: return null
     }
   }
-  /** Releases cached wireframe players and HTML page DOMs when backgrounded or low on memory. */
+  /** Releases cached wireframe players, HTML page DOMs and coding sessions when backgrounded or low on memory. */
   clear(): void {
+    this.sessions?.clear()
     this.players.clear()
     this.pages.clear()
   }

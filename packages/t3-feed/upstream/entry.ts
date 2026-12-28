@@ -1,13 +1,14 @@
 // The parts of T3 Code that Nessie draws sessions from. `scripts/extract.mjs` bundles this against a T3 checkout.
 export { buildThreadFeed, createThreadFeedCache, deriveThreadFeedPresentation, feedReplyIsInProgress,
-  isContextCompactionActivityGroup, isContextHandoffActivityGroup, threadFeedCompactionLabels, workEntryRowLabel,
+  isContextCompactionActivityGroup, isContextHandoffActivityGroup, terminalAnswerIds, threadFeedCompactionLabels,
+  workEntryRowLabel,
 } from '@t3tools/client-runtime/work-log/thread-feed'
 export { buildTraitsTriggerDisplay, getPromptControlledTraits, getTraitSelectChange, selectableProviderOptionChoices,
 } from '@t3tools/client-runtime/model-traits'
-export { contextCompactionTokenCounts, resolveWorkEntryToolPresentation, toolItemForDisplay,
+export { contextCompactionTokenCounts, resolveWorkEntryToolPresentation,
 } from '@t3tools/client-runtime/work-log/presentation'
 export { toolCallLines, turnItemOutputText } from '@t3tools/client-runtime/work-log/item-detail'
-export { resolveHandoffEndpoints, resolveModelSwitchLabel } from '@t3tools/client-runtime/handoff'
+export { resolveHandoffEndpoints, resolveModelSwitchLabel, resolvePendingHandoff } from '@t3tools/client-runtime/handoff'
 export { resolveUserMessageDelivery, resolveUserMessageGrouping, resolveUserMessagePresentation,
 } from '@t3tools/client-runtime/user-message'
 export { formatWholeSecondsDuration } from '@t3tools/shared/orchestrationTimingCopy'

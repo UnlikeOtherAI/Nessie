@@ -87,6 +87,7 @@
    }
   ]
  ],
+ "\"Open thread\"": "Abrir hilo",
  "\"Cancelled\"": "Cancelada",
  "\"Copied\"": "Copiado",
  "\"Steer\"": "Redirigir",
@@ -8034,6 +8035,7 @@
  ],
  "\"Unavailable\"": "No disponible",
  "\"Show full message\"": "Mostrar el mensaje completo",
+ "\"Stop agent\"": "Detener agente",
  "[[\"title\"],\" \",[\"before\"],\" → \",[\"after\"],\" tokens\"]": [
   [
    "title"
@@ -8049,6 +8051,9 @@
   " tokens"
  ],
  "\"Context compaction\"": "Compactación del contexto",
+ "\"Copy message\"": "Copiar mensaje",
+ "\"Share response\"": "Compartir respuesta",
+ "\"Context handoff pending\"": "Traspaso de contexto pendiente",
  "[\"Remove from favorites: \",[\"provider\"],\", \",[\"model\"]]": [
   "Quitar de favoritos: ",
   [
@@ -8069,6 +8074,7 @@
    "model"
   ]
  ],
+ "\"Scroll to end\"": "Desplazarse al final",
  "\"Steer · waiting to be read\"": "Redirección · esperando a que se lea",
  "\"Steer waiting for the agent to read it after the running command finishes\"": "Redirección esperando a que el agente la lea cuando termine el comando en ejecución",
  "\"Stopped before the agent confirmed reading this. It may not have been delivered.\"": "Se detuvo antes de que el agente confirmara la lectura. Es posible que el mensaje no se haya entregado.",

@@ -220,6 +220,8 @@ export const icons = {
   collapse: { sf: 'arrow.down.right.and.arrow.up.left', material: 'fullscreen-exit' },
   soundOn: { sf: 'speaker.wave.2', material: 'volume-up' },
   soundOff: { sf: 'speaker.slash', material: 'volume-off' },
+  hammer: { sf: 'hammer', material: 'hardware' },
+  wrench: { sf: 'wrench', material: 'build' },
 } as const
 
 export type IconName = keyof typeof icons

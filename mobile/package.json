@@ -57,6 +57,7 @@
   "dependencies": {
     "@dr.pogodin/react-native-fs": "2.37.0",
     "@nessie/schemas": "workspace:*",
+    "@nessie/t3-feed": "workspace:*",
     "@nessie/error-reporting": "workspace:*",
     "@nessie/mobile-ui": "workspace:*",
     "@nessie/screen-bar": "workspace:*",

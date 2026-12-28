@@ -517,6 +517,7 @@
     "tickets": "Tickets in progress",
     "ticket": "{{title}}, {{status}}",
     "deepTest": "DeepTest",
+    "sessions": "Sessions",
     "t3Sessions": "T3 Sessions",
     "t3Off": "T3 sessions are off. Turn them on for a computer to see them here."
   },

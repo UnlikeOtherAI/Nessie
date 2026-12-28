@@ -2,8 +2,8 @@ import {
   contextCompactionTokenCounts, feedReplyIsInProgress, isCompactionCommandMessage, isContextCompactionActivityGroup,
   isContextHandoffActivityGroup, isThreadMoveMessage, phrases, resolveHandoffEndpoints, resolveModelSwitchLabel,
   resolveSubagentRowPresentation, resolveUserMessageDelivery, resolveUserMessageGrouping,
-  resolveUserMessageIntentBadge, resolveUserMessagePresentation, resolveWorkEntryToolPresentation, subagentCardElapsed, threadFeedCompactionLabels,
-  workEntryRowLabel, type Activity, type FeedEntry, type Item,
+  resolveUserMessageIntentBadge, resolveUserMessagePresentation, resolveWorkEntryToolPresentation,
+  subagentCardElapsed, threadFeedCompactionLabels, workEntryRowLabel, type Activity, type FeedEntry, type Item,
 } from '../upstream/t3.js'
 import type { Mark, Providers } from './providers.js'
 import type { Words } from './words.js'
@@ -54,6 +54,8 @@ const textOf = (value: unknown): string => (typeof value === 'string' ? value : 
 
 export type RowContext = {
   readonly words: Words; readonly providers: Providers; readonly runs: readonly unknown[]
+  /** The replies that end a response. Only those have a footer. */
+  readonly answers: ReadonlySet<string>
   /** The run still at work, if any. */
   readonly activeRun: string | null
   readonly now: number
@@ -109,7 +111,7 @@ const spoken = (entry: FeedEntry | undefined) => (
   entry?.type === 'message' && !isCompactionCommandMessage(entry.message) ? entry.message : undefined)
 
 const messageRow = (
-  entry: Extract<FeedEntry, { type: 'message' }>, { activeRun, providers, words }: RowContext,
+  entry: Extract<FeedEntry, { type: 'message' }>, { activeRun, answers, providers, words }: RowContext,
   previous: FeedEntry | undefined, next: FeedEntry | undefined,
 ): SessionRow => {
   const { say } = words
@@ -117,7 +119,7 @@ const messageRow = (
   const base = { id: entry.id, at: message.createdAt }
   if (message.role === 'assistant') {
     const working = feedReplyIsInProgress(message, { unsettledRunId: activeRun, runlessWorkActive: false })
-    return { kind: 'assistant', ...base, text: message.text, done: entry.terminalAssistant === true && !working }
+    return { kind: 'assistant', ...base, text: message.text, done: answers.has(message.id) && !working }
   }
   if (isThreadMoveMessage(message)) {
     return { kind: 'divider', id: entry.id, icon: 'moved', label: say(phrases.moved()), live: false, failed: false }

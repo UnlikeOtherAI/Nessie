@@ -5,6 +5,7 @@ import {
   groupExpansionId, type SidebarMenuGroup, type SidebarMenuItem, type SidebarMenuModel,
 } from '../../shared/sidebar-menu'
 import { DEEP_TEST_PATH } from '../deep-test/deep-test-paths'
+import { T3Mark } from './T3ProviderIcons'
 import { devTicketPath } from './work/DevWorkTable'
 import { stageReasonText, ticketKey } from './work/dev-work-words'
 
@@ -96,6 +97,9 @@ const pages = (input: DevMenuInput): SidebarMenuItem[] => [
     selection: input.currentPath === '/dev/machines' || input.currentPath.startsWith('/dev/computers/')
       || input.currentPath.startsWith('/dev/builds/')
       ? 'current' : undefined },
+  { id: 'dev-sessions', kind: 'row', label: input.t('nav.sessions'), leading: <T3Mark />,
+    testId: 'dev-sessions', to: '/dev/sessions',
+    selection: input.currentPath === '/dev/sessions' ? 'current' : undefined },
   { id: 'dev-builderella', kind: 'row', label: input.t('builderella.title'), leading: { icon: 'code' },
     testId: 'dev-builderella', to: '/dev/builderella',
     selection: input.currentPath === '/dev/builderella' ? 'current' : undefined },

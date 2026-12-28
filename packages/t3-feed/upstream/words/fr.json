@@ -87,6 +87,7 @@
    }
   ]
  ],
+ "\"Open thread\"": "Ouvrir le fil",
  "\"Cancelled\"": "Annulée",
  "\"Copied\"": "Copié",
  "\"Steer\"": "Réorienter",
@@ -7918,6 +7919,7 @@
  ],
  "\"Unavailable\"": "Indisponible",
  "\"Show full message\"": "Afficher le message complet",
+ "\"Stop agent\"": "Arrêter l’agent",
  "[[\"title\"],\" \",[\"before\"],\" → \",[\"after\"],\" tokens\"]": [
   [
    "title"
@@ -7933,6 +7935,9 @@
   " jetons"
  ],
  "\"Context compaction\"": "Compactage du contexte",
+ "\"Copy message\"": "Copier le message",
+ "\"Share response\"": "Partager la réponse",
+ "\"Context handoff pending\"": "Transfert de contexte en attente",
  "[\"Remove from favorites: \",[\"provider\"],\", \",[\"model\"]]": [
   "Retirer des favoris : ",
   [
@@ -7953,6 +7958,7 @@
    "model"
   ]
  ],
+ "\"Scroll to end\"": "Faire défiler jusqu’à la fin",
  "\"Steer · waiting to be read\"": "Réorientation · en attente de lecture",
  "\"Steer waiting for the agent to read it after the running command finishes\"": "Réorientation en attente : l’agent la lira une fois la commande en cours terminée",
  "\"Stopped before the agent confirmed reading this. It may not have been delivered.\"": "Arrêté avant que l’agent ne confirme la lecture. Le message n’a peut-être pas été remis.",

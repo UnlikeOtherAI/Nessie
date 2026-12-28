@@ -11,6 +11,7 @@ import { settingsMenu } from './navigation/menus/admin'
 import { clientsMenu, compareNames } from './navigation/menus/clients'
 import { NO_CLIENTS_DATA } from './navigation/menus/clients-data'
 import { devMenu } from './navigation/menus/dev'
+import { sessionsMenu } from './navigation/menus/dev-sessions'
 import { readData, ReadRefusedError, readTotal } from './navigation/read'
 
 const COPY = navigationCopy('en-GB')
@@ -37,8 +38,9 @@ const setUp = (read: (path: string) => Promise<unknown>, dev = names('dev', '/de
   let tick: (() => void) | null = null
   const menus = new MenuController({
     sources: {
-      '/comms': names('comms', '/comms'), '/dev': dev,
-      '/admin': names('admin', '/admin'), '/settings': names('settings', '/settings'),
+      '/comms': names('comms', '/comms'), '/dev': names('dev', '/dev'),
+      '/dev/sessions': names('dev-sessions', '/dev/sessions'),
+      '/admin': names('admin', '/admin'), '/settings': names('settings', '/settings'), [dev.root]: dev,
     },
     folds: {
       expanded: (menu, group, startsOpen) => folds.get(`${menu}/${group}`) ?? startsOpen,
@@ -157,8 +159,9 @@ test('one row is marked: the one that says most about the open screen', () => {
 })
 
 test('only the sections the core draws have a slot', () => {
-  const slots: (MenuSlot | null)[] = ['/comms', '/dev', '/admin', '/settings', '/channels', '/toString'].map(menuSlotOf)
-  assert.deepEqual(slots, ['/comms', '/dev', '/admin', '/settings', null, null])
+  const slots: (MenuSlot | null)[] = ['/comms', '/dev', '/dev/sessions', '/admin', '/settings', '/channels', '/toString']
+    .map(menuSlotOf)
+  assert.deepEqual(slots, ['/comms', '/dev', '/dev/sessions', '/admin', '/settings', null, null])
 })
 
 test('tickets that wait for the person come first in Dev, and an unknown stage is left out of the hint', async () => {
@@ -192,24 +195,34 @@ const devRead = (lists: unknown[]) => Object.assign(
   (path: string) => readData(() => Promise.resolve(answer(path.endsWith('/t3-sessions') ? lists : {})), path),
   { total: () => Promise.resolve(0) })
 
-test('the Dev menu opens a T3 session from the API on phone and tablet', async t => {
+test('Dev links to Sessions right below Machines, says how many wait, and lists no session itself', async () => {
   for (const besideList of [false, true]) {
-    await t.test(besideList ? 'tablet sidebar' : 'phone menu', async () => {
-      const target = '/dev/t3/m1/ask'
-      const { menus, opened } = setUp(devRead([T3_LIST]), devMenu)
-      menus.show({ ...SCENE, besideList, current: '/dev' }, ['/dev'])
-      await settled()
-      const row = (id: string) => menus.drawn('/dev')?.model.entries.find(entry => entry.id === id)
-      const order = menus.drawn('/dev')?.model.entries.map(entry => entry.id) ?? []
-      assert.equal(order[0], 'dev-t3')
-      assert.ok(row('dev-t3-m1/ask'))
-      assert.ok(order.indexOf('dev-t3-m1/ask') < order.indexOf('dev-tools'))
-      assert.equal(menus.press('/dev', row('dev-t3')?.commands[0]?.id ?? ''), true)
-      assert.equal(row('dev-t3-m1/ask'), undefined)
-      assert.equal(menus.press('/dev', row('dev-t3')?.commands[0]?.id ?? ''), true)
-      assert.equal(menus.press('/dev', row('dev-t3-m1/ask')?.commands[0]?.id ?? ''), true)
-      assert.deepEqual(opened, [target])
-    })
+    const { menus, opened } = setUp(devRead([T3_LIST]), devMenu)
+    menus.show({ ...SCENE, besideList, current: '/dev/t3/m1/ask' }, ['/dev'])
+    await settled()
+    const entries = menus.drawn('/dev')?.model.entries ?? []
+    const order = entries.map(entry => entry.id)
+    assert.equal(order[order.indexOf('dev-machines') + 1], 'dev-sessions')
+    assert.ok(!order.some(id => id.startsWith('dev-t3')))
+    const row = entries.find(({ id }) => id === 'dev-sessions')
+    assert.deepEqual([row?.title, row?.mark, row?.badge], [COPY.dev.sessions, 't3code', '1'])
+    // Beside its list, an open session belongs to Sessions.
+    assert.deepEqual(entries.filter(entry => entry.selected).map(entry => entry.id), besideList ? ['dev-sessions'] : [])
+    assert.equal(menus.press('/dev', row?.commands[0]?.id ?? ''), true)
+    assert.deepEqual(opened, ['/dev/sessions'])
+  }
+})
+
+test('the Sessions screen opens a T3 session from the API on phone and tablet', async () => {
+  for (const besideList of [false, true]) {
+    const { menus, opened } = setUp(devRead([T3_LIST]), sessionsMenu)
+    menus.show({ ...SCENE, besideList, current: '/dev/sessions' }, ['/dev/sessions'])
+    await settled()
+    const entries = menus.drawn('/dev/sessions')?.model.entries ?? []
+    assert.equal(entries[0]?.kind, 'filters')
+    const row = entries.find(({ id }) => id === 'dev-t3-m1/ask')
+    assert.equal(menus.press('/dev/sessions', row?.commands[0]?.id ?? ''), true)
+    assert.deepEqual(opened, ['/dev/t3/m1/ask'])
   }
 })
 
@@ -223,8 +236,8 @@ test('T3 project colours follow the icon override, independently of the thread s
     { ...session, id: 'emoji', projectIcon: { kind: 'emoji', emoji: '🌊' } },
   ]
   const source = { ...T3_LIST, snapshot: { ...T3_LIST.snapshot, rows } }
-  const data = await devMenu.read(devRead([source]), INPUT, undefined)
-  const { entries } = devMenu.draw(data, INPUT)
+  const data = await sessionsMenu.read(devRead([source]), INPUT, undefined)
+  const { entries } = sessionsMenu.draw(data, INPUT)
   const badge = (id: string) => {
     const entry = entries.find(row => row.id === 'dev-t3-m1/' + id)
     assert.equal(entry?.tone, 'approval')
@@ -237,18 +250,15 @@ test('T3 project colours follow the icon override, independently of the thread s
   assert.deepEqual(badge('emoji'), ['🌊', undefined])
 })
 
-test('the Dev list folds T3 sessions, counts who waits, and offers the row changes', async () => {
+test('the Sessions list marks who waits and offers the row changes', async () => {
   const input = { ...INPUT, expanded: () => true }
-  const data = await devMenu.read(devRead([T3_LIST]), input, undefined)
-  const { entries } = devMenu.draw(data, input)
-  const header = entries.find(({ id }) => id === 'dev-t3')
-  assert.equal(header?.count, '1')
-  assert.equal(header?.badge, '1')
+  const data = await sessionsMenu.read(devRead([T3_LIST]), input, undefined)
+  const { entries } = sessionsMenu.draw(data, input)
   const row = entries.find(({ id }) => id === 'dev-t3-m1/ask')
   assert.equal(row?.accessories?.[0]?.warning, true)
   assert.ok(row?.accessories?.some(item => item.icon === 'clock'))
   const settle = row?.context?.find(({ label }) => label === input.copy.dev.t3.organize.settle)
-  const write = devMenu.act?.(menuRequestCommand(settle?.id ?? ''), data, input)
+  const write = sessionsMenu.act?.(menuRequestCommand(settle?.id ?? ''), data, input)
   assert.equal(write?.path, '/api/v1/executors/m1/t3-sessions/ask/organize')
   assert.deepEqual(write?.body, { action: 'settle' })
   assert.equal(write?.refusal({ ok: true }), null)
@@ -256,47 +266,47 @@ test('the Dev list folds T3 sessions, counts who waits, and offers the row chang
   assert.ok(entries.some(({ id }) => id === 'dev-t3-settled'))
 })
 
-test('Dev reads the API array, searches every shelf, and forgets filters on a team switch', async () => {
+test('Sessions reads the API array, searches every shelf, and forgets filters on a team switch', async () => {
   const other = { ...T3_LIST, executorId: 'm2', label: 'Laptop', snapshot: { environmentId: 'e2', rows: [{
     id: 'remote', updatedAt: '2026-12-03T12:00:00Z', projectTitle: 'Store', branch: 'fix/cart',
     title: 'Checkout', provider: 'codex', pullRequestCount: 2, pinned: true,
   }] } }
   const main = { ...T3_LIST, snapshot: { ...T3_LIST.snapshot, rows: T3_LIST.snapshot.rows.map(row =>
     ({ ...row, projectTitle: 'Shop' })) } }
-  const { menus, tick } = setUp(devRead([main, other, { ...other, serviceOnly: true, executorId: 'private' }]), devMenu)
-  const entries = () => menus.drawn('/dev')?.model.entries ?? []
+  const { menus, tick } = setUp(devRead([main, other, { ...other, serviceOnly: true, executorId: 'private' }]), sessionsMenu)
+  const entries = () => menus.drawn('/dev/sessions')?.model.entries ?? []
   const rows = () => entries().filter(row => row.kind === 'row').map(row => row.title)
-  menus.show(SCENE, ['/dev'])
+  menus.show(SCENE, ['/dev/sessions'])
   await settled()
   assert.deepEqual(rows(), ['Checkout', 'Waits'])
   const first = entries().find(row => row.title === 'Checkout')
   assert.equal(first?.accessories?.find(item => item.icon === 'merge')?.text, '2')
   assert.equal(first?.accessories?.find(item => item.icon === 'bot')?.label, 'codex')
-  assert.equal(menus.press('/dev', 'filter:machine:private'), false)
-  assert.equal(menus.press('/dev', 'filter:machine', 'private'), false)
-  assert.ok(menus.press('/dev', 'filter:machine:m1'))
+  assert.equal(menus.press('/dev/sessions', 'filter:machine:private'), false)
+  assert.equal(menus.press('/dev/sessions', 'filter:machine', 'private'), false)
+  assert.ok(menus.press('/dev/sessions', 'filter:machine:m1'))
   assert.deepEqual(rows(), ['Waits', 'Done'])
-  menus.press('/dev', 'filter:project:Store')
+  menus.press('/dev/sessions', 'filter:project:Store')
   assert.ok(entries().some(row => row.id === 'dev-t3-none'))
-  menus.press('/dev', 'filter:machine:')
-  menus.press('/dev', 'filter:search', 'FIX/cart')
+  menus.press('/dev/sessions', 'filter:machine:')
+  menus.press('/dev/sessions', 'filter:search', 'FIX/cart')
   assert.deepEqual(rows(), ['Checkout'])
-  menus.press('/dev', 'filter:project:')
-  menus.press('/dev', 'filter:search', 'done')
+  menus.press('/dev/sessions', 'filter:project:')
+  menus.press('/dev/sessions', 'filter:search', 'done')
   tick()
   await settled()
   assert.deepEqual(rows(), ['Done'])
-  menus.show({ ...SCENE, session: { ...SCENE.session, generation: 'other-team' } }, ['/dev'])
+  menus.show({ ...SCENE, session: { ...SCENE.session, generation: 'other-team' } }, ['/dev/sessions'])
   await settled()
   assert.deepEqual(rows(), ['Checkout', 'Waits'])
 })
 
-test('Dev can keep the session list offline but drops it as soon as the server refuses access', async () => {
-  const previous = await devMenu.read(devRead([T3_LIST]), INPUT, undefined)
-  const read = (error: Error) => devMenu.read(Object.assign(() => Promise.reject(error), {
+test('Sessions keeps its list offline but drops it as soon as the server refuses access', async () => {
+  const previous = await sessionsMenu.read(devRead([T3_LIST]), INPUT, undefined)
+  const read = (error: Error) => sessionsMenu.read(Object.assign(() => Promise.reject(error), {
     total: () => Promise.resolve(0),
   }), INPUT, previous)
-  const listed = async (error: Error) => ids(devMenu.draw(await read(error), INPUT)).includes('dev-t3-m1/ask')
+  const listed = async (error: Error) => ids(sessionsMenu.draw(await read(error), INPUT)).includes('dev-t3-m1/ask')
   assert.ok(await listed(new Error('offline')))
   for (const status of [401, 403, 404, 410]) assert.equal(await listed(new ReadRefusedError(status, null)), false)
 })
@@ -305,24 +315,24 @@ test('a folded archive pages beyond 15 rows, restores, and keeps the selected ro
   const archived = Array.from({ length: 18 }, (_, i) => ({
     id: 'old-' + i, title: 'Previous ' + i, archived: true, canOrganize: true, updatedAt: '2026-12-01T10:00:00Z',
   }))
-  const { menus } = setUp(devRead([{ ...T3_LIST, snapshot: { ...T3_LIST.snapshot, rows: archived } }]), devMenu)
-  menus.show({ ...SCENE, besideList: true, current: '/dev/t3/m1/old-9' }, ['/dev'])
+  const { menus } = setUp(devRead([{ ...T3_LIST, snapshot: { ...T3_LIST.snapshot, rows: archived } }]), sessionsMenu)
+  menus.show({ ...SCENE, besideList: true, current: '/dev/t3/m1/old-9' }, ['/dev/sessions'])
   await settled()
-  const rows = () => menus.drawn('/dev')?.model.entries.filter(row => row.id.startsWith('dev-t3-m1/')) ?? []
+  const rows = () => menus.drawn('/dev/sessions')?.model.entries.filter(row => row.id.startsWith('dev-t3-m1/')) ?? []
   assert.equal(rows().length, 0)
-  menus.press('/dev', 'fold:dev-t3-archived')
+  menus.press('/dev/sessions', 'fold:dev-t3-archived')
   assert.equal(rows().length, 15)
-  assert.ok(menus.press('/dev', 'filter:dev-t3-archived', '1'))
+  assert.ok(menus.press('/dev/sessions', 'filter:dev-t3-archived', '1'))
   assert.equal(rows().length, 18)
   const selected = rows().find(row => row.selected)
   assert.equal(selected?.title, 'Previous 9')
   assert.equal(selected?.context?.[0]?.label, COPY.dev.t3.organize.restore)
 })
 
-test('the Dev list says that T3 sessions are off', async () => {
+test('the Sessions list says that T3 sessions are off', async () => {
   const input = { ...INPUT, expanded: () => true }
-  const data = await devMenu.read(devRead([{ ...T3_LIST, enabled: false, snapshot: null }]), input, undefined)
-  const note = devMenu.draw(data, input).entries.find(({ id }) => id === 'dev-t3-empty')
+  const data = await sessionsMenu.read(devRead([{ ...T3_LIST, enabled: false, snapshot: null }]), input, undefined)
+  const note = sessionsMenu.draw(data, input).entries.find(({ id }) => id === 'dev-t3-empty')
   assert.equal(note?.title, input.copy.dev.t3.off)
 })
 

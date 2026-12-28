@@ -238,12 +238,21 @@ export class Models {
     }
   }
 
-  /** The selection after pressing a model, keeping the session's own options where the model has them. */
+  /** The selection after pressing a model; the session's own model gets back the options it has there. */
   pick(key: string): Selection | null {
     const option = this.options.find((candidate) => candidate.key === key && !candidate.isUnavailable)
     if (!option) return null
     const stored = this.request.stored ?? this.request.selection
     return stored ? withStoredThreadModelOptions(option, stored) : option.selection
+  }
+
+  /** The permission mode a picked model runs in: the session's own, or the nearest one the model has. */
+  modeFor(key: string): string {
+    const { runtimeMode = '' } = this.request
+    const option = this.options.find((candidate) => candidate.key === key)
+    return runtimeMode && option
+      ? compatibleRuntimeModeForChoices(runtimeMode, runtimeModeChoicesForSupportedModes(option.supportedRuntimeModes))
+      : runtimeMode
   }
 
   setOption(id: string, value: string | boolean): Selection | null {

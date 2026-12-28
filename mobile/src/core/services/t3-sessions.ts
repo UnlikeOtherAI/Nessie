@@ -1,0 +1,130 @@
+import {
+  Session, wordsFor, type Catalog, type FavoriteChange, type ModelButton, type ModelPicker, type ModelRequest,
+  type OlderProvider, type SessionInput, type SessionLabels, type SessionRow, type SessionRun, type WorkDetail,
+} from '@nessie/t3-feed'
+
+type Message = { id: string; kind: string; text: string; at: string | null }
+/** A message sent from this phone that the computer has not reported back yet. */
+type Sent = { id: string; text: string; at: string; note?: string }
+/** What the phone has of a session: its merged history and the runs. */
+type Detail = { items: SessionInput['items']; runs: SessionRun[]; messages: Message[] }
+type Models = { catalog?: Catalog | null; providers: OlderProvider[] }
+
+export type T3SessionAsk = { locale: string; request: ModelRequest } & (
+  /** `detail` and `models` come along when they changed. Without ones to draw from the answer is null. */
+  | { kind: 'rows'; detail?: Detail; models?: Models; open: string[]; sent: Sent[] }
+  | { kind: 'work'; item: Parameters<Session['detail']>[0] }
+  | { kind: 'working'; since: string }
+  | { kind: 'picker' }
+  | { kind: 'pick'; key: string }
+  | { kind: 'option'; id: string; value: string | boolean }
+  | { kind: 'star'; key: string }
+)
+export type T3SessionDrawing = {
+  rows: SessionRow[]
+  button: ModelButton
+  labels: SessionLabels
+  workingSince?: string
+  agents?: string
+}
+/** What the composer has chosen. `save` means the session has it at once, without waiting for a message. */
+export type T3SessionChoice = { selection: ModelRequest['selection']; runtimeMode: string; save: boolean }
+
+/** How many seconds of "Working for 1m 12s" are said at once, so that a clock need not ask each second. */
+const SECONDS = 60
+
+const plain = ({ id, kind, text, at }: Message, last: boolean): SessionRow => {
+  const base = { id, text, at: at ?? '' }
+  if (kind === 'user') return { kind: 'user', ...base, grouped: false }
+  if (kind === 'assistant') return { kind: 'assistant', ...base, done: last }
+  return { kind: 'work', id, item: '', label: text, icon: 'message', failed: false, live: false, opens: false }
+}
+
+class OpenSession {
+  private detail: Detail | null = null
+  private models: Models | null = null
+
+  constructor(private readonly session: Session) {}
+
+  answer(ask: T3SessionAsk): unknown {
+    const { request } = ask
+    switch (ask.kind) {
+      case 'rows': return this.rows(ask)
+      case 'work': return this.session.detail(ask.item) satisfies WorkDetail
+      case 'working': return this.working(ask.since)
+      case 'picker': return this.models && this.modelsFor(request).picker() satisfies ModelPicker
+      case 'star': return this.models && this.modelsFor(request).star(ask.key) satisfies readonly FavoriteChange[]
+      case 'pick': {
+        if (!this.models) return null
+        const models = this.modelsFor(request)
+        const selection = models.pick(ask.key)
+        return selection && this.choice(request, selection, models.modeFor(ask.key))
+      }
+      case 'option': {
+        if (!this.models) return null
+        if (ask.id === 'runtimeMode') {
+          return { selection: request.selection, runtimeMode: String(ask.value), save: false } satisfies T3SessionChoice
+        }
+        const selection = this.modelsFor(request).setOption(ask.id, ask.value)
+        return selection && this.choice(request, selection, request.runtimeMode ?? '')
+      }
+    }
+  }
+
+  private modelsFor(request: ModelRequest) { return this.session.models(request, this.models ?? undefined) }
+
+  /** T3 keeps another account's model a draft until a message goes to it, because that hands the session over. */
+  private choice(request: ModelRequest, selection: NonNullable<ModelRequest['selection']>, runtimeMode: string) {
+    const held = Boolean(this.models?.catalog)
+    const save = held && selection.instanceId === request.stored?.instanceId
+    return { selection, runtimeMode, save } satisfies T3SessionChoice
+  }
+
+  private rows({ detail, models, open, request, sent }: Extract<T3SessionAsk, { kind: 'rows' }>) {
+    this.detail = detail ?? this.detail
+    this.models = models ?? this.models
+    if (!this.detail || !this.models) return null
+    const { items, messages, runs } = this.detail
+    const view = this.session.view({ ...this.models, items, runs, open, selection: request.selection })
+    const rows = items.length ? [...view.rows] : messages.map((message, index) => (
+      plain(message, messages[index + 1]?.kind !== 'assistant')))
+    const known = new Set([
+      ...messages.map(({ id }) => id), ...items.flatMap(({ item }) => [item.id, String(item['messageId'] ?? '')]),
+    ])
+    const waiting = sent.filter(({ id }) => !known.has(id))
+      .map((message): SessionRow => ({ kind: 'user', grouped: false, ...message }))
+    // The coming handoff stays the last thing above the composer.
+    rows.splice(rows.at(-1)?.id === 'handoff-pending' ? rows.length - 1 : rows.length, 0, ...waiting)
+    return {
+      ...view, rows, button: this.modelsFor(request).button(), labels: this.session.labels(),
+    } satisfies T3SessionDrawing
+  }
+
+  private working(since: string) {
+    const from = Math.max(0, Math.floor((Date.now() - Date.parse(since)) / 1000))
+    const start = Date.parse(since)
+    return { from, says: Array.from({ length: SECONDS }, (_, index) => (
+      this.session.working(since, start + (from + index) * 1000))) }
+  }
+}
+
+/**
+ * T3 Code's own rules for a session, run for the screens that draw one: which rows there are, what a tool did, and
+ * which models may be picked. SwiftUI and Compose ask by their screen's name and draw what comes back.
+ */
+export class T3Sessions {
+  private readonly open = new Map<string, { locale: string; session: Promise<OpenSession> }>()
+
+  async run(screen: string, ask: T3SessionAsk): Promise<unknown> {
+    const { locale } = ask
+    let held = this.open.get(screen)
+    if (held?.locale !== locale) {
+      held = { locale, session: wordsFor(locale).then(words => new OpenSession(new Session(words))) }
+      this.open.set(screen, held)
+    }
+    return (await held.session).answer(ask)
+  }
+
+  leave(screen: string): void { this.open.delete(screen) }
+  clear(): void { this.open.clear() }
+}

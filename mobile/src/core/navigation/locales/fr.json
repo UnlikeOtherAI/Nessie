@@ -133,6 +133,7 @@
     "title": "Dev",
     "work": "Travail",
     "machines": "Machines",
+    "sessions": "Sessions",
     "builderella": "Builderella",
     "ci": "Échecs CI",
     "deepTest": "DeepTest",
@@ -172,10 +173,8 @@
       "queued": "En file d’attente",
       "pinned_elsewhere": "Une autre machine est choisie pour lui"
     },
-    "t3Sessions": "Sessions T3",
     "untitled": "Session sans titre",
     "t3": {
-      "tools": "Travail et outils",
       "search": "Rechercher des sessions",
       "computers": "Tous les ordinateurs",
       "projects": "Tous les projets",

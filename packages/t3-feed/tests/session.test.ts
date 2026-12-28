@@ -1,0 +1,136 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { Session, wordsFor, type SessionInput, type SessionRow } from '../src/index.js'
+import { exampleCatalog, exampleSession } from './example.js'
+
+const now = Date.UTC(2026, 11, 28, 9, 14)
+const open = async (locale = 'en') => new Session(await wordsFor(locale))
+const kinds = (rows: readonly SessionRow[]) => rows.map(({ kind }) => kind)
+const rowsOf = async (change: Partial<SessionInput> = {}, locale?: string) => (
+  (await open(locale)).view({ ...exampleSession(), ...change }, now).rows)
+const find = <Kind extends SessionRow['kind']>(rows: readonly SessionRow[], kind: Kind) => {
+  const row = rows.find((candidate) => candidate.kind === kind)
+  assert.ok(row, `no ${kind} row`)
+  return row as Extract<SessionRow, { kind: Kind }>
+}
+
+test('finished work is one line until a person opens it', async () => {
+  const closed = await rowsOf()
+  assert.deepEqual(kinds(closed), [
+    'user', 'fold', 'assistant', 'divider', 'divider', 'user', 'fold', 'assistant', 'thinking',
+  ])
+  const fold = find(closed, 'fold')
+  assert.equal(fold.label, 'Worked for 10m 0s')
+  assert.equal(fold.agents, '1 agent')
+
+  const opened = await rowsOf({ open: ['run-1'] })
+  assert.deepEqual(kinds(opened).slice(1, 6), ['fold', 'assistant', 'tools', 'subagent', 'assistant'])
+  const tools = find(opened, 'tools')
+  assert.equal(tools.label, 'Ran 2 commands')
+  assert.equal(tools.failed, true)
+
+  const group = await rowsOf({ open: ['run-1', tools.group] })
+  const work = group.filter((row) => row.kind === 'work')
+  assert.deepEqual(work.map(({ failed, icon, label }) => ({ failed, icon, label })), [
+    { failed: false, icon: 'command', label: 'cat login.ts' }, { failed: true, icon: 'command', label: 'npm test' },
+  ])
+})
+
+test('only the reply that ends a finished response has a footer', async () => {
+  const rows = await rowsOf({ open: ['run-1'] })
+  assert.deepEqual(rows.flatMap((row) => (row.kind === 'assistant' ? [row.done] : [])), [false, true, false])
+})
+
+test('a compaction and a handoff are dividers', async () => {
+  const [compaction, handoff] = (await rowsOf()).filter((row) => row.kind === 'divider')
+  assert.equal(compaction?.label, 'Context compacted 237K → 47K tokens')
+  assert.deepEqual(handoff?.from, [{ driver: 'codex', label: 'Codex', name: '6.3 Astra' }])
+  assert.deepEqual(handoff?.to, {
+    driver: 'claudeAgent', label: 'Claude Work', name: 'Opus 5.6', initials: 'CW', color: '#7c3aed',
+  })
+})
+
+test('a model of another account is announced as the coming handoff, one of the same account is not', async () => {
+  const away = (await rowsOf({ selection: { instanceId: 'codex', model: 'gpt-6.3-astra' } })).at(-1)
+  assert.equal(away?.kind === 'divider' && away.label, 'Context handoff pending')
+  assert.equal(away?.kind === 'divider' && away.to?.name, '6.3 Astra')
+  const stay = await rowsOf({ selection: { instanceId: 'claude-work', model: 'claude-sonnet-5-6' } })
+  assert.equal(stay.at(-1)?.kind, 'thinking')
+})
+
+test('the pill counts the agents of the last turn and any that still work', async () => {
+  const session = await open()
+  const { items, runs, ...rest } = exampleSession()
+  const first = { ...rest, items: items.slice(0, 6), runs: runs.slice(0, 1) }
+  assert.equal(session.view(first, now).agents, '1 done')
+  assert.equal(session.view({ ...rest, items, runs }, now).agents, undefined)
+  const busy = items.map((row) => (
+    row.item.type === 'subagent' ? { ...row, item: { ...row.item, status: 'running', completedAt: null } } : row))
+  assert.equal(session.view({ ...rest, items: busy, runs }, now).agents, '1/1')
+})
+
+test('rows that did not change keep their object, so a screen redraws only what did', async () => {
+  const session = await open()
+  const first = session.view(exampleSession(), now)
+  assert.deepEqual(session.view(exampleSession(), now), first)
+})
+
+test('an opened tool says what ran, what it printed and how it ended', async () => {
+  const session = await open()
+  const [, , , failed] = exampleSession().items
+  assert.ok(failed)
+  assert.deepEqual(session.detail(failed.item), { command: 'npm test', output: 'one failed', exit: 1 })
+})
+
+test('the words follow the language of the reader', async () => {
+  const german = find(await rowsOf({}, 'de'), 'fold')
+  assert.notEqual(german.label, 'Worked for 10m 0s')
+  for (const locale of ['cs', 'de', 'es', 'fr', 'it']) {
+    const session = await open(locale)
+    const labels = Object.entries(session.labels())
+    const english = (await open()).labels()
+    assert.deepEqual(labels.filter(([name, label]) => label === english[name as keyof typeof english]), [], locale)
+  }
+})
+
+test('the model list is what the computer offers, with its favourites first', async () => {
+  const models = (await open()).models({
+    selection: { instanceId: 'claude-work', model: 'claude-opus-5-6', options: [{ id: 'effort', value: 'xhigh' }] },
+    runtimeMode: 'full-access',
+  }, { catalog: exampleCatalog() })
+  const picker = models.picker()
+  assert.equal(picker.rail, 'favorites')
+  assert.deepEqual(picker.tabs.map(({ key }) => key), ['favorites', 'codex', 'claudeAgent', 'claude-work'])
+  assert.deepEqual(picker.rows.map(({ label }) => label), ['Favorites', 'Claude Opus 5.6'])
+  assert.deepEqual(picker.options.rows.map(({ id }) => id), ['effort', 'runtimeMode'])
+  const { initials, name, summary } = picker.button
+  assert.deepEqual([name, summary, initials], ['Opus 5.6', 'Extra High', 'CW'])
+})
+
+test('picking a model gives it the options the session has for it, and a star names the saved favourite', async () => {
+  const selection = { instanceId: 'claude-work', model: 'claude-opus-5-6', options: [{ id: 'effort', value: 'xhigh' }] }
+  const models = (await open()).models({ selection, runtimeMode: 'auto' }, { catalog: exampleCatalog() })
+  // T3 remembers options per model, so another model starts with its own.
+  assert.deepEqual(models.pick('claude-work:claude-sonnet-5-6'), {
+    instanceId: 'claude-work', model: 'claude-sonnet-5-6',
+  })
+  assert.deepEqual(models.pick('claude-work:claude-opus-5-6'), selection)
+  assert.equal(models.modeFor('claude-work:claude-sonnet-5-6'), 'auto')
+  assert.deepEqual(models.setOption('effort', 'high')?.options, [{ id: 'effort', value: 'high' }])
+  assert.deepEqual(models.star('claude-work:claude-opus-5-6'), [
+    { provider: 'claude-work', model: 'claude-opus-5-6', favorite: false },
+  ])
+  assert.equal(models.star('codex:gpt-6.3-astra')[0]?.favorite, true)
+})
+
+test('a computer older than the catalogue still lists its models, without stars or options', async () => {
+  const picker = (await open()).models({ selection: { instanceId: 'codex', model: 'gpt-6.3-astra' } }, {
+    providers: [
+      { provider: 'codex', models: ['gpt-6.3-astra'] }, { provider: 'claudeAgent', models: ['claude-opus-5-6'] },
+    ],
+  }).picker()
+  assert.equal(picker.stars, false)
+  assert.equal(picker.rail, 'codex')
+  assert.equal(picker.options.rows.length, 0)
+  assert.equal(picker.button.driver, 'codex')
+})

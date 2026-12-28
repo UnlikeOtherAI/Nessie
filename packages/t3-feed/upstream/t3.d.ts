@@ -45,9 +45,7 @@ export type FeedMessage = {
 }
 type Base = { readonly id: string; readonly createdAt: string; readonly runId: string | null }
 export type FeedEntry =
-  | Base & {
-    readonly type: 'message'; readonly message: FeedMessage; readonly terminalAssistant?: boolean
-  }
+  | Base & { readonly type: 'message'; readonly message: FeedMessage }
   | Base & {
     readonly type: 'activity-group'; readonly activities: readonly Activity[]
     readonly agentToggle?: { readonly groupId: string; readonly count: number; readonly expanded: boolean }
@@ -66,7 +64,8 @@ export type FeedEntry =
   | Base & { readonly type: 'viewed-images'; readonly images: ReadonlyArray<{ readonly path: string }> }
   | Base & { readonly type: 'thinking' | 'html-render' | 'home-widget' | 'mcp-app' }
 export type LatestRun = {
-  readonly runId: string; readonly status: string; readonly startedAt: string | null; readonly completedAt: string | null
+  readonly runId: string; readonly status: string
+  readonly startedAt: string | null; readonly completedAt: string | null
 }
 export type FeedCache = { readonly __feedCache: true }
 
@@ -107,6 +106,7 @@ export function deriveThreadFeedPresentation(
     toolCallVisibility: string; revealedMessageId: string | null; hasSubagents?: boolean
   }, resolve: Resolve, locale: string,
 ): FeedEntry[]
+export function terminalAnswerIds(feed: readonly FeedEntry[]): ReadonlySet<string>
 export function feedReplyIsInProgress(
   message: FeedMessage, state: { unsettledRunId: string | null; runlessWorkActive: boolean },
 ): boolean
@@ -122,7 +122,6 @@ export function contextCompactionTokenCounts(
 export function resolveWorkEntryToolPresentation(
   entry: Entry, status: undefined, resolve: Resolve,
 ): { readonly icon: string; readonly displayName: string } | null
-export function toolItemForDisplay(item: Item): Item
 export function toolCallLines(input: { command?: string; args?: unknown }): {
   readonly command: string | null; readonly argsText: string | null
   readonly args: ReadonlyArray<{ readonly key: string; readonly text: string }> | null
@@ -132,6 +131,10 @@ export function resolveHandoffEndpoints(item: Item, runs: readonly unknown[]): {
   readonly from: ReadonlyArray<{ readonly instanceId: string; readonly model?: string }>
   readonly to: { readonly instanceId: string; readonly model?: string }
 }
+export function resolvePendingHandoff(
+  projection: { readonly runs: readonly unknown[]; readonly visibleTurnItems: readonly ItemRow[] },
+  selection: Selection | null | undefined, providers: readonly unknown[],
+): ReturnType<typeof resolveHandoffEndpoints> | null
 export function resolveModelSwitchLabel(change: unknown, providers: readonly unknown[]): string | null
 export function resolveUserMessagePresentation(message: FeedMessage): {
   readonly text: string; readonly attribution: 'automation' | 'agent' | 't3code' | 'guest' | null
@@ -204,6 +207,7 @@ type Phrase = () => Message
 export const phrases: {
   readonly activeAgents: (count: number) => Message
   readonly agents: (count: number) => Message
+  readonly agentsDone: (count: number) => Message
   readonly showMore: (count: number) => Message
   readonly workingFor: (duration: string) => Message
   readonly addFavorite: (provider: string, model: string) => Message
@@ -214,4 +218,5 @@ export const phrases: {
   | 'thinking' | 'noOutput' | 'options' | 'favorites' | 'runtime' | 'defaultModel' | 'legacyModel' | 'unavailableModel'
   | 'olderLess' | 'olderMore'
   | 'noMatches' | 'noFavorites' | 'noModels' | 'findModel' | 'chooseModel' | 'askAnything' | 'copied'
-  | 'showFullMessage', Phrase>>
+  | 'showFullMessage' | 'handoffPending' | 'copyMessage' | 'shareResponse' | 'openThread' | 'scrollToEnd'
+  | 'stopAgent', Phrase>>

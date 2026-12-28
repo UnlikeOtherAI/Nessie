@@ -517,6 +517,7 @@
     "tickets": "Tickets in Arbeit",
     "ticket": "{{title}}, {{status}}",
     "deepTest": "DeepTest",
+    "sessions": "Sitzungen",
     "t3Sessions": "T3-Sitzungen",
     "t3Off": "T3-Sitzungen sind ausgeschaltet. Schalten Sie sie für einen Computer ein, um sie hier zu sehen."
   },

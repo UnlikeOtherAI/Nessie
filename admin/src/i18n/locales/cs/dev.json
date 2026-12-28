@@ -522,6 +522,7 @@
     "tickets": "Tikety v práci",
     "ticket": "{{title}}, {{status}}",
     "deepTest": "DeepTest",
+    "sessions": "Relace",
     "t3Sessions": "Relace T3",
     "t3Off": "Relace T3 jsou vypnuté. Zapněte je u počítače, abyste je zde viděli."
   },

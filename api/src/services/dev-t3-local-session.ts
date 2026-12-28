@@ -82,6 +82,16 @@ export function activeRunIdFromProjection(projection: Record<string, unknown> | 
   return null
 }
 
+function summarizeModelSelection(value: unknown) {
+  const selection = asRecord(value)
+  if (typeof selection?.model !== 'string') return null
+  return {
+    instanceId: typeof selection.instanceId === 'string' ? selection.instanceId : null,
+    model: selection.model,
+    ...(Array.isArray(selection.options) ? { options: selection.options as unknown[] } : {}),
+  }
+}
+
 export function summarizeT3Runs(projection: Record<string, unknown> | null) {
   const runs = Array.isArray(projection?.runs) ? projection.runs : []
   return runs.flatMap(entry => {
@@ -92,7 +102,10 @@ export function summarizeT3Runs(projection: Record<string, unknown> | null) {
       status: run.status,
       ordinal: typeof run.ordinal === 'number' ? run.ordinal : 0,
       requestedAt: typeof run.requestedAt === 'string' ? run.requestedAt : null,
+      startedAt: typeof run.startedAt === 'string' ? run.startedAt : null,
       completedAt: typeof run.completedAt === 'string' ? run.completedAt : null,
+      providerInstanceId: typeof run.providerInstanceId === 'string' ? run.providerInstanceId : null,
+      modelSelection: summarizeModelSelection(run.modelSelection),
     }]
   })
 }
@@ -100,7 +113,6 @@ export function summarizeT3Runs(projection: Record<string, unknown> | null) {
 export function summarizeT3Thread(projection: Record<string, unknown> | null) {
   const thread = asRecord(projection?.thread)
   if (!thread || typeof thread.id !== 'string') return null
-  const modelSel = asRecord(thread.modelSelection)
   return {
     id: thread.id,
     title: typeof thread.title === 'string' ? thread.title : '',
@@ -108,12 +120,7 @@ export function summarizeT3Thread(projection: Record<string, unknown> | null) {
     branch: typeof thread.branch === 'string' ? thread.branch : null,
     worktreePath: typeof thread.worktreePath === 'string' ? thread.worktreePath : null,
     providerInstanceId: typeof thread.providerInstanceId === 'string' ? thread.providerInstanceId : null,
-    modelSelection: modelSel && typeof modelSel.model === 'string'
-      ? {
-          instanceId: typeof modelSel.instanceId === 'string' ? modelSel.instanceId : null,
-          model: modelSel.model,
-        }
-      : null,
+    modelSelection: summarizeModelSelection(thread.modelSelection),
     runtimeMode: typeof thread.runtimeMode === 'string' ? thread.runtimeMode : null,
     interactionMode: typeof thread.interactionMode === 'string' ? thread.interactionMode : null,
   }

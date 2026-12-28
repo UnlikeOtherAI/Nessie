@@ -133,6 +133,7 @@
     "title": "Vývoj",
     "work": "Práce",
     "machines": "Stroje",
+    "sessions": "Relace",
     "builderella": "Builderella",
     "ci": "Neúspěšné kontroly CI",
     "deepTest": "DeepTest",
@@ -172,10 +173,8 @@
       "queued": "Ve frontě",
       "pinned_elsewhere": "Je pro něj vybrán jiný stroj"
     },
-    "t3Sessions": "Relace T3",
     "untitled": "Relace bez názvu",
     "t3": {
-      "tools": "Práce a nástroje",
       "search": "Hledat relace",
       "computers": "Všechny počítače",
       "projects": "Všechny projekty",

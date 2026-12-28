@@ -177,7 +177,8 @@ export class StackPublisher implements ScenePresenter {
       if (!menu) continue
       const message = {
         t: 'menu', owner: slot, generation: state.generation, revision: menu.revision, model: menu.model,
-        own: state.layout.besideList || slot === clientsColumnOf(state),
+        // Dev's sessions are a screen of the stack on an iPad too, so only the section's own list fills the column.
+        own: slot === (state.layout.besideList ? padListOf(state).slot : clientsColumnOf(state)),
       } as const
       // The rows are not compared again: a changed list has a new revision.
       this.tell(`menu${slot}`, message, `${menu.revision} ${String(message.own)}`)

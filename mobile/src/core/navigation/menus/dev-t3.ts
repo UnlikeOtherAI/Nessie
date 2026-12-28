@@ -8,15 +8,16 @@ import { knownT3ThreadGroups, t3NeedsYou, t3OpenGroups } from '../../../../../ad
 import { counted, fill } from '../copy'
 import type { MenuIcon } from '../menu-icons'
 import {
-  actCommand, menuFold, menuRow, openCommand, type MenuAction, type MenuEntry, type MenuInput, type MenuWrite,
+  actCommand, menuFold, menuRow, openCommand, type MenuAction, type MenuEntry, type MenuInput, type MenuRead,
+  type MenuWrite,
 } from '../menu-model'
-import { fieldsOf, rowsOf, textOf } from '../read'
+import { fieldsOf, ReadRefusedError, rowsOf, textOf } from '../read'
 import { threadFilters } from './dev-t3-filters'
 
 const SHELF_PAGE = 15
 
 /** Every computer's last T3 list, keeping only what has the shape the web's partition reads. */
-export const t3ListsIn = (value: unknown): T3SessionList[] => rowsOf(value).flatMap(list => {
+const t3ListsIn = (value: unknown): T3SessionList[] => rowsOf(value).flatMap(list => {
   if (!textOf(list.executorId)) return []
   const snapshot = fieldsOf(list.snapshot)
   const rows = rowsOf(snapshot.rows).filter(row => textOf(row.id) && textOf(row.updatedAt))
@@ -25,6 +26,17 @@ export const t3ListsIn = (value: unknown): T3SessionList[] => rowsOf(value).flat
     snapshot: list.snapshot ? { ...snapshot, environmentId: textOf(snapshot.environmentId), rows } : null,
   } as unknown as T3SessionList]
 })
+
+/** The last lists stay while a computer or the server cannot be reached, and go once the server refuses them. */
+export const readT3Lists = async (get: MenuRead, previous: T3SessionList[] | undefined): Promise<T3SessionList[]> => {
+  try {
+    return t3ListsIn(await get('/api/v1/executors/dev/machines/t3-sessions'))
+  } catch (error) {
+    if (error instanceof ReadRefusedError && [401, 403, 404, 410].includes(error.status)) return []
+    if (previous) return previous
+    throw error
+  }
+}
 
 const keyOf = (session: T3DisplaySession): string => `${session.executorId}/${session.id}`
 
@@ -178,7 +190,7 @@ const shelves = (sessions: T3PartitionedSessions, drawing: Drawing): MenuEntry[]
       ...shelf('dev-t3-group-none', words.organize.noGroup, open.loose, drawing, { startsOpen: true }),
     ] : [
       ...sessions.active.map(row => sessionRow(row, drawing)),
-      ...shelf('dev-t3-working', words.working, sessions.working, drawing, { startsOpen: true }),
+      ...shelf('dev-t3-working', words.working, sessions.working, drawing),
     ]),
     ...shelf('dev-t3-snoozed', words.snoozed, sessions.snoozed, drawing),
     ...shelf('dev-t3-settled', words.settled, sessions.settled, drawing, {
@@ -188,35 +200,32 @@ const shelves = (sessions: T3PartitionedSessions, drawing: Drawing): MenuEntry[]
   ]
 }
 
-/** The T3 list opens on arrival. Keep an explicit fold and the person's filters across refreshes. */
-export const t3Section = (lists: readonly T3SessionList[], input: MenuInput): MenuEntry[] => {
-  if (!lists.length) return []
+/** Every open session of the last lists, and the ones that wait for the person: what Dev's menu says beside its row. */
+export const t3Waiting = (lists: readonly T3SessionList[], input: MenuInput) => {
+  const sessions = partitionT3Sessions(lists, Date.now())
+  return waitingIn([...sessions.active, ...sessions.working], input)
+}
+
+/** The rows of the Sessions screen. The person's folds and filters stay across refreshes. */
+export const t3Entries = (lists: readonly T3SessionList[] | undefined, input: MenuInput): MenuEntry[] => {
+  if (!lists) return []
   const now = Date.now()
   const sessions = partitionT3Sessions(lists, now)
-  const open = [...sessions.active, ...sessions.working]
   const words = input.copy.dev.t3
-  const result = menuFold({
-    id: 'dev-t3', title: input.copy.dev.t3Sessions, startsOpen: sessions.all.length > 0,
-    count: { value: open.length, label: String(open.length) }, badge: waitingIn(open, input), rows: [],
-  }, input)
-  if (!result[0]?.expanded) return result
   if (!sessions.all.length) {
     const reason = t3EmptyReason(lists)
-    return [...result, {
-      id: 'dev-t3-empty', kind: 'note', depth: 1, title: words[reason],
+    return [{
+      id: 'dev-t3-empty', kind: 'note', depth: 0, title: words[reason],
       commands: reason === 'empty' ? []
         : [{ id: openCommand('/dev/machines'), label: input.copy.dev.machines, role: 'select', disabled: false }],
     }]
   }
   const { filtered, controls, searching } = threadFilters(sessions, input)
-  result.push(controls)
   if (!filtered.all.length) {
-    result.push({ id: 'dev-t3-none', kind: 'note', depth: 0, title: words.noMatches, commands: [] })
-  } else {
-    const groups = knownT3ThreadGroups(sessions.all, input.locale)
-    result.push(...shelves(filtered, { input, groups, now, searching }))
+    return [controls, { id: 'dev-t3-none', kind: 'note', depth: 0, title: words.noMatches, commands: [] }]
   }
-  return result
+  const groups = knownT3ThreadGroups(sessions.all, input.locale)
+  return [controls, ...shelves(filtered, { input, groups, now, searching })]
 }
 
 const ERRORS = {

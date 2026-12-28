@@ -312,6 +312,7 @@ export const menuTitle = (root: MenuSlot, copy: NavigationCopy): string => {
   switch (root) {
     case '/comms': return copy.tabs.comms
     case '/dev': return copy.tabs.dev
+    case '/dev/sessions': return copy.dev.sessions
     case '/admin': return copy.tabs.admin
     case '/settings': return copy.list.settings
   }

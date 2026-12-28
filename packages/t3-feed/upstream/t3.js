@@ -12220,6 +12220,15 @@ function deriveFeedFoldRetainedAssistantIds(groupsByRunId, answerIds, foldBackgr
 function isAsyncFeedMessage(message) {
   return message.projectedItem?.item.type === "assistant_message" && message.projectedItem.item.delivery === "async";
 }
+function terminalAnswerIds(feed) {
+  let lastAnswerByResponse = /* @__PURE__ */ new Map(), runlessKey = "runless";
+  for (let entry of feed) {
+    if (entry.type !== "message") continue;
+    let { message } = entry;
+    message.role === "user" ? runlessKey = `runless:${message.id}` : isAsyncFeedMessage(message) || lastAnswerByResponse.set(message.runId ?? runlessKey, message.id);
+  }
+  return new Set(lastAnswerByResponse.values());
+}
 function feedReplyIsInProgress(message, active) {
   return message.streaming || (message.runId === null ? active.runlessWorkActive : message.runId === active.unsettledRunId);
 }
@@ -13396,6 +13405,23 @@ function buildTraitsTriggerDisplay(input, resolve = mSource) {
 }
 
 // packages/client-runtime/src/handoff.ts
+function resolvePendingHandoff(projection, selection2, providers, freshSession = !1) {
+  if (freshSession || !projection?.visibleTurnItems.length) return null;
+  let latest = projection.runs.findLast((run) => run.status !== "rolled_back");
+  if (latest?.freshContext === !0 && latest.startedAt === null && (latest.status === "preparing" || latest.status === "queued" || latest.status === "starting") && !projection.visibleTurnItems.some(
+    ({ item }) => item.type === "user_message" && item.runId === latest.id && item.scheduledTaskId !== void 0
+  ))
+    return null;
+  let from = projection.runs.findLast(
+    (run) => run.status !== "rolled_back" && (run.startedAt !== null || run.status === "starting" && run.contextHandoffId !== null)
+  )?.modelSelection;
+  return from === void 0 || selection2 == null || canContinueConversation(from.instanceId, selection2.instanceId, providers) ? null : { from: [from], to: selection2 };
+}
+function canContinueConversation(from, to, providers) {
+  if (from === to) return !0;
+  let source2 = providers.find((provider) => provider.instanceId === from), target = providers.find((provider) => provider.instanceId === to);
+  return source2?.continuation?.groupKey !== void 0 && source2.driver === target?.driver && source2.continuation.groupKey === target.continuation?.groupKey;
+}
 function resolveHandoffEndpoints(item, runs) {
   let handoffRun = item.runId === null ? void 0 : runs.find((run) => run.id === item.runId), toModel = item.toModel ?? (handoffRun !== void 0 && handoffRun.providerInstanceId === item.toProviderInstanceId ? handoffRun.modelSelection.model : void 0);
   return { from: item.fromModelSelections !== void 0 && item.fromModelSelections.length > 0 ? item.fromModelSelections : item.fromProviderInstanceIds.map((instanceId) => ({
@@ -13539,6 +13565,7 @@ var phrases = {
   showLess: () => msg("Show less"),
   workingFor: (duration) => msg`Working for ${{ duration }}`,
   handoff: () => msg("Context handoff"),
+  handoffPending: () => msg("Context handoff pending"),
   moved: () => msg("Thread moved"),
   compaction: () => msg("Context compaction"),
   compacting: () => msg("Compacting context"),
@@ -13566,7 +13593,13 @@ var phrases = {
   chooseModel: () => msg("Choose model"),
   askAnything: () => msg("Ask anything"),
   copied: () => msg("Copied"),
-  showFullMessage: () => msg("Show full message")
+  showFullMessage: () => msg("Show full message"),
+  copyMessage: () => msg("Copy message"),
+  shareResponse: () => msg("Share response"),
+  openThread: () => msg("Open thread"),
+  scrollToEnd: () => msg("Scroll to end"),
+  stopAgent: () => msg("Stop agent"),
+  agentsDone: (count) => msg`${{ count }} done`
 };
 
 // packages/client-runtime/src/providerSubProviders.ts
@@ -14255,6 +14288,7 @@ export {
   phrases,
   resolveHandoffEndpoints,
   resolveModelSwitchLabel,
+  resolvePendingHandoff,
   resolveProviderOptionDescriptors,
   resolveSubagentRowPresentation,
   resolveUserMessageDelivery,
@@ -14266,9 +14300,9 @@ export {
   searchCatalogModels,
   selectableProviderOptionChoices,
   subagentCardElapsed,
+  terminalAnswerIds,
   threadFeedCompactionLabels,
   toolCallLines,
-  toolItemForDisplay,
   turnItemOutputText,
   withStoredThreadModelOptions,
   workEntryRowLabel

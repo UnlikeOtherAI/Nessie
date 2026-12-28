@@ -18,6 +18,7 @@ public enum NessieMarkName: String, CaseIterable, Sendable {
   case claude
   case cloudflare
   case contacts
+  case cursor
   case discord
   case docs
   case drive
@@ -29,14 +30,17 @@ public enum NessieMarkName: String, CaseIterable, Sendable {
   case faceSmile
   case faceSmilePlus
   case facebook
+  case fx
   case gemini
   case github
+  case githubCopilot
   case gmail
   case google
   case googleCalendar
   case icloud
   case instagram
   case jira
+  case kiro
   case linkedin
   case linux
   case mastodon
@@ -47,13 +51,16 @@ public enum NessieMarkName: String, CaseIterable, Sendable {
   case muse
   case openai
   case openaiRings
+  case opencode
   case outlook
+  case pi
   case pinterest
   case sheets
   case slack
   case slides
   case sms
   case spotify
+  case t3code
   case telegram
   case threads
   case tiktok
@@ -85,6 +92,7 @@ public enum NessieMarkName: String, CaseIterable, Sendable {
     case .claude: return CGRect(x: 0, y: 0, width: 512, height: 512)
     case .cloudflare: return CGRect(x: 0, y: 0, width: 640, height: 512)
     case .contacts: return CGRect(x: 0, y: 0, width: 500, height: 500)
+    case .cursor: return CGRect(x: 0, y: 0, width: 466.73, height: 532.09)
     case .discord: return CGRect(x: 0, y: 0, width: 576, height: 512)
     case .docs: return CGRect(x: 0, y: 0, width: 47, height: 66)
     case .drive: return CGRect(x: 0, y: 0, width: 87.3, height: 78)
@@ -96,14 +104,17 @@ public enum NessieMarkName: String, CaseIterable, Sendable {
     case .faceSmile: return CGRect(x: 0, y: 0, width: 24, height: 24)
     case .faceSmilePlus: return CGRect(x: 0, y: 0, width: 24, height: 24)
     case .facebook: return CGRect(x: 0, y: 0, width: 320, height: 512)
+    case .fx: return CGRect(x: 166.241, y: 0, width: 155.861, height: 156)
     case .gemini: return CGRect(x: 0, y: 0, width: 24, height: 24)
     case .github: return CGRect(x: 0, y: 0, width: 512, height: 512)
+    case .githubCopilot: return CGRect(x: 0, y: 0, width: 24, height: 24)
     case .gmail: return CGRect(x: 52, y: 42, width: 88, height: 66)
     case .google: return CGRect(x: 0, y: 0, width: 512, height: 512)
     case .googleCalendar: return CGRect(x: -3.75, y: -3.75, width: 200, height: 200)
     case .icloud: return CGRect(x: 0, y: 0, width: 24, height: 24)
     case .instagram: return CGRect(x: 0, y: 0, width: 448, height: 512)
     case .jira: return CGRect(x: 0, y: 0, width: 512, height: 512)
+    case .kiro: return CGRect(x: 0, y: 0, width: 1200, height: 1200)
     case .linkedin: return CGRect(x: 0, y: 0, width: 448, height: 512)
     case .linux: return CGRect(x: 0, y: 0, width: 448, height: 512)
     case .mastodon: return CGRect(x: 0, y: 0, width: 448, height: 512)
@@ -114,13 +125,16 @@ public enum NessieMarkName: String, CaseIterable, Sendable {
     case .muse: return CGRect(x: 0, y: 0, width: 24, height: 24)
     case .openai: return CGRect(x: 0, y: 0, width: 512, height: 512)
     case .openaiRings: return CGRect(x: 0, y: 0, width: 24, height: 24)
+    case .opencode: return CGRect(x: 0, y: 0, width: 32, height: 40)
     case .outlook: return CGRect(x: 0, y: 0, width: 24, height: 24)
+    case .pi: return CGRect(x: 165.29, y: 165.29, width: 469.43, height: 469.43)
     case .pinterest: return CGRect(x: 0, y: 0, width: 384, height: 512)
     case .sheets: return CGRect(x: 0, y: 0, width: 47, height: 66)
     case .slack: return CGRect(x: 0, y: 0, width: 448, height: 512)
     case .slides: return CGRect(x: 0, y: 0, width: 47, height: 66)
     case .sms: return CGRect(x: 0, y: 0, width: 24, height: 24)
     case .spotify: return CGRect(x: 0, y: 0, width: 512, height: 512)
+    case .t3code: return CGRect(x: 15.53, y: 18.28, width: 94.39, height: 94.39)
     case .telegram: return CGRect(x: 0, y: 0, width: 512, height: 512)
     case .threads: return CGRect(x: 0, y: 0, width: 448, height: 512)
     case .tiktok: return CGRect(x: 0, y: 0, width: 448, height: 512)
@@ -153,6 +167,7 @@ public enum NessieMarkName: String, CaseIterable, Sendable {
     case .claude: return NessieMarkData.claude
     case .cloudflare: return NessieMarkData.cloudflare
     case .contacts: return NessieMarkData.contacts
+    case .cursor: return NessieMarkData.cursor
     case .discord: return NessieMarkData.discord
     case .docs: return NessieMarkData.docs
     case .drive: return NessieMarkData.drive
@@ -164,14 +179,17 @@ public enum NessieMarkName: String, CaseIterable, Sendable {
     case .faceSmile: return NessieMarkData.faceSmile
     case .faceSmilePlus: return NessieMarkData.faceSmilePlus
     case .facebook: return NessieMarkData.facebook
+    case .fx: return NessieMarkData.fx
     case .gemini: return NessieMarkData.gemini
     case .github: return NessieMarkData.github
+    case .githubCopilot: return NessieMarkData.githubCopilot
     case .gmail: return NessieMarkData.gmail
     case .google: return NessieMarkData.google
     case .googleCalendar: return NessieMarkData.googleCalendar
     case .icloud: return NessieMarkData.icloud
     case .instagram: return NessieMarkData.instagram
     case .jira: return NessieMarkData.jira
+    case .kiro: return NessieMarkData.kiro
     case .linkedin: return NessieMarkData.linkedin
     case .linux: return NessieMarkData.linux
     case .mastodon: return NessieMarkData.mastodon
@@ -182,13 +200,16 @@ public enum NessieMarkName: String, CaseIterable, Sendable {
     case .muse: return NessieMarkData.muse
     case .openai: return NessieMarkData.openai
     case .openaiRings: return NessieMarkData.openaiRings
+    case .opencode: return NessieMarkData.opencode
     case .outlook: return NessieMarkData.outlook
+    case .pi: return NessieMarkData.pi
     case .pinterest: return NessieMarkData.pinterest
     case .sheets: return NessieMarkData.sheets
     case .slack: return NessieMarkData.slack
     case .slides: return NessieMarkData.slides
     case .sms: return NessieMarkData.sms
     case .spotify: return NessieMarkData.spotify
+    case .t3code: return NessieMarkData.t3code
     case .telegram: return NessieMarkData.telegram
     case .threads: return NessieMarkData.threads
     case .tiktok: return NessieMarkData.tiktok
@@ -413,6 +434,18 @@ private enum NessieMarkData {
       fill: "#0057cc"
     )
   ]
+  static let cursor: [NessieMarkLayer] = [
+    NessieMarkLayer(
+      """
+      M457.43,125.94L244.42,2.96c-6.84-3.95-15.28-3.95-22.12,0L9.3,125.94c-5.75,3.32-9.3,9.46-9.3,16.1\
+      1v247.99c0,6.65,3.55,12.79,9.3,16.11l213.01,122.98c6.84,3.95,15.28,3.95,22.12,0l213.01-122.98c5.\
+      75-3.32,9.3-9.46,9.3-16.11v-247.99c0-6.65-3.55-12.79-9.3-16.11h-.01ZM444.05,151.99l-205.63,356.1\
+      6c-1.39,2.4-5.06,1.42-5.06-1.36v-233.21c0-4.66-2.49-8.97-6.53-11.31L24.87,145.67c-2.4-1.39-1.42-\
+      5.06,1.36-5.06h411.26c5.84,0,9.49,6.33,6.57,11.39h-.01Z
+      """,
+      fill: "ink"
+    )
+  ]
   static let discord: [NessieMarkLayer] = [
     NessieMarkLayer(
       """
@@ -561,6 +594,23 @@ private enum NessieMarkData {
       fill: "#1877f2"
     )
   ]
+  static let fx: [NessieMarkLayer] = [
+    NessieMarkLayer(
+      """
+      M237.89 0C243.18 0 249.38 1.42 253.03 3.07L255.09 4.01L250.08 18.63L247.68 17.75C244.9 16.72 241\
+      .94 15.8 238.49 15.8C234.98 15.8 232.79 16.56 231.08 18.32C229.23 20.23 227.63 23.64 226.23 29.7\
+      6L226.23 29.76L226.23 29.76L225.14 34.85H241.67L260.43 34.95L260.69 34.95L260.84 35.17L278.85 61\
+      .63L296.74 34.95H320.87L291.68 76.74L322.1 119.75H299.33L299.18 119.55L241.14 40.48L239.35 49.4H\
+      222.07L205.69 127.21C203.93 135.71 201.19 142.84 196.78 147.87C192.27 153.01 186.2 155.75 178.34\
+       155.75C174.18 155.75 170.75 155.11 167.91 154.11L166.24 153.52V137.18L166.9 137.4L169.53 138.28\
+      C172.18 139.16 174.41 139.8 177.14 139.8C178.53 139.8 179.7 139.53 180.73 138.98C181.76 138.43 1\
+      82.68 137.6 183.52 136.44C185.3 133.99 186.72 130.13 187.9 124.67L203.76 49.4H189.87L191.76 39.4\
+      4L192.04 39.35L206.82 34.47L208.15 28.64C210.52 18.21 213.77 10.94 218.71 6.32C223.74 1.61 230.1\
+      3 0 237.89 0ZM273.99 99.08L260.07 120.25H234.54L261 82.02L273.99 99.08Z
+      """,
+      fill: "ink"
+    )
+  ]
   static let gemini: [NessieMarkLayer] = [
     NessieMarkLayer(
       """
@@ -580,6 +630,36 @@ private enum NessieMarkData {
       5 5 26.5-4 26.5-17.5l0-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-\
       3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16\
        21-21z
+      """,
+      fill: "ink"
+    )
+  ]
+  static let githubCopilot: [NessieMarkLayer] = [
+    NessieMarkLayer(
+      """
+      M23.922 16.992c-.861 1.495-5.859 5.023-11.922 5.023-6.063 0-11.061-3.528-11.922-5.023A.641.641 0\
+       0 1 0 16.736v-2.869a.841.841 0 0 1 .053-.22c.372-.935 1.347-2.292 2.605-2.656.167-.429.414-1.05\
+      5.644-1.517a10.195 10.195 0 0 1-.052-1.086c0-1.331.282-2.499 1.132-3.368.397-.406.89-.717 1.474-\
+      .952 1.399-1.136 3.392-2.093 6.122-2.093 2.731 0 4.767.957 6.166 2.093.584.235 1.077.546 1.474.9\
+      52.85.869 1.132 2.037 1.132 3.368 0 .368-.014.733-.052 1.086.23.462.477 1.088.644 1.517 1.258.36\
+      4 2.233 1.721 2.605 2.656a.832.832 0 0 1 .053.22v2.869a.641.641 0 0 1-.078.256ZM12.172 11h-.344a\
+      4.323 4.323 0 0 1-.355.508C10.703 12.455 9.555 13 7.965 13c-1.725 0-2.989-.359-3.782-1.259a2.005\
+       2.005 0 0 1-.085-.104L4 11.741v6.585c1.435.779 4.514 2.179 8 2.179 3.486 0 6.565-1.4 8-2.179v-6\
+      .585l-.098-.104s-.033.045-.085.104c-.793.9-2.057 1.259-3.782 1.259-1.59 0-2.738-.545-3.508-1.492\
+      a4.323 4.323 0 0 1-.355-.508h-.016.016Zm.641-2.935c.136 1.057.403 1.913.878 2.497.442.544 1.134.\
+      938 2.344.938 1.573 0 2.292-.337 2.657-.751.384-.435.558-1.15.558-2.361 0-1.14-.243-1.847-.705-2\
+      .319-.477-.488-1.319-.862-2.824-1.025-1.487-.161-2.192.138-2.533.529-.269.307-.437.808-.438 1.57\
+      8v.021c0 .265.021.562.063.893Zm-1.626 0c.042-.331.063-.628.063-.894v-.02c-.001-.77-.169-1.271-.4\
+      38-1.578-.341-.391-1.046-.69-2.533-.529-1.505.163-2.347.537-2.824 1.025-.462.472-.705 1.179-.705\
+       2.319 0 1.211.175 1.926.558 2.361.365.414 1.084.751 2.657.751 1.21 0 1.902-.394 2.344-.938.475-\
+      .584.742-1.44.878-2.497Z
+      """,
+      fill: "ink"
+    ),
+    NessieMarkLayer(
+      """
+      M14.5 14.25a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0v-2a1 1 0 0 1 1-1Zm-5 0a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0v-\
+      2a1 1 0 0 1 1-1Z
       """,
       fill: "ink"
     )
@@ -725,6 +805,53 @@ private enum NessieMarkData {
       6zM257 331.7l-76-75.7 76-75.7 76 75.7-76 75.7z
       """,
       fill: "ink"
+    )
+  ]
+  static let kiro: [NessieMarkLayer] = [
+    NessieMarkLayer(
+      """
+      M260 0H940A260 260 0 0 1 1200 260V940A260 260 0 0 1 940 1200H260A260 260 0 0 1 0 940V260A260 260\
+       0 0 1 260 0ZM398.554 818.914C316.315 1001.03 491.477 1046.74 620.672 940.156C658.687 1059.66 80\
+      1.052 970.473 852.234 877.795C964.787 673.567 919.318 465.357 907.64 422.374C827.637 129.443 427\
+      .623 128.946 358.8 423.865C342.651 475.544 342.402 534.18 333.458 595.051C328.986 625.86 325.507\
+       645.488 313.83 677.785C306.873 696.424 297.68 712.819 282.773 740.645C259.915 783.881 269.604 8\
+      67.113 387.87 823.883L399.051 818.914H398.554ZM636.123 549.353C603.328 549.353 598.359 510.097 5\
+      98.359 486.742C598.359 465.623 602.086 448.977 609.293 438.293C615.504 428.852 624.697 424.131 6\
+      36.123 424.131C647.555 424.131 657.492 428.852 664.447 438.541C672.398 449.474 676.623 466.12 67\
+      6.623 486.742C676.623 525.998 661.471 549.353 636.375 549.353H636.123ZM771.24 549.353C738.445 54\
+      9.353 733.477 510.097 733.477 486.742C733.477 465.623 737.203 448.977 744.41 438.293C750.621 428\
+      .852 759.814 424.131 771.24 424.131C782.672 424.131 792.609 428.852 799.564 438.541C807.516 449.\
+      474 811.74 466.12 811.74 486.742C811.74 525.998 796.588 549.353 771.492 549.353H771.24Z
+      """,
+      fill: "#9046ff"
+    ),
+    NessieMarkLayer(
+      """
+      M398.554 818.914C316.315 1001.03 491.477 1046.74 620.672 940.156C658.687 1059.66 801.052 970.473\
+       852.234 877.795C964.787 673.567 919.318 465.357 907.64 422.374C827.637 129.443 427.623 128.946 \
+      358.8 423.865C342.651 475.544 342.402 534.18 333.458 595.051C328.986 625.86 325.507 645.488 313.\
+      83 677.785C306.873 696.424 297.68 712.819 282.773 740.645C259.915 783.881 269.604 867.113 387.87\
+       823.883L399.051 818.914H398.554Z
+      """,
+      fill: "#ffffff"
+    ),
+    NessieMarkLayer(
+      """
+      M636.123 549.353C603.328 549.353 598.359 510.097 598.359 486.742C598.359 465.623 602.086 448.977\
+       609.293 438.293C615.504 428.852 624.697 424.131 636.123 424.131C647.555 424.131 657.492 428.852\
+       664.447 438.541C672.398 449.474 676.623 466.12 676.623 486.742C676.623 525.998 661.471 549.353 \
+      636.375 549.353H636.123Z
+      """,
+      fill: "#000000"
+    ),
+    NessieMarkLayer(
+      """
+      M771.24 549.353C738.445 549.353 733.477 510.097 733.477 486.742C733.477 465.623 737.203 448.977 \
+      744.41 438.293C750.621 428.852 759.814 424.131 771.24 424.131C782.672 424.131 792.609 428.852 79\
+      9.564 438.541C807.516 449.474 811.74 466.12 811.74 486.742C811.74 525.998 796.588 549.353 771.49\
+      2 549.353H771.24Z
+      """,
+      fill: "#000000"
     )
   ]
   static let linkedin: [NessieMarkLayer] = [
@@ -926,6 +1053,20 @@ private enum NessieMarkData {
       stroke: "ink", width: 1.7
     )
   ]
+  static let opencode: [NessieMarkLayer] = [
+    NessieMarkLayer(
+      """
+      M24 32H8V16H24V32Z
+      """,
+      fill: "ink", opacity: 0.25
+    ),
+    NessieMarkLayer(
+      """
+      M24 8H8V32H24V8ZM32 40H0V0H32V40Z
+      """,
+      fill: "ink"
+    )
+  ]
   static let outlook: [NessieMarkLayer] = [
     NessieMarkLayer(
       """
@@ -952,6 +1093,20 @@ private enum NessieMarkData {
       M5.1 12a2.4 3 0 1 0 4.8 0a2.4 3 0 1 0 -4.8 0z
       """,
       stroke: "#ffffff", width: 1.7
+    )
+  ]
+  static let pi: [NessieMarkLayer] = [
+    NessieMarkLayer(
+      """
+      M165.29 165.29H517.36V400H400V517.36H282.65V634.72H165.29ZM282.65 282.65V400H400V282.65Z
+      """,
+      fill: "ink"
+    ),
+    NessieMarkLayer(
+      """
+      M517.36 400H634.72V634.72H517.36Z
+      """,
+      fill: "ink"
     )
   ]
   static let pinterest: [NessieMarkLayer] = [
@@ -1051,6 +1206,21 @@ private enum NessieMarkData {
       15.2 73 0 149.5 15.2 205.4 47.8 7.8 4.5 12.9 10.7 12.9 22.6 0 13.6-11 23.3-23.2 23.3z
       """,
       fill: "#1db954"
+    )
+  ]
+  static let t3code: [NessieMarkLayer] = [
+    NessieMarkLayer(
+      """
+      M33.4509 93V47.56H15.5309V37H64.3309V47.56H46.4109V93H33.4509ZM86.7253 93.96C82.832 93.96 78.965\
+      3 93.4533 75.1253 92.44C71.2853 91.3733 68.032 89.88 65.3653 87.96L70.4053 78.04C72.5386 79.5867\
+       75.0186 80.8133 77.8453 81.72C80.672 82.6267 83.5253 83.08 86.4053 83.08C89.6586 83.08 92.2186 \
+      82.44 94.0853 81.16C95.952 79.88 96.8853 78.12 96.8853 75.88C96.8853 73.7467 96.0586 72.0667 94.\
+      4053 70.84C92.752 69.6133 90.0853 69 86.4053 69H80.4853V60.44L96.0853 42.76L97.5253 47.4H68.1653\
+      V37H107.365V45.4L91.8453 63.08L85.2853 59.32H89.0453C95.9253 59.32 101.125 60.8667 104.645 63.96\
+      C108.165 67.0533 109.925 71.0267 109.925 75.88C109.925 79.0267 109.099 81.9867 107.445 84.76C105\
+      .792 87.48 103.259 89.6933 99.8453 91.4C96.432 93.1067 92.0586 93.96 86.7253 93.96Z
+      """,
+      fill: "ink"
     )
   ]
   static let telegram: [NessieMarkLayer] = [

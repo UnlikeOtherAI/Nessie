@@ -1,6 +1,6 @@
 import {
   buildThreadFeed, createThreadFeedCache, deriveThreadFeedPresentation, formatWholeSecondsDuration, phrases,
-  type Item, type ItemRow,
+  resolvePendingHandoff, resolveSubagentRowPresentation, terminalAnswerIds, type Item, type ItemRow, type Selection,
 } from '../upstream/t3.js'
 import { workDetail, type WorkDetail } from './detail.js'
 import { Models, type ModelButton, type ModelRequest } from './models.js'
@@ -11,6 +11,7 @@ import type { Words } from './words.js'
 export type SessionRun = {
   readonly id: string; readonly ordinal: number; readonly status: string
   readonly requestedAt?: string | null; readonly startedAt?: string | null; readonly completedAt?: string | null
+  readonly modelSelection?: Selection | null
 }
 export type SessionInput = {
   readonly items: readonly ItemRow[]
@@ -19,12 +20,18 @@ export type SessionInput = {
   readonly catalog?: Catalog | null
   /** Runs and tool groups a person opened, by their id. */
   readonly open?: readonly string[]
+  /** The model the next message goes to, which may be another account's than the last run's. */
+  readonly selection?: Selection | null
 }
 export type SessionView = {
   readonly rows: readonly SessionRow[]
   /** When the run at work began, for a line that counts up. */
   readonly workingSince?: string
+  /** What the pill above the composer says about this turn's agents: how many work, or how many are done. */
+  readonly agents?: string
 }
+export type SessionLabels = Readonly<Record<
+  'ask' | 'copied' | 'copy' | 'end' | 'less' | 'more' | 'share' | 'stop' | 'thread', string>>
 
 const ACTIVE = ['queued', 'preparing', 'starting', 'running', 'waiting']
 
@@ -69,16 +76,61 @@ export class Session {
     } : null
     const open = new Set(input.open ?? [])
     const since = active ? latest?.startedAt ?? null : null
+    const whole = buildThreadFeed(this.rows, { cache: this.cache, locale, resolve: say })
     const feed = deriveThreadFeedPresentation(
-      buildThreadFeed(this.rows, { cache: this.cache, locale, resolve: say }), latest, open, open, since, false,
+      whole, latest, open, open, since, false,
       this.cache, {
         toolCallVisibility: 'showAll', revealedMessageId: null,
         hasSubagents: this.rows.some(({ item }) => item.type === 'subagent'),
       }, say, locale)
     const rows = drawRows(feed, {
       words: this.words, providers: this.providers, runs, activeRun: active?.id ?? null, now,
+      answers: terminalAnswerIds(whole),
     })
-    return { rows, ...(since ? { workingSince: since } : {}) }
+    const pending = this.pending(runs, input.selection)
+    const agents = this.agents(runs, active)
+    return {
+      rows: pending ? [...rows, pending] : rows,
+      ...(since ? { workingSince: since } : {}), ...(agents ? { agents } : {}),
+    }
+  }
+
+  /** The divider that says which model the next message moves the session to. */
+  private pending(runs: readonly SessionRun[], selection: Selection | null | undefined): SessionRow | null {
+    const ran = runs.filter((run) => run.modelSelection)
+      .map((run) => ({ contextHandoffId: null, ...run, startedAt: run.startedAt ?? null }))
+    const move = resolvePendingHandoff(
+      { runs: ran, visibleTurnItems: this.rows }, selection, this.providers.catalog.providers)
+    return move && {
+      kind: 'divider', id: 'handoff-pending', icon: 'handoff', label: this.words.say(phrases.handoffPending()),
+      live: false, failed: false,
+      from: move.from.map((end) => this.providers.end(end)), to: this.providers.end(move.to),
+    }
+  }
+
+  /** T3 counts the agents of the turn at work, or of the last one, and any older agent that still works. */
+  private agents(runs: readonly SessionRun[], active: SessionRun | undefined): string {
+    const { say } = this.words
+    const turn = active ?? runs.filter((run) => run.startedAt && run.status !== 'rolled_back').at(-1)
+    const undone = new Set(runs.filter((run) => run.status === 'rolled_back').map(({ id }) => id))
+    const found = new Map(this.rows.flatMap(({ item }) => {
+      const run = item['runId']
+      if (item.type !== 'subagent' || (typeof run === 'string' && undone.has(run))) return []
+      const { live } = resolveSubagentRowPresentation(item, false, say)
+      return live || run === turn?.id ? [[item['childThreadId'] ?? item.id, live] as const] : []
+    }))
+    const live = [...found.values()].filter(Boolean).length
+    return live ? `${live}/${found.size}` : found.size ? say(phrases.agentsDone(found.size)) : ''
+  }
+
+  /** The words on the session's own controls. */
+  labels(): SessionLabels {
+    const { say } = this.words
+    return {
+      ask: say(phrases.askAnything()), copied: say(phrases.copied()), copy: say(phrases.copyMessage()),
+      end: say(phrases.scrollToEnd()), less: say(phrases.showLess()), more: say(phrases.showFullMessage()),
+      share: say(phrases.shareResponse()), stop: say(phrases.stopAgent()), thread: say(phrases.openThread()),
+    }
   }
 
   /** "Working for 1m 12s", said again each second by the screen. */
