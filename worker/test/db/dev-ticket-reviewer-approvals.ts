@@ -53,7 +53,7 @@ export function registerReviewerApprovalTests(fixture: () => { ctx: Parent; seed
 
   it('recovers only the earlier visible review after a turn without a project audience finishes', async () => {
     const { ctx, seed } = fixture()
-    for (const earlier of [false, true]) {
+    for (const [earlier, monitor] of [[false, false], [true, false], [false, true], [true, true]] as const) {
       const f = await coordinationFixture(ctx, seed, 'ordinary')
       const visible = f.remote.latest!
       f.finish()
@@ -68,13 +68,29 @@ export function registerReviewerApprovalTests(fixture: () => { ctx: Parent; seed
       const where = { id: f.sessionId }
       const read = () => f.prisma.devThreadLink.findUniqueOrThrow({ where })
       await f.prisma.devThreadLink.update({ where, data: { pollPosition: 2769 } })
+      f.remote.monitor = monitor
       await f.check()
       assert.equal((await read()).ticketHistoryScan, null, 'a busy private turn does not start a scan')
       f.finish()
+      const initial = await f.wakes()
+      if (monitor) {
+        f.remote.background = true
+        await f.check()
+        assert.equal((await read()).ticketHistoryScan, null, 'a command still prevents the private scan')
+        f.remote.background = false
+        f.remote.blocked = true
+        await f.check()
+        assert.equal((await read()).ticketHistoryScan, null, 'a thread wait still prevents the private scan')
+        f.remote.blocked = false
+      }
       await f.check()
       const first = (await read()).ticketHistoryScan as { parent: string; cursor: number; due: number }
       assert.equal(first.cursor, 1)
       const before = await f.wakes()
+      if (monitor) {
+        assert.equal(before, initial, 'a monitor keeps the parent busy')
+        assert.equal((await read()).state, 'working')
+      }
       await f.prisma.devThreadLink.update({ where, data: { ticketHistoryScan: { ...first, due: 0 } } })
       await f.check()
       const children = await f.prisma.devTicketSessionHistory.count({ where: { writerId: f.sessionId, role: 'child' } })
