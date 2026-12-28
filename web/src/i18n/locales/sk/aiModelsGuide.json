@@ -9,7 +9,7 @@
     "title": "Kde to nájdete",
     "items": [
       "<strong>Admin</strong> → <strong>Modely AI</strong>. Otvoriť ju môže každý. Vlastníci a správcovia organizácie tam menia nastavenia, vlastníci a správcovia tímu menia časť tímu a ostatní vidia, čo platí a koho sa opýtať.",
-      "Stránka má dve karty: <strong>Modely</strong> pre úrovne a miesta a <strong>Hlas a zvuk</strong> pre diktovanie na zariadení, ktoré používate.",
+      "Stránka má dve karty: <strong>Modely</strong> pre úrovne a miesta a <strong>Hlas a zvuk</strong> pre diktovanie na zariadení, ktoré používate. Ak sa nenačítajú miesta spracovania požiadaviek alebo úrovne modelov, vyberte <strong>Skúsiť znova</strong>.",
       "Úroveň pre jedného agenta vyberiete tak, že otvoríte agenta a prejdete na <strong>Model</strong>. Pozrite si <agentModel>Vyberte jeho model</agentModel>."
     ]
   },

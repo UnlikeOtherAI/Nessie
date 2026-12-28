@@ -66,6 +66,7 @@ export const ModelsHome = ({
   onRequireChange,
 }: ModelsHomeProps) => {
   const { t } = useTranslation('aiModels')
+  const { t: commonT } = useTranslation('common')
   const { t: pagesT } = useTranslation('operations')
   const help = useHelpRail('admin-models', initialHelpOpen)
   const {
@@ -73,6 +74,7 @@ export const ModelsHome = ({
   } = usePolicyChanges({ data, onAccessChange, onPlaceChange, onRequireChange })
   const { canManage, levels, residency, superUser, team } = data
   const reader = residency === null
+  const read = residency ?? levels
   const subtitle = !team
     ? t('intro.organisation')
     : t(reader ? 'intro.reader' : 'intro.manager', { team: team.name })
@@ -94,9 +96,7 @@ export const ModelsHome = ({
       residency={levels.residency}
       team={team}
     />
-  ) : levels?.state === 'failed' ? (
-    <Notice role="alert" size="sm" tone="danger">{levels.message}</Notice>
-  ) : levels ? <Skeleton label={t('rows.loading')} variant="list" /> : null
+  ) : null
 
   return (
     <HelpRailLayout
@@ -111,8 +111,15 @@ export const ModelsHome = ({
             {reader ? <AdministratorContact names={data.contacts} what={pagesT('adminPages.modelsRefusal')} /> : null}
             {refusal ? <Notice role="alert" size="sm" tone="danger">{refusal}</Notice> : notice}
 
-            {residency?.state === 'loading' ? <Skeleton label={t('rows.loading')} variant="list" /> : null}
-            {residency?.state === 'failed' ? <Notice role="alert" size="sm" tone="danger">{residency.message}</Notice> : null}
+            {read?.state === 'loading' ? <Skeleton label={t('rows.loading')} variant="list" /> : null}
+            {read?.state === 'failed' ? (
+              <Notice className="flex flex-wrap items-center justify-between gap-2" role="alert" size="sm" tone="danger">
+                <span>{read.message}</span>
+                <button className="admin-button admin-button-secondary" onClick={read.retry} type="button">
+                  {commonT('retry')}
+                </button>
+              </Notice>
+            ) : null}
             {settings?.canEdit.organisation ? (
               <OrganisationPlaceSection
                 onChange={changeOrganisationPlace}
@@ -139,7 +146,7 @@ export const ModelsHome = ({
               />
             ) : null}
 
-            {residency?.state === 'loading' ? null : levelsView}
+            {levelsView}
 
             {canManage ? (
               <OwnComputersRows

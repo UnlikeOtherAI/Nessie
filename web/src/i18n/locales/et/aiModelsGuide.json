@@ -9,7 +9,7 @@
     "title": "Kust seda leida",
     "items": [
       "<strong>Admin</strong> → <strong>Tehisintellekti mudelid</strong>. Seda võivad avada kõik. Organisatsiooni omanikud ja administraatorid muudavad seal seadeid, meeskonna enda omanikud ja administraatorid muudavad meeskonna osa ning kõik teised loevad, mis kehtib, ja näevad, keda küsida.",
-      "Lehel on kaks sakki: <strong>Mudelid</strong> tasemete ja asukohtade jaoks ning <strong>Voice and audio</strong> diktaadiks seadmes, mida kasutad.",
+      "Lehel on kaks sakki: <strong>Mudelid</strong> tasemete ja asukohtade jaoks ning <strong>Voice and audio</strong> diktaadiks seadmes, mida kasutad. Kui töötlemiskohad või mudelitasemed ei laadi, vali <strong>Proovi uuesti</strong>.",
       "Ühe agendi taseme valimiseks ava agent ja mine jaotisse <strong>Mudel</strong>. Vaata <agentModel>Selle mudeli valimine</agentModel>."
     ]
   },

@@ -69,7 +69,11 @@ The model tiers and Models home journeys click each residency card's named
 radio. It covers the card, including its text. The wired journey checks an
 organisation owner, a team admin with and without a lock, an unavailable
 place, and a member whose settings read returns 403. The member still sees
-the team's offers and administrator contact. For a shared fixture server,
+the team's offers and administrator contact. On a failed residency or
+level read, Retry reloads just that query. A failed refresh hides stale
+choices. Retrying the read after a successful change never repeats the
+write. The model tiers journey exercises both first reads and the refresh
+after saving, at desktop and phone widths. For a shared fixture server,
 set `NESSIE_MODELS_HOME_REUSE_SERVER=1`. Set `NESSIE_MODELS_HOME_ARTIFACTS_DIR`
 and `NESSIE_MODEL_TIERS_ARTIFACTS_DIR` outside the checkout for captures.
 

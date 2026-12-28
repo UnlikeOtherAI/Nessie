@@ -9,7 +9,7 @@
     "title": "Kur to atrast",
     "items": [
       "<strong>Admin</strong> → <strong>AI modeļi</strong>. Ikviens to var atvērt. Organizācijas īpašnieki un administratori maina tur esošos iestatījumus, komandas īpašnieki un administratori maina komandas daļu, bet visi pārējie lasa, kas attiecas, un zina, kam jautāt.",
-      "Lapai ir divas cilnes: <strong>Modeļi</strong> līmeņiem un vietām, un <strong>Voice and audio</strong> diktēšanai ierīcē, ko lietojat.",
+      "Lapai ir divas cilnes: <strong>Modeļi</strong> līmeņiem un vietām, un <strong>Voice and audio</strong> diktēšanai ierīcē, ko lietojat. Ja apstrādes vietas vai modeļu līmeņi netiek ielādēti, izvēlieties <strong>Mēģināt vēlreiz</strong>.",
       "Lai izvēlētos līmeni vienam aģentam, atveriet aģentu un dodieties uz <strong>Modelis</strong>. Skatiet <agentModel>Izvēlieties tā modeli</agentModel>."
     ]
   },

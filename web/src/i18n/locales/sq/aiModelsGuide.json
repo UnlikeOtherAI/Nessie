@@ -9,7 +9,7 @@
     "title": "Ku e gjeni",
     "items": [
       "<strong>Admin</strong> → <strong>Modelet e IA-së</strong>. Këtë mund ta hapë kushdo. Pronarët dhe administratorët e organizatës i ndryshojnë cilësimet atje, pronarët dhe administratorët e një ekipi ndryshojnë pjesën e ekipit, dhe të tjerët lexojnë çfarë zbatohet dhe kë duhet të pyesin.",
-      "Faqja ka dy skeda: <strong>Modelet</strong> për nivelet dhe vendet, dhe <strong>Zëri dhe audio</strong> për diktimin në pajisjen që përdorni.",
+      "Faqja ka dy skeda: <strong>Modelet</strong> për nivelet dhe vendet, dhe <strong>Zëri dhe audio</strong> për diktimin në pajisjen që përdorni. Nëse vendet e përpunimit ose nivelet e modeleve nuk ngarkohen, zgjidhni <strong>Provo përsëri</strong>.",
       "Për të zgjedhur një nivel për një agjent, hapni agjentin dhe shkoni te <strong>Modeli</strong>. Shihni <agentModel>Zgjidhni modelin e tij</agentModel>."
     ]
   },

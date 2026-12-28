@@ -9,7 +9,7 @@
     "title": "Di mana menemukannya",
     "items": [
       "<strong>Admin</strong> → <strong>Model AI</strong>. Semua orang dapat membukanya. Pemilik dan admin organisasi mengubah pengaturan di sana, pemilik dan admin sebuah tim mengubah bagian tim itu, dan semua orang lain membaca apa yang berlaku serta siapa yang harus ditanya.",
-      "Halaman ini memiliki dua tab: <strong>Model</strong> untuk tingkat dan tempat, dan <strong>Suara dan audio</strong> untuk dikte pada perangkat yang sedang Anda gunakan.",
+      "Halaman ini memiliki dua tab: <strong>Model</strong> untuk tingkat dan tempat, dan <strong>Suara dan audio</strong> untuk dikte pada perangkat yang sedang Anda gunakan. Jika lokasi pemrosesan atau tingkat model tidak dimuat, pilih <strong>Coba lagi</strong>.",
       "Untuk memilih tingkat bagi satu agen, buka agen itu dan pergi ke <strong>Model</strong>. Lihat <agentModel>Pilih modelnya</agentModel>."
     ]
   },

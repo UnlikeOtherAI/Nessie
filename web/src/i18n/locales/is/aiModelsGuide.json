@@ -9,7 +9,7 @@
     "title": "Hvar þetta er",
     "items": [
       "<strong>Stjórnun</strong> → <strong>Gervigreindarlíkön</strong>. Allir geta opnað hana. Eigendur og stjórnendur stofnunarinnar breyta stillingunum þar, eigendur og stjórnendur teymis breyta hluta teymisins, og allir aðrir lesa hvað gildir og hverjum þeir eiga að spyrja.",
-      "Síðan hefur tvo flipa: <strong>Líkön</strong> fyrir stig og staði, og <strong>Voice and audio</strong> fyrir diktun í tækinu sem þú notar.",
+      "Síðan hefur tvo flipa: <strong>Líkön</strong> fyrir stig og staði, og <strong>Voice and audio</strong> fyrir diktun í tækinu sem þú notar. Ef vinnslustaðir eða stig líkana hlaðast ekki skaltu velja <strong>Reyna aftur</strong>.",
       "Til að velja stig fyrir einn umboðsmann, opnaðu hann og farðu í <strong>Líkan</strong>. Sjá <agentModel>Veldu líkan hans</agentModel>."
     ]
   },

@@ -9,7 +9,7 @@
     "title": "Waar je het vindt",
     "items": [
       "<strong>Admin</strong> → <strong>AI-modellen</strong>. Iedereen kan hem openen. Eigenaren en beheerders van de organisatie wijzigen daar de instellingen, de eigenaren en beheerders van een team wijzigen het deel van het team, en alle anderen lezen wat van toepassing is en bij wie ze terechtkunnen.",
-      "De pagina heeft twee tabbladen: <strong>Modellen</strong> voor niveaus en plaatsen, en <strong>Spraak en audio</strong> voor dicteren op het apparaat dat je gebruikt.",
+      "De pagina heeft twee tabbladen: <strong>Modellen</strong> voor niveaus en plaatsen, en <strong>Spraak en audio</strong> voor dicteren op het apparaat dat je gebruikt. Als de verwerkingslocaties of modelniveaus niet laden, kies je <strong>Opnieuw proberen</strong>.",
       "Om een niveau voor één agent te kiezen, open je de agent en ga je naar <strong>Model</strong>. Zie <agentModel>Kies zijn model</agentModel>."
     ]
   },

@@ -4,6 +4,7 @@ import {
   MODEL_RESIDENCY_ERROR_CODES,
   type ModelResidency,
 } from '@nessie/schemas'
+import type { UseQueryResult } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -29,11 +30,20 @@ import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { modelTierName, residencyName } from '../../model-tiers/tier-copy'
 import type { AccessChange } from './level-access-model'
 import { ownComputersOf, policyReadStatus } from './models-home-read'
-import { type LevelsPolicy, type ModelsHomeData, type ModelsLevel, type ResidencyPolicy } from './models-home-model'
+import type { LevelsPolicy, ModelsHomeData, ModelsLevel, ModelsReadIssue, ResidencyPolicy } from './models-home-model'
 
 type Message = { text: string; tone: 'danger' | 'success' }
 
 const POLICY_KEYS = [SETTING_KEYS.localInferenceEnabled]
+
+// A failed refresh can still have cached data. Keep those choices out of reach until the read succeeds.
+const failedRead = (
+  read: Pick<UseQueryResult, 'error' | 'isFetching' | 'refetch'>, fallback: string,
+): ModelsReadIssue => read.isFetching ? { state: 'loading' } : {
+  message: formErrorMessage(read.error, fallback),
+  retry: () => { void read.refetch({ cancelRefetch: false }) },
+  state: 'failed',
+}
 
 /**
  * Admin › AI models, wired, for the team the person is working in. One
@@ -46,6 +56,7 @@ const POLICY_KEYS = [SETTING_KEYS.localInferenceEnabled]
 export const useModelsPolicy = () => {
   const { t } = useTranslation('aiModels')
   const { t: tiersT } = useTranslation('modelTiers')
+  const { t: agentT } = useTranslation('agentPage')
   // The session's team is known at once; its name arrives with the team list.
   const teamId = useAuthSession().me?.context.teamId ?? undefined
   const team = useSessionTeam()
@@ -59,7 +70,7 @@ export const useModelsPolicy = () => {
   // A team's own owner or admin may read its part too, so the read is asked
   // for whenever there is a team; a refusal means "nothing to change here".
   const residencyRead = useModelResidency(teamId ? 'team' : 'organization', teamId, Boolean(teamId) || canManage)
-  const reader = residencyRead.data === null || (!teamId && !canManage)
+  const reader = (!residencyRead.isError && residencyRead.data === null) || (!teamId && !canManage)
   const offers = useModelTierOffers(undefined, Boolean(teamId) && reader)
   const savePlace = useSaveModelResidency()
   const saveRequired = useSaveModelResidencyRequired()
@@ -155,23 +166,18 @@ export const useModelsPolicy = () => {
   const organisationEnabled = organisationOwn.standing === 'allowed' && organisationOwn.enabled
 
   const residency: ResidencyPolicy | null = reader ? null
-    : settings ? { settings, state: 'ready' }
-      : residencyRead.isError
-        ? { message: formErrorMessage(residencyRead.error, t('residency.loadFailed')), state: 'failed' }
-        : { state: 'loading' }
+    : residencyRead.isError ? failedRead(residencyRead, t('residency.loadFailed'))
+      : settings ? { settings, state: 'ready' } : { state: 'loading' }
   const levels: LevelsPolicy | null = !teamId || !reader ? null
-    : offers.data
-      ? {
+    : offers.isError ? failedRead(offers, agentT('errors.levelsLoadFailed'))
+      : offers.data ? {
         offers: offers.data.tiers,
         referenceCredits: offers.data.referenceCredits,
         residency: offers.data.residency,
         residencySource: offers.data.residencySource,
         state: 'ready',
         surchargePercent: offers.data.surchargePercent,
-      }
-      : offers.isError
-        ? { message: formErrorMessage(offers.error, t('residency.loadFailed')), state: 'failed' }
-        : { state: 'loading' }
+      } : { state: 'loading' }
   const data: ModelsHomeData = {
     canManage,
     contacts,

@@ -9,7 +9,7 @@
     "title": "Kur tai rasti",
     "items": [
       "<strong>Administravimas</strong> → <strong>AI modeliai</strong>. Jį gali atidaryti visi. Organizacijos savininkai ir administratoriai keičia ten esančius nustatymus, komandos savininkai ir administratoriai keičia komandos dalį, o visi kiti skaito, kas taikoma, ir sužino, ko klausti.",
-      "Puslapyje yra du skirtukai: <strong>Modeliai</strong> lygiams ir vietoms bei <strong>Balsas ir garsas</strong> diktavimui jūsų naudojamame įrenginyje.",
+      "Puslapyje yra du skirtukai: <strong>Modeliai</strong> lygiams ir vietoms bei <strong>Balsas ir garsas</strong> diktavimui jūsų naudojamame įrenginyje. Jei nepavyksta įkelti apdorojimo vietų ar modelių lygių, pasirinkite <strong>Bandyti dar kartą</strong>.",
       "Norėdami pasirinkti lygį vienam agentui, atidarykite agentą ir eikite į <strong>Modelis</strong>. Žr. <agentModel>Pasirinkite jo modelį</agentModel>."
     ]
   },

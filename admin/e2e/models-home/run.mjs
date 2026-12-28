@@ -36,6 +36,7 @@ const SCREENS = [
   { headline: 'Where models run', name: 'home-help-open', query: 'org=us&help=1', viewport: true },
   { headline: 'Only an organisation administrator', name: 'home-policy-forbidden', query: 'standing=forbidden' },
   { headline: 'could not be loaded', name: 'home-failed', query: 'residency=failed' },
+  { headline: 'Could not load model levels', name: 'home-levels-failed', query: 'viewer=reader&levels=failed' },
   { headline: 'Where models run', name: 'home-no-team', query: 'org=us&noteam=1' },
   // Anybody else reads what applies to their team, and whom to ask.
   { headline: 'Ask Olivia Owner or Adam Admin.', name: 'home-reader', query: 'viewer=reader&org=eu&access=ultra:admins,max:no_one' },
@@ -125,6 +126,16 @@ try {
     const radios = (testId) => tab.getByTestId(testId).getByRole('radio')
       .evaluateAll((items) => items.map((item) => item.value))
     const checked = (testId) => tab.getByTestId(testId).getByRole('radio', { checked: true }).getAttribute('value')
+
+    for (const query of ['residency=failed', 'viewer=reader&levels=failed']) {
+      await tab.goto(page(`${query}&org=eu&help=0`, 'nessie'), { timeout: 120_000 })
+      const alert = tab.locator('main').getByRole('alert')
+      await alert.getByRole('button', { name: 'Retry' }).click()
+      await tab.getByTestId('models-level-ultra').waitFor()
+      assert.equal(await alert.count(), 0)
+      if (query.includes('reader')) assert.equal(await tab.getByRole('radio').count(), 0)
+      else assert.equal(await checked('models-residency'), 'eu')
+    }
 
     // The rail's button is drawn exactly while the rail is closed, and brings it back.
     await open('org=us')

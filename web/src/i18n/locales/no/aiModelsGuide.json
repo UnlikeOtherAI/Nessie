@@ -9,7 +9,7 @@
     "title": "Slik finner du den",
     "items": [
       "<strong>Admin</strong> → <strong>KI-modeller</strong>. Alle kan åpne den. Eiere og administratorer i organisasjonen endrer innstillingene der, et teams egne eiere og administratorer endrer teamets del, og alle andre leser hva som gjelder og hvem de skal spørre.",
-      "Siden har to faner: <strong>Modeller</strong> for nivåer og steder, og <strong>Tale og lyd</strong> for diktering på enheten du bruker.",
+      "Siden har to faner: <strong>Modeller</strong> for nivåer og steder, og <strong>Tale og lyd</strong> for diktering på enheten du bruker. Hvis behandlingsstedene eller modellnivåene ikke lastes inn, velger du <strong>Prøv igjen</strong>.",
       "For å velge et nivå for én agent åpner du agenten og går til <strong>Modell</strong>. Se <agentModel>Velg modellen</agentModel>."
     ]
   },

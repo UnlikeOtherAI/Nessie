@@ -9,7 +9,7 @@
     "title": "Cá bhfaighear é",
     "items": [
       "<strong>Admin</strong> → <strong>Samhlacha AI</strong>. Is féidir le gach duine é a oscailt. Athraíonn úinéirí agus riarthóirí eagraíochta na socruithe ann, athraíonn úinéirí agus riarthóirí na foirne cuid na foirne, agus léann gach duine eile cad a bhaineann leo agus cé le labhairt.",
-      "Tá dhá chluaisín ar an leathanach: <strong>Samhlacha</strong> le haghaidh leibhéal agus áiteanna, agus <strong>Voice and audio</strong> le haghaidh díctéiste ar an bhfeiste atá á úsáid agat.",
+      "Tá dhá chluaisín ar an leathanach: <strong>Samhlacha</strong> le haghaidh leibhéal agus áiteanna, agus <strong>Voice and audio</strong> le haghaidh díctéiste ar an bhfeiste atá á úsáid agat. Mura lódálann na háiteanna próiseála nó leibhéil na samhlacha, roghnaigh <strong>Bain triail eile as</strong>.",
       "Chun leibhéal a roghnú do ghníomhaire amháin, oscail an gníomhaire agus téigh go <strong>Samhail</strong>. Féach <agentModel>Roghnaigh a shamhail</agentModel>."
     ]
   },

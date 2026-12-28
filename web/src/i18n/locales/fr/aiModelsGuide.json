@@ -9,7 +9,7 @@
     "title": "Où le trouver",
     "items": [
       "<strong>Admin</strong> → <strong>Modèles d’IA</strong>. Tout le monde peut l’ouvrir. Les propriétaires et administrateurs de l’organisation modifient les réglages, les propriétaires et administrateurs d’une équipe modifient la partie de l’équipe, et les autres lisent ce qui s’applique et savent à qui s’adresser.",
-      "La page compte deux onglets : <strong>Modèles</strong> pour les niveaux et les lieux, et <strong>Voix et audio</strong> pour la dictée sur l’appareil que vous utilisez.",
+      "La page compte deux onglets : <strong>Modèles</strong> pour les niveaux et les lieux, et <strong>Voix et audio</strong> pour la dictée sur l’appareil que vous utilisez. Si les lieux de traitement ou les niveaux de modèle ne se chargent pas, choisissez <strong>Réessayer</strong>.",
       "Pour choisir un niveau pour un agent, ouvrez l’agent et allez à <strong>Modèle</strong>. Voir <agentModel>Choisir son modèle</agentModel>."
     ]
   },

@@ -9,7 +9,7 @@
     "title": "Gdzie to znaleźć",
     "items": [
       "<strong>Administracja</strong> → <strong>Modele AI</strong>. Każdy może ją otworzyć. Właściciele i administratorzy organizacji zmieniają tam ustawienia, właściciele i administratorzy zespołu zmieniają część dla zespołu, a wszyscy inni czytają, co obowiązuje, i kogo zapytać.",
-      "Strona ma dwie zakładki: <strong>Modele</strong> dla poziomów i miejsc oraz <strong>Głos i dźwięk</strong> do dyktowania na urządzeniu, którego używasz.",
+      "Strona ma dwie zakładki: <strong>Modele</strong> dla poziomów i miejsc oraz <strong>Głos i dźwięk</strong> do dyktowania na urządzeniu, którego używasz. Jeśli miejsca przetwarzania żądań lub poziomy modeli się nie wczytają, wybierz <strong>Spróbuj ponownie</strong>.",
       "Aby wybrać poziom dla jednego agenta, otwórz agenta i przejdź do <strong>Model</strong>. Zobacz <agentModel>Wybierz jego model</agentModel>."
     ]
   },

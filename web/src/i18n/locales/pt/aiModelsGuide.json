@@ -9,7 +9,7 @@
     "title": "Onde o encontrar",
     "items": [
       "<strong>Admin</strong> → <strong>Modelos de IA</strong>. Todos podem abrir. Os proprietários e administradores da organização alteram ali as definições, os proprietários e administradores de uma equipa alteram a parte da equipa, e todos os outros leem o que se aplica e a quem pedir.",
-      "A página tem dois separadores: <strong>Modelos</strong> para os níveis e os locais, e <strong>Voz e áudio</strong> para o ditado no dispositivo que está a usar.",
+      "A página tem dois separadores: <strong>Modelos</strong> para os níveis e os locais, e <strong>Voz e áudio</strong> para o ditado no dispositivo que está a usar. Se os locais de processamento ou os níveis dos modelos não forem carregados, escolha <strong>Tentar novamente</strong>.",
       "Para escolher um nível para um agente, abra o agente e vá a <strong>Modelo</strong>. Veja <agentModel>Escolher o seu modelo</agentModel>."
     ]
   },

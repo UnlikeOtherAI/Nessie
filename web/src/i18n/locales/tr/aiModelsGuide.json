@@ -9,7 +9,7 @@
     "title": "Nerede bulunur",
     "items": [
       "<strong>Yönetici</strong> → <strong>Yapay zekâ modelleri</strong>. Herkes açabilir. Kuruluş sahipleri ve yöneticileri oradaki ayarları değiştirir; bir takımın kendi sahipleri ve yöneticileri takımın kısmını değiştirir; herkes geçerli olanı okur ve kime soracağını öğrenir.",
-      "Sayfanın iki sekmesi vardır: düzeyler ve yerler için <strong>Modeller</strong>, kullandığınız cihazdaki sesle yazma için <strong>Voice ve audio</strong>.",
+      "Sayfanın iki sekmesi vardır: düzeyler ve yerler için <strong>Modeller</strong>, kullandığınız cihazdaki sesle yazma için <strong>Voice ve audio</strong>. İşleme konumları veya model seviyeleri yüklenmezse <strong>Yeniden dene</strong> seçeneğini belirleyin.",
       "Tek bir ajan için düzey seçmek için ajanı açın ve <strong>Model</strong>’e gidin. Bkz. <agentModel>Modelini seçin</agentModel>."
     ]
   },
