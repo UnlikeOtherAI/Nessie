@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Keep reviewer approval notices after a queued message is cancelled",
+  "changes": [
+    "A cancelled follow-up could hide a reviewer’s request for permission. Nessie now checks which visible turn started the reviewer and sends the owner one private notice."
+  ]
+}

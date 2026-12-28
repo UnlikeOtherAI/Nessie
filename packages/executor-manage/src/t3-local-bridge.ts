@@ -24,6 +24,10 @@ const decompress = promisify(gunzip)
 const MAX_ACTIVE_EXCHANGES = 24
 const REQUEST_TTL_MS = 25_000
 const WAIT_TIMEOUT_MS = 22_000
+// A bounded read can spend 30 seconds on the computer, after the request
+// heartbeat and local authorization, and needs another heartbeat to reply.
+const SNAPSHOT_REQUEST_TTL_MS = 50_000
+const SNAPSHOT_WAIT_TIMEOUT_MS = 45_000
 const POLL_INTERVALS_MS = [20, 30, 50, 80] as const
 const MAX_DECOMPRESSED_BYTES = 12 * 1024 * 1024
 
@@ -198,7 +202,8 @@ export async function callT3LocalBridge<T = unknown>(
 ): Promise<T3LocalBridgeCallResult<T>> {
   const id = randomUUID()
   const nowMs = Date.now()
-  const expiresAt = new Date(nowMs + REQUEST_TTL_MS)
+  const snapshot = operation.kind === 'bounded_snapshot'
+  const expiresAt = new Date(nowMs + (snapshot ? SNAPSHOT_REQUEST_TTL_MS : REQUEST_TTL_MS))
   const threadId = operation.kind === 'dispatch' ? operation.command.threadId : operation.threadId
   const access = async (tx: Db, target: NonNullable<Awaited<ReturnType<typeof eligibleBridgeTarget>>>) => {
     const snapshot = target.feed.ciphertext && decryptFeed(encryption, target.feed.ciphertext, target.feed.key)
@@ -270,7 +275,8 @@ export async function callT3LocalBridge<T = unknown>(
     }
   }
   try {
-    const deadline = Math.min(expiresAt.getTime(), Date.now() + WAIT_TIMEOUT_MS)
+    const deadline = Math.min(expiresAt.getTime(),
+      Date.now() + (snapshot ? SNAPSHOT_WAIT_TIMEOUT_MS : WAIT_TIMEOUT_MS))
     let pollAttempt = 0
     while (Date.now() < deadline) {
       await delay(POLL_INTERVALS_MS[Math.min(pollAttempt++, POLL_INTERVALS_MS.length - 1)]!)

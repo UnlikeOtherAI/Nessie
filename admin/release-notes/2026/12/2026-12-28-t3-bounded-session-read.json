@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Allow more time to open a T3 Code session",
+  "changes": [
+    "Nessie now gives the first page of a T3 Code session up to 30 seconds to load on your computer."
+  ]
+}
