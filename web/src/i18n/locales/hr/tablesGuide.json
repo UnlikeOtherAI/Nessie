@@ -135,7 +135,7 @@
       "title": "Izvoz",
       "steps": [
         "Otvorite izbornik <strong>Više</strong> tablice i odaberite <strong>Izvoz</strong>, ili pritisnite <strong>Izvezi ove retke</strong> nakon pitanja.",
-        "Odaberite prikazane retke ili cijelu tablicu, te Excel ili CSV.",
+        "Odaberite prikazane retke ili cijelu tablicu, te Excel ili CSV. Odaberite prikazane retke da biste zadržali redoslijed sortiranja i izostavili skrivene stupce.",
         "Pritisnite <strong>Izvezi</strong>. Datoteka se preuzima; velika datoteka prvo prikazuje <strong>Pripremamo vašu datoteku…</strong>."
       ]
     },

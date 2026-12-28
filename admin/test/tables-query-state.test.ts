@@ -4,7 +4,7 @@ import test from 'node:test'
 import { TableQuerySchema, type TablePredicate, type TableView } from '@nessie/schemas'
 import {
   buildTableQuery, countConditions, EMPTY_TABLE_QUERY_PARTS, hasRefinement, isNarrowed, offersSaveView, partsFromQuery,
-  partsFromView,
+  offersViewExport, partsFromView,
   sameTableQueryParts, viewUpdateFromParts, type TableQueryParts,
 } from '../src/components/features/tables/query-state'
 
@@ -24,6 +24,15 @@ test('All rows asks for every row, a page of 200, and nothing else', () => {
   const query = buildTableQuery('venues', EMPTY_TABLE_QUERY_PARTS, KEYS)
   assert.deepEqual(query, { version: '0', mode: 'records', from: 'venues', take: 200 })
   assert.equal(TableQuerySchema.safeParse(query).success, true)
+})
+
+test('a sort or a hidden column changes an export even when every row matches', () => {
+  const all = EMPTY_TABLE_QUERY_PARTS
+  assert.equal(offersViewExport(all), false)
+  assert.equal(offersViewExport({ ...all, search: '  ' }), false)
+  assert.equal(offersViewExport({ ...all, search: 'Gull' }), true)
+  assert.equal(offersViewExport({ ...all, order: [{ by: 'name', dir: 'desc' }] }), true)
+  assert.equal(offersViewExport({ ...all, hidden: ['email'] }), true)
 })
 
 test('the filter, the sort, the search and the hidden columns all reach the rows query', () => {

@@ -17,9 +17,9 @@ final class TableExportModel: ObservableObject {
   @Published var problem: String?
   @Published var file: CompanionFile?
 
-  func prepare(narrowed: Bool, target: TableExportTarget? = nil) {
+  func prepare(offersViewExport: Bool, target: TableExportTarget? = nil) {
     self.target = target
-    what = target != nil ? .chosen : narrowed ? .showing : .whole
+    what = target != nil ? .chosen : offersViewExport ? .showing : .whole
     format = "xlsx"
     problem = nil
   }
@@ -51,8 +51,8 @@ final class TableExportModel: ObservableObject {
 struct TableExportForm: View {
   @ObservedObject var export: TableExportModel
   let detail: TableDetail
-  /// A filter, a search or a summary narrows what shows.
-  let narrowed: Bool
+  /// Whether the current view changes the file.
+  let offersViewExport: Bool
   /// How many rows, or groups while a summary shows.
   let total: Int?
   let summarised: Bool
@@ -62,13 +62,13 @@ struct TableExportForm: View {
       if let problem = export.problem {
         NessieNotice(problem, tone: .danger)
       }
-      if narrowed || export.target != nil {
+      if offersViewExport || export.target != nil {
         NessieFormField(tablesText("transfer.export.what")) {
           VStack(spacing: NessieSpace.s0) {
             if let target = export.target {
               NessieChoiceRow(chosenLabel(target), isSelected: export.what == .chosen) { export.what = .chosen }
             }
-            if narrowed {
+            if offersViewExport {
               NessieChoiceRow(showingLabel, isSelected: export.what == .showing) { export.what = .showing }
             }
             NessieChoiceRow(tablesText("transfer.export.whole"), isSelected: export.what == .whole) {

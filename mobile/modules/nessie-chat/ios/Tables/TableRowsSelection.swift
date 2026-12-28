@@ -142,9 +142,9 @@ extension TablePageModel {
 }
 
 extension TablePage {
-  /// "Export these rows", offered while a filter, a search, a sort or a summary shapes what shows.
+  /// "Export these rows" uses the same choices as More → Export.
   @ViewBuilder var exportTheseRows: some View {
-    if model.parts.isRefined || model.parts.isNarrowed {
+    if model.parts.offersViewExport {
       NessieButton(tablesText("transfer.export.theseRows"), icon: .share, size: .compact) { openExport() }
         .nessiePageMargin()
     }

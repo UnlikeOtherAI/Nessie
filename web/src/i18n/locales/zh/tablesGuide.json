@@ -135,7 +135,7 @@
       "title": "导出",
       "steps": [
         "打开表格的<strong>更多</strong>菜单，选择<strong>导出</strong>，或在提问之后点击<strong>导出这些行</strong>。",
-        "选择导出当前显示的行还是整个表格，以及 Excel 或 CSV 格式。",
+        "选择导出当前显示的行还是整个表格，以及 Excel 或 CSV 格式。选择当前显示的行可保留排序顺序并排除隐藏列。",
         "点击<strong>导出</strong>。文件会下载；如果文件较大，会先显示<strong>正在准备你的文件…</strong>。"
       ]
     },

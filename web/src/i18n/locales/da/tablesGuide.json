@@ -135,7 +135,7 @@
       "title": "Eksport",
       "steps": [
         "Åbn tabellens menu <strong>Mere</strong> og vælg <strong>Eksportér</strong>, eller tryk på <strong>Eksportér disse rækker</strong> efter et spørgsmål.",
-        "Vælg de viste rækker eller hele tabellen, og Excel eller CSV.",
+        "Vælg de viste rækker eller hele tabellen, og Excel eller CSV. Vælg de viste rækker for at beholde sorteringen og udelade skjulte kolonner.",
         "Tryk på <strong>Eksportér</strong>. Filen downloades; en stor fil viser først <strong>Klargør din fil…</strong>."
       ]
     },

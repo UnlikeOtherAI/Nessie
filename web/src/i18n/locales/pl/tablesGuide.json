@@ -135,7 +135,7 @@
       "title": "Eksport",
       "steps": [
         "Otwórz menu <strong>Więcej</strong> tabeli i wybierz <strong>Eksportuj</strong>, albo po pytaniu naciśnij <strong>Eksportuj te wiersze</strong>.",
-        "Wybierz wiersze widoczne albo całą tabelę oraz Excel lub CSV.",
+        "Wybierz wiersze widoczne albo całą tabelę oraz Excel lub CSV. Wybierz wyświetlane wiersze, aby zachować kolejność sortowania i pominąć ukryte kolumny.",
         "Naciśnij <strong>Eksportuj</strong>. Plik się pobierze; duży plik najpierw pokaże <strong>Przygotowujemy plik…</strong>."
       ]
     },

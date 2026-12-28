@@ -168,8 +168,8 @@ internal data class TableQueryParts(
     /** Fewer rows than the table's are shown: a filter or a search narrows them. */
     val isNarrowed: Boolean get() = conditionCount > 0 || trimmedSearch.isNotEmpty()
 
-    /** A filter, a sort or a summary is on: Export these rows is offered. */
-    val isRefined: Boolean get() = conditionCount > 0 || order.isNotEmpty() || summary != null
+    /** A sort or hidden column changes the file even when every row matches. */
+    val offersViewExport: Boolean get() = isNarrowed || order.isNotEmpty() || summary != null || hidden.isNotEmpty()
 
     companion object {
         val EMPTY = TableQueryParts()

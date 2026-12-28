@@ -135,7 +135,7 @@
       "title": "Dışa aktarın",
       "steps": [
         "Tablonun <strong>Daha fazla</strong> menüsünü açın ve <strong>Dışa aktar</strong>’ı seçin ya da bir sorudan sonra <strong>Bu satırları dışa aktar</strong>’a basın.",
-        "Görünen satırları ya da tüm tabloyu, ve Excel ya da CSV’yi seçin.",
+        "Görünen satırları ya da tüm tabloyu, ve Excel ya da CSV’yi seçin. Sıralamayı korumak ve gizli sütunları dışarıda bırakmak için gösterilen satırları seçin.",
         "<strong>Dışa aktar</strong>’a basın. Dosya indirilir; büyük bir dosya önce <strong>Dosyanız hazırlanıyor…</strong> gösterir."
       ]
     },

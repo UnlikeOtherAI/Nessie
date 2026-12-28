@@ -63,12 +63,11 @@ export const targetCount = (target: TableExportRowsTarget): number | null =>
 
 /**
  * What the dialog offers under What: the rows a selection or an answer named,
- * the rows showing only while a filter, a search or a summary narrows them,
- * and the whole table. With nothing narrowed and nothing named, the whole
- * table is the only answer and the dialog asks only for the format.
+ * the current view when it changes the file, and the whole table. With
+ * the default view and no target the dialog asks only for the format.
  */
-export const exportChoices = (input: { target: boolean; narrowed: boolean }): ExportWhat[] => [
+export const exportChoices = (input: { target: boolean; offersViewExport: boolean }): ExportWhat[] => [
   ...(input.target ? ['chosen' as const] : []),
-  ...(input.narrowed ? ['showing' as const] : []),
+  ...(input.offersViewExport ? ['showing' as const] : []),
   'whole',
 ]

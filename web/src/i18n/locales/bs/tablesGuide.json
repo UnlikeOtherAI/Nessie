@@ -135,7 +135,7 @@
       "title": "Izvoz",
       "steps": [
         "Otvorite meni <strong>Više</strong> tabele i izaberite <strong>Izvezi</strong>, ili pritisnite <strong>Izvezi ove redove</strong> nakon pitanja.",
-        "Izaberite redove koji se prikazuju ili cijelu tabelu, i Excel ili CSV.",
+        "Izaberite redove koji se prikazuju ili cijelu tabelu, i Excel ili CSV. Odaberite prikazane redove da zadržite redoslijed sortiranja i izostavite skrivene kolone.",
         "Pritisnite <strong>Izvezi</strong>. Datoteka se preuzima; velika prvo prikazuje <strong>Pripremamo vašu datoteku…</strong>."
       ]
     },

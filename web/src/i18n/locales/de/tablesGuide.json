@@ -135,7 +135,7 @@
       "title": "Exportieren",
       "steps": [
         "Öffnen Sie das Menü <strong>Mehr</strong> der Tabelle und wählen Sie <strong>Exportieren</strong>, oder drücken Sie nach einer Frage <strong>Diese Zeilen exportieren</strong>.",
-        "Wählen Sie die angezeigten Zeilen oder die ganze Tabelle sowie Excel oder CSV.",
+        "Wählen Sie die angezeigten Zeilen oder die ganze Tabelle sowie Excel oder CSV. Wählen Sie die angezeigten Zeilen, um die Sortierung beizubehalten und ausgeblendete Spalten wegzulassen.",
         "Drücken Sie <strong>Exportieren</strong>. Die Datei wird heruntergeladen; bei einer großen Datei erscheint zuerst <strong>Ihre Datei wird vorbereitet…</strong>."
       ]
     },

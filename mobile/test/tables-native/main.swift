@@ -142,7 +142,12 @@ let fields: [String: TableQueryField] = [
 
 let parts = tablePartsFromView(view)
 check(parts.conditionCount == 8, "one for each condition, however grouped")
-check(parts.isNarrowed && parts.isRefined && !tableOffersSaveView(parts, view: view), "a view as it was opened offers nothing to save")
+check(parts.isNarrowed && parts.offersViewExport && !tableOffersSaveView(parts, view: view),
+      "a view as it was opened offers nothing to save")
+check(!TableQueryParts.empty.offersViewExport, "the default view exports the whole table")
+let sortedExport = TableQueryParts(order: [TableOrder(field: "name", direction: "asc")])
+check(sortedExport.offersViewExport && !sortedExport.isNarrowed, "export keeps a sort on all rows")
+check(TableQueryParts(hidden: ["email"]).offersViewExport, "export can omit hidden columns")
 var moved = parts
 moved.order = [TableOrder(field: "email", direction: "desc")]
 check(tableOffersSaveView(moved, view: view), "a changed sort offers Save as a view")

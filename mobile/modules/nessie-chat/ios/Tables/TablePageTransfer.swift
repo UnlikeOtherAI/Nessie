@@ -9,11 +9,9 @@ extension TablePage {
   }
 
   func openExport(_ target: TableExportTarget? = nil) {
-    export.prepare(narrowed: exportNarrowed, target: target)
+    export.prepare(offersViewExport: model.parts.offersViewExport, target: target)
     showExport = true
   }
-
-  private var exportNarrowed: Bool { model.parts.isNarrowed || model.parts.summary != nil }
 
   var exportConfirm: NessieSheetAction {
     NessieSheetAction(
@@ -25,7 +23,7 @@ extension TablePage {
   @ViewBuilder var exportForm: some View {
     if let detail = model.detail {
       TableExportForm(
-        export: export, detail: detail, narrowed: exportNarrowed, total: model.total,
+        export: export, detail: detail, offersViewExport: model.parts.offersViewExport, total: model.total,
         summarised: model.parts.summary != nil)
     }
   }

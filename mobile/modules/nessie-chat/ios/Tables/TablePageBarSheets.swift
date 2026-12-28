@@ -75,7 +75,7 @@ extension TablePage {
             askingFilter = true
           },
           exportRows: { target in
-            export.prepare(narrowed: model.parts.isNarrowed || model.parts.summary != nil, target: target)
+            export.prepare(offersViewExport: model.parts.offersViewExport, target: target)
             askingExport = true
           },
           onClose: { sheet = nil })
