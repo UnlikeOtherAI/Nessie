@@ -158,3 +158,23 @@ status and private approval delivery. They introduce no separate user controls.
   question needs classification. Jev receives the permitted question and structural
   status, never authority to grant a permission. The ticket agent resolves engineering
   choices. The connection owner retains protected approvals and secrets.
+
+### Backfill an existing ticket inventory
+
+This operator import is machine-only. Read the selected project's active, settled and archived T3 sessions.
+Match the Computer, remote project and thread to the original ticket writer. Follow exact move receipts
+and direct delegation parents, including cross-Computer delegations. Check completed standalone work
+against its original brief or the PRs it actually handled. A shared review can have several references.
+Do not infer a link from a name or branch. Hold out any uncertain match.
+
+Feed one JSON object on stdin to `pnpm --filter @nessie/worker exec tsx scripts/backfill-ticket-sessions.ts`
+after the migration. Supply `organizationId`, `teamId`, `projectId`, `boardId` and up to 5,000 `observations`.
+Each observation contains the Nessie `taskId`, the T3 `environmentId`, `projectId` and `threadId`,
+`source` (writer, import, child or historical), `writerId` (nullable Nessie writer UUID), `pr`
+(nullable number), `settled` (boolean) and `parent` (null or the immediate T3 environmentId and threadId).
+Include all ancestors per ticket. A session with no writer must already be settled.
+
+Review the dry-run counts, then add `--apply` to record the same input. Repeat the dry run and verify
+zero remaining. Conflicts roll back the batch. Keep the input private. Only scoped fingerprints and
+relationships survive. A freshly authorized import lookup can label a matching prior link. The inventory
+cannot start a writer, release one, certify a settlement or reveal any private turns.

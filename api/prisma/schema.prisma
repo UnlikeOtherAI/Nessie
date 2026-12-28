@@ -8303,6 +8303,7 @@ model Task {
   importedSourceId String? @map("imported_source_id") @db.Uuid
   importedRepositoryId String? @map("imported_repository_id")
   ticketWriters DevTicketWriter[]
+  sessionHistory DevTicketSessionHistory[]
   usageThreads DevUsageThread[]
   runUsage DevRunUsage[]
   briefRevision Int @default(0) @map("brief_revision")
@@ -22042,6 +22043,7 @@ model DevEnvironment {
 /// session per machine. Prisma cannot express those predicates.
 model DevTicketWriter {
   referencesFrom DevTicketSessionReference[]
+  sessionHistory DevTicketSessionHistory[]
   workUnitId String? @map("work_unit_id") @db.Uuid
   workUnit WorkUnit? @relation(fields: [workUnitId], references: [id], onDelete: Restrict, onUpdate: NoAction)
   canonicalRepository String? @map("canonical_repository")
@@ -22087,6 +22089,23 @@ model DevTicketWriter {
   coordination       DevTicketCoordination[]
   @@unique([taskId, requestKey])
   @@map("dev_ticket_writers")
+}
+
+/// Historical membership only. Even a verified import requires fresh authority and a separate settlement receipt.
+model DevTicketSessionHistory {
+  taskId String @map("task_id") @db.Uuid
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  sessionKey String @map("session_key")
+  parentKey String? @map("parent_key")
+  writerId String? @map("writer_id") @db.Uuid
+  writer DevTicketWriter? @relation(fields: [writerId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  role String
+  prNumber Int? @map("pr_number")
+  recordedAt DateTime @default(now()) @map("recorded_at")
+
+  @@id([taskId, sessionKey])
+  @@index([writerId], map: "dev_ticket_session_history_writer_idx")
+  @@map("dev_ticket_session_history")
 }
 
 /// A status reference from a second assignment. Never another reservation, grant or usage owner.

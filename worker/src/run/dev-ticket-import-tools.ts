@@ -3,6 +3,7 @@ import { publicThreadUrl } from '@nessie/mcp-manage'
 import { redactDetectedSecrets } from '@nessie/schemas'
 import { authorizeDevThread, hasDevTicketLaunchTool } from './dev-thread-authority.js'
 import { followHandedOffSession } from './dev-ticket-handoff.js'
+import { sessionHistoryKey } from '../control/ticket-session-history.js'
 import { confirmImport, discoverImports, importBinding, selectImport, type Candidate, type Discovery,
   type Scan } from './dev-ticket-import.js'
 import { z } from 'zod'
@@ -104,7 +105,13 @@ export async function inspectImports(ctx: BuiltinToolRuntimeContext, deps: Disco
     }
     await authorize(ctx, deps, c)
     const otherPullRequest = deps.writer.releasedAt ? await otherWork(deps, c).catch(() => true) : undefined
+    const sessionKey = sessionHistoryKey(deps.writer, c.env.remoteEnvironmentId, t.projectId, t.threadId)
+    // Prove the current destination before labelling a historical match.
+    // The inventory is deliberately never a selection or authority input.
     const previouslyLinked = deps.writer.intent.importBinding === importBinding(deps.writer, c)
+      || !!await deps.db.devTicketSessionHistory.findFirst({ where: {
+        taskId: deps.writer.taskId, writerId: deps.writer.id, sessionKey, role: 'import',
+      }, select: { sessionKey: true } })
     candidates.push({ previouslyLinked, otherPullRequest, environmentId: c.env.id, threadId: t.threadId,
       link: publicThreadUrl(t.link),
       importRef: importReference(c.token), busy: !idle(t), settled: t.settled,

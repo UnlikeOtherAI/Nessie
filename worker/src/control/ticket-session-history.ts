@@ -1,0 +1,109 @@
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { z } from 'zod'
+import { digest } from '../run/dev-ticket-workspace.js'
+
+const uuid = z.string().uuid()
+const key = z.string().min(1).max(8192).refine(value => value.trim() === value)
+const address = z.object({ environmentId: key, threadId: key }).strict()
+const observation = address.extend({
+  taskId: uuid, projectId: key, source: z.enum(['writer', 'import', 'child', 'historical']),
+  writerId: uuid.nullable(), parent: address.nullable(), pr: z.number().int().positive().nullable(),
+  settled: z.boolean(),
+}).strict()
+const request = z.object({
+  organizationId: uuid, teamId: uuid, projectId: uuid, boardId: uuid,
+  observations: z.array(observation).min(1).max(5000),
+}).strict()
+type Observation = z.infer<typeof observation>
+type Scope = Pick<z.infer<typeof request>, 'organizationId' | 'teamId' | 'projectId'>
+type Stored = Pick<Prisma.DevTicketSessionHistoryCreateManyInput, 'taskId' | 'sessionKey' | 'writerId'
+  | 'parentKey' | 'role' | 'prNumber'>
+
+// A physical session can appear on two tickets. Its address is useful for an
+// equality check only. Do not store a second directory of people's T3 threads.
+export function sessionHistoryKey(scope: Scope, environment: string, project: string, thread: string) {
+  return digest(['ticket-session-history:1', scope.organizationId, scope.teamId, scope.projectId, environment, project, thread])
+}
+
+const invalid = () => new Error('Unverified ticket history. Check the project, session identities and parent links.')
+const rowId = (o: Pick<Observation, 'taskId' | 'environmentId' | 'threadId'>) =>
+  JSON.stringify([o.taskId, o.environmentId, o.threadId])
+const fields = { taskId: true, sessionKey: true, writerId: true, parentKey: true, role: true, prNumber: true } as const
+const same = (a: Stored, b: Stored) => Object.keys(fields).every(k => a[k as keyof Stored] === b[k as keyof Stored])
+
+/**
+ * One-time operator inventory from explicit T3 move receipts, delegation
+ * parents and reviewed historical references. It never imports text, creates
+ * a writer, bills a ticket or authorizes a read, a wake, a move or settlement.
+ * The caller must check the T3 evidence. Only native writer roots are claims
+ * we can independently prove here. Keep everything else advisory.
+ */
+export async function backfillSessionHistory(prisma: PrismaClient, input: unknown, apply: boolean) {
+  const { observations, boardId, ...scope } = request.parse(input)
+  const { projectId, organizationId, teamId } = scope
+  const byId = new Map(observations.map(o => [rowId(o), o]))
+  const taskIds = [...new Set(observations.map(o => o.taskId))]
+  const environments = [...new Set(observations.map(o => o.environmentId))]
+  const writerIds = [...new Set(observations.flatMap(o => o.writerId ? [o.writerId] : []))]
+  if (byId.size !== observations.length) throw invalid()
+  return prisma.$transaction(async db => {
+    const project = await db.project.findFirst({ where: { id: projectId, organizationId,
+      OR: [{ teamId }, { teamId: null, teams: { some: { id: teamId } } }],
+      deletedAt: null, archivedAt: null }, select: { id: true } })
+    if (!project || await db.task.count({ where: { id: { in: taskIds }, organizationId, boardId, projectId } }) !== taskIds.length) {
+      throw invalid()
+    }
+    const computers = await db.devEnvironment.findMany({ where: { organizationId, teamId,
+      remoteEnvironmentId: { in: environments }, machineId: { not: null }, instanceId: { not: null } },
+      select: { id: true, remoteEnvironmentId: true } })
+    const routes = new Map(computers.map(e => [e.remoteEnvironmentId, e.id]))
+    if (routes.size !== environments.length || routes.size !== computers.length) throw invalid()
+    const links = await db.devThreadLink.findMany({ where: { ...scope, id: { in: writerIds } },
+      select: { id: true, environmentId: true, remoteProjectId: true, taskId: true, threadId: true } })
+    const writers = await db.devTicketWriter.findMany({ where: { ...scope, id: { in: writerIds }, source: 't3' },
+      select: { id: true, taskId: true, sessionId: true } })
+    const fingerprint = (o: Observation) => sessionHistoryKey(scope, o.environmentId, o.projectId, o.threadId)
+    const data = observations.map((o): Stored => {
+      const parent = o.parent && byId.get(rowId({ ...o.parent, taskId: o.taskId }))
+      if (o.source === 'writer') {
+        if (o.parent || !o.writerId || !writers.some(w => w.id === o.writerId && w.taskId === o.taskId
+          && w.sessionId === o.threadId) || !links.some(l => l.id === o.writerId && l.taskId === o.taskId
+          && l.threadId === o.threadId && l.environmentId === routes.get(o.environmentId)
+          && l.remoteProjectId === o.projectId)) throw invalid()
+      } else if (o.source === 'historical') {
+        if (o.parent || o.writerId || !o.settled) throw invalid()
+      } else {
+        if (!parent || o.writerId !== parent.writerId || (!o.writerId && !o.settled)) throw invalid()
+        if (o.source === 'import' && (parent.source !== 'writer' || o.environmentId === parent.environmentId)) throw invalid()
+        let ancestor: Observation | undefined = parent
+        for (let depth = 0; ancestor.parent; depth++) {
+          ancestor = byId.get(rowId({ taskId: o.taskId, ...ancestor.parent }))
+          if (!ancestor || depth >= 64) throw invalid()
+        }
+      }
+      return { taskId: o.taskId, sessionKey: fingerprint(o), parentKey: parent ? fingerprint(parent) : null,
+        role: o.source, writerId: o.writerId, prNumber: o.pr }
+    })
+    const where = { taskId: { in: taskIds }, sessionKey: { in: data.map(o => o.sessionKey) } }
+    const expected = new Map(data.map(o => [o.taskId + o.sessionKey, o]))
+    const check = async () => {
+      const current = await db.devTicketSessionHistory.findMany({ where, select: fields })
+      let count = 0
+      for (const row of current) {
+        const item = expected.get(row.taskId + row.sessionKey)
+        if (!item) continue
+        if (!same(row, item)) throw invalid()
+        count++
+      }
+      return count
+    }
+    const existing = await check()
+    const missing = data.length - existing
+    if (apply && missing) {
+      await db.devTicketSessionHistory.createMany({ data, skipDuplicates: true })
+      if (await check() !== data.length) throw invalid()
+    }
+    return { tickets: taskIds.length, sessions: new Set(data.map(o => o.sessionKey)).size,
+      memberships: data.length, existing, added: apply ? missing : 0, remaining: apply ? 0 : missing }
+  }, { isolationLevel: 'Serializable', timeout: 30_000 })
+}

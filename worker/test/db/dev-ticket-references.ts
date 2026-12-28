@@ -8,6 +8,7 @@ import { exchangeTicketWatch, reportExecutorHeartbeat } from '@nessie/executor-m
 import { claimDevThreadChecks } from '../../src/control/dev-thread-requests.js'
 import { ensureTicketWorkCheckBack } from '@nessie/team-admin'
 import { fireTicketWorkReminder } from '../../src/control/agent-reminder-fire.js'
+import { backfillSessionHistory } from '../../src/control/ticket-session-history.js'
 import { checkTicketSession, rearmProgressingSession } from '../../src/control/ticket-session-check.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { ticketReferences } from '../../src/run/dev-ticket-references.js'
@@ -15,6 +16,52 @@ import { coordinationFixture, type Parent } from './dev-ticket-coordination-fixt
 import type { TicketWorkSeed } from './ticket-work-fixture.js'
 
 export function referenceTests(fixture: () => { ctx: Parent; seed: TicketWorkSeed }) {
+  it('binds legacy moves, nested delegates and shared reviews without transferring control', async () => {
+    const { ctx, seed } = fixture()
+    const a = await coordinationFixture(ctx, seed, 'ordinary')
+    const b = await coordinationFixture(ctx, seed, 'ordinary')
+    const { prisma, sessionId } = a
+    const original = await prisma.devThreadLink.findUniqueOrThrow({ where: { id: sessionId } })
+    const env = async (id: string) => {
+      const remoteEnvironmentId = randomUUID()
+      await prisma.devEnvironment.update({ where: { id }, data: { remoteEnvironmentId } })
+      return remoteEnvironmentId
+    }
+    const origin = { environmentId: await env(a.environmentId), threadId: original.threadId! }
+    const remote = { environmentId: await env(b.environmentId), threadId: 'import:' + randomUUID() }
+    const scope = { organizationId: seed.organizationId, teamId: seed.teamId, projectId: seed.projectId, boardId: seed.boardId }
+    const writer = { ...origin, projectId: original.remoteProjectId, source: 'writer',
+      taskId: a.task.id, writerId: sessionId, parent: null, pr: null, settled: false }
+    const moved = { ...writer, ...remote, source: 'import', parent: origin }
+    const child = { ...moved, source: 'child', parent: remote, threadId: randomUUID() }
+    const old = { ...writer, source: 'historical', threadId: randomUUID(), writerId: null, settled: true, pr: 6 }
+    const input = { ...scope, observations: [writer, moved, child, old, { ...old, taskId: b.task.id }] }
+    const run = (apply: boolean) => backfillSessionHistory(prisma, input, apply)
+    const count = () => prisma.devTicketSessionHistory.count({ where: { taskId: { in: [a.task.id, b.task.id] } } })
+    assert.equal((await run(false)).remaining, 5)
+    assert.equal(await count(), 0)
+    for (const bad of [
+      { ...input, teamId: randomUUID() }, { ...input, boardId: randomUUID() },
+      { ...scope, observations: [writer, { ...moved, taskId: b.task.id }] },
+      { ...scope, observations: [{ ...writer, threadId: remote.threadId }] },
+      { ...scope, observations: [child, old] }, { ...scope, observations: [{ ...old, settled: false }] },
+      { ...scope, observations: [writer, writer] },
+      { ...scope, observations: [{ ...child, parent: remote }, { ...moved, source: 'child',
+        parent: { ...remote, threadId: child.threadId } }] },
+    ]) await assert.rejects(backfillSessionHistory(prisma, bad, true))
+    assert.equal(await count(), 0)
+    assert.deepEqual(await run(true), { memberships: 5, tickets: 2, sessions: 4, existing: 0, added: 5, remaining: 0 })
+    assert.equal((await run(true)).added, 0)
+    await assert.rejects(backfillSessionHistory(prisma, { ...scope, observations: [{ ...old, pr: 5 }] }, true))
+    assert.equal(await count(), 5)
+    const data = await prisma.devTicketSessionHistory.findMany({ where: { taskId: a.task.id } })
+    assert.equal(data.find(r => r.role === 'child')?.parentKey, data.find(r => r.role === 'import')?.sessionKey)
+    assert.ok(!JSON.stringify(data).includes(remote.threadId))
+    const listed = (await ticketReferences(b.ctx, { references: true })).sessions
+    assert.ok(listed.every(row => row.ownerTicketId !== a.task.id))
+    assert.deepEqual(await prisma.devThreadLink.findUnique({ where: { id: sessionId } }), original)
+  })
+
   it('shares status in both directions, keeping the exact writer under one assignment', async () => {
     const { ctx, seed } = fixture()
     const a = await coordinationFixture(ctx, seed, 'ordinary')
