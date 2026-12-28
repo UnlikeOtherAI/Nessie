@@ -95,7 +95,7 @@
     ],
     "items": [
       "Sigues un hilo en cuanto escribes su primer mensaje, respondes en él o te mencionan en él.",
-      "Para ver tus hilos juntos, abre <strong>Bandeja de entrada</strong> y luego <strong>Hilos</strong>. Puedes mostrar <strong>Solo no leídos</strong>, pulsar <strong>Marcar todo como leído</strong> o <strong>Marcar leído</strong>, y pulsar <strong>Abrir hilo</strong>. Si un hilo no se carga, puedes volver a intentarlo sin salir de la página. Pulsa el número de respuestas anteriores para abrir el hilo completo.",
+      "Para ver tus hilos juntos, abre <strong>Bandeja de entrada</strong> y luego <strong>Hilos</strong>. Puedes mostrar <strong>Solo no leídos</strong>, pulsar <strong>Marcar todo como leído</strong> o <strong>Marcar leído</strong>, y pulsar <strong>Abrir hilo</strong>. Si un hilo no se carga, puedes volver a intentarlo sin salir de la página. Pulsa el número de respuestas anteriores para abrir el hilo completo. En Android, si lees todas las respuestas en otro dispositivo, la lista de hilos sin leer se vacía al actualizarse.",
       "Los hilos solo tienen un nivel de profundidad. Si se elimina el primer mensaje, las respuestas se mantienen, pero nadie puede añadir más. Para responder en el hilo de trabajo de un ticket, necesitas permiso para editar el tablero al que pertenece."
     ]
   },
