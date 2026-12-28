@@ -113,16 +113,19 @@ export const useGridController = ({
   }
 
   /** Save the open editor; true when it closed, false when it stays open with a reason. */
-  const commit = async ({ dcol, drow, text }: CellCommit): Promise<boolean> => {
-    if (!editing) return true
+  const commit = ({ dcol, drow, text }: CellCommit): boolean => {
+    if (!editing || latest.current.editing !== editing) return true
     const { column, row } = cellAt(editing.cell)
     const { original, columnId } = editing
     if (!canEdit || column?.id !== columnId || row?.id !== original.id) { setEditing(null); return true }
     const parsed = parseCellInput(column, text, locale, yesNo)
     if (!parsed.ok) {
-      setEditing({ ...editing, error: valueRefusalSentence(parsed.code, column) })
+      setEditing({ ...editing, text, error: valueRefusalSentence(parsed.code, column) })
       return false
     }
+    // A toolbar action and the blur it causes can arrive before React has
+    // removed the input. Only the first one owns this draft.
+    latest.current.editing = null
     setEditing(null)
     moveAfterCommit(editing.cell, drow, dcol)
     const base = tableEditBase(original, row, column.key, parsed.value)
@@ -133,7 +136,7 @@ export const useGridController = ({
     return true
   }
 
-  const changeDraft = (text: string) => setEditing((current) => current ? { ...current, text } : null)
+  const changeDraft = (text: string) => setEditing((current) => current ? { ...current, text, error: null } : null)
   const cancel = () => setEditing(null)
 
   /** Empty every selected cell, in one write. */

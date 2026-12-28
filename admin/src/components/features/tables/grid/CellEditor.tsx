@@ -1,13 +1,15 @@
-import { useEffect, useRef, type KeyboardEvent } from 'react'
+import { useEffect, useRef, type KeyboardEvent, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { columnType, isNumericType, type GridColumn } from './column-types'
 import { GRID_LAYERS } from './grid-geometry'
 import { editingKeyAction } from './grid-keys'
 
 export type CellCommit = { text: string; drow: number; dcol: number }
+export type CellField = HTMLInputElement & HTMLTextAreaElement & HTMLSelectElement
 
 type CellEditorProps = {
   column: GridColumn
+  field: RefObject<CellField | null>
   /** The controller keeps the draft across a virtual row unmount. */
   text: string
   onDraftChange: (text: string) => void
@@ -28,10 +30,11 @@ const FIELD = 'h-full w-full min-w-0 border-0 bg-[color:var(--sheet-bg)] px-2 te
  * moves down, Tab saves and moves right, Escape abandons; a value that does
  * not fit keeps the editor open with its reason under it.
  */
-export const CellEditor = ({ column, error, label, onCancel, onCommit, onDraftChange, text }: CellEditorProps) => {
+export const CellEditor = ({
+  column, error, field, label, onCancel, onCommit, onDraftChange, text,
+}: CellEditorProps) => {
   const { t } = useTranslation('tablesGrid')
   const type = columnType(column)
-  const field = useRef<HTMLInputElement & HTMLTextAreaElement & HTMLSelectElement>(null)
   useEffect(() => {
     const element: HTMLElement | null = field.current
     if (!element) return
@@ -42,9 +45,10 @@ export const CellEditor = ({ column, error, label, onCancel, onCommit, onDraftCh
     const takesFreeText = element instanceof HTMLTextAreaElement
       || (element instanceof HTMLInputElement && element.type === 'text')
     if (takesFreeText) element.setSelectionRange(element.value.length, element.value.length)
-  }, [])
+  }, [field])
 
-  // Set once the person has saved or abandoned with a key, so the blur that follows does not save a second time.
+  // A reopened refusal needs a correction or an explicit retry. A later
+  // blur must not resubmit the same rejected value on its own.
   const settled = useRef(false)
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (event.nativeEvent.isComposing) return
@@ -60,7 +64,7 @@ export const CellEditor = ({ column, error, label, onCancel, onCommit, onDraftCh
   }
   // Leaving the field saves it where it is, as a spreadsheet does; a refusal reopens the question with its reason.
   const onBlur = () => {
-    if (settled.current) return
+    if (settled.current || error) return
     settled.current = true
     onCommit({ text: field.current?.value ?? text, drow: 0, dcol: 0 })
   }

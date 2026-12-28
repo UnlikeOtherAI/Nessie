@@ -73,6 +73,7 @@ test('single-clicking a Yes/No checkbox toggles without requiring double-click, 
   const toggled: GridCell[] = []
   const doubleClicked: GridCell[] = []
   const events: GridRowEvents = {
+    field: { current: null },
     pointerDown: () => {},
     doubleClick: (cell) => doubleClicked.push(cell),
     toggle: (cell) => toggled.push(cell),

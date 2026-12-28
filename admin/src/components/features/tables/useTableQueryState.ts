@@ -63,14 +63,16 @@ const openView = (key: string, view: TableView | null) => {
  */
 export const useTableQueryState = (
   table: { key: string }, columns: readonly TableColumn[], view: TableView | null,
+  finishEdit: () => boolean,
 ): TableQueryState => {
   const viewKey = view ? `${view.id}:${view.updatedAt}` : 'all'
   const [{ opened, parts }, setHeld] = useState(() => openView(viewKey, view))
   // Retire the draft even if the next tab is never edited. Keep the grid mounted through the switch.
   if (opened.key !== viewKey) setHeld(openView(viewKey, view))
   const update = useCallback((change: (current: TableQueryParts) => TableQueryParts) => {
+    if (!finishEdit()) return
     setHeld((current) => current.opened === opened ? { opened, parts: change(current.parts) } : current)
-  }, [opened])
+  }, [finishEdit, opened])
 
   const [result, setResult] = useState<TableResultSummary | null>(null)
   const [openPopover, setOpenPopover] = useState<TableBarPopover | null>(null)
@@ -94,7 +96,7 @@ export const useTableQueryState = (
     setSearch: (next) => update((current) => ({ ...current, search: next })),
     replaceQuery: (next) => update((current) => ({ ...partsFromQuery(next), hidden: current.hidden })),
     clearFilter: () => update((current) => ({ ...current, where: null })),
-    reset: () => setHeld(openView(viewKey, view)),
+    reset: () => { if (finishEdit()) setHeld(openView(viewKey, view)) },
     conditionCount: countConditions(parts.where),
     refined: hasRefinement(parts),
     savable: offersSaveView(parts, view),
@@ -103,6 +105,6 @@ export const useTableQueryState = (
     result,
     setResult,
     openPopover,
-    setOpenPopover,
+    setOpenPopover: next => { if (!next || finishEdit()) setOpenPopover(next) },
   }
 }

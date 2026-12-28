@@ -87,6 +87,13 @@ At `?page=table&history=retry&open=More&then=History`, retry the initial
 read, show earlier entries and retry that page. The first two entries stay
 visible and the same cursor fetches the three remaining entries once.
 
+On Venues, change the first Name, scroll until the input leaves the grid,
+then click **Filter**. Search the Name column for the new value. The row
+must match and have one versioned update. Repeat by activating **Hollowmere
+only** without moving focus first. With an invalid Capacity, both controls
+must keep the draft and return focus to the field until you correct it or
+press Escape. `run-live-edits.mjs` checks these paths in `journey-grid`.
+
 At `?page=import&into=1&recover=table`, retry the destination read and
 check that the file chooser appears. Try `?page=import&into=1&resume=retry&upload=1`
 for the progress read and `?page=import&into=1&resume=done&recover=table&upload=1&run=skipped`

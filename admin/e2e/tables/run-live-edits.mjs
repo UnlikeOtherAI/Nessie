@@ -19,6 +19,48 @@ export async function checkLiveEdits(page, fixture, table) {
   const saved = (id, name) => page.waitForFunction(([table, id, name]) =>
     window.tablesFixture.row(table, id)?.values.name === name, [table, id, name])
 
+  // The input can disappear without a blur when its virtual row scrolls out.
+  // Filter must find the new name, with exactly one versioned write.
+  await page.goto(`${fixture}?page=table`)
+  await open(0, 'Harbour Lantern')
+  assert.equal(await field(0).inputValue(), 'Harbour Lantern')
+  await grid.evaluate(element => { element.scrollTop = 3200 })
+  await field(0).waitFor({ state: 'detached' })
+  const filter = page.getByRole('button', { name: 'Filter', exact: true })
+  await filter.click()
+  await saved('r-1', 'Harbour Lantern')
+  await page.getByRole('button', { name: 'Add a condition' }).first().click()
+  await page.getByLabel('Value', { exact: true }).fill('Harbour Lantern')
+  await cell(0).getByText('Harbour Lantern', { exact: true }).waitFor()
+  assert.deepEqual(await changes(page, table), [change('r-1', 'Harbour Lantern', 1)])
+
+  // A tab can also be activated without moving focus to its button.
+  await page.goto(`${fixture}?page=table`)
+  await open(0, 'Hollowmere House')
+  const view = page.getByRole('tab', { name: 'Hollowmere only', exact: true })
+  await view.dispatchEvent('click')
+  await saved('r-1', 'Hollowmere House')
+  await page.getByRole('tab', { name: 'Hollowmere only', selected: true }).waitFor()
+  await cell(0).getByText('Hollowmere House', { exact: true }).waitFor()
+  assert.deepEqual(await changes(page, table), [change('r-1', 'Hollowmere House', 1)])
+
+  // A refused value must stay editable. Neither action may replace the row.
+  await page.goto(`${fixture}?page=table`)
+  await page.locator('[role="gridcell"][data-row="0"][data-col="4"]').dblclick()
+  const capacity = page.getByTestId('cell-editor').locator('input')
+  await capacity.fill('lots')
+  await filter.click()
+  await page.getByTestId('cell-editor').getByRole('alert').waitFor()
+  assert.equal(await page.getByTestId('filter-editor').count(), 0)
+  await view.click()
+  assert.equal(await capacity.inputValue(), 'lots')
+  assert.equal(await capacity.evaluate(element => element === document.activeElement), true)
+  await page.keyboard.press('Escape')
+  await capacity.waitFor({ state: 'detached' })
+  await filter.click()
+  await page.getByTestId('filter-editor').waitFor()
+  assert.deepEqual(await changes(page, table), [])
+
   // A new first row is still the same record the person started typing in.
   await page.goto(`${fixture}?page=table`)
   await open(1, 'Gull House')
