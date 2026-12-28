@@ -34,6 +34,14 @@ const open = async (page, query) => {
   await page.getByText('The focused checks pass.', { exact: false }).waitFor()
   await page.waitForFunction(() => window.sessionWebMcpFixture)
   if (native) assert.equal(await page.evaluate(() => window.sessionWebMcpFixture.nativeAvailable), true)
+  // The mounted composer registers its capabilities after the transcript appears.
+  // Wait for a stable first observation here. Never repeat a dispatched operation.
+  await page.waitForFunction(async () => {
+    const snapshot = await window.sessionWebMcpFixture.inspect()
+    if (snapshot.status === 'observed') return true
+    if (snapshot.status === 'failed' && ['stale_page', 'page_changed'].includes(snapshot.error)) return false
+    throw new Error('Initial inspection failed: ' + JSON.stringify(snapshot))
+  }, undefined, { timeout: 5000, polling: 100 })
 }
 try {
   browser = await chromium.launch({ executablePath: chromiumPath(), headless: true,
