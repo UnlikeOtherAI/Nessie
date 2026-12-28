@@ -14,11 +14,12 @@ export const verifyMessageSearch = async (browser) => {
   const messages = '/api/v1/messaging/threads/' + room.defaultThreadId + '/messages'
   const root = {
     id: '33333333-3333-4333-8333-000000003001', threadId: room.defaultThreadId,
-    role: 'user', userId: ids.jakub, content: 'Meeting agenda', replyCount: 1,
+    role: 'user', userId: ids.jakub, content: 'Meeting agenda', replyCount: 2,
     createdAt: new Date(Date.now() - 60_000).toISOString(), attachmentCount: 0,
   }
   const reply = { ...root, id: '33333333-3333-4333-8333-000000003002', content: 'Meeting notes',
     createdAt: new Date().toISOString(), replyCount: 0, rootMessageId: root.id }
+  const delayed = { ...reply, id: '33333333-3333-4333-8333-000000003003', content: 'Meeting recap' }
   const hit = message => ({
     id: message.id, threadId: message.threadId, channelId: room.id, channelLabel: room.label,
     authorName: 'Jakub Rafaj', snippet: message.content, createdAt: message.createdAt,
@@ -28,6 +29,8 @@ export const verifyMessageSearch = async (browser) => {
   const lookup = new Promise(resolve => { releaseLookup = resolve })
   let releaseSearch
   const pending = new Promise(resolve => { releaseSearch = resolve })
+  let releaseReply
+  const heldReply = new Promise(resolve => { releaseReply = resolve })
   await page.addInitScript(() => localStorage.setItem('nessie.admin.token', 'sidebar-menus-fixture'))
   await page.route('**/api/**', async route => {
     const { pathname, searchParams } = new URL(route.request().url())
@@ -37,11 +40,14 @@ export const verifyMessageSearch = async (browser) => {
       if (term === 'notes' && failSearch) {
         return route.fulfill({ status: 503, json: { error: { code: 'UNAVAILABLE', message: 'Offline' } } })
       }
-      const data = term === 'notes' ? [hit(reply)] : term === 'agenda' ? [hit(root)] : []
+      const data = { notes: [hit(reply)], agenda: [hit(root)], recap: [hit(delayed)] }[term] ?? []
       return route.fulfill({ json: { data } })
     }
+    if (pathname === '/api/v1/messaging/channels/' + room.id + '/files') {
+      return route.fulfill({ json: { data: [], meta: { hasMore: false, nextCursor: null, prevCursor: null } } })
+    }
     if (pathname === messages) {
-      const data = searchParams.get('rootMessageId') === root.id ? [reply] : [root]
+      const data = searchParams.get('rootMessageId') === root.id ? [reply, delayed] : [root]
       return route.fulfill({ json: { data, meta: { hasMore: false, nextCursor: null, prevCursor: null } } })
     }
     if (pathname === messages + '/' + root.id) {
@@ -49,6 +55,10 @@ export const verifyMessageSearch = async (browser) => {
       return route.fulfill({ json: { data: { message: root } } })
     }
     if (pathname === messages + '/' + reply.id) return route.fulfill({ json: { data: { message: reply } } })
+    if (pathname === messages + '/' + delayed.id) {
+      await heldReply
+      return route.fulfill({ json: { data: { message: delayed } } })
+    }
     return fixtures.respond(route)
   })
   try {
@@ -98,9 +108,35 @@ export const verifyMessageSearch = async (browser) => {
     await waitForStackSettled(page)
     await page.locator('[data-message-id="' + root.id + '"]').waitFor()
     assert.equal(await page.locator('.admin-msg-highlight').count(), 0, 'Back must not replay the previous search')
+
+    await page.goto(ADMIN_URL + conversation)
+    await showSearch.click()
+    await input.fill('recap')
+    await input.dispatchEvent('keydown', { key: 'Escape', isComposing: true })
+    assert.equal(await input.inputValue(), 'recap', 'Escape during composition keeps the search open')
+    const recap = page.getByRole('button', { name: /Jakub Rafaj.*Meeting recap/ })
+    const requested = page.waitForRequest('**' + messages + '/' + delayed.id)
+    const loaded = page.waitForResponse('**' + messages + '/' + delayed.id)
+    await recap.click()
+    await requested
+    assert.equal(await recap.isDisabled(), true)
+    await page.getByRole('tab', { name: 'Files', exact: true }).click()
+    await page.waitForURL(url => url.pathname === conversation && url.searchParams.get('tab') === 'files')
+    await page.getByRole('button', { name: /Jakub Rafaj.*Meeting recap/, disabled: false }).waitFor()
+    releaseReply()
+    await (await loaded).finished()
+    await waitForStackSettled(page)
+    await page.getByText('No files have been sent in this conversation yet.', { exact: true }).waitFor()
+    assert.equal(new URL(page.url()).searchParams.get('tab'), 'files')
+    assert.equal(await input.inputValue(), 'recap')
+    await recap.click()
+    await page.waitForURL(url => url.pathname === thread + '/replies/' + root.id
+      && url.searchParams.get('message') === delayed.id)
+    await page.locator('[data-message-id="' + delayed.id + '"].admin-msg-highlight').waitFor()
   } finally {
     releaseLookup()
     releaseSearch()
+    releaseReply()
     await page.close()
   }
 }

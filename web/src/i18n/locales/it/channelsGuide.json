@@ -195,7 +195,7 @@
     "steps": [
       "Premi <strong>Cerca messaggi</strong> nell’intestazione del canale.",
       "Scrivi in <strong>Cerca messaggi in questo canale</strong>. Ogni risultato mostra l’autore, l’ora e un pezzo del messaggio.",
-      "Seleziona un risultato per aprire il messaggio nella conversazione o nel thread di risposte corrispondente. Se la ricerca non riesce, riprova. Premi Esc per chiudere la ricerca."
+      "Seleziona un risultato per aprire il messaggio nella conversazione o nel thread di risposte corrispondente. Se la ricerca non riesce, riprova. Premi Esc per chiudere la ricerca. Sul web, se cambi scheda mentre si carica un risultato, questo non si apre. Selezionalo di nuovo per aprirlo."
     ]
   },
   "star": {

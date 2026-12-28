@@ -195,7 +195,7 @@
     "steps": [
       "Naciśnij <strong>Szukaj wiadomości</strong> w nagłówku kanału.",
       "Wpisz w polu <strong>Szukaj wiadomości w tym kanale</strong>. Każdy wynik pokazuje autora, czas i fragment wiadomości.",
-      "Wybierz wynik, aby otworzyć wiadomość w odpowiedniej rozmowie lub wątku odpowiedzi. Jeśli wyszukiwanie się nie powiedzie, spróbuj ponownie. Naciśnij Esc, aby zamknąć wyszukiwanie."
+      "Wybierz wynik, aby otworzyć wiadomość w odpowiedniej rozmowie lub wątku odpowiedzi. Jeśli wyszukiwanie się nie powiedzie, spróbuj ponownie. Naciśnij Esc, aby zamknąć wyszukiwanie. Jeśli w wersji internetowej zmienisz kartę podczas ładowania wyniku, wynik się nie otworzy. Wybierz go ponownie, aby go otworzyć."
     ]
   },
   "star": {

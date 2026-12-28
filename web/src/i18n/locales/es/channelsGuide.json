@@ -195,7 +195,7 @@
     "steps": [
       "Pulsa <strong>Buscar mensajes</strong> en la cabecera del canal.",
       "Escribe en <strong>Buscar mensajes en este canal</strong>. Cada resultado muestra el autor, la hora y un fragmento del mensaje.",
-      "Selecciona un resultado para abrir el mensaje en la conversación o el hilo de respuestas correspondiente. Si la búsqueda falla, vuelve a intentarlo. Pulsa Esc para cerrar la búsqueda."
+      "Selecciona un resultado para abrir el mensaje en la conversación o el hilo de respuestas correspondiente. Si la búsqueda falla, vuelve a intentarlo. Pulsa Esc para cerrar la búsqueda. En la web, si cambias de pestaña mientras se carga un resultado, no se abrirá. Vuelve a seleccionarlo para abrirlo."
     ]
   },
   "star": {

@@ -195,7 +195,7 @@
     "steps": [
       "Kanalo antraštėje paspauskite <strong>Ieškoti žinučių</strong>.",
       "Rašykite lauke <strong>Ieškoti žinučių šiame kanale</strong>. Kiekviename rezultate matote autorių, laiką ir žinutės dalį.",
-      "Pasirinkite rezultatą, kad atvertumėte žinutę jos pokalbyje arba atsakymų gijoje. Jei paieška nepavyko, bandykite dar kartą. Paspauskite Esc, kad užvertumėte paiešką."
+      "Pasirinkite rezultatą, kad atvertumėte žinutę jos pokalbyje arba atsakymų gijoje. Jei paieška nepavyko, bandykite dar kartą. Paspauskite Esc, kad užvertumėte paiešką. Jei žiniatinklyje įkeliant rezultatą perjungsite skirtuką, rezultatas neatsidarys. Norėdami atidaryti, pasirinkite jį dar kartą."
     ]
   },
   "star": {

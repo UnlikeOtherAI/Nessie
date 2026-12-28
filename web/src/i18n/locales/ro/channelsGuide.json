@@ -195,7 +195,7 @@
     "steps": [
       "Apăsați <strong>Căutați mesaje</strong> în antetul canalului.",
       "Scrieți în <strong>Căutați mesaje în acest canal</strong>. Fiecare rezultat arată autorul, ora și o bucată din mesaj.",
-      "Selectați un rezultat pentru a deschide mesajul în conversația sau firul de răspunsuri din care face parte. Dacă nu reușiți să efectuați căutarea, încercați din nou. Apăsați Esc pentru a închide căutarea."
+      "Selectați un rezultat pentru a deschide mesajul în conversația sau firul de răspunsuri din care face parte. Dacă nu reușiți să efectuați căutarea, încercați din nou. Apăsați Esc pentru a închide căutarea. Pe web, dacă schimbi fila în timp ce se încarcă un rezultat, acesta nu se va deschide. Selectează-l din nou pentru a-l deschide."
     ]
   },
   "star": {

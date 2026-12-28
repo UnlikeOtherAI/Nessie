@@ -195,7 +195,7 @@
     "steps": [
       "Appuyez sur <strong>Rechercher des messages</strong> dans l’en-tête du canal.",
       "Saisissez dans <strong>Rechercher des messages dans ce canal</strong>. Chaque résultat indique l’auteur, l’heure et un extrait du message.",
-      "Sélectionnez un résultat pour ouvrir le message dans la conversation ou le fil de réponses correspondant. Si la recherche échoue, réessayez. Appuyez sur Échap pour fermer la recherche."
+      "Sélectionnez un résultat pour ouvrir le message dans la conversation ou le fil de réponses correspondant. Si la recherche échoue, réessayez. Appuyez sur Échap pour fermer la recherche. Sur le Web, si vous changez d’onglet pendant le chargement d’un résultat, il ne s’ouvre pas. Sélectionnez-le à nouveau pour l’ouvrir."
     ]
   },
   "star": {

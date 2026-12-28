@@ -195,7 +195,7 @@
     "steps": [
       "Drücken Sie im Kopfbereich des Kanals <strong>Nachrichten suchen</strong>.",
       "Tippen Sie in <strong>Nachrichten in diesem Kanal suchen</strong>. Jedes Ergebnis zeigt den Verfasser, die Uhrzeit und einen Ausschnitt der Nachricht.",
-      "Wählen Sie ein Ergebnis aus, um die Nachricht in der zugehörigen Unterhaltung oder im Antwort-Thread zu öffnen. Falls die Suche fehlschlägt, versuchen Sie es erneut. Mit Esc schließen Sie die Suche."
+      "Wählen Sie ein Ergebnis aus, um die Nachricht in der zugehörigen Unterhaltung oder im Antwort-Thread zu öffnen. Falls die Suche fehlschlägt, versuchen Sie es erneut. Mit Esc schließen Sie die Suche. Wenn Sie im Web während des Ladens den Tab wechseln, bleibt das Ergebnis geschlossen. Wählen Sie es erneut aus, um es zu öffnen."
     ]
   },
   "star": {

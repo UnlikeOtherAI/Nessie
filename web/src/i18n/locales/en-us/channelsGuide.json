@@ -195,7 +195,7 @@
     "steps": [
       "Press <strong>Search messages</strong> in the channel header.",
       "Type in <strong>Search messages in this channel</strong>. Each result shows the author, the time and a piece of the message.",
-      "Select a result to open the message in its conversation or reply thread. If the search fails, try again. Press Escape to close the search."
+      "Select a result to open the message in its conversation or reply thread. If the search fails, try again. Press Escape to close the search. On the web, if you switch to another channel tab while a result loads, you’ll stay on that tab. Select the result again to open it."
     ]
   },
   "star": {

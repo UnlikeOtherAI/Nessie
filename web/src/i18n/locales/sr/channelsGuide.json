@@ -195,7 +195,7 @@
     "steps": [
       "Pritisnite <strong>Pretraži poruke</strong> u zaglavlju kanala.",
       "Ukucajte u <strong>Pretraži poruke u ovom kanalu</strong>. Svaki rezultat prikazuje autora, vreme i deo poruke.",
-      "Izaberite rezultat da biste otvorili poruku u odgovarajućem razgovoru ili nizu odgovora. Ako pretraga ne uspe, pokušajte ponovo. Pritisnite Escape da biste zatvorili pretragu."
+      "Izaberite rezultat da biste otvorili poruku u odgovarajućem razgovoru ili nizu odgovora. Ako pretraga ne uspe, pokušajte ponovo. Pritisnite Escape da biste zatvorili pretragu. Ako na vebu promenite karticu dok se rezultat učitava, neće se otvoriti. Ponovo ga izaberite da biste ga otvorili."
     ]
   },
   "star": {

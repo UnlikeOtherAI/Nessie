@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Stay on the channel tab you chose",
+  "changes": [
+    "On the web, switching to Files while a search result loads keeps you on Files. Select the result again to open the message.",
+    "Pressing Escape to dismiss an input method suggestion keeps your search open."
+  ]
+}

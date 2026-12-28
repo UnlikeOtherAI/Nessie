@@ -195,7 +195,7 @@
     "steps": [
       "Ýttu á <strong>Leita í skilaboðum</strong> í haus rásarinnar.",
       "Skrifaðu í <strong>Leita í skilaboðum í þessari rás</strong>. Hver niðurstaða sýnir höfundinn, tímann og brot úr skilaboðunum.",
-      "Veldu niðurstöðu til að opna skilaboðin í viðkomandi samtali eða svarþræði. Ef leitin mistekst skaltu reyna aftur. Ýttu á Esc til að loka leitinni."
+      "Veldu niðurstöðu til að opna skilaboðin í viðkomandi samtali eða svarþræði. Ef leitin mistekst skaltu reyna aftur. Ýttu á Esc til að loka leitinni. Ef þú skiptir um flipa á vefnum á meðan niðurstaða er að hlaðast opnast hún ekki. Veldu hana aftur til að opna hana."
     ]
   },
   "star": {

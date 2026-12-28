@@ -195,7 +195,7 @@
     "steps": [
       "Kanal üstbilgisinde <strong>Mesajları ara</strong> düğmesine basın.",
       "<strong>Bu kanaldaki mesajlarda ara</strong> alanına yazın. Her sonuç, yazarı, zamanı ve mesajın bir parçasını gösterir.",
-      "Mesajı ait olduğu konuşmada veya yanıt dizisinde açmak için bir sonuç seçin. Arama başarısız olursa yeniden deneyin. Aramayı kapatmak için Esc tuşuna basın."
+      "Mesajı ait olduğu konuşmada veya yanıt dizisinde açmak için bir sonuç seçin. Arama başarısız olursa yeniden deneyin. Aramayı kapatmak için Esc tuşuna basın. Web’de bir sonuç yüklenirken sekme değiştirirseniz sonuç açılmaz. Açmak için sonucu yeniden seçin."
     ]
   },
   "star": {

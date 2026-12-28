@@ -195,7 +195,7 @@
     "steps": [
       "Trykk på <strong>Søk i meldinger</strong> i kanalens topp.",
       "Skriv i <strong>Søk i meldinger i denne kanalen</strong>. Hvert resultat viser avsenderen, tidspunktet og et utdrag av meldingen.",
-      "Velg et treff for å åpne meldingen i samtalen eller svartråden den tilhører. Hvis søket mislykkes, kan du prøve igjen. Trykk på Esc for å lukke søket."
+      "Velg et treff for å åpne meldingen i samtalen eller svartråden den tilhører. Hvis søket mislykkes, kan du prøve igjen. Trykk på Esc for å lukke søket. Hvis du bytter fane på nettet mens et resultat lastes inn, åpnes det ikke. Velg det på nytt for å åpne det."
     ]
   },
   "star": {

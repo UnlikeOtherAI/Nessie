@@ -195,7 +195,7 @@
     "steps": [
       "Paina yläpalkista <strong>Hae viestejä</strong>.",
       "Kirjoita kenttään <strong>Hae viestejä tästä kanavasta</strong>. Jokainen tulos näyttää kirjoittajan, ajan ja osan viestistä.",
-      "Valitse hakutulos, niin viesti avautuu omassa keskustelussaan tai vastausketjussaan. Jos haku epäonnistuu, yritä uudelleen. Sulje haku painamalla Esc."
+      "Valitse hakutulos, niin viesti avautuu omassa keskustelussaan tai vastausketjussaan. Jos haku epäonnistuu, yritä uudelleen. Sulje haku painamalla Esc. Jos vaihdat välilehteä verkossa hakutuloksen latautuessa, tulos ei avaudu. Avaa se valitsemalla se uudelleen."
     ]
   },
   "star": {

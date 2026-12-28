@@ -195,7 +195,7 @@
     "steps": [
       "Tryck på <strong>Sök meddelanden</strong> i kanalens sidhuvud.",
       "Skriv i <strong>Sök meddelanden i den här kanalen</strong>. Varje träff visar författaren, tiden och en del av meddelandet.",
-      "Välj en träff för att öppna meddelandet i den konversation eller svarstråd som det hör till. Försök igen om sökningen misslyckas. Tryck på Esc för att stänga sökningen."
+      "Välj en träff för att öppna meddelandet i den konversation eller svarstråd som det hör till. Försök igen om sökningen misslyckas. Tryck på Esc för att stänga sökningen. Om du byter flik på webben medan ett resultat laddas öppnas det inte. Välj det igen för att öppna det."
     ]
   },
   "star": {
