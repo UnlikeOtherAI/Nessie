@@ -50,6 +50,7 @@ export const CustomerField = ({ id, value, onChange }: {
   id: string; value: ClientTaskReference | null; onChange: (value: ClientTaskReference | null) => void
 }) => {
   const { t } = useTranslation('calendarPlan')
+  const { t: crmText } = useTranslation('commsCrm')
   const [text, setText] = useState('')
   const [settled, setSettled] = useState('')
   const [open, setOpen] = useState(false)
@@ -92,7 +93,7 @@ export const CustomerField = ({ id, value, onChange }: {
           query={{ isError: true, isLoading: failed.some(read => read.isFetching),
             refetch: () => failed.forEach(read => void read.refetch()) }}>{() => null}</QueryState>
           : found.length === 0 ? <p className="cal-empty">
-            {reading ? t('loading') : noDirectory ? t('create.noCrm', { ns: 'commsCrm' }) : t('customer.none')}
+            {reading ? t('loading') : noDirectory ? crmText('create.noCrm') : t('customer.none')}
           </p> : null}
         {found.map((record) => (
           <button aria-selected={partial ? undefined : false} className="cal-pick"
