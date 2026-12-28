@@ -241,12 +241,19 @@ try {
       await action('Save version')
       await page.getByText('Start with the conclusion.', { exact: true }).last().waitFor()
       assert(state.pages.some((item) => item.skillId === id(500) && item.title === 'SKILL.md'))
-      state.denied = true
       await action('Edit')
       await visible(page.getByRole('heading', { name: 'Edit document', exact: true })).waitFor()
-      await visible(page.getByLabel('Markdown source', { exact: true })).fill('Unsaved words')
+      await waitForStackSettled(page)
+      // The stack keeps the new-document form mounted behind the current editor.
+      // Revoke access after editing, so it is the save that tests the denial.
+      const currentSource = page.getByLabel('Markdown source', { exact: true })
+        .and(page.locator('textarea:not([inert] *)'))
+      assert.equal(await currentSource.inputValue(), '# Reports\n\nStart with the conclusion.')
+      await currentSource.fill('Unsaved words')
+      state.denied = true
       await action('Save version')
       await visible(page.getByText('Platform superuser access required', { exact: true })).last().waitFor()
+      await page.getByLabel('Markdown source').first().waitFor({ state: 'detached' })
       assert.equal(await page.getByLabel('Markdown source').count(), 0, 'Revocation removes loaded private body')
       await shoot('revoked')
       state.denied = false; state.empty = true

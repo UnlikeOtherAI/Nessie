@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { redactDetectedSecrets } from '@nessie/schemas'
 import type { devT3Connection } from '@nessie/mcp-manage'
 import { reconcileWithdrawnWriter } from '../../src/control/dev-ticket-reconcile.js'
+import { canRecordMerge } from '../../src/run/dev-ticket-record-merge.js'
+import { truncateToolResult } from '../../src/run/tool-util.js'
+import { replay } from './dev-ticket-imports.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { checkTicketPulls } from '../../src/run/dev-ticket-linked-pulls.js'
 import type { Request } from '../../src/run/dev-ticket-pull-request.js'
@@ -44,7 +48,7 @@ export async function checkRecoveredPulls(base: Context, seed: Seed, a: Host, b:
   const link = (n: number) => ({ url: url(n), state: null })
   const head = 'a'.repeat(40)
   const tip = 'b'.repeat(40)
-  const later = 'c'.repeat(40)
+  const later = 'c63df2a69b84e52c7548907d61b3caf8dc3e29a0'
   const login = 'ticket-bot'
   let verified = false
   let onBase = true
@@ -70,7 +74,16 @@ export async function checkRecoveredPulls(base: Context, seed: Seed, a: Host, b:
       updated_at: new Date().toISOString() }
   }
   const tool = (name: string, args: object) => runDevThread(name, args, ctx, connect, routes, async () => host)
-  const claim = () => tool('dev_thread_publish', { sessionId, head, pullRequestUrl: url(20), merged: true })
+  const claim = () => tool('dev_thread_publish',
+    replay('dev_thread_publish', { sessionId, head, pullRequestUrl: url(20), merged: true }))
+  // An existing user-started assignment may record its own receipt. Another
+  // person's assignment or an unanswered question is never permission.
+  await db.task.update({ where: { id: task.id }, data: { assigneeAgentId: null, assigneeUserId: seed.editorId } })
+  assert.equal(await canRecordMerge(db, writer), triggerId)
+  await db.agentTicketWork.update({ where: { id: work.id }, data: { startedByUserId: null } })
+  assert.equal(await canRecordMerge(db, writer), undefined)
+  await db.agentTicketWork.update({ where: { id: work.id }, data: { startedByUserId: seed.editorId } })
+  await db.task.update({ where: { id: task.id }, data: { assigneeAgentId: agentId, assigneeUserId: null } })
   source.pullRequests = [link(20)]
   await assert.rejects(claim(), /ownership/)
   verified = true
@@ -107,8 +120,11 @@ export async function checkRecoveredPulls(base: Context, seed: Seed, a: Host, b:
   const selected = viewed.candidates[0]!
   assert.deepEqual(selected.followUp, { number: 24, head: later })
   assert.doesNotMatch(JSON.stringify(viewed), /private original|private reply/)
-  const resume = (sha = later) => tool('dev_thread_recover', { sessionId, importRef: selected.importRef,
-    followUp: { number: 24, head: sha } })
+  const preview = redactDetectedSecrets(truncateToolResult(JSON.stringify(viewed)))
+  assert.ok(preview.includes(later) && preview.includes(selected.importRef))
+  const resume = (sha = later) => tool('dev_thread_recover', replay('dev_thread_recover', {
+    sessionId, importRef: selected.importRef, followUp: { number: 24, head: sha },
+  }))
   await assert.rejects(resume(head), /Check the ticket/)
   await db.agentTicketWork.update({ where: { id: work.id }, data: { awaitingAnswerAt: new Date() } })
   await assert.rejects(resume(), /Check the ticket/)

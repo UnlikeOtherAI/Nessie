@@ -19,7 +19,7 @@ import type { createMockHost, MockThread } from './dev-ticket-migration-host.js'
 
 // Replay the provider's immutable function call before dispatch, just as the
 // loop does. A credential-shaped argument would block the call at this step.
-function replay(toolName: string, args: Record<string, unknown>) {
+export function replay(toolName: string, args: Record<string, unknown>) {
   const message = ProviderMessageSchema.parse({ role: 'assistant', content: null,
     toolCalls: [{ toolName, toolCallId: 'call', arguments: args }],
     responsesContinuation: { version: 1,

@@ -53,6 +53,14 @@ Stores opaque ref to encrypted MCP secret sealed by SPKI public key to reviewed 
 
 [Builderella revision bindings](../testing/builderella-builds.md#ticket-revision-bindings-and-trusted-checks): writer, work, assignment, generation, repo, exact published head. Controller proves result+snapshot; operator supplies source binding+check policy (writers cannot add either). Dev Work shows earlier receipts; forge checks/approvals stay independent.
 
+## Recovery of PRs after a move
+
+These recovery modes are agent-only operations on existing ticket tools. They use the same Dev session, ticket and PR surfaces. They never publish code, replay a send or grant access to private turns.
+
+- When a single unrecorded PR merged before the current writer could report it, use `dev_thread_publish({ sessionId, merged: true, pullRequestUrl, head })`. The active ticket run must match the assignment. A personal assignment permits reconciliation of the session that person started on their own ticket. Verify the idle turn, publisher, repository ID, marker, branch, base, final head and merge ancestry. Record evidence only. The ordinary worker checks the turn, other work and authority again before settling.
+- For a released writer with a settled original and a confirmed T3 move, `dev_thread_read({ sessionId, imports: true })` can report a single open `followUp`. The assigned agent may use `dev_thread_recover({ sessionId, importRef, followUp })` with the observed number and head. Recheck the move, idle destination, grants, exact PR and assignment. Reserve the existing session for that PR and keep the released record as history. No launch, command, review or transfer of transcript access occurs. A stale response requires a new inventory read.
+- A pending question, hold, competing writer, incompatible policy or unverified PR prevents recovery. Never settle an open follow-up or reuse tests, reviews or delivery decisions from an earlier head. A changed repository name is acceptable only when the numeric GitHub identity is unchanged.
+
 ## Settlement of verified copies
 
 For a released writer whose original was settled after a confirmed merge, the assigned ticket agent reads
