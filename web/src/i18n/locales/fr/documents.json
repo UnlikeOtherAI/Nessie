@@ -174,7 +174,8 @@
     "workbooks": {
       "title": "Suivre une recherche sur un fichier Excel ligne par ligne",
       "text": [
-        "Importer un fichier .xlsx avec <strong>Importer…</strong> en fait un spreadsheet. Un fichier Excel qui reste un simple fichier, comme celui enregistré depuis une conversation, s’ouvre en <strong>Aperçu du classeur</strong>. Choisissez une <strong>Feuille</strong>, ou saisissez un numéro dans <strong>Aller à la ligne</strong> et appuyez sur <strong>Aller</strong>. Le fichier d’origine reste inchangé."
+        "Importer un fichier .xlsx avec <strong>Importer…</strong> en fait un spreadsheet. Un fichier Excel qui reste un simple fichier, comme celui enregistré depuis une conversation, s’ouvre en <strong>Aperçu du classeur</strong>. Choisissez une <strong>Feuille</strong>, ou saisissez un numéro dans <strong>Aller à la ligne</strong> et appuyez sur <strong>Aller</strong>. Le fichier d’origine reste inchangé.",
+        "Sur le Web, si vous réessayez après une erreur de chargement temporaire, la même feuille s’ouvre à la même ligne. Si un lien pointe au-delà de la dernière ligne, cliquez sur Précédent pour ouvrir la dernière page."
       ],
       "steps": [
         "Appuyez sur <strong>Traiter les lignes</strong> pour lancer un traitement par lots qui parcourt le fichier. Voir <taskSets>les traitements par lots</taskSets>.",

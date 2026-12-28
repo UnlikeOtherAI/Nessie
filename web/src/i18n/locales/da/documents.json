@@ -174,7 +174,8 @@
     "workbooks": {
       "title": "Følg research på en Excel-fil række for række",
       "text": [
-        "Upload af en .xlsx-fil med <strong>Upload…</strong> gør den til et regneark. En Excel-fil, der stadig er en fil, for eksempel en gemt fra en samtale, åbnes som en <strong>Forhåndsvisning af regneark</strong>. Vælg et <strong>Ark</strong>, eller skriv et tal i <strong>Gå til række</strong>, og tryk på <strong>Gå</strong>. Den oprindelige fil forbliver uændret."
+        "Upload af en .xlsx-fil med <strong>Upload…</strong> gør den til et regneark. En Excel-fil, der stadig er en fil, for eksempel en gemt fra en samtale, åbnes som en <strong>Forhåndsvisning af regneark</strong>. Vælg et <strong>Ark</strong>, eller skriv et tal i <strong>Gå til række</strong>, og tryk på <strong>Gå</strong>. Den oprindelige fil forbliver uændret.",
+        "På nettet åbner et nyt forsøg efter en midlertidig indlæsningsfejl det samme ark på den samme række. Hvis linket peger forbi sidste række, går Forrige til sidste side."
       ],
       "steps": [
         "Tryk på <strong>Behandl rækker</strong> for at opsætte et batchjob, der arbejder sig gennem filen. Se <taskSets>batchjobs</taskSets>.",

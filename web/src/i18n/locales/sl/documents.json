@@ -174,7 +174,8 @@
     "workbooks": {
       "title": "Spremljajte raziskavo v datoteki Excel vrstico za vrstico",
       "text": [
-        "Ko z <strong>Naloži…</strong> naložite datoteko .xlsx, postane preglednica. Datoteka Excel, ki je še datoteka, na primer shranjena iz pogovora, se odpre kot <strong>Predogled delovnega zvezka</strong>. Izberite <strong>Delovni list</strong> ali vnesite številko v <strong>Pojdi na vrstico</strong> in pritisnite <strong>Pojdi</strong>. Izvirna datoteka ostane nespremenjena."
+        "Ko z <strong>Naloži…</strong> naložite datoteko .xlsx, postane preglednica. Datoteka Excel, ki je še datoteka, na primer shranjena iz pogovora, se odpre kot <strong>Predogled delovnega zvezka</strong>. Izberite <strong>Delovni list</strong> ali vnesite številko v <strong>Pojdi na vrstico</strong> in pritisnite <strong>Pojdi</strong>. Izvirna datoteka ostane nespremenjena.",
+        "V spletni različici se po začasni napaki pri nalaganju ob ponovnem poskusu odpre isti delovni list v isti vrstici. Če povezava kaže za zadnjo vrstico, izberite Prejšnja, da odprete zadnjo stran."
       ],
       "steps": [
         "Pritisnite <strong>Obdelaj vrstice</strong>, da nastavite paketno opravilo, ki obdeluje datoteko. Glejte <taskSets>paketna opravila</taskSets>.",

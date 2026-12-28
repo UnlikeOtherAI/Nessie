@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry a workbook preview without losing your place",
+  "changes": [
+    "On the web, Try again keeps the worksheet and row after a temporary loading failure. If a link goes past the last row, Previous now takes you straight to the last page."
+  ]
+}

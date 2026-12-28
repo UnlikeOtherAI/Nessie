@@ -18,11 +18,12 @@ let failures = scene === 'error' ? 1 : 0
 let linkFailures = scene === 'link-error' || scene === 'link-switch' ? 1 : 0
 const writes: unknown[] = []
 const worksheets: (string | null)[] = []
+const ranges: { sheet: string | null; firstRow: number; limit: number }[] = []
 let release: (() => void) | undefined
 const firstWrite = scene === 'link-switch' && new URLSearchParams(location.search).has('hold')
   ? new Promise<void>(resolve => { release = resolve }) : undefined
-if (scene === 'link-switch' || scene === 'named-first' || scene === 'unavailable') {
-  Object.assign(window, { workbookFixture: { writes, worksheets, release: () => release?.() } })
+if (scene === 'link-switch' || scene === 'named-first' || scene === 'unavailable' || scene === 'error') {
+  Object.assign(window, { workbookFixture: { writes, worksheets, ranges, release: () => release?.() } })
 }
 const now = '2026-10-25T20:00:00Z'
 const space = KnowledgeSpaceResponseSchema.parse({
@@ -56,12 +57,19 @@ const otherProgress = ledger(ids.otherProgress, ids.otherSpace, 'Operations rese
 
 const response = (path: string) => {
   if (path.includes('/workbook?')) {
-    if (failures-- > 0) throw new ApiClientError('Temporary preview refusal', 'WORKBOOK_PREVIEW_FAILED', 503)
     const query = new URLSearchParams(path.split('?')[1])
     worksheets.push(query.get('sheet'))
     const sheet = query.get('sheet') ?? 'outlets'
     const first = Number(query.get('firstRow') ?? 1)
     const limit = Number(query.get('limit') ?? 25)
+    ranges.push({ sheet: query.get('sheet'), firstRow: first, limit })
+    if (failures-- > 0) throw new ApiClientError('Temporary preview refusal', 'WORKBOOK_PREVIEW_FAILED', 503)
+    const sheets = [{ name: 'outlets', rows: 73580, columns: 147 },
+      ...(scene === 'named-first' ? [{ name: 'first', rows: 3, columns: 2 }] : []),
+      { name: 'Documentation', rows: 3, columns: 2 }, { name: 'Empty', rows: null, columns: null }]
+    if (!sheets.some(candidate => candidate.name === sheet)) {
+      throw new ApiClientError('Missing worksheet', 'invalid_mapping', 400)
+    }
     const count = sheet === 'outlets' ? 73580 : sheet === 'Empty' ? 0 : 3
     const width = sheet === 'outlets' ? 147 : 2
     const selected = target === ids.otherProgress ? otherProgress : progressPage
@@ -78,9 +86,7 @@ const response = (path: string) => {
         } : {},
       } } : {}) }
     })
-    return { sheet, sheets: [{ name: 'outlets', rows: 73580, columns: 147 },
-      ...(scene === 'named-first' ? [{ name: 'first', rows: 3, columns: 2 }] : []),
-      { name: 'Documentation', rows: 3, columns: 2 }, { name: 'Empty', rows: null, columns: null }],
+    return { sheet, sheets,
     rows, hasMore: first + limit <= count, keyColumn: sheet === 'outlets' ? 0 : undefined,
     progress: linked && sheet === 'outlets' ? scene === 'unavailable' ? { state: 'unavailable' } : {
       state: 'ready', pageId: selected.id, spaceId: selected.spaceId, versionId: selected.latestVersion.id, title: selected.title,

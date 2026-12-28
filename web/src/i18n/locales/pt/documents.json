@@ -174,7 +174,8 @@
     "workbooks": {
       "title": "Acompanhar a pesquisa num ficheiro Excel linha a linha",
       "text": [
-        "Carregar um ficheiro .xlsx com <strong>Carregar…</strong> transforma-o num spreadsheet. Um ficheiro Excel que ainda seja um ficheiro, como um guardado a partir de uma conversa, abre como uma <strong>Pré-visualização do livro</strong>. Escolha uma <strong>Folha de cálculo</strong>, ou escreva um número em <strong>Ir para a linha</strong> e prima <strong>Ir</strong>. O ficheiro original mantém-se sem alterações."
+        "Carregar um ficheiro .xlsx com <strong>Carregar…</strong> transforma-o num spreadsheet. Um ficheiro Excel que ainda seja um ficheiro, como um guardado a partir de uma conversa, abre como uma <strong>Pré-visualização do livro</strong>. Escolha uma <strong>Folha de cálculo</strong>, ou escreva um número em <strong>Ir para a linha</strong> e prima <strong>Ir</strong>. O ficheiro original mantém-se sem alterações.",
+        "Na Web, se tentar de novo após um erro temporário de carregamento, a mesma folha abre na mesma linha. Se uma ligação apontar para além da última linha, prima Anterior para abrir a última página."
       ],
       "steps": [
         "Prima <strong>Processar linhas</strong> para criar uma tarefa em lote que percorre o ficheiro. Veja <taskSets>tarefas em lote</taskSets>.",

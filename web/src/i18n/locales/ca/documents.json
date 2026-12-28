@@ -174,7 +174,8 @@
     "workbooks": {
       "title": "Fes el seguiment d’una recerca en un fitxer d’Excel fila a fila",
       "text": [
-        "En pujar un fitxer .xlsx amb <strong>Puja…</strong> es converteix en un spreadsheet. Un fitxer d’Excel que encara és un fitxer, com un desat des d’una conversa, s’obre com a <strong>Vista prèvia del llibre</strong>. Tria un <strong>Full de càlcul</strong>, o escriu un número a <strong>Ves a la fila</strong> i prem <strong>Vés</strong>. El fitxer original no canvia."
+        "En pujar un fitxer .xlsx amb <strong>Puja…</strong> es converteix en un spreadsheet. Un fitxer d’Excel que encara és un fitxer, com un desat des d’una conversa, s’obre com a <strong>Vista prèvia del llibre</strong>. Tria un <strong>Full de càlcul</strong>, o escriu un número a <strong>Ves a la fila</strong> i prem <strong>Vés</strong>. El fitxer original no canvia.",
+        "Al web, si tornes a provar-ho després d’un error temporal de càrrega, s’obre el mateix full a la mateixa fila. Si l’enllaç apunta més enllà de l’última fila, prem Anterior per anar a l’última pàgina."
       ],
       "steps": [
         "Prem <strong>Processa les files</strong> per configurar una tasca per lots que treballa el fitxer. Vegeu <taskSets>tasques per lots</taskSets>.",

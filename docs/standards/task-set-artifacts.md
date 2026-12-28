@@ -137,6 +137,11 @@ and version history. Opening it displays the selected worksheet in bounded row
 pages, with Excel row and column positions, a worksheet picker and a row jump.
 Changing worksheet or page clears the row-jump draft. Empty worksheets show an
 explicit empty state and disable the row jump.
+In the web preview, a temporary read failure retries the same worksheet, row
+and page size. If the requested worksheet cannot be opened (400 or 413),
+retry returns to the default worksheet at row 1. If a link starts beyond
+the last known row, the pager shows an empty range and Previous takes the
+reader straight to the last page.
 The pane's **Process rows** action opens the existing Batch Job setup pinned to
 that exact page/version; importing into an editable IronCalc workbook remains a
 separate action with its own smaller limits. Previewing never evaluates a formula,
@@ -253,6 +258,12 @@ new Open progress link at 390 and 1280 px.
 In `scene=named-first` the second worksheet is named `first`. Switching
 from the default worksheet to it must load Branch 2 and hide the Sales
 progress link. Switching back restores the original rows and link.
+
+At `scene=error&workbookSheet=Documentation&workbookRow=3&workbookRows=1`
+retry the temporary refusal and check two identical reads. With
+`scene=unavailable`, try a missing sheet and a direct link to row 90000
+at one row per page. The former recovers to the first worksheet. Previous
+from row 90000 goes to 73580, with no link writes in either case.
 
 `download-pending` and `download-error` exercise the real download helper through
 an opt-in Vite-only fixture route, gated to the exact fixture IDs and bearer.

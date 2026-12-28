@@ -174,7 +174,8 @@
     "workbooks": {
       "title": "Ndiqni kërkimin në një skedar Excel rresht pas rreshti",
       "text": [
-        "Ngarkimi i një skedari .xlsx me <strong>Ngarko…</strong> e bën atë një spreadsheet. Një skedar Excel që është ende skedar, si një i ruajtur nga një bisedë, hapet si <strong>Shikimi i librit të punës</strong>. Zgjidhni një <strong>Fleta e punës</strong>, ose shkruani një numër te <strong>Shko te rreshti</strong> dhe shtypni <strong>Shko</strong>. Skedari origjinal mbetet i pandryshuar."
+        "Ngarkimi i një skedari .xlsx me <strong>Ngarko…</strong> e bën atë një spreadsheet. Një skedar Excel që është ende skedar, si një i ruajtur nga një bisedë, hapet si <strong>Shikimi i librit të punës</strong>. Zgjidhni një <strong>Fleta e punës</strong>, ose shkruani një numër te <strong>Shko te rreshti</strong> dhe shtypni <strong>Shko</strong>. Skedari origjinal mbetet i pandryshuar.",
+        "Në ueb, nëse provon sërish pas një gabimi të përkohshëm gjatë ngarkimit, hapet e njëjta fletë pune në të njëjtin rresht. Nëse një lidhje të çon përtej rreshtit të fundit, shtyp Prapa për të hapur faqen e fundit."
       ],
       "steps": [
         "Shtypni <strong>Përpuno rreshtat</strong> për të krijuar një punë në grup që punon nëpër skedar. Shihni <taskSets>punët në grup</taskSets>.",

@@ -10,6 +10,7 @@ const openProgress = async page => {
 
 /** Switching spaces must clear the previous spreadsheet before the next list arrives. */
 export async function checkWorkbookProgress(page, origin) {
+  await checkRangeRecovery(page, origin)
   await checkNamedWorksheet(page, origin)
   await checkUnavailableProgress(page, origin)
   await page.goto(`${origin}/e2e/attachment-viewer/index.html?workbook=1&scene=link-switch&hold=1`)
@@ -55,6 +56,45 @@ export async function checkWorkbookProgress(page, origin) {
   assert.equal(await result.getAttribute('href'),
     `/knowledge-base/spaces/10000000-0000-4000-8000-000000000024/items/${replacement}`)
   assert.deepEqual(await writes(), [request, request])
+}
+
+async function checkRangeRecovery(page, origin) {
+  const base = `${origin}/e2e/attachment-viewer/index.html?workbook=1&workbookRows=1`
+  const worksheet = page.getByRole('combobox', { name: 'Worksheet', exact: true })
+  const retry = page.getByRole('alert').getByRole('button', { name: 'Try again', exact: true })
+  const reads = () => page.evaluate(() => window.workbookFixture.ranges)
+
+  await page.goto(`${base}&scene=error&workbookSheet=Documentation&workbookRow=3`)
+  await retry.click()
+  await page.getByText('CZ_3', { exact: true }).waitFor()
+  assert.equal(await worksheet.inputValue(), 'Documentation')
+  assert.equal(new URL(page.url()).searchParams.get('workbookRow'), '3')
+  const requested = { sheet: 'Documentation', firstRow: 3, limit: 1 }
+  assert.deepEqual(await reads(), [requested, requested])
+
+  await page.goto(`${base}&scene=unavailable&workbookSheet=Missing&workbookRow=3`)
+  await retry.click()
+  await page.getByText('sharpgrid_id', { exact: true }).waitFor()
+  assert.equal(await worksheet.inputValue(), 'outlets')
+  assert.equal(new URL(page.url()).searchParams.has('workbookSheet'), false)
+  assert.deepEqual(await reads(), [
+    { sheet: 'Missing', firstRow: 3, limit: 1 }, { sheet: null, firstRow: 1, limit: 1 },
+  ])
+
+  // A link past the end must not report a backwards range or need a
+  // Previous press for every missing row.
+  await page.goto(`${base}&scene=unavailable&workbookRow=90000`)
+  await page.getByText(/^0 of 73,?580$/).waitFor()
+  const next = page.getByRole('button', { name: 'Next page', exact: true })
+  assert.ok(await next.isDisabled())
+  await page.getByRole('button', { name: 'Previous page', exact: true }).click()
+  await page.getByText('CZ_73580', { exact: true }).waitFor()
+  assert.equal(new URL(page.url()).searchParams.get('workbookRow'), '73580')
+  assert.ok(await next.isDisabled())
+  assert.deepEqual(await reads(), [
+    { sheet: null, firstRow: 90000, limit: 1 }, { sheet: null, firstRow: 73580, limit: 1 },
+  ])
+  assert.deepEqual(await page.evaluate(() => window.workbookFixture.writes), [])
 }
 
 async function checkNamedWorksheet(page, origin) {

@@ -174,7 +174,8 @@
     "workbooks": {
       "title": "Excel faila izpēte rindu pa rindai",
       "text": [
-        "Augšupielādējot .xlsx failu ar <strong>Augšupielādēt…</strong>, tas kļūst par izklājlapu. Excel fails, kas joprojām ir fails, piemēram, saglabāts no sarunas, atveras kā <strong>Darbgrāmatas priekšskatījums</strong>. Izvēlieties <strong>Lapa</strong> vai ievadiet numuru laukā <strong>Doties uz rindu</strong> un nospiediet <strong>Doties</strong>. Sākotnējais fails paliek nemainīts."
+        "Augšupielādējot .xlsx failu ar <strong>Augšupielādēt…</strong>, tas kļūst par izklājlapu. Excel fails, kas joprojām ir fails, piemēram, saglabāts no sarunas, atveras kā <strong>Darbgrāmatas priekšskatījums</strong>. Izvēlieties <strong>Lapa</strong> vai ievadiet numuru laukā <strong>Doties uz rindu</strong> un nospiediet <strong>Doties</strong>. Sākotnējais fails paliek nemainīts.",
+        "Tīmekļa versijā, mēģinot vēlreiz pēc īslaicīgas ielādes kļūdas, tiek atvērta tā pati darblapa tajā pašā rindā. Ja saite ved aiz pēdējās rindas, nospiediet Iepriekšējā, lai atvērtu pēdējo lapu."
       ],
       "steps": [
         "Nospiediet <strong>Apstrādāt rindas</strong>, lai izveidotu paketes darbu, kas apstrādā failu. Skatiet <taskSets>paketes darbi</taskSets>.",
