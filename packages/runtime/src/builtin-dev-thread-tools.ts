@@ -136,7 +136,8 @@ export const DEV_THREAD_TOOLS = [
     + 'Use mergedEvidence: true with only sessionId to verify merged PRs, checks and base ancestry directly on the host, '
     + 'even if the original T3 session is offline. Null ancestry is unknown. With imports:true inspect verified destinations, '
     + 'their shareable work and pending questions. Pass importRef to inspect one copy. Check imports and merged '
-    + 'evidence separately. To list all ticket sessions and shared status references pass only references:true '
+    + 'evidence separately. In a project conversation use dev_t3_readiness with projectId and ticketStatus:true. '
+    + 'In a ticket run, list its sessions and shared status references with references:true '
     + 'and optional after from the previous page. Other modes require sessionId. Never steer a statusOnly reference.',
     { sessionId, references: { type: 'boolean', enum: [true] }, imports: { type: 'boolean' }, importRef, mergedEvidence: { type: 'boolean' },
       before: { type: 'string' }, after: { type: 'string' }, limit: { type: 'integer', minimum: 1, maximum: 100 } },

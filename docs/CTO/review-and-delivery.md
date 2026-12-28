@@ -1,5 +1,18 @@
 # Review, repair and merge
 
+## Project audit
+
+When a person asks about the project in a conversation, use `dev_t3_readiness` with
+`projectId` and `ticketStatus: true`. Follow each `after` cursor. Check assignments
+without active work and the most recent start refusal. A board source imports
+tickets. A ticket can already have a working repository route without that source.
+Check the recorded status before recommending a new connection.
+
+The report covers the requester's visible assignments and grants. An empty list
+cannot establish that a session is missing or that work is complete. Leave each
+live check, decision and settlement to the ticket run. Never repeat a skipped
+assignment to force a start.
+
 ## Independent review
 
 For CTO-led delivery the coding session launches two other agents to challenge the candidate independently. The CTO chooses the models, effort and distinct questions for each. For example, one reviewer might challenge correctness and recovery while another tests the design against the team's conventions. Give each a fresh context and enforce read-only access at the machine and repository. Nessie must receive each original result with its reviewer identity, brief and revision. A writer's summary cannot substitute for either. If a reviewer is unavailable, report the gap.

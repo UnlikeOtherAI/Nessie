@@ -44,6 +44,10 @@ export async function ticketReferences(ctx: BuiltinToolRuntimeContext, raw: unkn
   const { after } = list.parse(raw)
   const { prisma, agentId } = ctx
   const work = await devCapacityTicket(ctx)
+  if (!work && ctx.resolvedBuiltinToolIds?.has('dev_t3_readiness')) {
+    throw new Error('Session references require the owning ticket run. For a project status check use '
+      + 'dev_t3_readiness with projectId and ticketStatus:true. An empty board source list does not rule out a ticket repository.')
+  }
   if (!work || !ctx.consumedSources) throw denied()
   const teamId = devRunTeam(ctx)
   const fence = await ticketWriterFence(prisma, work.id)

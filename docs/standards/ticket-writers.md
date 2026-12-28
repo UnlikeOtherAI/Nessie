@@ -167,6 +167,14 @@ Verify the outcome in T3 before withdrawing the request. Do not repeat the priva
 These are machine-only extensions to the CTO’s existing ticket tools, Dev session
 status and private approval delivery. They introduce no separate user controls.
 
+- For a project audit in an authorized live setup conversation, pass `projectId`
+  and `ticketStatus: true` to `dev_t3_readiness`. Follow `after`. The caller needs
+  ticket read, thread read and readiness. The report covers up to eight visible
+  assignments per page and the eight newest T3 writer records per active assignment.
+  Only records under the requester's own current grants and ticket repository
+  routes can appear. The read makes no T3 calls, returns no session handles and
+  grants no access to transcripts, approvals or ticket operations. A board editor
+  can also see the last skipped start for this agent. Scope follows setup rules.
 - Every writer has one controlling ticket. The agent can page through `dev_thread_read`
   with `references: true` and the returned `after`. This includes readable ended writers and concurrent work units. Each unit
   still requires its own live workflow authority.
