@@ -11,7 +11,7 @@
     "steps": [
       "Si pronar ose administrator i organizatës, hapni <strong>Kredite dhe faturimi</strong>. Nëse kërkohet, vendosni <strong>Rajoni i faturimit</strong>. Kjo vendos monedhën dhe nuk mund të ndryshohet më vonë.",
       "Kontrolloni <strong>Plani juaj</strong> për çmimin, çfarë tarifohet veçmas dhe veprimet që mund të kryeni. Nëse kërkon <strong>Vende për t’u blerë</strong>, vendosni numrin e vendeve para se të vazhdoni.",
-      "Ndiqni veprimin e disponueshëm të pagesës për të shtuar një kartë ose për të miratuar pagesën. Kur të ktheheni, prisni që Nessie ta kontrollojë pagesën. Përdorni <strong>Kontrollo përsëri</strong> nëse nevojitet një kontroll tjetër."
+      "Ndiqni veprimin e disponueshëm të pagesës për të shtuar një kartë ose për të miratuar pagesën. Kur të ktheheni, prisni që Nessie ta kontrollojë pagesën. Përdorni <strong>Kontrollo përsëri</strong> nëse nevojitet një kontroll tjetër. Nëse verifikimi dështon, udhëzimet e mëparshme të pagesës zhduken. Nëse dështon vetëm përditësimi i gjendjes, konfirmimi i pagesës mbetet i dukshëm."
     ],
     "after": [
       "Nëse përdorni versionin e Nessie nga App Store, hapni ekipin tuaj në një shfletues uebi për të bërë pagesa."

@@ -11,7 +11,7 @@
     "steps": [
       "As bir kuruluş sahip veya yönetici, open <strong>Credits ve billing</strong>. Eğer asked, set <strong>Billing region</strong>. Bu sets currency ve cannot olur changed later.",
       "Kontrol edin <strong>Sizin plan</strong> for price, what olur charged separately ve actions siz ebilir take. Eğer it asks for <strong>Seats içiçinde purchase</strong>, enter number of seats before continuing.",
-      "Follow kullanılabilir payment action içiçinde ekle bir card veya approve payment. On return, wait for Nessie içiçinde check payment. Kullanın <strong>Kontrol edin again</strong> if it needs another check."
+      "Follow kullanılabilir payment action içiçinde ekle bir card veya approve payment. On return, wait for Nessie içiçinde check payment. Kullanın <strong>Kontrol edin again</strong> if it needs another check. Kontrol başarısız olursa önceki ödeme talimatları kaybolur. Yalnızca bakiye güncellemesi başarısız olursa ödeme onayı görünmeye devam eder."
     ],
     "after": [
       "Eğer siz olur using bir App Store sürüm of Nessie, open sizin ekip içinde bir web browser içiçinde make payments."

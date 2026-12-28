@@ -11,7 +11,7 @@
     "steps": [
       "Kao vlasnik ili administrator organizacije otvorite <strong>Krediti i naplata</strong>. Ako se zatraži, postavite <strong>Regiju naplate</strong>. Ovo postavlja valutu i kasnije se ne može promijeniti.",
       "Provjerite <strong>Vaš plan</strong> za cijenu, šta se naplaćuje odvojeno i radnje koje možete poduzeti. Ako traži <strong>Broj sjedišta za kupovinu</strong>, unesite broj sjedišta prije nastavka.",
-      "Slijedite dostupnu radnju plaćanja da dodate karticu ili odobrite plaćanje. Po povratku sačekajte da Nessie provjeri plaćanje. Upotrijebite <strong>Provjeri ponovo</strong> ako je potrebna nova provjera."
+      "Slijedite dostupnu radnju plaćanja da dodate karticu ili odobrite plaćanje. Po povratku sačekajte da Nessie provjeri plaćanje. Upotrijebite <strong>Provjeri ponovo</strong> ako je potrebna nova provjera. Ako provjera ne uspije, prethodne upute za plaćanje nestaju. Ako ne uspije samo ažuriranje stanja, potvrda o plaćanju ostaje vidljiva."
     ],
     "after": [
       "Ako koristite Nessie iz App Storea, otvorite svoj tim u web pregledniku da izvršite plaćanja."

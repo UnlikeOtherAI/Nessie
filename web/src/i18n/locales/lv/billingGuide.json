@@ -11,7 +11,7 @@
     "steps": [
       "Kā organizācijas īpašnieks vai administrators atveriet <strong>Credits and billing</strong>. Ja tiek prasīts, iestatiet <strong>Billing region</strong>. Tas nosaka valūtu, un vēlāk to nevar mainīt.",
       "Pārbaudiet <strong>Your plan</strong>, lai redzētu cenu, kas tiek iekasēts atsevišķi un kādas darbības varat veikt. Ja tiek prasīts <strong>Seats to purchase</strong>, pirms turpināšanas ievadiet vietu skaitu.",
-      "Izmantojiet pieejamo maksājuma darbību, lai pievienotu karti vai apstiprinātu maksājumu. Pēc atgriešanās uzgaidiet, līdz Nessie pārbauda maksājumu. Ja nepieciešama atkārtota pārbaude, izmantojiet <strong>Check again</strong>."
+      "Izmantojiet pieejamo maksājuma darbību, lai pievienotu karti vai apstiprinātu maksājumu. Pēc atgriešanās uzgaidiet, līdz Nessie pārbauda maksājumu. Ja nepieciešama atkārtota pārbaude, izmantojiet <strong>Check again</strong>. Ja pārbaude neizdodas, iepriekšējie maksājuma norādījumi pazūd. Ja neizdodas atjaunināt tikai atlikumu, maksājuma apstiprinājums joprojām ir redzams."
     ],
     "after": [
       "Ja izmantojat Nessie App Store versiju, maksājumu veikšanai atveriet savu komandu tīmekļa pārlūkprogrammā."

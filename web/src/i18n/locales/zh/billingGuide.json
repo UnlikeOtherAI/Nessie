@@ -11,7 +11,7 @@
     "steps": [
       "作为组织所有者或管理员，打开 <strong>Credits and billing</strong>. 如果被要求，设置 <strong>Billing region</strong>. 这会设置货币，且之后无法更改.",
       "查看 <strong>Your plan</strong>，了解价格、单独收费的内容以及你可以采取的操作. 如果它要求 <strong>Seats to purchase</strong>，在继续之前输入要购买的座位数量.",
-      "按照可用的支付操作添加卡片或批准支付. 返回后，等待 Nessie 检查支付. 如果它需要再次检查，请使用 <strong>Check again</strong>."
+      "按照可用的支付操作添加卡片或批准支付. 返回后，等待 Nessie 检查支付. 如果它需要再次检查，请使用 <strong>Check again</strong>. 如果核查失败，之前的付款说明将不再显示。如果只是余额更新失败，仍会显示付款确认信息。"
     ],
     "after": [
       "如果你使用 App Store 版本的 Nessie，请在网页浏览器中打开你的团队来完成付款。"

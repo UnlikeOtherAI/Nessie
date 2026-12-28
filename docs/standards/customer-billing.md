@@ -25,6 +25,19 @@
 
 ## Error & status contract
 
+On web and Android, **Check again** replaces the previous receipt and its
+continuation. If the purchase-status read fails, only the retry message remains.
+If UOA confirms the payment but the overview fails, keep that confirmation with
+the separate billing-details warning. An error opening the old checkout must
+never accompany the new receipt. iOS has no purchase continuation.
+
+Use `checkReceiptRecovery` in `admin/e2e/billing-recovery/receipt-recovery.mjs`
+with the intercepted fixture and mock opener. Check open → read failure →
+requires action → failed opener → confirmed with unavailable balance. Expect
+one synthetic purchase and four status reads for its original reference.
+On Android, also check that returning from a second synthetic purchase with a
+failed read cannot display the first purchase's confirmation.
+
 | Code | HTTP | Behavior |
 | --- | --- | --- |
 | `SERVICE_ACCESS_UNAVAILABLE` | 503 | Direct SSO access check down; no session; retryable |

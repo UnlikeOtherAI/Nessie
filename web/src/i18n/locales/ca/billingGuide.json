@@ -11,7 +11,7 @@
     "steps": [
       "Com a propietari o administrador de l’organització, obre <strong>Crèdits i facturació</strong>. Si t’ho demana, estableix la <strong>Regió de facturació</strong>. Això defineix la moneda i no es pot canviar més endavant.",
       "Comprova <strong>El teu pla</strong> per veure el preu, què es cobra per separat i quines accions pots fer. Si demana <strong>Places per comprar</strong>, introdueix el nombre de places abans de continuar.",
-      "Segueix l’acció de pagament disponible per afegir una targeta o aprovar el pagament. Quan tornis, espera que Nessie comprovi el pagament. Fes servir <strong>Comprova-ho de nou</strong> si necessita una altra comprovació."
+      "Segueix l’acció de pagament disponible per afegir una targeta o aprovar el pagament. Quan tornis, espera que Nessie comprovi el pagament. Fes servir <strong>Comprova-ho de nou</strong> si necessita una altra comprovació. Si la comprovació falla, desapareixen les instruccions de pagament anteriors. Si només falla l’actualització del saldo, la confirmació del pagament continua visible."
     ],
     "after": [
       "Si fas servir una versió de Nessie de l’App Store, obre el teu equip en un navegador web per fer pagaments."

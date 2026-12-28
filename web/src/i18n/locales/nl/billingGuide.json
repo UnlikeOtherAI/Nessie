@@ -11,7 +11,7 @@
     "steps": [
       "Open als eigenaar of beheerder van de organisatie <strong>Credits en facturering</strong>. Stel desgevraagd de <strong>Factureringsregio</strong> in. Dit bepaalt de valuta en kan later niet worden gewijzigd.",
       "Controleer <strong>Je abonnement</strong> voor de prijs, wat apart wordt berekend en welke acties je kunt uitvoeren. Vraagt het om <strong>Te kopen plaatsen</strong>, voer dan het aantal plaatsen in voordat je verdergaat.",
-      "Volg de beschikbare betaalactie om een kaart toe te voegen of de betaling goed te keuren. Wacht bij terugkeer tot Nessie de betaling controleert. Gebruik <strong>Opnieuw controleren</strong> als er nog een controle nodig is."
+      "Volg de beschikbare betaalactie om een kaart toe te voegen of de betaling goed te keuren. Wacht bij terugkeer tot Nessie de betaling controleert. Gebruik <strong>Opnieuw controleren</strong> als er nog een controle nodig is. Als de controle mislukt, verdwijnen de eerdere betaalinstructies. Als alleen het bijwerken van het saldo mislukt, blijft de betalingsbevestiging zichtbaar."
     ],
     "after": [
       "Gebruik je een App Store-versie van Nessie, open je team dan in een webbrowser om betalingen te doen."

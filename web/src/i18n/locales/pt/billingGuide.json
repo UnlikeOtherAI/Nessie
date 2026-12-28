@@ -11,7 +11,7 @@
     "steps": [
       "Como proprietário ou administrador da organização, abra <strong>Créditos e faturamento</strong>. Se solicitado, defina a <strong>Região de faturamento</strong>. Isso define a moeda e não pode ser alterado depois.",
       "Confira <strong>Seu plano</strong> para ver o preço, o que é cobrado separadamente e as ações disponíveis. Se pedir <strong>Assentos a comprar</strong>, informe o número de assentos antes de continuar.",
-      "Siga a ação de pagamento disponível para adicionar um cartão ou aprovar o pagamento. Ao retornar, aguarde o Nessie verificar o pagamento. Use <strong>Verificar novamente</strong> se for necessária outra verificação."
+      "Siga a ação de pagamento disponível para adicionar um cartão ou aprovar o pagamento. Ao retornar, aguarde o Nessie verificar o pagamento. Use <strong>Verificar novamente</strong> se for necessária outra verificação. Se a verificação falhar, as instruções de pagamento anteriores desaparecem. Se apenas a atualização do saldo falhar, a confirmação do pagamento continua visível."
     ],
     "after": [
       "Se você estiver usando uma versão do Nessie da App Store, abra sua equipe em um navegador para fazer pagamentos."

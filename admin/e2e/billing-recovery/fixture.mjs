@@ -34,7 +34,7 @@ export const fixtureContext = async (browser, {
         if (message.type === 'nessie:connector-authorization') {
           window.__billingOpened.push(message)
           window.dispatchEvent(new CustomEvent('nessie:native-connector-authorization-result', {
-            detail: { requestId: message.requestId, outcome },
+            detail: { requestId: message.requestId, outcome: Array.isArray(outcome) ? outcome.shift() : outcome },
           }))
         }
       } }
