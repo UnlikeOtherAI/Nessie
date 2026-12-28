@@ -9,7 +9,9 @@ await withPermissionDatabase('dev_t3', async ({ url }) => {
     'test/platform-skills.test.ts'], env)
   pnpm(['--filter', '@nessie/api', 'exec', 'node', '--test', '--test-concurrency=1', '--import', 'tsx',
     'test/mcp-platform-skills-db.test.ts', 'test/mcp-skills.test.ts',
-    'test/dev-work-routes.test.ts', 'test/dev-t3-local-session-http.test.ts', 'test/ticket-start.test.ts'], env)
+    'test/dev-work-routes.test.ts', 'test/dev-t3-local-session-http.test.ts', 'test/ticket-start.test.ts',
+    'test/t3-session-foundation.test.ts', 'test/t3-session-source-mapping.test.ts',
+    'test/t3-environment-routes.test.ts'], env)
   pnpm(['--filter', '@nessie/executor-manage', 'exec', 'node', '--test', '--test-concurrency=1', '--import', 'tsx',
     'test/dev-machines-postgres.test.ts', 'test/dev-ticket-usage-postgres.test.ts', 'test/executor-owner-pause.test.ts',
     'test/t3-launch-reconciliation-postgres.test.ts'], env)

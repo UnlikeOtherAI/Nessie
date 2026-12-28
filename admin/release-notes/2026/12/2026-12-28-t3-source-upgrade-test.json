@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Run T3 source upgrade checks on workers without psql",
+  "changes": [
+    "The T3 database suite checks source mapping, session ownership and environment routes. The upgrade test uses the API’s PostgreSQL client and verifies that the temporary schema is removed."
+  ]
+}
