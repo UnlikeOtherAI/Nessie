@@ -198,7 +198,9 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
   }]
 
   // A half that failed says so where its rows would be, and retries itself.
-  const failedNote = (id: string, query: typeof ongoingQuery, nextFailed = false): SidebarMenuItem[] => !query.isError ? [] : [{
+  const failedNote = (
+    id: string, query: typeof ongoingQuery, nextFailed = false,
+  ): SidebarMenuItem[] => !query.isError ? [] : [{
     action: { label: t('list.tryAgain'), onPress: () => {
       if (nextFailed) void query.fetchNextPage({ cancelRefetch: false })
       else void query.refetch()
