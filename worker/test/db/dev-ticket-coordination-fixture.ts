@@ -118,6 +118,10 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
       assert.equal(args.projectId, 'demo')
       assert.equal(args.includeSubagents, true)
       remote.childLists++
+      if (remote.priorChild && !args.statuses && args.cursor === 0) {
+        return response({ projectId: 'demo', nextCursor: 1,
+          threads: [{ ...child, threadId: 'unrelated', relationshipToParent: 'fork' }] })
+      }
       if ((remote.completedChild || remote.priorChild) && !args.statuses) {
         return response({ projectId: 'demo', nextCursor: null,
           threads: [child, { ...child, threadId: 'unrelated' }] })

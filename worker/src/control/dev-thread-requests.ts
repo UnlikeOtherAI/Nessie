@@ -301,6 +301,7 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     if (!fresh || fresh.launchRevision !== current.launchRevision) return
     if (writer) await currentWriter(tx, writer, link, routes, true)
     const updated = await tx.devThreadLink.updateMany({ where: fence, data: {
+      ...(history ? { ticketHistoryScan: history.checkpoint } : {}),
       ...(unresolved ? { state: 'idle' } : snapshot), pollPosition: queued ? link.pollPosition
         : raw.nextPosition ?? link.pollPosition,
     } })
@@ -369,7 +370,6 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
       data: { status: 'delivered', deliveredAt } })
     await tx.agentTrigger.update({ where: { id: triggerId }, data: { lastFiredAt: deliveredAt } })
   })
-  if (observedSignal) history?.commit()
   if (!unresolved && (childApproval || !raw.hasMore)) await drain(childApproval)
   // Compare the lease and the signal. A crash, a partial or failed read, or a
   // new request during this check leaves a durable retry for the normal sweep.

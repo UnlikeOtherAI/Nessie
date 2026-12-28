@@ -18,10 +18,26 @@ export function registerReviewerApprovalTests(fixture: () => { ctx: Parent; seed
       f.remote.priorChild = true
       f.remote.position = 2769
       const where = { id: f.sessionId }
-      await f.prisma.devThreadLink.update({ where, data: { pollPosition: 2769 } })
+      await f.prisma.devThreadLink.update({ where, data: { pollPosition: 2769,
+        ticketHistoryScan: { parent: 'before-a-move', cursor: 88, due: Date.now() + 3_600_000 } } })
       const before = await f.wakes()
+      const scan = async () => (await f.prisma.devThreadLink.findUniqueOrThrow({ where }))
+        .ticketHistoryScan as { parent: string; cursor: number; due: number }
+      const start = f.calls.length
       await f.check()
+      const first = await scan()
+      assert.equal(first.cursor, 1, 'a different parent starts at the first directory page')
+      assert.notEqual(first.parent, 'before-a-move')
+      assert.ok(first.due > Date.now())
+      // Another worker can resume with only the saved checkpoint and the live binding.
+      await f.prisma.devThreadLink.update({ where, data: { ticketHistoryScan: { ...first, due: 0 } } })
       await f.check()
+      const complete = await scan()
+      assert.equal(complete.cursor, 0)
+      assert.ok(complete.due > Date.now() + 3_500_000)
+      await f.check()
+      assert.deepEqual(f.calls.slice(start).filter(c => c.name === 't3_thread_list' && !c.args.statuses)
+        .map(c => c.args.cursor), [0, 1])
       const rows = await f.prisma.devTicketSessionHistory.findMany({ where: { writerId: f.sessionId } })
       assert.equal(rows.filter(r => r.role === 'child').length, Number(permitted))
       assert.equal((await f.prisma.devThreadLink.findUniqueOrThrow({ where })).pollPosition, 2769)

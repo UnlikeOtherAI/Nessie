@@ -4,14 +4,9 @@ import { randomUUID } from 'node:crypto'
 import { assertRunAdmission, captureRunAuthorityOrigin, drainPendingThreadMessages } from '@nessie/db'
 import { PrismaClient } from '@prisma/client'
 import {
-  AGENT_REMINDER_NOTE_ACCEPTED_CHARS,
-  AGENT_REMINDER_NOTE_MAX_CHARS,
-  AGENT_REMINDER_PENDING_PER_THREAD,
-  AGENT_REMINDER_PURPOSE,
-  HumanAuthorizationOriginSchema,
-  RunExecuteJobPayloadSchema,
-  TICKET_WORK_PURPOSE,
-  TicketWorkThreadEventSchema,
+  AGENT_REMINDER_NOTE_ACCEPTED_CHARS, AGENT_REMINDER_NOTE_MAX_CHARS, AGENT_REMINDER_PENDING_PER_THREAD,
+  AGENT_REMINDER_PURPOSE, HumanAuthorizationOriginSchema, RunExecuteJobPayloadSchema,
+  TICKET_WORK_PURPOSE, TicketWorkThreadEventSchema,
 } from '@nessie/schemas'
 
 import { ensureTicketWorkCheckBack, TICKET_WORK_HOURLY_CHECK_NOTE } from '@nessie/team-admin'
@@ -25,21 +20,11 @@ import { executeBuiltinTool } from '../../src/run/tools.js'
 import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
 import { runDatabaseTest } from './support.js'
 import {
-  drainTicketJobs,
-  finishRuns,
-  move,
-  newTask,
-  seedTicketWork,
-  ticketWorkToolContext,
-  type TicketWorkSeed,
+  drainTicketJobs, finishRuns, move, newTask, seedTicketWork, ticketWorkToolContext, type TicketWorkSeed,
 } from './ticket-work-fixture.js'
 
-// `check_back_in` against Postgres (docs/standards/ticket-work.md →
-// "Reminders, the quiet wake and the sweep"): the tool's range and coercion,
-// one pending reminder per work record, a reminder that fires as the record's
-// own `ticket.work` wake and ends with it — and outside ticket work, a wake of
-// the agent as itself that never re-arms the person who was talking, refused
-// where it could, and capped.
+// Postgres checks for the reminder rules in docs/standards/ticket-work.md.
+// A work reminder follows its ticket. Outside work the agent wakes as itself.
 
 const startWork = async (prisma: PrismaClient, s: TicketWorkSeed) => {
   const task = await newTask(prisma, s)
@@ -156,7 +141,7 @@ runDatabaseTest('a ticket reminder fires as the record\'s own ticket.work wake, 
   )
   assert.match(kickoff.content, /Pending reminder: none\./)
   assert.match(kickoff.content, /You own this ticket end to end until it is done/)
-  assert.match(kickoff.content, /woken at least every 60 minutes/)
+  assert.match(kickoff.content, /Nessie checks progress at least every 60 minutes/)
   const rows = (await prisma.message.findMany({ where: { threadId: work.threadId, role: 'system' } }))
     .flatMap((message) => {
       const metadata = message.metadata as Record<string, unknown> | null
