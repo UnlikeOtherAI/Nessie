@@ -187,7 +187,7 @@ dbTest('a connected app lists every session without an id, then reads, steers, a
     assert.equal((await run('read', 'nessie_t3_session_get', ask)).code, 'COMPUTER_NOT_FOUND')
 
     f.as(world.adminContext)
-    t.mock.timers.enable({ apis: ['Date'] })
+    t.mock.timers.enable({ apis: ['Date'], now: Date.now() })
     try {
       const delayed = await computer.answering(run('read', 'nessie_t3_session_get', ask), request => {
         // Simulate delivery plus a slow read, past both former API deadlines.
