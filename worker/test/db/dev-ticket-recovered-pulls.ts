@@ -27,8 +27,12 @@ type Seed = Awaited<ReturnType<typeof seedTicketWork>>
 type Context = ReturnType<typeof ticketWorkToolContext>
 
 export async function checkRecoveredPulls(base: Context, seed: Seed, a: Host, b: Host, connect: typeof devT3Connection,
-  routes: WorkspaceReader, environmentId: string, choiceId: string) {
+  routes: WorkspaceReader, environmentId: string, choiceId: string, machineIds: [string, string]) {
   for (const scenario of ['pending', 'follow-up', 'retired'] as const) {
+    // These two simulated Computers have no daemon to renew their heartbeat between scenarios.
+    const now = new Date()
+    await base.prisma.executor.updateMany({ where: { id: { in: machineIds } },
+      data: { lastSeenAt: now, t3ConnectObservedAt: now } })
     await exerciseMove(base, seed, a, b, connect, routes, environmentId, choiceId, scenario)
   }
 }
