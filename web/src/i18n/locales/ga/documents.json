@@ -185,7 +185,7 @@
       "items": [
         "Is é <strong>Líne foinse</strong> uimhir na líne sa chomhad Excel bunaidh, ag comhaireamh an cheanntáisc mar líne 1.",
         "Glacann <strong>Stádas taighde</strong> le Not started, Researching, Completed, Duplicate, Retry, Blocked nó Skipped.",
-        "Sábhálann <strong>Download annotated copy</strong> luachanna na bileoige oibre leis an dul chun cinn curtha leo. Fanann formáidiú, foirmlí agus bileoga oibre eile sa íoslódáil bhunaidh.",
+        "Sábhálann <strong>Download annotated copy</strong> luachanna na bileoige oibre leis an dul chun cinn curtha leo. Fanann formáidiú, foirmlí agus bileoga oibre eile sa íoslódáil bhunaidh. Má theipeann ar an íoslódáil, fill ar an mbileog oibre nasctha agus bain triail eile as.",
         "Tá <strong>Próiseáil le Poist Baisc</strong> faoi <strong>Gníomhartha breise comhaid</strong> le haghaidh comhaid CSV, TSV, SQLite, JSON nó JSONL."
       ]
     },

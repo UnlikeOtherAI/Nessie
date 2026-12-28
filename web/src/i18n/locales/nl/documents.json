@@ -185,7 +185,7 @@
       "items": [
         "<strong>Brongegevensrij</strong> is het rijnummer in het oorspronkelijke Excel-bestand, waarbij de kopregel als rij 1 telt.",
         "<strong>Onderzoeksstatus</strong> accepteert Niet gestart, Onderzoeken, Voltooid, Duplicaat, Opnieuw proberen, Geblokkeerd of Overgeslagen.",
-        "<strong>Gemarkeerde kopie downloaden</strong> slaat de waarden van het werkblad op, met de voortgang erbij. Opmaak, formules en andere werkbladen blijven in de oorspronkelijke download.",
+        "<strong>Gemarkeerde kopie downloaden</strong> slaat de waarden van het werkblad op, met de voortgang erbij. Opmaak, formules en andere werkbladen blijven in de oorspronkelijke download. Als de download mislukt, ga je terug naar het gekoppelde werkblad en probeer je het opnieuw.",
         "Een CSV-, TSV-, SQLite-, JSON- of JSONL-bestand heeft <strong>Verwerken met batchtaak</strong> onder <strong>Meer bestandsacties</strong>."
       ]
     },

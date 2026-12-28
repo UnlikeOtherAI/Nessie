@@ -185,7 +185,7 @@
       "items": [
         "<strong>Quellzeile</strong> ist die Zeilennummer in der ursprünglichen Excel-Datei, wobei die Kopfzeile als Zeile 1 zählt.",
         "<strong>Recherchestatus</strong> akzeptiert Nicht begonnen, In Recherche, Abgeschlossen, Duplikat, Erneut versuchen, Blockiert oder Übersprungen.",
-        "<strong>Kommentierte Kopie herunterladen</strong> speichert die Werte des Tabellenblatts mit dem hinzugefügten Fortschritt. Formatierung, Formeln und andere Tabellenblätter bleiben im Original-Download.",
+        "<strong>Kommentierte Kopie herunterladen</strong> speichert die Werte des Tabellenblatts mit dem hinzugefügten Fortschritt. Formatierung, Formeln und andere Tabellenblätter bleiben im Original-Download. Falls der Download fehlschlägt, kehre zum verknüpften Arbeitsblatt zurück und versuche es erneut.",
         "Eine CSV-, TSV-, SQLite-, JSON- oder JSONL-Datei hat unter <strong>Weitere Dateiaktionen</strong> den Eintrag <strong>Mit Stapelauftrag verarbeiten</strong>."
       ]
     },

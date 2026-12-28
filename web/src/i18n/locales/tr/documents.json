@@ -185,7 +185,7 @@
       "items": [
         "<strong>Kaynak satır</strong>, özgün Excel dosyasındaki satır numarasıdır; başlık 1. satır sayılır.",
         "<strong>Araştırma durumu</strong>, Başlamadı, Araştırılıyor, Tamamlandı, Yinelenen, Yeniden dene, Engellendi ya da Atlandı değerlerini kabul eder.",
-        "<strong>Ek notlu kopyayı indir</strong>, çalışma sayfasının değerlerini eklenen ilerlemeyle birlikte kaydeder. Biçimlendirme, formüller ve diğer çalışma sayfaları özgün indirmede kalır.",
+        "<strong>Ek notlu kopyayı indir</strong>, çalışma sayfasının değerlerini eklenen ilerlemeyle birlikte kaydeder. Biçimlendirme, formüller ve diğer çalışma sayfaları özgün indirmede kalır. İndirme başarısız olursa bağlantılı çalışma sayfasına dönüp tekrar deneyin.",
         "CSV, TSV, SQLite, JSON ya da JSONL dosyasında <strong>Diğer dosya işlemleri</strong> altında <strong>Toplu İşle ile işle</strong> bulunur."
       ]
     },

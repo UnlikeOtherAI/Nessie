@@ -185,7 +185,7 @@
       "items": [
         "<strong>Källrad</strong> är radnumret i den ursprungliga Excel-filen, där rubriken räknas som rad 1.",
         "<strong>Researchstatus</strong> accepterar Ej startad, Researchar, Klar, Dubblett, Försök igen, Blockerad eller Hoppad över.",
-        "<strong>Ladda ner kommenterad kopia</strong> sparar kalkylbladets värden med förloppet tillagt. Formatering, formler och andra kalkylblad finns kvar i den ursprungliga nedladdningen.",
+        "<strong>Ladda ner kommenterad kopia</strong> sparar kalkylbladets värden med förloppet tillagt. Formatering, formler och andra kalkylblad finns kvar i den ursprungliga nedladdningen. Om nedladdningen misslyckas går du tillbaka till det länkade kalkylbladet och försöker igen.",
         "En CSV-, TSV-, SQLite-, JSON- eller JSONL-fil har <strong>Bearbeta med batchjobb</strong> under <strong>Fler filåtgärder</strong>."
       ]
     },

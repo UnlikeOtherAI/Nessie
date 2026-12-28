@@ -8,6 +8,28 @@ const openProgress = async page => {
   return dialog
 }
 
+const copyError = page => page.getByRole('alert').filter({ hasText: 'Could not download the annotated copy.' })
+const refuseCopy = async page => {
+  const pattern = '**/api/v1/knowledge/pages/*/versions/*/workbook-progress/download**'
+  const requests = []
+  const refuse = route => {
+    const url = new URL(route.request().url())
+    requests.push(`${route.request().method()} ${url.pathname}${url.search}`)
+    return route.fulfill({ status: 503 })
+  }
+  await page.route(pattern, refuse)
+  try {
+    await page.getByRole('button', { name: 'Download annotated copy', exact: true }).click()
+    await copyError(page).waitFor()
+    assert.deepEqual(requests, [
+      'GET /api/v1/knowledge/pages/10000000-0000-4000-8000-000000000020'
+      + '/versions/10000000-0000-4000-8000-000000000022/workbook-progress/download?draftRevision=0&sheet=outlets',
+    ])
+  } finally {
+    await page.unroute(pattern, refuse)
+  }
+}
+
 /** Switching spaces must clear the previous spreadsheet before the next list arrives. */
 export async function checkWorkbookProgress(page, origin) {
   await checkRangeRecovery(page, origin)
@@ -16,6 +38,7 @@ export async function checkWorkbookProgress(page, origin) {
   await checkProgressFailures(page, origin)
   await page.goto(`${origin}/e2e/attachment-viewer/index.html?workbook=1&scene=link-switch&hold=1`)
   await page.getByRole('link', { name: 'Open progress: Sales research progress', exact: true }).waitFor()
+  await refuseCopy(page)
   const dialog = await openProgress(page)
   const link = dialog.getByRole('button', { name: open, exact: true })
   const space = dialog.getByRole('combobox', { name: 'Progress spreadsheet space', exact: true })
@@ -59,6 +82,7 @@ export async function checkWorkbookProgress(page, origin) {
   const result = page.getByRole('link', { name: 'Open progress: Operations research progress', exact: true })
   assert.equal(await result.getAttribute('href'),
     `/knowledge-base/spaces/10000000-0000-4000-8000-000000000024/items/${replacement}`)
+  assert.equal(await copyError(page).count(), 0, 'the new spreadsheet has its own annotated copy')
   assert.deepEqual(await writes(), [request, request])
 }
 
@@ -142,12 +166,14 @@ async function checkNamedWorksheet(page, origin) {
   await outlets.waitFor()
   await progress.waitFor()
   assert.equal(await worksheet.inputValue(), 'outlets')
+  await refuseCopy(page)
   await worksheet.selectOption('first')
   await branch.waitFor()
   assert.equal(await worksheet.inputValue(), 'first')
   assert.equal(new URL(page.url()).searchParams.get('workbookSheet'), 'first')
   assert.equal(await outlets.count(), 0)
   assert.equal(await progress.count(), 0)
+  assert.equal(await copyError(page).count(), 0)
   assert.deepEqual(await page.evaluate(() => window.workbookFixture.worksheets), [null, 'first'])
   const dialog = await openProgress(page)
   assert.equal(await dialog.getByRole('button', { name: 'Unlink progress', exact: true }).count(), 0)
@@ -157,6 +183,8 @@ async function checkNamedWorksheet(page, origin) {
   await worksheet.selectOption('outlets')
   await outlets.waitFor()
   await progress.waitFor()
+  await copyError(page).waitFor()
+  assert.ok(await page.getByRole('button', { name: 'Download annotated copy', exact: true }).isEnabled())
   assert.equal(await branch.count(), 0)
 }
 

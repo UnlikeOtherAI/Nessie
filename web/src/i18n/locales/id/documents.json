@@ -185,7 +185,7 @@
       "items": [
         "<strong>Baris sumber</strong> adalah nomor baris di berkas Excel asli, dengan judul dihitung sebagai baris 1.",
         "<strong>Status riset</strong> menerima Belum dimulai, Sedang diriset, Selesai, Duplikat, Coba lagi, Diblokir, atau Dilewati.",
-        "<strong>Unduh salinan beranotasi</strong> menyimpan nilai lembar kerja dengan progres yang ditambahkan. Format, rumus, dan lembar kerja lain tetap ada di unduhan asli.",
+        "<strong>Unduh salinan beranotasi</strong> menyimpan nilai lembar kerja dengan progres yang ditambahkan. Format, rumus, dan lembar kerja lain tetap ada di unduhan asli. Jika unduhan gagal, kembali ke lembar kerja yang ditautkan dan coba lagi.",
         "Berkas CSV, TSV, SQLite, JSON, atau JSONL memiliki <strong>Proses dengan Batch Job</strong> di bawah <strong>Tindakan file lainnya</strong>."
       ]
     },

@@ -185,7 +185,7 @@
       "items": [
         "A <strong>Forrássor</strong> az eredeti Excel-fájl sorának száma, a fejlécet az 1. sorként számolva.",
         "A <strong>Kutatás állapota</strong> értéke lehet: Not started, Researching, Completed, Duplicate, Retry, Blocked vagy Skipped.",
-        "A <strong>Download annotated copy</strong> a munkalap értékeit menti a haladással kiegészítve. A formázás, a képletek és a többi munkalap az eredeti letöltésben marad.",
+        "A <strong>Download annotated copy</strong> a munkalap értékeit menti a haladással kiegészítve. A formázás, a képletek és a többi munkalap az eredeti letöltésben marad. Ha a letöltés sikertelen, térj vissza a kapcsolt munkalapra, és próbáld újra.",
         "CSV, TSV, SQLite, JSON vagy JSONL fájlnál a <strong>További fájlműveletek</strong> alatt van a <strong>Feldolgozás kötegelt feladattal</strong> lehetőség."
       ]
     },

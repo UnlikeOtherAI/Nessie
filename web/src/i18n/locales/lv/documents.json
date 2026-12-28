@@ -185,7 +185,7 @@
       "items": [
         "<strong>Avota rinda</strong> ir rindas numurs sākotnējā Excel failā, skaitot galveni kā 1. rindu.",
         "<strong>Pētījuma statuss</strong> pieņem Nav sākts, Pēta, Pabeigts, Dublikāts, Mēģināt vēlreiz, Bloķēts vai Izlaists.",
-        "<strong>Download annotated copy</strong> saglabā lapas vērtības ar pievienoto progresu. Formatējums, formulas un citas lapas paliek sākotnējā lejupielādē.",
+        "<strong>Download annotated copy</strong> saglabā lapas vērtības ar pievienoto progresu. Formatējums, formulas un citas lapas paliek sākotnējā lejupielādē. Ja lejupielāde neizdodas, atgriezieties saistītajā darblapā un mēģiniet vēlreiz.",
         "CSV, TSV, SQLite, JSON vai JSONL failam zem <strong>Vairāk failu darbību</strong> ir <strong>Apstrādāt ar paketes darbu</strong>."
       ]
     },

@@ -185,7 +185,7 @@
       "items": [
         "<strong>Linha de origem</strong> é o número da linha no ficheiro Excel original, contando o cabeçalho como linha 1.",
         "<strong>Estado da pesquisa</strong> aceita Não iniciado, A pesquisar, Concluído, Duplicado, Repetir, Bloqueado ou Ignorado.",
-        "<strong>Transferir cópia anotada</strong> guarda os valores da folha com o progresso acrescentado. A formatação, as fórmulas e as outras folhas ficam no transferido original.",
+        "<strong>Transferir cópia anotada</strong> guarda os valores da folha com o progresso acrescentado. A formatação, as fórmulas e as outras folhas ficam no transferido original. Se a transferência falhar, volte à folha de cálculo associada e tente novamente.",
         "Um ficheiro CSV, TSV, SQLite, JSON ou JSONL tem <strong>Processar com tarefa em lote</strong> em <strong>Mais ações do ficheiro</strong>."
       ]
     },

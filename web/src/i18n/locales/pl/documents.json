@@ -185,7 +185,7 @@
       "items": [
         "<strong>Wiersz źródłowy</strong> to numer wiersza w oryginalnym pliku Excel, przy czym nagłówek liczy się jako wiersz 1.",
         "<strong>Status badania</strong> przyjmuje wartości: Nierozpoczęte, W trakcie, Ukończone, Duplikat, Ponów, Zablokowane lub Pominięte.",
-        "<strong>Pobierz kopię z adnotacjami</strong> zapisuje wartości arkusza z dodanym postępem. Formatowanie, formuły i inne arkusze zostają w oryginalnym pliku do pobrania.",
+        "<strong>Pobierz kopię z adnotacjami</strong> zapisuje wartości arkusza z dodanym postępem. Formatowanie, formuły i inne arkusze zostają w oryginalnym pliku do pobrania. Jeśli pobieranie się nie powiedzie, wróć do połączonego arkusza i spróbuj ponownie.",
         "Plik CSV, TSV, SQLite, JSON lub JSONL ma w sekcji <strong>Więcej działań pliku</strong> pozycję <strong>Przetwórz zadaniem wsadowym</strong>."
       ]
     },

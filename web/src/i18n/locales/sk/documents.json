@@ -185,7 +185,7 @@
       "items": [
         "<strong>Riadok zdroja</strong> je číslo riadku v pôvodnom súbore Excel, pričom hlavička je riadok 1.",
         "<strong>Stav výskumu</strong> prijíma hodnoty Nezačaté, Prebieha výskum, Dokončené, Duplicita, Skúsiť znova, Blokované a Preskočené.",
-        "<strong>Stiahnuť anotovanú kópiu</strong> uloží hodnoty hárka s pridaným priebehom. Formátovanie, vzorce a ďalšie hárky zostanú v pôvodnom stiahnutí.",
+        "<strong>Stiahnuť anotovanú kópiu</strong> uloží hodnoty hárka s pridaným priebehom. Formátovanie, vzorce a ďalšie hárky zostanú v pôvodnom stiahnutí. Ak sťahovanie zlyhá, vráťte sa na prepojený hárok a skúste to znova.",
         "Súbor CSV, TSV, SQLite, JSON alebo JSONL má pod <strong>Ďalšie akcie so súborom</strong> položku <strong>Spracovať dávkovou úlohou</strong>."
       ]
     },

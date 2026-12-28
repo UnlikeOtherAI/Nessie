@@ -185,7 +185,7 @@
       "items": [
         "<strong>Allika rida</strong> on rea number algses Exceli failis, päis loetakse reaks 1.",
         "<strong>Uurimistöö olek</strong> võtab väärtused Pole alustatud, Uurimisel, Lõpetatud, Duplikaat, Proovi uuesti, Blokeeritud või Vahele jäetud.",
-        "<strong>Laadi märgitud koopia alla</strong> salvestab töölehe väärtused koos lisatud edenemisega. Vormindus, valemid ja muud töölehed jäävad algsesse allalaadimisse.",
+        "<strong>Laadi märgitud koopia alla</strong> salvestab töölehe väärtused koos lisatud edenemisega. Vormindus, valemid ja muud töölehed jäävad algsesse allalaadimisse. Kui allalaadimine nurjub, naase lingitud töölehele ja proovi uuesti.",
         "CSV-, TSV-, SQLite-, JSON- või JSONL-failil on jaotises <strong>Rohkem failitoiminguid</strong> <strong>Töötle partiitööna</strong>."
       ]
     },

@@ -185,7 +185,7 @@
       "items": [
         "<strong>Kilderække</strong> er rækkenummeret i den oprindelige Excel-fil, hvor overskriftsrækken tæller som række 1.",
         "<strong>Research-status</strong> accepterer Not started, Researching, Completed, Duplicate, Retry, Blocked eller Skipped.",
-        "<strong>Download kommenteret kopi</strong> gemmer arkets værdier med fremskridtet tilføjet. Formatering, formler og andre ark forbliver i den oprindelige download.",
+        "<strong>Download kommenteret kopi</strong> gemmer arkets værdier med fremskridtet tilføjet. Formatering, formler og andre ark forbliver i den oprindelige download. Hvis overførslen mislykkes, skal du gå tilbage til det tilknyttede regneark og prøve igen.",
         "En CSV-, TSV-, SQLite-, JSON- eller JSONL-fil har <strong>Behandl med batchjob</strong> under <strong>Flere filhandlinger</strong>."
       ]
     },

@@ -185,7 +185,7 @@
       "items": [
         "<strong>Upprunalína</strong> er númer línunnar í upprunalegu Excel skránni, með hausnum sem línu 1.",
         "<strong>Staða rannsóknar</strong> tekur við Ekki byrjað, Í rannsókn, Lokið, Afrit, Reyna aftur, Læst eða Sleppt.",
-        "<strong>Sækja athugasemdaafrit</strong> vistar gildi vinnublaðsins með framvindunni bættri við. Snið, formúlur og önnur vinnublöð haldast í upprunalega niðurhalinu.",
+        "<strong>Sækja athugasemdaafrit</strong> vistar gildi vinnublaðsins með framvindunni bættri við. Snið, formúlur og önnur vinnublöð haldast í upprunalega niðurhalinu. Ef niðurhalið mistekst skaltu fara aftur á tengda vinnublaðið og reyna aftur.",
         "CSV, TSV, SQLite, JSON eða JSONL skrá er með <strong>Vinna úr með hópverki</strong> undir <strong>Fleiri aðgerðir á skrá</strong>."
       ]
     },

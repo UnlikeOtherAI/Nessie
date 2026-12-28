@@ -185,7 +185,7 @@
       "items": [
         "<strong>Fila de origen</strong> es el número de fila del archivo de Excel original, contando la cabecera como fila 1.",
         "<strong>Estado de investigación</strong> admite No iniciado, Investigando, Completado, Duplicado, Reintentar, Bloqueado u Omitido.",
-        "<strong>Descargar copia anotada</strong> guarda los valores de la hoja con el progreso añadido. El formato, las fórmulas y las demás hojas se mantienen en la descarga original.",
+        "<strong>Descargar copia anotada</strong> guarda los valores de la hoja con el progreso añadido. El formato, las fórmulas y las demás hojas se mantienen en la descarga original. Si falla la descarga, vuelve a la hoja vinculada e inténtalo de nuevo.",
         "Un archivo CSV, TSV, SQLite, JSON o JSONL tiene <strong>Procesar con trabajo por lotes</strong> en <strong>Más acciones del archivo</strong>."
       ]
     },

@@ -345,6 +345,17 @@ if DocsWorkbookProgressFailure(status: 409, unlinking: true) != .changed
   failures += 1
   print("FAIL workbook progress failure recovery")
 }
+func workbookCopy(_ sheet: String = "outlets", file: String = "file", draft: Int = 0, progress: String = "sales")
+  -> DocsWorkbookCopy {
+  DocsWorkbookCopy(sourceVersionID: file, draftRevision: draft, sheet: sheet, progressVersionID: progress)
+}
+let failedCopy = workbookCopy()
+if failedCopy != workbookCopy() || failedCopy == workbookCopy("first")
+  || failedCopy == workbookCopy(file: "replacement") || failedCopy == workbookCopy(draft: 1)
+  || failedCopy == workbookCopy(progress: "operations") {
+  failures += 1
+  print("FAIL workbook copy error belongs to its worksheet and versions")
+}
 let worksheet = DocsWorkbookRange(sheet: "first", firstRow: 26)
 if worksheet.retry(status: 503) != worksheet || worksheet.retry(status: nil) != worksheet
   || worksheet.retry(status: 400) != DocsWorkbookRange() || worksheet.retry(status: 413) != DocsWorkbookRange()
