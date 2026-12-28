@@ -174,6 +174,7 @@ export const reportExecutorHeartbeat = async (
   t3ThreadOrganizeSupported?: true
   monitorRequest?: { expiresAt: string } | null
   devMonitorSupported?: true
+  t3AllowancesSupported?: true
   codingSessionClose?: Array<{ ownerKey: string; reason: string; sessionId?: string }>
   connectionEpoch: string
   status: string

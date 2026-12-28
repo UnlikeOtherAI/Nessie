@@ -38,6 +38,18 @@ Stores opaque ref to encrypted MCP secret sealed by SPKI public key to reviewed 
 
 ## Start, resume and publish
 
+The Computer's [placement readings](../../executor/docs/computer-data.md#account-choice-for-ticket-work)
+reach only the internal planner for the verified registration owned by its
+pairing owner. The ticket tool sees an opaque choice, availability and an
+optional rank among comparable accounts on the page. No member-facing
+account list is added. Launch, move and model changes compare the full
+authorised catalogue again for that project, model, effort and options.
+The lowest remaining percentage across general windows wins within each
+account, then the highest such percentage wins between equivalent accounts.
+Ties preserve the request. A better choice requires explicit reselection.
+Ambiguous readings and mixed plans cannot establish a winner. Never infer a
+balance from a name. Lost-reply recovery preserves its original selection.
+
 - `dev_machines`: approved target, exact model/options (checks grants, placement, OS, tool labels, availability, live models, load, slots); suggests healthier equivalent (explicit reselect; never a Computer the run already tried for that ticket); approved alternatives only on confirmed exhaustion in cycle; unknown != quota proof; T3 snapshot final.
 - Lost launch reply→pass `dev_machines` key to `dev_thread_recover` (seals request until T3 thread ID; drops after). Durable reservation+remote request ID survive restarts; different selection/registration/grant/generation cannot adopt. Ambiguous start/follow-up/pause/disconnect keeps reservation. Withdrawal retries cleanup until T3 confirms archived+no active run (lost reply checks saved title, project and issued branch; ambiguity keeps the reservation).
 - `dev_thread_interrupt` w/ `retire`: retires writer (protects primary for other ticket). `dev_thread_organize`: pin/snooze/settle/archive (`workUnitId` for units; active primary blocked in In progress/Review even w/ `retire`; `retire: true` for superseded pre-Done). `dev_thread_group`: `project` ([project groups](dev-section.md#organizing-t3-sessions)), assign/create/clear. Dev Machines displays ticket writers only; Nessie cannot revoke OS Git creds; old threads blocked until original connection confirms archive; native starts use command receipt+server closure (missing heartbeat never releases).

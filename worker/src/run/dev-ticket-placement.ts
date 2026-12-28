@@ -3,8 +3,11 @@ import { readDevAgentCapacity, liveDevThreadStates, verifiedDevEnvironmentMachin
 import { devT3Connection, devT3ChoiceId } from '@nessie/mcp-manage'
 import { DevPlacementSchema } from '@nessie/schemas'
 import { authorizeDevThread, DevThreadDenied } from './dev-thread-authority.js'
+import { accountDecision, placementReading, requireAccount, ticketAccountObserver,
+  type AccountReadings } from './dev-ticket-accounts.js'
 import { actorContextInTeam } from './pa-tools/access.js'
-import { matchingProjects, providersFor, verifyChoice, type Choice, type StartArgs, type TicketWorkspace } from './dev-ticket-workspace.js'
+import { matchingProjects, providersFor, verifyChoice, type Choice, type EquivalentAccount,
+  type StartArgs, type TicketWorkspace } from './dev-ticket-workspace.js'
 import type { RunContext } from './execute/types.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
@@ -54,6 +57,10 @@ export function exhausted(driver: string, source: string | undefined, readings: 
     other.provider === provider && other.shared === row.shared && empty(other)))
 }
 
+export const verifyAccount = (route: TicketWorkspace, usage: AccountReadings) => (accounts: EquivalentAccount[]) =>
+  requireAccount(accountDecision(accounts, usage, a =>
+    exhausted(a.driver, route.quotaSources?.[a.instance] ?? a.instance, usage.readings)))
+
 // Re-evaluate the selected route and other granted, equivalent checkouts. A
 // refusal tells the planner where to retry. Never silently reroute the request.
 export async function planTicketLaunch(ctx: BuiltinToolRuntimeContext, input: StartArgs, route: TicketWorkspace,
@@ -73,17 +80,13 @@ export async function planTicketLaunch(ctx: BuiltinToolRuntimeContext, input: St
       const auth = await authorizeDevThread(ctx, other.environmentId, input.taskId)
       if (auth.env.machineId !== other.machineId || !auth.workId
         || !await verifiedDevEnvironmentMachine(prisma, other, auth.env.instanceId, other.machineId)) continue
-      const owner = await prisma.mcpServerInstance.findUniqueOrThrow({ where: { id: auth.env.instanceId },
-        select: { installedBy: true } })
-      const readings: DevAllowanceObservation[] = []
-      candidates.push({ auth, other, readings, ownerId: owner.installedBy })
+      const { usage, observer } = await ticketAccountObserver(ctx, auth.env)
+      candidates.push({ auth, other, usage, observer })
     } catch (error) { if (!(error instanceof DevThreadDenied)) throw error }
   }
   const machines = await readDevAgentCapacity(prisma, encryption, actorContextInTeam(ctx.actorContext, route.teamId),
-    ctx.agentId, new Date(), candidates.map(c => c.other.machineId), placement, candidates.map(c => ({
-      machineId: c.other.machineId, ownerId: c.ownerId, observe: row => c.readings.push(row),
-    })))
-  const readings = candidates.flatMap(candidate => candidate.readings)
+    ctx.agentId, new Date(), candidates.map(c => c.other.machineId), placement, candidates.map(c => c.observer))
+  const readings = candidates.flatMap(candidate => candidate.usage.readings)
   const places = []
   for (const candidate of candidates) {
     const { other } = candidate
@@ -108,15 +111,26 @@ export async function planTicketLaunch(ctx: BuiltinToolRuntimeContext, input: St
     chosen.auth.triggerId)
   const better = betterPlaces(ctx.runContext, input.taskId, places, chosen)
   const spent = new Set<string>()
-  const limited = (workspace: TicketWorkspace, driver: string, instance: string, rows: DevAllowanceObservation[]) =>
-    exhausted(driver, workspace.quotaSources?.[instance] ?? instance, rows, readings)
+  const limited = (workspace: TicketWorkspace, driver: string, instance: string, usage: AccountReadings) =>
+    exhausted(driver, workspace.quotaSources?.[instance] ?? instance, usage.readings, readings)
+    || placementReading(usage, driver, instance, Date.now())?.remainingPercent === 0
   for (const choice of [input.modelSelection, ...input.alternatives]) {
     if (spent.has(choice.choiceId)) continue
     ctx.signal?.throwIfAborted()
-    const checked = await verifyChoice(route, remote.client, input, choice, encryption)
+    const peers: EquivalentAccount[] = []
+    const checked = await verifyChoice(route, remote.client, input, choice, encryption,
+      recovering ? undefined : accounts => peers.push(...accounts))
     if (!recovering && exclusions && (exclusions.families.includes(monitorProvider(checked.driver)) ||
       exclusions.models.includes(checked.modelSelection.model))) continue
-    if (!recovering && limited(route, checked.driver, checked.modelSelection.instanceId, chosen.readings)) {
+    if (peers.length) {
+      const decision = accountDecision(peers, chosen.usage, a => limited(route, a.driver, a.instance, chosen.usage))
+      const authorisedNext = decision.kind === 'prefer' && input.alternatives.some(a =>
+        a.choiceId === decision.choice.choiceId && a.model === choice.model && a.effort === choice.effort
+        && JSON.stringify(a.options) === JSON.stringify(choice.options))
+      if (decision.kind !== 'exhausted' && !(authorisedNext
+        && limited(route, checked.driver, checked.modelSelection.instanceId, chosen.usage))) requireAccount(decision)
+    }
+    if (!recovering && limited(route, checked.driver, checked.modelSelection.instanceId, chosen.usage)) {
       spent.add(choice.choiceId)
       continue
     }
@@ -129,10 +143,12 @@ export async function planTicketLaunch(ctx: BuiltinToolRuntimeContext, input: St
       const projects = await matchingProjects(other, client.client, ids)
       const capabilities = await client.client.capabilities()
       for (const project of projects) for (const instance of providersFor(project, capabilities)) {
-        if (limited(project, checked.driver, instance, peer.readings)) continue
+        if (limited(project, checked.driver, instance, peer.usage)) continue
         const replacement: Choice = { ...choice, choiceId: devT3ChoiceId({ ...other, encryption }, instance) }
         const available = await verifyChoice(project, client.client, { ...input, environmentId: other.environmentId,
-          t3ProjectId: project.t3ProjectId }, replacement, encryption).catch(() => null)
+          t3ProjectId: project.t3ProjectId }, replacement, encryption, accounts => requireAccount(
+          accountDecision(accounts, peer.usage, a => limited(project, a.driver, a.instance, peer.usage)),
+        )).catch(() => null)
         if (available?.driver === checked.driver) throw new Error(JSON.stringify({ reason: 'prefer_available_computer',
           environmentId: other.environmentId, t3ProjectId: project.t3ProjectId, modelSelection: replacement }))
       }

@@ -6,6 +6,8 @@ import { z } from 'zod'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 import { currentWriter, type TicketWriter } from './dev-ticket-writer.js'
 import { digest, verifyChoice, writerSelection, type WorkspaceReader } from './dev-ticket-workspace.js'
+import { verifyAccount } from './dev-ticket-placement.js'
+import { writerAccountReadings } from './dev-ticket-accounts.js'
 import {
   childNoticePrefix, coordinationScope, lockedCoordination, roleOrder, sealCoordination, specialistRoles,
   readTicketSpecialistSources, validateCoordinator, type CoordinationRow,
@@ -151,7 +153,7 @@ export async function coordinateTicketThread(ctx: BuiltinToolRuntimeContext, wri
     const route = await currentWriter(prisma, writer, link, routes)
     const selected = await verifyChoice(route, client, {
       environmentId: link.environmentId, t3ProjectId: link.remoteProjectId, selectionReason: input.reason,
-    }, input.selection, ring)
+    }, input.selection, ring, verifyAccount(route, await writerAccountReadings(ctx, route)))
     return transact(async tx => {
       if (await tx.devTicketWriter.count({ where: { id: writer.id, pendingTurn: { not: null } } })) {
         throw new Error('Wait for the current T3 turn.')

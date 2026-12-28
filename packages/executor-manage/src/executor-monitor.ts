@@ -29,7 +29,8 @@ export const prepareExecutorMonitorHeartbeat = (
         devMonitorCiphertext: dev ? encryptExecutorCommandJson(encryption, dev) : null,
         monitorObservedAt: capturedAt,
       } : {},
-    response: input.monitorVersion === 1 ? { devMonitorSupported: true as const, monitorRequest: watching
+    response: input.monitorVersion === 1 ? { devMonitorSupported: true as const,
+      t3AllowancesSupported: true as const, monitorRequest: watching
       ? { expiresAt: executor.monitorRequestedUntil!.toISOString() } : null } : {},
   }
 }

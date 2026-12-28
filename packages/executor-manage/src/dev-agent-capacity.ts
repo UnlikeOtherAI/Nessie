@@ -2,7 +2,7 @@ import type { Prisma } from '@prisma/client'
 import { memberCanUseTeamSection } from '@nessie/db'
 import { consumeActorHumanAuthority, keyedDigest, type EncryptionKeyRingInput } from '@nessie/runtime'
 import { ExecutorLocalMcpReportSchema,
-  type AuthorizedActionContext, type DevAllowance, type DevPlacement } from '@nessie/schemas'
+  type AuthorizedActionContext, type DevAllowance, type DevPlacement, type T3PlacementAllowance } from '@nessie/schemas'
 import { executorLogicalToolId } from './executor-logical-tools.js'
 import { executorInSelectedTeamWhere } from './executor-team-scope.js'
 import { devHostTelemetry, devMachineAdmission, devMachineLoad, devRunningCount,
@@ -44,6 +44,7 @@ export const readDevAgentCapacity = async (db: Prisma.TransactionClient, encrypt
     machineId: string | null
     ownerId: string
     observe: (reading: DevAllowanceObservation) => void
+    observeT3?: (readings: readonly T3PlacementAllowance[]) => void
   }[], privateConversation = false, requestedIds?: string[]) => {
   const teamId = actor.tenant.teamId
   const userId = actor.actor.actorType === 'user' ? actor.actor.actorId : null
@@ -67,7 +68,9 @@ export const readDevAgentCapacity = async (db: Prisma.TransactionClient, encrypt
         where: { executorId: machine.id }, select: { everyone: true },
       }))?.everyone)) machines.push(machine)
   }
-  if (!ticket) await requestExecutorMonitor(db, machines.map(machine => machine.id), now, 75_000)
+  const watched = machines.filter(machine => !ticket || observations?.some(row => row.observeT3
+    && row.machineId === machine.id && row.ownerId === machine.pairingOwnerUserId))
+  if (watched.length) await requestExecutorMonitor(db, watched.map(machine => machine.id), now, 75_000)
   const rows = []
   for (const machine of machines) {
     const hardware = readDevHardware(machine, encryption)
@@ -79,6 +82,13 @@ export const readDevAgentCapacity = async (db: Prisma.TransactionClient, encrypt
     const recipients = observations?.filter(row => environmentMachines.includes(machine.id)
       && row.machineId === machine.id && row.ownerId === machine.pairingOwnerUserId)
     const planning = ticket && !!recipients?.length
+    const sample = hardware.dev
+    if (planning && load && sample?.t3Allowances) {
+      const age = now.getTime() - Date.parse(sample.capturedAt)
+      if (age >= -5_000 && age <= 30_000) {
+        for (const recipient of recipients) recipient.observeT3?.(sample.t3Allowances)
+      }
+    }
     const ownerReading = privateConversation && userId === machine.pairingOwnerUserId
       && (!recipients || recipients.length > 0)
     const subscriptions = load && (planning || ownerReading) ? hardware.snapshot?.subscriptions ?? [] : []

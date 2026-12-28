@@ -15,8 +15,10 @@ import { selectionsMatch } from './dev-ticket-config.js'
 import { coordinationSession } from './dev-ticket-coordination.js'
 import { followHandedOffSession, rebindTicketSession } from './dev-ticket-handoff.js'
 import { discoverImports, sameRepository, selectImport } from './dev-ticket-import.js'
-import { monitorProvider } from './dev-ticket-placement.js'
-import { digest, matchingProjects, verifyChoice, writerSelection, type WorkspaceReader } from './dev-ticket-workspace.js'
+import { monitorProvider, verifyAccount } from './dev-ticket-placement.js'
+import { ticketAccountObserver } from './dev-ticket-accounts.js'
+import { digest, matchingProjects, verifyChoice, writerSelection, type EquivalentAccount,
+  type WorkspaceReader } from './dev-ticket-workspace.js'
 import { currentWriter, pullRequestMarker, type TicketWriter } from './dev-ticket-writer.js'
 import { actorContextInTeam } from './pa-tools/access.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
@@ -123,9 +125,10 @@ export async function moveTicketThread(
   const placement = DevPlacementSchema.parse(await prisma.devTicketPlacement.findUnique({
     where: { taskId: link.taskId }, select: { platform: true, pinnedMachineId: true },
   }) ?? { platform: null, pinnedMachineId: null })
+  const { usage, observer } = await ticketAccountObserver(ctx, targetAuth.env)
   const [machine] = await readDevAgentCapacity(
     prisma, ring, actorContextInTeam(ctx.actorContext, targetAuth.teamId), ctx.agentId, new Date(),
-    [targetAuth.env.machineId], placement, [],
+    [targetAuth.env.machineId], placement, [observer],
   )
   if (!machine) throw new Error('No authorised Computer for the target workspace.')
   const sameMachine = targetAuth.env.machineId === writer.machineId
@@ -143,11 +146,12 @@ export async function moveTicketThread(
   if (matchedProjects.length !== 1 || !targetRoute) {
     throw new Error('Target T3 project does not match the approved repository.')
   }
+  const accounts: EquivalentAccount[] = []
   const selected = await verifyChoice(targetRoute, targetRemote.client, {
     environmentId: input.environmentId,
     t3ProjectId: input.t3ProjectId,
     selectionReason: input.selectionReason,
-  }, input.modelSelection, ring)
+  }, input.modelSelection, ring, peers => accounts.push(...peers))
   const sourceRemote = await connect(prisma, mcpSecrets.resolver, sourceAuth.organizationId,
     sourceAuth.env.instanceId, sourceAuth.triggerId).catch(() => null)
   const oldThreadId = link.threadId
@@ -177,6 +181,8 @@ export async function moveTicketThread(
     return { sessionId: link.id, environmentId: moved.env.id, t3ProjectId: input.t3ProjectId,
       mode: 'adopted', state: moved.link.state, choice: moved.writer.intent.choice }
   }
+  // Adoption of an existing import starts no turn. Only a new continuation spends allowance.
+  if (accounts.length) verifyAccount(targetRoute, usage)(accounts)
   const continuation = (input.message ?? ('Continue working on this ticket on branch ' + writer.branch
     + '. Read git status and git log first to inspect the pushed commits from the previous Computer.'))
     + '\n\nNessie continues this ticket on branch ' + writer.branch + ' and publishes only that one. '
