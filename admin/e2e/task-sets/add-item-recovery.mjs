@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict'
+
+export async function checkAddItemRecovery(open, headerAction, width) {
+  const page = await open('edit&add=hold')
+  await page.setViewportSize({ width, height: 844 })
+  const additions = () => page.evaluate(() => window.taskSetFixture.calls
+    .filter(call => call.method === 'POST' && call.path.endsWith('/items')).map(call => call.body.items[0]))
+  await headerAction('Add item')
+  const dialog = page.getByRole('dialog', { name: 'Add item' })
+  const prompt = dialog.getByLabel('Item instructions')
+  const input = dialog.getByLabel('Input data')
+  const type = dialog.getByLabel('Input type')
+  const prerequisite = dialog.getByLabel('Add a prerequisite')
+  const remove = dialog.getByRole('button', { name: /^Remove prerequisite/ })
+  const add = dialog.getByRole('button', { name: 'Add item', exact: true })
+  await prompt.fill('Use the first result')
+  await type.selectOption('json')
+  await input.fill('{"limit":3}')
+  await prerequisite.locator('option').nth(1).waitFor({ state: 'attached' })
+  await prerequisite.selectOption({ index: 1 })
+  await remove.waitFor()
+  await add.click()
+  await dialog.getByRole('button', { name: 'Adding…' }).waitFor()
+  await page.waitForFunction(() => window.taskSetFixture.calls.some(call =>
+    call.method === 'POST' && call.path.endsWith('/items')))
+  for (const control of [prompt, input, type, prerequisite, remove, dialog.getByRole('button', { name: 'Close' })]) {
+    assert.ok(await control.isDisabled())
+  }
+  await page.keyboard.press('Escape')
+  assert.ok(await dialog.isVisible())
+  const sent = await additions()
+  assert.equal(sent.length, 1)
+  await page.evaluate(() => window.taskSetFixture.releaseItem())
+  await dialog.getByRole('alert').waitFor()
+  assert.equal(await prompt.inputValue(), 'Use the first result')
+  assert.equal(await input.inputValue(), '{"limit":3}')
+  assert.equal(await type.inputValue(), 'json')
+  assert.ok(await remove.isEnabled())
+  const corrected = 'Summarise the first result'
+  await prompt.fill(corrected)
+  await add.click()
+  await dialog.waitFor({ state: 'hidden' })
+  const items = await page.evaluate(() => window.taskSetFixture.snapshot().items)
+  assert.equal(items.length, 31)
+  assert.equal(items.at(-1).prompt, corrected)
+  assert.deepEqual(items.at(-1).input, { limit: 3 })
+  assert.deepEqual(items.at(-1).dependencies, [items[0].id])
+  assert.ok(sent[0].clientKey)
+  assert.deepEqual(await additions(), [sent[0], { ...sent[0], prompt: corrected }])
+}

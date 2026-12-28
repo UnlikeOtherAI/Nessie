@@ -91,7 +91,7 @@
       "Te faqja e tij, zgjidhni <strong>Shto artikull</strong> ndërsa është ende draft.",
       "Shkruani <strong>Udhëzimet e artikullit</strong>. Vendosni <strong>Lloji i hyrjes</strong> në Tekst ose JSON dhe plotësoni <strong>Të dhënat hyrëse</strong> nëse artikulli i duhet.",
       "Nëse artikulli mbështetet në të mëparshmit, zgjidhini te <strong>Shto një kusht paraprak</strong>. Rezultatet e tyre i kalohen këtij artikulli.",
-      "Zgjidhni <strong>Shto artikull</strong>. Artikujt ekzekutohen në renditjen e treguar."
+      "Zgjidhni <strong>Shto artikull</strong>. Artikujt ekzekutohen në renditjen e treguar. Gjatë ruajtjes së artikullit, formulari mbetet i hapur dhe nuk mund ta ndryshoni. Nëse ruajtja dështon, mund t’i korrigjoni të dhënat dhe të provoni përsëri."
     ]
   },
   "output": {

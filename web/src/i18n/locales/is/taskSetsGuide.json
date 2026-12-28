@@ -91,7 +91,7 @@
       "Á síðu hans, veldu <strong>Bæta við atriði</strong> meðan hann er ennþá drög.",
       "Skrifaðu <strong>Leiðbeiningar fyrir atriði</strong>. Stilltu <strong>Gerð inntaks</strong> á Texti eða JSON og fylltu út <strong>Inntaksgögn</strong> ef atriðið þarfnast þeirra.",
       "Ef atriðið byggir á fyrri atriðum, veldu þau undir <strong>Bæta við forsendu</strong>. Niðurstöður þeirra eru sendar á þetta atriði.",
-      "Veldu <strong>Bæta við atriði</strong>. Atriðin keyra í þeirri röð sem sýnd er."
+      "Veldu <strong>Bæta við atriði</strong>. Atriðin keyra í þeirri röð sem sýnd er. Á meðan atriðið er vistað er eyðublaðið áfram opið og ekki hægt að breyta því. Ef vistun mistekst geturðu leiðrétt upplýsingarnar og reynt aftur."
     ]
   },
   "output": {

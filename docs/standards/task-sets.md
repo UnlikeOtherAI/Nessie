@@ -12,6 +12,10 @@ field mappings when typing rests — sending only what differs, and a set or
 item that does not validate is held with its rules on their fields; creating
 a set or adding an item keeps its button.
 
+While Add item is pending, web, iOS and Android lock the instructions, input,
+prerequisites and dialog dismissal. A refusal reopens those controls with the
+same draft and client key. Only success clears the draft and closes the editor.
+
 Clearing a required field or breaking the JSON retires earlier edits still
 waiting for the typing delay or a previous request. A request already sent
 can finish. The editor keeps changed fields together until the latest valid

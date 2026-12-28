@@ -91,7 +91,7 @@
       "Wählen Sie auf seiner Seite <strong>Artikel hinzufügen</strong>, solange er noch ein Entwurf ist.",
       "Schreiben Sie die <strong>Artikelanleitung</strong>. Stellen Sie <strong>Eingabetyp</strong> auf Text oder JSON und füllen Sie <strong>Eingabedaten</strong> aus, wenn der Artikel sie braucht.",
       "Baut der Artikel auf früheren auf, wählen Sie diese unter <strong>Voraussetzung hinzufügen</strong>. Ihre Ergebnisse werden an diesen Artikel übergeben.",
-      "Wählen Sie <strong>Artikel hinzufügen</strong>. Die Artikel laufen in der angezeigten Reihenfolge."
+      "Wählen Sie <strong>Artikel hinzufügen</strong>. Die Artikel laufen in der angezeigten Reihenfolge. Während der Artikel gespeichert wird, bleibt das Formular geöffnet und lässt sich nicht bearbeiten. Schlägt das Speichern fehl, können Sie die Angaben korrigieren und es erneut versuchen."
     ]
   },
   "output": {

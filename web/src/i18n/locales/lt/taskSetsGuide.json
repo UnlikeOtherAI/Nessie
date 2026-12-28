@@ -91,7 +91,7 @@
       "Jos puslapyje, kol ji dar juodraštis, pasirinkite <strong>Pridėti elementą</strong>.",
       "Parašykite <strong>Elemento instrukcijas</strong>. Nustatykite <strong>Įvesties tipą</strong> į Tekstas arba JSON ir užpildykite <strong>Įvesties duomenis</strong>, jei elementui jų reikia.",
       "Jei elementas remiasi ankstesniais, pasirinkite juos skiltyje <strong>Pridėti būtiną sąlygą</strong>. Jų rezultatai perduodami šiam elementui.",
-      "Pasirinkite <strong>Pridėti elementą</strong>. Elementai vykdomi rodoma tvarka."
+      "Pasirinkite <strong>Pridėti elementą</strong>. Elementai vykdomi rodoma tvarka. Kol įrašomas elementas, forma lieka atidaryta ir jos redaguoti negalima. Jei įrašyti nepavyksta, galite pataisyti duomenis ir bandyti dar kartą."
     ]
   },
   "output": {

@@ -9,11 +9,10 @@ import { TaskSetsPage } from '../../src/pages/TaskSetsPage'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { taskSetCreatePath, taskSetPath } from '../../src/navigation/task-sets'
 import { client, ids } from './transport'
-import { initializeLocalization, LANGUAGE_STORAGE_KEY } from '../../src/i18n/i18n'
+import { loadEnglishCatalogues } from '../support/english-catalogues'
 import '../../src/styles.css'
 
-window.localStorage.setItem(LANGUAGE_STORAGE_KEY, 'en-GB')
-await initializeLocalization()
+await loadEnglishCatalogues()
 
 const scenario = new URLSearchParams(location.search).get('scenario') ?? 'create'
 const entry = scenario === 'create' ? '/admin/automations/batch-jobs/new'

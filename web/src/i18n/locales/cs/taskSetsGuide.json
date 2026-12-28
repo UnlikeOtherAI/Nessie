@@ -91,7 +91,7 @@
       "Na její stránce zvolte <strong>Přidat položku</strong>, dokud je ještě návrh.",
       "Napište <strong>Pokyny k položce</strong>. Nastavte <strong>Typ vstupu</strong> na Text nebo JSON a pokud položka potřebuje, vyplňte <strong>Vstupní data</strong>.",
       "Pokud položka navazuje na dřívější, zvolte je v části <strong>Přidejte předpoklad</strong>. Jejich výsledky se předají této položce.",
-      "Zvolte <strong>Přidat položku</strong>. Položky běží v zobrazeném pořadí."
+      "Zvolte <strong>Přidat položku</strong>. Položky běží v zobrazeném pořadí. Během ukládání položky zůstane formulář otevřený a nelze ho upravovat. Pokud se uložení nezdaří, můžete údaje opravit a zkusit to znovu."
     ]
   },
   "output": {

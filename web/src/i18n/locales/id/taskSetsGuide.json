@@ -91,7 +91,7 @@
       "Di halamannya, pilih <strong>Tambah item</strong> selama kumpulan masih berupa draf.",
       "Tulis <strong>Instruksi item</strong>. Atur <strong>Jenis masukan</strong> ke Teks atau JSON dan isi <strong>Data masukan</strong> jika item memerlukannya.",
       "Jika item dibangun dari item sebelumnya, pilih itu di bawah <strong>Tambah prasyarat</strong>. Hasilnya diteruskan ke item ini.",
-      "Pilih <strong>Tambah item</strong>. Item berjalan sesuai urutan yang ditampilkan."
+      "Pilih <strong>Tambah item</strong>. Item berjalan sesuai urutan yang ditampilkan. Selama item disimpan, formulir tetap terbuka dan tidak dapat diedit. Jika penyimpanan gagal, Anda dapat memperbaiki data dan mencoba lagi."
     ]
   },
   "output": {

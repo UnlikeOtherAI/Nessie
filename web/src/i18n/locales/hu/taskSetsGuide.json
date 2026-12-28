@@ -91,7 +91,7 @@
       "Az oldalán, amíg még piszkozat, válassza a <strong>Tétel hozzáadása</strong> lehetőséget.",
       "Írja meg a <strong>Tételutasításokat</strong>. Állítsa a <strong>Bemenet típusát</strong> Szöveg vagy JSON értékre, és töltse ki a <strong>Bemeneti adatokat</strong>, ha a tételnek szüksége van rájuk.",
       "Ha a tétel korábbi tételekre épül, válassza ki őket az <strong>Előfeltétel hozzáadása</strong> alatt. Az eredményeik ebbe a tételbe kerülnek.",
-      "Válassza a <strong>Tétel hozzáadása</strong> lehetőséget. A tételek a megjelenített sorrendben futnak."
+      "Válassza a <strong>Tétel hozzáadása</strong> lehetőséget. A tételek a megjelenített sorrendben futnak. A tétel mentése közben az űrlap nyitva marad, és nem szerkeszthető. Ha a mentés sikertelen, javíthatja az adatokat, és újra próbálkozhat."
     ]
   },
   "output": {

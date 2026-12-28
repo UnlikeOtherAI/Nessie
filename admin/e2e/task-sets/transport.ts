@@ -50,6 +50,7 @@ let capacity = 1
 let denyResume = false
 let uncertain = false
 let firstItemSave = new URLSearchParams(location.search).get('save')
+let firstAddition = new URLSearchParams(location.search).get('add')
 let releaseItem: (() => void) | undefined
 const calls: Array<{ method: string; path: string; body?: unknown }> = []
 
@@ -93,6 +94,12 @@ const post = async (path: string, body: unknown) => {
   }
   if (path.endsWith('/items')) {
     const input = TaskSetItemInputSchema.parse((body as { items: unknown[] }).items[0])
+    const mode = firstAddition
+    firstAddition = null
+    if (mode === 'hold') await new Promise<void>(resolve => { releaseItem = resolve })
+    if (mode === 'hold' || mode === 'refuse') {
+      throw new ApiClientError('Could not add this item.', 'UNAVAILABLE', 503)
+    }
     const item: TaskSetItemRecord = {
       ...input, id: crypto.randomUUID(), taskSetId: ids.set, sequence: items.length + 1,
       input: input.input ?? null, dependencies: input.dependencies ?? [], sourceLocator: null,

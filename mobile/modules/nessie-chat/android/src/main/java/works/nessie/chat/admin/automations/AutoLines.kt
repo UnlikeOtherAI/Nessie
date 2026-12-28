@@ -160,15 +160,15 @@ internal class AutoLines(val session: AdminSession) {
     /** A select; with nothing to choose it is a row that says so. */
     fun select(
         id: String, label: String, selected: String, options: List<Pair<String, String>>, empty: String = "",
-        choose: (String) -> Unit,
+        disabled: Boolean = false, choose: (String) -> Unit,
     ) {
         if (options.isEmpty()) return row(id, label, empty)
         custom(id) {
             NessiePageMargin {
                 NessieFormField(label) {
                     NessieSelect(
-                        label, selected, { next -> if (next != selected) choose(next) },
-                        options.map { (value, title) -> NessieOption(value, title) })
+                        label, selected, { next -> if (!disabled && next != selected) choose(next) },
+                        options.map { (value, title) -> NessieOption(value, title) }, enabled = !disabled)
                 }
             }
         }

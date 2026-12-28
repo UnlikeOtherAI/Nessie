@@ -91,7 +91,7 @@
       "Vali selle lehel <strong>Lisa kirje</strong>, kuni see on veel mustand.",
       "Kirjuta <strong>Kirje juhised</strong>. Määra <strong>Sisendi tüüp</strong> väärtuseks Tekst või JSON ja täida <strong>Sisendandmed</strong>, kui kirje seda vajab.",
       "Kui kirje tugineb varasematele, vali need jaotises <strong>Lisa eeltingimus</strong>. Nende tulemused antakse sellele kirjele edasi.",
-      "Vali <strong>Lisa kirje</strong>. Kirjed töötavad näidatud järjekorras."
+      "Vali <strong>Lisa kirje</strong>. Kirjed töötavad näidatud järjekorras. Kirje salvestamise ajal jääb vorm avatuks ja seda ei saa muuta. Kui salvestamine nurjub, saad andmeid parandada ja uuesti proovida."
     ]
   },
   "output": {

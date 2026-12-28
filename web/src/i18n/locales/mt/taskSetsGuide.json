@@ -91,7 +91,7 @@
       "Fuq il-paġna tiegħu, agħżel <strong>Żid oġġett</strong> waqt li jkun għadu abbozz.",
       "Ikteb l-<strong>Istruzzjonijiet tal-oġġett</strong>. Issettja <strong>Tip tal-input</strong> għal Test jew JSON u imla <strong>Data tal-input</strong> jekk l-oġġett għandu bżonnha.",
       "Jekk l-oġġett jibni fuq oħrajn ta’ qabel, agħżel dawk taħt <strong>Żid prerekwiżit</strong>. Ir-riżultati tagħhom jingħataw lil dan l-oġġett.",
-      "Agħżel <strong>Żid oġġett</strong>. L-oġġetti jaħdmu fl-ordni murija."
+      "Agħżel <strong>Żid oġġett</strong>. L-oġġetti jaħdmu fl-ordni murija. Waqt li l-oġġett ikun qed jiġi ssejvjat, il-formola tibqa’ miftuħa u ma tistax teditjaha. Jekk ma jiġix issejvjat, tista’ tikkoreġi d-dettalji u terġa’ tipprova."
     ]
   },
   "output": {
