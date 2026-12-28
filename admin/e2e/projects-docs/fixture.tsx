@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider, useLocation } from 'react-router-dom'
 
 import { CreateProjectDialog } from '../../src/components/shared/CreateProjectDialog'
-import { initializeLocalization, LANGUAGE_STORAGE_KEY } from '../../src/i18n/i18n'
+import i18n, { initializeLocalization } from '../../src/i18n/i18n'
 import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
 import { PhoneNavigationViewport } from '../../src/layouts/admin-shell/PhoneNavigationViewport'
 import { ProjectsSidebarNav } from '../../src/layouts/admin-shell/ProjectsSidebarNav'
@@ -18,6 +18,7 @@ import { AuthSessionContext, type AuthSessionContextValue } from '../../src/prov
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import '../../src/styles.css'
 import * as data from './data'
+import { documents, ensureDocuments, readDocuments } from './documents'
 
 /**
  * The Projects area over invented demo data, for the public user docs'
@@ -30,13 +31,6 @@ import * as data from './data'
  */
 
 const params = new URLSearchParams(location.search)
-try {
-  window.localStorage.clear()
-  window.localStorage.setItem(LANGUAGE_STORAGE_KEY, 'en-GB')
-  window.localStorage.setItem('nessie.admin.token', 'projects-docs-fixture')
-} catch {
-  // Without storage the page still renders; only preferences are lost.
-}
 
 const { BOARD, COL, PROJECT } = data
 const qualityMode = params.get('quality') ?? 'healthy'
@@ -167,7 +161,7 @@ const routes: [RegExp, (match: RegExpExecArray) => unknown][] = [
   [/^\/api\/v1\/knowledge\/recent-pages$/, () => data.recentPages],
   [/^\/api\/v1\/messaging\/alerts\/summary$/, () => ({
     assignedWork: { projects: { [PROJECT]: 2 } }, knowledge: { projects: {} } })],
-  [/^\/api\/v1\/knowledge\/spaces$/, () => []],
+  [/^\/api\/v1\/executors\/folder-sync$/, () => ({ computers: [] })],
   [/^\/api\/v1\/integrations\/dashboards/, () => []],
   [/^\/api\/v1\/integrations\/deeptest\/projects$/,
     () => ({ locked: false, people: [], projects: [], waiting: [] })],
@@ -175,12 +169,18 @@ const routes: [RegExp, (match: RegExpExecArray) => unknown][] = [
   [/^\/api\/v1\/tasks\/projects\/[^/]+\/quality-readiness$/, () => structuredClone(qualityState)],
 ]
 
+const reads: string[] = []
+const unknownReads: string[] = []
 const get = async (path: string) => {
+  reads.push(path)
+  const documentRead = readDocuments(path)
+  if (documentRead !== undefined) return documentRead
   const route = path.split('?')[0] ?? path
   for (const [pattern, answer] of routes) {
     const match = pattern.exec(route)
     if (match) return answer(Object.assign(match, { input: route }))
   }
+  unknownReads.push(path)
   console.warn('[projects-docs] unknown GET', path)
   return []
 }
@@ -238,7 +238,11 @@ const client = {
   get,
   getPage: async (path: string) => ({ data: await get(path), meta: { hasMore: false, total: 1 } }),
   patch: write,
-  post: write,
+  post: async (path: string, body: unknown) => {
+    if (path !== ensureDocuments) return write(path, body)
+    writes.push({ path, body })
+    return documents
+  },
   put: write,
 } as unknown as ApiClient
 
@@ -300,17 +304,20 @@ const router = createMemoryRouter([
   { path: '/projects/:projectId/*', element },
   { path: '*', element },
 ], { initialEntries: [params.get('path') ?? `/projects/${PROJECT}`] })
-Object.assign(window, { projectsDocs: { COL, PROJECT, router, writes } })
+Object.assign(window, { projectsDocs: { COL, PROJECT, router, reads, unknownReads, writes } })
 
 const queries = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false } } })
-void initializeLocalization().then(() => createRoot(document.getElementById('root')!).render(
-  <QueryClientProvider client={queries}>
-    <AuthSessionContext.Provider value={session}>
-      <ApiClientProvider client={client}>
-        <div data-ready="true">
-          <RouterProvider router={router} />
-        </div>
-      </ApiClientProvider>
-    </AuthSessionContext.Provider>
-  </QueryClientProvider>,
-))
+// Keep this tab's language and identity in memory. Its origin can also host a signed-in app.
+void initializeLocalization().then(() => i18n.changeLanguage('en-GB')).then(() => {
+  createRoot(document.getElementById('root')!).render(
+    <QueryClientProvider client={queries}>
+      <AuthSessionContext.Provider value={session}>
+        <ApiClientProvider client={client}>
+          <div data-ready="true">
+            <RouterProvider router={router} />
+          </div>
+        </ApiClientProvider>
+      </AuthSessionContext.Provider>
+    </QueryClientProvider>,
+  )
+})

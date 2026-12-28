@@ -28,6 +28,12 @@ They run locally on request, never in GitHub Actions; the rules are in
 - **Project usability browser coverage:** run
   `DATABASE_URL=… pnpm --filter @nessie/admin test:e2e:project-usability`.
   This is a manual local suite using its fixed-port lifecycle harness.
+- **Project overview and Docs screenshots.** With `NAV_E2E_ADMIN_PORT` set to the
+  running Admin port, run `node admin/e2e/projects-docs/capture.mjs <external-output-dir> overview documents phoneDocuments`.
+  The Spring menu launch Docs tab must show the same four items as Overview
+  at 1280 and 390 px. Check one project space request, one summary list and
+  no document body reads or unexpected requests. The isolated browser keeps
+  its existing language and storage marker and receives no session token.
 - **Project Docs creation:** run `pnpm --filter @nessie/admin test:e2e:project-docs`.
   The real shared provider, Finder, editor and nested navigation run over an
   isolated API fixture whose paginated spaces list omits the canonical folder.
