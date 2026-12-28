@@ -167,13 +167,13 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
     if (!(error instanceof DevT3Error) || !await tryFollowHandoff()) throw error
   }
   if (writer && credentialDigest !== link.credentialDigest) throw new Error('The T3 sign-in changed.')
-  const checkAdmission = async (tx: Prisma.TransactionClient) => {
+  const checkAdmission = async (tx: Prisma.TransactionClient, settledMove?: 'origin') => {
     await tx.$queryRaw`SELECT id FROM dev_environments WHERE id = ${auth.env.id}::uuid FOR UPDATE`
     const env = await tx.devEnvironment.findFirstOrThrow({ where: requestScope(auth) })
     const row = await tx.devThreadLink.findUniqueOrThrow({ where: { id: link.id } })
     const active = liveDevThreadStates.some(state => state === row.state)
     const reason = await devThreadAdmission(tx, ctx.executorCommandEncryptionSecret, env, link.taskId,
-      auth.ownerUserId, { id: link.id, active })
+      auth.ownerUserId, { id: link.id, active, settledMove })
     if (reason) throw new Error(reason)
   }
   const admission = () => prisma.$transaction(checkAdmission)
@@ -259,7 +259,7 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       const input = merged.success ? merged.data : publication.parse(args)
       if (writer?.pendingTurn && merged.success && !ended && auth.triggerId && ctx.consumedSources
         && ctx.executorCommandEncryptionSecret && coordinated?.kind !== 'session' && !writer.withdrawnAt) {
-        await admission()
+        await prisma.$transaction(tx => checkAdmission(tx, 'origin'))
         ctx.consumedSources.addHostOutputScope(launchConversationScope(ctx.channel.id))
         return recordSettledMove(ctx, { db: prisma, writer, link, readRoutes, connect, resolver: mcpSecrets.resolver,
           route: await currentWriter(prisma, writer, link, readRoutes), triggerId: auth.triggerId,

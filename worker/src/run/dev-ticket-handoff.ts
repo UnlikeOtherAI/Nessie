@@ -92,6 +92,7 @@ export async function rebindTicketSession(
     const sameMachine = target.env.machineId === writer.machineId
     const admission = await devThreadAdmission(tx, encryption, envRow, writer.taskId, ownerUserId, {
       id: link.id, active: sameMachine && liveDevThreadStates.some(s => s === link.state),
+      settledMove: target.recordSettledMove && target.state === 'closed' ? 'destination' : undefined,
     })
     if (admission) throw new Error(admission)
     const targetGrant = await launchGrant(tx, writer, target.env.instanceId)

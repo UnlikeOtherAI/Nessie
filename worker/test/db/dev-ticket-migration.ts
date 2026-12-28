@@ -16,15 +16,15 @@ import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { digest, type TicketWorkspace } from '../../src/run/dev-ticket-workspace.js'
 import { pullRequestMarker, readWriter } from '../../src/run/dev-ticket-writer.js'
 import { createMockHost, type MockThread } from './dev-ticket-migration-host.js'
-import { checkPausedMove, checkRecoveredPulls } from './dev-ticket-recovered-pulls.js'
+import { checkPausedMove } from './dev-ticket-move-guards.js'
+import { checkRecoveredPulls } from './dev-ticket-recovered-pulls.js'
 import { checkArchivedImports } from './dev-ticket-imports.js'
 import { bindFixtureDevHost } from './dev-verified-host.js'
 import { newTask, ticketWorkToolContext, type seedTicketWork } from './ticket-work-fixture.js'
 type Seed = Awaited<ReturnType<typeof seedTicketWork>>
 type Ctx = ReturnType<typeof ticketWorkToolContext>
-async function createGrantedEnv(
-  prisma: PrismaClient, seed: Seed, remoteEnvironmentId: string, platform: 'macos' | 'linux',
-) {
+async function createGrantedEnv(prisma: PrismaClient, seed: Seed, remoteEnvironmentId: string,
+  platform: 'macos' | 'linux') {
   const platformFacts = platform === 'macos'
     ? { platform: { architecture: 'arm64', os: 'macos', osMajorVersion: 15 },
       sandboxBackend: 'virtualization_framework', supervisor: 'desktop' }

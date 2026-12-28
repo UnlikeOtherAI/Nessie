@@ -6,7 +6,7 @@ export type MockThread = {
   pullRequests?: { url: string; state: string | null }[]
   pending?: number
   background?: boolean
-  loseSettle?: boolean
+  loseSettle?: boolean | 'disconnect'
   settledAt?: string
   loseReopen?: boolean
   movedTo?: { environmentId: string; threadId: string }
@@ -131,6 +131,8 @@ export function createMockHost(spec: {
       }
       if (args.action === 'settle') {
         t.settled = true
+        t.settledAt ??= new Date().toISOString()
+        if (t.loseSettle === 'disconnect') offline = true
         if (t.loseSettle) throw new Error('Lost reply')
       }
       if (args.action === 'archive') t.archived = true

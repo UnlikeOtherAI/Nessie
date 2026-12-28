@@ -118,6 +118,16 @@ export async function recordSettledMove(ctx: BuiltinToolRuntimeContext, deps: Di
         runId: 'superseded:' + pendingTurn }, data: { receipt: { supersededByMove: true, delivery: 'unknown',
           originalSettled: true, decision, observedAt: new Date().toISOString() } } })
       if (saved.count !== 1) throw denied()
+      // Both ends were just observed under the reservation locks. Publish the
+      // receipt and retire this turn together. A closed link on its own would
+      // let the ordinary poll wake or interrupt the moved writer.
+      if (await tx.$executeRaw`UPDATE dev_ticket_writers SET
+          feedback_state = feedback_state || jsonb_build_object('settledMerge', ${mergeCommit}::text),
+          intent = intent || jsonb_build_object('settledMoveAt', ${page.thread.settledAt}::text),
+          last_wake = last_run_id, withdrawn_at = now(), checked_at = NULL
+        WHERE id = ${writer.id}::uuid AND withdrawn_at IS NULL AND released_at IS NULL
+          AND session_id = ${page.thread.threadId} AND last_run_id = ${current.lastRunId}
+          AND pending_turn IS NULL AND feedback_state->>'mergeWake' = ${mergeCommit}` !== 1) throw denied()
       await tx.devThreadLink.update({ where: { id: fresh.id },
         data: { organizeState: observeDevThread(fresh, page).snapshot.organizeState } })
     },

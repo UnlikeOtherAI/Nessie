@@ -18,26 +18,12 @@ import type { Request } from '../../src/run/dev-ticket-pull-request.js'
 import { pullRequestMarker, readWriter } from '../../src/run/dev-ticket-writer.js'
 import type { WorkspaceReader } from '../../src/run/dev-ticket-workspace.js'
 import type { createMockHost, MockThread } from './dev-ticket-migration-host.js'
+import { checkSettledRetirement } from './dev-ticket-move-guards.js'
 import { newTask, ticketWorkToolContext, type seedTicketWork } from './ticket-work-fixture.js'
 
 type Host = ReturnType<typeof createMockHost>
 type Seed = Awaited<ReturnType<typeof seedTicketWork>>
 type Context = ReturnType<typeof ticketWorkToolContext>
-
-export async function checkPausedMove(db: Context['prisma'], workId: string, sessionId: string,
-  reconcile: () => Promise<unknown>, expected: string) {
-  const rootId = randomUUID()
-  const goalMetadata = { revisions: [{ revision: 1, spec: { schemaVersion: 1, objective: 'Answer',
-    criteria: [{ id: 'answer', requirement: 'Answer', required: true }] }, bytes: 'Answer', sha256: 'a'.repeat(64),
-    authorizedByUserId: randomUUID(), admittedAt: new Date().toISOString(), sourceLineage: {
-      sourceMessageId: randomUUID(), sourceRunId: rootId, basis: [], privateSources: [],
-    } }], cursor: 0, noProgressTurns: 0, suspension: { reason: 'user_pause', detail: 'Paused by the person' },
-    pausedAt: new Date().toISOString(), settledRunIds: [], evidence: [], budgetRootRunId: rootId }
-  await db.agentTicketWork.update({ where: { id: workId }, data: { goalMetadata } })
-  await reconcile()
-  assert.equal((await readWriter(db, sessionId))!.pendingTurn, expected, 'a paused goal cannot resume a move')
-  await db.agentTicketWork.update({ where: { id: workId }, data: { goalMetadata: Prisma.DbNull } })
-}
 
 export async function checkRecoveredPulls(base: Context, seed: Seed, a: Host, b: Host, connect: typeof devT3Connection,
   routes: WorkspaceReader, environmentId: string, choiceId: string) {
@@ -151,6 +137,12 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
     ctx.resolvedBuiltinToolIds = new Set([...ctx.resolvedBuiltinToolIds!, 'dev_thread_organize'])
     await assert.rejects(claim(), /ownership/)
     verified = true
+    const targetHost = await db.devEnvironment.findFirstOrThrow({ where: {
+      organizationId, teamId: seed.teamId, remoteEnvironmentId: 't3-env-linux-b',
+    } })
+    assert.ok(targetHost.machineId)
+    await db.devTicketPlacement.create({ data: { taskId: task.id, pinnedMachineId: targetHost.machineId,
+      setByUserId: seed.editorId } })
     const read = await tool('dev_thread_read', { sessionId, imports: true })
     assert.ok('destinationSettled' in read && read.destinationSettled && read.head === head)
     assert.doesNotMatch(JSON.stringify(read), /withheld message|settlementRef/)
@@ -172,8 +164,15 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
     source.pending = 0
     assert.equal(count(source.threadId, 'settle'), 0)
     assert.equal((await readWriter(db, sessionId))?.pendingTurn, pendingTurn)
-    source.loseSettle = true
-    const confirmed = await claim(ref)
+    source.loseSettle = 'disconnect'
+    await assert.rejects(claim(ref))
+    assert.equal((await readWriter(db, sessionId))?.pendingTurn, pendingTurn)
+    a.setOffline(false)
+    await assert.rejects(claim(ref), 'a prior decision cannot be replayed after settlement')
+    const again = await claim()
+    assert.ok('settlementRef' in again && typeof again.settlementRef === 'string')
+    assert.notEqual(again.settlementRef, ref)
+    const confirmed = await claim(again.settlementRef)
     assert.ok('originalSettled' in confirmed && confirmed.originalSettled && confirmed.delivery === 'unknown')
     const rebound = (await readWriter(db, sessionId))!
     assert.equal(rebound.pendingTurn, null)
@@ -183,14 +182,14 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
     assert.equal((receipt.receipt as Prisma.JsonObject).delivery, 'unknown')
     const reconcile = () => reconcileWithdrawnWriter(db, sessionId, ctx.mcpSecrets!.resolver,
       connect, routes, async () => host, key)
-    await reconcile()
-    await reconcile()
+    await checkSettledRetirement(ctx, seed, task.id, work.id, sessionId, head, decision, destination, reconcile)
     const done = await db.devTicketWriter.findUniqueOrThrow({ where: { id: sessionId } })
     assert.equal((done.feedbackState as Prisma.JsonObject).settledMerge, head)
     assert.ok(done.releasedAt)
     assert.equal(count(source.threadId, 'settle'), 1)
     assert.equal(count(destination.threadId, 'settle'), 0)
     assert.equal(count(destination.threadId, 'unsettle'), 0)
+    assert.ok(!b.calls.some(c => c.tool === 't3_thread_interrupt' && c.args.threadId === destination.threadId))
     assert.equal(sends(), before)
     return
   }
@@ -389,6 +388,10 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
   const inactive = await tool('dev_thread_read', { sessionId, imports: true })
   assert.ok('candidates' in inactive && inactive.candidates[0]?.settled)
   assert.deepEqual(inactive.candidates[0].followUp, { number: 24, head: later, reopenSettledAt })
+  const byRef = () => tool('dev_thread_read', { sessionId, imports: true, importRef: selected.importRef })
+  const currentPin = await byRef()
+  assert.ok('candidates' in currentPin)
+  assert.deepEqual(currentPin.candidates[0]?.followUp, inactive.candidates[0].followUp)
   assert.doesNotMatch(JSON.stringify(inactive), /private original|private reply/)
   destination.settledAt = new Date(Date.parse(reopenSettledAt) + 1).toISOString()
   await assert.rejects(reopen())
@@ -411,6 +414,10 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
   const rechecked = await tool('dev_thread_read', { sessionId, imports: true })
   assert.ok('candidates' in rechecked)
   assert.deepEqual(rechecked.candidates[0]?.followUp, { number: 24, head: later })
+  const afterDisconnect = await byRef()
+  assert.ok('candidates' in afterDisconnect)
+  assert.deepEqual(afterDisconnect.candidates[0]?.followUp, { number: 24, head: later })
+  assert.equal(afterDisconnect.candidates[0]?.settled, false)
   const concurrent = await Promise.allSettled([resume(), resume()])
   const resumed = concurrent.filter(r => r.status === 'fulfilled')
   assert.equal(resumed.length, 1)

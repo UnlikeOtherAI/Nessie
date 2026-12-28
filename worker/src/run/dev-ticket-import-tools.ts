@@ -6,7 +6,7 @@ import { followHandedOffSession } from './dev-ticket-handoff.js'
 import { sessionHistoryKey } from '../control/ticket-session-history.js'
 import { confirmImport, discoverImports, importBinding, selectImport, type Candidate, type Discovery,
   type Scan } from './dev-ticket-import.js'
-import { importPulls, otherWork, type FollowUp } from './dev-ticket-linked-pulls.js'
+import { importPulls, otherWork, verifyRetiredPulls, type FollowUp } from './dev-ticket-linked-pulls.js'
 import { publisher } from './dev-ticket-pull-request.js'
 import { canResumeImport, resumeFollowUp } from './dev-ticket-follow-up.js'
 import { identity, idlePage, importReference, pullLinks } from './dev-ticket-import-proof.js'
@@ -61,10 +61,10 @@ export async function inspectImports(ctx: BuiltinToolRuntimeContext, deps: Disco
   if (deps.writer.intent.importSuccessor) return { sessionId: deps.writer.id, candidates: [], incomplete: false,
     status: 'transferred', notice: 'An admitted follow-up now owns this copy. Read references:true on the ticket.' }
   const receipt = deps.writer.intent.importSettlement
-  if (receipt && receipt.token === (deps.writer.intent.importAttempt?.token ?? deps.writer.intent.importToken)
-    && ref && matchesReference(receipt.token, ref)) {
+  const recorded = receipt && ref && matchesReference(receipt.token, ref) ? receipt : undefined
+  if (recorded && recorded.token === deps.writer.intent.importAttempt?.token) {
     const target = await mergedWriterTarget(deps.db, deps.writer, deps.link, true)
-    if (target?.triggerId === deps.triggerId && target.sha === receipt.sha) {
+    if (target?.triggerId === deps.triggerId && target.sha === recorded.sha) {
       return { sessionId: deps.writer.id, candidates: [], incomplete: false, status: 'settled',
         notice: 'Settlement was confirmed for the selected import at this merge.' }
     }
@@ -87,6 +87,21 @@ export async function inspectImports(ctx: BuiltinToolRuntimeContext, deps: Disco
       try {
         const pulls = await importPulls(deps, c, host)
         otherPullRequest = !!pulls.followUp
+        // An external receipt describes a past observation. Even the pinned copy
+        // can reopen while an acknowledgement is lost or a new PR is linked.
+        if (!pulls.followUp && recorded?.token === c.token && c === chosen && recorded.settledAt && idlePage(latest)
+          && t.settled && t.settledAt === recorded.settledAt && pullLinks(t) === pullLinks(c.page.thread)
+          && deps.writer.intent.importToken === c.token && !deps.writer.intent.importAttempt) {
+          const target = await mergedWriterTarget(deps.db, deps.writer, deps.link, true)
+          if (target?.triggerId === deps.triggerId && target.sha === recorded.sha) {
+            await verifyRetiredPulls(deps.writer, t.pullRequests ?? [], await host(deps.route))
+            const current = await confirmImport(deps.db, deps, c, false)
+            if (!idlePage(current) || !current.thread.settled || current.thread.settledAt !== recorded.settledAt
+              || pullLinks(current.thread) !== pullLinks(t)) throw new Error(retry)
+            return { sessionId: deps.writer.id, candidates: [], incomplete: false, status: 'settled',
+              notice: 'T3 still reports the selected settlement. No open branch PR was found.' }
+          }
+        }
         if (pulls.followUp && c.source.movedTo && c.source.archived && c.source.settled && idlePage(latest)
           && canResumeImport(deps.writer.intent, c.token, t)) {
           if (!t.settled) followUp = pulls.followUp

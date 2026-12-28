@@ -16,6 +16,7 @@ export type LaunchIntent = {
   resumedRun?: string
   importWatch?: Record<string, string>
   unconfirmedMoveRun?: string
+  settledMoveAt?: string
   importToken?: string
   importCleanup?: { token: string; sha: string; pulls: string }
   importAttempt?: { token: string; threadId: string; environmentId: string }

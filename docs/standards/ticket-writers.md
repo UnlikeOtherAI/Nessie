@@ -89,6 +89,13 @@ The sweep checks that fingerprint, merge, grants and idle state again before dis
 access, sends no input and never counts as a settlement receipt. An ordinary read-only pin remains insufficient
 for a private follow-up. A changed turn needs a fresh decision.
 
+When a confirmed move overtakes a send and the destination is already settled, verify both ends before
+recording the merge. The same transaction records the settlement and withdraws the writer. Delivery of the
+old send remains unknown. This check needs no free session slot. The destination must still match the ticket
+pin. Archiving waits through a hold or a queued turn and never interrupts a reopened destination.
+An external settlement receipt is historical. Reading its reference checks the copy and branch again so a
+later open PR or lost reply to a reopen request remains visible.
+
 ## Session access and waiting sessions
 
 - Writers and reviewers start with full access up to the connection owner's grant. If T3 refuses that mode before launch, Nessie retries with approval required. A person can change the mode later without ending the reservation.
