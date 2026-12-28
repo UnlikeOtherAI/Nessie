@@ -134,6 +134,7 @@ A T3 session looks like T3 Code's own app, at the developer's request (28 Decemb
 
 - The screens are `ios/T3/` and `works/nessie/chat/t3/`. Colours and type come from `T3Look` in each, and nothing outside those folders may use it. iOS writes in the system font, Android in DM Sans, as T3 does.
 - What a session shows is not decided in Swift or Kotlin. `packages/t3-feed` runs T3's own feed and model picker rules, taken from one pinned commit by `scripts/extract.mjs`, and answers with rows. The phones draw rows.
+- An opened group of tool calls stands in a box 256 points tall that scrolls inside the session, with faded edges, as in T3. Rows are measured before they are placed, so opening one never moves what is being read.
 - To follow a newer T3: run the extraction at the new commit, then the package's tests, then compare both phones with T3's app.
 - Icons are the ones T3's own apps draw: SF Symbols on iOS (`T3Symbol`), Tabler on Android (`T3Glyph`, written by `scripts/glyphs.mjs`). File names are chips with Pierre's file icons (`ios/T3/FileIcons`, packaged for Android by `file-icons.gradle`). Menus use `tokens/icons.json`, provider marks `tokens/marks.json`, sheets and swipe actions the library.
 - On a phone the sessions list and a session stand on T3's paper, with no tab bar under a session (`wearsT3` and `isFullScreenTaskRoute` in `mobile/src/core/navigation/address.ts`). On a tablet the bar keeps Nessie's rail colour.

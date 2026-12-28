@@ -126,6 +126,16 @@ struct T3Inline {
   }
 }
 
+/// The picture of a file's type, beside its name in a list.
+struct T3FileIcon: View {
+  let name: String
+  let size: CGFloat
+  var body: some View {
+    Group { if let icon = T3Glyphs.plain(name) { icon.resizable().scaledToFit() } else { Color.clear } }
+      .frame(width: size, height: size).accessibilityHidden(true)
+  }
+}
+
 /// Pictures that stand in a line of text, drawn once for each text size.
 @MainActor
 private enum T3Glyphs {
@@ -142,14 +152,20 @@ private enum T3Glyphs {
   /// One of the Pierre file icons T3's app ships, with the room T3 leaves on both sides of it.
   static func file(_ name: String, points: CGFloat) -> Image? {
     held("\(name) \(points)") {
-      let path = nativeStrings.path(forResource: "pierre_" + name, ofType: "png")
-        ?? nativeStrings.path(forResource: "pierre_default", ofType: "png")
-      guard let icon = path.flatMap(UIImage.init(contentsOfFile:)) else { return nil }
+      guard let icon = picture(name) else { return nil }
       let size = CGSize(width: 5 + points * 1.25, height: points)
       return UIGraphicsImageRenderer(size: size).image { _ in
         icon.draw(in: CGRect(x: 5, y: 0, width: points, height: points))
       }.withRenderingMode(.alwaysOriginal)
     }
+  }
+
+  static func plain(_ name: String) -> Image? { held(name) { picture(name) } }
+
+  private static func picture(_ name: String) -> UIImage? {
+    let path = nativeStrings.path(forResource: "pierre_" + name, ofType: "png")
+      ?? nativeStrings.path(forResource: "pierre_default", ofType: "png")
+    return path.flatMap(UIImage.init(contentsOfFile:))
   }
 
   private static func held(_ key: String, draw: () -> UIImage?) -> Image? {

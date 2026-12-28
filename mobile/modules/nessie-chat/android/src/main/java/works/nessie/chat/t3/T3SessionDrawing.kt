@@ -133,6 +133,36 @@ internal class T3Picker(json: JSONObject) {
     val options = json.obj("options").rows("rows").map(::Option)
 }
 
+/** One line of the tree of a session's files. Only a folder whose contents are known has an [open]. */
+@Immutable
+internal class T3FileLine(json: JSONObject) {
+    val id = json.id
+    val name = json.text("name")
+    val depth = json.optInt("depth")
+    val icon = json.text("icon")
+    val open = if (json.has("open")) json.optBoolean("open") else null
+    val ignored = json.optBoolean("ignored")
+}
+
+/** A file the session changed. Only an opened one brings its [lines]; [more] offers those that are left. */
+@Immutable
+internal class T3ChangedFile(json: JSONObject) {
+    class Line(json: JSONObject) {
+        val kind = json.text("kind")
+        val text = json.text("text")
+        val at = if (json.has("at")) json.optInt("at") else null
+    }
+
+    val id = json.id
+    val name = json.text("name")
+    val folder = json.text("folder")
+    val icon = json.text("icon")
+    val added = json.optInt("added")
+    val removed = json.optInt("removed")
+    val lines = if (json.has("lines")) json.rows("lines").map(::Line) else null
+    val more = json.text("more")
+}
+
 /** The account, the model and its options. Two that say the same are the same choice. */
 internal data class T3Selection(val instance: String, val model: String, val options: Map<String, Any>) {
     constructor(json: JSONObject) : this(

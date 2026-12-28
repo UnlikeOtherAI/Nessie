@@ -46,7 +46,6 @@ import works.nessie.ui.NessieBarLeading
 import works.nessie.ui.NessieFeedback
 import works.nessie.ui.NessieMoreButton
 import works.nessie.ui.NessiePressable
-import works.nessie.ui.NessieSheet
 
 /**
  * A coding session as T3 Code's own app shows it: its title and tools in the bar, the conversation with finished work
@@ -84,12 +83,8 @@ internal fun T3SessionScreen(session: PageSession, machine: String, thread: Stri
             if (model.detail != null) T3Foot(model, { choosesModel = true }, openDrawer)
         }
         if (choosesModel) T3ModelPicker(model) { choosesModel = false }
-    }
-    val detail = model.detail
-    if (drawer.isNotEmpty() && detail != null) {
-        NessieSheet(session.dev("t3Session.drawers.$drawer"), true, { drawer = "" }) {
-            DevT3Drawer(session, machine, thread, drawer, detail, actions, model.currentRead) { drawer = "" }
-        }
+        // Access that ended takes what the sheet shows with it.
+        if (drawer.isNotEmpty() && model.detail != null) T3SessionSheet(model, drawer) { drawer = "" }
     }
 }
 

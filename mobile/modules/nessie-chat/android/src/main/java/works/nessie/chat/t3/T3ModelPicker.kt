@@ -24,11 +24,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -59,21 +56,10 @@ import works.nessie.ui.NessiePressable
  * T3's model picker. Which models there are, which are favourites and which are not comes from T3 Code on the
  * computer; its rules lay the list out and this draws it.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun T3ModelPicker(model: T3SessionModel, close: () -> Unit) {
-    val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val done: () -> Unit = {
-        model.scope.launch { sheet.hide() }.invokeOnCompletion { close() }
-    }
-    ModalBottomSheet(close, sheetState = sheet, containerColor = T3Ink.Screen.color, tonalElevation = 0.dp,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), dragHandle = {
-            Box(Modifier.padding(vertical = 8.dp).size(32.dp, 4.dp)
-                .background(T3Ink.Foreground.color.copy(alpha = 0.3f), CircleShape))
-        }) {
-        Box(Modifier.fillMaxWidth().fillMaxHeight(0.8f).imePadding().navigationBarsPadding()) {
-            T3Models(model, done)
-        }
+internal fun T3ModelPicker(model: T3SessionModel, close: () -> Unit) = T3Sheet(model, close) { done ->
+    Box(Modifier.fillMaxWidth().fillMaxHeight(0.8f).imePadding().navigationBarsPadding()) {
+        T3Models(model, done)
     }
 }
 

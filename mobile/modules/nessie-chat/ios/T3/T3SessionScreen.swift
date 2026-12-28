@@ -7,7 +7,7 @@ struct T3SessionScreen: View {
   @Environment(\.scenePhase) private var phase
   @Environment(\.nativeClientsPageVisible) private var visible
   @State private var model: T3SessionModel
-  @State private var drawer = ""
+  @State private var sheet: T3SheetKind?
   @State private var choosesModel = false
   @State private var width: CGFloat = 0
   @EnvironmentObject private var palette: ChatPalette
@@ -24,18 +24,21 @@ struct T3SessionScreen: View {
 
   var body: some View {
     T3SessionPage(
-      model: model, openModels: { choosesModel = true }, openDrawer: { drawer = $0 },
+      model: model, openModels: { choosesModel = true }, openDrawer: { sheet = T3SheetKind(id: $0) },
       openThread: { navigate("/dev/t3/" + ClientsLink.segment(model.executorID) + "/" + ClientsLink.segment($0)) })
       .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { width = $0 }
-      .toolbar { T3SessionBar(model: model, room: width, rail: rail, navigate: navigate) { drawer = $0 } }
-      .navigationTitle(model.title).navigationBarTitleDisplayMode(.inline)
-      .nessieSheet(drawer.isEmpty ? "" : devWord("t3Session.drawers", drawer), isPresented: Binding(
-        get: { !drawer.isEmpty && model.detail != .null }, set: { if !$0 { drawer = "" } }
-      )) {
-        DevT3Drawer(api: model.api, detail: model.detail, path: model.path, machine: model.executorID,
-                    thread: model.threadID, kind: drawer, navigate: { route in drawer = ""; navigate(route) })
-          .id(drawer).disabled(!model.currentRead)
+      .toolbar {
+        T3SessionBar(model: model, room: width, rail: rail, navigate: navigate) { sheet = T3SheetKind(id: $0) }
       }
+      .navigationTitle(model.title).navigationBarTitleDisplayMode(.inline)
+      .sheet(item: $sheet) { sheet in
+        T3SessionSheet(model: model, kind: sheet.id) { route in
+          self.sheet = nil
+          navigate(route)
+        }.t3Surface()
+      }
+      // Access that ended takes what the sheet shows with it.
+      .onChange(of: model.detail == .null) { if $1 { sheet = nil } }
       .sheet(isPresented: $choosesModel) { T3ModelPicker(model: model).t3Surface() }
       .t3Surface()
       .task(id: active ? model.revision : -1) {
@@ -45,6 +48,9 @@ struct T3SessionScreen: View {
       .onDisappear { model.leave() }
   }
 }
+
+/// `terminal`, `branches` or `workspace`, by the button that opened it.
+private struct T3SheetKind: Identifiable { let id: String }
 
 /// T3's header: a bold title with the project and computer under it, and the tools in one capsule.
 private struct T3SessionBar: ToolbarContent {

@@ -37,6 +37,28 @@ const manyCommands = items => {
   return [...ran, next(words, ran.length, { messageId: 'message-tested', text: 'Every case of the cart passes.' })]
 }
 
+const entries = [
+  ...['cart', 'cart/total.ts', 'cart/total.test.ts', 'cart/pages', 'cart/pages/checkout.tsx', 'node_modules', 'README.md',
+    'package.json'].map(path => ({ path, kind: path.includes('.') ? 'file' : 'directory',
+    ...(path === 'node_modules' ? { ignored: true } : {}) })),
+]
+const diff = `diff --git a/cart/total.ts b/cart/total.ts
+--- a/cart/total.ts
++++ b/cart/total.ts
+@@ -1,4 +1,6 @@ import { sum } from '../sum'
+ export const total = (cart: Cart) => {
+-  return sum(cart.lines) * (1 + cart.taxRate) - cart.discount
++  // The discount goes before tax, and an empty cart costs nothing.
++  const net = Math.max(0, sum(cart.lines) - cart.discount)
++  return net * (1 + cart.taxRate)
+ }
+diff --git a/cart/total.test.ts b/cart/total.test.ts
+--- /dev/null
++++ b/cart/total.test.ts
+@@ -0,0 +1,240 @@
+${Array.from({ length: 240 }, (_, index) => `+test('case ${index + 1}', () => assert.equal(total(carts[${index}]), ${index}))`).join('\n')}
+`
+
 const example = () => {
   const { items, runs } = exampleSession()
   const end = items.findIndex(({ item }) => item.type === 'assistant_message' && item.phase === 'final_answer')
@@ -108,8 +130,7 @@ export function createExampleSession(machine) {
   const actions = {
     'GET ': request => ({ json: { data: read(new URL(request.url()).searchParams.get('catalog')) } }),
     'POST /send': say, 'POST /favorites': star, 'PUT /model': choose, 'POST /interrupt': stop,
-    'POST /inspect': ({ kind }) => ({ json: { data: { result: kind === 'diff'
-      ? { diff: '-const total = 0\n+const total = sum(cart)' } : { entries: [{ path: 'cart/total.ts' }, { path: 'package.json' }] } } } }),
+    'POST /inspect': ({ kind }) => ({ json: { data: { result: kind === 'diff' ? { diff } : { entries } } } }),
   }
   return {
     row: session,

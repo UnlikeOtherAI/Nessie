@@ -92,3 +92,23 @@ struct T3FavoriteChange: Decodable, Sendable {
   let favorite: Bool
   var body: [String: Any] { ["provider": provider, "model": model, "favorite": favorite] }
 }
+
+/// One line of the tree of a session's files. Only a folder whose contents are known has an `open`.
+struct T3FileLine: Decodable, Hashable, Identifiable, Sendable {
+  let id, name: String
+  let depth: Int
+  var icon: String?
+  var open, ignored: Bool?
+}
+
+/// A file the session changed. Only an opened one brings its lines; `more` offers those that are left.
+struct T3ChangedFile: Decodable, Hashable, Identifiable, Sendable {
+  struct Line: Decodable, Hashable, Sendable {
+    let kind, text: String
+    var at: Int?
+  }
+  let id, name, folder, icon: String
+  let added, removed: Int
+  var lines: [Line]?
+  var more: String?
+}

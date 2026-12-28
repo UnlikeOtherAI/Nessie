@@ -1,6 +1,7 @@
 import {
-  Session, wordsFor, type Catalog, type FavoriteChange, type ModelButton, type ModelPicker, type ModelRequest,
-  type OlderProvider, type SessionInput, type SessionLabels, type SessionRow, type SessionRun, type WorkDetail,
+  Changes, FileTree, Session, wordsFor, type Catalog, type ChangedFile, type FavoriteChange, type FileEntry,
+  type FileLine, type ModelButton, type ModelPicker, type ModelRequest, type OlderProvider, type SessionInput,
+  type SessionLabels, type SessionRow, type SessionRun, type WorkDetail, type Words,
 } from '@nessie/t3-feed'
 
 type Message = { id: string; kind: string; text: string; at: string | null }
@@ -19,6 +20,9 @@ export type T3SessionAsk = { locale: string; request: ModelRequest } & (
   | { kind: 'pick'; key: string }
   | { kind: 'option'; id: string; value: string | boolean }
   | { kind: 'star'; key: string }
+  /** `entries` and `diff` come once, as the computer sent them. `open` says how many lines of a file to show. */
+  | { kind: 'files'; entries?: FileEntry[]; open: string[]; find: string }
+  | { kind: 'changes'; diff?: string; open: Record<string, number> }
 )
 export type T3SessionDrawing = {
   rows: SessionRow[]
@@ -43,8 +47,10 @@ const plain = ({ id, kind, text, at }: Message, last: boolean): SessionRow => {
 class OpenSession {
   private detail: Detail | null = null
   private models: Models | null = null
+  private files: FileTree | null = null
+  private changes: Changes | null = null
 
-  constructor(private readonly session: Session) {}
+  constructor(private readonly session: Session, private readonly words: Words) {}
 
   answer(ask: T3SessionAsk): unknown {
     const { request } = ask
@@ -52,6 +58,14 @@ class OpenSession {
       case 'rows': return this.rows(ask)
       case 'work': return this.session.detail(ask.item) satisfies WorkDetail
       case 'working': return this.working(ask.since)
+      case 'files': {
+        if (ask.entries) this.files = new FileTree(ask.entries)
+        return this.files && this.files.lines(new Set(ask.open), ask.find) satisfies FileLine[]
+      }
+      case 'changes': {
+        if (ask.diff !== undefined) this.changes = new Changes(ask.diff)
+        return this.changes && this.changes.list(ask.open, this.words) satisfies ChangedFile[]
+      }
       case 'picker': return this.models && this.modelsFor(request).picker() satisfies ModelPicker
       case 'star': return this.models && this.modelsFor(request).star(ask.key) satisfies readonly FavoriteChange[]
       case 'pick': {
@@ -119,7 +133,7 @@ export class T3Sessions {
     const { locale } = ask
     let held = this.open.get(screen)
     if (held?.locale !== locale) {
-      held = { locale, session: wordsFor(locale).then(words => new OpenSession(new Session(words))) }
+      held = { locale, session: wordsFor(locale).then(words => new OpenSession(new Session(words), words)) }
       this.open.set(screen, held)
     }
     return (await held.session).answer(ask)

@@ -93,3 +93,15 @@ test('the clock says a minute of seconds at once', async () => {
   assert.equal(clock?.says[0], 'Working for 1m 12s')
   assert.equal(clock?.says[1], 'Working for 1m 13s')
 })
+
+test('the files and the changes of a session are sent once and unfold from there', async () => {
+  const ask = screenOf(new DrawingService())
+  assert.equal(await ask({ kind: 'files', open: [], find: '' }), null)
+  const entries = [{ path: 'src/cart.ts', kind: 'file' }]
+  assert.deepEqual((await ask<{ id: string }[]>({ kind: 'files', entries, open: [], find: '' }))?.map(({ id }) => id), ['src'])
+  assert.equal((await ask<unknown[]>({ kind: 'files', open: ['src'], find: '' }))?.length, 2)
+  const diff = 'diff --git a/a.ts b/a.ts\n--- a/a.ts\n+++ b/a.ts\n@@ -1 +1 @@\n-one\n+two\n'
+  assert.equal((await ask<unknown[]>({ kind: 'changes', diff, open: {} }))?.length, 1)
+  const [file] = await ask<{ lines?: unknown[] }[]>({ kind: 'changes', open: { 'a.ts': 200 } }) ?? []
+  assert.equal(file?.lines?.length, 3)
+})

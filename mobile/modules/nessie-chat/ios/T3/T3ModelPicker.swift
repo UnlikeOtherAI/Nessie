@@ -10,7 +10,6 @@ struct T3ModelPicker: View {
   @State private var rail: String?
   @State private var query = ""
   @State private var toggled: Set<String> = []
-  @FocusState private var searching: Bool
 
   private struct Question: Hashable {
     let rail: String?
@@ -46,7 +45,7 @@ struct T3ModelPicker: View {
                 if pinned { T3ModelOptions(options: picker.options, model: model) }
               }
             }
-            search(picker)
+            T3SearchField(prompt: picker.find, text: $query)
           }
         }
       } else {
@@ -91,26 +90,6 @@ struct T3ModelPicker: View {
       }.padding(.top, 7).padding(.horizontal, 6)
     }
     .scrollIndicators(.hidden).frame(width: 58)
-  }
-
-  private func search(_ picker: T3Picker) -> some View {
-    HStack(spacing: 8) {
-      T3Symbol("magnifyingglass", 17, .medium).foregroundStyle(look[.foreground])
-      TextField(picker.find, text: $query, prompt: Text(picker.find).foregroundStyle(look[.muted]))
-        .font(.system(size: 17 * look.scale)).foregroundStyle(look[.foreground]).focused($searching)
-        .textInputAutocapitalization(.never).autocorrectionDisabled()
-        .submitLabel(.search)
-      if !query.isEmpty {
-        Button { query = "" } label: {
-          T3Symbol("xmark.circle.fill", 16).foregroundStyle(look[.muted])
-            .frame(minWidth: 28, minHeight: 28)
-        }.buttonStyle(.nessieFade).accessibilityLabel(L("Clear"))
-      }
-    }
-    .padding(.horizontal, 17).frame(minHeight: 45)
-    .background(look[.grouped], in: Capsule())
-    // At rest it stands as far from the foot of the sheet as from its sides, below the safe area.
-    .padding(.horizontal, 27).padding(.top, 14).padding(.bottom, searching ? 8 : -6)
   }
 
   @ViewBuilder private func row(_ row: T3Picker.Row) -> some View {
