@@ -442,7 +442,7 @@
     "ownWindow": {
       "title": "Ouvrir un document dans sa propre fenêtre",
       "text": [
-        "Dans l’<desktop>application de bureau Nessie</desktop>, l’ouverture d’un document ou d’un fichier lui donne une fenêtre propre, intitulée de son nom. Elle propose les mêmes pièces jointes, le même historique des versions, les mêmes commentaires et le même éditeur, sans la barre latérale. Dans un navigateur, les documents s’ouvrent à côté de vos dossiers."
+        "Dans l’<desktop>application de bureau Nessie</desktop>, l’ouverture d’un document ou d’un fichier lui donne une fenêtre propre, intitulée de son nom. Elle propose les mêmes pièces jointes, le même historique des versions, les mêmes commentaires et le même éditeur, sans la barre latérale. Dans un navigateur, les documents s’ouvrent à côté de vos dossiers. Dans l’application de bureau, ouvrez les dossiers depuis la fenêtre principale."
       ]
     },
     "download": {

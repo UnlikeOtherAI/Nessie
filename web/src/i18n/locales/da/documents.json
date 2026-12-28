@@ -442,7 +442,7 @@
     "ownWindow": {
       "title": "Åbn et dokument i sit eget vindue",
       "text": [
-        "I <desktop>Nessie Desktop-appen</desktop> får et dokument eller en fil, der åbnes, sit eget vindue med sit navn som titel. Det har de samme vedhæftninger, versionshistorik, kommentarer og editor, uden sidepanelet. I en browser åbnes dokumenter ved siden af dine mapper."
+        "I <desktop>Nessie Desktop-appen</desktop> får et dokument eller en fil, der åbnes, sit eget vindue med sit navn som titel. Det har de samme vedhæftninger, versionshistorik, kommentarer og editor, uden sidepanelet. I en browser åbnes dokumenter ved siden af dine mapper. I computerappen åbner du mapper fra hovedvinduet."
       ]
     },
     "download": {

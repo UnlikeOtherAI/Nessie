@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep a document open in its own window",
+  "changes": [
+    "In a separate desktop window, the path above the title now shows where the document lives. Clicking the path can no longer leave the window empty. Open folders from the main window."
+  ]
+}

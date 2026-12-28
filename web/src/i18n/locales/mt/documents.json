@@ -442,7 +442,7 @@
     "ownWindow": {
       "title": "Iftaħ dokument fit-tieqa tiegħu",
       "text": [
-        "Fl-<desktop>app desktop ta’ Nessie</desktop>, meta tiftaħ dokument jew fajl jingħata tieqa tiegħu, bl-isem tiegħu bħala titlu. Għandu l-istess annessi, storja tal-verżjonijiet, kummenti u editur, mingħajr is-sidebar. Fil-browser, id-dokumenti jinfetħu ħdejn il-folders tiegħek."
+        "Fl-<desktop>app desktop ta’ Nessie</desktop>, meta tiftaħ dokument jew fajl jingħata tieqa tiegħu, bl-isem tiegħu bħala titlu. Għandu l-istess annessi, storja tal-verżjonijiet, kummenti u editur, mingħajr is-sidebar. Fil-browser, id-dokumenti jinfetħu ħdejn il-folders tiegħek. Fl-app tad-desktop, iftaħ il-folders mit-tieqa prinċipali."
       ]
     },
     "download": {

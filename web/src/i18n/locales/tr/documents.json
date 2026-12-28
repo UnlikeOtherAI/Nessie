@@ -442,7 +442,7 @@
     "ownWindow": {
       "title": "Bir belgeyi kendi penceresinde açın",
       "text": [
-        "<desktop>Nessie masaüstü uygulamasında</desktop>, bir belge ya da dosya açmak ona adıyla başlık verilmiş kendi penceresini verir. Aynı eklere, sürüm geçmişine, yorumlara ve düzenleyiciye sahiptir; kenar çubuğu olmadan. Bir tarayıcıda belgeler klasörlerinizin yanında açılır."
+        "<desktop>Nessie masaüstü uygulamasında</desktop>, bir belge ya da dosya açmak ona adıyla başlık verilmiş kendi penceresini verir. Aynı eklere, sürüm geçmişine, yorumlara ve düzenleyiciye sahiptir; kenar çubuğu olmadan. Bir tarayıcıda belgeler klasörlerinizin yanında açılır. Masaüstü uygulamasında klasörleri ana pencereden açın."
       ]
     },
     "download": {

@@ -442,7 +442,7 @@
     "ownWindow": {
       "title": "Otvorite dokument u sopstvenom prozoru",
       "text": [
-        "U <desktop>aplikaciji Nessie Desktop</desktop>, otvaranje dokumenta ili datoteke daje mu sopstveni prozor, sa imenom kao naslovom. Ima iste priloge, istoriju verzija, komentare i uređivač, bez bočne trake. U pregledaču se dokumenti otvaraju pored vaših fascikli."
+        "U <desktop>aplikaciji Nessie Desktop</desktop>, otvaranje dokumenta ili datoteke daje mu sopstveni prozor, sa imenom kao naslovom. Ima iste priloge, istoriju verzija, komentare i uređivač, bez bočne trake. U pregledaču se dokumenti otvaraju pored vaših fascikli. U aplikaciji za računar otvarajte fascikle iz glavnog prozora."
       ]
     },
     "download": {

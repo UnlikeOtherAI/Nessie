@@ -442,7 +442,7 @@
     "ownWindow": {
       "title": "Dokumentum megnyitása saját ablakban",
       "text": [
-        "A <desktop>Nessie asztali alkalmazásban</desktop> egy dokumentum vagy fájl megnyitása saját ablakot kap, a nevével a címsorában. Ugyanazok a mellékletek, verziótörténet, megjegyzések és szerkesztő tartozik hozzá, oldalsáv nélkül. Böngészőben a dokumentumok a mappái mellett nyílnak meg."
+        "A <desktop>Nessie asztali alkalmazásban</desktop> egy dokumentum vagy fájl megnyitása saját ablakot kap, a nevével a címsorában. Ugyanazok a mellékletek, verziótörténet, megjegyzések és szerkesztő tartozik hozzá, oldalsáv nélkül. Böngészőben a dokumentumok a mappái mellett nyílnak meg. Az asztali alkalmazásban a főablakból nyithatja meg a mappákat."
       ]
     },
     "download": {

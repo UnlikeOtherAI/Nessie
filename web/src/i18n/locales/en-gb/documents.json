@@ -442,7 +442,7 @@
     "ownWindow": {
       "title": "Open a document in its own window",
       "text": [
-        "In the <desktop>Nessie desktop app</desktop>, opening a document or file gives it a window of its own, titled with its name. It has the same attachments, version history, comments and editor, without the sidebar. In a browser, documents open beside your folders."
+        "In the <desktop>Nessie desktop app</desktop>, opening a document or file gives it a window of its own, titled with its name. It has the same attachments, version history, comments and editor, without the sidebar. In a browser, documents open beside your folders. In the desktop app, open folders from the main window."
       ]
     },
     "download": {

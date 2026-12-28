@@ -442,7 +442,7 @@
     "ownWindow": {
       "title": "Otwórz dokument w osobnym oknie",
       "text": [
-        "W aplikacji <desktop>Nessie desktop</desktop> otwarcie dokumentu lub pliku daje mu osobne okno, z nazwą jako tytułem. Ma te same załączniki, historię wersji, komentarze i edytor, bez paska bocznego. W przeglądarce dokumenty otwierają się obok twoich folderów."
+        "W aplikacji <desktop>Nessie desktop</desktop> otwarcie dokumentu lub pliku daje mu osobne okno, z nazwą jako tytułem. Ma te same załączniki, historię wersji, komentarze i edytor, bez paska bocznego. W przeglądarce dokumenty otwierają się obok twoich folderów. W aplikacji komputerowej otwieraj foldery z okna głównego."
       ]
     },
     "download": {

@@ -86,6 +86,8 @@ const main = async () => {
     await browseTo(web)
     await row(web).click()
     await opened(web).waitFor({ timeout: 15_000 })
+    const trail = tab => tab.getByRole('navigation', { name: 'Page breadcrumbs', exact: true })
+    await trail(web).getByRole('button', { name: space.name, exact: true }).waitFor()
     await web.screenshot({ path: resolve(SHOTS, 'web-one-tap-opens.png') })
     console.log('document-window e2e: the web still opens on one tap')
 
@@ -118,6 +120,9 @@ const main = async () => {
       waitUntil: 'domcontentloaded',
     })
     await windowTab.getByText(BODY).waitFor({ timeout: 20_000 })
+    await trail(windowTab).getByText(space.name, { exact: true }).waitFor()
+    assert.equal(await trail(windowTab).getByRole('button').count(), 0,
+      'a standalone window has no folder browser to return to')
     assert.equal(
       await windowTab.locator('.admin-shell').count(),
       0,
@@ -138,6 +143,22 @@ const main = async () => {
     assert.match(await windowTab.title(), new RegExp(`Quarterly plan ${suffix}`))
     await windowTab.screenshot({ path: resolve(SHOTS, 'document-window.png') })
     console.log('document-window e2e: the window holds the document and nothing else')
+
+    const folder = await call(`/api/v1/knowledge/spaces/${space.id}/pages`, {
+      body: { kind: 'folder', title: 'Planning' },
+      method: 'POST',
+      token: seed.token,
+    })
+    const nested = await call(`/api/v1/knowledge/spaces/${space.id}/pages`, {
+      body: { body: '<p>Supporting notes.</p>', kind: 'document', parentPageId: folder.id, title: 'Notes' },
+      method: 'POST',
+      token: seed.token,
+    })
+    await windowTab.goto(`${ADMIN_URL}/documents/${space.id}/${nested.id}`)
+    await windowTab.getByText('Supporting notes.', { exact: true }).waitFor()
+    await trail(windowTab).getByText(folder.title, { exact: true }).waitFor()
+    assert.equal(await trail(windowTab).getByRole('button').count(), 0,
+      'an ancestor cannot replace the page named in this window’s address')
 
     const missing = await open({ desktop: true })
     await missing.goto(`${ADMIN_URL}/documents/${space.id}/page_gone`, {

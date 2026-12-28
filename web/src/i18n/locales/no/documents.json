@@ -442,7 +442,7 @@
     "ownWindow": {
       "title": "Åpne et dokument i eget vindu",
       "text": [
-        "I <desktop>Nessie-skrivebordsappen</desktop> får et dokument eller en fil et eget vindu når det åpnes, med navnet sitt som tittel. Det har de samme vedleggene, versjonshistorikken, kommentarene og redigeringsverktøyet, uten sidepanelet. I en nettleser åpnes dokumenter ved siden av mappene dine."
+        "I <desktop>Nessie-skrivebordsappen</desktop> får et dokument eller en fil et eget vindu når det åpnes, med navnet sitt som tittel. Det har de samme vedleggene, versjonshistorikken, kommentarene og redigeringsverktøyet, uten sidepanelet. I en nettleser åpnes dokumenter ved siden av mappene dine. I skrivebordsappen åpner du mapper fra hovedvinduet."
       ]
     },
     "download": {
