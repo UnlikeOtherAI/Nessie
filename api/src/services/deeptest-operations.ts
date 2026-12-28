@@ -28,6 +28,26 @@ const REPORT_PAGE = 20_000
 /** A program waits for one answer: batches are made for this long, and the rest is asked for again. */
 const IMPORT_FOR_MS = 8_000
 
+/** How much of the code behind a finding one answer holds: a serious one can rest on dozens of excerpts. */
+const EVIDENCE_LIMIT = 8_000
+
+type Excerpts = Awaited<ReturnType<typeof getFindingDetail>>['finding']['evidence']
+
+/** The code as text, the first excerpts in full and the rest by place. The page keeps it line by line to draw it. */
+const evidenceForProgram = (excerpts: Excerpts) => {
+  const evidence: { code: string; verified: boolean; where: string }[] = []
+  const moreEvidence: string[] = []
+  let left = EVIDENCE_LIMIT
+  for (const { lines, path, startLine, verified } of excerpts) {
+    const where = lines.length > 1 ? `${path}:${startLine}-${startLine + lines.length - 1}` : `${path}:${startLine}`
+    const code = lines.join('\n')
+    if (code.length > left && evidence.length > 0) { moreEvidence.push(where); continue }
+    evidence.push({ code: code.slice(0, left), verified, where })
+    left -= Math.min(code.length, left)
+  }
+  return { evidence, moreEvidence }
+}
+
 const reviewPath = (project: { id: string; security: boolean }): string =>
   project.security ? `/projects/security/${project.id}` : `/projects/${project.id}/architecture`
 
@@ -82,7 +102,10 @@ const OPERATIONS: Operations = {
 
   finding_get: async ({ actor, requestId, service }, { findingId, projectId }) => {
     const result = await getFindingDetail(service, actor, requestId, projectId, findingId)
-    return { ...result, path: findingPath({ id: projectId, isSecurityProject: result.security }, findingId) }
+    return {
+      ...result, finding: { ...result.finding, ...evidenceForProgram(result.finding.evidence) },
+      path: findingPath({ id: projectId, isSecurityProject: result.security }, findingId),
+    }
   },
 
   report_get: async ({ actor, requestId, service }, { offset, projectId, reportId, reviewId }) => {

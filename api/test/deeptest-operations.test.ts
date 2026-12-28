@@ -93,6 +93,19 @@ inWorld('a program reads a review, ignores findings and makes tickets of the res
   await assert.rejects(call('findings_import', { projectId }, ['boards_read']), /boards_write/)
 })
 
+inWorld('a program gets the code behind a finding as text, and the places of what does not fit', async (w) => {
+  await w.start()
+  const content = Array.from({ length: 60 }, (_, line) => `const total${line} = order.lines[${line}]`.padEnd(60, ' ')).join('\n')
+  w.state.findings = [finding('long', { evidence: Array.from({ length: 30 }, (_, index) => ({
+    content, locator: { path: `src/orders/part${index}.ts`, start_line: 11, end_line: 12 }, verification: 'verified' })) })]
+  const read = await programFor(w)('finding_get', { projectId: w.project.id, findingId: 'long' })
+  const { evidence, moreEvidence } = read.finding as {
+    evidence: { code: string; where: string }[]; moreEvidence: string[] }
+  assert.deepEqual(evidence[0], { code: content, verified: true, where: 'src/orders/part0.ts:11-70' })
+  assert.equal(evidence.length + moreEvidence.length, 30, 'every place is named')
+  assert.ok(JSON.stringify(read).length < 12_000)
+})
+
 inWorld('one call makes as many tickets as it has time for', async (w) => {
   await w.start()
   w.state.findings = Array.from({ length: 95 }, (_, index) => finding(`n${index}`))
