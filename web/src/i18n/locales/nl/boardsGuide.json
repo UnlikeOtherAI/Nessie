@@ -11,7 +11,8 @@
       "Onder <strong>Projecten</strong> klap je een project uit en kies je <strong>Borden</strong>. Elk bord staat eronder vermeld; het standaardbord van het project opent als eerste.",
       "Op een telefoon open je het project; de borden staan als strook bovenaan het bord. Zie <phone>Borden en projecten op een telefoon</phone>.",
       "<strong>Nieuw aanmaken</strong> → <strong>Ticket</strong> verschijnt als je tickets aan een actief project kunt toevoegen. Kies het project en het bord vanuit elk deel van de app. Als een van de lijsten niet laadt, probeer het dan opnieuw zonder je concept te sluiten.",
-      "Een ticket zoeken op zijn titel opent het op zijn bord."
+      "Een ticket zoeken op zijn titel opent het op zijn bord.",
+      "Op het web verschijnt <strong>Nieuwe taak</strong> zodra een bord is geladen waaraan je taken kunt toevoegen. Kaarten die je vanaf het bord opent, beginnen op het tabblad <strong>Details</strong>."
     ]
   },
   "before": {

@@ -26,6 +26,13 @@ section header because it creates an active board.
 
 ## Ticket creation
 
+The board's New task and the List view's Add to epic require a resolved,
+writable board. An empty or failed board list offers no creation action.
+Retry the list to recover. On web the draft stays bound to the board that
+opened it. Closing a ticket clears both `task` and `taskTab` and preserves
+the board view and filters. A card opens on Details. A direct link can
+still select Checklist or Activity for that ticket.
+
 Web, iOS and Android only offer custom fields and column changes on a
 saved ticket. `CreateTicketInputSchema` accepts neither `fieldValues` nor
 `columnId`. The board places the new ticket in its first column. Opening

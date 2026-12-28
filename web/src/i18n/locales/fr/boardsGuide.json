@@ -11,7 +11,8 @@
       "Dans <strong>Projets</strong>, développez un projet et choisissez <strong>Tableaux</strong>. Chaque tableau est listé en dessous ; le tableau par défaut du projet s’ouvre en premier.",
       "Sur un téléphone, ouvrez le projet ; les tableaux forment une bande en haut du tableau. Voir <phone>Tableaux et projets sur un téléphone</phone>.",
       "<strong>Créer</strong> → <strong>Ticket</strong> apparaît si vous pouvez ajouter des tickets à un projet actif. Choisissez le projet et le tableau depuis n’importe où dans l’application. Si l’une des listes ne se charge pas, réessayez sans fermer votre brouillon.",
-      "La recherche d’un ticket par son titre l’ouvre sur son tableau."
+      "La recherche d’un ticket par son titre l’ouvre sur son tableau.",
+      "Sur le Web, <strong>Nouvelle tâche</strong> apparaît dès qu’un tableau auquel vous pouvez ajouter des tâches est chargé. Les cartes ouvertes depuis le tableau affichent d’abord l’onglet <strong>Détails</strong>."
     ]
   },
   "before": {

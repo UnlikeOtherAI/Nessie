@@ -112,7 +112,14 @@ const get = async (path: string) => {
   if (route === '/api/v1/integrations/deeptest/projects') return DeepTestProjectsResponseSchema.parse({
     locked: false, projects: [], waiting: [], people: [],
   })
-  if (route === `/api/v1/tasks/projects/${projectId}/boards`) return [board]
+  if (route === `/api/v1/tasks/projects/${projectId}/boards`) {
+    if (params.get('boards') === 'empty') return []
+    if (params.get('boards') === 'retry') {
+      params.delete('boards')
+      throw new ApiClientError('Board list unavailable', 'UNAVAILABLE', 503)
+    }
+    return [board]
+  }
   if (route === `/api/v1/tasks/projects/${projectId}/boards/${boardId}/tasks`) return { tasks: [task()], truncated: false, epics: [] }
   if (route === `/api/v1/tasks/${taskId}`) return task()
   if (route === `/api/v1/tasks/${taskId}/dependencies`) {
@@ -181,7 +188,7 @@ const Surface = () => {
   const work = current.pathname.includes('/board')
   const metrics = current.pathname.includes(`/dashboards/${dashboardId}`)
   const content = documents || work || metrics
-  return <main className="flex h-screen bg-[var(--sb)]">
+  return <main className="flex h-screen bg-[var(--sb)]" data-search={current.search}>
     {!content || layout !== 'single' ? <aside className="h-full w-[280px] shrink-0">
       <ProjectsSidebarNav onToggleStar={() => undefined}
       pathname={current.pathname} starredCollapsed={false} starredProjectIds={new Set()}

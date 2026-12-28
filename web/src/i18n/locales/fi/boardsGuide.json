@@ -11,7 +11,8 @@
       "Avaa <strong>Projektit</strong>-kohdasta projekti ja valitse <strong>Taulut</strong>. Jokainen taulu on luetteloitu alla; projektin oletustaulu aukeaa ensin.",
       "Puhelimella avaa projekti; taulut ovat nauhana taulun yläreunassa. Katso <phone>Taulut ja projektit puhelimella</phone>.",
       "<strong>Luo uusi</strong> → <strong>Tiketti</strong> näkyy, jos voit lisätä tikettejä aktiiviseen projektiin. Voit valita projektin ja taulun missä tahansa sovelluksessa. Jos jompikumpi luettelo ei lataudu, yritä uudelleen sulkematta luonnosta.",
-      "Tiketin etsiminen otsikon perusteella avaa sen sen taululta."
+      "Tiketin etsiminen otsikon perusteella avaa sen sen taululta.",
+      "Verkkoversiossa <strong>Uusi tehtävä</strong> näkyy, kun taulu, johon voit lisätä tehtäviä, on latautunut. Taulun kortit avautuvat <strong>Tiedot</strong>-välilehdelle."
     ]
   },
   "before": {

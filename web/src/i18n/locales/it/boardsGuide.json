@@ -11,7 +11,8 @@
       "In <strong>Progetti</strong>, espandi un progetto e scegli <strong>Bacheche</strong>. Ogni bacheca è elencata sotto; quella predefinita del progetto si apre per prima.",
       "Su un telefono, apri il progetto: le bacheche compaiono in una striscia in alto nella bacheca. Vedi <phone>Bacheche e progetti su un telefono</phone>.",
       "<strong>Crea nuovo</strong> → <strong>Ticket</strong> appare se puoi aggiungere ticket a un progetto attivo. Scegli il progetto e la bacheca da qualsiasi punto dell’app. Se uno degli elenchi non si carica, riprova senza chiudere la bozza.",
-      "Cercare un ticket per titolo lo apre sulla sua bacheca."
+      "Cercare un ticket per titolo lo apre sulla sua bacheca.",
+      "Sul web <strong>Nuova attività</strong> appare dopo il caricamento di una bacheca a cui puoi aggiungere attività. Le schede che apri dalla bacheca mostrano prima i <strong>Dettagli</strong>."
     ]
   },
   "before": {

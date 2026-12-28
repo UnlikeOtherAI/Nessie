@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Open and create tickets on the right board",
+  "changes": [
+    "On the web, New task waits until the board is available. If the board list fails to load, choose Retry.",
+    "Closing a ticket on Checklist or Activity no longer opens the next card on that tab."
+  ]
+}
