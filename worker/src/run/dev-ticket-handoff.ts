@@ -122,6 +122,9 @@ export async function rebindTicketSession(
       provider: target.configured.instanceId,
       ...(target.family ? { family: target.family } : {}),
     }
+    // A feedback reservation belongs to its own delivery protocol. It must
+    // reconcile on the old thread. Invalidate any concurrent observation so
+    // it cannot arm a notice from a snapshot of the previous destination.
     const updated = await tx.$executeRaw`
       UPDATE dev_ticket_writers
       SET machine_id = ${target.env.machineId}::uuid,
@@ -131,9 +134,10 @@ export async function rebindTicketSession(
           intent = ${JSON.stringify(nextIntent)}::jsonb,
           configured = ${JSON.stringify(target.configured)}::jsonb,
           pending_turn = NULL, pending_digest = NULL, observed = NULL,
-          last_wake = NULL
+          last_wake = NULL, feedback_claim = NULL, feedback_checked_at = NULL
       WHERE id = ${writer.id}::uuid AND released_at IS NULL AND withdrawn_at IS NULL
         AND pending_turn IS NOT DISTINCT FROM ${target.supersede ?? null}::uuid
+        AND (pending_turn IS NULL OR (feedback_state #>> '{outbox,key}') IS DISTINCT FROM pending_turn::text)
         AND session_id = ${writer.sessionId}
         AND last_run_id IS NOT DISTINCT FROM ${writer.lastRunId}`
     if (!updated) throw new Error('Stale ticket writer.')
@@ -190,6 +194,10 @@ export async function followHandedOffSession(deps: Discovery & {
   if (writer.releasedAt || writer.withdrawnAt || writer.workUnitId || deps.route.isolation !== 'stock') return null
   const pending = writer.pendingTurn
   if (pending && (!deps.pendingMove || deps.move || deps.token || deps.destination)) return null
+  // The feedback sweep resolves this request against the original Computer,
+  // even if the repository trigger was disabled. The update rechecks ownership.
+  if (pending && await db.devTicketWriter.count({ where: { id: writer.id,
+    feedbackState: { path: ['outbox', 'key'], equals: pending } } })) return null
   const scan = pending ? { ...await discoverImports(deps, deps.pendingMove), held: true }
     : await observeActiveImports(deps)
   const chosen = selectImport(scan, deps.token)

@@ -183,6 +183,11 @@ Each observation contains the Nessie `taskId`, the T3 `environmentId`, `projectI
 `source` (writer, import, child or historical), `writerId` (nullable Nessie writer UUID), `pr`
 (nullable number), `settled` (boolean) and `parent` (null or the immediate T3 environmentId and threadId).
 Include all ancestors per ticket. A session with no writer must already be settled.
+A verified move records the prior binding and the destination before updating the live link.
+A later inventory can start at that destination, even after another move. Nessie keeps the
+first parent. Only an actual binding can establish such a root or confirm a same-Computer move.
+For writer-backed entries, a changed PR number does not change the session's identity.
+Independent historical links still require their original PR evidence.
 
 Review the dry-run counts, then add `--apply` to record the same input. Repeat the dry run and verify
 zero remaining. Conflicts roll back the batch. Keep the input private. Only scoped fingerprints and

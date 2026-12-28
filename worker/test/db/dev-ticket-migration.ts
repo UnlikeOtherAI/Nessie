@@ -9,7 +9,7 @@ import {
 import { TicketPlacementCatalogueSchema } from '@nessie/schemas'
 import { reconcileWithdrawnWriter } from '../../src/control/dev-ticket-reconcile.js'
 import { followHandedOffSession } from '../../src/run/dev-ticket-handoff.js'
-import { checkDevThreadRequest } from '../../src/control/dev-thread-requests.js'
+import { checkDevThreadRequest, claimDevThreadChecks } from '../../src/control/dev-thread-requests.js'
 import type { TicketWorkSeam } from '../../src/control/ticket-work-seam.js'
 import { runDevMachines } from '../../src/run/dev-machine-tools.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
@@ -178,9 +178,14 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   threadA.latestRunId = 'sweep-switch-run'
   threadA.items.push({ runId: 'sweep-switch-run', type: 'assistant_message', text: 'Switched back to Codex.' })
   let woke = 0
+  let lastNotice = ''
   const seam: TicketWorkSeam = {
     startTicketWork: async () => { throw new Error('unexpected') },
-    wakeTicketWork: async (_tx, wake) => { woke++; return { outcome: 'woken', workId: wake.workId } },
+    wakeTicketWork: async (_tx, wake) => {
+      woke++
+      lastNotice = wake.event.described?.text ?? ''
+      return { outcome: 'woken', workId: wake.workId }
+    },
   }
   await checkDevThreadRequest(prisma, { id: sessionId, workId: work.id, triggerId: seed.triggerId,
     instanceId: envA.instance.id }, { resolve: async () => null }, seam, connect, routes, { ring: encryption })
@@ -413,6 +418,12 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   // T3 moved the session while Nessie was waiting for a send receipt. Its
   // delivery is unknown. Never replay it or grant visibility to the new turn.
   await prisma.task.update({ where: { id: task.id }, data: { status: 'review' } })
+  // Make this source turn visible so it is specifically the missing receipt
+  // that prevents the destination from inheriting its audience.
+  const audience = { basis: [{ scopeType: 'project', scopeId: seed.projectId }], privateSources: [], delegationIds: [] }
+  const ready = await prisma.devTicketTurn.updateMany({ where: { writerId: sessionId, runId: 'pre-run' },
+    data: { receipt: { continued: true, audience } } })
+  assert.equal(ready.count, 1)
   const lostKey = randomUUID()
   const sendCount = () => [...hostA.calls, ...hostB.calls].filter(c => c.tool === 't3_thread_send').length
   const beforeLoss = sendCount()
@@ -439,6 +450,15 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   await reconcile()
   assert.equal((await readWriter(prisma, sessionId))?.pendingTurn, lostKey)
   hostB.setOffline(false)
+  for (const phase of ['armed', 'dispatching']) {
+    await prisma.devTicketWriter.update({ where: { id: sessionId },
+      data: { feedbackState: { outbox: { phase, key: lostKey } }, feedbackClaim: randomUUID() } })
+    await reconcile()
+    const held = (await readWriter(prisma, sessionId))!
+    assert.equal(held.pendingTurn, lostKey)
+    assert.equal(held.sessionId, preHandedA.threadId)
+  }
+  await prisma.devTicketWriter.update({ where: { id: sessionId }, data: { feedbackState: {} } })
   await reconcile()
   const rebound = (await readWriter(prisma, sessionId))!
   assert.equal(rebound.pendingTurn, null)
@@ -456,6 +476,14 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   await assert.rejects(runDevThread('dev_thread_send', { sessionId, requestKey: lostKey,
     message: 'Do not duplicate.' }, ctx, connect, routes), /Do not replay/)
   assert.equal(sendCount(), beforeLoss)
+  const [check] = await claimDevThreadChecks(prisma, new Date(), work.id)
+  assert.equal(check?.id, sessionId)
+  const beforeWake = woke
+  await pollMoved()
+  await pollMoved()
+  assert.equal(woke, beforeWake + 1)
+  assert.match(lastNotice, /moved before a send was confirmed.*Do not replay/)
+  assert.doesNotMatch(lastNotice, /private response after move/)
   const readAfterLoss = await runDevThread('dev_thread_read', { sessionId }, ctx, connect, routes)
   assert.doesNotMatch(JSON.stringify(readAfterLoss), /private response after move/)
   destination.archived = true

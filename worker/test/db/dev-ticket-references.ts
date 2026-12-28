@@ -8,7 +8,7 @@ import { exchangeTicketWatch, reportExecutorHeartbeat } from '@nessie/executor-m
 import { claimDevThreadChecks } from '../../src/control/dev-thread-requests.js'
 import { ensureTicketWorkCheckBack } from '@nessie/team-admin'
 import { fireTicketWorkReminder } from '../../src/control/agent-reminder-fire.js'
-import { backfillSessionHistory } from '../../src/control/ticket-session-history.js'
+import { backfillSessionHistory, rememberSessionMove } from '../../src/control/ticket-session-history.js'
 import { checkTicketSession, rearmProgressingSession } from '../../src/control/ticket-session-check.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { ticketReferences } from '../../src/run/dev-ticket-references.js'
@@ -69,6 +69,26 @@ export function referenceTests(fixture: () => { ctx: Parent; seed: TicketWorkSee
     const listed = (await ticketReferences(b.ctx, { references: true })).sessions
     assert.ok(listed.every(row => row.ownerTicketId !== a.task.id))
     assert.deepEqual(await prisma.devThreadLink.findUnique({ where: { id: sessionId } }), original)
+    // A historical link alone cannot claim to have been the live writer.
+    const middle = { ...moved, source: 'writer', parent: null, pr: 12 }
+    const replay = (observations: unknown[]) => backfillSessionHistory(prisma, { ...scope, observations }, false)
+    await assert.rejects(replay([middle]))
+    const address = { id: sessionId, taskId: a.task.id, ...scope }
+    const last = { ...moved, parent: remote, threadId: randomUUID(), pr: 23 }
+    await assert.rejects(replay([writer, moved, last]))
+    await prisma.$transaction(async tx => {
+      await rememberSessionMove(tx, address, original,
+        { remoteEnvironmentId: remote.environmentId, projectId: moved.projectId, threadId: remote.threadId })
+      await rememberSessionMove(tx, address, { environmentId: b.environmentId,
+        remoteProjectId: moved.projectId, threadId: remote.threadId },
+      { remoteEnvironmentId: remote.environmentId, projectId: last.projectId, threadId: last.threadId })
+    })
+    assert.equal((await replay([writer, moved, last])).existing, 3)
+    assert.equal((await replay([middle, child, last])).remaining, 0)
+    assert.equal((await replay([{ ...last, source: 'writer', parent: null, pr: null }])).existing, 1)
+    assert.equal((await run(true)).added, 0)
+    await assert.rejects(replay([writer, { ...last, parent: origin }]))
+    await assert.rejects(replay([{ ...middle, writerId: b.sessionId }]))
   })
 
   it('shares status in both directions, keeping the exact writer under one assignment', async () => {

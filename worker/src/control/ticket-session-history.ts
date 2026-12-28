@@ -18,7 +18,7 @@ const request = z.object({
 type Observation = z.infer<typeof observation>
 type Scope = Pick<z.infer<typeof request>, 'organizationId' | 'teamId' | 'projectId'>
 type Stored = Pick<Prisma.DevTicketSessionHistoryCreateManyInput, 'taskId' | 'sessionKey' | 'writerId'
-  | 'parentKey' | 'role' | 'prNumber'>
+  | 'parentKey' | 'role' | 'prNumber' | 'wasBound'>
 
 // A physical session can appear on two tickets. Its address is useful for an
 // equality check only. Do not store a second directory of people's T3 threads.
@@ -30,7 +30,7 @@ export function sessionHistoryKey(scope: Scope, environment: string, project: st
 // A second move keeps the original parent. This index is advisory, including
 // when another registration has already recorded the same physical address.
 export async function rememberSessionMove(db: Prisma.TransactionClient,
-  writer: Scope & { id: string; taskId: string; prNumber: number | null },
+  writer: Scope & { id: string; taskId: string },
   source: { environmentId: string; remoteProjectId: string; threadId: string | null },
   target: { remoteEnvironmentId: string | null; projectId: string; threadId: string }) {
   if (!source.threadId || !target.remoteEnvironmentId) return
@@ -40,17 +40,28 @@ export async function rememberSessionMove(db: Prisma.TransactionClient,
   const parentKey = sessionHistoryKey(writer, old.remoteEnvironmentId, source.remoteProjectId, source.threadId)
   const sessionKey = sessionHistoryKey(writer, target.remoteEnvironmentId, target.projectId, target.threadId)
   if (sessionKey === parentKey) return
-  const scope = { taskId: writer.taskId, writerId: writer.id, prNumber: writer.prNumber }
+  // The live writer owns mutable PR metadata. A move alone supplies no
+  // independent PR evidence. Only the actual binding can set wasBound.
+  const scope = { taskId: writer.taskId, writerId: writer.id, wasBound: true }
   await db.devTicketSessionHistory.createMany({ skipDuplicates: true, data: [
     { ...scope, sessionKey: parentKey, role: 'writer' }, { ...scope, sessionKey, role: 'import', parentKey },
   ] })
+  // The operator may have indexed the destination before this move.
+  await db.devTicketSessionHistory.updateMany({ where: { taskId: writer.taskId, writerId: writer.id,
+    sessionKey: { in: [parentKey, sessionKey] }, role: { in: ['writer', 'import'] }, wasBound: false },
+  data: { wasBound: true } })
 }
 
 const invalid = () => new Error('Unverified ticket history. Check the project, session identities and parent links.')
 const rowId = (o: Pick<Observation, 'taskId' | 'environmentId' | 'threadId'>) =>
   JSON.stringify([o.taskId, o.environmentId, o.threadId])
-const fields = { taskId: true, sessionKey: true, writerId: true, parentKey: true, role: true, prNumber: true } as const
-const same = (a: Stored, b: Stored) => Object.keys(fields).every(k => a[k as keyof Stored] === b[k as keyof Stored])
+const fields = { taskId: true, sessionKey: true, writerId: true, parentKey: true, role: true,
+  prNumber: true, wasBound: true } as const
+// A ticket can publish or replace a PR between collection and replay.
+// The PR is part of the evidence for an independent historical root only.
+const same = (a: Stored, b: Stored) => a.taskId === b.taskId && a.sessionKey === b.sessionKey
+  && a.writerId === b.writerId && a.parentKey === b.parentKey && a.role === b.role
+  && (a.writerId != null || a.prNumber === b.prNumber)
 
 /**
  * One-time operator inventory from explicit T3 move receipts, delegation
@@ -94,26 +105,32 @@ export async function backfillSessionHistory(prisma: PrismaClient, input: unknow
     const writers = await db.devTicketWriter.findMany({ where: { ...scope, id: { in: writerIds }, source: 't3' },
       select: { id: true, taskId: true, sessionId: true } })
     const fingerprint = (o: Observation) => sessionHistoryKey(scope, o.environmentId, o.projectId, o.threadId)
-    // A sweep can move a writer between inventory collection and application.
-    // Accept only the same already recorded root under the same writer and ticket.
-    const former = await db.devTicketSessionHistory.findMany({ where: { role: 'writer', writerId: { in: writerIds },
-      taskId: { in: taskIds }, sessionKey: { in: observations.filter(o => o.source === 'writer').map(fingerprint) } },
+    // A sweep can move a writer between collection and application. Only an
+    // actual previous binding proves a root. An operator label is insufficient.
+    const bound = await db.devTicketSessionHistory.findMany({ where: { wasBound: true,
+      writerId: { in: writerIds }, taskId: { in: taskIds }, sessionKey: { in: observations.map(fingerprint) } },
     select: fields })
+    const previous = new Map(bound.map(row => [row.taskId + row.sessionKey, row]))
     const data = observations.map((o): Stored => {
       const parent = o.parent && byId.get(rowId({ ...o.parent, taskId: o.taskId }))
+      const recorded = previous.get(o.taskId + fingerprint(o))
+      if (recorded && recorded.writerId !== o.writerId) throw invalid()
       if (o.source === 'writer') {
         const writer = writers.find(w => w.id === o.writerId && w.taskId === o.taskId)
         if (o.parent || !o.writerId || !writer) throw invalid()
         const current = writer.sessionId === o.threadId && links.some(l => l.id === writer.id && l.taskId === o.taskId
           && l.threadId === o.threadId && routes.get(o.environmentId)?.has(l.environmentId)
           && l.remoteProjectId === o.projectId)
-        if (!current && !former.some(row => row.taskId === o.taskId && row.writerId === writer.id
-          && row.sessionKey === fingerprint(o))) throw invalid()
+        // A live root in a later inventory may already be the middle of a
+        // recorded chain. Preserve its first parent when linking children.
+        if (recorded) return recorded
+        if (!current) throw invalid()
       } else if (o.source === 'historical') {
         if (o.parent || o.writerId || !o.settled) throw invalid()
       } else {
         if (!parent || o.writerId !== parent.writerId || (!o.writerId && !o.settled)) throw invalid()
-        if (o.source === 'import' && (parent.source !== 'writer' || o.environmentId === parent.environmentId)) throw invalid()
+        if (o.source === 'import' && (!o.writerId || !['writer', 'import'].includes(parent.source)
+          || (o.environmentId === parent.environmentId && !recorded))) throw invalid()
         let ancestor: Observation | undefined = parent
         for (let depth = 0; ancestor.parent; depth++) {
           ancestor = byId.get(rowId({ taskId: o.taskId, ...ancestor.parent }))
@@ -121,7 +138,7 @@ export async function backfillSessionHistory(prisma: PrismaClient, input: unknow
         }
       }
       return { taskId: o.taskId, sessionKey: fingerprint(o), parentKey: parent ? fingerprint(parent) : null,
-        role: o.source, writerId: o.writerId, prNumber: o.pr }
+        role: o.source, writerId: o.writerId, prNumber: o.pr, wasBound: o.source === 'writer' }
     })
     const where = { taskId: { in: taskIds }, sessionKey: { in: data.map(o => o.sessionKey) } }
     const expected = new Map(data.map(o => [o.taskId + o.sessionKey, o]))

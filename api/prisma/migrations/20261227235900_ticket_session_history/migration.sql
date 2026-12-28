@@ -7,6 +7,7 @@ CREATE TABLE dev_ticket_session_history (
   writer_id uuid REFERENCES dev_ticket_writers(id) ON DELETE CASCADE,
   role text NOT NULL CHECK (role IN ('writer', 'import', 'historical', 'child')),
   pr_number integer CHECK (pr_number > 0),
+  was_bound boolean NOT NULL DEFAULT false CHECK (NOT was_bound OR role IN ('writer', 'import')),
   recorded_at timestamp(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (task_id, session_key),
   CHECK ((parent_key IS NOT NULL) = (role IN ('child', 'import'))),
