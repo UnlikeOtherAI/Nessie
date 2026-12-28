@@ -29,6 +29,19 @@ list.receive(partial, page: page(["new", "one"], next: "second"), summary: nil)
 precondition(!list.finish(partial))
 precondition(list.markAllFailed && list.rows.map(\.id) == ["new", "one", "two", "three"])
 precondition(list.nextCursor == "fourth")
+let remoteRead = list.start(.live)!
+list.receive(remoteRead, page: page(["new", "two"], next: "third"), summary: nil)
+precondition(!list.finish(remoteRead))
+precondition(list.rows.map(\.id) == ["new", "two", "three"] && list.nextCursor == "fourth")
+let gap = list.start(.live)!
+list.receive(gap, page: page(["newer", "fresh"], next: "between"), summary: nil)
+precondition(!list.finish(gap))
+precondition(list.rows.map(\.id) == ["newer", "fresh"] && list.nextCursor == "between")
+let continuation = list.start(.more)!
+precondition(continuation.path.hasSuffix("&cursor=between"))
+list.receive(continuation, page: page(["middle", "new"], next: "second"), summary: nil)
+precondition(!list.finish(continuation))
+precondition(list.rows.map(\.id) == ["newer", "fresh", "middle", "new"])
 let cleared = list.start(.live)!
 list.receive(cleared, page: page([]), summary: nil)
 precondition(!list.finish(cleared))

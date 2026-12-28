@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "ios",
+  "title": "Keep unread alerts in order after a refresh",
+  "changes": [
+    "A recent alert read on another device no longer reappears among older unread alerts. Load more follows the newest page when a large batch of alerts arrives."
+  ]
+}

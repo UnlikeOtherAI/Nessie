@@ -33,7 +33,7 @@
         "Valitse <strong>Varoitukset</strong>-sivulta <strong>Vain lukemattomat</strong> nähdäksesi, mitä on jäljellä. Tyhjennä lukemattomat ilmoitukset yhdessä valitsemalla <strong>Merkitse kaikki luetuiksi</strong>. Kun vaihdat suodatinta, näet ensin uusimmat varoitukset. Kun merkitset kaikki ilmoitukset luetuiksi, lukemattomien ilmoitusten luettelo palaa ensimmäiselle sivulle. Jos näet lukemattomia ilmoituksia, voit merkitä ne kaikki luetuiksi, vaikka niiden määrä ei näy. Jos se ei onnistu, yritä uudelleen samassa luettelossa."
       ],
       "after": [
-        "Jos luet kaikki edellisen sivun hälytykset toisella laitteella, Nessie näyttää verkossa uusimmat lukemattomat hälytykset.",
+        "Jos luet kaikki edellisen sivun hälytykset toisella laitteella, Nessie näyttää verkossa uusimmat lukemattomat hälytykset. Mobiilisovelluksessa toisella laitteella lukemasi viimeisimmät ilmoitukset poistuvat lukemattomien ilmoitusten luettelosta sen päivittyessä.",
         "Lukemattomat keskustelut ja vastaukset löydät kohdasta <inbox>Saapuneet</inbox> <strong>Kanavien</strong> yläosasta. Katso toiminnot sivulta <conversations>keskustelujen lukeminen ja hallinta</conversations> ja ilmoitukset kohdasta <settings>Omat asetukset</settings>."
       ]
     },

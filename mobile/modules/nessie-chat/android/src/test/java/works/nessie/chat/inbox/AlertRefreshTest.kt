@@ -23,4 +23,19 @@ class AlertRefreshTest {
         assertEquals(8, merged.count)
         assertEquals(latest, paged.withLatestAlerts(latest, paged = false))
     }
+
+    @Test fun rowsReadElsewhereDoNotReappearBelowTheRefreshedPage() {
+        val latest = Feed(listOf(row("new"), row("two")), "third", 6)
+        val merged = paged.withLatestAlerts(latest, paged = true)
+        assertEquals(listOf("new", "two", "three"), merged.items.map { it.id })
+        assertEquals("fourth", merged.next)
+        val again = Feed(listOf(row("newer"), row("new")), "second", 7)
+        assertEquals(listOf("newer", "new", "two", "three"),
+            merged.withLatestAlerts(again, paged = true).items.map { it.id })
+    }
+
+    @Test fun disjointPageContinuesFromTheNewCursor() {
+        val latest = Feed(listOf(row("newer"), row("new")), "between", 12)
+        assertEquals(latest, paged.withLatestAlerts(latest, paged = true))
+    }
 }

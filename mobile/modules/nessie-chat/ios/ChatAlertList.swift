@@ -59,6 +59,17 @@ struct ChatAlertList {
   mutating func receive(_ request: Request, page: ChatValue, summary: ChatValue?) {
     guard current?.id == request.id else { return }
     let first = page["data"].items
+    if request.mode == .live, paged {
+      // The new first page replaces the whole prefix, including alerts
+      // read elsewhere. Only an overlapping boundary proves continuity.
+      if let boundary = first.last, let index = rows.firstIndex(where: { $0.id == boundary.id }),
+        index + 1 < rows.count {
+        rows.removeFirst(index + 1)
+      } else {
+        paged = false
+        if failedRead == .more { failedRead = nil }
+      }
+    }
     let meta = page["meta"]
     let next = meta["nextCursor"].text
     let hasMore = meta["hasMore"].yes && !next.isEmpty

@@ -33,7 +33,7 @@
         "Na stranici <strong>Upozorenja</strong> izaberite <strong>Samo nepročitano</strong> da biste videli šta je preostalo. Izaberite <strong>Označi sve kao pročitano</strong> da biste zajedno uklonili nepročitana upozorenja. Kad promenite filter, prvo se prikazuju najnovija upozorenja. Kada sva obaveštenja označite kao pročitana, lista nepročitanih obaveštenja vraća se na prvu stranicu. Ako vidite nepročitana obaveštenja, možete ih sve označiti kao pročitana čak i kad se njihov broj ne prikazuje. Ako ne uspete, pokušajte ponovo na istom spisku."
       ],
       "after": [
-        "Ako na drugom uređaju pročitate sva upozorenja sa prethodne stranice, Nessie na vebu prikazuje najnovija nepročitana upozorenja.",
+        "Ako na drugom uređaju pročitate sva upozorenja sa prethodne stranice, Nessie na vebu prikazuje najnovija nepročitana upozorenja. U mobilnoj aplikaciji nakon osvežavanja sa liste nepročitanih obaveštenja nestaju nedavna obaveštenja koja ste pročitali na drugom uređaju.",
         "Nepročitane razgovore i odgovore naći ćete u <inbox>Premnoj pošti</inbox> na vrhu <strong>Kanala</strong>. Za upravljanje pogledajte <conversations>čitanje i upravljanje razgovorima</conversations>, a za obaveštenja <settings>Vaše postavke</settings>."
       ]
     },
