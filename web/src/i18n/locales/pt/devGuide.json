@@ -411,7 +411,7 @@
   "t3Permissions": {
     "title": "Aprovar o T3 para correr num computador e importar o histórico do T3",
     "text": [
-      "Estes passos são para computadores Windows, a partir do separador <strong>Sessions</strong> do computador. Os pedidos vêm do Nessie Computer nessa máquina, por isso nada aparece enquanto ele não oferecer um."
+      "Estes passos são para computadores Windows, a partir do separador <strong>Sessions</strong> do computador. Os pedidos vêm do Nessie Computer nessa máquina, por isso nada aparece enquanto ele não oferecer um. Tem cinco minutos para confirmar e aprovar o pedido. A permissão termina assim que a revoga, mesmo que a data de validade original seja posterior."
     ],
     "steps": [
       "Abra o computador, escolha <strong>Sessions</strong> e escolha <strong>Permissão de execução do T3</strong>.",

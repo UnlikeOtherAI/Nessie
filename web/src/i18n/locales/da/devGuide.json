@@ -411,7 +411,7 @@
   "t3Permissions": {
     "title": "Godkend, at T3 må køre på en computer, og importér T3-historik",
     "text": [
-      "Disse trin gælder for Windows-computere, fra en computers fane <strong>Sessioner</strong>. Anmodningerne kommer fra Nessie Computer på maskinen, så intet vises, før den tilbyder en."
+      "Disse trin gælder for Windows-computere, fra en computers fane <strong>Sessioner</strong>. Anmodningerne kommer fra Nessie Computer på maskinen, så intet vises, før den tilbyder en. Du har fem minutter til at bekræfte og godkende anmodningen. Tilladelsen ophører straks, når du tilbagekalder den, selv om den oprindelige udløbsdato ligger senere."
     ],
     "steps": [
       "Åbn computeren, vælg <strong>Sessioner</strong>, og vælg <strong>T3-kørselstilladelse</strong>.",

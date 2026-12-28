@@ -411,7 +411,7 @@
   "t3Permissions": {
     "title": "Odobrite T3 da radi na računaru i uvezite T3 istoriju",
     "text": [
-      "Ovi koraci su za Windows računare, sa kartice <strong>Sesije</strong> računara. Zahteve šalje Nessie Computer na toj mašini, pa ništa nije prikazano dok on ne ponudi zahtev."
+      "Ovi koraci su za Windows računare, sa kartice <strong>Sesije</strong> računara. Zahteve šalje Nessie Computer na toj mašini, pa ništa nije prikazano dok on ne ponudi zahtev. Imate pet minuta da potvrdite i odobrite zahtev. Dozvola prestaje da važi čim je opozovete, čak i ako prvobitni rok ističe kasnije."
     ],
     "steps": [
       "Otvorite računar, izaberite <strong>Sesije</strong> i izaberite <strong>T3 dozvola za izvršavanje</strong>.",

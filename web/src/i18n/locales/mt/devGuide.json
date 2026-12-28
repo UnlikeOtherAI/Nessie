@@ -411,7 +411,7 @@
   "t3Permissions": {
     "title": "Approva lil T3 biex jaħdem fuq kompjuter, u importa l-istorja tal-T3",
     "text": [
-      "Dawn il-passi huma għal kompjuters Windows, mit-tab <strong>Sessions</strong> ta’ kompjuter. It-talbiet ġejjin minn Nessie Computer fuq dik il-magna, allura ma jidher xejn sakemm ma joffrix waħda."
+      "Dawn il-passi huma għal kompjuters Windows, mit-tab <strong>Sessions</strong> ta’ kompjuter. It-talbiet ġejjin minn Nessie Computer fuq dik il-magna, allura ma jidher xejn sakemm ma joffrix waħda. Għandek ħames minuti biex tikkonferma u tapprova t-talba. Il-permess jintemm hekk kif tirrevokah, anki jekk id-data oriġinali tal-iskadenza tkun aktar tard."
     ],
     "steps": [
       "Iftaħ il-kompjuter, agħżel <strong>Sessions</strong> u agħżel <strong>Permess tal-eżekuzzjoni T3</strong>.",

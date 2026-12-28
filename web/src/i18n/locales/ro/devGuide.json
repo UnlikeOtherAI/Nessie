@@ -411,7 +411,7 @@
   "t3Permissions": {
     "title": "Aprobați ca T3 să ruleze pe un computer și importați istoricul T3",
     "text": [
-      "Acești pași sunt pentru computerele Windows, din fila <strong>Sessions</strong> a unui computer. Cererile vin de la Nessie Computer de pe acea mașină, deci nu apare nimic până când nu oferă una."
+      "Acești pași sunt pentru computerele Windows, din fila <strong>Sessions</strong> a unui computer. Cererile vin de la Nessie Computer de pe acea mașină, deci nu apare nimic până când nu oferă una. Ai cinci minute să confirmi și să aprobi cererea. Permisiunea încetează imediat ce o revoci, chiar dacă data inițială de expirare este mai târziu."
     ],
     "steps": [
       "Deschideți computerul, alegeți <strong>Sessions</strong> și alegeți <strong>Permisiunea de execuție T3</strong>.",

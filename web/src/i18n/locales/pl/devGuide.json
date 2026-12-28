@@ -411,7 +411,7 @@
   "t3Permissions": {
     "title": "Zatwierdź działanie T3 na komputerze i zaimportuj historię T3",
     "text": [
-      "Te kroki dotyczą komputerów z Windows i wykonuje się je z karty <strong>Sessions</strong> komputera. Prośby pochodzą z Nessie Computer na tej maszynie, więc nic nie jest wymienione, dopóki nie zaproponuje ona prośby."
+      "Te kroki dotyczą komputerów z Windows i wykonuje się je z karty <strong>Sessions</strong> komputera. Prośby pochodzą z Nessie Computer na tej maszynie, więc nic nie jest wymienione, dopóki nie zaproponuje ona prośby. Na potwierdzenie i zatwierdzenie prośby masz pięć minut. Cofnięcie uprawnienia kończy jego ważność natychmiast, nawet jeśli pierwotny termin wygaśnięcia przypada później."
     ],
     "steps": [
       "Otwórz komputer, wybierz <strong>Sessions</strong> i wybierz <strong>Zgoda na wykonanie T3</strong>.",

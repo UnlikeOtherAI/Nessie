@@ -411,7 +411,7 @@
   "t3Permissions": {
     "title": "コンピューターでのT3の実行を承認し、T3の履歴を取り込む",
     "text": [
-      "これらの手順は、Windowsコンピューターで、そのコンピューターの<strong>セッション</strong>タブから行います。要求はそのマシン上のNessie Computerから届くため、Nessie Computerが要求を出すまで何も表示されません。"
+      "これらの手順は、Windowsコンピューターで、そのコンピューターの<strong>セッション</strong>タブから行います。要求はそのマシン上のNessie Computerから届くため、Nessie Computerが要求を出すまで何も表示されません。 リクエストの確認と承認は 5 分以内に済ませてください。当初の有効期限が先でも、許可を取り消すとその時点で無効になります。"
     ],
     "steps": [
       "コンピューターを開き、<strong>セッション</strong>を選んで、<strong>T3の実行許可</strong>を選びます。",

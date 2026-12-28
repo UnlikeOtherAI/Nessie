@@ -411,7 +411,7 @@
   "t3Permissions": {
     "title": "Autoriser T3 à tourner sur un ordinateur, et importer l’historique T3",
     "text": [
-      "Ces étapes concernent les ordinateurs Windows, depuis l’onglet <strong>Sessions</strong> d’un ordinateur. Les demandes viennent de Nessie Computer sur cette machine : rien n’apparaît tant qu’elle n’en propose pas."
+      "Ces étapes concernent les ordinateurs Windows, depuis l’onglet <strong>Sessions</strong> d’un ordinateur. Les demandes viennent de Nessie Computer sur cette machine : rien n’apparaît tant qu’elle n’en propose pas. Vous avez cinq minutes pour confirmer et approuver la demande. La révocation met fin à l’autorisation immédiatement, même si sa date d’expiration initiale est ultérieure."
     ],
     "steps": [
       "Ouvrez l’ordinateur, choisissez <strong>Sessions</strong> puis <strong>Autorisation d’exécution T3</strong>.",

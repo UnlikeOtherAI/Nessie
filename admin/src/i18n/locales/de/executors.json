@@ -310,6 +310,8 @@
     "doorway": "T3-Ausführungsberechtigung",
     "title": "T3 auf diesem Computer erlauben",
     "explanation": "Erteilen Sie dem geschützten Dienst dieses Computers für bis zu 24 Stunden die Berechtigung, T3-Aufgaben für Sie im ausgewählten Team auszuführen. Der Zugriff wird weiterhin für jede Aufgabe einzeln geprüft.",
+    "approvalDeadline": "Frist für die Genehmigung",
+    "originalExpiry": "Ursprüngliches Ablaufdatum der Berechtigung",
     "statusTitle": "Status der T3-Berechtigung",
     "scope": "Der geschützte Dienst dieses Computers benötigt eine aktive Berechtigung, um T3-Aufgaben für Sie in diesem Team auszuführen. Die Berechtigung gilt bis zu 24 Stunden. Der Zugriff wird für jede Aufgabe einzeln geprüft.",
     "candidates": "Verfügbare Anfragen",

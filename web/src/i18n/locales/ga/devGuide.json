@@ -411,7 +411,7 @@
   "t3Permissions": {
     "title": "Ceadaigh do T3 rith ar ríomhaire, agus stair T3 a allmhairiú",
     "text": [
-      "Tá na céimeanna seo do ríomhairí Windows, ó chluaisín <strong>Sessions</strong> an ríomhaire. Tagann na hiarratais ó Nessie Computer ar an meaisín sin, agus mar sin ní liostáiltear aon rud go dtairgeann sé ceann."
+      "Tá na céimeanna seo do ríomhairí Windows, ó chluaisín <strong>Sessions</strong> an ríomhaire. Tagann na hiarratais ó Nessie Computer ar an meaisín sin, agus mar sin ní liostáiltear aon rud go dtairgeann sé ceann. Tá cúig nóiméad agat chun an t-iarratas a dheimhniú agus a cheadú. Tagann deireadh leis an gcead a luaithe a chúlghaireann tú é, fiú má tá an dáta éaga bunaidh níos déanaí."
     ],
     "steps": [
       "Oscail an ríomhaire, roghnaigh <strong>Sessions</strong> agus roghnaigh <strong>T3 execution permission</strong>.",

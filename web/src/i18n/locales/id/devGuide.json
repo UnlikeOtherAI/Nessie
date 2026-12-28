@@ -411,7 +411,7 @@
   "t3Permissions": {
     "title": "Setujui T3 untuk berjalan di komputer, dan impor riwayat T3",
     "text": [
-      "Langkah-langkah ini untuk komputer Windows, dari tab <strong>Sesi</strong> milik komputer. Permintaannya datang dari Nessie Computer di mesin itu, jadi tidak ada yang tercantum sebelum mesin itu menawarkannya."
+      "Langkah-langkah ini untuk komputer Windows, dari tab <strong>Sesi</strong> milik komputer. Permintaannya datang dari Nessie Computer di mesin itu, jadi tidak ada yang tercantum sebelum mesin itu menawarkannya. Anda punya waktu lima menit untuk mengonfirmasi dan menyetujui permintaan. Izin langsung berakhir saat dicabut, meskipun waktu kedaluwarsa semula belum tiba."
     ],
     "steps": [
       "Buka komputer, pilih <strong>Sesi</strong>, lalu pilih <strong>Izin eksekusi T3</strong>.",

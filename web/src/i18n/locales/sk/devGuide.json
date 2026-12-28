@@ -411,7 +411,7 @@
   "t3Permissions": {
     "title": "Schválenie behu T3 na počítači a import histórie T3",
     "text": [
-      "Tieto kroky platia pre počítače s Windows, z karty <strong>Sedenia</strong> daného počítača. Žiadosti prichádzajú od Nessie Computer na tomto stroji, takže nič nie je vypísané, kým ich nepošle."
+      "Tieto kroky platia pre počítače s Windows, z karty <strong>Sedenia</strong> daného počítača. Žiadosti prichádzajú od Nessie Computer na tomto stroji, takže nič nie je vypísané, kým ich nepošle. Na potvrdenie a schválenie žiadosti máte päť minút. Odvolaním oprávnenia sa jeho platnosť okamžite skončí, aj keď pôvodný termín uplynie neskôr."
     ],
     "steps": [
       "Otvorte počítač, zvoľte <strong>Sedenia</strong> a zvoľte <strong>Oprávnenie na spustenie T3</strong>.",

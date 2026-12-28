@@ -411,7 +411,7 @@
   "t3Permissions": {
     "title": "T3 atļaujas darboties datorā un T3 vēstures importēšana",
     "text": [
-      "Šie soļi ir paredzēti Windows datoriem, no datora cilnes <strong>Sessions</strong>. Pieprasījumus nosūta Nessie Computer šajā mašīnā, tāpēc nekas nav uzskaitīts, kamēr tas nepiedāvā pieprasījumu."
+      "Šie soļi ir paredzēti Windows datoriem, no datora cilnes <strong>Sessions</strong>. Pieprasījumus nosūta Nessie Computer šajā mašīnā, tāpēc nekas nav uzskaitīts, kamēr tas nepiedāvā pieprasījumu. Jums ir piecas minūtes, lai datorā apstiprinātu pieprasījumu un piešķirtu atļauju. Atsaucot atļauju, tā zaudē spēku uzreiz, pat ja sākotnējais termiņš beidzas vēlāk."
     ],
     "steps": [
       "Atveriet datoru, izvēlieties <strong>Sessions</strong> un izvēlieties <strong>T3 execution permission</strong>.",

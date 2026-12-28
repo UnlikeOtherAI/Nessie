@@ -411,7 +411,7 @@
   "t3Permissions": {
     "title": "Miratoni që T3 të punojë në një kompjuter, dhe importoni historikun e T3",
     "text": [
-      "Këta hapa janë për kompjuterat Windows, nga skeda <strong>Sessions</strong> e kompjuterit. Kërkesat vijnë nga Nessie Computer në atë makinë, prandaj nuk shfaqet asgjë derisa ajo të ofrojë një."
+      "Këta hapa janë për kompjuterat Windows, nga skeda <strong>Sessions</strong> e kompjuterit. Kërkesat vijnë nga Nessie Computer në atë makinë, prandaj nuk shfaqet asgjë derisa ajo të ofrojë një. Keni pesë minuta për të konfirmuar dhe miratuar kërkesën. Leja bëhet e pavlefshme sapo ta revokoni, edhe nëse data fillestare e skadimit është më vonë."
     ],
     "steps": [
       "Hapni kompjuterin, zgjidhni <strong>Seancat</strong> dhe zgjidhni <strong>Leja e ekzekutimit të T3</strong>.",

@@ -411,7 +411,7 @@
   "t3Permissions": {
     "title": "Leiskite T3 veikti kompiuteryje ir perkelkite T3 istoriją",
     "text": [
-      "Šie žingsniai skirti Windows kompiuteriams, iš kompiuterio skirtuko <strong>Sessions</strong>. Užklausos ateina iš Nessie Computer tame kompiuteryje, todėl nieko nesimato, kol ji nepasiūlo užklausos."
+      "Šie žingsniai skirti Windows kompiuteriams, iš kompiuterio skirtuko <strong>Sessions</strong>. Užklausos ateina iš Nessie Computer tame kompiuteryje, todėl nieko nesimato, kol ji nepasiūlo užklausos. Prašymui patvirtinti ir jam pritarti turite penkias minutes. Atšauktas leidimas iš karto nustoja galioti, net jei pradinis galiojimo terminas baigiasi vėliau."
     ],
     "steps": [
       "Atidarykite kompiuterį, pasirinkite <strong>Sessions</strong> ir pasirinkite <strong>T3 vykdymo leidimas</strong>.",

@@ -411,7 +411,7 @@
   "t3Permissions": {
     "title": "Aprova T3 per executar-se en un ordinador i importa l’historial de T3",
     "text": [
-      "Aquests passos són per a ordinadors amb Windows, des de la pestanya <strong>Sessions</strong> d’un ordinador. Les sol·licituds arriben de Nessie Computer en aquella màquina, així que no es mostra res fins que n’ofereixi una."
+      "Aquests passos són per a ordinadors amb Windows, des de la pestanya <strong>Sessions</strong> d’un ordinador. Les sol·licituds arriben de Nessie Computer en aquella màquina, així que no es mostra res fins que n’ofereixi una. Teniu cinc minuts per confirmar i aprovar la sol·licitud. El permís deixa de ser vàlid quan el revoqueu, encara que la data de caducitat original sigui posterior."
     ],
     "steps": [
       "Obre l’ordinador, tria <strong>Sessions</strong> i tria <strong>Permís d’execució de T3</strong>.",

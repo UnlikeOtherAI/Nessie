@@ -411,7 +411,7 @@
   "t3Permissions": {
     "title": "Godkänn att T3 körs på en dator och importera T3-historik",
     "text": [
-      "Dessa steg gäller Windows-datorer, från datorns flik <strong>Sessioner</strong>. Begärandena kommer från Nessie Computer på den maskinen, så inget visas förrän den erbjuder en."
+      "Dessa steg gäller Windows-datorer, från datorns flik <strong>Sessioner</strong>. Begärandena kommer från Nessie Computer på den maskinen, så inget visas förrän den erbjuder en. Du har fem minuter på dig att bekräfta och godkänna begäran. Behörigheten upphör så snart du återkallar den, även om det ursprungliga utgångsdatumet ligger längre fram."
     ],
     "steps": [
       "Öppna datorn, välj <strong>Sessioner</strong> och välj <strong>T3-körbehörighet</strong>.",
