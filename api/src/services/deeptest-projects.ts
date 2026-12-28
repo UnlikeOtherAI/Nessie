@@ -1,3 +1,4 @@
+import { projectInTeamWhere } from '@nessie/db'
 import type { DeepTestReviewTrack } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { createProjectInTransaction } from '@nessie/team-admin'
@@ -145,6 +146,42 @@ export const listSecurityProjects = async (
 
   const people = await buildProjectMembersRoster(deps, ctx, rows)
   return { locked: false, projects, waiting: [], people }
+}
+
+/**
+ * The ordinary projects with a repository to review that this person may open, as Nessie last knew them.
+ * Their pages find them through the project itself, so only a program asks for the list.
+ */
+export const listOrdinaryReviewedProjects = async (
+  deps: DeepTestServiceDeps,
+  { actor, tenant, actionContext }: AuthorizedActionContext,
+) => {
+  const teamId = tenant.teamId ?? actionContext.teamId
+  if (!teamId) return []
+  const rows = await deps.prisma.project.findMany({
+    where: {
+      organizationId: tenant.organizationId, isSecurityProject: false, channelRoot: false,
+      deletedAt: null, archivedAt: null, deepTestRepository: { isNot: null },
+      AND: [projectInTeamWhere(teamId, actor.actorId)],
+    },
+    select: {
+      id: true, name: true,
+      deepTestRepository: { select: { repositoryHost: true, repositoryLabel: true, branch: true } },
+      deepTestReviews: {
+        orderBy: { startedAt: 'desc' }, take: 1, select: { state: true, startedAt: true, finishedAt: true },
+      },
+    },
+    orderBy: { createdAt: 'desc' },
+  })
+  const readable = await Promise.all(rows.map(async ({ id }) => (await deps.projectAccess?.(id))?.read === true))
+  return rows.filter((_, index) => readable[index]).map(({ deepTestRepository, deepTestReviews, id, name }) => ({
+    id, name,
+    repository: {
+      host: deepTestRepository!.repositoryHost, label: deepTestRepository!.repositoryLabel,
+      branch: deepTestRepository!.branch,
+    },
+    latestReview: deepTestReviews[0] ?? null,
+  }))
 }
 
 export const createSecurityProject = async (

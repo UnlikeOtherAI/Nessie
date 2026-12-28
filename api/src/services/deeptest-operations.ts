@@ -7,7 +7,7 @@ import { findingPath } from './deeptest-finding-ticket.js'
 import { addSecurityProjectMember, getFindingDetail, removeSecurityProjectMember } from './deeptest-findings.js'
 import { ignoreFindings, importFindings } from './deeptest-import.js'
 import { listReviewInference } from './deeptest-inference.js'
-import { createSecurityProject, listSecurityProjects } from './deeptest-projects.js'
+import { createSecurityProject, listOrdinaryReviewedProjects, listSecurityProjects } from './deeptest-projects.js'
 import { controlProjectReview, readProjectReport, requestProjectReport } from './deeptest-reports.js'
 import { getReviewProjectDetail } from './deeptest-review-detail.js'
 import { setReviewRepository, startProjectReview } from './deeptest-start.js'
@@ -32,7 +32,12 @@ const reviewPath = (project: { id: string; security: boolean }): string =>
   project.security ? `/projects/security/${project.id}` : `/projects/${project.id}/architecture`
 
 const OPERATIONS: Operations = {
-  project_list: ({ actor, requestId, service }) => listSecurityProjects(service, actor, requestId),
+  project_list: async ({ actor, requestId, service }) => {
+    const [ordinary, { projects, ...security }] = await Promise.all([
+      listOrdinaryReviewedProjects(service, actor), listSecurityProjects(service, actor, requestId),
+    ])
+    return { ordinary, security: projects, ...security }
+  },
 
   get: async ({ actor, requestId, service }, input) => {
     const [{ findings, coverage, ...detail }, inference] = await Promise.all([

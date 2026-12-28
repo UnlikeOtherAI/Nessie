@@ -60,6 +60,11 @@ operation there and both have it.
 | Nessie's own agents | `code_reviews_read` and `code_reviews_change`, in the **Code reviews** category of the tools catalogue. An assistant holds them in its owner's own chat; any other agent needs them granted. Both need the person to be there |
 | A program on the open page | WebMCP on the review page: read and open findings, ignore them, open the tickets dialog filled in |
 
+- `project_list` names the ordinary projects with a repository set for review as well as the security ones. Only a
+  program needs it: a person finds an ordinary project's review on the project itself.
+- `code_reviews_read` is loaded from the start of every turn a person is there for (`holdStartupTools`,
+  `startup-tools.ts`), and its description names `code_reviews_change`. Without it in sight, a real model asked what
+  a review found searched memory, documents and the board, and answered from whatever tickets there were.
 - An access token is never an argument. The person types it on the page; a program can only remove it.
 - Creating tickets for a program repeats batches for up to 8 seconds and then answers with `remaining`.
 - What an agent read in a security project stays with the person who asked (their own scope), not with the

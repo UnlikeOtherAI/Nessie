@@ -67,10 +67,18 @@ inWorld('a program reads a review, ignores findings and makes tickets of the res
   const call = programFor(w)
   const projectId = w.project.id
   const repository = { host: 'github', repository: 'northwind/orders', branch: 'main' }
+  assert.deepEqual((await call('project_list', {})).ordinary, [], 'nothing to review is set yet')
   assert.equal((await call('start', { projectId })).code, 'REPOSITORY_REQUIRED', 'a refusal is an answer, not an error')
   assert.equal((await call('start', { projectId, repository, inference: 'nessie' })).code, 'DEEPTEST_INFERENCE_UNAVAILABLE')
   assert.equal((await call('start', { projectId, repository, tracks: ['security'] })).code, 'SECURITY_PROJECT_REQUIRED')
   await call('start', { projectId, repository })
+  const [listed, ...others] = (await call('project_list', {})).ordinary as { id: string; repository: object; latestReview: object }[]
+  assert.deepEqual([listed?.id, listed?.repository, others],
+    [projectId, { host: 'github', label: 'northwind/orders', branch: 'main' }, []])
+  assert.ok(listed?.latestReview)
+  w.state.access = { read: false, change: false }
+  assert.deepEqual((await call('project_list', {})).ordinary, [], 'a project they may not open is not named')
+  w.state.access = { read: true, change: true }
 
   const list = await call('finding_list', { projectId, severities: ['high'], limit: 1 }) as unknown as {
     findings: { id: string; severity: string }[]; nextOffset: number; total: number }
@@ -108,6 +116,7 @@ inWorld('the person’s own assistant does the same for them, and nobody else th
   await prisma.project.update({ where: { id: projectId }, data: { isSecurityProject: true } })
   const secured = await ask('code_reviews_read', { action: 'get', projectId })
   assert.equal(secured.projectId, null, 'what a security project holds stays with the person asking')
-  assert.equal((await ask('code_reviews_read', { action: 'project_list' })).projectId, null)
+  const listed = await ask('code_reviews_read', { action: 'project_list' })
+  assert.deepEqual([listed.projectId, listed.result.ordinary], [null, []])
   await assert.rejects(ask('code_reviews_read', { action: 'get', projectId }, randomUUID()))
 })

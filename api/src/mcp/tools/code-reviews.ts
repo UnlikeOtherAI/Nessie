@@ -8,9 +8,10 @@ import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
 /** One tool for each operation in `CODE_REVIEW_INPUTS`: the words here, the work in `deeptest-operations`. */
 const TOOLS: Record<CodeReviewOperation, { title: string; description: string }> = {
   project_list: {
-    title: 'List security projects',
-    description: 'List the security projects this person may open, each with its repository, latest review and open problems. '
-      + 'locked means the person still has to verify their identity in Nessie. An ordinary project is found with nessie_project_list.',
+    title: 'List reviewed projects',
+    description: 'List the projects with code reviews this person may open: ordinary ones with a repository set, and security '
+      + 'projects with their open problems. locked means the person still has to verify their identity in Nessie to see the '
+      + 'security ones. A project never reviewed is found with nessie_project_list.',
   },
   get: {
     title: 'Read a project’s code reviews',
