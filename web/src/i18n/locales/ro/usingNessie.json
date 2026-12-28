@@ -29,7 +29,7 @@
         "Clopoțelul <strong>Alerts</strong> arată ce necesită atenția dvs., cum ar fi mențiuni, invitații și solicitări de aprobare. Pe un computer, selectați-l în bara de sus pentru a vedea alertele recente, apoi alegeți <strong>Show all</strong> pentru lista completă. Pe un telefon, accesați <strong>Channels</strong> și atingeți clopoțelul din antet pentru a deschide lista."
       ],
       "items": [
-        "Deschideți o alertă pentru a o marca ca citită și accesați articolul la care se referă.",
+        "Deschideți o alertă pentru a o marca ca citită și accesați articolul la care se referă. În aplicația pentru iOS, dacă alerta nu poate fi marcată drept citită, încercați din nou folosind butonul de sub ea.",
         "Pe pagina <strong>Alerts</strong>, alegeți <strong>Unread only</strong> pentru a vedea alertele necitite. Alegeți <strong>Mark all read</strong> pentru a le marca pe toate ca citite. Când schimbați filtrul, vedeți mai întâi cele mai recente alerte. Când marchezi toate alertele ca citite, lista alertelor necitite revine la prima pagină. Dacă vedeți alerte necitite, le puteți marca pe toate ca citite chiar dacă nu apare numărul lor. Dacă nu reușiți, încercați din nou din aceeași listă."
       ],
       "after": [

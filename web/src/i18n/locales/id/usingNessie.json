@@ -29,7 +29,7 @@
         "Lonceng <strong>Peringatan</strong> menampilkan hal yang memerlukan perhatian Anda, seperti penyebutan, undangan, dan permintaan persetujuan. Di komputer, pilih di bilah atas untuk melihat peringatan terbaru, lalu pilih <strong>Tampilkan semua</strong> untuk daftar lengkap. Di ponsel, buka <strong>Kanal</strong> lalu ketuk lonceng di tajuk untuk membuka daftar."
       ],
       "items": [
-        "Buka peringatan untuk menandainya sebagai telah dibaca dan pergi ke item yang dirujuknya.",
+        "Buka peringatan untuk menandainya sebagai telah dibaca dan pergi ke item yang dirujuknya. Di aplikasi iOS, jika peringatan tidak dapat ditandai sebagai sudah dibaca, coba lagi dengan tombol di bawahnya.",
         "Pilih <strong>Hanya belum dibaca</strong> di halaman <strong>Peringatan</strong> untuk melihat yang tersisa. Pilih <strong>Tandai semua telah dibaca</strong> untuk menghapus semua peringatan belum dibaca sekaligus. Saat Anda mengganti filter, peringatan terbaru ditampilkan lebih dulu. Jika Anda menandai semua pemberitahuan sebagai sudah dibaca, daftar pemberitahuan yang belum dibaca kembali ke halaman pertama. Jika ada pemberitahuan yang belum dibaca, Anda dapat menandai semuanya sebagai sudah dibaca meskipun jumlahnya tidak terlihat. Jika gagal, coba lagi dari daftar yang sama."
       ],
       "after": [

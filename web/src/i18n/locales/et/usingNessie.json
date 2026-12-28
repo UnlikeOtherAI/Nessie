@@ -29,7 +29,7 @@
         "<strong>Alerts</strong>-i kell näitab tähelepanu vajavat, näiteks mainimisi, kutseid ja heakskiidupäringuid. Arvutis vali see ülaribalt, et näha hiljutisi hoiatusi, ja seejärel täieliku loendi jaoks <strong>Show all</strong>. Telefonis mine jaotisse <strong>Channels</strong> ja ava loend, puudutades päises kella."
       ],
       "items": [
-        "Ava hoiatus, et märkida see loetuks ja minna selle viidatud üksuse juurde.",
+        "Ava hoiatus, et märkida see loetuks ja minna selle viidatud üksuse juurde. Kui iOS-i rakenduses ei saa teadet loetuks märkida, proovi uuesti teate all oleva nupu abil.",
         "Järelejäänu nägemiseks vali lehel <strong>Alerts</strong> <strong>Unread only</strong>. Kõigi lugemata hoiatuste korraga eemaldamiseks vali <strong>Mark all read</strong>. Filtri vahetamisel kuvatakse kõigepealt uusimad teavitused. Kui märgid kõik teavitused loetuks, naaseb lugemata teavituste loend esimesele lehele. Kui näed lugemata teavitusi, saad need kõik loetuks märkida ka siis, kui nende arvu ei kuvata. Kui see ei õnnestu, proovi samas loendis uuesti."
       ],
       "after": [

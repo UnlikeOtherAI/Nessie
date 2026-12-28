@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "ios",
+  "title": "Retry marking a single alert as read",
+  "changes": [
+    "If an alert stays unread after a failed request, tap Retry below it. The app marks just that alert without opening its destination again."
+  ]
+}
