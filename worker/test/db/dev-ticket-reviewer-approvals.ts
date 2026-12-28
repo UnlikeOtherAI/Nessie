@@ -53,6 +53,9 @@ export function registerReviewerApprovalTests(fixture: () => { ctx: Parent; seed
     assert.equal(f.sentAnswers.size, 0)
     assert.equal(f.classificationInputs.length, 0)
     f.remote.queued = randomUUID()
+    await assert.rejects(runDevThread('dev_thread_publish', { sessionId: f.sessionId, head: 'a'.repeat(40) },
+      f.ctx, f.connect, f.routes, async () => assert.fail('must not publish ahead of queued work')),
+    /follow-up queued/)
     await f.check()
     assert.equal((await readWriter(f.prisma, f.sessionId))?.lastRunId, f.remote.latest)
     assert.equal((await f.query()).find(row => row.id === child.id)?.status, 'human')

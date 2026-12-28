@@ -16,8 +16,8 @@ const denied = () => new Error('Recheck the confirmed T3 move, settled destinati
 // The send was overtaken by a move. T3 already settled the destination before
 // Nessie could follow it. Only the ticket agent can confirm the original's
 // retirement. Preserve delivery as unknown and never reopen or send to either end.
-export async function recordSettledMove(ctx: BuiltinToolRuntimeContext, deps: Discovery,
-  client: DevT3Client, input: { pullRequestUrl: string; head: string; settlementRef?: string } | null, host = publisher) {
+export async function recordSettledMove(ctx: BuiltinToolRuntimeContext, deps: Discovery, client: DevT3Client,
+  input: { pullRequestUrl: string; head: string; settlementRef?: string } | null, host = publisher) {
   const { writer, link, db, triggerId, readRoutes, encryption, ownerUserId } = deps
   const { pendingTurn, taskId, workId } = writer
   const threadId = link.threadId
@@ -70,7 +70,8 @@ export async function recordSettledMove(ctx: BuiltinToolRuntimeContext, deps: Di
   if (![url, live].some(u => u.toLowerCase() === input.pullRequestUrl.toLowerCase())) throw denied()
   const decision = digest(['settled-move:1', writer.id, workId, writer.assignmentRevision, writer.generation,
     pendingTurn, writer.intent.grant, writer.intent.policy, link.credentialDigest, c.token, page.thread.settledAt,
-    source.settled, source.settledAt ?? null, pullLinks(source), pullLinks(page.thread), number, input.head, mergeCommit])
+    source.settled, source.settledAt ?? null, pullLinks(source), pullLinks(page.thread),
+    number, input.head, mergeCommit])
   const settlementRef = importReference(decision)
   await authorize()
   if (!input.settlementRef) return { sessionId: writer.id, number, head: input.head, mergeCommit, settlementRef,

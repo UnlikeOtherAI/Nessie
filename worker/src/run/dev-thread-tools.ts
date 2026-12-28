@@ -221,6 +221,12 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
     }
     const stray = delivery && strayBranch(writer, page.thread)
     if (stray) throw new Error(stray)
+    if (writer.lastRunId && sessionMovedOn(writer, page.thread) && page.thread.activeRunId === writer.lastRunId
+      && page.recentRuns?.some(run => run.runId === page.thread.latestRunId
+        && run.status === 'queued' && !run.startedAt)) {
+      throw new Error('The writer is still working with a follow-up queued. Wait for the next ticket wake. '
+        + 'Do not retry, recover, interrupt or replace this session.')
+    }
     if (!page.thread.worktreePath || delivery && page.thread.branch !== writer.branch
       || page.thread.providerInstanceId !== writer.intent.provider || page.thread.model !== writer.intent.choice.model
       || sessionMovedOn(writer, page.thread)) {
