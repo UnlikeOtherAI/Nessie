@@ -17,7 +17,7 @@
 // - 42 two teams: a section each, named for its team;
 // - 43 the app page in each state with About's groups, Refresh and Sync as me
 //   pressed, and the Agents tab's Choose tools and where it lands;
-// - 44 Clients › CRM settings under a saved DeepCRM choice;
+// - 44 Customer records to the team's DeepCRM connection, tool grants and sync;
 // - 45 the approval card for each viewer, decided and pending, and on a phone;
 // - 46 a DeepCRM deploy redrawing the open section from one realtime frame;
 // - 47 a DeepCRM run's thought process: each step in words, no arguments.
