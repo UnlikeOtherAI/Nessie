@@ -204,7 +204,8 @@
       "<strong>… can use this</strong>, me emrin e agjentit — agjenti e di që aftësia ekziston dhe e hap kur e kërkon një detyrë.",
       "<strong>Read it at the start of every task</strong> — agjenti merr faqen kryesore të aftësisë në fillim të çdo detyre. Një aftësi mund të ketë më shumë faqe. Agjentit i thuhen emrat e tyre dhe lexon një faqe vetëm kur e kërkon detyra."
     ],
-    "note": "Prandaj një aftësi që lexohet në fillim të çdo detyre duhet të mbajë në faqen kryesore çfarë i duhet çdo detyre. Nëse një aftësi e caktuar të lexohet në fillim të çdo detyre tërhiqet, agjenti nuk mund të nisë detyrë derisa të publikohet përsëri. Nëse faqet kryesore të këtyre aftësive së bashku janë shumë të gjata për t’u futur pranë detyrës, agjenti lexon ato që nuk u futën para se të nisë punën."
+    "note": "Prandaj një aftësi që lexohet në fillim të çdo detyre duhet të mbajë në faqen kryesore çfarë i duhet çdo detyre. Nëse një aftësi e caktuar të lexohet në fillim të çdo detyre tërhiqet, agjenti nuk mund të nisë detyrë derisa të publikohet përsëri. Nëse faqet kryesore të këtyre aftësive së bashku janë shumë të gjata për t’u futur pranë detyrës, agjenti lexon ato që nuk u futën para se të nisë punën.",
+    "publish": "Kur ruani faqen e një aftësie, përditësohet i njëjti draft. Agjentët vazhdojnë të përdorin versionin e publikuar. Një mjet MCP i çiftuar mund të kërkojë publikimin. Hyni në llogari, shqyrtoni versionin e kontrolluar dhe miratojeni për ta publikuar."
   },
   "access": {
     "title": "Zgjidhni çfarë mund të përdorë",

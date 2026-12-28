@@ -21,7 +21,8 @@
   "lifecycle": {
     "title": "Bagaimana pekerjaan bergerak dari ide ke rilis terverifikasi",
     "text": [
-      "Agen CTO bekerja paling baik ketika mengikuti satu siklus yang jelas alih-alih langsung menyunting kode. Anda tetap memegang kendali atas arah produk, penggabungan berisiko, dan aturan jangka panjang; agen menangani penemuan, implementasi, pemeriksaan, dan persiapan tinjauan."
+      "Agen CTO bekerja paling baik ketika mengikuti satu siklus yang jelas alih-alih langsung menyunting kode. Anda tetap memegang kendali atas arah produk, penggabungan berisiko, dan aturan jangka panjang; agen menangani penemuan, implementasi, pemeriksaan, dan persiapan tinjauan.",
+      "Satu tiket dapat mengendalikan beberapa sesi T3. Tiket lain dapat memantau statusnya. Setiap jam, Nessie memeriksa apakah pekerjaan yang sedang berjalan terlambat atau ada sesi yang penutupannya belum dikonfirmasi. Permintaan izin dapat memicu pemeriksaan lebih awal. Tindakan yang dilindungi memerlukan persetujuan pemilik koneksi."
     ],
     "legend": [
       "<strong>Ide & Tanya Mendalam</strong>: uji permintaan awal dengan pertanyaan singkat dan terfokus sebelum siapa pun menulis kode.",

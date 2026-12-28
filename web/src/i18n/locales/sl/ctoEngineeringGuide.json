@@ -21,7 +21,8 @@
   "lifecycle": {
     "title": "Kako delo poteka od ideje do preverjene izdaje",
     "text": [
-      "CTO agent deluje najbolje, ko sledi eni jasni zanki, namesto da takoj začne spreminjati kodo. Vi vodite smer izdelka, tvegana združevanja in dolgoročna pravila; agent pa opravlja raziskovanje, izvedbo, preverjanja in pripravo pregleda."
+      "CTO agent deluje najbolje, ko sledi eni jasni zanki, namesto da takoj začne spreminjati kodo. Vi vodite smer izdelka, tvegana združevanja in dolgoročna pravila; agent pa opravlja raziskovanje, izvedbo, preverjanja in pripravo pregleda.",
+      "En zahtevek lahko nadzoruje več sej T3. Drugi zahtevki lahko spremljajo njihovo stanje. Nessie vsako uro preveri, ali delo zamuja in ali manjkajo potrdila o zaključku sej. Zahteva za dovoljenje lahko sproži zgodnejše preverjanje. Zaščitena dejanja mora odobriti lastnik povezave."
     ],
     "legend": [
       "<strong>Ideja in preverjanje</strong>: preizkusite grobo zahtevo s kratkimi, usmerjenimi vprašanji, preden kdo napiše kodo.",

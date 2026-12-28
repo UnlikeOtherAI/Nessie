@@ -204,7 +204,8 @@
       "<strong>… può usarla</strong>, con il nome dell’agente — l’agente sa che la competenza esiste e la apre quando un’attività ne ha bisogno.",
       "<strong>Leggerla all’inizio di ogni attività</strong> — l’agente riceve la pagina principale della competenza all’inizio di ogni attività. Una competenza può avere altre pagine. All’agente vengono dati i loro nomi e legge una pagina solo quando l’attività ne ha bisogno."
     ],
-    "note": "Quindi una competenza letta all’inizio di ogni attività dovrebbe avere nella pagina principale ciò che serve a ogni attività. Se una competenza impostata per essere letta all’inizio di ogni attività viene ritirata, l’agente non può iniziare alcuna attività finché non viene pubblicata di nuovo. Se le pagine principali di queste competenze insieme sono troppo lunghe per stare accanto all’attività, l’agente legge quelle rimaste fuori prima di iniziare a lavorare."
+    "note": "Quindi una competenza letta all’inizio di ogni attività dovrebbe avere nella pagina principale ciò che serve a ogni attività. Se una competenza impostata per essere letta all’inizio di ogni attività viene ritirata, l’agente non può iniziare alcuna attività finché non viene pubblicata di nuovo. Se le pagine principali di queste competenze insieme sono troppo lunghe per stare accanto all’attività, l’agente legge quelle rimaste fuori prima di iniziare a lavorare.",
+    "publish": "Quando salvi la pagina di una competenza, aggiorni la stessa bozza. Gli agenti continuano a usare la versione pubblicata. Uno strumento MCP abbinato può richiedere la pubblicazione. Accedi, esamina la versione verificata e approvala per pubblicarla."
   },
   "access": {
     "title": "Scegliere cosa può usare",
