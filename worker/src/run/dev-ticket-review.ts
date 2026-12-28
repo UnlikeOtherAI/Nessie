@@ -7,7 +7,7 @@ import type { DevThreadLink, PrismaClient } from '@prisma/client'
 import { deliveryReceipt, invalidateReview, reviewBlocksDelivery, sha } from './ticket-work-delivery.js'
 import { currentWriter, readWriter, type TicketWriter } from './dev-ticket-writer.js'
 import { trackDevUsageThread } from '@nessie/executor-manage'
-import { t3GroupStateOf } from './dev-project-group.js'
+import { keepAwake, t3GroupStateOf } from './dev-project-group.js'
 import { choiceScope, digest, providersFor, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { devT3ChoiceId, type DevT3Client } from '@nessie/mcp-manage'
 import { bestAccount, exhausted, monitorProvider, writerAccountReadings } from './dev-ticket-accounts.js'
@@ -121,8 +121,9 @@ export async function reviewTicket(db: PrismaClient, writer: TicketWriter, link:
     role: 'reviewer' })
   // A separate reviewer starts next to its writer. After that it stays wherever a person puts it.
   const placed = t3GroupStateOf(link)
-  if (mayGroup && first && placed?.choice === 'grouped' && placed.threadId === writer.sessionId) {
-    await client.organizeThread(launched.threadId, { action: 'group', group: placed.group }).catch(() => undefined)
+  if (mayGroup && first && placed?.choice === 'grouped' && await client.offersGroups().catch(() => false)) {
+    await client.organizeThread(launched.threadId, { action: 'group', group: placed.group })
+      .then(() => keepAwake(client, launched.threadId)).catch(() => undefined)
   }
   const page = await client.read(launched.threadId, { beforePosition: Number.MAX_SAFE_INTEGER, limit: 100 })
   const run = page.recentRuns?.find(r => r.runId === launched.runId)

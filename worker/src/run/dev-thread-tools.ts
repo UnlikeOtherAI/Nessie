@@ -127,8 +127,9 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       ownerUserId: auth.ownerUserId, encryption: ctx.executorCommandEncryptionSecret }
     ctx.consumedSources.addHostOutputScope(launchConversationScope(ctx.channel.id))
     if (name === 'dev_thread_recover' && relink.success) {
-      return relinkImport(ctx, deps, relink.data.importRef ?? relink.data.importToken!,
+      const relinked = await relinkImport(ctx, deps, relink.data.importRef ?? relink.data.importToken!,
         relink.data.settleOnly, relink.data.followUp, host)
+      return 'readOnly' in relinked ? relinked : withProjectGroup(relinked, ctx, connect, readRoutes, host)
     }
     if (writer.pendingTurn && !ended && !read?.importRef && !read?.importToken) {
       const origin = await connect(prisma, deps.resolver, auth.organizationId, auth.env.instanceId, auth.triggerId)

@@ -23,7 +23,7 @@ import { projectInTeamWhere } from '@nessie/db'
 import { liveDevThreadStates } from '@nessie/executor-manage'
 import {
   createMcpSecretResolver, DevT3Error, DevT3Refusal, devT3Connection, devThreadGrantees, observeDevThread, t3TurnBusy,
-  activeTicketTurn, queuedBehindWriter, ticketChildApprovals, ticketTimeline, type SecretResolver,
+  activeTicketTurn, queuedBehindWriter, saveT3GroupState, ticketChildApprovals, ticketTimeline, type SecretResolver,
 } from '@nessie/mcp-manage'
 import { TicketChangedStoredConfigSchema, type TicketTriggerDeliveryPayload } from '@nessie/schemas'
 import { lockTicketForWork } from '@nessie/team-admin'
@@ -232,7 +232,7 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
   if ((awaiting || childApproval) && writer && !coordinated) {
     coordinated = await ensureQuestionQueue(db, writer, link, routes)
   }
-  const { snapshot, requestIds } = observeDevThread(link, writer
+  const { snapshot, groupState, requestIds } = observeDevThread(link, writer
     ? { ...page, items: page.items.filter(item => item.runId === writer.lastRunId) } : page)
   const protectedKeys: string[] = []
   let deliveryPending = false
@@ -319,6 +319,7 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
         : raw.nextPosition ?? link.pollPosition,
     } })
     if (!updated.count) return
+    if (groupState && !unresolved) await saveT3GroupState(tx, link, groupState)
     if (writer && children.size) await rememberTicketChildren(tx, writer, link, children, history?.remote)
     if (historyOnly) return
     const active = writer && coordinated ? await coordinationSession(tx, writer) : null

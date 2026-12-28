@@ -105,8 +105,9 @@ export async function ticketReferences(ctx: BuiltinToolRuntimeContext, raw: unkn
         // This is an instruction to check, independent of whether a private copy even exists.
         checkImports: !!writer.releasedAt && !writer.workUnitId && !!writer.prNumber && !writer.intent.importSuccessor,
         transferredToFollowUp: !!writer.intent.importSuccessor,
-        ...(mayGroupDevThreads(ctx.resolvedBuiltinToolIds) && !writer.releasedAt && !observed?.archived
-          && !observed?.settled && projectGroupPending(link) ? { projectGroupPending: true } : {}),
+        ...(mayGroupDevThreads(ctx.resolvedBuiltinToolIds) && !writer.releasedAt && !writer.withdrawnAt
+          && !observed?.archived && !observed?.settled && projectGroupPending(link)
+          ? { projectGroupPending: true } : {}),
         workUnitId: writer.workUnitId, pullRequest: writer.prNumber } : {}) })
   }
   return { sessions, ...(rows.length > 16 ? { after: rows[15]!.id } : {}) }
