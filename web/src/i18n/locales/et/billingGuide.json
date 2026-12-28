@@ -11,7 +11,7 @@
     "steps": [
       "Organisatsiooni omaniku või administraatorina ava <strong>Credits and billing</strong>. Kui küsitakse, määra <strong>Billing region</strong>. See määrab valuuta ja seda ei saa hiljem muuta.",
       "Kontrolli jaotist <strong>Your plan</strong>, et näha hinda, mida arveldatakse eraldi ja milliseid toiminguid saad teha. Kui küsitakse <strong>Seats to purchase</strong>, sisesta enne jätkamist kohtade arv.",
-      "Kaardi lisamiseks või makse kinnitamiseks järgi saadaolevat maksetoimingut. Naasmisel oota, kuni Nessie makse üle kontrollib. Kui vaja uut kontrolli, kasuta <strong>Check again</strong>."
+      "Kaardi lisamiseks või makse kinnitamiseks järgi saadaolevat maksetoimingut. Naasmisel oota, kuni Nessie makse üle kontrollib. Kui vaja uut kontrolli, kasuta <strong>Check again</strong>. Kui kontroll ebaõnnestub, kaovad varasemad maksejuhised. Kui ebaõnnestub ainult saldo uuendamine, on maksekinnitus endiselt nähtav."
     ],
     "after": [
       "Kui kasutad Nessie App Store'i versiooni, ava maksete tegemiseks oma meeskond veebibrauseris."

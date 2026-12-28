@@ -11,7 +11,7 @@
     "steps": [
       "Som organisasjonseier eller administrator åpner du <strong>Kreditter og betaling</strong>. Hvis du blir spurt, angir du <strong>Faktureringsregion</strong>. Dette angir valutaen og kan ikke endres senere.",
       "Sjekk <strong>Din plan</strong> for prisen, hva som faktureres separat og hvilke handlinger du kan utføre. Hvis den spør etter <strong>Plasser å kjøpe</strong>, angir du antallet plasser før du fortsetter.",
-      "Følg den tilgjengelige betalingshandlingen for å legge til et kort eller godkjenne betalingen. Når du kommer tilbake, venter du på at Nessie kontrollerer betalingen. Bruk <strong>Kontroller igjen</strong> hvis den trenger en ny kontroll."
+      "Følg den tilgjengelige betalingshandlingen for å legge til et kort eller godkjenne betalingen. Når du kommer tilbake, venter du på at Nessie kontrollerer betalingen. Bruk <strong>Kontroller igjen</strong> hvis den trenger en ny kontroll. Hvis kontrollen mislykkes, forsvinner de tidligere betalingsinstruksjonene. Hvis bare oppdateringen av saldoen mislykkes, er betalingsbekreftelsen fortsatt synlig."
     ],
     "after": [
       "Hvis du bruker en App Store-versjon av Nessie, åpner du teamet ditt i en nettleser for å betale."

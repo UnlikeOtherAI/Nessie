@@ -11,7 +11,7 @@
     "steps": [
       "Būdami organizacijos savininku ar administratoriumi atidarykite <strong>Kreditai ir atsiskaitymai</strong>. Jei prašoma, nustatykite <strong>Atsiskaitymų regioną</strong>. Tai nustato valiutą ir vėliau negali būti pakeista.",
       "Patikrinkite <strong>Jūsų planas</strong>, kad pamatytumėte kainą, kas apmokestinama atskirai ir kokius veiksmus galite atlikti. Jei prašoma <strong>Pirktinų vietų</strong>, prieš tęsdami įveskite vietų skaičių.",
-      "Atlikite siūlomą mokėjimo veiksmą, kad pridėtumėte kortelę arba patvirtintumėte mokėjimą. Grįžę palaukite, kol Nessie patikrins mokėjimą. Jei reikia dar vieno patikrinimo, pasirinkite <strong>Patikrinti dar kartą</strong>."
+      "Atlikite siūlomą mokėjimo veiksmą, kad pridėtumėte kortelę arba patvirtintumėte mokėjimą. Grįžę palaukite, kol Nessie patikrins mokėjimą. Jei reikia dar vieno patikrinimo, pasirinkite <strong>Patikrinti dar kartą</strong>. Jei patikra nepavyksta, ankstesni mokėjimo nurodymai dingsta. Jei nepavyksta atnaujinti tik likučio, mokėjimo patvirtinimas lieka matomas."
     ],
     "after": [
       "Jei naudojate Nessie versiją iš App Store, mokėjimams atlikti atidarykite komandą interneto naršyklėje."

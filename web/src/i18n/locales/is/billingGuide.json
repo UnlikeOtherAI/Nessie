@@ -11,7 +11,7 @@
     "steps": [
       "Sem eigandi eða stjórnandi fyrirtækis skaltu opna <strong>Credits and billing</strong>. Ef beðið er um það skaltu stilla <strong>Billing region</strong>. Þetta stillir gjaldmiðilinn og er ekki hægt að breyta síðar.",
       "Athugaðu <strong>Your plan</strong> fyrir verðið, hvað er rukkað sérstaklega og hvaða aðgerðir þú getur framkvæmt. Ef beðið er um <strong>Seats to purchase</strong> skaltu slá inn fjölda sæta áður en þú heldur áfram.",
-      "Fylgdu tiltækri greiðsluaðgerð til að bæta við korti eða samþykkja greiðsluna. Þegar þú kemur aftur skaltu bíða eftir að Nessie athugi greiðsluna. Notaðu <strong>Check again</strong> ef það þarf að athuga aftur."
+      "Fylgdu tiltækri greiðsluaðgerð til að bæta við korti eða samþykkja greiðsluna. Þegar þú kemur aftur skaltu bíða eftir að Nessie athugi greiðsluna. Notaðu <strong>Check again</strong> ef það þarf að athuga aftur. Ef athugunin mistekst hverfa fyrri greiðsluleiðbeiningar. Ef aðeins uppfærsla á stöðunni mistekst sérðu greiðslustaðfestinguna áfram."
     ],
     "after": [
       "Ef þú notar App Store-útgáfu Nessie skaltu opna teymið þitt í vafra til að greiða."

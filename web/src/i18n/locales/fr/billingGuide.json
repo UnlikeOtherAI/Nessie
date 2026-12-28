@@ -11,7 +11,7 @@
     "steps": [
       "En tant que propriétaire ou administrateur d'organisation, ouvrez <strong>Crédits et facturation</strong>. Si demandé, définissez la <strong>Région de facturation</strong>. Cela définit la devise et ne peut pas être modifiée ensuite.",
       "Vérifiez <strong>Votre plan</strong> pour le prix, ce qui est facturé séparément et les actions que vous pouvez prendre. Si cela demande <strong>Places à acheter</strong>, saisissez le nombre de places avant de continuer.",
-      "Suivez l'action de paiement disponible pour ajouter une carte ou approuver le paiement. Au retour, attendez que Nessie vérifie le paiement. Utilisez <strong>Vérifier à nouveau</strong> s'il en a besoin d'une autre vérification."
+      "Suivez l'action de paiement disponible pour ajouter une carte ou approuver le paiement. Au retour, attendez que Nessie vérifie le paiement. Utilisez <strong>Vérifier à nouveau</strong> s'il en a besoin d'une autre vérification. Si la vérification échoue, les instructions de paiement précédentes disparaissent. Si seule la mise à jour du solde échoue, la confirmation de paiement reste visible."
     ],
     "after": [
       "Si vous utilisez une version App Store de Nessie, ouvrez votre équipe dans un navigateur web pour effectuer des paiements."

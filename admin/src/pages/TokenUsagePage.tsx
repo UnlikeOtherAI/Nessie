@@ -92,10 +92,8 @@ export const BillingPage = () => {
                   {purchaseStatus?.message ?? t(paymentRefresh.status === 'failed' ? 'checkout.refreshFailed'
                     : paymentRefresh.status === 'refreshed' ? 'checkout.refreshed' : 'checkout.refreshing')}
                 </p>
-                {purchaseStatus && (paymentRefresh.status === 'failed'
-                  || paymentRefresh.status === 'purchaseProjectionRefreshFailed') && (
-                  <p className="mt-1 text-sm">{t(paymentRefresh.status === 'purchaseProjectionRefreshFailed'
-                    ? 'checkout.detailsRefreshFailed' : 'checkout.refreshFailed')}</p>
+                {purchaseStatus && paymentRefresh.status === 'purchaseProjectionRefreshFailed' && (
+                  <p className="mt-1 text-sm">{t('checkout.detailsRefreshFailed')}</p>
                 )}
                 <div className="mt-3 flex flex-wrap gap-2">
                   {/* An App Store app sells nothing, so it never resumes a payment either. */}

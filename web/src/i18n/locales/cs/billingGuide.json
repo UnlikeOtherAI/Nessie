@@ -11,7 +11,7 @@
     "steps": [
       "Jako vlastník nebo administrátor organizace otevřete <strong>Kredity a fakturace</strong>. Pokud budete vyzváni, nastavte <strong>Oblast fakturace</strong>. Tím určíte měnu a později ji už nelze změnit.",
       "V části <strong>Váš plán</strong> zkontrolujte cenu, co se účtuje zvlášť a jaké akce můžete provést. Pokud se zobrazí <strong>Počet míst k zakoupení</strong>, zadejte počet míst, než budete pokračovat.",
-      "Použijte dostupnou platební akci k přidání karty nebo schválení platby. Po návratu počkejte, až Nessie platbu zkontroluje. Pokud je potřeba další kontrola, použijte <strong>Zkontrolovat znovu</strong>."
+      "Použijte dostupnou platební akci k přidání karty nebo schválení platby. Po návratu počkejte, až Nessie platbu zkontroluje. Pokud je potřeba další kontrola, použijte <strong>Zkontrolovat znovu</strong>. Když se ověření nezdaří, předchozí pokyny k platbě zmizí. Pokud se nepodaří aktualizovat jen zůstatek, potvrzení o platbě zůstane viditelné."
     ],
     "after": [
       "Používáte-li verzi Nessie z App Storu, otevřete svůj tým ve webovém prohlížeči a proveďte platbu."

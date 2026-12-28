@@ -11,7 +11,7 @@
     "steps": [
       "Kot lastnik ali skrbnik organizacije odprite <strong>Krediti in obračunavanje</strong>. Če ste pozvani, nastavite <strong>Območje obračunavanja</strong>. To določi valuto in ga pozneje ni mogoče spremeniti.",
       "V razdelku <strong>Vaš paket</strong> preverite ceno, kaj se zaračuna posebej in katera dejanja lahko izvedete. Če vas pozove k <strong>Številu sedežev za nakup</strong>, pred nadaljevanjem vnesite število sedežev.",
-      "Sledite razpoložljivemu plačilnemu dejanju, da dodate kartico ali odobrite plačilo. Po vrnitvi počakajte, da Nessie preveri plačilo. Če je potrebna nova preverba, uporabite <strong>Preveri znova</strong>."
+      "Sledite razpoložljivemu plačilnemu dejanju, da dodate kartico ali odobrite plačilo. Po vrnitvi počakajte, da Nessie preveri plačilo. Če je potrebna nova preverba, uporabite <strong>Preveri znova</strong>. Če preverjanje ne uspe, prejšnja navodila za plačilo izginejo. Če ne uspe samo posodobitev stanja, potrdilo o plačilu ostane vidno."
     ],
     "after": [
       "Če uporabljate različico Nessie iz trgovine App Store, za plačila odprite svojo ekipo v spletnem brskalniku."

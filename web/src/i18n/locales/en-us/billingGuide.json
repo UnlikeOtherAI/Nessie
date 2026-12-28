@@ -11,7 +11,7 @@
     "steps": [
       "As an organization owner or admin, open <strong>Credits and billing</strong>. If asked, set the <strong>Billing region</strong>. This sets the currency and cannot be changed later.",
       "Check <strong>Your plan</strong> for the price, what is charged separately and the actions you can take. If it asks for <strong>Seats to purchase</strong>, enter the number of seats before continuing.",
-      "Follow the available payment action to add a card or approve the payment. On return, wait for Nessie to check the payment. Use <strong>Check again</strong> if it needs another check."
+      "Follow the available payment action to add a card or approve the payment. On return, wait for Nessie to check the payment. Use <strong>Check again</strong> if it needs another check. If the check fails, the previous payment instructions disappear. If only the balance update fails, you can still see the payment confirmation."
     ],
     "after": [
       "If you are using an App Store version of Nessie, open your team in a web browser to make payments."
