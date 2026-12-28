@@ -18,7 +18,7 @@ import type { Request } from '../../src/run/dev-ticket-pull-request.js'
 import { pullRequestMarker, readWriter } from '../../src/run/dev-ticket-writer.js'
 import type { WorkspaceReader } from '../../src/run/dev-ticket-workspace.js'
 import type { createMockHost, MockThread } from './dev-ticket-migration-host.js'
-import { checkRetiredMove, checkSettledRetirement } from './dev-ticket-move-guards.js'
+import { checkIdleMoveEvidence, checkRetiredMove, checkSettledRetirement } from './dev-ticket-move-guards.js'
 import { checkRetiredSessions } from './dev-ticket-legacy-retirement.js'
 import { newTask, ticketWorkToolContext, type seedTicketWork } from './ticket-work-fixture.js'
 
@@ -72,6 +72,7 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
   const final = 'b5461f4d0c2fa2c5f9af429d84cc9b6cf2d9e8e3'
   let followUpMerged = false
   let openBranch = false
+  let onBranch: (() => void) | undefined
   let verified = false
   let onBase = true
   const updatedAt = new Date().toISOString()
@@ -86,6 +87,7 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
       assert.equal(query.get('head'), 'transferred:' + writer.branch)
       if (query.get('state') === 'closed') return []
       assert.equal(query.get('state'), 'open')
+      onBranch?.()
       return openBranch ? [{ number: 24, state: 'open', head: { repo, ref: writer.branch, sha: later } }] : []
     }
     const resource = rest.split('?')[0]!
@@ -166,9 +168,8 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
       setByUserId: seed.editorId, platform: 'macos' } })
     await assert.rejects(claim(), /Recheck the confirmed T3 move/)
     await db.devTicketPlacement.update({ where: { taskId: task.id }, data: { platform: 'linux' } })
-    const read = await tool('dev_thread_read', { sessionId, imports: true })
-    assert.ok('destinationSettled' in read && read.destinationSettled && read.head === head)
-    assert.doesNotMatch(JSON.stringify(read), /withheld message|settlementRef/)
+    await checkIdleMoveEvidence(source, destination, head, () => tool('dev_thread_read', { sessionId, imports: true }),
+      claim, fn => { onBranch = fn })
     const proposal = await claim()
     assert.ok('settlementRef' in proposal && typeof proposal.settlementRef === 'string')
     const ref = proposal.settlementRef
@@ -194,6 +195,7 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
     await assert.rejects(claim(ref), 'a prior decision cannot be replayed after settlement')
     const again = await claim()
     assert.ok('settlementRef' in again && typeof again.settlementRef === 'string')
+    assert.ok('originalSettled' in again && again.originalSettled)
     assert.notEqual(again.settlementRef, ref)
     const confirmed = await claim(again.settlementRef)
     assert.ok('originalSettled' in confirmed && confirmed.originalSettled && confirmed.delivery === 'unknown')
