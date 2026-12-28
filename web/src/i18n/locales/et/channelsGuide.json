@@ -93,7 +93,8 @@
     "items": [
       "Lõime jälgid pärast seda, kui oled kirjutanud selle esimese sõnumi, vastanud või sind selles mainitud.",
       "Oma lõimed koos nägemiseks ava <strong>Postkast</strong> ja seejärel <strong>Lõimed</strong>. Võid näidata ainult <strong>Ainult lugemata</strong>, vajutada <strong>Märgi kõik loetuks</strong> või <strong>Märgi loetuks</strong> ning vajutada <strong>Ava lõim</strong>.",
-      "Lõimed on ühe taseme sügavused. Kui esimene sõnum kustutatakse, vastused jäävad, aga keegi ei saa lisada uusi."
+      "Lõimed on ühe taseme sügavused. Kui esimene sõnum kustutatakse, vastused jäävad, aga keegi ei saa lisada uusi.",
+      "Alusta projekti avalikus kanalis uut lõime, kui soovid muuta teemaga mitteseotud ülesannet. Vasta algses lõimes, kui agent vajab varasemaid vastuseid, mille lugemiseks on vaja juurdepääsu jaotisele Dev."
     ]
   },
   "direct": {

@@ -93,7 +93,8 @@
     "items": [
       "Urmăriți un fir de îndată ce ați scris primul mesaj în el, ați răspuns sau ați fost menționat.",
       "Ca să vedeți firele dvs. împreună, deschideți <strong>Mesaje primite</strong> și apoi <strong>Fire</strong>. Puteți afișa doar <strong>Doar necitite</strong>, puteți apăsa <strong>Marchează totul ca citit</strong> sau <strong>Marchează ca citit</strong> și puteți apăsa <strong>Deschideți firul</strong>.",
-      "Firele au un singur nivel de adâncime. Dacă primul mesaj este șters, răspunsurile rămân, dar nimeni nu mai poate adăuga altele."
+      "Firele au un singur nivel de adâncime. Dacă primul mesaj este șters, răspunsurile rămân, dar nimeni nu mai poate adăuga altele.",
+      "Într-un canal public al proiectului, începe un fir nou pentru a actualiza un tichet fără legătură cu discuția. Răspunde în firul inițial dacă agentul are nevoie de răspunsuri anterioare care necesită acces la Dev."
     ]
   },
   "direct": {

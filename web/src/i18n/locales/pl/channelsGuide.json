@@ -93,7 +93,8 @@
     "items": [
       "Śledzisz wątek od chwili, gdy napiszesz w nim pierwszą wiadomość, odpowiesz w nim albo zostaniesz w nim wspomniany.",
       "Aby zobaczyć swoje wątki razem, otwórz <strong>Skrzynka</strong>, a potem <strong>Wątki</strong>. Możesz pokazać <strong>Tylko nieprzeczytane</strong>, nacisnąć <strong>Oznacz wszystko jako przeczytane</strong> albo <strong>Mark read</strong> i nacisnąć <strong>Otwórz wątek</strong>.",
-      "Wątki mają jeden poziom zagnieżdżenia. Jeśli pierwsza wiadomość zostanie usunięta, odpowiedzi zostają, ale nikt nie może dodać kolejnych."
+      "Wątki mają jeden poziom zagnieżdżenia. Jeśli pierwsza wiadomość zostanie usunięta, odpowiedzi zostają, ale nikt nie może dodać kolejnych.",
+      "Na publicznym kanale projektu rozpocznij nowy wątek, aby zaktualizować zgłoszenie niezwiązane z rozmową. Odpowiedz w pierwotnym wątku, jeśli agent potrzebuje wcześniejszych odpowiedzi, które wymagają dostępu do sekcji Dev."
     ]
   },
   "direct": {

@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { WITHHELD_MESSAGE_PLACEHOLDER } from '@nessie/runtime'
+import { DEV_SECTION_SCOPE, WITHHELD_MESSAGE_PLACEHOLDER } from '@nessie/runtime'
 import type { PrismaClient } from '@prisma/client'
+import { admitArrivals } from './conversation-arrivals.js'
 import { CONVERSATION_ROLE_FILTER, fakeWindowPrisma, mainChatTurns, windowTurn } from './conversation-window.fixture.js'
 import { createConsumedSourceSink } from './disclosure-basis.js'
+import { blocksExactSpaceEgress } from './private-conversation-write-gate.js'
 import { loadConversation } from './prompt.js'
 import { threadLabelOf, threadTokenOf } from './thread-token.js'
 import { ticketWorkConversationWhere } from './ticket-work-setup.js'
@@ -19,6 +21,76 @@ const ROOT_ID = 'a3f9c1d2-0000-4000-8000-000000000001'
 const OTHER_ID = 'b7e2d4f6-0000-4000-8000-000000000002'
 const REPLY_ID = 'c0ffee11-0000-4000-8000-000000000003'
 const AGENT_ID = 'd00dfeed-0000-4000-8000-000000000004'
+
+const projectHistory = (scope = { scopeId: 'team', scopeType: DEV_SECTION_SCOPE }) => {
+  const basisScopes = [scope, { scopeId: 'person', scopeType: 'user' }, { scopeId: 'channel', scopeType: 'channel' }]
+  const answer = windowTurn({
+    agentId: AGENT_ID, at: 1, basisScopes, content: 'Restricted build output', id: REPLY_ID, rootMessageId: ROOT_ID,
+  })
+  const { prisma } = fakeWindowPrisma([
+    windowTurn({ at: 0, content: 'Check the session.', id: ROOT_ID }),
+    answer,
+    windowTurn({ at: 2, content: 'Record the interface on both tickets.', id: OTHER_ID }),
+  ])
+  const reader = {
+    agentId: AGENT_ID,
+    consumedSources: createConsumedSourceSink(),
+    organizationId: 'organization',
+    runId: 'run',
+    threadId: 'thread',
+    triggerMessageId: OTHER_ID,
+    viewer: { kind: 'user' as const, userId: 'person', scopes: basisScopes },
+  }
+  const blocked = () => blocksExactSpaceEgress({ context: reader, toolName: 'ticket_update', isExternal: false })
+  return { answer, blocked, scope, prisma, reader }
+}
+
+test('a separate project discussion can update tickets without inheriting a past build answer', async () => {
+  const { blocked, scope, prisma, reader } = projectHistory()
+  const { turns } = await loadConversation(prisma, {
+    ...reader, devHistoryRootId: OTHER_ID, exchangeRootMessageId: OTHER_ID,
+  })
+  assert.deepEqual(turns.map(turn => turn.content), [
+    'Check the session.', WITHHELD_MESSAGE_PLACEHOLDER, 'Record the interface on both tickets.',
+  ])
+  assert.equal(turns[1]?.contextSourceReceipts, undefined)
+  assert.equal(reader.consumedSources.admittedVersions?.().some(v => v.id === REPLY_ID), false)
+  assert.equal(blocked(), false)
+  reader.consumedSources.add(scope)
+  assert.equal(blocked(), true)
+})
+
+test('a different thread still inherits a knowledge space restriction', async () => {
+  const { answer, blocked, prisma, reader } = projectHistory({ scopeType: 'space', scopeId: 'space' })
+  const { turns } = await loadConversation(prisma, {
+    ...reader, devHistoryRootId: OTHER_ID, exchangeRootMessageId: OTHER_ID,
+  })
+  assert.equal(turns[1]?.content, answer.content)
+  assert.equal(blocked(), true)
+})
+
+test('the ongoing build discussion and an ordinary reader still inherit the Dev restriction', async () => {
+  for (const devHistoryRootId of [ROOT_ID, undefined]) {
+    const { answer, blocked, prisma, reader } = projectHistory()
+    const { turns } = await loadConversation(prisma, {
+      ...reader, devHistoryRootId, exchangeRootMessageId: ROOT_ID, triggerMessageId: ROOT_ID,
+    })
+    assert.equal(turns[1]?.content, answer.content)
+    assert.equal(blocked(), true)
+  }
+})
+
+test('arriving Dev answers keep the same exchange boundary even after a shared run starts', async () => {
+  const { answer, blocked, prisma, reader } = projectHistory()
+  const scoped = { ...reader, devHistoryRootId: OTHER_ID }
+  const [foreign] = await admitArrivals(prisma, scoped, [answer])
+  assert.equal(foreign?.readText, null)
+  assert.equal(JSON.stringify(foreign).includes(answer.content), false)
+  assert.equal(blocked(), false)
+  const [local] = await admitArrivals(prisma, scoped, [{ ...answer, id: 'next', rootMessageId: OTHER_ID }])
+  assert.equal(local?.readText, answer.content)
+  assert.equal(blocked(), true)
+})
 
 const load = (prisma: PrismaClient, input: { exchangeRootMessageId?: string; ticketWorkAgentId?: string } = {}) =>
   loadConversation(prisma, {

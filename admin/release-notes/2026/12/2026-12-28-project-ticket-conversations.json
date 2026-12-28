@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Keep unrelated Dev replies out of project ticket updates",
+  "changes": [
+    "An earlier build answer in a public project channel could block an agent from updating a ticket in a separate discussion. The agent now leaves that restricted answer out of the new discussion. Replies in the original thread still use its access rules."
+  ]
+}

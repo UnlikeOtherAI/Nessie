@@ -93,7 +93,8 @@
     "items": [
       "Egy szálat akkor követ, ha abban írt az első üzenetet, választ adott, vagy megemlítették.",
       "A szálai együtt megtekintéséhez nyissa meg a <strong>Beérkezett</strong> menüt, majd a <strong>Szálak</strong> részt. Megjelenítheti csak az <strong>Olvasatlan</strong> szálakat, megnyomhatja az <strong>Az összes megjelölése olvasottként</strong> gombot vagy a <strong>Megjelölés olvasottként</strong> gombot, és megnyithatja a <strong>Szál megnyitása</strong> lehetőséget.",
-      "A szálak egy szintnyire mélyek. Ha az első üzenetet törlik, a válaszok megmaradnak, de senki nem tud újabbat hozzáadni."
+      "A szálak egy szintnyire mélyek. Ha az első üzenetet törlik, a válaszok megmaradnak, de senki nem tud újabbat hozzáadni.",
+      "A projekt nyilvános csatornáján indítson új szálat, ha a beszélgetéstől független jegyet szeretne frissíteni. Az eredeti szálban válaszoljon, ha az ügynöknek olyan korábbi válaszokra van szüksége, amelyekhez Dev-hozzáférés kell."
     ]
   },
   "direct": {

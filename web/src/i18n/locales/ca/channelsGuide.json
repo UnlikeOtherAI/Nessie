@@ -93,7 +93,8 @@
     "items": [
       "Segueixes un fil un cop hi has escrit el primer missatge, hi has respost o t’hi han mencionat.",
       "Per veure els teus fils junts, obre <strong>Safata d’entrada</strong> i després <strong>Fils</strong>. Pots mostrar <strong>Només no llegits</strong>, prémer <strong>Marca-ho tot com a llegit</strong> o <strong>Marca com a llegit</strong>, i prémer <strong>Obre el fil</strong>.",
-      "Els fils tenen un sol nivell de profunditat. Si el primer missatge se suprimeix, les respostes es mantenen, però ningú no pot afegir-n’hi més."
+      "Els fils tenen un sol nivell de profunditat. Si el primer missatge se suprimeix, les respostes es mantenen, però ningú no pot afegir-n’hi més.",
+      "En un canal públic del projecte, obre un fil nou per actualitzar una altra tasca sense relació amb la conversa. Respon al fil original si l’agent necessita respostes anteriors que requereixen accés a Dev."
     ]
   },
   "direct": {

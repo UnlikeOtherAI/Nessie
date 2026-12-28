@@ -93,7 +93,8 @@
     "items": [
       "Vlákno sledujete, keď v ňom napíšete prvú správu, odpoviete alebo ste v ňom označený.",
       "Ak chcete vidieť svoje vlákna spolu, otvorte <strong>Doručená pošta</strong> a potom <strong>Vlákna</strong>. Môžete zobraziť len <strong>Neprečítané</strong>, stlačiť <strong>Označiť všetko ako prečítané</strong> alebo <strong>Označiť ako prečítané</strong> a stlačiť <strong>Otvoriť vlákno</strong>.",
-      "Vlákna majú len jednu úroveň. Ak sa prvá správa odstráni, odpovede zostanú, ale nikto nemôže pridať ďalšie."
+      "Vlákna majú len jednu úroveň. Ak sa prvá správa odstráni, odpovede zostanú, ale nikto nemôže pridať ďalšie.",
+      "Vo verejnom kanáli projektu začnite nové vlákno, ak chcete upraviť nesúvisiacu úlohu. Ak agent potrebuje staršie odpovede, na ktorých zobrazenie je potrebný prístup do sekcie Vývoj, odpovedzte v pôvodnom vlákne."
     ]
   },
   "direct": {

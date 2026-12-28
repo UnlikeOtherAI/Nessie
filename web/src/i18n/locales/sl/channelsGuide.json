@@ -93,7 +93,8 @@
     "items": [
       "Nit spremljate, ko napišete njeno prvo sporočilo, odgovorite v njej ali vas omenijo v njej.",
       "Če si želite ogledati svoje niti skupaj, odprite <strong>Prejeto</strong> in nato <strong>Niti</strong>. Lahko prikažete <strong>Samo neprebrano</strong>, pritisnete <strong>Označi vse kot prebrano</strong> ali <strong>Označi kot prebrano</strong> in pritisnete <strong>Odpri nit</strong>.",
-      "Niti imajo samo eno raven. Če je prvo sporočilo izbrisano, odgovori ostanejo, vendar nihče ne more dodati novih."
+      "Niti imajo samo eno raven. Če je prvo sporočilo izbrisano, odgovori ostanejo, vendar nihče ne more dodati novih.",
+      "V javnem kanalu projekta začnite novo nit za posodobitev naloge, ki ni povezana s pogovorom. Odgovorite v prvotni niti, če agent potrebuje prejšnje odgovore, za katere je potreben dostop do razdelka Razvoj."
     ]
   },
   "direct": {

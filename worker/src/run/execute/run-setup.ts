@@ -143,16 +143,29 @@ export const prepareRunExecution = async (
     && (!context.workerAssignment || context.workerAssignment.capabilityIds.includes('knowledge'))
     && !context.emailTriggerReply
   await loadRunSkillIndex(deps.prisma, context, hasPlatformSkills)
+  // Project writers recall only what project readers have. Creating a project
+  // for its requester alone does not make this run a shared project writer.
+  const projectWriteRecall = holdsProjectWriteTools(
+    new Set([
+      ...projectDelegatedToolIds,
+      ...[...projectOperatorToolIds].filter((toolId) => !REQUESTER_OWNED_OPERATOR_WRITES.has(toolId)),
+    ]),
+    resolvedToolIds,
+  )
   // Stays after every toolset: which turns add a restriction is judged against
   // what the sink already holds, and the toolsets and reach facts write to it.
   // The same reader reads what arrives while the run works (`run-arrivals.ts`).
-  // Integrated rooms use their resource-specific access reader. The history
-  // tool can expand cards only in ordinary viewer-readable conversations.
+  // Only ordinary rooms can expand cards. Integrated rooms use their own access reader.
   const compactSettledCards = resolvedToolIds.has('message_history') && viewer.kind === 'user'
     && !context.channel.dashboardId && context.channel.systemChannelType !== 'client_channel'
   const reader: ConversationReader = {
     compactSettledCards,
     triggerMessageId: payload.messageId,
+    ...(projectWriteRecall && liveRequester && !admission.ticketWorkRun && context.agent.agentKind === 'shared'
+      && context.channel.projectId && context.channel.type === 'standard' && context.channel.visibility === 'public'
+      && !context.channel.dmKey && !context.channel.dashboardId && !context.channel.systemChannelType
+      && context.replyRootMessageId
+      ? { devHistoryRootId: context.replyRootMessageId } : {}),
     sourceActor: payload.actorContext,
     readPeople: createWorkerPersonReader(deps.prisma, { actorContext: payload.actorContext,
       organizationId: context.channel.organizationId,
@@ -192,19 +205,6 @@ export const prepareRunExecution = async (
     scopeType: 'project', scopeId: context.sentryTriageScope.projectId,
   })
 
-  // A run lent a project write recalls only what every project reader already
-  // has, so recalled material cannot shut its own ticket writes — and so does a
-  // run holding the operator's, which write boards, columns and spaces. A new
-  // project is not one of those: only its asker is in it
-  // (`REQUESTER_OWNED_OPERATOR_WRITES`), so Create projects alone narrows
-  // nothing a person's own conversation with the agent recalls.
-  const projectWriteRecall = holdsProjectWriteTools(
-    new Set([
-      ...projectDelegatedToolIds,
-      ...[...projectOperatorToolIds].filter((toolId) => !REQUESTER_OWNED_OPERATOR_WRITES.has(toolId)),
-    ]),
-    resolvedToolIds,
-  )
   // A `ticket.work` run recalls nothing: its context is its kickoff and the
   // filtered window above, and recall from its own thread would bring back
   // exactly the messages that filter keeps out (`ticketWorkRecallSkipped`).

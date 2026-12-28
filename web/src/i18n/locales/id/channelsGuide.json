@@ -93,7 +93,8 @@
     "items": [
       "Anda mengikuti sebuah utas setelah menulis pesan pertamanya, membalas, atau disebut di dalamnya.",
       "Untuk melihat utas Anda bersama-sama, buka <strong>Kotak Masuk</strong> lalu <strong>Utas</strong>. Anda dapat menampilkan <strong>Hanya yang belum dibaca</strong>, menekan <strong>Tandai semua sebagai sudah dibaca</strong> atau <strong>Tandai sudah dibaca</strong>, dan menekan <strong>Buka utas</strong>.",
-      "Utas hanya memiliki satu tingkat. Jika pesan pertama dihapus, balasannya tetap ada tetapi tidak ada yang dapat menambahkan balasan lagi."
+      "Utas hanya memiliki satu tingkat. Jika pesan pertama dihapus, balasannya tetap ada tetapi tidak ada yang dapat menambahkan balasan lagi.",
+      "Di kanal publik proyek, mulai utas baru untuk memperbarui tiket yang tidak terkait dengan pembahasan. Balas di utas awal jika agen membutuhkan jawaban terdahulu yang memerlukan akses ke Dev."
     ]
   },
   "direct": {
