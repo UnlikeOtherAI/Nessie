@@ -80,7 +80,8 @@
     ],
     "after": [
       "Per passare un risultato da un passaggio al successivo, usa <strong>Usa l’output di un passaggio precedente</strong> oppure incolla in un campo un token come <code>steps.STEP.output.result</code> tra doppie parentesi graffe. Nessie lo compila quando l’esecuzione parte.",
-      "I flussi di lavoro importati possono contenere anche un passaggio <strong>Avvio ambiente</strong>."
+      "I flussi di lavoro importati possono contenere anche un passaggio <strong>Avvio ambiente</strong>.",
+      "In un passaggio di trasformazione, scegli un campo del campione per vederne il valore. Lascia vuoto il campo Origine per inserire il percorso completo. Se imposti come origine l’output di un passaggio precedente, il percorso inizia da lì."
     ]
   },
   "classify": {

@@ -80,7 +80,8 @@
     ],
     "after": [
       "Para passar um resultado de um passo para o seguinte, use <strong>Usar resultado de passo anterior</strong> ou cole num campo um marcador como <code>steps.STEP.output.result</code> entre chavetas duplas. O Nessie preenche-o quando a execução corre.",
-      "Os fluxos de trabalho importados também podem conter um passo <strong>Iniciar ambiente</strong>."
+      "Os fluxos de trabalho importados também podem conter um passo <strong>Iniciar ambiente</strong>.",
+      "Num passo de transformação, escolha um campo da amostra para ver o valor. Deixe a origem em branco para inserir o caminho completo. Se definir a saída de um passo anterior como origem, o caminho começa nessa saída."
     ]
   },
   "classify": {

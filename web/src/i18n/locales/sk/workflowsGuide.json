@@ -80,7 +80,8 @@
     ],
     "after": [
       "Ak chcete výsledok preniesť z jedného kroku do ďalšieho, použite <strong>Použiť výstup predchádzajúceho kroku</strong> alebo do poľa vložte znak, napríklad <code>steps.STEP.output.result</code>, v dvojitých zložených zátvorkách. Nessie ho doplní, keď beh prebehne.",
-      "Importované pracovné postupy môžu obsahovať aj krok <strong>Spustiť prostredie</strong>."
+      "Importované pracovné postupy môžu obsahovať aj krok <strong>Spustiť prostredie</strong>.",
+      "V kroku transformácie vyberte pole z ukážky a pozrite si jeho hodnotu. Ak chcete vložiť celú cestu, nechajte zdroj prázdny. Ak ako zdroj zadáte výstup niektorého z predchádzajúcich krokov, cesta sa začne od neho."
     ]
   },
   "classify": {

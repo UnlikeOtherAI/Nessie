@@ -80,7 +80,8 @@
     ],
     "after": [
       "Pour transmettre un résultat d’une étape à la suivante, utilisez <strong>Utiliser la sortie d’une étape précédente</strong> ou collez dans un champ un jeton tel que <code>steps.STEP.output.result</code> entre doubles accolades. Nessie le remplit lorsque l’exécution démarre.",
-      "Les workflows importés peuvent aussi contenir une étape <strong>Lancement d’environnement</strong>."
+      "Les workflows importés peuvent aussi contenir une étape <strong>Lancement d’environnement</strong>.",
+      "Dans une étape de transformation, choisissez un champ de l’échantillon pour voir sa valeur. Laissez Source vide pour insérer le chemin complet. Si vous indiquez la sortie d’une étape précédente comme source, le chemin commence à cette sortie."
     ]
   },
   "classify": {

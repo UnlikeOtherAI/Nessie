@@ -80,7 +80,8 @@
     ],
     "after": [
       "Untuk meneruskan hasil dari satu langkah ke langkah berikutnya, gunakan <strong>Gunakan output langkah sebelumnya</strong> atau tempel token seperti <code>steps.STEP.output.result</code> dengan kurung kurawal ganda ke dalam sebuah kolom. Nessie mengisinya saat eksekusi berjalan.",
-      "Alur kerja yang diimpor juga dapat berisi langkah <strong>Luncurkan lingkungan</strong>."
+      "Alur kerja yang diimpor juga dapat berisi langkah <strong>Luncurkan lingkungan</strong>.",
+      "Pada langkah transformasi, pilih kolom dari sampel untuk melihat nilainya. Kosongkan sumber untuk menyisipkan jalur lengkap. Jika Anda menetapkan keluaran langkah sebelumnya sebagai sumber, jalur dimulai dari keluaran tersebut."
     ]
   },
   "classify": {

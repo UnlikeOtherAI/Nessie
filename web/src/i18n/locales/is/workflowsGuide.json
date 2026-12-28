@@ -80,7 +80,8 @@
     ],
     "after": [
       "Til að senda niðurstöðu frá einu skrefi í það næsta, notaðu <strong>Nota úttak fyrra skrefs</strong> eða límdu tákn eins og <code>steps.STEP.output.result</code> í tvöföldum krullusvigum í reit. Nessie fyllir það inn þegar keyrslan fer af stað.",
-      "Innflutt vinnuflæði geta líka innihaldið skrefið <strong>Ræsa umhverfi</strong>."
+      "Innflutt vinnuflæði geta líka innihaldið skrefið <strong>Ræsa umhverfi</strong>.",
+      "Í umbreytingarskrefi skaltu velja reit úr sýnishorninu til að sjá gildi hans. Skildu upprunann eftir auðan til að setja inn alla slóðina. Ef þú velur úttak úr fyrra skrefi sem uppruna byrjar slóðin þar."
     ]
   },
   "classify": {

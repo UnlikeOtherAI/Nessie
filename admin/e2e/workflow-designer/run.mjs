@@ -1,4 +1,5 @@
 import { checkConnectorButtons } from './connector-buttons.mjs'
+import { checkSamplePicker } from './sample-picker.mjs'
 import { watchFixtureIsolation } from '../support/fixture-isolation.mjs'
 import { exerciseTouchAndV2 } from './touch-and-v2.mjs'
 import { checkNewWorkflowDraft, checkNewWorkflowExit, checkSavedWorkflowExit } from './draft-recovery.mjs'
@@ -484,6 +485,7 @@ try {
     await page.close()
   }
   await checkWorkflowLoad(desktop)
+  await checkSamplePicker(desktop, open)
   await checkWorkflowSaveRetry(desktop)
   await checkNewWorkflowExit(desktop, open)
   await checkSavedWorkflowExit(desktop, open)

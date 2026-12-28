@@ -80,7 +80,8 @@
     ],
     "after": [
       "Para pasar un resultado de un paso al siguiente, usa <strong>Usar la salida de un paso anterior</strong> o pega en un campo un token como <code>steps.STEP.output.result</code> entre dobles llaves. Nessie lo rellena cuando se ejecuta la ejecución.",
-      "Los flujos de trabajo importados también pueden contener un paso <strong>Iniciar entorno</strong>."
+      "Los flujos de trabajo importados también pueden contener un paso <strong>Iniciar entorno</strong>.",
+      "En un paso de transformación, elige un campo de la muestra para ver su valor. Deja Origen vacío para insertar la ruta completa. Si eliges como origen la salida de un paso anterior, la ruta empieza en esa salida."
     ]
   },
   "classify": {

@@ -45,9 +45,40 @@ enum AutoJMESPath {
     let children: [Branch]
   }
 
+  struct SampleContext {
+    let document: ChatValue
+    let outputs: [String: ChatValue]
+    let relative: Bool
+  }
+
+  /// Only step outputs are recorded. Never substitute one for a different input or a computed source.
+  static func samples(_ outputs: [String: ChatValue], source: ChatValue?) -> SampleContext? {
+    guard let source, source != .string("") else {
+      let steps = outputs.mapValues { ChatValue.object(["output": $0]) }
+      return SampleContext(document: .object(["steps": .object(steps)]), outputs: outputs, relative: false)
+    }
+    guard case .string(let raw) = source else { return nil }
+    let token = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard token.hasPrefix("{{"), token.hasSuffix("}}") else { return nil }
+    let parts = String(token.dropFirst(2).dropLast(2)).trimmingCharacters(in: .whitespacesAndNewlines)
+      .components(separatedBy: ".")
+    guard parts.count >= 3, parts[0] == "steps", parts[2] == "output",
+          var value = outputs[parts[1]] else { return nil }
+    for key in parts.dropFirst(3) {
+      if case .array(let values) = value {
+        guard let index = Int(key), values.indices.contains(index) else { return nil }
+        value = values[index]
+      } else {
+        guard let child = Auto.fields(value)[key] else { return nil }
+        value = child
+      }
+    }
+    return SampleContext(document: value, outputs: [parts[1]: value], relative: true)
+  }
+
   /// What one earlier step gave, as a tree whose every line is the expression for it.
-  static func tree(_ root: String, _ sample: ChatValue) -> Branch {
-    branch(sample, segment(root, first: true), 0)
+  static func tree(_ root: String, _ sample: ChatValue, relative: Bool) -> Branch {
+    branch(sample, relative ? "" : "steps" + segment(root, first: false) + ".output", 0)
   }
 
   private static func segment(_ key: String, first: Bool) -> String {
@@ -67,12 +98,12 @@ enum AutoJMESPath {
         }
       case .object(let fields):
         children = fields.sorted { $0.key < $1.key }.prefix(40).map {
-          branch($0.value, path + segment($0.key, first: false), depth + 1)
+          branch($0.value, path + segment($0.key, first: path.isEmpty), depth + 1)
         }
       default: break
       }
     }
-    return Branch(expression: path, preview: preview(value), children: children)
+    return Branch(expression: path.isEmpty ? "@" : path, preview: preview(value), children: children)
   }
 
   private static func preview(_ value: ChatValue) -> String {

@@ -4,6 +4,7 @@ import { useState } from 'react'
 import {
   buildWorkflowSampleTree,
   previewWorkflowJmespath,
+  workflowSampleContext,
   type WorkflowSampleTreeNode,
 } from '../../../lib/workflow-designer/jmespath-preview'
 import type { WorkflowStepSamplesRecord } from '../../../lib/api-client'
@@ -83,6 +84,7 @@ export const WorkflowSamplePicker = ({
   onExpressionChange,
   onInsert,
   samples,
+  source,
   upstreamStepIds,
 }: {
   /** Draft transform expression — drives the live preview. */
@@ -91,21 +93,21 @@ export const WorkflowSamplePicker = ({
   /** Insert an expression at the picker user's target (expression field). */
   onInsert: (expression: string) => void
   samples: WorkflowStepSamplesRecord | null | undefined
+  source?: unknown
   upstreamStepIds: Array<{ id: string; label: string }>
 }) => {
   const { t } = useTranslation('workflows')
-  const available = upstreamStepIds.filter(
-    (step) => samples?.steps[step.id] !== undefined,
-  )
+  const outputs = Object.fromEntries(upstreamStepIds.flatMap(({ id }) =>
+    samples && Object.hasOwn(samples.steps, id) ? [[id, samples.steps[id]] as const] : []))
+  const context = workflowSampleContext(outputs, source)
+  const available = upstreamStepIds.filter(({ id }) => context && Object.hasOwn(context.outputs, id))
   const [selectedStepId, setSelectedStepId] = useState<string | undefined>(available[0]?.id)
   const effectiveStepId =
     selectedStepId && available.some((step) => step.id === selectedStepId)
       ? selectedStepId
       : available[0]?.id
-  const sample = effectiveStepId ? samples?.steps[effectiveStepId] : undefined
-  const preview = previewWorkflowJmespath(expression, sample)
-
-  if (available.length === 0) {
+  if (!context || !effectiveStepId) {
+    if (Object.keys(outputs).length) return null
     return (
       <div className="rounded-lg border border-dashed border-[var(--line)] px-3 py-2.5 text-xs text-[var(--muted)]">
         {t('noSamples')}
@@ -113,6 +115,7 @@ export const WorkflowSamplePicker = ({
     )
   }
 
+  const preview = previewWorkflowJmespath(expression, context.document)
   return (
     <div className="grid gap-2 rounded-lg border border-[var(--line)] bg-[var(--surface-inverse)] px-3 py-2.5">
       <div className="flex items-center justify-between gap-2">
@@ -133,7 +136,7 @@ export const WorkflowSamplePicker = ({
       <div className="max-h-44 overflow-y-auto rounded-md border border-[var(--line)] bg-[var(--surface-inverse-2)] py-1">
         <SampleTreeRow
           depth={0}
-          node={buildWorkflowSampleTree(effectiveStepId ?? 'step', sample)}
+          node={buildWorkflowSampleTree(effectiveStepId, context.outputs[effectiveStepId], context.relative)}
           onInsert={onInsert}
         />
       </div>

@@ -80,7 +80,8 @@
     ],
     "after": [
       "Om een resultaat van de ene stap naar de volgende door te geven, gebruik je <strong>Uitvoer van eerdere stap gebruiken</strong> of plak je in een veld een token zoals <code>steps.STEP.output.result</code> tussen dubbele accolades. Nessie vult het in wanneer de run wordt uitgevoerd.",
-      "Geïmporteerde workflows kunnen ook een stap <strong>Omgeving starten</strong> bevatten."
+      "Geïmporteerde workflows kunnen ook een stap <strong>Omgeving starten</strong> bevatten.",
+      "Kies in een transformatiestap een veld uit het voorbeeld om de waarde te bekijken. Laat de bron leeg om het volledige pad in te voegen. Kies je de uitvoer van een eerdere stap als bron, dan begint het pad daar."
     ]
   },
   "classify": {

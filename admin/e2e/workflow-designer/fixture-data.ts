@@ -202,19 +202,17 @@ export const templates: Record<string, WorkflowTemplateRecord> = {
 export const savedStepSamples: WorkflowStepSamplesRecord = {
   capturedAt: now,
   steps: {
-    changed: { output: { changed: true, previous: 'v1.30.2' } },
+    changed: { changed: true, previous: 'v1.30.2' },
     fetch: {
-      output: {
-        result: {
-          items: [
-            { title: 'v1.31.0', url: 'https://kubernetes.io/releases/#v1-31' },
-            { title: 'v1.30.2', url: 'https://kubernetes.io/releases/#v1-30' },
-          ],
-          status: 200,
-        },
+      result: {
+        items: [
+          { title: 'v1.31.0', url: 'https://kubernetes.io/releases/#v1-31' },
+          { title: 'v1.30.2', url: 'https://kubernetes.io/releases/#v1-30' },
+        ],
+        status: 200,
       },
     },
-    pick: { output: 'v1.31.0' },
+    pick: { result: 'v1.31.0' },
   },
   templateVersion: 3,
   workflowInstallationId: '65000000-0000-4000-8000-000000000001',

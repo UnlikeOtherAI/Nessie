@@ -59,6 +59,7 @@ Canvas standard: `/admin/automations/workflows/designer` (`admin/src/pages/Workf
 - In a version 2 gate, the condition, corresponding outcome and remove action use the same one-based number. Removing a condition preserves the order of the remaining pairs. Web keyboard focus returns to the add button so it cannot stay on another remove action.
 - 336 px flat column beside canvas (`split` layout only) when step selected (none selected on open; close clears).
 - No nested boxes ([design system](design-system.md)): kind/detail, **Name**, source, `WorkflowNodeConfigFields.tsx`, transform sample picker, last test run, earlier outputs, folded **Advanced JSON**, foot **Remove step**.
+- Transform samples store the redacted output itself per step ID. Web, iOS and Android rebuild `steps.<id>.output` from upstream steps on this path. An exact output binding in Source narrows both the preview and inserted paths to that value. Hide the picker for inputs the samples cannot resolve. Clearing Source restores the default context on save.
 - Light whiteboard tokens (`--surface-inverse`, `--ink`, `--muted`, `--line`), never dark app tokens (`--tx3`, `--panel`); matches `WorkflowSamplePicker`.
 
 ## Adding and removing a step
