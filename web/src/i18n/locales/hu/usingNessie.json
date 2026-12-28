@@ -33,6 +33,7 @@
         "A <strong>Riasztások</strong> oldalon válaszd a <strong>Csak olvasatlan</strong> lehetőséget a hátralévők megtekintéséhez. Az olvasatlan riasztások együttes törléséhez válaszd az <strong>Összes megjelölése olvasottként</strong> lehetőséget. A szűrő módosításakor a lista a legújabb riasztásokkal kezdődik. Ha az összes értesítést olvasottnak jelölöd, az olvasatlan értesítések listája visszatér az első oldalra. Ha olvasatlan értesítéseket látsz, az összeset olvasottnak jelölheted akkor is, ha a számuk nem látható. Ha nem sikerül, próbáld újra ugyanabban a listában."
       ],
       "after": [
+        "Ha egy másik eszközön elolvasod az előző oldalon lévő összes riasztást, a Nessie a weben a legújabb olvasatlan riasztásokat jeleníti meg.",
         "Az olvasatlan beszélgetéseket és válaszokat a <strong>Csatornák</strong> tetején, a <inbox>Beérkezett</inbox> részben találja. A kezelésről lásd: <conversations>beszélgetések olvasása és kezelése</conversations>, az értesítésekről: <settings>Saját beállítások</settings>."
       ]
     },

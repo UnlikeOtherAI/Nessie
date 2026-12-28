@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep unread alerts in view when you go back a page",
+  "changes": [
+    "On the web, if you’ve already read the previous page on another device, Alerts shows the newest unread items left and keeps your page size."
+  ]
+}

@@ -33,6 +33,7 @@
         "Velg <strong>Kun uleste</strong> på siden <strong>Varsler</strong> for å se hva som gjenstår. Velg <strong>Merk alle som lest</strong> for å fjerne alle uleste varsler samtidig. Når du bytter filter, vises de nyeste varslene først. Når du merker alle varsler som lest, går listen over uleste varsler tilbake til første side. Hvis du ser uleste varsler, kan du merke alle som lest selv om antallet ikke vises. Hvis det mislykkes, kan du prøve igjen fra samme liste."
       ],
       "after": [
+        "Hvis du leser alle varslene på forrige side på en annen enhet, viser Nessie på nett de nyeste uleste varslene.",
         "Uleste samtaler og svar finner du i <inbox>Innboks</inbox> øverst i <strong>Kanaler</strong>. Se <conversations>lese og administrere samtaler</conversations> om kontrollene, eller <settings>Dine innstillinger</settings> om varsler."
       ]
     },

@@ -33,6 +33,7 @@
         "Scegli <strong>Solo non letti</strong> nella pagina <strong>Avvisi</strong> per vedere cosa resta. Scegli <strong>Segna tutto come letto</strong> per eliminare gli avvisi non letti insieme. Quando cambi filtro, vedi per primi gli avvisi più recenti. Quando segni tutti gli avvisi come letti, l’elenco degli avvisi non letti torna alla prima pagina. Se vedi avvisi non letti, puoi contrassegnarli tutti come letti anche quando il conteggio non è disponibile. Se l’operazione non riesce, riprova dallo stesso elenco."
       ],
       "after": [
+        "Se leggi tutti gli avvisi della pagina precedente su un altro dispositivo, Nessie sul web ti mostra gli avvisi non letti più recenti.",
         "Per conversazioni e risposte non lette, apri <inbox>Posta in arrivo</inbox> in cima a <strong>Canali</strong>. Vedi <conversations>leggere e gestire le conversazioni</conversations> per questi comandi, o <settings>Le tue impostazioni</settings> per le notifiche."
       ]
     },
