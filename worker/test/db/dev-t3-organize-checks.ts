@@ -1,13 +1,17 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import type { PrismaClient } from '@prisma/client'
+import { Prisma, type PrismaClient } from '@prisma/client'
 import { DevT3Client } from '@nessie/mcp-manage'
+import { projectGroupPending, projectT3Group } from '../../src/run/dev-project-group.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { bindFixtureDevHost } from './dev-verified-host.js'
 import { newTask, type seedTicketWork, ticketWorkToolContext } from './ticket-work-fixture.js'
 
-export async function checkT3Organize(prisma: PrismaClient, seed: Awaited<ReturnType<typeof seedTicketWork>>,
-  environmentId: string, secrets: ReturnType<typeof ticketWorkToolContext>['mcpSecrets']) {
+type Seed = Awaited<ReturnType<typeof seedTicketWork>>
+type Secrets = ReturnType<typeof ticketWorkToolContext>['mcpSecrets']
+
+/** A ticket with a live writer on a bound T3 thread. */
+async function linkedWriter(prisma: PrismaClient, seed: Seed, environmentId: string, secrets: Secrets) {
   const { organizationId, teamId, projectId, agentId } = seed
   const host = await prisma.executor.create({ data: { organizationId, pairingOwnerUserId: seed.editorId,
     pairingTeamId: teamId, label: 'Organize host', scopeKind: 'private', status: 'online', lastSeenAt: new Date() } })
@@ -26,11 +30,21 @@ export async function checkT3Organize(prisma: PrismaClient, seed: Awaited<Return
   const link = await prisma.devThreadLink.create({ data: { organizationId, teamId, projectId, agentId,
     environmentId, taskId: currentTask.id, threadId, remoteProjectId: 'demo', runId: run.id, role: 'implementer',
     title: 'Checkout', requestKey: randomUUID(), requestDigest: 'fixture', credentialDigest: 'organize' } })
+  await prisma.devTicketWriter.create({ data: { id: link.id, taskId: currentTask.id, workId: work.id, agentId,
+    projectId, teamId, organizationId, assignmentRevision: baseline.assignmentRevision,
+    generation: baseline.startGeneration, source: 't3',
+    machineId: host.id, requestKey: link.requestKey, sessionId: threadId, intent: {} } })
+  return { currentTask, baseline, context, threadId, link, remove: async () => {
+    await prisma.devThreadLink.delete({ where: { id: link.id } })
+    await prisma.devTicketWriter.deleteMany({ where: { id: link.id } })
+    await prisma.task.update({ where: { id: currentTask.id }, data: { status: baseline.status } })
+    await prisma.devEnvironment.update({ where: { id: environmentId }, data: { machineId: null } })
+  } }
+}
+
+export async function checkT3Organize(prisma: PrismaClient, seed: Seed, environmentId: string, secrets: Secrets) {
+  const { currentTask, baseline, context, threadId, link, remove } = await linkedWriter(prisma, seed, environmentId, secrets)
   try {
-    await prisma.devTicketWriter.create({ data: { id: link.id, taskId: currentTask.id, workId: work.id, agentId,
-      projectId, teamId, organizationId, assignmentRevision: baseline.assignmentRevision,
-      generation: baseline.startGeneration, source: 't3',
-      machineId: host.id, requestKey: link.requestKey, sessionId: threadId, intent: {} } })
     let writes = 0
     const client = new DevT3Client(async (tool, args) => {
       assert.equal(args.threadId, threadId)
@@ -71,10 +85,119 @@ export async function checkT3Organize(prisma: PrismaClient, seed: Awaited<Return
     await prisma.task.update({ where: { id: currentTask.id }, data: { status: 'done' } })
     await runDevThread('dev_thread_organize', change, context, connect)
     assert.equal(writes, 2)
-  } finally {
-    await prisma.devThreadLink.delete({ where: { id: link.id } })
-    await prisma.devTicketWriter.deleteMany({ where: { id: link.id } })
-    await prisma.task.update({ where: { id: currentTask.id }, data: { status: baseline.status } })
-    await prisma.devEnvironment.update({ where: { id: environmentId }, data: { machineId: null } })
+  } finally { await remove() }
+}
+
+/** The project default for a session that was already bound: it groups once and respects every other decision. */
+export async function checkProjectGroup(prisma: PrismaClient, seed: Seed, environmentId: string, secrets: Secrets) {
+  const { context, threadId, link, remove } = await linkedWriter(prisma, seed, environmentId, secrets)
+  type Group = { id: string; name: string }
+  const remote = { on: true, group: undefined as Group | undefined, writes: 0, lost: false }
+  const client = new DevT3Client(async (tool, args) => {
+    const ok = (structuredContent: Record<string, unknown>) => ({ isError: false, content: [], structuredContent })
+    if (tool === 't3_environment_read') return ok({ environmentId: 'env', label: 'Fixture', serverVersion: '0.1.40' })
+    assert.equal(args.threadId, threadId)
+    if (tool === 't3_thread_group') {
+      remote.writes++
+      remote.group = args.action === 'group' ? args.group as Group : undefined
+      if (remote.lost) throw new Error('The reply was lost')
+      return ok({ sequence: remote.writes })
+    }
+    assert.equal(tool, 't3_thread_read')
+    if (remote.lost && remote.writes) throw new Error('Disconnected')
+    return ok({ thread: { threadId, projectId: 'demo', title: 'Checkout', status: 'running', activeRunId: 'run',
+      archived: false, settled: false, pendingRequestCount: 1, providerInstanceId: 'codex', model: 'fixture',
+      ...(remote.on && remote.group ? { group: remote.group } : {}), updatedAt: new Date().toISOString() },
+    items: [], nextPosition: null, hasMore: false })
+  }, async () => {}, async () => remote.on ? [{ name: 't3_thread_organize' }, { name: 't3_thread_group' }]
+    : [{ name: 't3_thread_organize' }])
+  const connect = async () => ({ client, credentialDigest: 'organize' })
+  const change = (input: Record<string, unknown>) =>
+    runDevThread('dev_thread_group', { sessionId: link.id, ...input }, context, connect) as Promise<
+      { outcome?: string; group: Group | null }>
+  const join = () => change({ action: 'project' })
+  const row = () => prisma.devThreadLink.findUniqueOrThrow({ where: { id: link.id } })
+  const decide = (groupState: Prisma.InputJsonObject | null) => prisma.devThreadLink.update({ where: { id: link.id },
+    data: { groupState: groupState ?? Prisma.DbNull, organizeState: Prisma.DbNull } })
+  try {
+    // Groups are off: nothing is written, and the missing group is not read as somebody's choice.
+    remote.on = false
+    assert.equal(projectGroupPending(await row()), true)
+    assert.equal((await join()).outcome, 'groups_disabled')
+    assert.equal(remote.writes, 0)
+    assert.equal(projectGroupPending(await row()), false)
+    assert.equal(projectGroupPending(await row(), Date.now() + 86_500_000), true)
+
+    // A lost reply decides nothing. Trying again lands in the same group. The busy session waits on a person throughout.
+    remote.on = true
+    remote.lost = true
+    await assert.rejects(join())
+    const sent = remote.group!
+    remote.lost = false
+    const joined = await join()
+    assert.deepEqual([joined.outcome, joined.group], ['grouped', sent])
+    assert.equal(remote.writes, 1)
+    const { updatedAt } = await row()
+    assert.equal((await join()).outcome, 'grouped')
+    assert.equal(remote.writes, 1)
+    assert.deepEqual((await row()).updatedAt, updatedAt)
+    assert.equal(projectGroupPending(await row()), false)
+
+    // The same team and project resolve to it everywhere. Another project does not, even with the same name.
+    const { id, name } = await prisma.project.findUniqueOrThrow({ where: { id: seed.projectId } })
+    assert.deepEqual(await projectT3Group(prisma, link), sent)
+    const twin = await prisma.project.create({ data: { organizationId: seed.organizationId, name } })
+    assert.notEqual((await projectT3Group(prisma, { ...link, projectId: twin.id }, [sent])).id, sent.id)
+    assert.notEqual((await projectT3Group(prisma, { ...link, teamId: randomUUID() }, [sent])).id, sent.id)
+    await prisma.project.delete({ where: { id: twin.id } })
+    assert.equal(id, link.projectId)
+
+    // Asking for a group with the project's name by hand is the same group.
+    await decide(null)
+    remote.group = undefined
+    assert.deepEqual((await change({ action: 'create_group', name })).group, sent)
+
+    // Somebody took it out in T3 Code. While groups are off that cannot be told, and afterwards it stays out.
+    remote.group = undefined
+    remote.on = false
+    assert.equal((await join()).outcome, 'groups_disabled')
+    remote.on = true
+    let writes = remote.writes
+    assert.equal((await join()).outcome, 'opted_out')
+    assert.equal((await join()).outcome, 'opted_out')
+    assert.equal(remote.writes, writes)
+    assert.equal(projectGroupPending(await row()), false)
+
+    // Another group is somebody's own choice, and clearing it through Nessie is one too.
+    remote.group = { id: 'release', name: 'Release' }
+    assert.deepEqual(await join().then(r => [r.outcome, r.group]), ['kept', remote.group])
+    assert.equal(remote.writes, writes)
+    await change({ action: 'ungroup' })
+    writes = remote.writes
+    assert.equal((await join()).outcome, 'opted_out')
+    assert.equal(remote.writes, writes)
+
+    // A session that moved here takes its old group along, also when that is not the project's.
+    const group = { id: 'release', name: 'Release' }
+    await decide({ choice: 'grouped', threadId: 'before-the-move', group })
+    assert.deepEqual(await join().then(r => [r.outcome, r.group]), ['grouped', group])
+    assert.equal((await row()).groupState && projectGroupPending(await row()), false)
+  } finally { await remove() }
+}
+
+type Grouped = { group?: { id: string; name: string } }
+const outcome = (result: unknown) => (result as { projectGroup?: string }).projectGroup
+
+/** A started session joins its project's group. Renamed in T3 Code, it takes the new name along, not a second group. */
+export async function checkGroupedStart(prisma: PrismaClient, projectId: string, started: unknown, thread: Grouped) {
+  const { name } = await prisma.project.findUniqueOrThrow({ where: { id: projectId } })
+  const group = thread.group!
+  assert.equal(outcome(started), 'grouped')
+  assert.equal(group.name, name)
+  assert.equal(JSON.stringify(group).includes(projectId), false)
+  thread.group = { ...group, name: 'Renamed' }
+  return (moved: unknown, successor: Grouped) => {
+    assert.equal(outcome(moved), 'grouped')
+    assert.deepEqual(successor.group, { id: group.id, name: 'Renamed' })
   }
 }

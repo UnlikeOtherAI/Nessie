@@ -25,7 +25,8 @@ export const DEV_THREAD_TOOLS = [
     + 'It does the whole ticket: code, tests, fixes and having the change reviewed. Steer with dev_thread_send. Use dev_thread_coordinate for pending questions. '
     + 'Use an advertised effort or the exact offered option ID. Retry a lost reply with the identical arguments and key. '
     + 'Never ask it to install tools, use personal credentials or open another PR. It merges its own PR only when the '
-    + 'ticket and repository permit it and required checks, Evals and review passed. Resolve conflicts on the PR branch. A readOnly merged result means no writer launched.',
+    + 'ticket and repository permit it and required checks, Evals and review passed. Resolve conflicts on the PR branch. A readOnly merged result means no writer launched. '
+    + 'The session joins the T3 Code group of its project. projectGroup in the result says whether it did.',
     { taskId: { type: 'string', format: 'uuid' }, environmentId: { type: 'string', format: 'uuid' },
       workUnitId: { type: 'string', format: 'uuid', description: 'An admitted work unit of this ticket.' },
       t3ProjectId: { type: 'string', description: 'The T3 project id in that environment.' }, requestKey, message,
@@ -36,7 +37,8 @@ export const DEV_THREAD_TOOLS = [
         description: 'Use ui only when the agreed ticket needs a mockup. The coordinator assigns specialists before source work.' },
       selectionReason: { type: 'string' }, observedAt: { type: 'string' },
       platform: { type: 'string', enum: ['linux', 'macos', 'windows'] }, requires: { type: 'array', items: { type: 'string' } },
-      alternatives: { type: 'array', items: modelSelection, description: 'Comparable, authorised alternatives only on confirmed quota exhaustion. Omit for a pinned choice.' } },
+      alternatives: { type: 'array', items: modelSelection, description: 'Comparable, authorised alternatives only on confirmed quota exhaustion. Omit for a pinned choice.' },
+      projectGroup: { type: 'boolean', enum: [false], description: 'Only when this project’s instructions or a person ask to leave its sessions ungrouped.' } },
     ['taskId', 'environmentId', 't3ProjectId', 'requestKey', 'message', 'title', 'role', 'workspaceStrategy',
       'selectionReason', 'modelSelection'], false),
   tool('dev_thread_recover', 'Recover ticket thread',
@@ -139,7 +141,8 @@ export const DEV_THREAD_TOOLS = [
     + 'evidence separately. In a project conversation use dev_t3_readiness with projectId and ticketStatus:true. '
     + 'In a ticket run, list its sessions and shared status references with references:true '
     + 'and optional after from the previous page. Other modes require sessionId. Never steer a statusOnly reference. '
-    + 'An archiveOnly row lets the owner check settlement without opening a transcript.',
+    + 'An archiveOnly row lets the owner check settlement without opening a transcript. '
+    + 'projectGroupPending marks an open session to group once with dev_thread_group and project.',
     { sessionId, references: { type: 'boolean', enum: [true] }, imports: { type: 'boolean' }, importRef, mergedEvidence: { type: 'boolean' },
       before: { type: 'string' }, after: { type: 'string' }, limit: { type: 'integer', minimum: 1, maximum: 100 } },
     [], true),
@@ -159,9 +162,12 @@ export const DEV_THREAD_TOOLS = [
     ['sessionId', 'action'], false),
   tool('dev_thread_group', 'Group ticket session',
     'Assign, create or clear a group for a ticket session.',
-    'Assign an existing T3 Code group, create a group by name, or clear this session’s group.',
+    'Use project to put an open session in the T3 Code group of its project, the same one on every Computer. It never '
+    + 'moves a session out of another group or back into one somebody removed it from, so it is safe to repeat. Use the '
+    + 'other actions only when a person or the project’s instructions ask: group assigns an exact group and replaces the current one, create_group makes '
+    + 'one by name, ungroup clears it. Groups change nothing about the session or its ticket.',
     { sessionId, workUnitId: { type: 'string', format: 'uuid', description: 'Required when the session is linked to a work unit.' },
-      action: { type: 'string', enum: ['group', 'create_group', 'ungroup'] },
+      action: { type: 'string', enum: ['project', 'group', 'create_group', 'ungroup'] },
       name: { type: 'string', maxLength: 80 }, group: { type: 'object', required: ['id', 'name'],
         properties: { id: { type: 'string' }, name: { type: 'string' }, color: { type: 'string' },
           icon: { type: 'object', properties: { kind: { type: 'string', enum: ['emoji', 'lucide', 'monogram'] },

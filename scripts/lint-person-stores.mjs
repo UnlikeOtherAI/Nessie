@@ -52,6 +52,8 @@ export const STORES = [
   [`${CHAT_IOS}ClientsMailboxOrder.swift`, 2, 'person'],
   // The server puts the person into `preferenceScope`.
   [`${CHAT_IOS}DevPreferences.swift`, 2, 'person'],
+  // The T3 groups this person folded, under a `PersonStore` key.
+  [`${CHAT_IOS}DevT3List.swift`, 2, 'person'],
   [`${CHAT_IOS}Finance/FinanceOperation.swift`, 3, 'person'],
   [`${CHAT_IOS}InstalledRelease.swift`, 1, 'person'],
   [`${CHAT_IOS}NativeListCards.swift`, 1, 'person'],

@@ -8,6 +8,7 @@ import {
 } from '@nessie/mcp-manage'
 import { DevPlacementSchema, DevPlatformSchema } from '@nessie/schemas'
 import { z } from 'zod'
+import { rememberMovedGroup } from './dev-project-group.js'
 import { authorizeDevThread } from './dev-thread-authority.js'
 import { outgoingTicketLineage } from './dev-ticket-audience.js'
 import { selectionsMatch } from './dev-ticket-config.js'
@@ -159,6 +160,7 @@ export async function moveTicketThread(
     || source.branch !== writer.branch || (writer.worktree && writer.worktree !== source.worktreePath)) {
     throw new Error('The source session changed. Read it before moving.')
   }
+  await rememberMovedGroup(prisma, sourceRemote.client, link, source)
   const existing = await targetRemote.client.branchThreads(input.t3ProjectId, writer.branch)
   if (existing.length || source.archived || source.movedTo || source.settled || source.readOnly) {
     const deps = { db: prisma, writer, link, route: sourceRoute, readRoutes, resolver: mcpSecrets.resolver,

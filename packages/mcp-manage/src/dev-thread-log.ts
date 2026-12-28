@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import type { DevThreadLink, PrismaClient } from '@prisma/client'
 import { z } from 'zod'
-import { DevSessionOrganizeStateSchema, DevWorkSessionSchema, type DevSessionState, type DevSessionLog,
+import { DevSessionOrganizeStateSchema, DevT3GroupStateSchema, DevWorkSessionSchema, type DevT3GroupState, type DevSessionState, type DevSessionLog,
   type DevSessionLogQuery } from '@nessie/schemas'
 import { DevT3Client, DevT3Error, t3WorkInFlight } from './dev-t3-client.js'
 
@@ -48,8 +48,20 @@ const cursorOf = (value: string) => {
   return n
 }
 
+type Page = Awaited<ReturnType<DevT3Client['read']>>
+
+/** A group in a read is always current. A missing one may only mean that groups are off, so it decides nothing. */
+export function observedT3Group(link: Partial<Pick<DevThreadLink, 'groupState'>>, { threadId, group }: Page['thread']):
+  DevT3GroupState | undefined {
+  if (!group) return undefined
+  const known = DevT3GroupStateSchema.safeParse(link.groupState).data
+  const project = known?.choice === 'grouped' && known.project && known.group.id === group.id
+  return { choice: 'grouped', threadId, group, ...(project ? { project } : {}) }
+}
+
 /** The client has already excluded activity inherited from other threads. */
-export function observeDevThread(link: Pick<DevThreadLink, 'remoteProjectId'> & Partial<Pick<DevThreadLink, 'organizeState'>>,
+export function observeDevThread(link: Pick<DevThreadLink, 'remoteProjectId'>
+  & Partial<Pick<DevThreadLink, 'organizeState' | 'groupState'>>,
   page: Awaited<ReturnType<DevT3Client['read']>>) {
   if (page.thread.projectId !== link.remoteProjectId) throw new DevT3Error('invalid_response')
   const closed = page.thread.archived || page.thread.settled
@@ -67,7 +79,8 @@ export function observeDevThread(link: Pick<DevThreadLink, 'remoteProjectId'> & 
     ...(pinned === undefined ? {} : { pinned }), group: group ?? null,
     archivedAt: archived ? previous?.archivedAt ?? page.thread.updatedAt : null,
   }
-  const snapshot = { title: page.thread.title.slice(0, 300), organizeState,
+  const groupState = observedT3Group(link, page.thread)
+  const snapshot = { title: page.thread.title.slice(0, 300), organizeState, ...(groupState ? { groupState } : {}),
     state: closed ? 'closed' : waiting ? 'waiting' : t3WorkInFlight(page.thread) ? 'working' : t3State(page.thread.status),
     waitingKind: waiting ? kind ?? 'pending' : null,
     // The thread's current settings can change between turns. Never overwrite the launch configuration.

@@ -13,6 +13,8 @@ export const DEV_TICKETS_GROUP = 'dev-tickets'
 export const DEV_WORKING_GROUP = 'dev-working'
 export const DEV_SETTLED_GROUP = 'dev-settled'
 export const DEV_T3_GROUP = 'dev-t3-sessions'
+/** The folds of T3 Code's own thread groups, one per project a person or an agent grouped. */
+export const T3_GROUP_FOLD = 't3-group-'
 export const DEV_FOLDS = [
   DEV_NEEDS_YOU_GROUP, DEV_TICKETS_GROUP, DEV_T3_GROUP, DEV_WORKING_GROUP, DEV_SETTLED_GROUP,
 ].map(groupExpansionId)

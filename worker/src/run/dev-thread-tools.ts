@@ -28,7 +28,7 @@ import { DevT3Error, DevT3Refusal, devT3Connection, linkedDevInterrupt, linkedTh
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 import { settleDevThreadSend, settleRefusedSend } from './dev-thread-send-receipt.js'
 import { changeTicketReference, ticketReferences } from './dev-ticket-references.js'
-import { runDevThreadOrganize } from './dev-thread-organize.js'
+import { runDevThreadOrganize, withProjectGroup } from './dev-thread-organize.js'
 import { authorizeDevThread, hasDevTicketLaunchTool } from './dev-thread-authority.js'
 
 const id = z.string().uuid()
@@ -82,9 +82,11 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
         + 'For a verified idle copy, retry dev_thread_recover with only sessionId and its current importRef. '
         + 'For cleanup after merge and release, also pass settleOnly:true. Verify the settlement receipt.')
     }
-    return recoverTicketThread(ctx, args, connect, readRoutes)
+    return withProjectGroup(await recoverTicketThread(ctx, args, connect, readRoutes), ctx, connect, readRoutes, host)
   }
-  if (name === 'dev_thread_start') return launchTicketThread(ctx, args, connect, readRoutes)
+  if (name === 'dev_thread_start') {
+    return withProjectGroup(await launchTicketThread(ctx, args, connect, readRoutes), ctx, connect, readRoutes, host)
+  }
   const { sessionId } = linkArgs.strip().parse(args)
   const initialLink = await prisma.devThreadLink.findFirst({ where: { id: sessionId,
     organizationId: ctx.actorContext.tenant.organizationId } })
@@ -137,7 +139,8 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
   const coordinated = writer && await coordinationSession(prisma, writer)
   if (name === 'dev_thread_move') {
     if (!writer) throw new Error('No writer reservation for this session.')
-    return moveTicketThread(ctx, writer, link, auth, args, connect, readRoutes)
+    return withProjectGroup(await moveTicketThread(ctx, writer, link, auth, args, connect, readRoutes),
+      ctx, connect, readRoutes, host)
   }
   let unresolved = false
   const tryFollowHandoff = async (destination?: { environmentId: string; threadId: string } | null) => {

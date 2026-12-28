@@ -1,10 +1,15 @@
 import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+import { homedir } from 'node:os'
+import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
 const url = (theme, scenario, path = '/dev/work?source=t3') =>
   `${ADMIN_URL}/e2e/dev-work/index.html?${new URLSearchParams({ path, theme, organize: scenario })}`
+const output = resolve(homedir(), '.nessie/testing/dev-work')
+await mkdir(output, { recursive: true })
 const admin = await startAdmin({ reuseExisting: false, env: { NESSIE_DEV_WORK_E2E_FIXTURE: '1' } })
 let browser
 try {
@@ -16,10 +21,25 @@ try {
       const page = await session.newPage()
       page.on('pageerror', error => console.error('Dev browser fixture:', error.message))
       const main = page.locator('main')
+      const picture = name => page.screenshot({ animations: 'disabled',
+        path: resolve(output, `t3-groups-${name}-${width}-${theme}.png`) })
       const actions = () => main.getByRole('button', { name: 'Actions for Check webhook logs' }).click()
       await page.goto(url(theme, 'live'), { timeout: 120_000 })
       await main.getByRole('button', { name: 'Checkout rewrite', exact: false }).waitFor({ timeout: 90_000 })
       await main.getByText('Review checkout', { exact: true }).waitFor()
+      await main.getByText('Update cart', { exact: true }).waitFor()
+      // A folded project stays folded after a reload, on every machine, and never puts away who waits for the person.
+      const project = page.getByRole('button', { name: /Checkout rewrite/ })
+      await main.locator(project).click()
+      for (const reloaded of [false, true]) {
+        if (reloaded) await page.goto(url(theme, 'live'), { timeout: 120_000 })
+        await main.getByText('Review checkout', { exact: true }).waitFor({ timeout: 90_000 })
+        assert.equal(await main.locator(project).getAttribute('aria-expanded'), 'false')
+        assert.equal(await main.getByText('Update cart', { exact: true }).count(), 0)
+        assert.equal(await main.getByText('Check webhook logs', { exact: true }).count(), 1)
+      }
+      await picture('folded')
+      await main.locator(project).click()
       await main.getByText('Update cart', { exact: true }).waitFor()
       await actions()
       await page.getByRole('menuitem', { name: 'Group' }).click()
@@ -131,6 +151,17 @@ try {
       await foldedShelf.click()
       await sidebar.getByText('Retry webhook', { exact: true }).waitFor()
       assert.equal(await foldedShelf.getAttribute('aria-expanded'), 'true')
+      const group = sidebar.getByRole('button', { name: /^Checkout rewrite/ })
+      await sidebar.getByText('Update cart', { exact: true }).waitFor()
+      await group.click()
+      await sidebar.getByText('Update cart', { exact: true }).waitFor({ state: 'hidden' })
+      await sidebar.getByText('Review checkout', { exact: true }).waitFor()
+      await page.reload({ timeout: 120_000 })
+      await sidebar.getByText('Review checkout', { exact: true }).waitFor()
+      assert.equal(await group.getAttribute('aria-expanded'), 'false')
+      assert.equal(await sidebar.getByText('Update cart', { exact: true }).count(), 0)
+      await picture('menu-folded')
+      await foldedShelf.click()
       // The iPhone draws the same list from what the page publishes, sessions included.
       const published = await sidebar.evaluate(async navigation => {
         const { readMenuColumn } = await import('/src/components/shared/interface/menu-column.ts')

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { ticketReferences } from '../../src/run/dev-ticket-references.js'
 import { referenceTests } from './dev-ticket-references.js'
 import { randomUUID } from 'node:crypto'
+import { Prisma } from '@prisma/client'
 import { it } from 'node:test'
 import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
 import { claimDevThreadChecks } from '../../src/control/dev-thread-requests.js'
@@ -310,7 +311,9 @@ export function registerTicketRepairTests(fixture: () => { ctx: Parent; seed: Ti
     assert.equal((await readWriter(f.prisma, replacement.sessionId as string))?.generation, initial.generation)
     const old = await f.prisma.devThreadLink.findUniqueOrThrow({ where: { id: f.sessionId } })
     assert.ok(old.fencedAt)
+    await f.prisma.devThreadLink.updateMany({ where: { taskId: f.task.id }, data: { groupState: Prisma.DbNull } })
     const owned = (await ticketReferences(f.ctx, { references: true })).sessions
+    assert.deepEqual(owned.filter(row => row.projectGroupPending).map(row => row.sessionId), [replacement.sessionId])
     assert.ok(owned.some(row => row.sessionId === f.sessionId && row.released))
     assert.ok(owned.some(row => row.sessionId === replacement.sessionId && !row.released))
     assert.ok(owned.every(row => !row.statusOnly && row.ownerTicketId === f.task.id))

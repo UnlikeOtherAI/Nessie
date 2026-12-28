@@ -62,6 +62,8 @@ private struct DevShelf: Identifiable {
   var paged = false
   var slim = false
   var inGroup = false
+  /// A group, or the sessions beside the groups. Its fold is remembered, and a closed one still shows who waits.
+  var folds: Bool { inGroup || id == "loose" }
 }
 
 /// The source rows rarely change between polls. Reuse the grouping and sorting until the
@@ -97,6 +99,8 @@ struct DevThreads: View {
   @State private var projection = DevShelfProjection()
   @State private var shelfChoices: [String: Bool] = [:]
   @State private var limits: [String: Int] = [:]
+  /// Nil until a group is folded or opened here. Before that, what this person left on this device counts.
+  @State private var closedHere: [String]?
 
   private var threads: [DevThread] {
     var seen = Set<String>()
@@ -105,6 +109,22 @@ struct DevThreads: View {
     }.flatMap { list in
       list["snapshot"]["rows"].items.filter { !$0.id.isEmpty }.map { DevThread(computer: list, row: $0) }
     }.sorted { $0.row["updatedAt"].text > $1.row["updatedAt"].text }.filter { seen.insert($0.id).inserted }
+  }
+
+  private var closedKey: String { PersonStore.key("dev.t3-closed-groups", user: api.userID) }
+  private var closed: [String] { closedHere ?? UserDefaults.standard.stringArray(forKey: closedKey) ?? [] }
+
+  private func isOpen(_ shelf: DevShelf) -> Bool {
+    shelf.folds ? !closed.contains(shelf.id) : shelfChoices[shelf.id] ?? shelf.startsOpen
+  }
+
+  private func toggle(_ shelf: DevShelf) {
+    let open = !isOpen(shelf)
+    guard shelf.folds else { shelfChoices[shelf.id] = open; return }
+    // Groups come and go with projects. The oldest choices leave first.
+    let next = Array((closed.filter { $0 != shelf.id } + (open ? [] : [shelf.id])).suffix(200))
+    closedHere = next
+    UserDefaults.standard.set(next, forKey: closedKey)
   }
 
   /// Why there is no row to show, most useful reason first.
@@ -190,19 +210,18 @@ struct DevThreads: View {
     }
     Section { doorway(empty: shelves.isEmpty) }
     ForEach(shelves) { shelf in
-      let open = shelfChoices[shelf.id] ?? shelf.startsOpen
+      let open = isOpen(shelf)
+      let limit = shelf.paged ? limits[shelf.id] ?? 15 : shelf.rows.count
+      let shown = open ? Array(shelf.rows.prefix(limit)) : shelf.folds ? shelf.rows.filter(\.needsYou) : []
       Section {
-        if open {
-          let limit = shelf.paged ? limits[shelf.id] ?? 15 : shelf.rows.count
-          ForEach(shelf.rows.prefix(limit)) { item in
-            DevCatalogRow(api: api, item: item, groups: groups, slim: shelf.slim, inGroup: shelf.inGroup,
-                          navigate: navigate, refresh: refresh)
-          }
-          if shelf.rows.count > limit {
-            NessieLoadMore(.more, title: devText("t3Session.shelves.showMore",
-                                                 ["count": String(min(15, shelf.rows.count - limit))])) {
-              limits[shelf.id] = limit + 15
-            }
+        ForEach(shown) { item in
+          DevCatalogRow(api: api, item: item, groups: groups, slim: shelf.slim, inGroup: shelf.inGroup,
+                        navigate: navigate, refresh: refresh)
+        }
+        if open, shelf.rows.count > limit {
+          NessieLoadMore(.more, title: devText("t3Session.shelves.showMore",
+                                               ["count": String(min(15, shelf.rows.count - limit))])) {
+            limits[shelf.id] = limit + 15
           }
         }
       } header: {
@@ -211,9 +230,7 @@ struct DevThreads: View {
           NessieButton(devDetails(
             title + " (" + String(shelf.rows.count) + ")",
             !open && waiting > 0 ? devCount("t3Organize.needsYou", waiting) : ""
-          )) {
-            shelfChoices[shelf.id] = !open
-          }
+          )) { toggle(shelf) }
         }
       }
     }

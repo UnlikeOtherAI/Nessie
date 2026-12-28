@@ -22193,6 +22193,8 @@ model DevThreadLink {
   /// Scoped directory position and next check time. Independent of the live request cursor.
   ticketHistoryScan Json?    @map("ticket_history_scan")
   organizeState   Json?     @map("organize_state")
+  /// DevT3GroupStateSchema. The group this session was last seen in, or that it stays out of one.
+  groupState      Json?     @map("group_state")
   role             String
   parentId         String? @map("parent_id") @db.Uuid
   title            String
