@@ -29,7 +29,7 @@
         "La campana d’<strong>Avisos</strong> mostra el que necessita la teva atenció, com ara mencions, invitacions i peticions d’aprovació. En un ordinador, selecciona-la a la barra superior per veure els avisos recents i tria <strong>Mostra-ho tot</strong> per consultar la llista completa. Al telèfon, ves a <strong>Canals</strong> i toca la campana de la capçalera per obrir la llista."
       ],
       "items": [
-        "Obre un avís per marcar-lo com a llegit i anar a l’element al qual fa referència.",
+        "Obre un avís per marcar-lo com a llegit i anar a l’element al qual fa referència. A Android, si un avís continua sense llegir després d’un error, torneu-ho a provar al costat de l’avís sense tornar a obrir l’enllaç.",
         "Tria <strong>Només no llegits</strong> a la pàgina <strong>Avisos</strong> per veure què queda. Tria <strong>Marca-ho tot com a llegit</strong> per esborrar junts els avisos no llegits. Quan canvies el filtre, es mostren primer els avisos més recents. Quan marqueu tots els avisos com a llegits, la llista d’avisos sense llegir torna a la primera pàgina. Si veus avisos sense llegir, pots marcar-los tots com a llegits encara que no se’n mostri el nombre. Si falla, torna-ho a provar des de la mateixa llista."
       ],
       "after": [

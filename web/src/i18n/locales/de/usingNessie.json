@@ -29,7 +29,7 @@
         "Die Glocke für <strong>Benachrichtigungen</strong> zeigt, worauf Sie achten müssen, etwa Erwähnungen, Einladungen und Freigabeanfragen. Am Computer wählen Sie sie in der oberen Leiste, um die neuesten Benachrichtigungen zu sehen; mit <strong>Alle anzeigen</strong> öffnen Sie die vollständige Liste. Auf dem Handy gehen Sie zu <strong>Kanäle</strong> und tippen auf die Glocke in der Kopfzeile."
       ],
       "items": [
-        "Öffnen Sie eine Benachrichtigung, um sie als gelesen zu markieren und den zugehörigen Eintrag aufzurufen.",
+        "Öffnen Sie eine Benachrichtigung, um sie als gelesen zu markieren und den zugehörigen Eintrag aufzurufen. Wenn eine Benachrichtigung unter Android nach einem Fehler ungelesen bleibt, versuchen Sie es direkt daneben erneut. Der Link öffnet sich dabei nicht noch einmal.",
         "Wählen Sie auf der Seite <strong>Benachrichtigungen</strong> <strong>Nur ungelesene</strong>, um zu sehen, was noch offen ist. Mit <strong>Alle als gelesen markieren</strong> markieren Sie alle ungelesenen Benachrichtigungen auf einmal als gelesen. Wenn Sie den Filter wechseln, sehen Sie zuerst die neuesten Benachrichtigungen. Wenn Sie alle Benachrichtigungen als gelesen markieren, springt die Liste der ungelesenen Benachrichtigungen zurück auf die erste Seite. Wenn Sie ungelesene Benachrichtigungen sehen, können Sie alle als gelesen markieren, auch wenn die Anzahl fehlt. Falls das fehlschlägt, versuchen Sie es in derselben Liste erneut."
       ],
       "after": [

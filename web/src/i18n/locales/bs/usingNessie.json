@@ -29,7 +29,7 @@
         "Zvono <strong>Obavještenja</strong> pokazuje šta traži vašu pažnju, poput spominjanja, poziva i zahtjeva za odobrenje. Na računaru ga izaberite u gornjoj traci da vidite nedavna obavještenja, pa izaberite <strong>Prikaži sve</strong> za cijeli spisak. Na telefonu otvorite <strong>Kanale</strong> i dodirnite zvono u zaglavlju da otvorite spisak."
       ],
       "items": [
-        "Otvorite obavještenje da ga označite kao pročitano i odete na stavku na koju se odnosi.",
+        "Otvorite obavještenje da ga označite kao pročitano i odete na stavku na koju se odnosi. Ako na Androidu obavijest nakon greške ostane nepročitana, pokušajte ponovo pored nje bez ponovnog otvaranja veze.",
         "Na stranici <strong>Obavještenja</strong> izaberite <strong>Samo nepročitano</strong> da vidite šta je ostalo. Izaberite <strong>Označi sve kao pročitano</strong> da zajedno očistite nepročitana obavještenja. Kad promijenite filter, prvo se prikazuju najnovija obavještenja. Kad sva obavještenja označite kao pročitana, lista nepročitanih obavještenja vraća se na prvu stranicu. Ako vidite nepročitana obavještenja, možete ih sve označiti kao pročitana čak i kad njihov broj nije prikazan. Ako ne uspijete, pokušajte ponovo u istom spisku."
       ],
       "after": [

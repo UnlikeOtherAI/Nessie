@@ -29,7 +29,7 @@
         "Zvonček <strong>Upozornenia</strong> zobrazuje, čo potrebuje vašu pozornosť, napríklad zmienky, pozvánky a požiadavky na schválenie. Na počítači ho vyberte v hornom paneli a pozrite si nedávne upozornenia, potom vyberte <strong>Zobraziť všetky</strong> a otvorte úplný zoznam. V telefóne prejdite do časti <strong>Kanály</strong> a klepnutím na zvonček v hlavičke otvorte zoznam."
       ],
       "items": [
-        "Otvorte upozornenie, označte ho ako prečítané a prejdite na položku, ktorej sa týka.",
+        "Otvorte upozornenie, označte ho ako prečítané a prejdite na položku, ktorej sa týka. Ak po chybe v systéme Android zostane upozornenie neprečítané, skúste to znova priamo pri ňom. Odkaz sa znova neotvorí.",
         "Na stránke <strong>Upozornenia</strong> vyberte <strong>Iba neprečítané</strong> a pozrite si, čo zostáva. Výberom možnosti <strong>Označiť všetky ako prečítané</strong> naraz vymažete neprečítané upozornenia. Po zmene filtra sa ako prvé zobrazia najnovšie upozornenia. Keď všetky upozornenia označíte ako prečítané, zoznam neprečítaných upozornení sa vráti na prvú stranu. Ak vidíte neprečítané upozornenia, môžete ich všetky označiť ako prečítané, aj keď sa nezobrazuje ich počet. Ak sa to nepodarí, skúste to znova v tom istom zozname."
       ],
       "after": [

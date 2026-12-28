@@ -29,7 +29,7 @@
         "The <strong>Alerts</strong> bell shows what needs sizin attention, such as mentions, invitations ve istekler for approval. On bir computer, select it içinde top bar içiçinde gör recent alerts, then choose <strong>göster all</strong> for full list. On bir telefon, go içiçinde <strong>kanallar</strong> ve tap bell içinde header içiçinde open list."
       ],
       "items": [
-        "Açın bir alert içiçinde mark it as read ve go içiçinde item it refers içiçinde.",
+        "Açın bir alert içiçinde mark it as read ve go içiçinde item it refers içiçinde. Android’de bir uyarı hatadan sonra hâlâ okunmamış görünüyorsa bağlantıyı yeniden açmadan uyarının yanında tekrar deneyin.",
         "<strong>Alerts</strong> sayfasında okunmamış bildirimleri görmek için <strong>Unread only</strong> seçeneğini seçin. Tümünü okundu olarak işaretlemek için <strong>Mark all read</strong> seçeneğini seçin. Filtreyi değiştirdiğinizde önce en yeni bildirimler gösterilir. Tüm bildirimleri okundu olarak işaretlediğinizde okunmamış bildirimler listesi ilk sayfaya döner. Okunmamış bildirimler görüyorsanız sayıları görünmese bile tümünü okundu olarak işaretleyebilirsiniz. İşlem başarısız olursa aynı listeden tekrar deneyin."
       ],
       "after": [

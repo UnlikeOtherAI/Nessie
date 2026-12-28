@@ -29,7 +29,7 @@
         "<strong>Hälytykset</strong>-kello näyttää asiat, jotka tarvitsevat huomiota, kuten maininnat, kutsut ja hyväksyntäpyynnöt. Jos käytät tietokonetta, valitse se yläpalkista nähdäksesi viimeisimmät hälytykset, ja valitse sitten <strong>Näytä kaikki</strong> nähdäksesi koko luettelon. Siirry puhelimessa kohtaan <strong>Kanavat</strong> ja avaa luettelo napauttamalla kellokuvaketta otsikossa."
       ],
       "items": [
-        "Avaa hälytys ja merkitse se luetuksi ja siirry kohteeseen, johon se viittaa.",
+        "Avaa hälytys ja merkitse se luetuksi ja siirry kohteeseen, johon se viittaa. Jos ilmoitus jää Androidissa virheen jälkeen lukemattomaksi, yritä uudelleen ilmoituksen vierestä avaamatta linkkiä uudelleen.",
         "Valitse <strong>Varoitukset</strong>-sivulta <strong>Vain lukemattomat</strong> nähdäksesi, mitä on jäljellä. Tyhjennä lukemattomat ilmoitukset yhdessä valitsemalla <strong>Merkitse kaikki luetuiksi</strong>. Kun vaihdat suodatinta, näet ensin uusimmat varoitukset. Kun merkitset kaikki ilmoitukset luetuiksi, lukemattomien ilmoitusten luettelo palaa ensimmäiselle sivulle. Jos näet lukemattomia ilmoituksia, voit merkitä ne kaikki luetuiksi, vaikka niiden määrä ei näy. Jos se ei onnistu, yritä uudelleen samassa luettelossa."
       ],
       "after": [

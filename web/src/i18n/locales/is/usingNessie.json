@@ -29,7 +29,7 @@
         "<strong>Alerts</strong>-bjallan sýnir það sem þarfnast athygli þinnar, svo sem að þú sért nefnd(ur), boð og beiðnir um samþykki. Í tölvu skaltu velja hana í efstu stikunni til að sjá nýlegar tilkynningar og velja síðan <strong>Show all</strong> fyrir allan listann. Í síma skaltu fara í <strong>Channels</strong> og ýta á bjölluna í hausnum til að opna listann."
       ],
       "items": [
-        "Opnaðu tilkynningu til að merkja hana sem lesna og fara í atriðið sem hún vísar til.",
+        "Opnaðu tilkynningu til að merkja hana sem lesna og fara í atriðið sem hún vísar til. Ef tilkynning er enn ólesin eftir villu á Android geturðu reynt aftur við hlið hennar án þess að opna tengilinn aftur.",
         "Veldu <strong>Unread only</strong> á <strong>Alerts</strong>-síðunni til að sjá það sem eftir er. Veldu <strong>Mark all read</strong> til að hreinsa allar ólesnar tilkynningar saman. Þegar þú skiptir um síu birtast nýjustu tilkynningarnar fyrst. Þegar þú merkir allar tilkynningar sem lesnar fer listinn yfir ólesnar tilkynningar aftur á fyrstu síðu. Ef þú sérð ólesnar tilkynningar geturðu merkt þær allar sem lesnar þótt fjöldinn sjáist ekki. Ef það tekst ekki skaltu reyna aftur á sama lista."
       ],
       "after": [

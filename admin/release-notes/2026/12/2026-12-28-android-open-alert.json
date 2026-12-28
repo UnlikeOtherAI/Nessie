@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "android",
+  "title": "Mark alerts as read when you open them",
+  "changes": [
+    "Opening an alert now marks it as read even when another alert is still updating. If a read fails, retry beside the alert without opening its link again."
+  ]
+}
