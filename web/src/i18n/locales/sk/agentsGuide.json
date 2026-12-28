@@ -203,7 +203,7 @@
   },
   "skills": {
     "title": "Dajte mu zručnosti",
-    "intro": "Zručnosť je zverejnená sada pokynov pre jeden druh práce, napríklad obchodná metóda Nessie. Karta agenta <strong>Zručnosti</strong> vypisuje zručnosti, ktoré smie používať, každú s dvoma prepínačmi. Ak chcete zobraziť všetky dostupné zručnosti, vymažte hľadaný text a zrušte výber kategórie.",
+    "intro": "Zručnosť je zverejnená sada pokynov pre jeden druh práce, napríklad obchodná metóda Nessie. Karta agenta <strong>Zručnosti</strong> vypisuje zručnosti, ktoré smie používať, každú s dvoma prepínačmi. Ak chcete zobraziť všetky dostupné zručnosti, vymažte hľadaný text a zrušte výber kategórie. Ak sa kategórie nenačítajú, skúste to znova. Hľadaný výraz aj vybraná kategória zostanú zachované.",
     "items": [
       "<strong>… môže túto zručnosť používať</strong>, s menom agenta — agent o zručnosti vie a otvorí ju, keď ju úloha potrebuje.",
       "<strong>Prečítať ju na začiatku každej úlohy</strong> — agent dostane hlavnú stránku zručnosti na začiatku každej úlohy. Zručnosť môže mať ďalšie stránky. Agent pozná ich názvy a prečíta stránku, iba keď ju úloha potrebuje."

@@ -203,7 +203,7 @@
   },
   "skills": {
     "title": "Gi den skills",
-    "intro": "En skill er et publisert sett med instruksjoner for én type jobb, for eksempel Nessies salgsmetode. Agentens fane <strong>Skills</strong> lister skillene den kan bruke, hver med to brytere. Tøm søkefeltet og fjern kategorifilteret for å se alle tilgjengelige skills.",
+    "intro": "En skill er et publisert sett med instruksjoner for én type jobb, for eksempel Nessies salgsmetode. Agentens fane <strong>Skills</strong> lister skillene den kan bruke, hver med to brytere. Tøm søkefeltet og fjern kategorifilteret for å se alle tilgjengelige skills. Hvis kategoriene ikke lastes inn, kan du prøve igjen uten å miste søket eller den valgte kategorien.",
     "items": [
       "<strong>… kan bruke denne</strong>, med agentens navn — agenten vet at skillen finnes og åpner den når en oppgave trenger den.",
       "<strong>Les den i starten av hver oppgave</strong> — agenten får hovedsiden til skillen i starten av hver oppgave. En skill kan ha flere sider. Agenten får vite navnene deres og leser en side bare når oppgaven trenger den."

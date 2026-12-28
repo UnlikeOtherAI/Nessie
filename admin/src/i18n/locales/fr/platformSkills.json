@@ -10,6 +10,8 @@
   "saving": "Enregistrement…",
   "writeInstructions": "Rédiger les instructions",
   "saveError": "Impossible d’enregistrer la compétence.",
+  "categoriesLoadFailed": "Impossible de charger les catégories de compétences.",
+  "categoryUnavailable": "Catégorie indisponible",
   "loadError": "Impossible de charger les compétences.",
   "loading": "Chargement…",
   "deniedTitle": "Accès superutilisateur de la plateforme requis",

@@ -71,14 +71,20 @@ export const AgentSkillsTab = ({ agentId, agentName }: { agentId: string; agentN
   // A withdrawn skill is not in the catalogue, but an agent that may still use
   // it cannot start a task that reads it, so it stays here to be switched off.
   const withdrawn = skills.saved?.effective.filter(row => !row.available) ?? []
-  // The tab's three reads fail together when the agent's skills cannot be
-  // reached, so they are asked for again together: one line, one Retry.
-  const reads = { isError: skills.query.isError, isLoading: skills.query.isLoading, refetch: () => {
-    void skills.query.refetch(); void catalogue.query.refetch(); void categories.refetch()
-  } }
+  // One Retry for a shared outage. A missing list of category names alone
+  // must not take the filtered catalogue or its switches away.
+  const retry = () => {
+    if (skills.query.isError) void skills.query.refetch()
+    if (catalogue.query.isError) void catalogue.query.refetch()
+    if (categories.isError) void categories.refetch()
+  }
+  const options = categories.isError ? [] : categories.data ?? []
+  const missingCategory = categoryId && !options.some(row => row.id === categoryId)
+  const categoryName = missingCategory && !catalogue.query.isError
+    ? catalogue.items.find(row => row.categoryId === categoryId)?.category : undefined
   return <div className="relative flex min-h-0 flex-1 flex-col">
     <QueryState errorLabel={formErrorMessage(skills.query.error, t('loadError'))} loadingLabel={t('loading')}
-      query={reads}>{() => <>
+      query={{ isError: skills.query.isError, isLoading: skills.query.isLoading, refetch: retry }}>{() => <>
       <PageBody>
         <div className="grid gap-3">
           <p className="text-sm text-[color:var(--tx2)]">{t('agentIntro', { name: agentName })}</p>
@@ -105,13 +111,19 @@ export const AgentSkillsTab = ({ agentId, agentName }: { agentId: string; agentN
               go({ skillCategory: event.target.value || null, skillscursor: null, skillstrail: null,
                 skillspage: null })}>
               <option value="">{t('allCategories')}</option>
-              {(categories.data ?? []).map(category => <option key={category.id}
+              {missingCategory ? <option value={categoryId} disabled>
+                {categoryName ?? (categories.isLoading ? t('loading') : t('categoryUnavailable'))}
+              </option> : null}
+              {options.map(category => <option key={category.id}
                 value={category.id}>{category.name}</option>)}
             </Select></FormField>
           </div>
+          {categories.isError && !catalogue.query.isError ? <QueryState query={categories}
+            errorLabel={t('categoriesLoadFailed')} loadingLabel={t('loading')}>{() => null}</QueryState> : null}
           {/* A refused press has already been drawn back; this says why. */}
           <FormError>{skills.failure ? t(skills.failure === 'conflict' ? 'agentConflict' : 'saveError') : ''}</FormError>
-          <QueryState errorLabel={t('loadError')} loadingLabel={t('loading')} query={catalogue.query}>{() =>
+          <QueryState errorLabel={t('loadError')} loadingLabel={t('loading')}
+            query={{ isError: catalogue.query.isError, isLoading: catalogue.query.isLoading, refetch: retry }}>{() =>
             <SkillCatalogue rows={catalogue.items} onOpen={skill => go({ skill: skill.id, skillPath: null }, false)}
               onClear={search.trim() || categoryId ? () => go({ skillQuery: null, skillCategory: null,
                 skillscursor: null, skillstrail: null, skillspage: null }) : undefined}

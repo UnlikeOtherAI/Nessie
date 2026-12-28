@@ -10,6 +10,8 @@
   "saving": "Ukládání…",
   "writeInstructions": "Napsat pokyny",
   "saveError": "Dovednost se nepodařilo uložit.",
+  "categoriesLoadFailed": "Kategorie dovedností se nepodařilo načíst.",
+  "categoryUnavailable": "Nedostupná kategorie",
   "loadError": "Dovednosti se nepodařilo načíst.",
   "loading": "Načítání…",
   "deniedTitle": "Je vyžadován přístup superuživatele platformy",

@@ -90,6 +90,7 @@ export const withAgentPageAnswers = (base: ApiClient): ApiClient => {
   let activityUnavailable = state === 'activity-retry'
   let failuresUnavailable = state === 'activity-retry'
   let helpersUnavailable = state === 'helpers-retry'
+  let categoriesUnavailable = state === 'skill-categories-retry'
   let approvalUnavailable = state === 'approval-retry'
   const refusedMessages = new Set(['', 'older', 'newer'])
   const get = async (path: string): Promise<unknown> => {
@@ -141,7 +142,9 @@ export const withAgentPageAnswers = (base: ApiClient): ApiClient => {
       case `${agentPath}/skills`:
         return { canEdit: params.get('readonly') !== '1' && !builtIn, effective: [], mode: 'all_published', revision: 1,
           selections: [], supported: true, unavailableSelections: [] }
-      case `${agentPath}/skills/catalogue`:
+      case `${agentPath}/skills/catalogue`: {
+        const search = url.searchParams.get('query')?.trim().toLowerCase() ?? ''
+        const category = url.searchParams.get('categoryId')
         return [
           { category: 'Writing', categoryId: SKILL_CATEGORY, classification: 'nessie_made', defaultLoadMode: 'available',
             description: 'Plain, direct writing for messages and documents.', id: '73000000-0000-4000-8000-000000000011',
@@ -150,8 +153,14 @@ export const withAgentPageAnswers = (base: ApiClient): ApiClient => {
             description: 'How to answer a customer who is waiting for a delivery.',
             id: '73000000-0000-4000-8000-000000000013', name: 'Delivery replies',
             releaseId: '73000000-0000-4000-8000-000000000014', slug: 'delivery-replies', source: null },
-        ]
+        ].filter(row => (!category || category === row.categoryId)
+          && `${row.name} ${row.description}`.toLowerCase().includes(search))
+      }
       case `${agentPath}/skills/categories`:
+        if (categoriesUnavailable) {
+          categoriesUnavailable = false
+          throw new Error('Could not read skill categories.')
+        }
         return [{ archivedAt: null, id: SKILL_CATEGORY, name: 'Writing', position: 0, revision: 1, slug: 'writing' }]
       case `/api/v1/agents/recruits/agents/${AGENT_ID}/setup`: return recruitSetup()
       case `${agentPath}/clients-channels`:

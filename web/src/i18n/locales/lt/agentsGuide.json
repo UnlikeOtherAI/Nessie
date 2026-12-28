@@ -203,7 +203,7 @@
   },
   "skills": {
     "title": "Suteikite jam įgūdžių",
-    "intro": "Įgūdis yra paskelbtas instrukcijų rinkinys vienai darbo rūšiai, pavyzdžiui, Nessie pardavimų metodas. Agento skirtuke <strong>Įgūdžiai</strong> išvardyti įgūdžiai, kuriais jis gali naudotis, ir kiekvienas turi du jungiklius. Kad matytumėte visus prieinamus įgūdžius, išvalykite paieškos lauką ir pašalinkite kategorijos filtrą.",
+    "intro": "Įgūdis yra paskelbtas instrukcijų rinkinys vienai darbo rūšiai, pavyzdžiui, Nessie pardavimų metodas. Agento skirtuke <strong>Įgūdžiai</strong> išvardyti įgūdžiai, kuriais jis gali naudotis, ir kiekvienas turi du jungiklius. Kad matytumėte visus prieinamus įgūdžius, išvalykite paieškos lauką ir pašalinkite kategorijos filtrą. Jei kategorijos neįkeliamos, bandykite dar kartą. Paieškos tekstas ir pasirinkta kategorija išliks.",
     "items": [
       "<strong>… gali tai naudoti</strong>, su agento vardu — agentas žino, kad įgūdis egzistuoja, ir atidaro jį, kai užduočiai to reikia.",
       "<strong>Skaityti kiekvienos užduoties pradžioje</strong> — agentas gauna pagrindinį įgūdžio puslapį kiekvienos užduoties pradžioje. Įgūdis gali turėti ir daugiau puslapių. Agentui pasakomi jų pavadinimai ir jis skaito puslapį tik tada, kai užduočiai to reikia."

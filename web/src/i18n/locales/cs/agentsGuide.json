@@ -203,7 +203,7 @@
   },
   "skills": {
     "title": "Dejte mu dovednosti",
-    "intro": "Dovednost je zveřejněná sada pokynů pro jeden druh práce, například obchodní metoda Nessie. Karta agenta <strong>Dovednosti</strong> vypisuje dovednosti, které smí používat, každou se dvěma přepínači. Všechny dostupné dovednosti zobrazíte vymazáním hledaného textu a zrušením výběru kategorie.",
+    "intro": "Dovednost je zveřejněná sada pokynů pro jeden druh práce, například obchodní metoda Nessie. Karta agenta <strong>Dovednosti</strong> vypisuje dovednosti, které smí používat, každou se dvěma přepínači. Všechny dostupné dovednosti zobrazíte vymazáním hledaného textu a zrušením výběru kategorie. Pokud se kategorie nenačtou, zkuste to znovu. Hledaný výraz i vybraná kategorie zůstanou zachovány.",
     "items": [
       "<strong>… může tuto dovednost používat</strong>, se jménem agenta — agent o dovednosti ví a otevře ji, když ji úkol potřebuje.",
       "<strong>Přečíst ji na začátku každého úkolu</strong> — agent dostane hlavní stránku dovednosti na začátku každého úkolu. Dovednost může mít další stránky. Agent zná jejich názvy a přečte stránku, jen když ji úkol potřebuje."

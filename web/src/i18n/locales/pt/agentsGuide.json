@@ -203,7 +203,7 @@
   },
   "skills": {
     "title": "Dê-lhe competências",
-    "intro": "Uma competência é um conjunto de instruções publicado para um tipo de trabalho, como o método de vendas do Nessie. O separador <strong>Competências</strong> do agente lista as competências que pode usar, cada uma com dois interruptores. Limpe a pesquisa e o filtro de categoria para ver todas as competências disponíveis.",
+    "intro": "Uma competência é um conjunto de instruções publicado para um tipo de trabalho, como o método de vendas do Nessie. O separador <strong>Competências</strong> do agente lista as competências que pode usar, cada uma com dois interruptores. Limpe a pesquisa e o filtro de categoria para ver todas as competências disponíveis. Se as categorias não carregarem, pode tentar novamente sem perder a pesquisa nem a categoria selecionada.",
     "items": [
       "<strong>… pode usá-la</strong>, com o nome do agente — o agente sabe que a competência existe e abre-a quando uma tarefa precisa dela.",
       "<strong>Lê-la no início de cada tarefa</strong> — o agente recebe a página principal da competência no início de cada tarefa. Uma competência pode ter mais páginas. O agente é informado dos nomes delas e só lê uma página quando a tarefa precisa."

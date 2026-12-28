@@ -10,6 +10,8 @@
   "saving": "Salvataggio…",
   "writeInstructions": "Scrivi istruzioni",
   "saveError": "Impossibile salvare la competenza.",
+  "categoriesLoadFailed": "Impossibile caricare le categorie di competenze.",
+  "categoryUnavailable": "Categoria non disponibile",
   "loadError": "Impossibile caricare le competenze.",
   "loading": "Caricamento…",
   "deniedTitle": "È richiesto l’accesso come superutente della piattaforma",

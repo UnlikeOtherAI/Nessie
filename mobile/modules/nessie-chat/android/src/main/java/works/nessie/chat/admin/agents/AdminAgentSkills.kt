@@ -87,8 +87,13 @@ private fun SkillCatalogue(
     val base = AdminAgentPath.agent(agent.id, "/skills")
     var words by remember { mutableStateOf("") }
     var search by remember { mutableStateOf("") }
-    var category by remember { mutableStateOf("") }
-    val categories by produceState<List<JSONObject>>(emptyList(), base) { value = skillCategories(session, base) }
+    var category by remember(base) { mutableStateOf("") }
+    var attempt by remember(base) { mutableIntStateOf(0) }
+    var categories by remember(session, base) { mutableStateOf(SkillCategories()) }
+    LaunchedEffect(session, base, attempt) {
+        categories = categories.copy(failed = false)
+        categories = skillCategories(session, base)
+    }
     LaunchedEffect(words) {
         delay(SKILL_SEARCH_REST)
         search = words.trim()
@@ -96,12 +101,18 @@ private fun SkillCatalogue(
     NessiePageMargin {
         NessieSearchField(words, { words = it }, placeholder = session.adminText("platformSkills.search"))
     }
-    if (categories.isNotEmpty()) AdminAgentField(session.adminText("platformSkills.category")) {
-        NessieSelect(
-            session.adminText("platformSkills.allCategories"), category, { category = it },
-            options = listOf(NessieOption("", session.adminText("platformSkills.allCategories"))) +
-                categories.map { NessieOption(it.id, it.text("name")) },
-        )
+    if (categories.rows.isNotEmpty() || category.isNotEmpty()) {
+        val all = session.adminText("platformSkills.allCategories")
+        val options = buildList {
+            add(NessieOption("", all))
+            if (category.isNotEmpty() && categories.rows.none { it.id == category }) {
+                add(NessieOption(category, session.adminText("platformSkills.categoryUnavailable")))
+            }
+            categories.rows.forEach { add(NessieOption(it.id, it.text("name"))) }
+        }
+        AdminAgentField(session.adminText("platformSkills.category")) {
+            NessieSelect(all, category, { category = it }, options = options)
+        }
     }
     policy.failure?.let { failure ->
         AdminAgentNote(
@@ -112,6 +123,10 @@ private fun SkillCatalogue(
     }
     val path = AdminAgentPath.query("$base/catalogue", "limit" to "20", "query" to search, "categoryId" to category)
     AdminAgentFeed(session, path, failure = session.adminText("platformSkills.loadError")) { rows ->
+        if (categories.failed) NessieErrorState(
+            session.adminText("platformSkills.categoriesLoadFailed"),
+            layout = NessieStateLayout.Inline, onRetry = { attempt += 1 },
+        )
         if (rows.isEmpty()) {
             val filtered = search.isNotEmpty() || category.isNotEmpty()
             val title = if (filtered) session.adminText("platformSkills.noMatches")
@@ -161,10 +176,13 @@ private fun SkillSwitches(
     )
 }
 
-/** A choice of category is a convenience: without the names the list is still complete. */
-private suspend fun skillCategories(session: AdminSession, base: String): List<JSONObject> {
+private data class SkillCategories(val rows: List<JSONObject> = emptyList(), val failed: Boolean = false)
+
+/** Keep the choices already read if a later page fails. */
+private suspend fun skillCategories(session: AdminSession, base: String): SkillCategories {
     val rows = mutableListOf<JSONObject>()
     var cursor = ""
+    var failed = false
     try {
         do {
             val slice = AdminAgentSlice.of(
@@ -176,13 +194,14 @@ private suspend fun skillCategories(session: AdminSession, base: String): List<J
     } catch (gone: CancellationException) {
         throw gone
     } catch (_: Exception) {
-        // What was read so far is still a choice.
+        failed = true
     }
     val names = Collator.getInstance(session.page.copy.locale)
-    return rows.sortedWith { left, right ->
+    val sorted = rows.sortedWith { left, right ->
         val places = left.agentWhole("position").compareTo(right.agentWhole("position"))
         if (places != 0) places else names.compare(left.text("name"), right.text("name"))
     }
+    return SkillCategories(sorted, failed)
 }
 
 internal fun adminAgentSkillClass(session: AdminSession, value: String): String? = when (value) {

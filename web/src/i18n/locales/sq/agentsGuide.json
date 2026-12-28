@@ -203,7 +203,7 @@
   },
   "skills": {
     "title": "Jepini aftësi",
-    "intro": "Një aftësi është një set udhëzimesh i publikuar për një lloj pune, si metoda e shitjeve e Nessie. Skeda <strong>Aftësitë</strong> e agjentit liston aftësitë që mund të përdorë, secila me dy çelësa. Pastro kërkimin dhe filtrin e kategorisë për të parë të gjitha aftësitë e disponueshme.",
+    "intro": "Një aftësi është një set udhëzimesh i publikuar për një lloj pune, si metoda e shitjeve e Nessie. Skeda <strong>Aftësitë</strong> e agjentit liston aftësitë që mund të përdorë, secila me dy çelësa. Pastro kërkimin dhe filtrin e kategorisë për të parë të gjitha aftësitë e disponueshme. Nëse kategoritë nuk ngarkohen, mund të provosh përsëri pa humbur kërkimin ose kategorinë e zgjedhur.",
     "items": [
       "<strong>… can use this</strong>, me emrin e agjentit — agjenti e di që aftësia ekziston dhe e hap kur e kërkon një detyrë.",
       "<strong>Read it at the start of every task</strong> — agjenti merr faqen kryesore të aftësisë në fillim të çdo detyre. Një aftësi mund të ketë më shumë faqe. Agjentit i thuhen emrat e tyre dhe lexon një faqe vetëm kur e kërkon detyra."

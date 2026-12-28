@@ -10,6 +10,8 @@
   "saving": "Saving…",
   "writeInstructions": "Write instructions",
   "saveError": "Could not save the skill.",
+  "categoriesLoadFailed": "Could not load skill categories.",
+  "categoryUnavailable": "Unavailable category",
   "loadError": "Could not load skills.",
   "loading": "Loading…",
   "deniedTitle": "Platform superuser access required",
