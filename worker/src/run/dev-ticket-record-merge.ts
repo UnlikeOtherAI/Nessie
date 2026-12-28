@@ -1,7 +1,7 @@
 import type { DevThreadLink, Prisma } from '@prisma/client'
 import { lockT3PhysicalThread } from '@nessie/executor-manage'
 import { mergedWriterTarget } from '../control/verified-writer-merge.js'
-import { goalAllowsTicketWake } from '../control/ticket-work-run.js'
+import { reconciliationWork } from '../control/ticket-work-eligibility.js'
 import { projectTurn } from './dev-ticket-follow.js'
 import { idlePage, identity, importReference, pullLinks, type Page } from './dev-ticket-import-proof.js'
 import { verifiedTicketMerge } from './dev-ticket-linked-pulls.js'
@@ -9,29 +9,9 @@ import { publisher } from './dev-ticket-pull-request.js'
 import { currentWriter, type TicketWriter } from './dev-ticket-writer.js'
 import { digest, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { writerPullRequestUrl } from './repository-feedback-changes.js'
-import { deliveryReceipt } from './ticket-work-delivery.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
 const refused = () => new Error('Confirm the idle ticket session, its single merged PR and final head again.')
-
-// A personal assignment is never taken over. Only the active ticket run can
-// reconcile the session the assigned person started for their own ticket.
-export async function reconciliationWork(tx: Prisma.TransactionClient, writer: TicketWriter) {
-  const { taskId, agentId, organizationId, projectId } = writer
-  const work = await tx.agentTicketWork.findFirst({ where: {
-    id: writer.workId, taskId, agentId, organizationId, projectId, status: 'active', endedAt: null,
-    task: { status: { in: ['in_progress', 'review'] } },
-    trigger: { is: { status: 'active', enabled: true, retiredAt: null, agentId, type: 'ticket_changed' } },
-  }, select: { id: true, status: true, goalMetadata: true, deliveryReceipt: true, triggerId: true,
-    awaitingAnswerAt: true, startedByUserId: true,
-    task: { select: { assigneeAgentId: true, assigneeUserId: true } } } })
-  if (!work || !goalAllowsTicketWake(work.id, work.status, work.goalMetadata)) return
-  const { assigneeAgentId, assigneeUserId } = work.task
-  if (assigneeUserId ? assigneeUserId !== work.startedByUserId || assigneeAgentId : assigneeAgentId !== agentId) return
-  const receipt = deliveryReceipt.parse(work.deliveryReceipt ?? {})
-  if (receipt.hold || receipt.deliveryPolicy || receipt.consent || receipt.approval || receipt.merge) return
-  return work
-}
 
 export async function canRecordMerge(tx: Prisma.TransactionClient, writer: TicketWriter) {
   const work = await reconciliationWork(tx, writer)

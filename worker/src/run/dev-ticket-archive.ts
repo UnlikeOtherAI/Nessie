@@ -2,7 +2,7 @@ import type { DevThreadLink, Prisma } from '@prisma/client'
 import { sameWriterFence } from '@nessie/executor-manage'
 import { matchesArchiveDelivery, ticketLaunchGrants } from '@nessie/mcp-manage'
 import { DevSessionOrganizeStateSchema } from '@nessie/schemas'
-import { reconciliationWork } from './dev-ticket-record-merge.js'
+import { reconciliationWork } from '../control/ticket-work-eligibility.js'
 import { digest } from './dev-ticket-workspace.js'
 import { endedWriter, readWriter, type TicketWriter, WriterWithdrawn } from './dev-ticket-writer.js'
 
