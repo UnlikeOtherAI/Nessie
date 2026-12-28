@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "android",
+  "title": "Recognise T3 projects by colour",
+  "changes": [
+    "Project initials in the Dev menu and Work list now use the colour from T3 Code. Projects with emoji icons keep their emoji."
+  ]
+}

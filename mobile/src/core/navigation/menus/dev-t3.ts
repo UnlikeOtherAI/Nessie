@@ -119,6 +119,8 @@ const sessionRow = (
   const project = session.projectIcon
   const glyph = project?.kind === 'emoji' ? project.emoji :
     project?.kind === 'monogram' ? project.text : session.projectMonogram
+  // An emoji keeps its original artwork. Older snapshots can omit the computed monogram colour.
+  const color = glyph && project?.kind !== 'emoji' ? project?.color ?? session.projectColor ?? 'auto' : undefined
   if (session.projectTitle) accessories.push({ icon: 'folder', label: session.projectTitle })
   if (session.section === 'pinned') accessories.push({ icon: 'pin', label: words.t3.pinned })
   if (session.pullRequestCount) accessories.push({
@@ -130,7 +132,7 @@ const sessionRow = (
       `/dev/t3/${encodeURIComponent(session.executorId)}/${encodeURIComponent(session.id)}`, {
         accessories, hint: [session.machine, inGroup ? '' : session.group?.name].filter(Boolean).join(' · '),
       }),
-    emphasized: t3NeedsYou(session), tone: session.status, glyph,
+    emphasized: t3NeedsYou(session), tone: session.status, glyph, color,
     ...(actions.length ? { context: actions } : {}),
   }
 }

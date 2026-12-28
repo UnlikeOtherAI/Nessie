@@ -261,12 +261,14 @@ private struct DevCatalogRow: View {
     let row = item.row
     let icon = row["projectIcon"]
     let glyph = [icon["emoji"], icon["text"], row["projectMonogram"]].map(\.text).first { !$0.isEmpty }
+    let color = [icon["color"], row["projectColor"]].map(\.text).first { !$0.isEmpty } ?? "auto"
     let group = inGroup ? "" : row["group"]["name"].text
     let pulls = row["pullRequestCount"].count
     HStack(spacing: NessieSpace.s0) {
       Button { navigate(item.path) } label: {
         DevT3ThreadLabel(
           title: item.title, project: row["projectTitle"].text, glyph: glyph,
+          projectColor: icon["kind"].text == "emoji" ? nil : color,
           computer: devDetails(item.computer["label"].text, group), provider: row["provider"].text,
           time: state.isEmpty ? when : DevTime.relative(item.activity), status: state, phase: item.status,
           pulls: pulls > 0 ? String(pulls) : "", pinned: item.section == "pinned" ? devText("t3Organize.pinned") : "",
