@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Remove an earlier star from a channel header",
+  "changes": [
+    "On the web, a channel you starred in the menu now offers Remove from Starred in its header. One press also clears a duplicate star saved for the same channel."
+  ]
+}
