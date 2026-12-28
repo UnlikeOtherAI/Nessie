@@ -162,7 +162,7 @@
     "after": [
       "Verifikimet nuk e zhvendosin kurrë një biletë: mund ta zhvendosni te E kryer me verifikimet ende të pashënuara. Zgjedhja e një lidhjeje dokumenti e hap dokumentin te Dokumentet, ku një skedar mund të shkarkohet; një lidhje nuk i jep askujt qasje në një dokument që nuk mund ta hapte më parë.",
       "Një rrjedhë pune është më e rreptë. Nuk mund ta zhvendosë një biletë në Done ndërsa një Eval është i pashënuar, përveç nëse kjo ishte lejuar në rrjedhën e punës me një arsye, që postohet te biletë. Evals që kontrollojnë faqen live e mbajnë biletën jashtë Done për të gjithë derisa të kalojnë. <live>Verifikimi live</live> shpjegon si t’i konfiguroni.",
-      "Nëse verifikimet nuk ngarkohen, zgjidhni Provo përsëri. Nëse shtimi i një verifikimi në ueb dështon, mund të ndryshoni titullin ose metodën përpara se të provoni përsëri."
+      "Nëse verifikimet nuk ngarkohen, zgjidhni Provo përsëri. Nëse shtimi i një verifikimi në ueb dështon, mund të ndryshoni titullin ose metodën përpara se të provoni përsëri. Nëse një lidhje nuk ruhet në ueb, hapni sërish redaktuesin, korrigjoni lidhjen dhe provoni përsëri."
     ]
   },
   "finish": {

@@ -1,5 +1,39 @@
 import assert from 'node:assert/strict'
 
+async function checkEvalLinkRecovery(page, base) {
+  await page.goto(`${base}?scenario=details&evals=links`)
+  const section = page.getByTestId('task-evals')
+  const button = name => section.getByRole('button', { name, exact: true })
+  const label = section.getByLabel('Name of link 1', { exact: true })
+  const url = section.getByLabel('Address of link 1', { exact: true })
+  const link = { label: 'Review notes', url: 'https://example.com/notes' }
+  await button('Earlier check').click()
+  await button('Edit').click()
+  await button('Add link').click()
+  await button('Done').click()
+  await button('Edit').click()
+  assert.equal(await label.count(), 0, 'a blank row is not a link')
+  await button('Add link').click()
+  await label.fill(link.label)
+  await url.fill(link.url)
+  await button('Done').click()
+  await button('Retry').waitFor()
+  await section.getByRole('checkbox', { name: 'Earlier check', exact: true }).check()
+  await section.getByText('Evals · 1 of 1 ticked · 100%').waitFor()
+  await button('Retry').waitFor()
+  await button('Edit').click()
+  assert.equal(await label.inputValue(), link.label)
+  assert.equal(await url.inputValue(), link.url)
+  await button('Done').click()
+  await button('Retry').click()
+  await section.getByRole('link', { name: link.label }).waitFor()
+  assert.equal(await button('Retry').count(), 0)
+  const edits = await page.evaluate(() => window.taskDialogCalls
+    .filter(call => call.path.endsWith('/evals') && call.method === 'PATCH')
+    .map(({ body }) => body.links ?? body.checked))
+  assert.deepEqual(edits, [[link], true, [link]])
+}
+
 async function checkEvalEditRecovery(page, base) {
   await page.goto(`${base}?scenario=details&evals=edits`)
   const section = page.getByTestId('task-evals')
@@ -16,6 +50,15 @@ async function checkEvalEditRecovery(page, base) {
   assert.equal(await description.inputValue(), 'Ask the reviewer')
   await retry.click()
   await section.getByText('Saved', { exact: true }).waitFor()
+  assert.equal(await description.inputValue(), 'Ask the reviewer')
+  await section.getByRole('button', { name: 'Done', exact: true }).click()
+  const saved = section.getByText('Ask the reviewer', { exact: true })
+  await saved.waitFor()
+  const row = section.getByRole('button', { name: 'Earlier check', exact: true })
+  await row.click()
+  await saved.waitFor({ state: 'hidden' })
+  await row.click()
+  await saved.waitFor()
   const actions = await page.evaluate(() => window.taskDialogCalls
     .filter(call => call.path.endsWith('/evals') && call.method === 'PATCH')
     .map(({ body }) => [body.action, body.description ?? body.checked]))
@@ -74,6 +117,7 @@ export const runEvalProofs = async ({ page, base, shot }) => {
     await page.setViewportSize(viewport)
     await checkEvalRecovery(page, base)
     await checkEvalEditRecovery(page, base)
+    await checkEvalLinkRecovery(page, base)
     await page.goto(`${base}?scenario=details`)
     const section = page.getByTestId('task-evals')
     await section.getByText('No evals yet. Add the checks that tell you this ticket is done.').waitFor()

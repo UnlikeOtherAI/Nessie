@@ -87,7 +87,7 @@ const ChecklistEditor = ({ taskId, readOnly }: { taskId: string; readOnly: boole
   const type = (key: string, value: string, write: ChecklistWrite | null) => {
     setTyped((current) => ({ ...current, [key]: value }))
     // A blank title supersedes any pending text without counting as a save.
-    writes.editText(key, value, write)
+    writes.editField(key, value, write)
   }
 
   if (checklist.isLoading) return <Skeleton label={t('checklist.loading')} variant="list" />

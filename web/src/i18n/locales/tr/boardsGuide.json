@@ -162,7 +162,7 @@
     "after": [
       "Kontroller bir görevi asla taşımaz: işaretlenmemiş kontrollerle de Tamamlandı’ya taşıyabilirsiniz. Bir belge bağlantısını seçtiğinizde belge Belgeler’de açılır ve burada dosya indirilebilir. Bir bağlantı, daha önce açamadığı bir belgeye kimseye erişim vermez.",
       "Bir iş akışı daha katıdır. Bir Eval işaretsiz kalmışken bir görevi Done’a taşıyamaz; iş akışında bir nedenle izin verilmediyse. Bu neden göreve yazılır. Canlı siteyi denetleyen Eval’ler, geçene kadar görevi herkes için Done dışında tutar. <live>Live verification</live> bunların nasıl kurulacağını açıklar.",
-      "Kontroller yüklenmezse Yeniden dene’yi seçin. Web’de kontrol eklenemezse yeniden denemeden önce başlığı veya yöntemi değiştirebilirsiniz."
+      "Kontroller yüklenmezse Yeniden dene’yi seçin. Web’de kontrol eklenemezse yeniden denemeden önce başlığı veya yöntemi değiştirebilirsiniz. Web sürümünde bir bağlantı kaydedilemezse düzenleyiciyi yeniden açın, bağlantıyı düzeltin ve tekrar deneyin."
     ]
   },
   "finish": {

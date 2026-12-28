@@ -162,7 +162,7 @@
     "after": [
       "Verificările nu mută niciodată un tichet: îl puteți muta în Gata cu verificări nebifate. Alegerea unui link către un document deschide documentul în Documente, unde un fișier poate fi descărcat; un link nu oferă nimănui acces la un document pe care nu-l putea deschide până atunci.",
       "Un flux de lucru este mai strict. Nu poate muta un tichet în Finalizat cât timp o evaluare nu este bifată, decât dacă acest lucru a fost permis în flux, cu un motiv, care se postează pe tichet. Evaluările care verifică site-ul live țin tichetul departe de Finalizat pentru toată lumea, până trec. <live>Verificarea live</live> explică cum se configurează acestea.",
-      "Dacă verificările nu se încarcă, alege Reîncearcă. Pe web, dacă nu poți adăuga o verificare, îi poți schimba titlul sau metoda înainte de a încerca din nou."
+      "Dacă verificările nu se încarcă, alege Reîncearcă. Pe web, dacă nu poți adăuga o verificare, îi poți schimba titlul sau metoda înainte de a încerca din nou. Dacă nu poți salva un link pe web, redeschide editorul, corectează linkul și încearcă din nou."
     ]
   },
   "finish": {

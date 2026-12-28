@@ -162,7 +162,7 @@
     "after": [
       "Kontroller flyttar aldrig ett ärende: du kan flytta det till Klar med oavbockade kontroller. När du väljer en dokumentlänk öppnas dokumentet i Dokument, där en fil kan laddas ner. En länk ger ingen åtkomst till ett dokument som man inte kunde öppna tidigare.",
       "Ett arbetsflöde är strängare. Det kan inte flytta ett ärende till Klar medan en Eval är avbockad, om inte det tillåtits i arbetsflödet med en motivering, som publiceras på ärendet. Evals som kontrollerar den publicerade webbplatsen håller ärendet borta från Klar för alla tills de godkänns. <live>Livekontroll</live> förklarar hur du ställer in dem.",
-      "Om kontrollerna inte läses in väljer du Försök igen. Om du inte kan lägga till en kontroll på webben kan du ändra titeln eller metoden innan du försöker igen."
+      "Om kontrollerna inte läses in väljer du Försök igen. Om du inte kan lägga till en kontroll på webben kan du ändra titeln eller metoden innan du försöker igen. Om en länk inte går att spara i webbversionen öppnar du redigeraren igen, rättar länken och försöker på nytt."
     ]
   },
   "finish": {

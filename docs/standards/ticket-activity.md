@@ -125,6 +125,7 @@ Server-stamped `origin` + `by` (`taskEventAuthorship`, `TaskEventOriginSchema` i
 
 ## Ticket evals
 
+- On the web, Done closes the row editor. A link change stays in the ticket editor until the stored links match. A refused change keeps Retry after a successful tick. Reopening the editor restores the link fields. A blank new row alone sends no update.
 - A failed read offers Retry in the ticket. On the web, Add and Enter share a single pending submission. The title and verification method stay together across list changes and refusals. Retry uses the visible form. A separate page-tool addition leaves the form alone.
 - Max 100/ticket, ≤10 links each; informational only (never gate Done). `TaskEval` cascades w/ ticket, read-only on archived board/project.
 - `writeTaskEvals`: `findAccessibleTask`, lock + recheck, 1 action (`add`/`update`/`reorder`/`remove`), `evals_updated` (`by`, origin, action, `evalId`, tick; re-tick keeps first `checkedAt`; never starts work), emits `task.activity`.

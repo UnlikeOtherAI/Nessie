@@ -162,7 +162,7 @@
     "after": [
       "Provjere nikad ne pomjeraju tiket: možete ga pomjeriti u Završeno s neoznačenim provjerama. Izbor linka na dokument otvara dokument u Dokumentima, gdje se datoteka može preuzeti; link nikome ne daje pristup dokumentu koji nije mogao otvoriti ranije.",
       "Tok rada je strožiji. Ne može premjestiti tiket u Završeno dok je Evaluacija odštiklirana, osim ako je to dozvoljeno u toku rada s razlogom, koji se objavljuje na tiketu. Evaluacije koje provjeravaju živi sajt drže tiket van Završeno za sve dok ne prođu. <live>Provjera uživo</live> objašnjava kako ih podesiti.",
-      "Ako se provjere ne učitaju, odaberite Pokušaj ponovo. Ako dodavanje provjere na webu ne uspije, možete izmijeniti naslov ili metodu prije novog pokušaja."
+      "Ako se provjere ne učitaju, odaberite Pokušaj ponovo. Ako dodavanje provjere na webu ne uspije, možete izmijeniti naslov ili metodu prije novog pokušaja. Ako spremanje linka na webu ne uspije, ponovo otvorite uređivač, ispravite link i pokušajte ponovo."
     ]
   },
   "finish": {

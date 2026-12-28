@@ -162,7 +162,7 @@
     "after": [
       "Ověření úkol nikdy nepřesunou: do sloupce Hotovo ho můžete přesunout i s nezaškrtnutými ověřeními. Odkaz na dokument ho otevře v Dokumentech, kde lze soubor stáhnout; odkaz nikomu nedává přístup k dokumentu, který dřív otevřít nemohl.",
       "Pracovní postup je přísnější. Nemůže přesunout úkol do stavu Hotovo, dokud je některé hodnocení nezaškrtnuté, pokud to pracovní postup nedovoluje s uvedeným důvodem, který se zveřejní u úkolu. Hodnocení, která kontrolují živý web, drží úkol mimo stav Hotovo pro všechny, dokud neprojdou. <live>Ověření v nasazeném prostředí</live> vysvětluje, jak je nastavit.",
-      "Pokud se ověření nenačtou, zvolte Zkusit znovu. Když se na webu nepodaří přidat ověření, můžete před dalším pokusem upravit název nebo metodu."
+      "Pokud se ověření nenačtou, zvolte Zkusit znovu. Když se na webu nepodaří přidat ověření, můžete před dalším pokusem upravit název nebo metodu. Pokud se na webu nepodaří uložit odkaz, znovu otevřete editor, odkaz opravte a zkuste to znovu."
     ]
   },
   "finish": {

@@ -25,6 +25,10 @@ const storedText = (data: TaskEvalsRecord | undefined, key: string): string | un
   return data?.evals.find((entry) => entry.id === id)?.[field]
 }
 
+const sameLinks = (stored: readonly EvalLinkDraft[], ready: readonly EvalLinkDraft[] | null) =>
+  ready !== null && ready.length === stored.length && ready.every((link, index) =>
+    link.label === stored[index]?.label && link.url === stored[index]?.url)
+
 /**
  * *Evals*: how this ticket is judged done (docs/standards/ticket-activity.md →
  * "Ticket evals"). Each is a tick box with a title; its description and links
@@ -66,8 +70,26 @@ const EvalsEditor = ({ canEdit, projectId, taskId }: Props) => {
   const [linkDrafts, setLinkDrafts] = useState<Record<string, EvalLinkDraft[]>>({})
   const [openId, setOpenId] = useState<string | null>(null)
   const [editingId, setEditingId] = useState<string | null>(null)
-  const writes = useTicketItemWrites({ typed, canAdd, add: submitNew, onFailed: () => setTicks({}) })
-  const { act, flush, saveAfterRest } = writes
+  // Link lists use the eval ID. Text fields use `<evalId>:<field>`.
+  const writes = useTicketItemWrites({
+    typed: { ...typed, ...linkDrafts }, canAdd, add: submitNew, onFailed: () => setTicks({}),
+  })
+  const { act, flush } = writes
+
+  useEffect(() => {
+    // Done can precede the server response. Keep edits until the stored links
+    // catch up, including while another row is open or a tick is saved.
+    setLinkDrafts(current => {
+      const settled = Object.entries(current).filter(([id, links]) => {
+        const entry = data?.evals.find(item => item.id === id)
+        return !entry || (id !== editingId && sameLinks(entry.links, evalLinksReady(links)))
+      })
+      if (!settled.length) return current
+      const next = { ...current }
+      for (const [id] of settled) delete next[id]
+      return next
+    })
+  }, [data, editingId])
 
   useEffect(() => {
     setTyped((current) => {
@@ -108,7 +130,8 @@ const EvalsEditor = ({ canEdit, projectId, taskId }: Props) => {
   // A reader of a ticket with no evals has nothing to learn here.
   if (!canEdit && data.evals.length === 0) return null
   const busy = writes.state === 'saving'
-  const heldTitle = data.evals.some(entry => typed[`${entry.id}:title`]?.trim() === '')
+  const held = data.evals.some(entry => typed[`${entry.id}:title`]?.trim() === '')
+    || Object.values(linkDrafts).some(links => !evalLinksReady(links))
   const submit = () => { if (canAdd && !busy) act('add', 'add') }
   const shown = data.evals.map((entry) => ({ ...entry, checked: ticks[entry.id] ?? entry.checked }))
   const progress = shown.length
@@ -116,17 +139,6 @@ const EvalsEditor = ({ canEdit, projectId, taskId }: Props) => {
   const heading = progress
     ? `${t('evals.title')} · ${t('evals.progress', { checked: progress.checked, total: progress.total, percent: taskEvalPercent(progress) })}`
     : t('evals.title')
-
-  const startEditing = (evalId: string, editing: boolean) => {
-    const entry = data.evals.find((candidate) => candidate.id === evalId)
-    if (editing && entry) {
-      setLinkDrafts((current) => ({ ...current, [evalId]: entry.links.map((link) => ({ ...link })) }))
-    }
-    if (!editing) setLinkDrafts((current) => {
-      const next = { ...current }; delete next[evalId]; return next
-    })
-    setEditingId(editing ? evalId : null)
-  }
 
   return (
     <section aria-label={t('evals.title')} className="grid min-w-0 gap-2" data-testid="task-evals" ref={root}>
@@ -143,14 +155,13 @@ const EvalsEditor = ({ canEdit, projectId, taskId }: Props) => {
               links={linkDrafts[entry.id] ?? entry.links}
               onCheck={(checked) => check(entry.id, checked)}
               onCommit={flush}
-              onEditing={(editing) => startEditing(entry.id, editing)}
+              onEditing={(editing) => setEditingId(editing ? entry.id : null)}
               onLinks={(next, immediate) => {
                 setLinkDrafts((current) => ({ ...current, [entry.id]: next }))
                 const ready = evalLinksReady(next)
-                const write = ready ? () => edit({ action: 'update', evalId: entry.id, links: ready })
-                  : async () => false as const
-                if (immediate) act(`links:${entry.id}`, write)
-                else saveAfterRest({ [`links:${entry.id}`]: write })
+                const write = ready && (busy || !sameLinks(entry.links, ready))
+                  ? () => edit({ action: 'update', evalId: entry.id, links: ready }) : null
+                writes.editField(entry.id, next, write, immediate)
               }}
               onMove={(direction) => {
                 const ids = list.map((candidate) => candidate.id)
@@ -159,14 +170,14 @@ const EvalsEditor = ({ canEdit, projectId, taskId }: Props) => {
               }}
               onRemove={() => act(`remove:${entry.id}`, () => edit({ action: 'remove', evalId: entry.id }))}
               onToggleOpen={() => {
-                if (openId === entry.id) startEditing(entry.id, false)
+                if (openId === entry.id) setEditingId(null)
                 setOpenId(openId === entry.id ? null : entry.id)
               }}
               onType={(field, value) => {
                 const key = `${entry.id}:${field}`
                 setTyped((current) => ({ ...current, [key]: value }))
                 // An emptied title is held: never sent, and the field says why.
-                writes.editText(key, value, field === 'title' && !value.trim() ? null
+                writes.editField(key, value, field === 'title' && !value.trim() ? null
                   : () => edit({ action: 'update', evalId: entry.id,
                     ...(field === 'title' ? { title: value } : { description: value }) }))
               }}
@@ -204,7 +215,7 @@ const EvalsEditor = ({ canEdit, projectId, taskId }: Props) => {
       </fieldset> : null}
       {canEdit ? <SaveStatus onRetry={writes.retry}
         error={writes.error ? formErrorMessage(writes.error, t('evals.saveError')) : null}
-        state={heldTitle && writes.state === 'saved' ? 'idle' : writes.state} /> : null}
+        state={held && writes.state === 'saved' ? 'idle' : writes.state} /> : null}
     </section>
   )
 }

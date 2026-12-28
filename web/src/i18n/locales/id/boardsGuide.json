@@ -162,7 +162,7 @@
     "after": [
       "Pemeriksaan tidak pernah memindahkan tiket: Anda bisa memindahkan tiket ke Selesai meski pemeriksaannya belum dicentang. Memilih tautan dokumen membuka dokumen di Dokumen, tempat berkas dapat diunduh; tautan tidak memberi siapa pun akses ke dokumen yang tidak bisa mereka buka sebelumnya.",
       "Alur kerja lebih ketat. Alur kerja tidak dapat memindahkan tiket ke Selesai selama sebuah Evaluasi belum dicentang, kecuali hal itu diizinkan di alur kerja dengan alasan, yang diposting di tiket. Evaluasi yang memeriksa situs langsung membuat tiket tetap di luar Selesai untuk semua orang sampai lolos. <live>Verifikasi langsung</live> menjelaskan cara mengaturnya.",
-      "Jika pemeriksaan tidak dimuat, pilih Coba lagi. Di web, jika pemeriksaan gagal ditambahkan, Anda dapat mengubah judul atau metodenya sebelum mencoba lagi."
+      "Jika pemeriksaan tidak dimuat, pilih Coba lagi. Di web, jika pemeriksaan gagal ditambahkan, Anda dapat mengubah judul atau metodenya sebelum mencoba lagi. Jika tautan gagal disimpan di web, buka kembali editor untuk memperbaikinya dan coba lagi."
     ]
   },
   "finish": {

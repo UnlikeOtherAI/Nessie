@@ -162,7 +162,7 @@
     "after": [
       "Patikros niekada nepersikelia užduoties: galite perkelti ją į Atlikta, kol patikros dar nepažymėtos. Pasirinkus dokumento nuorodą, dokumentas atsidaro Dokumentuose, kur failą galima atsisiųsti; nuoroda niekam nesuteikia prieigos prie dokumento, kurio anksčiau negalėjo atverti.",
       "Darbo eiga griežtesnė. Ji negali perkelti užduoties į Atlikta, kol Eval nepažymėtas, nebent darbo eigoje tai leista su priežastimi, kuri įrašoma prie užduoties. Eval, tikrinantys tiesioginę svetainę, laiko užduotį ne Atlikta visiems, kol jie neišlaikomi. <live>Tiesioginis patikrinimas</live> paaiškina, kaip juos nustatyti.",
-      "Jei patikros neįkeliamos, pasirinkite „Bandyti dar kartą“. Jei žiniatinklyje nepavyksta pridėti patikros, prieš bandydami dar kartą galite pakeisti pavadinimą arba metodą."
+      "Jei patikros neįkeliamos, pasirinkite „Bandyti dar kartą“. Jei žiniatinklyje nepavyksta pridėti patikros, prieš bandydami dar kartą galite pakeisti pavadinimą arba metodą. Jei žiniatinklio versijoje nepavyksta įrašyti nuorodos, iš naujo atidarykite rengyklę, pataisykite nuorodą ir bandykite dar kartą."
     ]
   },
   "finish": {
