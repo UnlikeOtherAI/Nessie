@@ -240,6 +240,14 @@ A replacement with the same verified grant can take over as proof. T3 can drop
 closed links between steps. Nessie rechecks the current links and branch each
 time and requires both archive and settlement on readback.
 
+T3 can report a completed writer as waiting because it watches its own open
+pull request. Repository feedback can still wake the ticket agent and queue
+one notice for that writer. Require the exact completed turn, a single open
+link matching the writer and its one awaited watch. Any other task, thread
+wait, unanswered request or uncertain identity blocks this exception. The
+watch remains active and keeps review, completion and settlement fenced.
+This machine-only decision uses the existing repository delivery record.
+
 The repository monitor leaves its last claim on a writer after a successful
 poll. For a confirmed merge, recovery locks the writer and checks the receipt
 and pending feedback again. Selecting a moved session for settlement or

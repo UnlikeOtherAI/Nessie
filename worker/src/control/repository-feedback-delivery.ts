@@ -10,7 +10,8 @@ import { followHandedOffSession } from '../run/dev-ticket-handoff.js'
 import { WriterWithdrawn, type TicketWriter } from '../run/dev-ticket-writer.js'
 import { digest } from '../run/dev-ticket-workspace.js'
 import { HumanAuthorityDeferredError } from '../run/human-authority.js'
-import { feedbackChanges, observationDigest, repositoryFeedbackMessage } from '../run/repository-feedback-changes.js'
+import { feedbackChanges, observationDigest, repositoryFeedbackMessage,
+  writerPullRequestUrl } from '../run/repository-feedback-changes.js'
 import type { RepositoryFeedbackSnapshot } from '../run/repository-feedback-read.js'
 import { feedbackTransition, type FeedbackCandidate, type FeedbackThread } from './repository-feedback-outbox.js'
 import {
@@ -304,8 +305,16 @@ async function threadReadiness(
     || thread.model !== writer.intent.choice.model
     || thread.movedTo || thread.archived || thread.settled) return 'terminal'
   if (thread.pendingRequestCount || thread.activeRunId || thread.latestRunId !== writer.lastRunId
-    || thread.readOnly || thread.snoozed || !['completed', 'idle'].includes(thread.status)) return 'blocked'
-  return 'ready'
+    || thread.readOnly || thread.snoozed) return 'blocked'
+  if (thread.status === 'completed' || thread.status === 'idle') return 'ready'
+  // Only the repository feedback queue can pass the writer's own PR watch.
+  // Keep the watch live and retain the busy fence for review and settlement.
+  if (!thread.solePullWatch || !writer.prNumber || !writer.lastRunId || thread.threadId !== link.threadId
+    || thread.pullRequests?.[0]?.url.toLowerCase() !== writerPullRequestUrl(writer).toLowerCase()) return 'blocked'
+  const turns = page.recentRuns?.filter(run => run.runId === writer.lastRunId)
+  return turns?.length === 1 && turns[0]?.startedAt && turns[0].status === 'completed'
+    && turns[0].providerInstanceId === writer.intent.provider && turns[0].model === writer.intent.choice.model
+    ? 'ready' : 'blocked'
 }
 
 export async function handleFeedbackDelivery(deps: FeedbackDeps, claim: FeedbackClaim, writer: TicketWriter,
