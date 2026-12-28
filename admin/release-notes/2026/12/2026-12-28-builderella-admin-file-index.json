@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Start Builderella’s admin unit tests sooner",
+  "changes": ["Record just the admin file paths in the test checkout’s Git index so the test job skips staging every file’s contents."]
+}
