@@ -79,7 +79,7 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
 
   const envA = await createGrantedEnv(prisma, seed, 't3-env-mac-a', 'macos')
   const envB = await createGrantedEnv(prisma, seed, 't3-env-linux-b', 'linux')
-  const heartbeat = computerHeartbeat(prisma, [envA.machine.id, envB.machine.id])
+  const heartbeat = await computerHeartbeat(prisma, [envA.machine.id, envB.machine.id])
   const repo = { repositoryId: '4201', repository: 'acme/app', host: 'github.com', provider: 'github' as const,
     publisher: 'ticket-bot', draft: true, base: 'main' }
   const routeOf = (env: typeof envA, isolation: 'stock' | 'dedicated_branch_only' = 'stock',

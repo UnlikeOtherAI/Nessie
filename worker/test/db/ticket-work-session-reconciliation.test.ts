@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { test } from 'node:test'
+import { test, type TestContext } from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { ticketTimeline } from '@nessie/mcp-manage'
 import { QueueRetryAfterError } from '@nessie/runtime'
@@ -13,6 +13,7 @@ import { admitRunJob } from '../../src/run/execute/run-job-admission.js'
 import { createToolExecutionRecorder } from '../../src/run/loop-resume.js'
 import { guardTicketRedelivery, recoverDrainedTicketRuns } from '../../src/run/ticket-drain-recovery.js'
 import { drainTicketJobs, move, newTask, seedTicketWork } from './ticket-work-fixture.js'
+import { setup } from './ticket-work-setup-fixture.js'
 import { withheldTurn } from '../../src/run/dev-ticket-follow.js'
 import { readWriter } from '../../src/run/dev-ticket-writer.js'
 import { writerPullRequestUrl } from '../../src/run/repository-feedback-changes.js'
@@ -21,14 +22,33 @@ import { feedbackRoutingFixture } from './repository-feedback-routing-fixture.js
 
 const dbOnly = { skip: !process.env.DATABASE_URL }
 
-for (const assignOnPickup of [true, false]) {
-  test(`a ticket resumes a lost drain delivery once (assign on pickup: ${assignOnPickup})`, dbOnly, async t => {
-    const db = new PrismaClient()
-    const s = await seedTicketWork(db, { assignOnPickup })
-    t.after(async () => { await s.cleanup(); await db.$disconnect() })
-    const task = await newTask(db, s)
-    await move(db, s, task.id, s.columns.inProgress)
-    await drainTicketJobs(db, s, new Set())
+const modes = ['pickup', 'unassigned', 'combined', 'manual'] as const
+
+// Changing a rule after admission invalidates its existing delivery, even if
+// the old config is written back. Admit a separate ticket under each rule.
+async function startDrainCase(t: TestContext, mode: typeof modes[number]) {
+  if (mode === 'combined' || mode === 'manual') {
+    const f = await setup(t, mode === 'manual')
+    const id = await f.task()
+    await f.assign(id)
+    await f.enter(id)
+    if (mode === 'manual') await f.request(id)
+    await f.replay()
+    return { db: f.db, s: f.s, task: await f.db.task.findUniqueOrThrow({ where: { id } }) }
+  }
+  const db = new PrismaClient()
+  const s = await seedTicketWork(db, { assignOnPickup: mode === 'pickup' })
+  t.after(async () => { await s.cleanup(); await db.$disconnect() })
+  const { id } = await newTask(db, s)
+  await move(db, s, id, s.columns.inProgress)
+  await drainTicketJobs(db, s, new Set())
+  return { db, s, task: await db.task.findUniqueOrThrow({ where: { id } }) }
+}
+
+for (const mode of modes) {
+  test(`a ticket resumes a lost drain delivery once (${mode})`, dbOnly, async t => {
+    const { db, s, task } = await startDrainCase(t, mode)
+    assert.equal(task.assigneeAgentId, mode === 'unassigned' ? null : s.agentId)
     const work = await db.agentTicketWork.findFirstOrThrow({ where: { triggerId: s.triggerId, taskId: task.id } })
     const run = await db.run.findFirstOrThrow({ where: { ticketWorkId: work.id } })
     const runId = run.id
@@ -84,26 +104,25 @@ for (const assignOnPickup of [true, false]) {
     await db.agentTicketWork.update({ where: { id: work.id }, data: { awaitingAnswerAt: null } })
     await db.task.update({ where: { id: task.id }, data: { archivedAt: new Date() } })
     assert.equal(await recover(), 0, 'an archived ticket retains its status but is outside the rule')
-    await db.task.update({ where: { id: task.id }, data: { archivedAt: null } })
-    const rule = { id: s.triggerId }
-    const { config } = await db.agentTrigger.findUniqueOrThrow({ where: rule })
-    assert.ok(config && typeof config === 'object' && !Array.isArray(config))
-    await db.agentTrigger.update({ where: rule, data: { config: {
-      ...config, endOn: [{ id: s.columns.inProgress }],
-    } } })
+    await db.task.update({ where: { id: task.id }, data: { archivedAt: null, status: 'done' } })
     assert.equal(await recover(), 0, 'the ticket is already in an end column')
-    await db.agentTrigger.update({ where: rule, data: { config: {
-      ...config, admission: 'assignment_and_column', combinedColumnIds: [s.columns.inProgress],
-    } } })
-    await db.task.update({ where: { id: task.id }, data: { assigneeAgentId: null, assigneeUserId: null } })
-    assert.equal(await recover(), 0, 'combined admission still requires the assigned agent')
-    await db.task.update({ where: { id: task.id }, data: { assigneeUserId: s.editorId } })
-    assert.equal(await recover(), 0, 'the initiating person cannot replace the required agent')
-    await db.agentTrigger.update({ where: rule, data: { config } })
+    const other = await db.board.create({ data: { organizationId: s.organizationId, projectId: s.projectId,
+      name: 'Different board', isDefault: false, position: 1 } })
+    await db.boardColumn.create({ data: { organizationId: s.organizationId, boardId: other.id,
+      name: 'In progress', category: 'in_progress', position: 0 } })
+    await db.task.update({ where: { id: task.id }, data: { status: task.status, boardId: other.id } })
+    assert.equal(await recover(), 0, 'the ticket moved to another board in the same project')
+    await db.task.update({ where: { id: task.id }, data: { boardId: task.boardId } })
+    if (mode === 'combined' || mode === 'manual') {
+      await db.task.update({ where: { id: task.id }, data: { assigneeAgentId: null, assigneeUserId: null } })
+      assert.equal(await recover(), 0, 'the rule still requires the assigned agent')
+      await db.task.update({ where: { id: task.id }, data: { assigneeUserId: s.editorId } })
+      assert.equal(await recover(), 0, 'the initiating person cannot replace the required agent')
+    }
     await db.task.update({ where: { id: task.id }, data: { assigneeAgentId: null, assigneeUserId: s.outsiderId } })
     assert.equal(await recover(), 0, 'the original assignment no longer owns the ticket')
     await db.task.update({ where: { id: task.id },
-      data: { assigneeAgentId: assignOnPickup ? s.agentId : null, assigneeUserId: null } })
+      data: { assigneeAgentId: task.assigneeAgentId, assigneeUserId: task.assigneeUserId } })
     const policy = { deliveryPolicy: { versionId: randomUUID(), provider: 'codex', model: 'reviewer' } }
     await db.agentTicketWork.update({ where: { id: work.id }, data: { deliveryReceipt: policy } })
     const later = await db.toolCall.create({ data: { runId, agentId: s.agentId, toolName: 'dev_thread_send',
@@ -133,7 +152,7 @@ for (const assignOnPickup of [true, false]) {
     await db.run.update({ where: { id: runId }, data: { executorToken: randomUUID() } })
     assert.equal(await recover(), 0, 'a different executor has since taken over')
     // One predecessor timed out. The other handed back its claim just after the duplicate finished.
-    await db.run.update({ where: { id: runId }, data: assignOnPickup
+    await db.run.update({ where: { id: runId }, data: mode === 'pickup' || mode === 'manual'
       ? { executorToken: checkpoint.crashExecutorToken }
       : { executorToken: null, executorHeartbeatAt: null } })
     assert.deepEqual((await Promise.all([recover(), recover()])).sort(), [0, 1])
