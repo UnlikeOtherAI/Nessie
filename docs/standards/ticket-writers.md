@@ -145,6 +145,7 @@ that started it. A completed writer can still have reviewers if every newer entr
 before it started. Keep the actual latest run ID. During an active turn T3 omits the task list.
 Before reading a blocking child, match the exact local delegation item to the visible active run
 and the encoded command ID to the item, node and child thread. Withhold unproven approvals.
+Link verified reviewers even while a follow-up waits. The link alone never wakes the agent.
 
 A pending approval on a child's active turn wakes the ticket agent once, even with no parent requests.
 The wake identifies only the parent session. Commands, titles and secrets stay in T3. Group approvals
@@ -157,8 +158,8 @@ writer cannot follow. Keep checking the visible writer while another turn is que
 follow-up or inconclusive scan leaves the card open. If the cancelled queue remains after the
 reviewers finish, close the card and wake the ticket agent once on a complete, idle observation
 of the visible writer. Any queued or running entry in the history still blocks this check. The
-agent can read the finished turn and its actual outcome, including interruption or failure. The
-cancellation grants no authority to send or settle.
+agent can read the outcome. A proven failure can stop a workflow unit. A cancellation cannot
+complete a dependency, undo a recorded completion or permit sending or settling.
 
 The machine-only `dev_thread_read` applies the same visibility checks as wakes. A positive result
 includes `childApprovalPending: true` and a notice. A bounded or offline scan can miss requests.

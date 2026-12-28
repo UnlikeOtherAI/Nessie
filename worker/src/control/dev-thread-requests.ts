@@ -225,7 +225,10 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     ? await ticketChildApprovals(client, page, writer.lastRunId, () => { incomplete = true },
       child => children.add(child)) : []
   const childApproval = approvals.length > 0
-  if (queued && !childApproval && !awaiting) return
+  // Even a quiet reviewer needs a ticket link. Save only that relationship
+  // behind a queued message, without consuming the signal or moving the cursor.
+  const historyOnly = queued && !childApproval && !awaiting
+  if (historyOnly && !children.size) return
   if ((awaiting || childApproval) && writer && !coordinated) {
     coordinated = await ensureQuestionQueue(db, writer, link, routes)
   }
@@ -308,13 +311,16 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     const fresh = await permitted(tx, link, candidate)
     if (!fresh || fresh.launchRevision !== current.launchRevision) return
     if (writer) await currentWriter(tx, writer, link, routes, true)
-    const updated = await tx.devThreadLink.updateMany({ where: fence, data: {
+    const updated = await tx.devThreadLink.updateMany({ where: fence, data: historyOnly ? {
+      lastCheckedAt: snapshot.lastCheckedAt, updatedAt: link.updatedAt,
+    } : {
       ...(history ? { ticketHistoryScan: history.checkpoint } : {}),
       ...(unresolved ? { state: 'idle' } : snapshot), pollPosition: queued ? link.pollPosition
         : raw.nextPosition ?? link.pollPosition,
     } })
     if (!updated.count) return
     if (writer && children.size) await rememberTicketChildren(tx, writer, link, children, history?.remote)
+    if (historyOnly) return
     const active = writer && coordinated ? await coordinationSession(tx, writer) : null
     if (coordinated && active?.status !== 'open') return
     if (!unresolved && writer && !raw.hasMore) await recordThreadEvidence(tx, writer, page)
@@ -379,7 +385,7 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
       data: { status: 'delivered', deliveredAt } })
     await tx.agentTrigger.update({ where: { id: triggerId }, data: { lastFiredAt: deliveredAt } })
   })
-  if (!unresolved && !completedPrior && (childApproval || !raw.hasMore)) await drain(childApproval)
+  if (!unresolved && !completedPrior && !historyOnly && (childApproval || !raw.hasMore)) await drain(childApproval)
   // Compare the lease and the signal. A crash, a partial or failed read, or a
   // new request during this check leaves a durable retry for the normal sweep.
   if (link.requestHintAt && observedSignal && !incomplete && !deliveryPending && !unresolved && !raw.hasMore) {

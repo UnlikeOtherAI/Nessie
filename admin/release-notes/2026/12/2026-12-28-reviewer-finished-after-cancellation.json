@@ -3,6 +3,7 @@
   "audience": "internal",
   "title": "Close reviewer notices when the last review finishes",
   "changes": [
-    "A cancelled follow-up could leave a permission card open after the reviewers finished. Nessie now closes the card and tells the assigned ticket agent once it confirms that the writer and its reviewers have finished."
+    "A queued message could delay a reviewer’s ticket link until the reviewer asked for permission. Nessie now records the link as soon as it confirms which turn started the review.",
+    "When the writer and reviewers finish behind a cancelled follow-up, Nessie closes the permission card and notifies the ticket agent once. The agent can read the result, including any interruption or failure."
   ]
 }

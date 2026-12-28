@@ -64,7 +64,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
   const calls: Calls = []
   const remote = { latest: null as string | null, terminal: 'completed', active: false, archived: false,
     queued: null as string | null, earlierCancellation: null as string | null, cancelled: false, queueStarted: false,
-    heldRun: null as 'queued' | 'running' | null,
+    heldRun: null as 'queued' | 'running' | null, quietChild: false,
     updatedAt: null as string | null, background: false, blocked: false, hasMore: false,
     position: null as number | null, monitor: false,
     childLists: 0, child: false, hideChild: false, runless: false, lost: false, link: undefined as string | undefined,
@@ -135,9 +135,10 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
       await remote.beforeChildRead?.()
     }
     if (name === 't3_thread_read' && args.threadId === child.threadId) return response({
-      thread: { ...child, status: 'running', archived: false, settled: false, pendingRequestCount: 2,
+      thread: { ...child, status: 'running', archived: false, settled: false,
+        pendingRequestCount: remote.quietChild ? 0 : 2,
         activeRunId: remote.runless ? null : 'review', providerInstanceId: 'codex', model: 'fixture', updatedAt: at },
-      items: ['approval_request', 'secret_request'].map((type, position) => ({
+      items: remote.quietChild ? [] : ['approval_request', 'secret_request'].map((type, position) => ({
         itemId: type, sourceThreadId: child.threadId, runId: remote.runless ? null : 'review', type, position,
         visibility: 'local',
         status: 'waiting', title: null, text: 'protected prompt text', textTruncated: false, updatedAt: at,

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { it } from 'node:test'
+import { workflowStarter } from '@nessie/schemas'
 import { readWriter } from '../../src/run/dev-ticket-writer.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { coordinationFixture, type Parent } from './dev-ticket-coordination-fixture.js'
@@ -167,6 +168,44 @@ export function registerReviewerApprovalTests(fixture: () => { ctx: Parent; seed
     assert.equal(expired.status, 'expired', 'a pending child does not carry its card into the next turn')
   })
 
+  it('records a verified reviewer behind a queue before it needs approval, without waking the agent', async () => {
+    const { ctx, seed } = fixture()
+    for (const waiting of [false, true]) {
+      const f = await coordinationFixture(ctx, seed, 'ordinary')
+      if (waiting) f.finish()
+      const where = { id: f.sessionId }
+      const pending = new Date()
+      await f.prisma.devThreadLink.update({ where, data: { requestHintAt: pending, pollPosition: 23 } })
+      const before = await f.wakes()
+      const children = () => f.prisma.devTicketSessionHistory.count({ where: {
+        writerId: f.sessionId, role: 'child',
+      } })
+      f.remote.child = true
+      f.remote.quietChild = true
+      f.remote.queued = randomUUID()
+      f.remote.cancelled = waiting
+      f.remote.position = 29
+      f.remote.childOrigin = randomUUID()
+      await f.check()
+      assert.equal(await children(), 0, 'an unrelated turn cannot establish a binding')
+      f.remote.childOrigin = f.remote.latest!
+      await f.check()
+      await f.check()
+      assert.equal(await children(), 1)
+      assert.equal(await f.wakes(), before)
+      assert.equal((await f.query()).length, 0)
+      const link = await f.prisma.devThreadLink.findUniqueOrThrow({ where })
+      assert.equal(link.pollPosition, 23)
+      assert.equal(link.requestHintAt?.getTime(), pending.getTime())
+      f.remote.quietChild = false
+      await f.check()
+      await f.check()
+      assert.equal(await children(), 1)
+      assert.equal(await f.wakes(), before + 1)
+      assert.equal((await f.query()).filter(row => row.verdict === 'approval').length, 1)
+    }
+  })
+
   it('does not scan a private reviewer behind an unstarted cancellation', async () => {
     const { ctx, seed } = fixture()
     const f = await coordinationFixture(ctx, seed, 'ordinary')
@@ -310,6 +349,51 @@ export function registerReviewerApprovalTests(fixture: () => { ctx: Parent; seed
     const card = await f.prisma.approvalRequest.findUniqueOrThrow({ where: { id: notice.approvalId } })
     assert.equal(card.status, 'expired')
     assert.equal((await f.query()).find(r => r.key === 'turn:' + f.remote.latest)?.status, 'interrupted')
+  })
+
+  it('preserves workflow dependencies and reports only proven failures behind a cancellation', async () => {
+    const { ctx, seed } = fixture()
+    const { prisma: db } = ctx
+    const graph = JSON.parse(JSON.stringify(workflowStarter('Blank')))
+    const definition = await db.workflowDefinition.create({ data: { name: 'Reviewer cancellation',
+      organizationId: seed.organizationId, teamId: seed.teamId, graph } })
+    const revision = await db.workflowRevision.create({ data: { definitionId: definition.id, version: 1, graph } })
+    const installation = await db.workflowInstallationV2.create({ data: { revisionId: revision.id } })
+    for (const [initial, terminal, expected] of [
+      ['completed', 'completed', 'completed'], ['running', 'completed', 'running'],
+      ['running', 'interrupted', 'interrupted'],
+    ] as const) {
+      const f = await coordinationFixture(ctx, seed, 'ordinary')
+      const where = { id: f.sessionId }
+      const w = await db.devTicketWriter.findUniqueOrThrow({ where })
+      assert.ok(w.branch && w.canonicalRepository && w.lastRunId)
+      const run = await db.workflowRunV2.create({ data: { delegatedActorId: seed.editorId, event: 'manual',
+        taskId: f.task.id, installationId: installation.id, revisionId: revision.id, cursor: {}, status: 'running' } })
+      const unit = await db.workUnit.create({ data: { workflowRunId: run.id, repository: w.canonicalRepository,
+        workspace: 'fixture', branch: w.branch, generation: w.generation } })
+      await db.devTicketWriter.update({ where, data: { workUnitId: unit.id } })
+      const observation = async () => {
+        const saved = await db.devTicketWriter.findUniqueOrThrow({ where })
+        assert.equal(saved.lastRunId, w.lastRunId)
+        const observed = saved.observed as { runId: string; status: string }
+        assert.equal(observed.runId, w.lastRunId)
+        return observed.status
+      }
+      if (initial === 'completed') f.finish()
+      await f.check()
+      assert.equal(await observation(), initial)
+      f.finish(terminal)
+      f.remote.queued = randomUUID()
+      f.remote.cancelled = true
+      f.remote.hasMore = true
+      await f.check()
+      assert.equal(await observation(), initial)
+      f.remote.hasMore = false
+      await f.check()
+      assert.equal(await observation(), expected)
+      await runDevThread('dev_thread_read', { sessionId: f.sessionId }, f.ctx, f.connect, f.routes)
+      assert.equal(await observation(), expected)
+    }
   })
 
   it('expires a coordinated notice when the parent enters a turn Nessie cannot follow', async () => {
