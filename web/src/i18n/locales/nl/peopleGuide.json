@@ -111,7 +111,7 @@
       "steps": [
         "Open het project, daarna <strong>Instellingen</strong> → <strong>Mensen</strong>, en druk op <strong>Gast uitnodigen</strong>. Of druk in <strong>Admin</strong> → <strong>Mensen</strong> op <strong>Mensen uitnodigen</strong> en kies <strong>Gast uitnodigen</strong>.",
         "Vul het e-mailadres in en, als je wilt, de naam.",
-        "Vink de projecten aan waarin de gast gaat werken en druk op <strong>Uitnodiging verzenden</strong>."
+        "Als de lijst niet wordt geladen, probeer het dan opnieuw en controleer vóór het versturen welke projecten nog zijn geselecteerd. Vink de projecten aan waarin de gast gaat werken en druk op <strong>Uitnodiging verzenden</strong>."
       ],
       "after": [
         "Een gast ziet de open kanalen van het project en de privékanalen waaraan de gast is toegevoegd. Wil je iets voor de gast verborgen houden, maak het kanaal of de documentruimte dan privé en voeg de gast niet toe.",

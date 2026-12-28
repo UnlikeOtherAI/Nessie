@@ -111,7 +111,7 @@
       "steps": [
         "Hapni projektin, pastaj <strong>Cilësimet</strong> → <strong>Njerëzit</strong>, dhe shtypni <strong>Fto një mysafir</strong>. Ose, te <strong>Admin</strong> → <strong>Njerëzit</strong>, shtypni <strong>Fto persona</strong> dhe zgjidhni <strong>Fto një mysafir</strong>.",
         "Futni adresën e tij të email-it dhe, nëse doni, emrin.",
-        "Shënoni projektet ku do të punojë dhe shtypni <strong>Dërgo ftesën</strong>."
+        "Nëse lista nuk ngarkohet, provoni përsëri dhe kontrolloni cilat projekte janë ende të zgjedhura para se të dërgoni ftesën. Shënoni projektet ku do të punojë dhe shtypni <strong>Dërgo ftesën</strong>."
       ],
       "after": [
         "Mysafiri sheh kanalet e hapura të projektit dhe ato private ku shtohet. Për t’i fshehur diçka, bëjeni kanalin ose hapësirën e dokumenteve private dhe mos e shtoni.",

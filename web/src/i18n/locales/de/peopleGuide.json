@@ -111,7 +111,7 @@
       "steps": [
         "Öffnen Sie das Projekt, dann <strong>Einstellungen</strong> → <strong>Personen</strong>, und drücken Sie <strong>Gast einladen</strong>. Oder drücken Sie unter <strong>Admin</strong> → <strong>Personen</strong> auf <strong>Personen einladen</strong> und wählen Sie <strong>Gast einladen</strong>.",
         "Geben Sie die E-Mail-Adresse ein und, wenn Sie möchten, den Namen.",
-        "Haken Sie die Projekte an, in denen der Gast arbeiten soll, und drücken Sie <strong>Einladung senden</strong>."
+        "Wenn die Liste nicht geladen wird, versuchen Sie es erneut und prüfen Sie vor dem Senden die ausgewählten Projekte. Haken Sie die Projekte an, in denen der Gast arbeiten soll, und drücken Sie <strong>Einladung senden</strong>."
       ],
       "after": [
         "Ein Gast sieht die offenen Kanäle des Projekts und die privaten, zu denen er hinzugefügt wurde. Um etwas vor ihm zu verbergen, machen Sie den Kanal oder Dokumentbereich privat und fügen Sie ihn nicht hinzu.",

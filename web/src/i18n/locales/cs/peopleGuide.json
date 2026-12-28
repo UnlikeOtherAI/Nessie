@@ -111,7 +111,7 @@
       "steps": [
         "Otevřete projekt, pak <strong>Nastavení</strong> → <strong>Lidé</strong> a stiskněte <strong>Pozvat hosta</strong>. Nebo v <strong>Admin</strong> → <strong>Lidé</strong> stiskněte <strong>Pozvat lidi</strong> a zvolte <strong>Pozvat hosta</strong>.",
         "Zadejte jeho e-mailovou adresu a případně jméno.",
-        "Zaškrtněte projekty, ve kterých bude pracovat, a stiskněte <strong>Odeslat pozvání</strong>."
+        "Pokud se seznam nenačte, zkuste to znovu a před odesláním pozvánky zkontrolujte vybrané projekty. Zaškrtněte projekty, ve kterých bude pracovat, a stiskněte <strong>Odeslat pozvání</strong>."
       ],
       "after": [
         "Host vidí otevřené kanály projektu a soukromé kanály, do kterých ho přidáte. Chcete-li před ním něco skrýt, nastavte kanál nebo prostor dokumentů jako soukromý a hosta do něj nepřidávejte.",

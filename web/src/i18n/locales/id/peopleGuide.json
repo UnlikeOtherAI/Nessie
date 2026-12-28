@@ -111,7 +111,7 @@
       "steps": [
         "Buka proyek, lalu <strong>Pengaturan</strong> → <strong>Orang</strong>, dan tekan <strong>Undang tamu</strong>. Atau, di <strong>Admin</strong> → <strong>Orang</strong>, tekan <strong>Undang orang</strong> lalu pilih <strong>Undang tamu</strong>.",
         "Masukkan alamat emailnya dan, jika mau, namanya.",
-        "Centang proyek tempat mereka akan bekerja, lalu tekan <strong>Kirim undangan</strong>."
+        "Jika daftar gagal dimuat, coba lagi dan periksa proyek yang masih dipilih sebelum mengirim undangan. Centang proyek tempat mereka akan bekerja, lalu tekan <strong>Kirim undangan</strong>."
       ],
       "after": [
         "Tamu melihat kanal terbuka proyek dan kanal pribadi tempat mereka ditambahkan. Untuk menyembunyikan sesuatu dari mereka, jadikan kanal atau ruang dokumen pribadi dan jangan tambahkan mereka.",

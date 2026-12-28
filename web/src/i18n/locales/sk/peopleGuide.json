@@ -111,7 +111,7 @@
       "steps": [
         "Otvorte projekt, potom <strong>Nastavenia</strong> → <strong>Ľudia</strong>, a stlačte <strong>Pozvať hosťa</strong>. Alebo v <strong>Admin</strong> → <strong>Ľudia</strong> stlačte <strong>Pozvať ľudí</strong> a zvoľte <strong>Pozvať hosťa</strong>.",
         "Zadajte jeho e-mailovú adresu a prípadne meno.",
-        "Označte projekty, v ktorých bude pracovať, a stlačte <strong>Odoslať pozvánku</strong>."
+        "Ak sa zoznam nenačíta, skúste to znova a pred odoslaním pozvánky skontrolujte, ktoré projekty sú stále vybrané. Označte projekty, v ktorých bude pracovať, a stlačte <strong>Odoslať pozvánku</strong>."
       ],
       "after": [
         "Hosť vidí otvorené kanály projektu a súkromné kanály, do ktorých ho pridáte. Ak pred ním chcete niečo skryť, nastavte kanál alebo priestor dokumentov ako súkromný a nepridávajte ho.",

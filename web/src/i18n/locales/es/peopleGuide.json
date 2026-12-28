@@ -111,7 +111,7 @@
       "steps": [
         "Abre el proyecto, luego <strong>Configuración</strong> → <strong>Personas</strong>, y pulsa <strong>Invitar a un invitado</strong>. O, en <strong>Admin</strong> → <strong>Personas</strong>, pulsa <strong>Invitar a personas</strong> y elige <strong>Invitar a un invitado</strong>.",
         "Introduce su dirección de correo electrónico y, si quieres, su nombre.",
-        "Marca los proyectos en los que trabajará y pulsa <strong>Enviar invitación</strong>."
+        "Si la lista no se carga, vuelve a intentarlo y revisa qué proyectos siguen seleccionados antes de enviar la invitación. Marca los proyectos en los que trabajará y pulsa <strong>Enviar invitación</strong>."
       ],
       "after": [
         "Un invitado ve los canales abiertos del proyecto y los privados a los que se le añada. Para ocultarle algo, haz privado el canal o el espacio de documentos y no lo añadas.",

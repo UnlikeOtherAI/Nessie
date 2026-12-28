@@ -1,5 +1,35 @@
 # Member management browser evaluation
 
+## Guest projects
+
+At 390 and 1280 px, open `/e2e/member-management/index.html?fail=guests`.
+Choose Invite people → Invite a guest. The failed read offers Retry, and
+Send invitation stays disabled. Retry keeps the address and shows First
+proof and Launch. With `fail=guest-empty` there is nothing to share.
+The same guard applies to keyboard submission.
+
+The `guest-recovery.mjs` journey uses `fail=guest-refresh` to refuse the
+second read while First proof is checked. After Retry only Launch is
+offered. Sending requires a new selection and the single mock invitation
+must contain only Launch and target Design. Repeat from the Guests tab
+with Change projects or Remove open. A failed read closes the dialog and
+Retry does not reopen it. With `fail=guest-left` the next successful read
+removes Robin from the list and closes the dialog without a write.
+With `fail=guest-projects` a refresh withdraws both projects from the
+invitation choices. Changing Robin’s projects still shows Launch because
+Robin already has it. Saving must retain Launch and omit First proof.
+
+For iOS and Android use the tablet Admin fixture with
+`ADMIN_NATIVE_GUEST_RECOVERY=first`. From Members open Invite people →
+Guest and retry the initial read. Repeat with `empty` for no choices.
+With `ADMIN_NATIVE_GUEST_RECOVERY=refresh`, choose First proof and trigger
+a credential refresh while the form stays open. Retry the failed read,
+choose Launch and check that the local fixture accepts only Launch.
+From a fresh fixture open `/admin/people?tab=guests` and trigger the same
+refresh with a confirmation open. No confirmation should survive Retry.
+
+## Automatic access and roster recovery
+
 In `/e2e/form-validation-settings/index.html?surface=automatic`, submit
 an empty email domain. Check that the field is required and no request
 is made. Submit `non-domain`, an email address, `co.uk` and a personal

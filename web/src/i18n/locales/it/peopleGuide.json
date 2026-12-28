@@ -111,7 +111,7 @@
       "steps": [
         "Apri il progetto, poi <strong>Impostazioni</strong> → <strong>Persone</strong>, e premi <strong>Invita un ospite</strong>. Oppure, in <strong>Admin</strong> → <strong>Persone</strong>, premi <strong>Invita persone</strong> e scegli <strong>Invita un ospite</strong>.",
         "Inserisci il suo indirizzo email e, se vuoi, il suo nome.",
-        "Spunta i progetti in cui lavorerà e premi <strong>Invia invito</strong>."
+        "Se l’elenco non viene caricato, riprova e verifica quali progetti sono ancora selezionati prima di inviare l’invito. Spunta i progetti in cui lavorerà e premi <strong>Invia invito</strong>."
       ],
       "after": [
         "Un ospite vede i canali aperti del progetto e quelli privati a cui viene aggiunto. Per tenergli nascosto qualcosa, rendi privato il canale o lo spazio documenti e non aggiungerlo.",

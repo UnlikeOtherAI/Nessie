@@ -61,12 +61,15 @@ export function createNativeAdminFixtures() {
   const schedule = process.env.ADMIN_NATIVE_STATUS_RECOVERY === '1'
     ? scheduleRecovery(id, user, date) : null
   const transport = process.env.ADMIN_NATIVE_TRANSPORT_RECOVERY === '1' ? transportRecovery(id(83)) : null
+  const guests = process.env.ADMIN_NATIVE_GUEST_RECOVERY ? guestRecovery(id, process.env.ADMIN_NATIVE_GUEST_RECOVERY) : null
   const respond = (route, request) => {
     const { pathname, searchParams } = new URL(request.url())
     const reject = (status, code, message) => route.fulfill({ status, json: { error: { code, message } } })
     const result = (data, meta) => route.fulfill({ json: { data, meta } })
     const transportResponse = transport?.(request, result, reject)
     if (transportResponse) return transportResponse
+    const guestResponse = guests?.(request, result, reject, identity?.context.teamId)
+    if (guestResponse) return guestResponse
     const computerResponse = pairing?.(request, result, reject, identity?.context) ?? computer?.(request, result, reject)
     if (computerResponse) return computerResponse
     const scheduleResponse = schedule?.(request, result, reject)
@@ -260,6 +263,39 @@ export function createNativeAdminFixtures() {
     get teamId() { return identity?.context.teamId },
     agent, body, page, stats, todos, mail, publishing, access, report, review, changes,
     templateWrites, templateChecks, supervision, respond,
+  }
+}
+
+// Start on Members, then Invite people → Guest, or open Guests directly.
+function guestRecovery(id, mode) {
+  const proof = { id: id(84), name: 'First proof' }
+  const launch = { id: id(85), name: 'Launch' }
+  const guest = { uoaSub: 'subject-robin', userId: id(86), displayName: 'Robin King',
+    email: 'robin@example.test', projects: [launch] }
+  let reads = 0
+  return (request, result, reject, team) => {
+    const { pathname, searchParams } = new URL(request.url())
+    const method = request.method()
+    if (method === 'GET' && pathname === '/api/v1/identity/organizations/current') {
+      return result({ name: 'Studio', nameManagedExternally: true, administration: { status: 'allowed' } })
+    }
+    if (method === 'GET' && pathname === '/api/v1/identity/people') {
+      return result({ items: [], source: 'provider', permissions: { addMember: true } }, { hasMore: false, total: 0 })
+    }
+    if (!pathname.startsWith('/api/v1/identity/team/guest')) return
+    if (!team || searchParams.get('team') !== team) return reject(400, 'BAD_REQUEST', 'Unexpected team.')
+    if (method === 'GET' && pathname.endsWith('/guests')) {
+      reads += 1
+      if (reads === (mode === 'first' ? 1 : 2)) return reject(403, 'FORBIDDEN', 'Guest list unavailable.')
+      return result({ items: [guest], shareableProjects: mode === 'empty' ? [] : reads > 1 ? [launch] : [proof, launch] })
+    }
+    const submission = method === 'POST' && pathname.endsWith('/guest-invitations')
+    const update = method === 'PUT' && pathname.endsWith('/guests/' + guest.userId + '/projects')
+    const ids = request.postDataJSON()?.projectIds
+    if ((!submission && !update) || mode === 'empty' || ids?.length !== 1 || ids[0] !== launch.id) {
+      return reject(400, 'BAD_REQUEST', 'Expected only Launch.')
+    }
+    return result({ ok: true })
   }
 }
 

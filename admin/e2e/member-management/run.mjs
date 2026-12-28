@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { chooseInviteByEmail } from './invite-by-email.mjs'
+import { checkGuestRecovery } from './guest-recovery.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 
@@ -52,6 +53,7 @@ try {
       assert.deepEqual(await reads(), fail === 'organization-read' ? [2, 1, 1] : [1, 2, 1])
       assert.equal(await notice.count(), 0)
     }
+    await checkGuestRecovery(page, open)
     const dialogClosed = () => page.getByRole('dialog').waitFor({ state: 'hidden' })
     // Member details save as they change; the dialog only closes.
     const close = async () => {

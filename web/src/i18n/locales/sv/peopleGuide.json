@@ -111,7 +111,7 @@
       "steps": [
         "Öppna projektet, sedan <strong>Inställningar</strong> → <strong>Personer</strong>, och tryck på <strong>Bjud in en gäst</strong>. Eller tryck på <strong>Bjud in personer</strong> under <strong>Admin</strong> → <strong>Personer</strong> och välj <strong>Bjud in en gäst</strong>.",
         "Ange e-postadressen och, om du vill, namnet.",
-        "Markera projekten gästen ska arbeta i och tryck på <strong>Skicka inbjudan</strong>."
+        "Om listan inte läses in kan du försöka igen och kontrollera vilka projekt som fortfarande är markerade innan du skickar inbjudan. Markera projekten gästen ska arbeta i och tryck på <strong>Skicka inbjudan</strong>."
       ],
       "after": [
         "En gäst ser projektets öppna kanaler och de privata kanaler gästen läggs till i. Vill du hålla något dolt, gör kanalen eller dokumentytan privat och lägg inte till gästen.",

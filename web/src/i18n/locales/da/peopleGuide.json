@@ -111,7 +111,7 @@
       "steps": [
         "Åbn projektet, derefter <strong>Indstillinger</strong> → <strong>Personer</strong>, og tryk på <strong>Inviter en gæst</strong>. Eller tryk på <strong>Inviter personer</strong> under <strong>Admin</strong> → <strong>Personer</strong>, og vælg <strong>Inviter en gæst</strong>.",
         "Indtast e-mailadressen og eventuelt navnet.",
-        "Sæt flueben ved de projekter, gæsten skal arbejde i, og tryk på <strong>Send invitation</strong>."
+        "Hvis listen ikke indlæses, skal du prøve igen og kontrollere de valgte projekter, før du sender invitationen. Sæt flueben ved de projekter, gæsten skal arbejde i, og tryk på <strong>Send invitation</strong>."
       ],
       "after": [
         "En gæst ser projektets åbne kanaler og de private, gæsten bliver tilføjet til. Vil du holde noget skjult, så gør kanalen eller dokumentområdet privat, og lad være med at tilføje gæsten.",

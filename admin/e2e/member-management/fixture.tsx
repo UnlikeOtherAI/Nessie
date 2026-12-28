@@ -8,6 +8,7 @@ import { BrowserRouter, Link, useLocation } from 'react-router-dom'
 import { configurableTeamSections, type TeamSectionPolicy } from '@nessie/schemas'
 import type {
   AutomaticMembershipResponse,
+  TeamGuestsResponse,
   TeamMemberRecord,
   TeamInvitationRecord,
   UserAlertRecord,
@@ -185,6 +186,26 @@ const people = (url: URL) => {
     meta: { hasMore: false, limit: 25, total: rows.length },
   }
 }
+const proof = { id: '10000000-0000-4000-8000-000000000081', name: 'First proof' }
+const launch = { id: '10000000-0000-4000-8000-000000000082', name: 'Launch' }
+const guest = { uoaSub: 'subject-robin', userId: '10000000-0000-4000-8000-000000000083',
+  displayName: 'Robin King', email: 'robin@example.test', projects: [launch] }
+let guestReads = 0
+let guestLeft = false
+const readGuests = () => {
+  guestReads += 1
+  if ((fail === 'guests' && guestReads === 1) || (fail === 'guest-refresh' && guestReads === 2)) {
+    throw new ApiClientError('Guest list unavailable', 'FORBIDDEN', 403)
+  }
+  if (fail === 'guest-left' && guestReads > 1) guestLeft = true
+  const data: TeamGuestsResponse = {
+    items: guestLeft ? [] : [structuredClone(guest)],
+    shareableProjects: fail === 'guest-empty' || (fail === 'guest-projects' && guestReads > 1) ? []
+      : fail === 'guest-refresh' && guestReads > 2 ? [launch] : [proof, launch],
+  }
+  return { data, meta: { hasMore: false, total: data.items.length } }
+}
+
 const sectionDefaults = new Set(configurableTeamSections)
 const memberOverrides = new Map<string, TeamSectionPolicy['overrides']>()
 const sectionPolicy = (url: URL) => ({ defaults: [...sectionDefaults],
@@ -204,6 +225,7 @@ const getPage = async (path: string) => {
   }
   if (url.pathname === '/api/v1/identity/team/section-access') return sectionPolicy(url)
   if (url.pathname === '/api/v1/identity/people') return people(url)
+  if (url.pathname === '/api/v1/identity/team/guests') return readGuests()
   if (url.pathname === '/api/v1/billing-platform/billing/capability') return { canManageBilling: !params.has('billingReadOnly') }
   if (url.pathname === '/api/v1/messaging/alerts') return alerts
   if (url.pathname === '/api/v1/messaging/alerts/summary') {
@@ -234,6 +256,15 @@ const mutate = (method: string) => async (target: string, body?: Record<string, 
   const url = new URL(target, location.origin)
   const path = url.pathname
   calls.push({ method, path, body, team: url.searchParams.get('team') })
+  if (path === `/api/v1/identity/team/guests/${guest.uoaSub}` && method === 'DELETE') {
+    guestLeft = true
+    return { ok: true }
+  }
+  if (path === `/api/v1/identity/team/guests/${guest.userId}/projects` && method === 'PUT') {
+    const ids = body?.projectIds
+    guest.projects = [proof, launch].filter(project => Array.isArray(ids) && ids.includes(project.id))
+    return { ok: true }
+  }
   if (path === '/api/v1/identity/team/section-access' && method === 'PATCH') {
     const section = configurableTeamSections.find(id => id === body?.section)
     if (!section || url.searchParams.get('teamId') !== team.id || readOnly) throw new Error('Access denied')

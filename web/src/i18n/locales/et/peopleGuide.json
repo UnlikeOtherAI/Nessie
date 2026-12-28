@@ -111,7 +111,7 @@
       "steps": [
         "Ava projekt, siis <strong>Seaded</strong> → <strong>Inimesed</strong>, ja vajuta <strong>Kutsu külaline</strong>. Või vajuta lehel <strong>Admin</strong> → <strong>Inimesed</strong> nuppu <strong>Kutsu inimesi</strong> ja vali <strong>Kutsu külaline</strong>.",
         "Sisesta tema e-posti aadress ja soovi korral nimi.",
-        "Märgi projektid, kus ta töötama hakkab, ja vajuta <strong>Saada kutse</strong>."
+        "Kui loendit ei õnnestu laadida, proovi uuesti ja vaata enne kutse saatmist üle, millised projektid on valitud. Märgi projektid, kus ta töötama hakkab, ja vajuta <strong>Saada kutse</strong>."
       ],
       "after": [
         "Külaline näeb projekti avatud kanaleid ja privaatseid kanaleid, kuhu ta lisatakse. Kui soovid midagi tema eest varjata, tee kanal või dokumendiruum privaatseks ja ära teda lisa.",

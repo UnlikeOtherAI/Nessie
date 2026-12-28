@@ -111,7 +111,7 @@
       "steps": [
         "Odprite projekt, nato <strong>Nastavitve</strong> → <strong>Osebe</strong>, in pritisnite <strong>Povabi gosta</strong>. Ali pa v <strong>Admin</strong> → <strong>Osebe</strong> pritisnite <strong>Povabi osebe</strong> in izberite <strong>Povabi gosta</strong>.",
         "Vnesite njegov e-poštni naslov in po želji ime.",
-        "Označite projekte, v katerih bo delal, in pritisnite <strong>Pošlji povabilo</strong>."
+        "Če se seznam ne naloži, poskusite znova in pred pošiljanjem povabila preverite, kateri projekti so še izbrani. Označite projekte, v katerih bo delal, in pritisnite <strong>Pošlji povabilo</strong>."
       ],
       "after": [
         "Gost vidi odprte kanale projekta in zasebne kanale, v katere ga dodate. Če želite kaj skriti pred njim, nastavite kanal ali prostor za dokumente kot zaseben in ga ne dodajte.",

@@ -4,6 +4,12 @@ import type { GuestProjectRef } from '@nessie/schemas'
 import { Checkbox } from '../../primitives/Checkbox'
 import { FormError } from '../../shared/FormActions'
 
+/** A preselection or an earlier read may include projects no longer in the picker. */
+export const selectedGuestProjects = (projects: readonly GuestProjectRef[], selected: readonly string[]) => {
+  const offered = new Set(projects.map(({ id }) => id))
+  return selected.filter((id) => offered.has(id))
+}
+
 /**
  * The projects a guest works in, chosen from the ones the caller may share
  * (docs/standards/project-guests.md). One picker for inviting a guest and

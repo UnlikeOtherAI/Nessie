@@ -111,7 +111,7 @@
       "steps": [
         "Otvorite projekt, zatim <strong>Postavke</strong> → <strong>Ljudi</strong>, i pritisnite <strong>Pozovi gosta</strong>. Ili u <strong>Administracija</strong> → <strong>Ljudi</strong> pritisnite <strong>Pozovi ljude</strong> i odaberite <strong>Pozovi gosta</strong>.",
         "Unesite njegovu adresu e-pošte i, ako želite, ime.",
-        "Označite projekte u kojima će raditi i pritisnite <strong>Pošalji pozivnicu</strong>."
+        "Ako se popis ne učita, pokušajte ponovno i provjerite odabrane projekte prije slanja pozivnice. Označite projekte u kojima će raditi i pritisnite <strong>Pošalji pozivnicu</strong>."
       ],
       "after": [
         "Gost vidi otvorene kanale projekta i privatne u koje ga dodate. Ako nešto želite sakriti od njega, učinite kanal ili prostor za dokumente privatnim i ne dodajte ga.",

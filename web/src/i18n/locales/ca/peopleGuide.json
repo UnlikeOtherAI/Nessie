@@ -111,7 +111,7 @@
       "steps": [
         "Obre el projecte, després <strong>Configuració</strong> → <strong>Persones</strong>, i prem <strong>Convida un convidat</strong>. O bé, a <strong>Admin</strong> → <strong>Persones</strong>, prem <strong>Convida persones</strong> i tria <strong>Convida un convidat</strong>.",
         "Escriu la seva adreça electrònica i, si vols, el seu nom.",
-        "Marca els projectes on treballarà i prem <strong>Envia la invitació</strong>."
+        "Si la llista no es carrega, torna-ho a provar i comprova els projectes seleccionats abans d’enviar la invitació. Marca els projectes on treballarà i prem <strong>Envia la invitació</strong>."
       ],
       "after": [
         "Un convidat veu els canals oberts del projecte i els privats on l’afegeixis. Per amagar-li alguna cosa, fes privat el canal o l’espai de documents i no l’hi afegeixis.",

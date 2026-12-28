@@ -111,7 +111,7 @@
       "steps": [
         "Otwórz projekt, potem <strong>Ustawienia</strong> → <strong>Osoby</strong>, i naciśnij <strong>Zaproś gościa</strong>. Albo w <strong>Administracja</strong> → <strong>Osoby</strong> naciśnij <strong>Zaproś osoby</strong> i wybierz <strong>Zaproś gościa</strong>.",
         "Wpisz jego adres e-mail i, jeśli chcesz, imię.",
-        "Zaznacz projekty, w których będzie pracować, i naciśnij <strong>Wyślij zaproszenie</strong>."
+        "Jeśli lista się nie wczyta, spróbuj ponownie i przed wysłaniem zaproszenia sprawdź, które projekty są nadal zaznaczone. Zaznacz projekty, w których będzie pracować, i naciśnij <strong>Wyślij zaproszenie</strong>."
       ],
       "after": [
         "Gość widzi otwarte kanały projektu i prywatne kanały, do których zostanie dodany. Aby coś przed nim ukryć, ustaw kanał lub przestrzeń dokumentów jako prywatne i go nie dodawaj.",

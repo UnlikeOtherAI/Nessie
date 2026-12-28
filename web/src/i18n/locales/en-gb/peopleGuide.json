@@ -111,7 +111,7 @@
       "steps": [
         "Open the project, then <strong>Settings</strong> → <strong>People</strong>, and press <strong>Invite a guest</strong>. Or, in <strong>Admin</strong> → <strong>People</strong>, press <strong>Invite people</strong> and choose <strong>Invite a guest</strong>.",
         "Enter their email address and, if you like, their name.",
-        "Tick the projects they will work in and press <strong>Send invitation</strong>."
+        "If the list fails to load, retry and check which projects are still selected before sending. Tick the projects they will work in and press <strong>Send invitation</strong>."
       ],
       "after": [
         "A guest sees the project's open channels and the private ones they are added to. To keep something from them, make the channel or document space private and leave them out.",
