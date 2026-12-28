@@ -15,18 +15,19 @@ export const useOwnCalendar = (self: TeamCalendarPerson | undefined) => {
   const providers = useCommsProviders()
   const calendar = useConnectCalendar()
   const available = (provider: OwnCalendarProvider) =>
-    providers.data?.providers.some((entry) => entry.provider === provider && entry.available) ?? false
+    providers.isSuccess && providers.data.providers.some((entry) => entry.provider === provider && entry.available)
   const connections = self?.connections ?? []
+  const canConnect = { google: available('google'), microsoft: available('microsoft') }
   return {
     /** Accounts whose calendar is read and shown. */
     connected: connections.filter((connection) => connection.state === 'connected'),
     /** Accounts that need their owner: the calendar allowed, a new sign-in, or patience. */
     attention: connections.filter((connection) => connection.state !== 'connected'),
-    /** No calendar is connected in this team. */
-    notConnected: self?.calendar === 'not_connected',
-    canConnect: { google: available('google'), microsoft: available('microsoft') },
-    /** This installation offers no calendar provider. */
-    noProvider: !providers.isLoading && !available('google') && !available('microsoft'),
+    // A calendar kept in Nessie counts as connected for availability, even without an outside account.
+    noAccounts: self?.connections?.length === 0 || self?.calendar === 'not_connected',
+    providers,
+    canConnect,
+    offered: canConnect.google || canConnect.microsoft,
     isPending: calendar.isPending,
     connect: (input: { provider: OwnCalendarProvider; connectionId?: string }) => void calendar.connect(input),
   }

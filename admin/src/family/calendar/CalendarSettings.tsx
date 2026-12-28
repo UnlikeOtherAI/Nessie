@@ -24,7 +24,7 @@ export const CalendarSettings = ({ self }: { self: TeamCalendarPerson | undefine
   const own = useOwnCalendar(self)
   const [open, setOpen] = useState(false)
   const hasOwn = own.connected.length + own.attention.length > 0
-  if (!hasOwn && !own.canConnect.google && !own.canConnect.microsoft) return null
+  if (!hasOwn && !own.offered) return null
   const needsOwner = own.attention.some((connection) => connection.state !== 'unavailable')
   return (
     <>
@@ -48,7 +48,7 @@ export const CalendarSettings = ({ self }: { self: TeamCalendarPerson | undefine
             {own.connected.map((connection) => (
               <p className="fcal-yours-line" key={connection.id}>{t('yours.connected', { account: connection.account })}</p>
             ))}
-            {own.notConnected ? (
+            {own.noAccounts ? (
               <div className="fcal-yours-step">
                 <p className="fcal-yours-line">{t('yours.notConnected')}</p>
                 <div className="fcal-yours-actions">

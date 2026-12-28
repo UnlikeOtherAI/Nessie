@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict'
 import { en, say, until } from './browser.mjs'
 import { checkCustomerSearch } from './customer-search.mjs'
+import { checkCalendarProviders } from './calendar-providers.mjs'
 
 export const setUp = async ({ check, kit, prisma, session, world }) => {
   const { close, page } = await kit.open({ token: session.token, width: 1280 })
@@ -100,5 +101,7 @@ export const setUp = async ({ check, kit, prisma, session, world }) => {
   const shift = await prisma.nessieCalendarEvent.findUnique({ where: { id: world.events.install.id } })
   assert.deepEqual([shift.bookableIds.includes(world.bookables.drill.id), shift.title], [false, 'Install the kitchen'])
   check('1280 px: removing a tool asks first and leaves its shifts')
+  await checkCalendarProviders(kit, page, session)
+  check('An account check can be retried and a calendar kept in Nessie still offers Google and Outlook')
   await close()
 }
