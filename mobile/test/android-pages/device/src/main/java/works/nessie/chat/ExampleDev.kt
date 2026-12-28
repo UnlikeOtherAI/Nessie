@@ -26,7 +26,8 @@ internal class ExampleDev {
                 "identity":{"state":"verified","name":"Sky"},"agreement":{"state":"signed","by":"Sky"}},
                 "document":{"version":"1","sections":[{"id":"intro","title":"Scope","paragraphs":["Example terms."]}]}}"""
             "/api/v1/integrations/deeptest/projects" -> """{"locked":false,"people":[{"name":"Sky","state":"verified"}],
-                "projects":[{"id":"print","name":"Proof reader","repository":{"label":"print/studio"},
+                "projects":[{"id":"print","name":"Proof reader",
+                "repository":{"host":"github","label":"print/studio","branch":"main"},
                 "review":{"state":"finished"},"open":{"medium":1}}]}"""
             "/api/v1/integrations/deeptest/projects/print" -> """{"project":{"id":"print","name":"Proof reader",
                 "security":true,"canEdit":true,"defaultTracks":["security"],
