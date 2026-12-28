@@ -54,13 +54,17 @@ export const reviewSteps = async (context, viewport) => {
   await decided.getByText('Approved').first().waitFor()
   await decided.getByText('Rejected').first().waitFor()
   assert.match(await address(page), /status=decided/)
-  for (const name of ['Price Watcher', 'Contract Reader']) {
+  for (const [name, outcome] of [['Price Watcher', 'Rejected'], ['Contract Reader', 'Approved']]) {
     await decided.getByRole('button', { name: `Open: ${name}`, exact: true }).click()
     await page.getByTestId('agent-listing-hero').getByText(name, { exact: true }).waitFor()
-    await page.getByTestId('review-already-decided').waitFor()
+    assert.equal(await page.getByTestId('review-already-decided').innerText(), outcome)
+    assert.equal(await page.getByTestId('listing-trust-pending').count(), 0)
+    assert.equal(await page.getByTestId('listing-trust-reviewed').count(), outcome === 'Approved' ? 1 : 0)
     assert.equal(await page.getByTestId('review-decision-bar').count(), 0)
     await openTab(page, 'Listing sections', SECTIONS, 'Checks')
     await page.getByTestId('agent-store-submission-panel-checks').waitFor()
+    assert.equal(await page.getByTestId('listing-reviewed').innerText(),
+      outcome === 'Approved' ? 'Read by Nessie staff · 4 Oct 2026' : outcome)
     await backToReview(page, 'decided')
   }
   await openTab(page, 'Which submissions', STATUSES, 'Waiting')
@@ -78,6 +82,8 @@ export const reviewSteps = async (context, viewport) => {
   const hero = page.getByTestId('agent-listing-hero')
   await hero.getByTestId('listing-trust-pending').getByText('Public · Waiting for review').waitFor()
   assert.equal(await page.getByTestId('listing-trust-reviewed').count(), 0)
+  await openTab(page, 'Listing sections', SECTIONS, 'Checks')
+  assert.equal(await page.getByTestId('listing-reviewed').innerText(), 'Public · Waiting for review')
 
   // What is approved is what was read: Approve waits for both instruction documents.
   const approve = page.getByTestId('review-approve')
@@ -170,8 +176,12 @@ export const reviewSteps = async (context, viewport) => {
 
   // Decided meanwhile by somebody else: it says so, and offers no decision.
   const late = await openAt(context, SUBMISSION, { ...STAFF, review: 'decided' })
-  await late.getByTestId('review-already-decided').waitFor()
+  assert.equal(await late.getByTestId('review-already-decided').innerText(), 'Changes requested')
+  assert.equal(await late.getByTestId('listing-trust-pending').count(), 0)
+  assert.equal(await late.getByTestId('listing-trust-reviewed').count(), 0)
   assert.equal(await late.getByTestId('review-decision-bar').count(), 0)
+  await openTab(late, 'Listing sections', SECTIONS, 'Checks')
+  assert.equal(await late.getByTestId('listing-reviewed').innerText(), 'Changes requested')
   await late.close()
 
   // A decision the server refuses stays on the screen as a sentence, and nothing is lost.

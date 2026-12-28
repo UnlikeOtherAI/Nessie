@@ -144,7 +144,7 @@
         "In <strong>What travels</strong>, scegli il materiale che vuoi condividere, poi scegli <strong>Prepare for publishing</strong>. Entrambi i documenti di istruzioni sono inclusi. Scegli solo documenti e materiale appreso che il tuo pubblico può leggere.",
         "Leggi il testo preparato. Modifica o escludi tutto ciò che i controlli richiedono di correggere. Dove ti viene chiesto di decidere, rivedi il passaggio prima di approvarlo. Pubblica quando i controlli sono completati, oppure invia una versione pubblica per la revisione."
       ],
-      "after": "Torna a <strong>Agent Store</strong> → <strong>Yours</strong> per continuare un bozza o controllare un invio. Su un agente elencato, apri <strong>Manage</strong> per pubblicare una nuova versione o scegli <strong>Withdraw from the store</strong>. Il ritiro interrompe le nuove installazioni. Le copie già aggiunte continuano a funzionare. Gli agenti integrati, i helper temporanei, gli agenti di prodotti esterni e gli agenti che usano un modello sul tuo computer non possono essere pubblicati."
+      "after": "Torna a <strong>Agent Store</strong> → <strong>Yours</strong> per continuare un bozza o controllare un invio. Su un agente elencato, apri <strong>Manage</strong> per pubblicare una nuova versione o scegli <strong>Withdraw from the store</strong>. Il ritiro interrompe le nuove installazioni. Le copie già aggiunte continuano a funzionare. Gli agenti integrati, i helper temporanei, gli agenti di prodotti esterni e gli agenti che usano un modello sul tuo computer non possono essere pubblicati. Il personale di Nessie può aprire una richiesta nella coda di revisione per vedere la decisione. La data della revisione appare solo dopo l’approvazione."
     }
   },
   "page": {

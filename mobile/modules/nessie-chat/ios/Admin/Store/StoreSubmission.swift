@@ -93,16 +93,27 @@ struct StoreSubmissionScreen: View {
     return required.allSatisfy { opened.contains($0.id) }
   }
 
+  private func reviewOutcome(_ data: ChatValue) -> String? {
+    switch data["status"].text {
+    case "in_review": return nil
+    case "rejected": return adminText("agentStore.review.decisionReject")
+    case "changes_requested": return adminText("agentStore.review.decisionChanges")
+    default:
+      return data["listing"]["checks"]["reviewedAt"].text.isEmpty
+        ? adminText("agentStore.review.decided") : adminText("agentStore.review.decisionApprove")
+    }
+  }
+
   @ViewBuilder private func content(_ data: ChatValue) -> some View {
     let listing = data["listing"]
+    let outcome = reviewOutcome(data)
     StoreNote(adminText("agentStore.review.sentBy", [
       "date": StoreText.date(data["submittedAt"].text), "number": String(data["number"].count),
       "organization": data["organizationName"].text, "person": data["publisherName"].text
     ]))
-    if data["status"].text != "in_review" {
-      StoreNote(adminText("agentStore.review.alreadyDecided"))
-    }
-    StoreListingHeader(session: session, listing: listing)
+    if let outcome { StoreNote(outcome) }
+    StoreListingHeader(
+      session: session, listing: listing, showTrust: outcome == nil || !listing["checks"]["reviewedAt"].text.isEmpty)
     NessieTabStrip(
       selection: Binding(
         get: { tab },
@@ -122,7 +133,7 @@ struct StoreSubmissionScreen: View {
       }
     case "checks":
       StoreChecksSection(
-        listing: listing,
+        listing: listing, reviewOutcome: outcome,
         showItem: { item = StoreItemTarget(id: $0, title: $1) },
         showInstructions: { open(group: "instructions") })
     default:

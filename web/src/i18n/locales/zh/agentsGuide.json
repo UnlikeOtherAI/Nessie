@@ -144,7 +144,7 @@
         "在 <strong>What travels</strong> 下，选择要分享的 material，然后选择 <strong>Prepare for publishing</strong>。两个 instruction documents 都包含。只选择你的 audience 可阅读的 documents 和 learned material。",
         "阅读准备好的 text。编辑或排除 checks 要求你修复的任何内容。在你被要求决定时，先审阅 passage 再批准。当 checks 完成时发布，或将 public version 发送审阅。"
       ],
-      "after": "返回 <strong>Agent Store</strong> → <strong>Yours</strong> 以继续 draft 或检查 submission。在 listed agent 上，打开 <strong>Manage</strong> 以发布新版本，或选择 <strong>Withdraw from the store</strong>。Withdrawal 会停止新 installs。已添加的 copies 继续工作。Built-in agents、temporary helpers、external product agents 和使用你自己电脑上模型的 agents 不能发布。"
+      "after": "返回 <strong>Agent Store</strong> → <strong>Yours</strong> 以继续 draft 或检查 submission。在 listed agent 上，打开 <strong>Manage</strong> 以发布新版本，或选择 <strong>Withdraw from the store</strong>。Withdrawal 会停止新 installs。已添加的 copies 继续工作。Built-in agents、temporary helpers、external product agents 和使用你自己电脑上模型的 agents 不能发布。Nessie 工作人员可以在审核队列中打开提交的申请，查看审核结果。只有批准后才会显示审核日期。"
     }
   },
   "page": {
