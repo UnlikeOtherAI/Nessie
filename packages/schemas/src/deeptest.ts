@@ -342,7 +342,9 @@ const ReviewIdSchema = z.string().trim().min(1).max(64)
 /** Which review to read; the latest unless given. */
 export const DeepTestReviewQuerySchema = z.object({ reviewId: ReviewIdSchema.optional() })
 
-export const DeepTestReportsQuerySchema = DeepTestReviewQuerySchema.extend({ track: DeepTestTrackKindSchema.optional() })
+export const DeepTestReportsQuerySchema = DeepTestReviewQuerySchema.extend({
+  track: DeepTestTrackKindSchema.optional(),
+})
 
 export const DeepTestRequestReportBodySchema = z.object({
   reviewId: ReviewIdSchema.optional(),
