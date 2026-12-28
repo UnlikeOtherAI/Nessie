@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Start a shift on the date you’re viewing",
+  "changes": [
+    "On the web, New shift on an empty calendar now uses the same date as the header button, even for past weeks and days selected in Month view."
+  ]
+}

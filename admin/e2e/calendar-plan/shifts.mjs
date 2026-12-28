@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict'
 import { centre, drag, en, say, until } from './browser.mjs'
 import { checkPartialCopy } from './copy-week.mjs'
+import { checkEmptyShifts } from './empty-shifts.mjs'
 import { checkLinkedJourneys } from './linked-journeys.mjs'
 import { checkRemovalScope, openRemoval } from './removal.mjs'
 import { at, call, DAY, dayAfter, MONDAY } from './seed.mjs'
@@ -18,6 +19,8 @@ export const shifts = async ({ check, kit, prisma, session, world }) => {
   const stored = (id) => prisma.nessieCalendarEvent.findUnique({ where: { id } })
   const bells = (userId) => prisma.userAlert.findMany({ where: { userId, kind: 'calendar_shift' }, orderBy: { createdAt: 'desc' } })
 
+  await checkEmptyShifts(page, kit, ['day', 'week', 'month', 'list'])
+  check('1280 px: an empty plan starts a shift on the chosen day or the first day of the displayed week')
   await checkLinkedJourneys(page, kit, world)
   await kit.goto(page, `/calendar?tab=shifts&day=${MONDAY}`)
   await page.locator('.cal-board .cal-shift').first().waitFor()
