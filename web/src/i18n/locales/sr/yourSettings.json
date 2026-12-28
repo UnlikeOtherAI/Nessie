@@ -63,7 +63,7 @@
         "Pod <strong>Push</strong>, koristite <strong>Push uključen</strong> da kontrolišete isporuku, a vrste izaberite pod <strong>Obavesti me o</strong>. Pogledajte <kinds>šta svaka vrsta šalje</kinds>.",
         "Isključite <strong>Prikaži tekst poruke</strong> da tekst poruka ostane van push obaveštenja. Obaveštenja o direktnim porukama prikazuju naziv razgovora samo kada se razlikuje od imena pošiljaoca.",
         "Kada je prikaz teksta poruka uključen, obaveštenja o odgovorima dužim od 20 reči mogu prikazati sažetak agenta u jednom redu. Za kraće odgovore prikazuje se tekst poruke.",
-        "Uključite <strong>Tihe sate</strong> i izaberite <strong>Početak</strong>, <strong>Završetak</strong> i <strong>Vremensku zonu</strong> da biste prema rasporedu utišali dostavu. На вебу се претходно време враћа ако напустите поље пре него што унесете цело време.",
+        "Uključite <strong>Tihe sate</strong> i izaberite <strong>Početak</strong>, <strong>Završetak</strong> i <strong>Vremensku zonu</strong> da biste prema rasporedu utišali dostavu. Na vebu se prethodno vreme vraća ako napustite polje pre nego što unesete celo vreme.",
         "Za pauzu na svim svojim uređajima Nessie koristite <strong>Način fokusiranja</strong> → <strong>Pauziraj ometanja</strong>. Time se pauziraju push obaveštenja, značke aplikacije i isticanje nepročitanog dok to ne isključite.",
         "U podržanom pregledniku uključite <strong>Obavijesti preglednika</strong> i dozvolite obaveštenja kada ih preglednik zatraži. Ako ste ih ranije blokirali, promijenite dozvolu u postavkama preglednika."
       ]

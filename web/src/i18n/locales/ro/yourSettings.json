@@ -63,7 +63,7 @@
         "Sub <strong>Push</strong>, folosiți <strong>Push activat</strong> ca să controlați livrarea, iar sub <strong>Notifică-mă despre</strong> alegeți tipurile. Vedeți <kinds>ce trimite fiecare tip</kinds>.",
         "Dezactivați <strong>Arată textul mesajului</strong> ca textul mesajelor să rămână în afara notificărilor push. Notificările pentru mesajele directe arată numele conversației doar când diferă de numele expeditorului.",
         "Când este afișat textul mesajului, notificările pentru răspunsurile de peste 20 de cuvinte pot afișa un rezumat de un rând scris de agent. Pentru răspunsurile mai scurte se afișează textul mesajului.",
-        "Activați <strong>Orele de liniște</strong> și alegeți <strong>Start</strong>, <strong>End</strong> și <strong>Fus orar</strong> pentru livrarea liniștită într-un program. În versiunea web, dacă ieși din câmp înainte de a introduce ora completă, reapare ora anterioară.",
+        "Activați <strong>Orele de liniște</strong> și alegeți <strong>Start</strong>, <strong>End</strong> și <strong>Fus orar</strong> pentru livrarea liniștită într-un program. În versiunea web, dacă ieșiți din câmp înainte de a introduce ora completă, reapare ora anterioară.",
         "Pentru o pauză pe dispozitivele dvs. Nessie, utilizați <strong>Modul focalizare</strong> → <strong>Întrerupeți distracția </strong>. Întrerupe notificările push, insignele aplicației și accentul necitit până când îl dezactivați.",
         "Într-un browser acceptat, activați <strong>Notificări pentru browser</strong> și permiteți notificări atunci când browserul vă solicită. Dacă le-ați blocat anterior, modificați permisiunea din setările browserului."
       ]
