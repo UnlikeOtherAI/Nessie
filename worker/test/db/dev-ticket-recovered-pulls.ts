@@ -271,12 +271,15 @@ export async function checkRecoveredPulls(base: Context, seed: Seed, a: Host, b:
   const resume = (sha = later) => tool('dev_thread_recover', replay('dev_thread_recover', {
     sessionId, importRef: selected.importRef, followUp: { number: 24, head: sha },
   }))
+  openBranch = true
   await assert.rejects(resume(), /Check the ticket/)
   await db.task.update({ where: { id: task.id }, data: { assigneeAgentId: agentId, assigneeUserId: null } })
   await assert.rejects(resume(head), /Check the ticket/)
   await db.agentTicketWork.update({ where: { id: work.id }, data: { awaitingAnswerAt: new Date() } })
   await assert.rejects(resume(), /Check the ticket/)
   await db.agentTicketWork.update({ where: { id: work.id }, data: { awaitingAnswerAt: null } })
+  openBranch = false
+  await assert.rejects(resume(), /linked pull/)
   openBranch = true
   destination.queued = true
   await assert.rejects(resume())
