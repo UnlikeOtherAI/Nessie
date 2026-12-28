@@ -47,6 +47,7 @@ export const useWorkbookFilePreview = (pageId?: string,
   const draftRevision = version?.draftRevision ?? 0
   const query = useWorkbookPreview(pageId, versionId, { sheet, firstRow, limit: pageSize, draftRevision })
   const data = query.data
+  const linked = data?.progress?.state === 'ready' || data?.progress?.state === 'unavailable'
   const selected = data?.sheets.find(candidate => candidate.name === data.sheet)
   const total = selected?.rows
   const worksheetEmpty = total === 0 || Boolean(data && firstRow === 1 && !data.hasMore && data.rows.length === 0)
@@ -130,7 +131,7 @@ export const useWorkbookFilePreview = (pageId?: string,
         </> : null}
         {options?.canWrite && data ? <button className="admin-button admin-button-secondary"
           onClick={() => setProgressOpen(true)} type="button">{t('workbook.linkProgress')}</button> : null}
-        {data?.progress?.state === 'ready' || data?.progress?.state === 'unavailable' ?
+        {linked ?
           <button className="admin-button admin-button-secondary" onClick={() => void query.refetch()}
             type="button">{t('workbook.refreshProgress')}</button> : null}
       </div>
@@ -140,7 +141,7 @@ export const useWorkbookFilePreview = (pageId?: string,
       {data?.progress?.state === 'ready' ? <p className="text-xs text-[color:var(--tx3)]">{t('workbook.progressCopyHelp')}</p> : null}
       {progressOpen && options && versionId && data ? <WorkbookProgressDialog page={options.page} sheet={data.sheet}
         versionId={versionId} draftRevision={draftRevision} onClose={() => setProgressOpen(false)}
-        linked={Boolean(options.page.metadata?.workbookProgress)} current={data.progress?.state === 'ready' ? data.progress : undefined} /> : null}
+        linked={linked} current={data.progress?.state === 'ready' ? data.progress : undefined} /> : null}
       {query.isError ? (
         <div className="flex flex-wrap items-center gap-3" role="alert">
           <p className="text-sm text-[color:var(--danger-text)]">{t('workbook.loadError')}</p>

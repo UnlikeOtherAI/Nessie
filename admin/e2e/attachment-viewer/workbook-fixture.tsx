@@ -21,7 +21,7 @@ const worksheets: (string | null)[] = []
 let release: (() => void) | undefined
 const firstWrite = scene === 'link-switch' && new URLSearchParams(location.search).has('hold')
   ? new Promise<void>(resolve => { release = resolve }) : undefined
-if (scene === 'link-switch' || scene === 'named-first') {
+if (scene === 'link-switch' || scene === 'named-first' || scene === 'unavailable') {
   Object.assign(window, { workbookFixture: { writes, worksheets, release: () => release?.() } })
 }
 const now = '2026-10-25T20:00:00Z'

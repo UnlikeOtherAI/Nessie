@@ -179,7 +179,7 @@
       "steps": [
         "Trykk <strong>Behandle rader</strong> for å sette opp en batchjobb som går gjennom filen. Se <taskSets>batchjobber</taskSets>.",
         "Trykk <strong>Koble til fremdriftsregneark</strong> og velg regnearket der agentene dine fører researchen sin. Det første regnearket må ha kolonnene <strong>Kilderad</strong> og <strong>Researchstatus</strong>, og det må ha en lagret versjon. Du trenger tillatelse til å redigere filen. Hvis du bytter område i nettappen, velger du et regneark i det nye området før du kobler det til.",
-        "Trykk <strong>Oppdater fremdrift</strong> for å lese den nyeste lagrede versjonen. Forhåndsvisningen viser statusen ved siden av hver rad. Fremdriften vises bare på regnearket du koblet til."
+        "Trykk <strong>Oppdater fremdrift</strong> for å lese den nyeste lagrede versjonen. Forhåndsvisningen viser statusen ved siden av hver rad. Fremdriften vises bare på regnearket du koblet til. På det aktuelle arket velger du <strong>Koble til fremdriftsregneark</strong> og deretter <strong>Koble fra fremdrift</strong>. Du kan fjerne koblingen selv om regnearket er utilgjengelig."
       ],
       "items": [
         "<strong>Kilderad</strong> er radnummeret i den opprinnelige Excel-filen, der overskriften telles som rad 1.",

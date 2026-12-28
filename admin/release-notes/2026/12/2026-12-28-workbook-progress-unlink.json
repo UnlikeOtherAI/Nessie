@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Remove a progress link from the right worksheet",
+  "changes": [
+    "Unlink progress appears only on the worksheet you linked. If the progress spreadsheet becomes unavailable, you can still remove the link without changing either file’s contents."
+  ]
+}

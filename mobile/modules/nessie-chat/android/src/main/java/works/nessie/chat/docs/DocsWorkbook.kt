@@ -11,6 +11,9 @@ import works.nessie.ui.*
 
 private const val DOCS_WORKBOOK_ROWS = 25
 
+/** The selected worksheet can keep its link even when the target is unavailable. */
+internal fun docsWorkbookHasProgress(state: String): Boolean = state == "ready" || state == "unavailable"
+
 /**
  * The rows of an uploaded workbook, read by the server, with the research progress linked to it. The uploaded
  * file is never changed.
@@ -118,7 +121,7 @@ internal fun DocsWorkbookSection(
             )
         }
     }
-    if (state == "ready" || state == "unavailable") {
+    if (docsWorkbookHasProgress(state)) {
         NessiePageMargin {
             NessieButton(
                 session.docs("workbook.refreshProgress"), actions::refresh, variant = NessieButtonVariant.Plain,
@@ -130,7 +133,7 @@ internal fun DocsWorkbookSection(
         title = session.docs("workbook.linkProgress"), isPresented = linking, onClose = { linking = false },
         size = NessieSheetSize.Large,
     ) {
-        DocsProgressLink(session, page, version, current, state == "ready") {
+        DocsProgressLink(session, page, version, current, docsWorkbookHasProgress(state)) {
             linking = false
             actions.refresh()
             changed()

@@ -333,6 +333,11 @@ for line in ((try? String(contentsOfFile: addresses, encoding: .utf8)) ?? "").co
   }
 }
 failures += checkSheets()
+for (state, linked) in [("ready", true), ("unavailable", true), ("none", false), ("", false)]
+  where docsWorkbookHasProgress(state) != linked {
+  failures += 1
+  print("FAIL workbook progress actions for \(state)")
+}
 let packageAddresses: [(String, String?)] = [
   ("/knowledge-base/pages/p1?wfPackage=p1&wfFile=content%2Fpages%2Fhome.yaml", "content/pages/home.yaml"),
   ("/knowledge-base/pages/p1?wfPackage=p2&wfFile=content%2Fpages%2Fhome.yaml", nil),
