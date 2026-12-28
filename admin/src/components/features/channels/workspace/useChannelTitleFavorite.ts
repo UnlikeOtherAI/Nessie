@@ -65,15 +65,19 @@ export const useChannelTitleFavorite = ({
   ), [starred, targets])
   const preferenceExists = remaining?.length !== starred?.length
   const isPending = loading || preferences.isPending || setFavorite.isPending
-  const onToggle = useCallback(() => {
+  const onToggle = useCallback(async () => {
     if (!target || isPending) return
     if (preferenceExists && remaining) preferences.mutate({ starred: remaining })
     if (saved) {
-      setFavorite.mutate({ ...saved, favorite: false }, {
-        onSuccess: () => {
-          if (duplicate) setFavorite.mutate({ ...duplicate, favorite: false })
-        },
-      })
+      // A per-call success callback is dropped when this header unmounts.
+      // Await the receipt so leaving the chat cannot strand its other star.
+      try {
+        await setFavorite.mutateAsync({ ...saved, favorite: false })
+      } catch {
+        // The mutation restores the star and QueryProvider reports the refusal.
+        return
+      }
+      if (duplicate) setFavorite.mutate({ ...duplicate, favorite: false })
     } else if (!preferenceExists) {
       setFavorite.mutate({ ...target, favorite: true })
     }

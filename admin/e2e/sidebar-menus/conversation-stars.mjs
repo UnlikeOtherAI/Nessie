@@ -10,6 +10,10 @@ export const verifyConversationStars = async (browser) => {
     const fixtures = createSidebarMenuFixtures({ groupDmWithAgent: true })
     const list = '/api/v1/messaging/favorites'
     const target = list + '/channel/' + ids.watercooler
+    const personStar = list + '/user/' + ids.jakub
+    const roomStar = list + '/channel/' + ids.jakubDm
+    let releasePerson
+    const holdPerson = new Promise(resolve => { releasePerson = resolve })
     const favorite = (targetType, targetId) => ({ targetId, targetType, createdAt: new Date().toISOString() })
     let saved = duplicate ? [favorite('channel', ids.watercooler)] : []
     const writes = []
@@ -20,6 +24,7 @@ export const verifyConversationStars = async (browser) => {
       if (pathname.startsWith(list + '/')) {
         const method = route.request().method()
         writes.push([method, pathname])
+        if (duplicate && pathname === personStar && method === 'DELETE') await holdPerson
         const [type, id] = pathname.slice(list.length + 1).split('/')
         saved = saved.filter(item => item.targetType !== type || item.targetId !== id)
         if (method === 'PUT') saved.push(favorite(type, id))
@@ -65,11 +70,28 @@ export const verifyConversationStars = async (browser) => {
       await add.waitFor()
       assert.deepEqual(writes, [['DELETE', list + '/agent/' + ids.cto]])
       await page.goto(ADMIN_URL + '/channels/' + ids.jakubDm)
-      await remove.click()
+      if (duplicate) {
+        const started = page.waitForRequest(request =>
+          new URL(request.url()).pathname === personStar && request.method() === 'DELETE')
+        await remove.click()
+        await started
+        const menu = page.locator('aside:has([data-phone-root-scroll]):visible').first()
+        await menu.getByRole('button', { name: 'Open Inbox overview', exact: true }).click()
+        await page.waitForURL(url => url.pathname === '/channels/inbox')
+        await page.locator('[data-page-header-action="favorite"]').first().waitFor({ state: 'detached' })
+        assert.deepEqual(writes.slice(1), [['DELETE', personStar]])
+        const finished = page.waitForResponse(response =>
+          new URL(response.url()).pathname === roomStar && response.request().method() === 'DELETE')
+        releasePerson()
+        assert.equal((await finished).ok(), true)
+        await page.goto(ADMIN_URL + '/channels/' + ids.jakubDm)
+      } else {
+        await remove.click()
+      }
       await add.waitFor()
       assert.deepEqual(writes.slice(1), [
-        ...(duplicate ? [['DELETE', list + '/user/' + ids.jakub]] : []),
-        ['DELETE', list + '/channel/' + ids.jakubDm],
+        ...(duplicate ? [['DELETE', personStar]] : []),
+        ['DELETE', roomStar],
       ])
       // The Designer is also in this group. The group has its own star.
       await page.goto(ADMIN_URL + '/channels/' + ids.agentGroupDm)
@@ -78,6 +100,7 @@ export const verifyConversationStars = async (browser) => {
       assert.deepEqual(writes.at(-1), ['PUT', list + '/channel/' + ids.agentGroupDm])
       assert.deepEqual(saved.map(item => item.targetId), [ids.designer, ids.agentGroupDm])
     } finally {
+      releasePerson()
       await page.close()
     }
   }
