@@ -13,6 +13,7 @@ import {
 } from '../../services/dev-t3-session-digest.js'
 import { listT3Computers, startT3Session, type T3SessionStart } from '../../services/dev-t3-session-start.js'
 import { projectFlatMessages, type T3SessionDeps } from '../../services/dev-t3-local-session.js'
+import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
 
 /**
@@ -51,6 +52,7 @@ const read = (tool: Omit<McpToolDefinition, 'effect' | 'requiredScope' | 'run'>,
   run: (call: Call, input: Record<string, unknown>, context: McpToolContext) => Promise<unknown>): McpToolDefinition => ({
   ...tool, effect: 'read', requiredScope: 'coding_sessions_read',
   run: async (context, input) => {
+    requireScope(context.scopes, 'coding_sessions_read')
     const call = await admit(context, false)
     return call ? run(call, input, context) : unavailable
   },
@@ -59,6 +61,7 @@ const change = (tool: Omit<McpToolDefinition, 'effect' | 'requiredScope' | 'run'
   run: (call: Call, input: Record<string, unknown>, context: McpToolContext) => Promise<unknown>): McpToolDefinition => ({
   ...tool, effect: 'write', requiredScope: 'coding_sessions_execute',
   run: async (context, input) => {
+    requireScope(context.scopes, 'coding_sessions_execute')
     const call = await admit(context, true)
     return call ? run(call, input, context) : unavailable
   },

@@ -13,7 +13,7 @@ const args = { executorId: '38e32aef-a7a4-49c1-95e4-87b38d83f4bf', environmentId
   commandId: 'command:český', input: { type: 'thread.stop', commandId: 'command:český', threadId: 'mcp:原本/český' } }
 
 test('ordinary MCP composition does not advertise unbound session operations', () => {
-  assert.ok(!nessieMcpTools().some(tool => tool.name.startsWith('nessie_t3_session_')))
+  assert.ok(!nessieMcpTools().some(tool => tool.name.startsWith('nessie_t3_session_rpc_')))
 })
 
 test('registered MCP wire checks scopes each call and preserves same-ID retry and unknown outcomes', async () => {
