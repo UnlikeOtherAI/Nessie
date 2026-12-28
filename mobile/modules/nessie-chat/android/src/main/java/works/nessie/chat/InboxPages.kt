@@ -15,11 +15,14 @@ import works.nessie.ui.*
 private const val alerts = "/api/v1/messaging/alerts"
 private const val inbox = "/api/v1/messaging/channels/inbox"
 
-/** A complete first page supersedes every earlier page, even when it is empty. */
-internal fun Feed.withLatestAlerts(latest: Feed?, paged: Boolean): Feed = when {
-    latest == null -> this
-    !paged || latest.next == null -> latest
-    else -> copy(items = (latest.items + items).distinctBy { it.id }, count = latest.count)
+/** Only rows beyond the refreshed boundary can still belong to the loaded tail. */
+internal fun Feed.withLatestAlerts(latest: Feed, paged: Boolean): Feed {
+    if (!paged || latest.next == null) return latest
+    val boundary = latest.items.lastOrNull()?.id ?: return latest
+    val index = items.indexOfFirst { it.id == boundary }
+    // Without an overlap, continuing at the old cursor would skip the intervening page.
+    if (index < 0 || index == items.lastIndex) return latest
+    return copy(items = (latest.items + items.drop(index + 1)).distinctBy { it.id }, count = latest.count)
 }
 
 @Composable
@@ -27,8 +30,6 @@ internal fun AlertsPage(session: PageSession) {
     val t = session.copy
     val actions = rememberActions()
     var unread by remember { mutableStateOf(session.uri.getQueryParameter("unread") in setOf("1", "true")) }
-    // A live change reads the first page again; reloading the whole feed would drop the later ones.
-    var live by remember { mutableIntStateOf(0) }
     suspend fun load(cursor: String?): Feed = coroutineScope {
         val summary = async {
             try { session.get("$alerts/summary").optInt("unreadCount") }
@@ -42,19 +43,22 @@ internal fun AlertsPage(session: PageSession) {
             summary.await() ?: -1)
     }
     val (read, state) = pagedFeed(unread, actions) { load(it) }
+    var live by remember(state) { mutableIntStateOf(0) }
     var newest by remember(state) { mutableStateOf<Feed?>(null) }
     InboxLive(session, "alerts:$unread", 15_000L, actions.busy != null || read.loading) { live++ }
     LaunchedEffect(live, state) {
         if (live == 0) return@LaunchedEffect
         try {
+            val cursor = state.cursor
             val fresh = load(null)
-            newest = fresh
+            if (cursor != state.cursor) return@LaunchedEffect
+            newest = (newest ?: state.page).withLatestAlerts(fresh, cursor != null)
             if (fresh.next == null) state.cursor = null
         }
         catch (cancelled: CancellationException) { throw cancelled }
         catch (_: Exception) { }
     }
-    val feed = state.page.withLatestAlerts(newest, state.cursor != null)
+    val feed = newest ?: state.page
     val rows = feed.items
     val unreadCount = feed.count
     val reminder = billingReminder(session)
@@ -107,7 +111,14 @@ internal fun AlertsPage(session: PageSession) {
             }
             NessieDivider()
         }
-        feed.next?.let { next -> item { PageButton(t("Load more"), !read.loading) { state.cursor = next } } }
+        feed.next?.let { next -> item {
+            PageButton(t("Load more"), !read.loading) {
+                // Append to what is visible, including any earlier live refreshes.
+                state.page = feed
+                newest = null
+                state.cursor = next
+            }
+        } }
     }
 }
 

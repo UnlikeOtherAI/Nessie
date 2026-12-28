@@ -33,7 +33,7 @@
         "Zgjidhni <strong>Vetëm të palexuara</strong> në faqen <strong>Sinjalizimet</strong> për të parë çfarë ka mbetur. Zgjidhni <strong>Shëno të gjitha si të lexuara</strong> për t’i pastruar së bashku sinjalizimet e palexuara. Kur ndryshoni filtrin, sinjalizimet më të fundit shfaqen të parat. Kur i shënoni të gjitha njoftimet si të lexuara, lista e njoftimeve të palexuara kthehet në faqen e parë. Nëse shihni njoftime të palexuara, mund t’i shënoni të gjitha si të lexuara edhe kur nuk shfaqet numri i tyre. Nëse nuk ia dilni, provoni përsëri nga e njëjta listë."
       ],
       "after": [
-        "Nëse i lexoni të gjitha sinjalizimet e faqes së mëparshme në një pajisje tjetër, Nessie ju tregon në ueb sinjalizimet më të fundit të palexuara.",
+        "Nëse i lexoni të gjitha sinjalizimet e faqes së mëparshme në një pajisje tjetër, Nessie ju tregon në ueb sinjalizimet më të fundit të palexuara. Në aplikacionin celular, njoftimet e fundit që keni lexuar në një pajisje tjetër hiqen nga lista e njoftimeve të palexuara kur ajo rifreskohet.",
         "Për biseda dhe përgjigje të palexuara hapni <inbox>Kutinë hyrëse</inbox> në krye të <strong>Kanaleve</strong>. Shihni <conversations>leximin dhe menaxhimin e bisedave</conversations> për komandat, ose <settings>Cilësimet tuaja</settings> për njoftimet."
       ]
     },
