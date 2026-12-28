@@ -40,6 +40,7 @@
     "title": "E-Mails lesen und ordnen",
     "items": [
       "Ab zwei Postfächern zeigt <strong>Alle Posteingänge</strong> die Mails gemeinsam, die neuesten zuerst. Beim Öffnen einer Konversation steht die neueste Nachricht oben.",
+      "Wenn Sie eine E-Mail öffnen, markiert Nessie sie als gelesen. Falls das fehlschlägt, können Sie die Nachricht trotzdem lesen.",
       "Der Pfeil eines Postfachs öffnet die Ordner: <strong>Posteingang</strong>, <strong>Gekennzeichnet</strong>, <strong>Entwürfe</strong>, <strong>Gesendet</strong>, <strong>Archiv</strong>, <strong>Spam</strong>, <strong>Papierkorb</strong> sowie eigene Ordner oder Labels. Gesendete Nachrichten ohne Antwort bleiben in Gesendet, bis jemand antwortet.",
       "Zeigen Sie <strong>Alle</strong>, <strong>Ungelesen</strong>, <strong>Gekennzeichnet</strong> oder <strong>Dateien</strong> an. In der Suche grenzen <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> oder <code>since:2026-01-31</code> die Treffer ein.",
       "Wählen Sie mehrere Unterhaltungen aus, um sie gemeinsam als gelesen zu markieren, zu kennzeichnen, zu archivieren, zu verschieben oder zu löschen."

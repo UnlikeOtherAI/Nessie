@@ -42,12 +42,21 @@ final class ChatAPI: ObservableObject {
   let instanceID = UUID().uuidString
   private let activeFlag = ChatTaskActiveFlag()
   var authorizationFailed: (() -> Void)?
+
+  private static func pageOrigin(_ text: String) -> URL? {
+    guard var parts = URLComponents(string: text), let host = parts.host, !host.isEmpty,
+      parts.user == nil, parts.password == nil, parts.query == nil, parts.fragment == nil,
+      parts.path.isEmpty || parts.path == "/",
+      parts.scheme == "https" || (parts.scheme == "http" && ["127.0.0.1", "localhost", "::1", "[::1]"].contains(host))
+    else { return nil }
+    parts.path = ""
+    return parts.url
+  }
+
   init?(_ grant: [String: String], _ origin: String, drafts: ChatDrafts?,
         configuration config: URLSessionConfiguration? = nil) {
-    guard let origin = URL(string: origin), origin.user == nil, origin.password == nil,
-      origin.scheme == "https"
-        || (origin.scheme == "http"
-          && ["127.0.0.1", "localhost", "::1"].contains(origin.host ?? "")),
+    let app = grant["adminOrigin"].flatMap(Self.pageOrigin)
+    guard let origin = Self.pageOrigin(origin), grant["adminOrigin"] == nil || app != nil,
       let owner = grant["owner"], let path = grant["path"], let user = grant["userId"],
       let team = grant["teamId"], let organization = grant["organizationId"],
       let generation = grant["generation"], !generation.isEmpty,
@@ -74,7 +83,7 @@ final class ChatAPI: ObservableObject {
     self.generation = generation
     self.organizationID = organization
     self.messageLinkEntry = grant["messageLinkEntry"].flatMap(URL.init(string:))
-    self.adminOrigin = grant["adminOrigin"].flatMap(URL.init(string:))
+    self.adminOrigin = app
     self.teamGoogleReviewURL = grant["teamGoogleReviewURL"].flatMap(URL.init(string:))
     self.endpoint = origin
     self.token = token
@@ -115,7 +124,7 @@ final class ChatAPI: ObservableObject {
       let grantPath = grant["path"],
       grantPath.split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false).first
         == path.split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false).first,
-      URL(string: origin) == endpoint, let replacement = grant["token"],
+      Self.pageOrigin(origin) == endpoint, let replacement = grant["token"],
       !replacement.isEmpty
     else { return }
     if path != grantPath { path = grantPath }
@@ -218,7 +227,8 @@ final class ChatAPI: ObservableObject {
     request.httpMethod = method
     applyFinanceHeaders(&request, method: method, url: url)
     applyBuildHeaders(&request, method: method, url: url)
-    if method != "GET" { request.setValue(endpoint.absoluteString, forHTTPHeaderField: "Origin") }
+    // The API receives the request. The app that opened the page is its origin, as at sign-in.
+    if method != "GET" { request.setValue((adminOrigin ?? endpoint).absoluteString, forHTTPHeaderField: "Origin") }
     request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
     return request
   }

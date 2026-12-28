@@ -40,6 +40,7 @@
     "title": "Branje in urejanje pošte",
     "items": [
       "Pri dveh ali več predalih <strong>Vsi predali</strong> prikažejo pošto skupaj, najnovejšo najprej. Ko odprete pogovor, je najnovejše sporočilo na vrhu.",
+      "Ko odprete e-poštno sporočilo, ga Nessie označi kot prebrano. Če označevanje ne uspe, lahko sporočilo vseeno preberete.",
       "Puščica ob predalu pokaže mape: <strong>Prejeto</strong>, <strong>Označeno</strong>, <strong>Osnutki</strong>, <strong>Poslano</strong>, <strong>Arhiv</strong>, <strong>Neželeno</strong>, <strong>Koš</strong> in vaše mape ali oznake. Poslana sporočila brez odgovora ostanejo v mapi Poslano, dokler nekdo ne odgovori.",
       "Prikažite <strong>Vse</strong>, <strong>Neprebrano</strong>, <strong>Označeno</strong> ali <strong>Datoteke</strong>. Iskanje zožite z <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> ali <code>since:2026-01-31</code>.",
       "Izberite več pogovorov, da jih hkrati označite kot prebrane, z zastavico, arhivirate, premaknete ali zavržete."
