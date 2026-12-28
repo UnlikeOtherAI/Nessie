@@ -1,6 +1,6 @@
 import { ApiClientError } from '@nessie/client-core'
 import { CONVERSATION_TITLE_MAX_CHARS, type AgentConversationRecord } from '@nessie/schemas'
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useRenameThread } from '../../../facades/threads/conversation'
@@ -31,15 +31,19 @@ export const useConversationTitleEdit = (conversation: AgentConversationRecord |
   // has already been saved and closed, leaves nothing for a late blur to send.
   const typed = useRef<TitleDraft | null>(null)
   const saves = useRef(new Map<string, TitleSave>())
+  const [field, setField] = useState<HTMLInputElement | null>(null)
+  const engaged = useRef(false)
   const current = conversation ? conversationDisplayTitle(conversation) : ''
 
   const change = (value: string) => {
     if (!conversation) return
+    engaged.current = true
     typed.current = { threadId: conversation.id, value }
     setDraft(typed.current)
     setError(null)
   }
   const stop = useCallback(() => {
+    engaged.current = false
     typed.current = null
     setDraft(null)
     setError(null)
@@ -47,6 +51,7 @@ export const useConversationTitleEdit = (conversation: AgentConversationRecord |
   const commit = async () => {
     const submitted = typed.current
     if (!submitted || submitted.threadId !== conversation?.id) return
+    engaged.current = false
     const { threadId, value } = submitted
     const title = value.trim()
     // Enter can be followed by blur or another edit before the first PATCH
@@ -73,11 +78,33 @@ export const useConversationTitleEdit = (conversation: AgentConversationRecord |
     }
   }
 
+  // An assistive activation can open another control without moving focus.
+  // Count it and a real blur as one exit, even if the save fails immediately.
+  const leave = () => { if (engaged.current) void commit() }
+  const exitOnActivation = useEffectEvent(leave)
+  useEffect(() => {
+    if (!field) return
+    const doc = field.ownerDocument
+    const enter = () => { engaged.current = true }
+    const activate = (event: MouseEvent) => {
+      if (event.composedPath().includes(field)) enter()
+      else if (event.detail === 0) exitOnActivation()
+    }
+    field.addEventListener('focus', enter)
+    doc.addEventListener('click', activate, true)
+    return () => {
+      field.removeEventListener('focus', enter)
+      doc.removeEventListener('click', activate, true)
+    }
+  }, [field])
+
   const editing: ConversationTitleEditor | null = draft && draft.threadId === conversation?.id ? {
     ariaLabel: t('child.rename.headerTitle'),
     autoFocus: true,
     error,
+    inputRef: setField,
     maxLength: CONVERSATION_TITLE_MAX_CHARS,
+    onBlur: leave,
     onCancel: stop,
     onChange: change,
     onCommit: () => void commit(),
