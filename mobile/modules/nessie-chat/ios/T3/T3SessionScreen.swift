@@ -63,17 +63,21 @@ private struct T3SessionBar: ToolbarContent {
   let open: (String) -> Void
 
   var body: some ToolbarContent {
-    // The title starts twelve points after Back, nearer than a bar puts it. With more than 122 points of a phone 402
-    // wide the bar moves tools under "…", and with less it writes the screen's title in the gap.
+    // A menu in a bar takes ten points more at both ends. T3's title starts nearer to Back, and the end must give its
+    // room up too: twelve points more on a phone, and the bar moves tools under "…".
     ToolbarItem(placement: .topBarLeading) {
-      T3SessionTitle(model: model, rail: rail, width: max(80, room - (rail == nil ? 284 : 280)), navigate: navigate)
-        .padding(.leading, rail == nil ? -10 : 0).padding(.trailing, rail == nil ? 14 : 0).t3Surface()
+      T3SessionTitle(model: model, rail: rail, width: max(80, room - (rail == nil ? 290 : 280)), navigate: navigate)
+        .padding(.leading, snug ? -10 : 0).padding(.trailing, snug ? -6 : 0).t3Surface()
     }.reachPlainBarItem()
     ToolbarItemGroup(placement: .topBarTrailing) {
       item("terminal", "terminal")
       item("branches", "point.topleft.down.to.point.bottomright.curvepath")
       item("workspace", "folder")
     }
+  }
+
+  private var snug: Bool {
+    if #available(iOS 26.0, *) { rail == nil } else { false }
   }
 
   private func item(_ kind: String, _ symbol: String) -> some View {
@@ -99,7 +103,7 @@ private struct T3SessionTitle: View {
             machine: model.executorID, row: model.session, computer: model.detail["machineLabel"].text,
             title: model.title),
           navigate: navigate, moved: { model.revision += 1 }, label: { words(menu: true) })
-      } else { words(menu: false) }
+      } else { words(menu: false).padding(.horizontal, 10) }
     }
   }
 
