@@ -144,7 +144,7 @@
         "Pod <strong>Kaj se prenese</strong> izberite gradivo, ki ga želite deliti, nato izberite <strong>Pripravi za objavo</strong>. Oba dokumenta z navodili sta vključena. Izberite le dokumente in naučeno gradivo, ki ga vaše občinstvo sme brati.",
         "Preberite pripravljeno besedilo. Uredite ali izključite vse, kar morate po preverjanjih popraviti. Kjer morate sprejeti odločitev, pred odobritvijo preglejte odlomek. Objavite, ko so preverjanja končana, ali pošljite javno različico v pregled."
       ],
-      "after": "Vrnite se v <strong>Agent Store</strong> → <strong>Vaši</strong>, da nadaljujete osnutek ali preverite oddajo. Pri agentu na seznamu odprite <strong>Upravljaj</strong>, da objavite novo različico, ali izberite <strong>Umik iz trgovine</strong>. Umik ustavi nove namestitve. Že dodane kopije še naprej delujejo. Vgrajenih agentov, začasnih pomočnikov, agentov zunanjih izdelkov in agentov, ki uporabljajo model v vašem računalniku, ni mogoče objaviti."
+      "after": "Vrnite se v <strong>Agent Store</strong> → <strong>Vaši</strong>, da nadaljujete osnutek ali preverite oddajo. Pri agentu na seznamu odprite <strong>Upravljaj</strong>, da objavite novo različico, ali izberite <strong>Umik iz trgovine</strong>. Umik ustavi nove namestitve. Že dodane kopije še naprej delujejo. Vgrajenih agentov, začasnih pomočnikov, agentov zunanjih izdelkov in agentov, ki uporabljajo model v vašem računalniku, ni mogoče objaviti. Osebje Nessie lahko v čakalni vrsti za pregled odpre oddajo in si ogleda odločitev. Datum pregleda se prikaže šele po odobritvi."
     }
   },
   "page": {

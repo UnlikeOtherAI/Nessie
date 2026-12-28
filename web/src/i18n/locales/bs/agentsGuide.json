@@ -144,7 +144,7 @@
         "Pod <strong>Šta se prenosi</strong> izaberite materijal koji želite dijeliti, a zatim izaberite <strong>Pripremi za objavljivanje</strong>. Oba dokumenta s uputstvima su uključena. Izaberite samo dokumente i naučeni materijal koji vaša publika smije čitati.",
         "Pročitajte pripremljeni tekst. Uredite ili isključite sve što provjere zahtijevaju da popravite. Tamo gdje se od vas traži odluka, pregledajte odlomak prije odobravanja. Objavite kada provjere budu završene ili pošaljite javnu verziju na pregled."
       ],
-      "after": "Vratite se na <strong>Prodavnica agenata</strong> → <strong>Vaši</strong> da nastavite nacrt ili provjerite prijavu. Na navedenom agentu otvorite <strong>Upravljaj</strong> da objavite novu verziju ili izaberite <strong>Povuci iz prodavnice</strong>. Povlačenje zaustavlja nove instalacije. Već dodate kopije nastavljaju raditi. Ugrađeni agenti, privremeni pomoćnici, agenti vanjskih proizvoda i agenti koji koriste model na vašem računaru ne mogu se objaviti."
+      "after": "Vratite se na <strong>Prodavnica agenata</strong> → <strong>Vaši</strong> da nastavite nacrt ili provjerite prijavu. Na navedenom agentu otvorite <strong>Upravljaj</strong> da objavite novu verziju ili izaberite <strong>Povuci iz prodavnice</strong>. Povlačenje zaustavlja nove instalacije. Već dodate kopije nastavljaju raditi. Ugrađeni agenti, privremeni pomoćnici, agenti vanjskih proizvoda i agenti koji koriste model na vašem računaru ne mogu se objaviti. Osoblje Nessieja vidi odluku kada otvori prijavu u redu za pregled. Datum pregleda prikazuje se tek nakon odobrenja."
     }
   },
   "page": {

@@ -144,7 +144,7 @@
         "W sekcji <strong>Co jest udostępniane</strong> wybierz materiały, które chcesz udostępnić, a następnie wybierz <strong>Przygotuj do publikacji</strong>. Dołączane są oba dokumenty instrukcji. Wybieraj tylko dokumenty i wyuczone materiały, które odbiorcy mogą czytać.",
         "Przeczytaj przygotowany tekst. Edytuj lub wyklucz wszystko, co według kontroli wymaga poprawy. Gdy pojawi się prośba o decyzję, przejrzyj fragment przed zatwierdzeniem. Opublikuj, gdy kontrole zostaną ukończone, albo wyślij wersję publiczną do weryfikacji."
       ],
-      "after": "Wróć do <strong>Sklepu agentów</strong> → <strong>Twoje</strong>, aby kontynuować wersję roboczą lub sprawdzić zgłoszenie. Przy opublikowanym agencie otwórz <strong>Zarządzaj</strong>, aby opublikować nową wersję, albo wybierz <strong>Wycofaj ze sklepu</strong>. Wycofanie zatrzymuje nowe instalacje, ale już dodane kopie nadal działają. Nie można publikować agentów wbudowanych, tymczasowych pomocników, agentów zewnętrznych produktów ani agentów korzystających z modelu na własnym komputerze."
+      "after": "Wróć do <strong>Sklepu agentów</strong> → <strong>Twoje</strong>, aby kontynuować wersję roboczą lub sprawdzić zgłoszenie. Przy opublikowanym agencie otwórz <strong>Zarządzaj</strong>, aby opublikować nową wersję, albo wybierz <strong>Wycofaj ze sklepu</strong>. Wycofanie zatrzymuje nowe instalacje, ale już dodane kopie nadal działają. Nie można publikować agentów wbudowanych, tymczasowych pomocników, agentów zewnętrznych produktów ani agentów korzystających z modelu na własnym komputerze. Pracownicy Nessie mogą otworzyć zgłoszenie w kolejce do sprawdzenia, aby zobaczyć decyzję. Data weryfikacji pojawia się dopiero po zatwierdzeniu."
     }
   },
   "page": {

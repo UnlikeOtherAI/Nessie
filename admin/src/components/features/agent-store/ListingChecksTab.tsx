@@ -6,6 +6,7 @@ import { findingSentenceKey } from './publish/publish-view'
 
 type ListingChecksTabProps = {
   listing: AgentListingDetail
+  reviewOutcome?: string
   /** Opens What's inside on one item — where a kept finding can be read in its text. */
   onOpenItem: (itemId: string) => void
   onReadInstructions: () => void
@@ -16,10 +17,15 @@ type ListingChecksTabProps = {
  * a score, and never the word "safe": a listing written to pass a check passes
  * it, so the last thing this tab says is always to read the instructions.
  */
-export const ListingChecksTab = ({ listing, onOpenItem, onReadInstructions }: ListingChecksTabProps) => {
+export const ListingChecksTab = ({ listing, onOpenItem, onReadInstructions, reviewOutcome }: ListingChecksTabProps) => {
   const { t } = useTranslation('agentStore')
   const dates = useStoreDates()
   const { checks } = listing
+  const review = (() => {
+    if (checks.reviewedAt) return t('listing.reviewedOn', { date: dates.date(checks.reviewedAt) })
+    if (listing.audience === 'global') return reviewOutcome ?? t('trust.pendingFull')
+    return listing.audience === 'team' ? t('listing.notReviewedTeam') : t('listing.notReviewedOrganization')
+  })()
   const checked = [
     t('listing.checkHidden'),
     t('listing.checkSecrets'),
@@ -45,13 +51,7 @@ export const ListingChecksTab = ({ listing, onOpenItem, onReadInstructions }: Li
         </ul>
       </section>
 
-      <p className="text-sm text-[color:var(--tx2)]" data-testid="listing-reviewed">
-        {checks.reviewedAt
-          ? t('listing.reviewedOn', { date: dates.date(checks.reviewedAt) })
-          : listing.audience === 'team'
-            ? t('listing.notReviewedTeam')
-            : t('listing.notReviewedOrganization')}
-      </p>
+      <p className="text-sm text-[color:var(--tx2)]" data-testid="listing-reviewed">{review}</p>
 
       {checks.kept.length > 0 ? (
         <section data-testid="listing-kept">

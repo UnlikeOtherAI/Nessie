@@ -67,7 +67,7 @@ private fun storeLearnedSection(item: JSONObject): String = when (item.text("mem
 
 /** Name, role, what it does and who has checked it. */
 @Composable
-internal fun StoreListingHeader(session: AdminSession, listing: JSONObject) {
+internal fun StoreListingHeader(session: AdminSession, listing: JSONObject, showTrust: Boolean = true) {
     val description = listing.text("description")
     NessieSection {
         StorePortraitRow(
@@ -76,7 +76,7 @@ internal fun StoreListingHeader(session: AdminSession, listing: JSONObject) {
                 listOf(listing.text("role"), description.ifEmpty { listing.text("summary") }), "\n",
             ),
         )
-        NessieListRow(
+        if (showTrust) NessieListRow(
             session.storeDetailTrust(listing),
             leading = NessieRowLeading.Icon(NessieIconName.Check, NessieTone.Info), titleLines = 4,
         )
@@ -217,6 +217,7 @@ internal fun StoreInsideSection(
 internal fun StoreChecksSection(
     session: AdminSession,
     listing: JSONObject,
+    reviewOutcome: String? = null,
     showItem: (String, String) -> Unit,
     showInstructions: () -> Unit,
 ) {
@@ -238,6 +239,7 @@ internal fun StoreChecksSection(
         val review = when {
             reviewed.isNotEmpty() ->
                 session.adminText("agentStore.listing.reviewedOn", "date" to session.storeDate(reviewed))
+            listing.text("audience") == "global" -> reviewOutcome ?: session.adminText("agentStore.trust.pendingFull")
             listing.text("audience") == "team" -> session.adminText("agentStore.listing.notReviewedTeam")
             else -> session.adminText("agentStore.listing.notReviewedOrganization")
         }

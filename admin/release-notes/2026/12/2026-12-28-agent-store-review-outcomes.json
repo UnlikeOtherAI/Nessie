@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "See the decision on an Agent Store submission",
+  "changes": [
+    "Agent Store review shows whether a submission is waiting, approved, rejected or back with the publisher for changes. Checks shows the approval date only for approved versions."
+  ]
+}

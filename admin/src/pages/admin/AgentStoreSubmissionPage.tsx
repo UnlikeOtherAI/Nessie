@@ -151,6 +151,14 @@ export const AgentStoreSubmissionPage = () => {
   }
 
   const waiting = data.status === 'in_review'
+  // The listing exposes a review date only for approval. Other outcomes are on the version.
+  const approved = Boolean(data.listing.checks.reviewedAt)
+  const outcome = (() => {
+    if (waiting) return undefined
+    if (data.status === 'rejected') return t('review.decisionReject')
+    if (data.status === 'changes_requested') return t('review.decisionChanges')
+    return approved ? t('review.decisionApprove') : t('review.decided')
+  })()
 
   return (
     <div className="flex h-full min-w-0 flex-col overflow-x-hidden" data-testid="agent-store-submission-page">
@@ -164,11 +172,9 @@ export const AgentStoreSubmissionPage = () => {
               organization: data.organizationName,
               person: data.publisherName,
             })}
-            {waiting ? null : (
-              <span className="ml-2" data-testid="review-already-decided">{t('review.alreadyDecided')}</span>
-            )}
+            {outcome ? <span className="ml-2" data-testid="review-already-decided">{outcome}</span> : null}
           </Notice>
-          <AgentListingHero listing={data.listing} />
+          <AgentListingHero listing={data.listing} showTrust={waiting || approved} />
           <div className="grid min-w-0 gap-5">
             <TabBar
               ariaLabel={t('listing.tabsLabel')}
@@ -205,6 +211,7 @@ export const AgentStoreSubmissionPage = () => {
                   listing={data.listing}
                   onOpenItem={openItem}
                   onReadInstructions={() => openGroup('instructions')}
+                  reviewOutcome={outcome}
                 />
               ) : (
                 <ListingAboutTab listing={data.listing} onOpenGroup={openGroup} />

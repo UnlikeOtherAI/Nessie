@@ -15,6 +15,13 @@ queue or status returns to **Waiting**. Posting a decision also returns
 to **Waiting**. Exercise the shell ledger at both widths with
 `AGENT_STORE_STEPS=review` and `test:e2e:agent-store`.
 
+In the review detail, only `in_review` is waiting. A rejection or request
+for changes has no approval date. Show the version's outcome in the notice
+and **Checks**. Reserve the public review mark and date for an approval.
+On web, iOS and Android compare Refund Desk while waiting, Price Watcher
+after rejection, Contract Reader after approval and Refund Desk returned
+for changes (`review=decided` in the fixture). Only the first offers actions.
+
 If Browse fails, Retry requests the same audience, category and search.
 Keep the chosen category selectable even when the response has no counts.
 Do not present a previous filter's results as the answer to a failed read.

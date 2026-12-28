@@ -144,7 +144,7 @@
         "Valitse <strong>Mitä matkustaa</strong> -kohdassa materiaali, jonka haluat jakaa, ja valitse sitten <strong>Valmistaudu julkaisuun</strong>. Molemmat ohjeasiakirjat ovat mukana. Valitse vain asiakirjoja ja oppimateriaalia, joita yleisösi voi lukea.",
         "Lue valmis teksti. Muokkaa tai sulje pois mitä tahansa tarkistusten korjaamista. Jos sinua pyydetään tekemään päätös, tarkista kohta ennen sen hyväksymistä. Julkaise, kun tarkistukset on suoritettu, tai lähetä julkinen versio tarkistettavaksi."
       ],
-      "after": "Palaa <strong>Agent Storeen</strong> → <strong>Omaan</strong> jatkaaksesi luonnosta tai tarkistaaksesi lähetyksen. Julkaise uusi versio avaamalla luettelossa olevan agentin <strong>Hallinnoi</strong> tai valitsemalla <strong>Nosta kaupasta</strong>. Peruutus pysäyttää uudet asennukset. Jo lisätyt kopiot jatkavat toimintaansa. Sisäisiä agentteja, väliaikaisia ​​avustajia, ulkoisia tuoteagentteja ja agentteja, jotka käyttävät mallia omalla tietokoneellasi, ei voida julkaista."
+      "after": "Palaa <strong>Agent Storeen</strong> → <strong>Omaan</strong> jatkaaksesi luonnosta tai tarkistaaksesi lähetyksen. Julkaise uusi versio avaamalla luettelossa olevan agentin <strong>Hallinnoi</strong> tai valitsemalla <strong>Nosta kaupasta</strong>. Peruutus pysäyttää uudet asennukset. Jo lisätyt kopiot jatkavat toimintaansa. Sisäisiä agentteja, väliaikaisia ​​avustajia, ulkoisia tuoteagentteja ja agentteja, jotka käyttävät mallia omalla tietokoneellasi, ei voida julkaista. Nessien työntekijät näkevät päätöksen avaamalla lähetyksen tarkistusjonosta. Tarkistuspäivä näkyy vasta hyväksynnän jälkeen."
     }
   },
   "page": {

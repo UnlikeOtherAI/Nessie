@@ -144,7 +144,7 @@
         "Jaotises <strong>What travels</strong> vali materjal, mida soovid jagada, ja seejärel <strong>Prepare for publishing</strong>. Mõlemad juhisedokumendid kaasatakse. Vali ainult dokumendid ja õpitud materjal, mida sinu sihtrühm võib lugeda.",
         "Loe ettevalmistatud tekst läbi. Muuda või jäta välja kõik, mida kontrollid nõuavad parandada. Kui sul palutakse teha otsus, vaata lõik enne heakskiitmist üle. Avalda, kui kontrollid on lõpetatud, või saada avalik versioon ülevaatuseks."
       ],
-      "after": "Jätkamiseks või esildise kontrollimiseks naase <strong>Agent Store</strong> → <strong>Yours</strong>. Loendis oleva agendi puhul ava <strong>Manage</strong>, et avaldada uus versioon, või vali <strong>Withdraw from the store</strong>. Tagasivõtmine peatab uued paigaldused; juba lisatud koopiad töötavad edasi. Sisseehitatud agente, ajutisi abilisi, väliste toodete agente ega agente, mis kasutavad sinu arvutis töötavat mudelit, ei saa avaldada."
+      "after": "Jätkamiseks või esildise kontrollimiseks naase <strong>Agent Store</strong> → <strong>Yours</strong>. Loendis oleva agendi puhul ava <strong>Manage</strong>, et avaldada uus versioon, või vali <strong>Withdraw from the store</strong>. Tagasivõtmine peatab uued paigaldused; juba lisatud koopiad töötavad edasi. Sisseehitatud agente, ajutisi abilisi, väliste toodete agente ega agente, mis kasutavad sinu arvutis töötavat mudelit, ei saa avaldada. Nessie töötajad näevad otsust, kui avavad taotluse ülevaatuse järjekorras. Ülevaatuse kuupäev ilmub alles pärast heakskiitu."
     }
   },
   "page": {

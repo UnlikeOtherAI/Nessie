@@ -81,6 +81,14 @@ internal fun StoreSubmissionScreen(session: AdminSession, versionId: String) {
             missing -> NessieEmptyState(session.adminText("agentStore.review.submissionNotFound"))
             answer != null -> {
                 val listing = answer.obj("listing")
+                val approved = listing.obj("checks").text("reviewedAt").isNotEmpty()
+                val outcome = when (answer.text("status")) {
+                    "in_review" -> null
+                    "rejected" -> session.adminText("agentStore.review.decisionReject")
+                    "changes_requested" -> session.adminText("agentStore.review.decisionChanges")
+                    else -> if (approved) session.adminText("agentStore.review.decisionApprove")
+                        else session.adminText("agentStore.review.decided")
+                }
                 StoreNote(
                     session.adminText(
                         "agentStore.review.sentBy",
@@ -90,10 +98,8 @@ internal fun StoreSubmissionScreen(session: AdminSession, versionId: String) {
                         "person" to answer.text("publisherName"),
                     ),
                 )
-                if (answer.text("status") != "in_review") {
-                    StoreNote(session.adminText("agentStore.review.alreadyDecided"))
-                }
-                StoreListingHeader(session, listing)
+                if (outcome != null) StoreNote(outcome)
+                StoreListingHeader(session, listing, showTrust = outcome == null || approved)
                 NessieTabStrip(
                     tab,
                     {
@@ -119,6 +125,7 @@ internal fun StoreSubmissionScreen(session: AdminSession, versionId: String) {
                     ) { entry -> item = StoreItemTarget(entry.id, entry.text("title")) }
                     "checks" -> StoreChecksSection(
                         session, listing,
+                        reviewOutcome = outcome,
                         showItem = { id, title -> item = StoreItemTarget(id, title) },
                         showInstructions = { openGroup("instructions") },
                     )

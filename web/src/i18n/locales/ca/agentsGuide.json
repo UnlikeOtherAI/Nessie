@@ -144,7 +144,7 @@
         "A <strong>Què es comparteix</strong>, tria el material que vols compartir i després tria <strong>Prepara per publicar</strong>. Els dos documents d'instruccions s'inclouen. Tria només documents i material après que el teu públic pugui llegir.",
         "Llegeix el text preparat. Edita o exclou tot allò que les comprovacions t'obliguin a corregir. Quan se't demani que decideixis, revisa el fragment abans d'aprovar-lo. Publica quan les comprovacions s'hagin completat o envia una versió pública perquè es revisi."
       ],
-      "after": "Torna a <strong>Botiga d'agents</strong> → <strong>Teus</strong> per continuar un esborrany o comprovar un enviament. En un agent publicat, obre <strong>Administra</strong> per publicar una versió nova o tria <strong>Retira de la botiga</strong>. La retirada atura les instal·lacions noves. Les còpies ja afegides continuen funcionant. Els agents integrats, els ajudants temporals, els agents de productes externs i els agents que utilitzen un model al teu propi ordinador no es poden publicar."
+      "after": "Torna a <strong>Botiga d'agents</strong> → <strong>Teus</strong> per continuar un esborrany o comprovar un enviament. En un agent publicat, obre <strong>Administra</strong> per publicar una versió nova o tria <strong>Retira de la botiga</strong>. La retirada atura les instal·lacions noves. Les còpies ja afegides continuen funcionant. Els agents integrats, els ajudants temporals, els agents de productes externs i els agents que utilitzen un model al teu propi ordinador no es poden publicar. El personal de Nessie veu la decisió quan obre la sol·licitud a la cua de revisió. La data de revisió només apareix després de l’aprovació."
     }
   },
   "page": {

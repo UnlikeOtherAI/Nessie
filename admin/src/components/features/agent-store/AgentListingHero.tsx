@@ -10,11 +10,13 @@ import { listingDetailTrust } from './agent-store-view'
 
 type AgentListingHeroProps = {
   listing: AgentListingDetail
+  /** A version returned to the publisher is neither awaiting review nor approved. */
+  showTrust?: boolean
   /** Absent on a reviewer's reading of a submission: nobody adds from there. */
   onInstall?: () => void
 }
 
-export const AgentListingHero = ({ listing, onInstall }: AgentListingHeroProps) => {
+export const AgentListingHero = ({ listing, onInstall, showTrust = true }: AgentListingHeroProps) => {
   const { t } = useTranslation('agentStore')
   const dates = useStoreDates()
   const listed = listing.status === 'listed'
@@ -27,7 +29,7 @@ export const AgentListingHero = ({ listing, onInstall }: AgentListingHeroProps) 
 
   return (
     <CatalogueHero
-      badges={<ListingTrustMark form="full" trust={listingDetailTrust(listing)} />}
+      badges={showTrust ? <ListingTrustMark form="full" trust={listingDetailTrust(listing)} /> : null}
       description={listing.description || listing.summary}
       descriptionClassName="whitespace-pre-line"
       leading={(

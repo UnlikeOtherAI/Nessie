@@ -132,30 +132,31 @@ const submission = (versionId: string): AgentStoreSubmissionDetail => {
       status: approved ? 'published' : 'rejected', submittedAt: entry.submittedAt, versionId,
     }
   }
-  const waiting = entry.decision === null && mood !== 'decided'
+  const decision = entry.decision ?? (mood === 'decided' ? 'request_changes' : null)
+  const approval = decision === 'approve' ? entry.decidedAt : null
   return {
     items: REFUND_ITEMS.map((item) => ({
       ...item,
       findings: item.id === itemId(2) ? keptFindings().map(({ rationale: _rationale, ...finding }) => finding) : [],
     })),
-    // A preview: nobody has added it, it has no history, and nobody has read it yet.
+    // Only approval carries a public review date.
     listing: refundDetail({
       checks: {
         checkedAt: '2026-10-01T08:55:00.000Z',
         kept: [{ detector: 'intent.override', itemId: itemId(2), itemTitle: 'personality.md' }],
-        reviewedAt: null,
+        reviewedAt: approval,
       },
       installCount: null,
       installs: [],
-      // Not published yet: the version it would become, and no date.
-      publishedAt: null,
+      publishedAt: approval,
       version: entry.number,
       versions: [],
     }),
     number: entry.number,
     organizationName: entry.organizationName,
     publisherName: entry.publisherName,
-    status: waiting ? 'in_review' : 'published',
+    status: decision === 'approve' ? 'published' : decision === 'reject' ? 'rejected'
+      : decision === 'request_changes' ? 'changes_requested' : 'in_review',
     submittedAt: entry.submittedAt,
     versionId,
   }
