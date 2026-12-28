@@ -13,7 +13,7 @@ import { pendingRun } from './dev-ticket-import-proof.js'
 import { publisher } from './dev-ticket-pull-request.js'
 import { ticketWorkspaces, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { currentWorkspace, readWriter } from './dev-ticket-writer.js'
-import { authorizeDevThread } from './dev-thread-authority.js'
+import { authorizeDevThread, mayGroupDevThreads } from './dev-thread-authority.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
 const reference = z.object({ sessionId: z.string().uuid(), workUnitId: z.string().uuid().optional() }).passthrough()
@@ -172,7 +172,7 @@ export async function runDevThreadOrganize(name: string, raw: unknown, ctx: Buil
 export async function withProjectGroup<T>(result: T, ctx: BuiltinToolRuntimeContext, connect: typeof devT3Connection,
   routes: WorkspaceReader, host: typeof publisher) {
   const { sessionId } = reference.partial().safeParse(result).data ?? {}
-  if (!sessionId) return result
+  if (!sessionId || !mayGroupDevThreads(ctx.resolvedBuiltinToolIds)) return result
   const link = await ctx.prisma.devThreadLink.findUnique({ where: { id: sessionId } })
   if (!link?.threadId) return result
   const known = t3GroupStateOf(link)

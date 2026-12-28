@@ -4,7 +4,8 @@ import { z } from 'zod'
 import { ticketWriterFence } from '@nessie/executor-manage'
 import { projectGroupPending } from './dev-project-group.js'
 import { archiveAuthority } from './dev-ticket-archive.js'
-import { DevThreadDenied, authorizeDevThread, devCapacityTicket, devRunTeam, hasDevTicketLaunchTool } from './dev-thread-authority.js'
+import { DevThreadDenied, authorizeDevThread, devCapacityTicket, devRunTeam, hasDevTicketLaunchTool,
+  mayGroupDevThreads } from './dev-thread-authority.js'
 import { endedWriter, readWriter, WriterWithdrawn } from './dev-ticket-writer.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
@@ -104,8 +105,8 @@ export async function ticketReferences(ctx: BuiltinToolRuntimeContext, raw: unkn
         // This is an instruction to check, independent of whether a private copy even exists.
         checkImports: !!writer.releasedAt && !writer.workUnitId && !!writer.prNumber && !writer.intent.importSuccessor,
         transferredToFollowUp: !!writer.intent.importSuccessor,
-        ...(!writer.releasedAt && !observed?.archived && !observed?.settled && projectGroupPending(link)
-          ? { projectGroupPending: true } : {}),
+        ...(mayGroupDevThreads(ctx.resolvedBuiltinToolIds) && !writer.releasedAt && !observed?.archived
+          && !observed?.settled && projectGroupPending(link) ? { projectGroupPending: true } : {}),
         workUnitId: writer.workUnitId, pullRequest: writer.prNumber } : {}) })
   }
   return { sessions, ...(rows.length > 16 ? { after: rows[15]!.id } : {}) }

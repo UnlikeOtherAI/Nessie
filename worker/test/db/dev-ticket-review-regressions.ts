@@ -308,11 +308,16 @@ export function registerTicketRepairTests(fixture: () => { ctx: Parent; seed: Ti
     await assert.rejects(f.launch({ modelSelection: { ...selection, model: 'claude-fable-5' } }), /reserved for the design/)
     const replacement = await f.launch()
     assert.ok('sessionId' in replacement && replacement.sessionId !== f.sessionId)
+    assert.ok(!('projectGroup' in replacement), 'grouping by default needs the group tool too')
     assert.equal((await readWriter(f.prisma, replacement.sessionId as string))?.generation, initial.generation)
     const old = await f.prisma.devThreadLink.findUniqueOrThrow({ where: { id: f.sessionId } })
     assert.ok(old.fencedAt)
     await f.prisma.devThreadLink.updateMany({ where: { taskId: f.task.id }, data: { groupState: Prisma.DbNull } })
-    const owned = (await ticketReferences(f.ctx, { references: true })).sessions
+    const ungranted = (await ticketReferences(f.ctx, { references: true })).sessions
+    assert.ok(ungranted.length > 1 && ungranted.every(row => !row.projectGroupPending),
+      'an agent without the group tool is not asked to group')
+    const owned = (await ticketReferences({ ...f.ctx, resolvedBuiltinToolIds: new Set(['dev_thread_group']) },
+      { references: true })).sessions
     assert.deepEqual(owned.filter(row => row.projectGroupPending).map(row => row.sessionId), [replacement.sessionId])
     assert.ok(owned.some(row => row.sessionId === f.sessionId && row.released))
     assert.ok(owned.some(row => row.sessionId === replacement.sessionId && !row.released))

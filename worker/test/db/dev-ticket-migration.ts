@@ -76,7 +76,7 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   ctx.run.id = run.id
   ctx.executorCommandEncryptionSecret = encryption
   ctx.mcpSecrets = baseCtx.mcpSecrets
-  ctx.resolvedBuiltinToolIds = new Set(['dev_thread_start', 'dev_thread_configure', 'dev_thread_move'])
+  ctx.resolvedBuiltinToolIds = new Set(['start', 'configure', 'move', 'group'].map(name => 'dev_thread_' + name))
 
   const envA = await createGrantedEnv(prisma, seed, 't3-env-mac-a', 'macos')
   const envB = await createGrantedEnv(prisma, seed, 't3-env-linux-b', 'linux')

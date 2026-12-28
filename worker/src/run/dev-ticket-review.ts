@@ -29,7 +29,7 @@ const stale = () => new Error('The published ticket head or independent review p
 // caller-supplied verdict participates in a review.
 export async function reviewTicket(db: PrismaClient, writer: TicketWriter, link: DevThreadLink, head: string,
   runId: string, routes: WorkspaceReader, revalidate: () => Promise<void>, client: DevT3Client, forge = publisher,
-  workflow?: ReviewRequest) {
+  workflow?: ReviewRequest, mayGroup = false) {
   const number = writer.prNumber
   if (!number || writer.prHead !== head || writer.pendingTurn) throw stale()
   const route = await currentWriter(db, writer, link, routes)
@@ -98,7 +98,7 @@ export async function reviewTicket(db: PrismaClient, writer: TicketWriter, link:
     role: 'reviewer' })
   // A separate reviewer starts next to its writer. After that it stays wherever a person puts it.
   const placed = t3GroupStateOf(link)
-  if (first && placed?.choice === 'grouped' && placed.threadId === writer.sessionId) {
+  if (mayGroup && first && placed?.choice === 'grouped' && placed.threadId === writer.sessionId) {
     await client.organizeThread(launched.threadId, { action: 'group', group: placed.group }).catch(() => undefined)
   }
   const page = await client.read(launched.threadId, { beforePosition: Number.MAX_SAFE_INTEGER, limit: 100 })

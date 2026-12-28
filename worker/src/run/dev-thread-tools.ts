@@ -29,7 +29,7 @@ import type { BuiltinToolRuntimeContext } from './tool-types.js'
 import { settleDevThreadSend, settleRefusedSend } from './dev-thread-send-receipt.js'
 import { changeTicketReference, ticketReferences } from './dev-ticket-references.js'
 import { runDevThreadOrganize, withProjectGroup } from './dev-thread-organize.js'
-import { authorizeDevThread, hasDevTicketLaunchTool } from './dev-thread-authority.js'
+import { authorizeDevThread, hasDevTicketLaunchTool, mayGroupDevThreads } from './dev-thread-authority.js'
 
 const id = z.string().uuid()
 const message = z.string().min(1).max(20_000)
@@ -253,7 +253,8 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       const page = await confirmWorkspace()
       if (page.thread.activeRunId === undefined || t3TurnBusy(page.thread)) throw new Error('Wait for the writer to finish.')
       const result = await reviewTicket(prisma, writer, link, input.head, ctx.run.id, readRoutes,
-        revalidate, client, undefined, input.workflowRequestId ? { id: input.workflowRequestId, ctx } : undefined)
+        revalidate, client, undefined, input.workflowRequestId ? { id: input.workflowRequestId, ctx } : undefined,
+        mayGroupDevThreads(ctx.resolvedBuiltinToolIds))
       ctx.consumedSources!.addHostOutputScope(launchConversationScope(ctx.channel.id))
       return result
     }
