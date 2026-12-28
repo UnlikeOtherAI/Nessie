@@ -17,7 +17,8 @@ import { PhoneNavigationViewport } from '../../src/layouts/admin-shell/PhoneNavi
 import { useNavigationLayout } from '../../src/navigation/mobile-shell'
 import {
   DeepTestProjectsResponseSchema, KnowledgePageSummarySchema, KnowledgeSpaceResponseSchema, MeResponseSchema,
-  ProjectRecordSchema, StatWidgetSchema, TeamDirectoryRecordSchema,
+  ProjectRecordSchema, StatWidgetSchema, TaskChecklistRecordSchema, TaskDependenciesRecordSchema,
+  TeamDirectoryRecordSchema, TicketActivityPageSchema,
 } from '@nessie/schemas'
 import type { KnowledgePageRecord } from '../../src/facades/knowledge/hooks'
 import '../../src/styles.css'
@@ -114,6 +115,21 @@ const get = async (path: string) => {
   if (route === `/api/v1/tasks/projects/${projectId}/boards`) return [board]
   if (route === `/api/v1/tasks/projects/${projectId}/boards/${boardId}/tasks`) return { tasks: [task()], truncated: false, epics: [] }
   if (route === `/api/v1/tasks/${taskId}`) return task()
+  if (route === `/api/v1/tasks/${taskId}/dependencies`) {
+    return TaskDependenciesRecordSchema.parse({ taskId, dependencies: [], blocking: [] })
+  }
+  if (route === `/api/v1/tasks/${taskId}/checklist`) {
+    return TaskChecklistRecordSchema.parse({
+      id: '77000000-0000-4000-8000-000000000002', taskId, title: 'Launch review',
+      steps: [{ id: '77000000-0000-4000-8000-000000000003', key: 'files', title: 'Verify launch files',
+        instructions: '', completedAt: createdAt, result: 'All files present' }],
+    })
+  }
+  if (route === `/api/v1/tasks/${taskId}/activity`) {
+    return TicketActivityPageSchema.parse({
+      entries: [], more: false, next: null, end: 'history', retention: { kind: 'with_thing' },
+    })
+  }
   if (route === `/api/v1/tasks/${taskId}/live-verification`) return null
   if (route === `/api/v1/tasks/${taskId}/work`) return { taskId, records: [], history: [], skipped: [] }
   if (route === `/api/v1/tasks/${taskId}/comments`) return { comments: [], total: 0, nextCursor: null }
