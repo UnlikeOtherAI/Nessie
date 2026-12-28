@@ -78,9 +78,13 @@ try {
         assert.match(row1Text, /NOT REPORTED/i)
         assert.equal(/check the spelling/i.test(row1Text), false)
         // R16: Singular computer count uses "1 connected computer", never "1 connected computers".
-        const availText = await page.getByTestId('dev-model-prefs-available').innerText()
+        const available = page.getByTestId('dev-model-prefs-available')
+        const availText = await available.innerText()
         assert.match(availText, /found on 1 connected computer\b/)
         assert.equal(/1 connected computers/.test(availText), false)
+        const cards = await available.getByRole('listitem').allInnerTexts()
+        assert.equal(cards.length, 3)
+        for (const card of cards) assert.match(card, /\b1 computer\b/)
       }
       const shotPath = resolve(output, `${item.name}-${width}.png`)
       await page.screenshot({ animations: 'disabled', fullPage: true, path: shotPath })
