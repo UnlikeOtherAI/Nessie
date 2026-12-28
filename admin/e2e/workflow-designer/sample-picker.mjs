@@ -6,8 +6,12 @@ export async function checkSamplePicker(context, open, touch = false) {
   const press = locator => touch ? locator.tap() : locator.click()
   await press(page.locator('[data-workflow-node-id="pick"] [data-workflow-node-card]').first())
   const settings = page.getByTestId('workflow-step-settings')
-  const expression = settings.getByLabel('Expression (JMESPath)', { exact: true })
-  const source = settings.getByLabel('Source (optional — defaults to the full context)', { exact: true })
+  // A wrapping label's text can include the prefilled textarea value.
+  // Match its exact caption and read the textbox inside that same label.
+  const setting = caption => settings.locator('label')
+    .filter({ has: page.getByText(caption, { exact: true }) }).getByRole('textbox')
+  const expression = setting('Expression (JMESPath)')
+  const source = setting('Source (optional — defaults to the full context)')
   const field = path => settings.getByTitle(`Insert ${path}`, { exact: true })
   const preview = value => settings.getByText(value, { exact: true }).and(settings.locator('pre')).waitFor()
   const saved = (formula, binding) => page.waitForFunction(([expected, source]) => {
