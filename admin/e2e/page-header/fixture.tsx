@@ -5,8 +5,7 @@ import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 
 import { ResponsivePageHeader, type PageHeaderAction } from '../../src/components/shared/ResponsivePageHeader'
-import { ChannelHeader } from '../../src/components/features/channels/ChannelHeader'
-import type { AgentRecord } from '../../src/lib/api-client'
+import { ConversationHeaderFixture } from './ConversationHeaderFixture'
 import { initializeLocalization } from '../../src/i18n/i18n'
 import '../../src/styles.css'
 
@@ -134,38 +133,7 @@ const Board = ({ theme }: { theme: string }) => {
       />
       <ResponsivePageHeader {...pageHeaderRenderProps(profileActions, navigate)} eyebrow="User" title="Profile" />
       {theme === 'sandstone' ? (
-        <div data-testid="channel-header-real">
-          <ChannelHeader
-            activeCall={null}
-            activeChannel={null}
-            boundAgents={[{ id: 'agent-1' } as AgentRecord]}
-            callEligible={false}
-            callStarting={false}
-            channelUsers={[]}
-            chatToolAgents={[]}
-            conversationAgent={null}
-            onOpenRoute={() => undefined}
-            hideConversations={false}
-            conversation={{ eyebrow: 'Project room', title: 'Channel with agent' }}
-            conversationRename={{ conversation: { isGeneral: false, startedByUserId: 'owner' }, editing: null,
-              viewerUserId: 'owner', viewerCanManageChannel: false, onRename: () => undefined }}
-            externalAgentIdentity={null}
-            isExternalAgentConversation={false}
-            isPersonalAssistantConversation={false}
-            personalAssistantPresenceCount={0}
-            joinPending={false}
-            onCallButton={() => undefined}
-            onJoin={() => undefined}
-            onOpenChatTool={() => undefined}
-            onOpenDetails={() => undefined}
-            onOpenMembers={() => undefined}
-            onToggleSearch={() => undefined}
-            searchOpen={false}
-            titleFavorite={null}
-            voiceCallActive={false}
-            voiceCallSupported={false}
-          />
-        </div>
+        <ConversationHeaderFixture />
       ) : null}
     </div>
   </div>

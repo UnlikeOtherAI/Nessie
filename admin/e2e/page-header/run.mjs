@@ -9,6 +9,50 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
 const outDir = resolve(REPO_ROOT, 'e2e/screenshots/page-header')
 
+const verifyConversationRenames = async (page) => {
+  const url = `${ADMIN_URL}/e2e/page-header/index.html?rename=`
+  const header = page.getByTestId('channel-header-real')
+  const action = header.getByRole('button', { name: 'Rename this conversation', exact: true })
+  const field = header.getByRole('textbox', { name: 'Rename this conversation', exact: true })
+  const heading = name => header.getByRole('heading', { name, exact: true })
+  const writes = () => page.evaluate(() => window.__conversationRename.writes)
+  await page.setViewportSize({ width: 1280, height: 1000 })
+  await page.goto(url + 'retry')
+  await action.click()
+  assert.equal(await field.inputValue(), 'Channel with agent')
+  await field.fill('Cancelled')
+  await field.press('Escape')
+  await heading('Channel with agent').waitFor()
+  assert.deepEqual(await writes(), [])
+  await action.click()
+  await field.fill('  Plán  ')
+  await field.press('Tab')
+  await header.getByRole('alert').waitFor()
+  assert.equal(await field.inputValue(), '  Plán  ')
+  assert.deepEqual(await writes(), ['Plán'])
+  await field.press('Enter')
+  await heading('Plán').waitFor()
+  assert.deepEqual(await writes(), ['Plán', 'Plán'])
+
+  await page.goto(url + 'hold')
+  await action.click()
+  await field.fill('計画')
+  await field.dispatchEvent('keydown', { key: 'Enter', isComposing: true })
+  await field.dispatchEvent('keydown', { key: 'Escape', isComposing: true })
+  assert.equal(await field.inputValue(), '計画')
+  assert.deepEqual(await writes(), [])
+  await field.press('Enter')
+  await page.waitForFunction(() => window.__conversationRename.writes.length === 1)
+  await field.fill('Final plan')
+  await field.press('Enter')
+  await field.press('Tab')
+  assert.equal(await field.inputValue(), 'Final plan')
+  assert.deepEqual(await writes(), ['計画'])
+  await page.evaluate(() => window.__conversationRename.release())
+  await heading('Final plan').waitFor()
+  assert.deepEqual(await writes(), ['計画', 'Final plan'])
+}
+
 // The geometry the tokens promise, per pointer kind. The compact geometry is
 // the fine-pointer case; a coarse pointer restores the touch geometry so a
 // finger keeps its 48px target (docs/standards/design-system.md).
@@ -168,6 +212,8 @@ try {
     await realChannelMore.click()
   }
   await realChannelHeader.screenshot({ path: resolve(outDir, 'channel-with-agent-narrow.png') })
+  await verifyConversationRenames(page)
+  assert.deepEqual(errors, [])
   console.log(`Page header visuals written to ${outDir}`)
   await context.close()
 
