@@ -170,11 +170,12 @@ struct StoreAboutSection: View {
     if hint != .null {
       let tier = hint["tier"].text
       let name = hint["displayName"].text
-      let text = tier.isEmpty
-        ? adminText("agentStore.listing.modelHint", ["model": name])
-        : adminText(
-          "agentStore.listing.modelHintTier",
-          ["model": name, "tier": adminText("modelTiers.tiers." + tier + ".name")])
+      let level = tier.isEmpty ? "" : adminText("modelTiers.tiers." + tier + ".name")
+      let text = listing["publishedAt"].text.isEmpty
+        ? StoreText.joined([name, level])
+        : level.isEmpty
+          ? adminText("agentStore.listing.modelHint", ["model": name])
+          : adminText("agentStore.listing.modelHintTier", ["model": name, "tier": level])
       NessieSection {
         NessieListRow(adminText("agentStore.listing.model"), subtitle: text, subtitleLines: 4)
       }

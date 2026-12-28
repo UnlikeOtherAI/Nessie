@@ -13,7 +13,7 @@ type ReviewDecisionBarProps = {
   /** Both instruction documents have been opened in this session. */
   instructionsRead: boolean
   onDecided: (decision: AgentStoreReviewDecision) => void
-  publisherName: string
+  publisherName: string | null
   versionId: string
 }
 
@@ -116,7 +116,7 @@ export const ReviewDecisionBar = ({
           noValidate
         >
           <FormField
-            help={t('review.noteHelp', { person: publisherName })}
+            help={publisherName ? t('review.noteHelp', { person: publisherName }) : t('review.noteHelpUnnamed')}
             error={noteError}
             label={asking === 'reject' ? t('review.reason') : t('review.note')}
             required

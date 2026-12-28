@@ -47,7 +47,7 @@ export const ReviewQueue = ({ status }: { status: AgentStoreReviewStatus }) => {
           <span className="flex min-w-0 flex-col">
             <span className="truncate font-medium text-[color:var(--tx)]">{row.name}</span>
             <span className="truncate text-xs text-[color:var(--tx3)]">
-              {[row.role, `${row.organizationName} · ${row.publisherName}`].filter(Boolean).join(' — ')}
+              {[row.role, [row.organizationName, row.publisherName].filter(Boolean).join(' · ')].filter(Boolean).join(' — ')}
             </span>
           </span>
         </span>

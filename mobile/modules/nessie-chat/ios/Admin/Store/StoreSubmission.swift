@@ -66,10 +66,13 @@ struct StoreSubmissionScreen: View {
 
   private var noteForm: some View {
     let label = asking == "reject" ? adminText("agentStore.review.reason") : adminText("agentStore.review.note")
+    let help = publisher.isEmpty
+      ? adminText("agentStore.review.noteHelpUnnamed")
+      : adminText("agentStore.review.noteHelp", ["person": publisher])
     return StoreBlock {
       if let refused { NessieNotice(refused, tone: .danger) {} }
       NessieFormField(
-        label, isRequired: true, help: adminText("agentStore.review.noteHelp", ["person": publisher]),
+        label, isRequired: true, help: help,
         error: missingNote ? adminText("agentStore.publish.required") : nil
       ) {
         NessieTextArea(label, text: $note, hasError: missingNote)
@@ -104,13 +107,25 @@ struct StoreSubmissionScreen: View {
     }
   }
 
+  private func submissionLine(_ data: ChatValue) -> String {
+    let person = data["publisherName"].text
+    let organization = data["organizationName"].text
+    let date = StoreText.date(data["submittedAt"].text)
+    let number = String(data["number"].count)
+    if person.isEmpty || organization.isEmpty {
+      return StoreText.joined([
+        person, organization, adminText("agentStore.review.sentOn", ["date": date, "number": number])
+      ])
+    }
+    return adminText("agentStore.review.sentBy", [
+      "date": date, "number": number, "organization": organization, "person": person
+    ])
+  }
+
   @ViewBuilder private func content(_ data: ChatValue) -> some View {
     let listing = data["listing"]
     let outcome = reviewOutcome(data)
-    StoreNote(adminText("agentStore.review.sentBy", [
-      "date": StoreText.date(data["submittedAt"].text), "number": String(data["number"].count),
-      "organization": data["organizationName"].text, "person": data["publisherName"].text
-    ]))
+    StoreNote(submissionLine(data))
     if let outcome { StoreNote(outcome) }
     StoreListingHeader(
       session: session, listing: listing, showTrust: outcome == nil || !listing["checks"]["reviewedAt"].text.isEmpty)

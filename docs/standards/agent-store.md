@@ -29,6 +29,13 @@ retry Refund Desk and open the kept finding under **Checks**. Open the other
 instruction. Approval stays disabled until Retry loads the failed text.
 No read or retry sends a decision. A missing submission still offers Back.
 
+The sender and organisation names are independently nullable. Show only
+the supplied names and keep the submission date and version when neither
+is available (`review=unnamed`). The person who submitted the version will
+see a review note even if their name is absent. Use the version's own
+`publishedAt` for publication claims. Until publication, show its model
+and level without saying it is published, even if a prior version is live.
+
 If Browse fails, Retry requests the same audience, category and search.
 Keep the chosen category selectable even when the response has no counts.
 Do not present a previous filter's results as the answer to a failed read.

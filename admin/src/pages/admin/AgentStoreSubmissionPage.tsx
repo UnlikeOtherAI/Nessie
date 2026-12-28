@@ -1,4 +1,3 @@
-import { userDisplayLabel } from '../../lib/user-display-label'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import type { AgentStoreReviewDecision, AgentStoreSubmissionItem } from '@nessie/schemas'
 import { useCallback, useEffect, useState } from 'react'
@@ -174,6 +173,10 @@ const Submission = ({ versionId }: { versionId: string | undefined }) => {
   }
 
   const waiting = data.status === 'in_review'
+  const submission = { date: dates.date(data.submittedAt), number: data.number }
+  const sentBy = data.publisherName && data.organizationName
+    ? t('review.sentBy', { ...submission, organization: data.organizationName, person: data.publisherName })
+    : [data.publisherName, data.organizationName, t('review.sentOn', submission)].filter(Boolean).join(' · ')
   // The listing exposes a review date only for approval. Other outcomes are on the version.
   const approved = Boolean(data.listing.checks.reviewedAt)
   const outcome = (() => {
@@ -189,12 +192,7 @@ const Submission = ({ versionId }: { versionId: string | undefined }) => {
       <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto">
         <div className="grid min-w-0 w-full gap-6 px-[var(--page-gutter)] pb-10">
           <Notice data-testid="review-sent-by" tone={waiting ? 'info' : 'neutral'}>
-            {t('review.sentBy', {
-              date: dates.date(data.submittedAt),
-              number: data.number,
-              organization: data.organizationName,
-              person: data.publisherName,
-            })}
+            {sentBy}
             {outcome ? <span className="ml-2" data-testid="review-already-decided">{outcome}</span> : null}
           </Notice>
           <AgentListingHero listing={data.listing} showTrust={waiting || approved} />
@@ -246,7 +244,7 @@ const Submission = ({ versionId }: { versionId: string | undefined }) => {
         <ReviewDecisionBar
           instructionsRead={instructionsRead}
           onDecided={decided}
-          publisherName={userDisplayLabel(data.publisherName)}
+          publisherName={data.publisherName}
           versionId={data.versionId}
         />
       ) : null}

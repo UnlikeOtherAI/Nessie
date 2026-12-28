@@ -20,7 +20,8 @@ import { ITEM_TEXT, REFUND_ITEMS, itemId, refundDetail } from './fixture-data'
  * says), `decided` (the opened submission was decided meanwhile), `refuse`
  * (the decision is refused: somebody else decided first), `missing` (the
  * submission disappeared after the reviewer opened the queue), `retry`
- * (Decided, the submission and its second instruction each fail once).
+ * (Decided, the submission and its second instruction each fail once),
+ * `unnamed` (the sender or organisation name is unavailable).
  */
 
 const params = new URLSearchParams(location.search)
@@ -58,7 +59,9 @@ const row = (
 const state = {
   decisions: [] as AgentStoreReviewDecisionBody[],
   rows: mood === 'empty' ? [] : [
-    row(1, 'Refund Desk', { keptFindings: 1, number: 4 }),
+    row(1, 'Refund Desk', {
+      keptFindings: 1, number: 4, ...(mood === 'unnamed' ? { publisherName: null, organizationName: null } : {}),
+    }),
     row(2, 'Lead Qualifier', {
       organizationName: 'Tailwind Traders', publisherName: 'Omar Haddad', role: 'Sales assistant',
     }),
@@ -69,7 +72,7 @@ const state = {
     row(5, 'Price Watcher', {
       decidedAt: '2026-10-03T11:00:00.000Z', decision: 'reject',
       submittedAt: '2026-10-02T08:00:00.000Z',
-      organizationName: 'Fabrikam', publisherName: 'Ana Souza',
+      organizationName: mood === 'unnamed' ? null : 'Fabrikam', publisherName: 'Ana Souza',
     }),
   ],
 }
@@ -158,6 +161,7 @@ const submission = (versionId: string): AgentStoreSubmissionDetail => {
       installCount: null,
       installs: [],
       publishedAt: approval,
+      publisherName: entry.organizationName,
       version: entry.number,
       versions: [],
     }),

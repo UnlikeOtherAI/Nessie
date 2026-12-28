@@ -21,7 +21,7 @@ export const AgentListingHero = ({ listing, onInstall, showTrust = true }: Agent
   const dates = useStoreDates()
   const listed = listing.status === 'listed'
   const line = [
-    listing.publisherName ? t('listing.publishedBy', { name: listing.publisherName }) : null,
+    listing.publishedAt && listing.publisherName ? t('listing.publishedBy', { name: listing.publisherName }) : null,
     listing.version !== null && listing.publishedAt
       ? t('listing.versionLine', { date: dates.date(listing.publishedAt), number: listing.version })
       : null,

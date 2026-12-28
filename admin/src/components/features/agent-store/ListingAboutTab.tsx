@@ -30,6 +30,7 @@ export const ListingAboutTab = ({ listing, onOpenGroup }: ListingAboutTabProps) 
   const { rowLabel, appState } = listingAboutCopy(t)
   const nothingAsked = listing.needs.apps.length === 0 && listing.needs.grants.length === 0
   const hint = listing.modelHint
+  const tier = hint?.tier ? modelTierName(hint.tier, tiersT) : null
 
   return (
     <div className="grid gap-5" data-testid="listing-about">
@@ -116,9 +117,9 @@ export const ListingAboutTab = ({ listing, onOpenGroup }: ListingAboutTabProps) 
         <section className={SECTION} data-testid="listing-model">
           <h3 className={HEADING}>{t('listing.model')}</h3>
           <p className="text-sm text-[color:var(--tx2)]">
-            {hint.tier
-              ? t('listing.modelHintTier', { model: hint.displayName, tier: modelTierName(hint.tier, tiersT) })
-              : t('listing.modelHint', { model: hint.displayName })}
+            {!listing.publishedAt ? [hint.displayName, tier].filter(Boolean).join(' · ')
+              : tier ? t('listing.modelHintTier', { model: hint.displayName, tier })
+                : t('listing.modelHint', { model: hint.displayName })}
           </p>
         </section>
       ) : null}
