@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Exercise conversation renames in the page header",
+  "changes": [
+    "The browser fixture now saves names in memory and checks cancellation, keyboard input, a failed save followed by a retry, and two edits made in quick succession."
+  ]
+}
