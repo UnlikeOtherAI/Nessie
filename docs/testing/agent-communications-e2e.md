@@ -34,9 +34,13 @@ writes. Use `/e2e/agent-communications/index.html` on the central UI.
   loads September once.
 - With `?sample=withheld`, the first page has a cursor but no visible row.
   Show more and Try again must still reach September.
+  The browser journey adds `&holdPoll` to pause a first-page refresh before
+  each press. Each press must request the older cursor immediately. Releasing
+  the refresh must leave exactly one September row after the retry.
 - With `?sample=refused`, the older read returns 403. Hide October, keep
   the exchange, then recheck the first page before requesting older rows.
-  With `?sample=refused-refresh` the next refresh fails too. October must
+  With `?sample=refused-refresh` the first refresh after the refusal fails
+  too, even if the page already refreshed before Show more. October must
   stay hidden through that failure until a successful first-page read.
 - With `?activity&sample=detail`, open Compare the timetables. Retry the
   failed detail or let the 15-second refresh load the two messages.

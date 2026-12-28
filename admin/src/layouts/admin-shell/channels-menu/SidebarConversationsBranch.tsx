@@ -24,7 +24,9 @@ import {
   SIDEBAR_TREE_PAGE_SIZE,
 } from '../../../facades/agents/conversations/sidebar-tree-window'
 import { useSidebarConversationRows } from '../../../facades/agents/conversations/useAgentConversationRows'
-import { conversationPageSource, splitListState } from '../../../facades/agents/conversations/conversation-list-state'
+import {
+  conversationPageSource, fetchOlderConversations, splitListState,
+} from '../../../facades/agents/conversations/conversation-list-state'
 import { ongoingShowMore, ongoingWindow } from '../../../facades/agents/conversations/ongoing-window'
 import { CONVERSATION_SOURCE_ICONS } from '../../../components/features/agents/conversations/conversation-source-icon'
 
@@ -121,7 +123,7 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
       loaded: list.loaded,
     })
     setRevealed(step.target)
-    if (step.fetchNextPage) void list.query.fetchNextPage()
+    if (step.fetchNextPage) fetchOlderConversations(list.query)
   }
 
   // Every loaded Ongoing row, and the next page once those are all shown.
@@ -132,7 +134,7 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
       loaded: list.ongoing.rows.length, shown: ongoing.rows.length,
     })
     setOngoingExpanded(step.expanded)
-    if (step.fetchNextPage) void ongoingQuery.fetchNextPage()
+    if (step.fetchNextPage) fetchOlderConversations(ongoingQuery)
   }
 
   // An Ongoing row carries the mark of what reports into it.
@@ -203,7 +205,7 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
   ): SidebarMenuItem[] => {
     if (!query.isError && !nextFailed) return []
     const onPress = () => {
-      if (nextFailed) void query.fetchNextPage({ cancelRefetch: false })
+      if (nextFailed) fetchOlderConversations(query)
       else void query.refetch()
     }
     return [{

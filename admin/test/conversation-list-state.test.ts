@@ -5,7 +5,7 @@ import { ApiClientError } from '@nessie/client-core'
 
 import {
   conversationListLayout, conversationListState, conversationPageFailure, conversationPageSource,
-  sameConversationList, splitHalfSlot, splitListState, type ListSource,
+  fetchOlderConversations, sameConversationList, splitHalfSlot, splitListState, type ListSource,
 } from '../src/facades/agents/conversations/conversation-list-state'
 import { agentKeys } from '../src/facades/agents/keys'
 
@@ -15,6 +15,14 @@ const loaded = (rowCount: number, more = false): ListSource =>
   ({ isPending: false, isError: false, hasNextPage: more, rowCount })
 
 describe('an older page in Activity and agent history', () => {
+  it('requests the next page during a refresh and leaves an existing append alone', () => {
+    const calls: unknown[][] = []
+    const fetchNextPage = (...options: unknown[]) => calls.push(options)
+    fetchOlderConversations({ fetchNextPage, isFetchingNextPage: false })
+    fetchOlderConversations({ fetchNextPage, isFetchingNextPage: true })
+    assert.deepEqual(calls, [[]], 'use the normal cancelling fetch once')
+  })
+
   it('a poll cannot finish an older page that still has the same cursor', () => {
     const poll = { error: null, isFetchNextPageError: false, isSuccess: true }
     const failed = conversationPageFailure(null, 'only', 'older', {

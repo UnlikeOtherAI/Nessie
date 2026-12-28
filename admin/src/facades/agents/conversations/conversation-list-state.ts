@@ -11,6 +11,15 @@ export type ListSource = {
 
 export type ConversationPageFailure = { scope: string; cursor: string | null }
 
+/** A second press should join a pending append. A poll, however, only reads
+ * known pages. Let the explicit request for an older page supersede it. */
+export const fetchOlderConversations = (query: {
+  isFetchingNextPage: boolean
+  fetchNextPage: () => unknown
+}) => {
+  if (!query.isFetchingNextPage) void query.fetchNextPage()
+}
+
 const accessRefused = (error: unknown) =>
   error instanceof ApiClientError && [401, 403, 404].includes(error.status)
 
