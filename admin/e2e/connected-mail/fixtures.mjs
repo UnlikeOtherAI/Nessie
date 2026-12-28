@@ -1,4 +1,5 @@
 import { createComposeCard } from './compose-card.mjs'
+import { shellRead } from '../read-cache/shell-reads.mjs'
 
 // Deterministic boundary fixtures for the connected-mail browser suite. They
 // are HTTP responses, not a component fixture: the production router, shell,
@@ -151,8 +152,6 @@ export const createMailFixtures = ({
     if (pathname === '/api/v1/messaging/alerts/summary') return { assignedWork: { projects: {}, total: 0 }, knowledge: { projects: {}, total: 0 }, unreadCount: 0 }
     if (pathname === '/api/v1/messaging/threads/activity') return { hasMore: false, items: [], unreadTotal: 0 }
     if (pathname === '/api/v1/workflows/workflow-runs') return []
-    // The shell reads the person's scoped settings (time zone) on every page; none are saved.
-    if (pathname === '/api/v1/workflows/settings/scoped') return { settings: [] }
     if (pathname === '/api/v1/messaging/direct-messages/unread') return { items: [] }
     if (pathname === '/api/v1/messaging/personal-assistant') return null
     if (pathname === '/api/v1/messaging/alerts') return []
@@ -203,6 +202,17 @@ export const createMailFixtures = ({
     if (pathname === '/api/auth/me') return json(me)
     if (pathname === '/api/auth/providers') return json([])
     if (pathname === '/api/site-agent/pilot' && method === 'GET') return json({ enabled: false, canTeach: false })
+    if (method === 'GET' && pathname === '/api/v1/workflows/settings/scoped') {
+      const zone = url.searchParams.get('scope') === 'user' && url.searchParams.get('keys') === 'clock.timeZone'
+      return json(zone ? shellRead(pathname) : { settings: [] })
+    }
+    if (method === 'GET' && ['/api/v1/integrations/mandatory-actions', '/api/v1/messaging/channels/inbox/unread',
+      '/api/v1/messaging/channels/locked', '/api/v1/comms/mail/accounts/summary'].includes(pathname)) return json(shellRead(pathname))
+    if (method === 'GET' && accounts().some(({ source, id }) =>
+      pathname === `/api/v1/comms/mail/accounts/${source}/${encodeURIComponent(id)}/folders`)) return json({ folders: [] })
+    if (method === 'GET' && pathname === '/api/v1/comms/email-signature/catalog') return json({
+      canManageOrganization: false, canManageTeam: false, canChoose: true, templates: [], signatureId: null, images: [],
+    })
     // A company signature the composer draws under the body: on for the team mailbox, off for the rest.
     if (pathname === '/api/v1/comms/email-signature' && method === 'GET') return json({
       template: { bodyMarkdown: '**{FULL_NAME}**\n{POSITION}\n{EMAIL}', design: null, applyToAll: false, updatedAt: null },
