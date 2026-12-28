@@ -191,7 +191,7 @@
     "title": "Ovisnosti",
     "text": [
       "Ovisnost govori da jedan zadatak čeka drugi. Zadatak može ovisiti o više drugih i više njih može ovisiti o njemu, i između projekata vašeg tima.",
-      "Rezultati pretraživanja prikazuju stupac svakog zadatka na ploči ili njegov status ako nije ni u jednom stupcu."
+      "Rezultati pretraživanja prikazuju stupac svakog zadatka na ploči ili njegov status ako nije ni u jednom stupcu. Ako dodavanje ovisnosti ne uspije, pretraživanje ostaje otvoreno i prikazuje se razlog."
     ],
     "steps": [
       "Otvorite zadatak i pronađite <strong>Ovisi o</strong>.",

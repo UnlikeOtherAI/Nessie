@@ -101,6 +101,8 @@ const dependencyColumn = (row: TaskRecord) => row.status === 'inbox'
   : { columnName: null, columnSystemNameKey: null }
 const dependsOn = new Map<string, Set<string>>()
 let retryDependencies = params.get('dependencies') === 'retry'
+let refuseDependency = params.get('dependencyWrite') === 'retry'
+let releaseDependency: (() => void) | undefined
 const dependenciesOf = (taskId: string) => {
   const related = (include: (id: string) => boolean) => tickets.flatMap((row, index) => include(row.id)
     ? [{ ...row, key: `SHOP-${index + 1}`, number: index + 1, projectName: 'Checkout', ...dependencyColumn(row) }]
@@ -250,6 +252,13 @@ const write = async (method: string, path: string, body?: Record<string, unknown
     const ids = dependsOn.get(taskId) ?? new Set<string>()
     if (method === 'POST' && !dependency[2]) {
       const { dependsOnTaskIds } = AddTaskDependenciesBodySchema.parse(body)
+      if (refuseDependency) {
+        refuseDependency = false
+        if (params.has('holdDependency')) {
+          await new Promise<void>((resolve) => { releaseDependency = resolve })
+        }
+        throw new ApiClientError('Temporary failure', 'UNAVAILABLE', 503)
+      }
       for (const id of dependsOnTaskIds) {
         if (!tickets.some((row) => row.id === id) || id === taskId || dependsOn.get(id)?.has(taskId)) {
           throw new Error('Unexpected fixture dependency')
@@ -318,6 +327,8 @@ const TicketHost = () => {
       epicsFixture: { calls, address: () => current.search, back: () => navigate(-1),
         get searchPending() { return Boolean(releaseSearch) },
         releaseSearch: () => { releaseSearch?.(); releaseSearch = undefined },
+        get dependencyPending() { return Boolean(releaseDependency) },
+        releaseDependency: () => { releaseDependency?.(); releaseDependency = undefined },
       },
     })
   }, [current.search, navigate])

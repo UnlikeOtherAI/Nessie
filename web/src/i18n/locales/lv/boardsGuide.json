@@ -191,7 +191,7 @@
     "title": "Atkarības",
     "text": [
       "Atkarība norāda, ka uzdevums gaida citu uzdevumu. Uzdevums var būt atkarīgs no vairākiem citiem, un vairāki var būt atkarīgi no tā, arī starp jūsu komandas projektiem.",
-      "Meklēšanas rezultātos redzams, kurā dēļa kolonnā ir katrs uzdevums. Ja uzdevums nav nevienā kolonnā, redzams tā statuss."
+      "Meklēšanas rezultātos redzams, kurā dēļa kolonnā ir katrs uzdevums. Ja uzdevums nav nevienā kolonnā, redzams tā statuss. Ja neizdodas pievienot atkarību, meklēšanas logs paliek atvērts un tajā redzams iemesls."
     ],
     "steps": [
       "Atveriet uzdevumu un atrodiet <strong>Depends on</strong>.",

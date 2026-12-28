@@ -191,7 +191,7 @@
     "title": "Odvisnosti",
     "text": [
       "Odvisnost pove, da naloga čaka na drugo. Naloga je lahko odvisna od več drugih in več jih je lahko odvisnih od nje, tudi med projekti vaše ekipe.",
-      "Rezultati iskanja pokažejo, v katerem stolpcu na tabli je posamezna naloga. Če ni v nobenem stolpcu, vidite njeno stanje."
+      "Rezultati iskanja pokažejo, v katerem stolpcu na tabli je posamezna naloga. Če ni v nobenem stolpcu, vidite njeno stanje. Če odvisnosti ni mogoče dodati, iskalno okno ostane odprto in prikaže razlog."
     ],
     "steps": [
       "Odprite nalogo in poiščite <strong>Odvisna od</strong>.",

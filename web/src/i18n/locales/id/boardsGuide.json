@@ -191,7 +191,7 @@
     "title": "Dependensi",
     "text": [
       "Dependensi berarti sebuah tiket menunggu tiket lain. Satu tiket bisa bergantung pada beberapa tiket, dan beberapa tiket bisa bergantung padanya, juga antarproyek di tim Anda.",
-      "Hasil pencarian menampilkan kolom setiap tiket di papan, atau statusnya jika tiket tidak berada di kolom mana pun."
+      "Hasil pencarian menampilkan kolom setiap tiket di papan, atau statusnya jika tiket tidak berada di kolom mana pun. Jika dependensi gagal ditambahkan, jendela pencarian tetap terbuka dan menampilkan alasannya."
     ],
     "steps": [
       "Buka tiket dan temukan <strong>Bergantung pada</strong>.",

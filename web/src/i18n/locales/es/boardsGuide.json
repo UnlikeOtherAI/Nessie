@@ -191,7 +191,7 @@
     "title": "Dependencias",
     "text": [
       "Una dependencia indica que un ticket espera a otro. Un ticket puede depender de varios y varios pueden depender de él, también entre proyectos de tu equipo.",
-      "Los resultados de búsqueda muestran la columna del tablero en la que está cada ticket o, si no está en ninguna, su estado."
+      "Los resultados de búsqueda muestran la columna del tablero en la que está cada ticket o, si no está en ninguna, su estado. Si no se puede añadir una dependencia, la búsqueda sigue abierta y muestra el motivo."
     ],
     "steps": [
       "Abre el ticket y busca <strong>Depende de</strong>.",

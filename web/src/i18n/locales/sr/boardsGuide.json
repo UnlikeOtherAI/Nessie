@@ -191,7 +191,7 @@
     "title": "Zavisnosti",
     "text": [
       "Zavisnost govori da jedan zadatak čeka drugi. Zadatak može zavisiti od više drugih i više njih može zavisiti od njega, i između projekata vašeg tima.",
-      "Rezultati pretrage prikazuju u kojoj je koloni na tabli svaki zadatak ili njegov status ako nije ni u jednoj koloni."
+      "Rezultati pretrage prikazuju u kojoj je koloni na tabli svaki zadatak ili njegov status ako nije ni u jednoj koloni. Ako dodavanje zavisnosti ne uspe, pretraga ostaje otvorena i prikazuje razlog."
     ],
     "steps": [
       "Otvorite zadatak i pronađite <strong>Zavisi od</strong>.",

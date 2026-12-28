@@ -191,7 +191,7 @@
     "title": "Beroenden",
     "text": [
       "Ett beroende säger att ett ärende väntar på ett annat. Ett ärende kan bero på flera andra och flera kan bero på det, även mellan projekt i ditt team.",
-      "Sökresultaten visar vilken kolumn på tavlan varje ärende ligger i. Om ärendet inte ligger i någon kolumn visas dess status."
+      "Sökresultaten visar vilken kolumn på tavlan varje ärende ligger i. Om ärendet inte ligger i någon kolumn visas dess status. Om det inte går att lägga till ett beroende förblir sökfönstret öppet och visar orsaken."
     ],
     "steps": [
       "Öppna ärendet och hitta <strong>Beror på</strong>.",

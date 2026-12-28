@@ -191,7 +191,7 @@
     "title": "Afhængigheder",
     "text": [
       "En afhængighed siger, at et ticket venter på et andet. Et ticket kan afhænge af flere andre, og flere kan afhænge af det, også på tværs af projekter i dit team.",
-      "Søgeresultaterne viser, hvilken kolonne på tavlen hvert ticket er i, eller dets status, hvis det ikke er i en kolonne."
+      "Søgeresultaterne viser, hvilken kolonne på tavlen hvert ticket er i, eller dets status, hvis det ikke er i en kolonne. Hvis en afhængighed ikke kan tilføjes, forbliver søgefeltet åbent, og du kan se hvorfor."
     ],
     "steps": [
       "Åbn ticketet, og find <strong>Afhænger af</strong>.",

@@ -191,7 +191,7 @@
     "title": "Dependencies",
     "text": [
       "A dependency says that a ticket waits for another one. A ticket can depend on several others and several can depend on it, also across projects in your team.",
-      "Search results show each ticket’s board column, or its status if it has no column."
+      "Search results show each ticket’s board column, or its status if it has no column. If adding a dependency fails, the search stays open and shows why."
     ],
     "steps": [
       "Open the ticket and find <strong>Depends on</strong>.",

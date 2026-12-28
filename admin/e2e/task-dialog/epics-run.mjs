@@ -394,6 +394,37 @@ const dependencyProofs = async (context) => {
   await page.close()
 }
 
+const dependencyRefusal = async (context) => {
+  const page = await open(context, 'child&dependencyWrite=retry&holdDependency')
+  const section = page.locator('[data-task-dependencies]')
+  const trigger = section.getByRole('button', { name: 'Add dependency' })
+  await trigger.click()
+  const picker = page.getByRole('dialog', { name: 'Add dependency', exact: true })
+  const search = picker.getByRole('textbox', { name: 'Search by title or number…' })
+  const option = picker.locator(`[data-ticket-option="${FREE}"]`)
+  const linked = section.locator(`[data-task-dependency="${FREE}"]`)
+  const writes = () => page.evaluate(() => window.epicsFixture.calls.filter(call => call.method === 'POST'))
+  const expected = { method: 'POST', path: `/api/v1/tasks/${CHILD}/dependencies`, body: { dependsOnTaskIds: [FREE] } }
+  await search.fill('refund')
+  await option.click()
+  await page.waitForFunction(() => window.epicsFixture.dependencyPending)
+  assert.ok(await option.isDisabled())
+  await search.press('Enter')
+  assert.deepEqual(await writes(), [expected])
+  await page.evaluate(() => window.epicsFixture.releaseDependency())
+  await picker.getByText('The service is temporarily unavailable. Try again in a moment.', { exact: true }).waitFor()
+  assert.equal(await search.inputValue(), 'refund')
+  assert.ok(await search.evaluate(input => document.activeElement === input))
+  assert.ok(await option.isEnabled())
+  assert.equal(await linked.count(), 0)
+  await search.press('Enter')
+  await picker.waitFor({ state: 'detached' })
+  await linked.getByText('Refund flow', { exact: true }).waitFor()
+  assert.deepEqual(await writes(), [expected, expected])
+  assert.ok(await trigger.evaluate(button => document.activeElement === button))
+  await page.close()
+}
+
 const retiredChoice = async (context) => {
   for (const replacement of ['new', '']) {
     const page = await open(context, 'retired-choice')
@@ -423,6 +454,7 @@ export const runEpicProofs = async ({ browser, routeBytes, settled, shot }) => {
     await closedEpicProofs(context)
     await reorderProofs(context)
     await dependencyProofs(context)
+    await dependencyRefusal(context)
     await retiredChoice(context)
     await context.close()
   }
