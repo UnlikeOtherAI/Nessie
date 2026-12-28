@@ -81,9 +81,20 @@ export async function chooseProjectGroup(tx: Prisma.TransactionClient, link: Dev
   return { outcome: 'grouped', state, input: { action: 'group', group } }
 }
 
+/** Groups are off on this Computer, or closed to Nessie. That passes only when somebody changes it. */
+export const groupsUnavailable = (code: string | null) =>
+  code !== null && ['groups_disabled', 'groups_unsupported', 'access_too_low'].includes(code)
+
+/** Then what is left to do waits a day. A decision somebody made stays as it is. */
+function waiting(known: DevT3GroupState | undefined): DevT3GroupState | undefined {
+  const checkedAt = new Date().toISOString()
+  if (!known || known.choice === 'unavailable') return { choice: 'unavailable', checkedAt }
+  if (known.choice === 'wanted' || known.choice === 'grouped' && known.wake) return { ...known, checkedAt }
+}
+
 /**
  * Does that, and saves what is known then. The caller holds the thread lock and has just read the thread, so nothing a
- * slower read still brings is newer. A refusal decides nothing, and the next check tries again.
+ * slower read still brings is newer. Any other refusal decides nothing, and the next check tries again.
  */
 export async function joinProjectGroup(tx: Prisma.TransactionClient, client: DevT3Client, link: DevThreadLink,
   page: Awaited<ReturnType<DevT3Client['read']>>, { state, input }: Chosen) {
@@ -99,17 +110,15 @@ export async function joinProjectGroup(tx: Prisma.TransactionClient, client: Dev
       if (failure) next = { ...state, wake: true }
     }
   }
+  if (groupsUnavailable(failure)) next = waiting(next ?? t3GroupStateOf(link))
   if (next) await tx.$executeRaw`UPDATE dev_thread_links SET group_state = ${JSON.stringify(next)}::jsonb
     WHERE id = ${link.id}::uuid AND thread_id = ${link.threadId}`
   return failure
 }
 
-/** Groups are off on this Computer, or closed to Nessie. A decision somebody made, or a group to take along, stays. */
 export async function noteGroupsUnavailable(db: Prisma.TransactionClient, link: DevThreadLink) {
-  const checkedAt = new Date().toISOString()
-  const known = t3GroupStateOf(link)
-  if (!known || known.choice === 'unavailable') return saveT3GroupState(db, link, { choice: 'unavailable', checkedAt })
-  if (known.choice === 'wanted') return saveT3GroupState(db, link, { ...known, checkedAt })
+  const next = waiting(t3GroupStateOf(link))
+  if (next) await saveT3GroupState(db, link, next)
 }
 
 /** The last look at the group on the Computer a session leaves. A missing one is an opt-out while groups are on. */
@@ -140,11 +149,10 @@ export async function keepAwake(client: DevT3Client, threadId: string) {
   if (thread.snoozed) await client.organizeThread(threadId, { action: 'unsnooze' })
 }
 
-/** A session nobody has grouped or ungrouped on its Computer yet. Where groups were off, it waits a day. */
+/** A session nobody has grouped or ungrouped on its Computer yet, or that joining its group left asleep. */
 export function projectGroupPending(link: Pick<DevThreadLink, 'groupState' | 'organizeState'>, now = Date.now()) {
   const state = t3GroupStateOf(link)
   if (!state) return !DevSessionOrganizeStateSchema.safeParse(link.organizeState).data?.group
-  if (state.choice === 'none') return false
-  if (state.choice === 'grouped') return state.wake === true
+  if (state.choice === 'none' || state.choice === 'grouped' && !state.wake) return false
   return !state.checkedAt || now - Date.parse(state.checkedAt) >= 86_400_000
 }

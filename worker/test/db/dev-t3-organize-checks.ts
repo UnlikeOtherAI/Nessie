@@ -95,14 +95,14 @@ export async function checkProjectGroup(prisma: PrismaClient, seed: Seed, enviro
   const { context, threadId, link, remove } = await linkedWriter(prisma, seed, environmentId, secrets)
   type Group = { id: string; name: string }
   const remote = { on: true, access: true, group: undefined as Group | undefined, writes: 0, lost: false,
-    groupAsleep: false, snoozed: false, stuck: false, refuse: false, settled: false, archived: false }
+    groupAsleep: false, snoozed: false, stuck: false, refuse: '', settled: false, archived: false }
   const client = new DevT3Client(async (tool, args) => {
     const ok = (structuredContent: Record<string, unknown>) => ({ isError: false, content: [], structuredContent })
     if (tool === 't3_environment_read') return ok({ environmentId: 'env', label: 'Fixture', serverVersion: '0.1.40' })
     assert.equal(args.threadId, threadId)
     if (tool === 't3_thread_group') {
       if (remote.refuse) return { isError: true, content: [], structuredContent: {
-        code: 'thread_not_writable', message: 'Not writable' } }
+        code: remote.refuse, message: 'Refused' } }
       remote.writes++
       remote.group = args.action === 'group' ? args.group as Group : undefined
       remote.snoozed ||= remote.groupAsleep
@@ -236,10 +236,32 @@ export async function checkProjectGroup(prisma: PrismaClient, seed: Seed, enviro
 
     // A refusal decides nothing, for this session or for the group of the project.
     await decide(null)
-    Object.assign(remote, { groupAsleep: false, refuse: true })
+    Object.assign(remote, { groupAsleep: false, refuse: 'thread_not_writable' })
     await assert.rejects(join())
     assert.equal((await row()).groupState, null)
-    remote.refuse = false
+    // T3 Code lists the tool, and only the call shows that Nessie may not use it. That waits a day like any other.
+    remote.refuse = 'capability_denied'
+    assert.equal((await join()).outcome, 'access_too_low')
+    assert.deepEqual([projectGroupPending(await row()), projectGroupPending(await row(), Date.now() + 86_500_000)],
+      [false, true])
+    await decide({ choice: 'wanted', group })
+    assert.equal((await join()).outcome, 'access_too_low')
+    assert.equal(projectGroupPending(await row()), false)
+    remote.refuse = ''
+
+    // Groups go off before the wake got through. That waits a day too, and a person who snoozes it meanwhile means it.
+    remote.on = false
+    await decide({ choice: 'grouped', group, wake: true })
+    assert.equal((await join()).outcome, 'groups_disabled')
+    assert.deepEqual([projectGroupPending(await row()), projectGroupPending(await row(), Date.now() + 86_500_000)],
+      [false, true])
+    for (const [before, after] of [[{ choice: 'grouped', group, wake: true }, { choice: 'grouped', group }],
+      [{ choice: 'wanted', group, asked: true }, { choice: 'wanted', group }]]) {
+      await decide(before!)
+      await readBackDevT3Organize(prisma, client, { action: 'unsnooze' }, await row(), null)
+      assert.deepEqual((await row()).groupState, after)
+    }
+    remote.on = true
     remote.group = group
     await decide(here.groupState as Prisma.InputJsonObject)
 
@@ -259,7 +281,10 @@ export async function checkProjectGroup(prisma: PrismaClient, seed: Seed, enviro
     assert.deepEqual([out.groupState, out.updatedAt], [{ choice: 'none' }, before.updatedAt])
     assert.deepEqual(await carriedT3Group(prisma, link.id), { choice: 'none' })
     // A read that started before that decision does not undo it.
-    await saveT3GroupState(prisma, here, { choice: 'grouped', group: { id: 'late', name: 'Late' } })
+    // Nor does one from another Computer, where the thread can have the same id.
+    const late = { choice: 'grouped' as const, group: { id: 'late', name: 'Late' } }
+    await saveT3GroupState(prisma, here, late)
+    await saveT3GroupState(prisma, { ...out, environmentId: randomUUID() }, late)
     assert.deepEqual([(await row()).groupState, (await row()).updatedAt], [{ choice: 'none' }, out.updatedAt])
 
     // What this Computer could not do says nothing about the next one.

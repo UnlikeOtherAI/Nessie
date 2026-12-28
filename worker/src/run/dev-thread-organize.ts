@@ -3,10 +3,11 @@ import { checkT3Organize, lockT3PhysicalThread, physicalT3OrganizePolicy, readT3
   t3TicketOrganizePolicy, verifiedDevEnvironmentMachine } from '@nessie/executor-manage'
 import { applyDevT3Organize, devT3Connection, devT3OrganizeError, readBackDevT3Organize,
   t3TurnBusy } from '@nessie/mcp-manage'
-import { DevSessionOrganizeStateSchema, isT3GroupAction, T3ThreadOrganizeSchema, type T3ThreadOrganize } from '@nessie/schemas'
+import { DevSessionOrganizeStateSchema, isT3GroupAction, T3ThreadOrganizeSchema, type T3ThreadOrganize,
+  type T3ThreadOrganizeError } from '@nessie/schemas'
 import type { DevThreadLink, Prisma } from '@prisma/client'
 import { z } from 'zod'
-import { chooseProjectGroup, joinProjectGroup, noteGroupsUnavailable, projectT3Group,
+import { chooseProjectGroup, groupsUnavailable, joinProjectGroup, noteGroupsUnavailable, projectT3Group,
   t3GroupStateOf } from './dev-project-group.js'
 import { archiveAuthority } from './dev-ticket-archive.js'
 import { settleArchived } from './dev-ticket-archive-retirement.js'
@@ -81,12 +82,13 @@ export async function runDevThreadOrganize(name: string, raw: unknown, ctx: Buil
   }, select: { organizeState: true } }) : []
   const owner = ctx.actorContext.actionContext.effectiveUserId ?? ctx.actorContext.actor.actorId
   const creator = [organizationId, teamId, owner, ctx.agentId, link.taskId]
+  const unavailable = (code: T3ThreadOrganizeError) => ({ sessionId, action: 'project' as const, outcome: code,
+    group: null, notice: t3OrganizeFailureText({ ok: false, code }) })
   try { await client.prepareOrganize(requested) } catch (error) {
     const code = devT3OrganizeError(error)
-    const notice = t3OrganizeFailureText({ ok: false, code })
-    if (!project || !['groups_disabled', 'groups_unsupported', 'access_too_low'].includes(code)) throw new Error(notice)
+    if (!project || !groupsUnavailable(code)) throw new Error(t3OrganizeFailureText({ ok: false, code }))
     await noteGroupsUnavailable(prisma, link)
-    return { sessionId, action: 'project' as const, outcome: code, group: null, notice }
+    return unavailable(code)
   }
   // Recovery for an archived predecessor is an explicit decision by the
   // ticket agent. A newer writer cannot make a different physical thread safe.
@@ -155,6 +157,8 @@ export async function runDevThreadOrganize(name: string, raw: unknown, ctx: Buil
     return { placed: {}, input, failure: await applyDevT3Organize(client, input, page, policy.link) }
   }, { timeout: 30_000 })
   if (!input) return { sessionId, action: 'project' as const, ...placed }
+  // T3 Code lists the group tool also to a connection that may not use it, or not on this thread.
+  if (project && failure && groupsUnavailable(failure)) return unavailable(failure)
   const result = await readT3AfterChange(prisma, threadId, tx =>
     readBackDevT3Organize(tx, client, input, link, failure ?? null))
   if (!result.ok) throw new Error(t3OrganizeFailureText(result))

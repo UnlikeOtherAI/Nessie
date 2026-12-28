@@ -68,11 +68,11 @@ export function observedT3Group(link: Partial<Pick<DevThreadLink, 'groupState'>>
  * thread's and orders its polls, so it stays.
  */
 export async function saveT3GroupState(db: Prisma.TransactionClient,
-  link: Pick<DevThreadLink, 'id' | 'threadId' | 'groupState'>, state: DevT3GroupState) {
+  link: Pick<DevThreadLink, 'id' | 'environmentId' | 'threadId' | 'groupState'>, state: DevT3GroupState) {
   if (isDeepStrictEqual(link.groupState, state)) return
   const prior = link.groupState == null ? null : JSON.stringify(link.groupState)
   await db.$executeRaw`UPDATE dev_thread_links SET group_state = ${JSON.stringify(state)}::jsonb
-    WHERE id = ${link.id}::uuid AND thread_id = ${link.threadId}
+    WHERE id = ${link.id}::uuid AND environment_id = ${link.environmentId}::uuid AND thread_id = ${link.threadId}
       AND group_state IS NOT DISTINCT FROM ${prior}::jsonb`
 }
 
