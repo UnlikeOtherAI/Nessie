@@ -54,7 +54,7 @@
     "title": "Modellprofile",
     "text": [
       "Wählen Sie unter <strong>Superuser</strong> → <strong>Modellprofile</strong> die Option <strong>Neues Profil</strong>. Benennen Sie die Aufgabe, wählen Sie ein Modell und klicken Sie auf <strong>Profil erstellen</strong>.",
-      "Wenn die Modellliste nicht geladen wird, wählen Sie <strong>Erneut versuchen</strong>. Ihre Eingaben bleiben erhalten. Bestehende Profile werden automatisch gespeichert. Prüfen Sie nach einem erneuten Speicherversuch, ob der Schalter für das Anbieten des Profils wie gewünscht eingestellt ist."
+      "Wenn die Modellliste nicht geladen wird, wählen Sie <strong>Modelle neu laden</strong>. Ihre Eingaben bleiben erhalten. Bestehende Profile werden automatisch gespeichert. Prüfen Sie nach einem erneuten Speicherversuch, ob der Schalter für das Anbieten des Profils wie gewünscht eingestellt ist."
     ]
   },
   "prices": {

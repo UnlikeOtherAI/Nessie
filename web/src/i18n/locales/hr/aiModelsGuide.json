@@ -54,7 +54,7 @@
     "title": "Profili modela",
     "text": [
       "U odjeljku <strong>Superkorisnici</strong> → <strong>Profili modela</strong> odaberite <strong>Novi profil</strong>. Imenujte zadatak, odaberite model i pritisnite <strong>Izradi profil</strong>.",
-      "Ako se popis modela ne učita, pritisnite <strong>Pokušaj ponovno</strong>. Skica ostaje sačuvana. Postojeći profili spremaju se automatski. Nakon ponovnog pokušaja spremanja provjerite odgovara li položaj prekidača za ponudu profila vašem odabiru."
+      "Ako se popis modela ne učita, pritisnite <strong>Ponovno učitaj modele</strong>. Skica ostaje sačuvana. Postojeći profili spremaju se automatski. Nakon ponovnog pokušaja spremanja provjerite odgovara li položaj prekidača za ponudu profila vašem odabiru."
     ]
   },
   "prices": {

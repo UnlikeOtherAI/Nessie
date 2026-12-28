@@ -261,10 +261,15 @@ private fun ProfileModel(
                 retrying = false
             }
         } else {
-            NessieErrorState(
-                session.adminText("aiModels.plan.catalogueUnavailable"),
-                layout = NessieStateLayout.Inline, onRetry = { retrying = true },
+            val strings = LocalNessieStrings.current.copy(
+                retry = session.adminText("aiModels.profiles.editor.reloadModels"),
             )
+            CompositionLocalProvider(LocalNessieStrings provides strings) {
+                NessieErrorState(
+                    session.adminText("aiModels.plan.catalogueUnavailable"),
+                    layout = NessieStateLayout.Inline, onRetry = { retrying = true },
+                )
+            }
         }
         return
     }

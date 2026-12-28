@@ -54,7 +54,7 @@
     "title": "Profili modelov",
     "text": [
       "V razdelku <strong>Superuporabniki</strong> → <strong>Profili modelov</strong> izberite <strong>Nov profil</strong>. Poimenujte opravilo, izberite model in pritisnite <strong>Ustvari profil</strong>.",
-      "Če se seznam modelov ne naloži, pritisnite <strong>Poskusi znova</strong>. Osnutek se ohrani. Spremembe obstoječih profilov se shranjujejo samodejno. Po ponovnem poskusu shranjevanja preverite, ali je stikalo za ponujanje profila nastavljeno po vaši izbiri."
+      "Če se seznam modelov ne naloži, pritisnite <strong>Znova naloži modele</strong>. Osnutek se ohrani. Spremembe obstoječih profilov se shranjujejo samodejno. Po ponovnem poskusu shranjevanja preverite, ali je stikalo za ponujanje profila nastavljeno po vaši izbiri."
     ]
   },
   "prices": {

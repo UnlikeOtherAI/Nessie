@@ -36,7 +36,7 @@
     "title": "Model profiles",
     "text": [
       "In <strong>Super users</strong> → <strong>Model profiles</strong>, choose <strong>New profile</strong>. Name the task, choose a model and press <strong>Create profile</strong>.",
-      "If the model list fails to load, press <strong>Retry</strong> to keep your draft. Existing profiles save automatically. After retrying a failed save, check that the offer switch shows your choice."
+      "If the model list fails to load, press <strong>Reload models</strong> to keep your draft. Existing profiles save automatically. After retrying a failed save, check that the offer switch shows your choice."
     ]
   },
   "prices": {

@@ -252,6 +252,7 @@ private struct AdvancedProfileEditor: View {
       NessieErrorState(adminText("aiModels.plan.catalogueUnavailable"), layout: .inline) {
         retryingModels = true
       }
+      .transformEnvironment(\.nessieStrings) { $0.retry = adminText("aiModels.profiles.editor.reloadModels") }
     }
   }
 

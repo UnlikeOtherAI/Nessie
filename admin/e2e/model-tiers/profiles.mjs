@@ -23,7 +23,7 @@ export async function checkProfileRecovery(open, viewport, writesOf) {
   await name.fill('Research notes')
   await dialog.getByText('The model list could not be read', { exact: false }).waitFor()
   assert.equal(await dialog.getByRole('combobox').count(), 0)
-  await dialog.getByRole('button', { name: 'Retry', exact: true }).click()
+  await dialog.getByRole('button', { name: 'Reload models', exact: true }).click()
   await dialog.getByRole('combobox', { name: /^Model\b/ }).waitFor()
   assert.equal(await name.inputValue(), 'Research notes')
   assert.deepEqual(await reads(page), { planReads: 2, profileReads: 1 })
@@ -62,5 +62,53 @@ export async function checkProfileRecovery(open, viewport, writesOf) {
   assert.ok(writes.every(({ path, body }) =>
     path === '/api/v1/inference/routing-profiles/70000000-0000-4000-8000-000000000007' && body.enabled === false))
   assert.equal(writes[2].body.label, 'Discovery revised')
+  await page.close()
+
+  await checkIndependentFailures(open, state, viewport, writesOf)
+}
+
+/** Reading the list must never resubmit an edit. A save retry must not depend on that list. */
+async function checkIndependentFailures(open, state, viewport, writesOf) {
+  const page = await open(`scenario=profiles&superuser=1&refuse=once&state=${state}`)
+  await page.getByRole('button', { name: 'Edit Quick discovery', exact: true }).click()
+  const dialog = page.getByRole('dialog')
+  const note = dialog.getByRole('textbox', { name: /^When to use it/ })
+  const reload = dialog.getByRole('button', { name: 'Reload models', exact: true })
+  const retry = dialog.getByRole('button', { name: 'Retry', exact: true })
+  await reload.waitFor()
+  assert.equal(await retry.count(), 0)
+  await note.fill('For a short survey')
+  await note.blur()
+  await retry.waitFor()
+  assert.equal(await note.inputValue(), '')
+  assert.equal(await reload.isVisible(), true)
+  const refused = await writesOf(page)
+  assert.equal(refused.length, 1)
+  assert.equal(refused[0].body.guidance, 'For a short survey')
+
+  const reloadModels = async () => {
+    const before = await writesOf(page)
+    await reload.click()
+    await dialog.getByRole('combobox', { name: /^Model\b/ }).waitFor()
+    assert.deepEqual(await writesOf(page), before)
+  }
+  const retrySave = async () => {
+    const before = await reads(page)
+    await retry.click()
+    await dialog.getByRole('status').filter({ hasText: 'Saved' }).waitFor()
+    assert.equal((await reads(page)).planReads, before.planReads)
+    assert.deepEqual(await writesOf(page), [refused[0], refused[0]])
+  }
+  if (viewport === 'desktop') {
+    await reloadModels()
+    assert.equal(await note.inputValue(), '')
+    await retrySave()
+  } else {
+    await retrySave()
+    await reloadModels()
+  }
+  assert.equal(await note.inputValue(), 'For a short survey')
+  assert.equal(await retry.count(), 0)
+  assert.equal(await reload.count(), 0)
   await page.close()
 }

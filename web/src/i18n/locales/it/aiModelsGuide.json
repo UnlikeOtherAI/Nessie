@@ -54,7 +54,7 @@
     "title": "Profili dei modelli",
     "text": [
       "In <strong>Super utenti</strong> → <strong>Profili dei modelli</strong>, scegli <strong>Nuovo profilo</strong>. Dai un nome all’attività, seleziona un modello e premi <strong>Crea profilo</strong>.",
-      "Se l’elenco dei modelli non si carica, premi <strong>Riprova</strong>. La bozza resta intatta. I profili esistenti si salvano automaticamente. Dopo un nuovo tentativo di salvataggio, verifica che l’interruttore per offrire il profilo rifletta la tua scelta."
+      "Se l’elenco dei modelli non si carica, premi <strong>Ricarica modelli</strong>. La bozza resta intatta. I profili esistenti si salvano automaticamente. Dopo un nuovo tentativo di salvataggio, verifica che l’interruttore per offrire il profilo rifletta la tua scelta."
     ]
   },
   "prices": {

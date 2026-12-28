@@ -54,7 +54,7 @@
     "title": "Perfils de models",
     "text": [
       "A <strong>Superusuaris</strong> → <strong>Perfils de models</strong>, trieu <strong>Perfil nou</strong>. Poseu un nom a la tasca, seleccioneu un model i premeu <strong>Crea el perfil</strong>.",
-      "Si no es carrega la llista de models, premeu <strong>Torna-ho a provar</strong>. Es conservarà l’esborrany. Els perfils existents es desen automàticament. Després de tornar a provar de desar els canvis, comproveu que l’interruptor per oferir el perfil reflecteixi la vostra tria."
+      "Si no es carrega la llista de models, premeu <strong>Torna a carregar els models</strong>. Es conservarà l’esborrany. Els perfils existents es desen automàticament. Després de tornar a provar de desar els canvis, comproveu que l’interruptor per oferir el perfil reflecteixi la vostra tria."
     ]
   },
   "prices": {

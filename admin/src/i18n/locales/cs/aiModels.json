@@ -137,6 +137,7 @@
       "name": "Název",
       "model": "Model",
       "modelHelp": "V seznamu jsou všechny modely, které tato Nessie umí spustit.",
+      "reloadModels": "Znovu načíst modely",
       "chooseModel": "Vyberte model",
       "noModelMatches": "Žádný model neodpovídá.",
       "multiStage": "Tento starší profil spouští několik modelů po sobě, takže jeho model zde nelze změnit.",
