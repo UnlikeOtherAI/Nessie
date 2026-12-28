@@ -459,6 +459,10 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
     assert.equal(held.sessionId, preHandedA.threadId)
   }
   await prisma.devTicketWriter.update({ where: { id: sessionId }, data: { feedbackState: {} } })
+  await prisma.agentTrigger.update({ where: { id: seed.triggerId }, data: { retiredAt: new Date() } })
+  await reconcile()
+  assert.equal((await readWriter(prisma, sessionId))?.pendingTurn, lostKey, 'retired triggers cannot resume a move')
+  await prisma.agentTrigger.update({ where: { id: seed.triggerId }, data: { retiredAt: null } })
   await reconcile()
   const rebound = (await readWriter(prisma, sessionId))!
   assert.equal(rebound.pendingTurn, null)

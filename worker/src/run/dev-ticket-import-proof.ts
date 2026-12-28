@@ -117,7 +117,8 @@ export async function importProof(db: PrismaClient, writer: TicketWriter,
     })
   }
   const written = new Set(items.filter(i => i.type === 'user_message' && !moved(i)).map(i => i.runId))
-  let audience = !writer.pendingTurn && !advanced && shareable && isTicketAudienceLineage(last.data?.audience, writer.projectId)
+  let audience = !writer.pendingTurn && !advanced && shareable
+    && isTicketAudienceLineage(last.data?.audience, writer.projectId)
     ? last.data!.audience as Prisma.InputJsonValue : undefined
   const rows: Prisma.DevTicketTurnCreateManyInput[] = []
   const visible = new Set<string>()

@@ -2,6 +2,8 @@ import { Prisma, type DevThreadLink, type PrismaClient } from '@prisma/client'
 import { allowsExternalTicketLaunch, devThreadAdmission, liveDevThreadStates, lockT3PhysicalThread } from '@nessie/executor-manage'
 import { devT3ChoiceId, publicThreadUrl, t3State, type DevT3Client } from '@nessie/mcp-manage'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
+import { lockGoal } from '@nessie/team-admin'
+import { goalAllowsTicketWake } from '../control/ticket-work-run.js'
 import { rememberSessionMove } from '../control/ticket-session-history.js'
 import { deliveryReceipt } from './ticket-work-delivery.js'
 import { coordinationScope, endChildNotices } from './dev-ticket-coordination.js'
@@ -10,6 +12,16 @@ import { confirmImport, discoverImports, observeActiveImports, sameRepository, s
 import { idle, type Page } from './dev-ticket-import-proof.js'
 import { choiceScope, digest, type Choice, type TicketWorkspace, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { currentWriter, launchGrant, readWriter, type LaunchIntent, type TicketWriter } from './dev-ticket-writer.js'
+
+async function moveAllowed(db: Prisma.TransactionClient, writer: TicketWriter) {
+  const work = await db.agentTicketWork.findFirst({ where: { id: writer.workId, status: 'active', endedAt: null,
+    trigger: { is: { status: 'active', enabled: true, retiredAt: null,
+      agentId: writer.agentId, type: 'ticket_changed' } },
+    task: { status: { in: ['in_progress', 'review'] } } },
+    select: { id: true, status: true, goalMetadata: true, deliveryReceipt: true } })
+  return !!work && goalAllowsTicketWake(work.id, work.status, work.goalMetadata)
+    && !deliveryReceipt.parse(work.deliveryReceipt ?? {}).hold
+}
 
 type SelectionOption = { id: string; value: string | boolean }
 export type RebindTarget = {
@@ -47,6 +59,7 @@ export async function rebindTicketSession(
   target: RebindTarget,
 ) {
   return db.$transaction(async tx => {
+    if (target.supersede) await lockGoal(tx, { kind: 'ticket_work', id: writer.workId })
     for (const threadId of [...new Set([link.threadId, target.threadId].filter((v): v is string => !!v))].sort()) {
       await lockT3PhysicalThread(tx, threadId)
     }
@@ -90,10 +103,7 @@ export async function rebindTicketSession(
     const policy = digest({ ...matchedRoute, t3ProjectId: target.route.t3ProjectId })
     await target.verify?.(tx)
     if (target.supersede) {
-      const work = await tx.agentTicketWork.findFirst({ where: { id: writer.workId, status: 'active', endedAt: null,
-        trigger: { is: { status: 'active', enabled: true, agentId: writer.agentId, type: 'ticket_changed' } },
-        task: { status: { in: ['in_progress', 'review'] } } }, select: { deliveryReceipt: true } })
-      if (!work || deliveryReceipt.parse(work.deliveryReceipt ?? {}).hold
+      if (!await moveAllowed(tx, writer)
         || await tx.devTicketCoordination.count({ where: { ...scope, OR: [
           { kind: 'session' }, { requestId: target.supersede }, { status: { in: ['ready', 'sending'] } },
         ] } })) throw new Error('The pending ticket request is still held.')
@@ -194,6 +204,7 @@ export async function followHandedOffSession(deps: Discovery & {
   if (writer.releasedAt || writer.withdrawnAt || writer.workUnitId || deps.route.isolation !== 'stock') return null
   const pending = writer.pendingTurn
   if (pending && (!deps.pendingMove || deps.move || deps.token || deps.destination)) return null
+  if (pending && !await moveAllowed(db, writer)) return null
   // The feedback sweep resolves this request against the original Computer,
   // even if the repository trigger was disabled. The update rechecks ownership.
   if (pending && await db.devTicketWriter.count({ where: { id: writer.id,

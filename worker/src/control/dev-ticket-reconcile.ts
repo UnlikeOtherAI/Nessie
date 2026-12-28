@@ -109,7 +109,9 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
           if (!thread.archived && !thread.settled
             && (coordination?.kind === 'session' || thread.status !== 'failed')) return
         } catch (readError) {
-          if (observedMove || !(readError instanceof DevT3Refusal && readError.code === 'thread_not_found')) throw readError
+          if (observedMove || !(readError instanceof DevT3Refusal && readError.code === 'thread_not_found')) {
+            throw readError
+          }
         }
       }
     } catch (error) {
