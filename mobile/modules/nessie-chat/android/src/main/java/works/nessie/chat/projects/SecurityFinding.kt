@@ -120,7 +120,12 @@ internal fun SecurityFinding(
     val evidence = finding.rows("evidence")
     if (evidence.isNotEmpty()) {
         NessieSectionHeader(session.deep("finding.evidence"))
-        NessiePageMargin { NessieNotice(session.deep("finding.evidenceText")) }
+        NessiePageMargin {
+            NessieText(
+                session.deep("finding.evidenceText"),
+                role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted,
+            )
+        }
         evidence.forEach { CodeExcerpt(session, it, commit) }
     }
     val path = finding.words("path")
