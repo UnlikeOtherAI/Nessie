@@ -162,7 +162,7 @@
     "after": [
       "Pārbaudes nekad nepārvieto uzdevumu: varat pārvietot to uz Pabeigts, kamēr pārbaudes vēl nav atzīmētas. Izvēloties dokumenta saiti, dokuments atveras Dokumentos, kur failu var lejupielādēt; saite nevienam nepiešķir piekļuvi dokumentam, ko iepriekš nevarēja atvērt.",
       "Darbplūsma ir stingrāka. Tā nevar pārvietot uzdevumu uz Pabeigts, kamēr kāds Eval ir neatzīmēts, ja vien darbplūsmā tas nav atļauts ar pamatojumu, kas tiek ierakstīts uzdevumā. Eval, kas pārbauda tiešraides vietni, notur uzdevumu ārpus Pabeigts visiem, līdz tie izturēs pārbaudi. <live>Live verification</live> izskaidro, kā tos iestatīt.",
-      "Ja pārbaudes neielādējas, izvēlieties Mēģināt vēlreiz. Ja tīmeklī neizdodas pievienot pārbaudi, pirms nākamā mēģinājuma varat mainīt nosaukumu vai metodi."
+      "Ja pārbaudes neielādējas, izvēlieties Mēģināt vēlreiz. Ja tīmeklī neizdodas pievienot pārbaudi, pirms nākamā mēģinājuma varat mainīt nosaukumu vai metodi. Ja tīmekļa versijā saiti neizdodas saglabāt, vēlreiz atveriet redaktoru, labojiet saiti un mēģiniet vēlreiz."
     ]
   },
   "finish": {

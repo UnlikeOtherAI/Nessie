@@ -162,7 +162,7 @@
     "after": [
       "Prüfungen verschieben nie ein Ticket: Sie können es auch mit offenen Prüfungen nach Erledigt verschieben. Ein Dokumentlink öffnet das Dokument in Dokumente, wo sich eine Datei herunterladen lässt; ein Link gibt niemandem Zugriff auf ein Dokument, das er vorher nicht öffnen konnte.",
       "Ein Workflow ist strenger. Er kann ein Ticket nicht nach Fertig verschieben, solange eine Prüfung nicht abgehakt ist, außer das wurde im Workflow mit einem Grund erlaubt; dieser Grund wird am Ticket veröffentlicht. Prüfungen, die die Live-Seite kontrollieren, halten das Ticket für alle aus Fertig, bis sie bestehen. <live>Live-Prüfung</live> erklärt, wie Sie sie einrichten.",
-      "Falls die Prüfungen nicht geladen werden, wählen Sie Erneut versuchen. Wenn sich im Web eine Prüfung nicht hinzufügen lässt, können Sie vor dem nächsten Versuch den Titel oder die Methode ändern."
+      "Falls die Prüfungen nicht geladen werden, wählen Sie Erneut versuchen. Wenn sich im Web eine Prüfung nicht hinzufügen lässt, können Sie vor dem nächsten Versuch den Titel oder die Methode ändern. Wenn sich im Web ein Link nicht speichern lässt, öffnen Sie den Editor erneut, korrigieren Sie den Link und versuchen Sie es noch einmal."
     ]
   },
   "finish": {

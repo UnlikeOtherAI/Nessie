@@ -162,7 +162,7 @@
     "after": [
       "Les comprovacions mai no mouen un tiquet: pots moure'l a Fet amb comprovacions encara sense marcar. Triar un enllaç a un document l'obre a Documents, on es pot baixar un fitxer; un enllaç no dona accés a ningú a un document que no podia obrir abans.",
       "Un flux de treball és més estricte. No pot moure un tiquet a Fet mentre una avaluació no estigui marcada, tret que això s’hagi permès al flux de treball amb un motiu, que es publica al tiquet. Les avaluacions que comproven el lloc en viu mantenen el tiquet fora de Fet per a tothom fins que passen. <live>La verificació en viu</live> explica com configurar-les.",
-      "Si no es carreguen les comprovacions, trieu Torna-ho a provar. Al web, si no podeu afegir una comprovació, podeu canviar-ne el títol o el mètode abans de tornar-ho a provar."
+      "Si no es carreguen les comprovacions, trieu Torna-ho a provar. Al web, si no podeu afegir una comprovació, podeu canviar-ne el títol o el mètode abans de tornar-ho a provar. Si no es desa un enllaç al web, torna a obrir l’editor per corregir-lo i torna-ho a provar."
     ]
   },
   "finish": {

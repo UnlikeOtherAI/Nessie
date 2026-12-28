@@ -162,7 +162,7 @@
     "after": [
       "Le verifiche non spostano mai un ticket: puoi spostarlo in Fatto anche con verifiche non spuntate. Un link a un documento lo apre in Documenti, dove si può scaricare un file; un link non dà a nessuno l’accesso a un documento che prima non poteva aprire.",
       "Un flusso di lavoro è più rigido. Non può spostare un ticket in Fatto finché una Eval è non spuntata, a meno che nel flusso non sia stato permesso con una motivazione, che viene pubblicata sul ticket. Le Eval che verificano il sito in produzione tengono il ticket fuori da Fatto per tutti finché non passano. <live>La verifica dal vivo</live> spiega come configurarle.",
-      "Se le verifiche non si caricano, scegli Riprova. Sul web, se non riesci ad aggiungere una verifica, puoi modificarne il titolo o il metodo prima di riprovare."
+      "Se le verifiche non si caricano, scegli Riprova. Sul web, se non riesci ad aggiungere una verifica, puoi modificarne il titolo o il metodo prima di riprovare. Se un link non viene salvato sul web, riapri l’editor per correggerlo e riprova."
     ]
   },
   "finish": {

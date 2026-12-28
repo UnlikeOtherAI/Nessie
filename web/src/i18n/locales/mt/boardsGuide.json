@@ -162,7 +162,7 @@
     "after": [
       "Il-verifiki qatt ma jċaqilqu biljett: tista’ tqiegħdu f’Lest bil-verifiki għadhom mhux immarkati. Meta tagħżel link ta’ dokument, id-dokument jinfetaħ fid-Documents, fejn fajl jista’ jitniżżel; link ma jagħti aċċess lil ħadd għal dokument li qabel ma setgħux jiftħuh.",
       "Workflow huwa aktar strett. Ma jistax jiċqal biljett għal Done waqt li Eval ma tkunx iċċekkjata, sakemm dan ma jkunx permess fil-workflow b’raġuni, li tiġi ppubblikata fuq il-biljett. Evals li jiċċekkjaw il-websajt ħajja iżommu l-biljett barra minn Done għal kulħadd sakemm jgħaddu. <live>Verifika ħajja</live> jispjega kif tissettjahom.",
-      "Jekk il-verifiki ma jitgħabbewx, agħżel Erġa’ pprova. Jekk ma jirnexxilekx iżżid verifika fuq il-web, tista’ tibdel it-titlu jew il-metodu qabel terġa’ tipprova."
+      "Jekk il-verifiki ma jitgħabbewx, agħżel Erġa’ pprova. Jekk ma jirnexxilekx iżżid verifika fuq il-web, tista’ tibdel it-titlu jew il-metodu qabel terġa’ tipprova. Jekk ħolqa ma tiġix issejvjata fuq il-web, erġa’ iftaħ l-editur biex tikkoreġiha u erġa’ pprova."
     ]
   },
   "finish": {

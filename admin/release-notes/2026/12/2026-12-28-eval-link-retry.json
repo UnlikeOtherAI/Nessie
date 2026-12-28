@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry unsaved links in ticket evals",
+  "changes": [
+    "On the web, if saving a link fails, you can reopen the eval editor and correct it. Ticking the eval keeps Retry available."
+  ]
+}

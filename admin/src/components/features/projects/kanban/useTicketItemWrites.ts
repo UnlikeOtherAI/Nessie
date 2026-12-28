@@ -1,14 +1,15 @@
 import { useAutosave, useFailedFields, type AutosaveState } from '../../../../hooks/useAutosave'
 
 type Write = () => Promise<unknown>
-type TextEdit = { value: string; write: Write }
-type Change = Write | TextEdit | 'add' | null
+type FieldValue = string | readonly unknown[]
+type FieldEdit = { value: FieldValue; write: Write }
+type Change = Write | FieldEdit | 'add' | null
 type Patch = Record<string, Change>
 type Refusal = { change: Change; cause: unknown }
 
 /**
- * One save line for a ticket's checklist or evals. A refused text edit stays
- * actionable while that exact value is still in the editor. A button press
+ * One save line for a ticket's checklist or evals. A refused field stays
+ * actionable while the same text or immutable link list is in the editor. A button press
  * belongs only to its own attempt: never replay an old move or removal when
  * retrying a later edit. Add always reads the current creation form.
  */
@@ -18,7 +19,7 @@ export const useTicketItemWrites = ({
   add: Write
   canAdd: boolean
   onFailed?: () => void
-  typed: Record<string, string>
+  typed: Record<string, FieldValue>
 }) => {
   const refusals = useFailedFields<Record<string, Refusal>>()
   const entries = Object.entries<Refusal>(refusals.failed ?? {})
@@ -49,12 +50,13 @@ export const useTicketItemWrites = ({
 
   return {
     act: (key: string, change: Write | 'add') => writes.save({ [key]: change }),
-    editText: (key: string, value: string, write: Write | null) =>
-      writes.saveAfterRest({ [key]: write ? { value, write } : null }),
+    editField: (key: string, value: FieldValue, write: Write | null, immediate = false) => {
+      const save = immediate ? writes.save : writes.saveAfterRest
+      save({ [key]: write ? { value, write } : null })
+    },
     error: pending.at(-1)?.[1].cause,
     flush: writes.flush,
     retry,
-    saveAfterRest: writes.saveAfterRest,
     state,
   }
 }

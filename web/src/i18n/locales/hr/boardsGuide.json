@@ -162,7 +162,7 @@
     "after": [
       "Provjere nikad ne pomiču zadatak: možete ga premjestiti u Gotovo i kad su provjere neoznačene. Odabir poveznice na dokument otvara dokument u Dokumentima, gdje se datoteka može preuzeti; poveznica nikome ne daje pristup dokumentu koji prije nije mogao otvoriti.",
       "Tijek rada je strožiji. Ne može premjestiti zadatak u Gotovo dok je neki Eval neoznačen, osim ako je to u tijeku rada dopušteno uz razlog, koji se objavljuje na zadatku. Evali koji provjeravaju živo web-mjesto drže zadatak izvan Gotovo za sve dok ne prođu. <live>Provjera uživo</live> objašnjava kako ih postaviti.",
-      "Ako se provjere ne učitaju, odaberite Pokušaj ponovno. Ako dodavanje provjere na webu ne uspije, prije novog pokušaja možete promijeniti naslov ili metodu."
+      "Ako se provjere ne učitaju, odaberite Pokušaj ponovno. Ako dodavanje provjere na webu ne uspije, prije novog pokušaja možete promijeniti naslov ili metodu. Ako spremanje poveznice na webu ne uspije, ponovno otvorite uređivač, ispravite poveznicu i pokušajte ponovno."
     ]
   },
   "finish": {

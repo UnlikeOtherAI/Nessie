@@ -162,7 +162,7 @@
     "after": [
       "Sprawdzenia nigdy nie przenoszą zgłoszenia: możesz przenieść je do Gotowe, mając niezaznaczone sprawdzenia. Wybór linku do dokumentu otwiera go w Dokumentach, gdzie można pobrać plik; link nikomu nie daje dostępu do dokumentu, którego wcześniej nie mógł otworzyć.",
       "Workflow jest surowszy. Nie przeniesie zgłoszenia do Done, dopóki jakaś Eval jest niezaznaczona, chyba że w workflow pozwolono na to z uzasadnieniem, które pojawia się na zgłoszeniu. Evale sprawdzające działającą stronę trzymają zgłoszenie poza Done dla wszystkich, aż przejdą. <live>Weryfikacja na żywo</live> wyjaśnia, jak je ustawić.",
-      "Jeśli sprawdzenia się nie wczytają, wybierz Spróbuj ponownie. W wersji internetowej po nieudanej próbie dodania sprawdzenia możesz zmienić tytuł lub metodę przed kolejną próbą."
+      "Jeśli sprawdzenia się nie wczytają, wybierz Spróbuj ponownie. W wersji internetowej po nieudanej próbie dodania sprawdzenia możesz zmienić tytuł lub metodę przed kolejną próbą. Jeśli w wersji internetowej nie uda się zapisać linku, otwórz ponownie edytor, popraw link i spróbuj jeszcze raz."
     ]
   },
   "finish": {
