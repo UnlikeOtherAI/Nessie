@@ -12,7 +12,10 @@ test('native newsletter counts and campaign rates use the same labels as the web
 
   for (const locale of ['en-GB', 'en-US', 'cs', 'de', 'es', 'fr', 'it', 'en']) {
     const source = locale === 'en' ? 'en-GB' : locale
-    const { recipients, performance } = read<{ recipients: Record<string, string>; performance: Record<string, string> }>(
+    const { recipients, performance } = read<{
+      recipients: Record<string, string>
+      performance: Record<string, string>
+    }>(
       `../../../admin/src/i18n/locales/${source}/commsNewsletter.json`,
     )
     for (const [key, label] of Object.entries({
