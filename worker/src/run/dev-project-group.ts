@@ -60,14 +60,15 @@ type Chosen = { outcome: 'grouped' | 'kept' | 'opted_out'; state: DevT3GroupStat
 
 /**
  * Decides under the thread lock, with groups confirmed on for this Computer. A session in any group stays there. One
- * that somebody took out of its group stays out. One that moved here takes along the group it had before. `input` is
- * what is left to do in T3 Code: join the group, or wake a session that joining it had snoozed.
+ * that somebody took out of its group stays out. One that moved here takes along the group it had before, which need
+ * not be the project's, and that also holds until it is awake there. `input` is what is left to do in T3 Code: join
+ * the group, or wake a session that joining it had snoozed.
  */
 export async function chooseProjectGroup(tx: Prisma.TransactionClient, link: DevThreadLink,
   links: Pick<DevThreadLink, 'groupState'>[], thread: Thread): Promise<Chosen> {
   const observed = observedT3Group(link, thread)
   const known = t3GroupStateOf(link)
-  const { group, project } = known?.choice === 'wanted' ? known
+  const { group, project } = known?.choice === 'wanted' || known?.choice === 'grouped' && known.wake ? known
     : { group: await projectT3Group(tx, link, [thread.group]), project: true as const }
   const state: DevT3GroupState = { choice: 'grouped', group, ...(project ? { project } : {}) }
   if (observed?.choice === 'grouped') {

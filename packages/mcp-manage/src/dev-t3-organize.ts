@@ -57,7 +57,7 @@ export async function readBackDevT3Organize(
       ? { choice: 'none' as const }
       : groupState ?? (slept ? DevT3GroupStateSchema.safeParse(saved?.groupState).data : undefined)
     // Whoever snoozes or wakes the session now means it, also while this Computer does not show its group.
-    if (slept && decided?.choice === 'grouped') delete decided.wake
+    if (slept && decided?.choice === 'grouped') { delete decided.wake; delete decided.checkedAt }
     if (slept && decided?.choice === 'wanted') delete decided.asked
     await db.devThreadLink.updateMany({ where: { id: link.id, threadId, credentialDigest: link.credentialDigest,
       teamId: link.teamId, organizationId: link.organizationId }, data: {

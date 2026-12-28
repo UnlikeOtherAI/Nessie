@@ -26,6 +26,8 @@ test('a read without a group never clears the last group decision', async () => 
   assert.deepEqual(observeDevThread(asked, await read(group, true)).groupState, wake)
   assert.deepEqual(observeDevThread({ ...link, groupState: wake }, await read(group, true)).groupState, wake)
   assert.deepEqual(observeDevThread({ ...link, groupState: wake }, await read(group)).groupState, groupState)
+  const refused = { ...wake, checkedAt: at }
+  assert.deepEqual(observeDevThread({ ...link, groupState: refused }, await read(group, true)).groupState, refused)
   // A session that was asleep already, or only wanted its group back after a move, was snoozed by somebody.
   assert.deepEqual(observeDevThread(link, await read(group, true)).groupState, groupState)
   const moved = { ...link, groupState: { choice: 'wanted', group, project: true } }

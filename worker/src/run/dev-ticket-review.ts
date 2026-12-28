@@ -98,7 +98,7 @@ export async function reviewTicket(db: PrismaClient, writer: TicketWriter, link:
     role: 'reviewer' })
   // A separate reviewer starts next to its writer. After that it stays wherever a person puts it.
   const placed = t3GroupStateOf(link)
-  if (mayGroup && first && placed?.choice === 'grouped') {
+  if (mayGroup && first && placed?.choice === 'grouped' && await client.offersGroups().catch(() => false)) {
     await client.organizeThread(launched.threadId, { action: 'group', group: placed.group })
       .then(() => keepAwake(client, launched.threadId)).catch(() => undefined)
   }
