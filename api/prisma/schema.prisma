@@ -51,6 +51,8 @@ model PlatformSkillPage {
 }
 
 model PlatformSkillVersion {
+  /// Unique per page when set (partial index). Earlier edits and released versions stay in history.
+  activeDraft   Boolean  @default(false) @map("active_draft")
   id            String   @id @default(uuid()) @db.Uuid
   pageId        String   @map("page_id") @db.Uuid
   versionNumber Int      @map("version_number")
@@ -6720,6 +6722,7 @@ model AgentTriggerSubjectThread {
 /// `agent_ticket_work_one_per_executor` lets one record hold each machine (the
 /// active one, or the one waiting_machine for it).
 model AgentTicketWork {
+  sessionReferences DevTicketSessionReference[]
   /// A terminal work consumes its guarded start generation without taking the ticket lock.
   startGeneration Int? @map("start_generation")
   pendingStartApproval Json? @map("pending_start_approval")
@@ -6886,6 +6889,8 @@ model AgentTicketWorkEffect {
 /// `agent_reminders_one_pending_per_work` allows one pending reminder per work
 /// record.
 model AgentReminder {
+  /// Only a platform-created hourly safety check may re-arm without a model turn.
+  automaticCheck Boolean @default(false) @map("automatic_check")
   id              String           @id @default(uuid()) @db.Uuid
   agentId         String           @map("agent_id") @db.Uuid
   threadId        String           @map("thread_id") @db.Uuid
@@ -8300,6 +8305,7 @@ model Task {
   importedSourceId String? @map("imported_source_id") @db.Uuid
   importedRepositoryId String? @map("imported_repository_id")
   ticketWriters DevTicketWriter[]
+  sessionHistory DevTicketSessionHistory[]
   usageThreads DevUsageThread[]
   runUsage DevRunUsage[]
   briefRevision Int @default(0) @map("brief_revision")
@@ -22039,6 +22045,8 @@ model DevEnvironment {
 /// Partial unique indexes reserve a single writer per ticket and one native
 /// session per machine. Prisma cannot express those predicates.
 model DevTicketWriter {
+  referencesFrom DevTicketSessionReference[]
+  sessionHistory DevTicketSessionHistory[]
   workUnitId String? @map("work_unit_id") @db.Uuid
   workUnit WorkUnit? @relation(fields: [workUnitId], references: [id], onDelete: Restrict, onUpdate: NoAction)
   canonicalRepository String? @map("canonical_repository")
@@ -22084,6 +22092,38 @@ model DevTicketWriter {
   coordination       DevTicketCoordination[]
   @@unique([taskId, requestKey])
   @@map("dev_ticket_writers")
+}
+
+/// Historical membership only. Even a verified import requires fresh authority and a separate settlement receipt.
+model DevTicketSessionHistory {
+  taskId String @map("task_id") @db.Uuid
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  sessionKey String @map("session_key")
+  parentKey String? @map("parent_key")
+  writerId String? @map("writer_id") @db.Uuid
+  writer DevTicketWriter? @relation(fields: [writerId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  role String
+  prNumber Int? @map("pr_number")
+  wasBound Boolean @default(false) @map("was_bound")
+  recordedAt DateTime @default(now()) @map("recorded_at")
+
+  @@id([taskId, sessionKey])
+  @@index([writerId], map: "dev_ticket_session_history_writer_idx")
+  @@map("dev_ticket_session_history")
+}
+
+/// A status reference from a second assignment. Never another reservation, grant or usage owner.
+model DevTicketSessionReference {
+  workId             String @map("work_id") @db.Uuid
+  work               AgentTicketWork @relation(fields: [workId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  writerId           String @map("writer_id") @db.Uuid
+  writer             DevTicketWriter @relation(fields: [writerId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  assignmentRevision Int @map("assignment_revision")
+  generation         Int
+  createdAt          DateTime @default(now()) @map("created_at")
+  @@id([workId, writerId])
+  @@index([writerId])
+  @@map("dev_ticket_session_references")
 }
 
 model DevTicketTurn {
@@ -22149,6 +22189,7 @@ model DevThreadLink {
   fencedAt         DateTime? @map("fenced_at")
   pollPosition     Int? @map("poll_position")
   requestCheckAt   DateTime? @map("request_check_at")
+  requestHintAt    DateTime? @map("request_hint_at")
   organizeState   Json?     @map("organize_state")
   role             String
   parentId         String? @map("parent_id") @db.Uuid

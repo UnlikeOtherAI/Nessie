@@ -205,7 +205,9 @@ async function readFeedbackReceipt(client: DevT3Client, { writer, link }: Delive
     const possible = page.items.some(item => item.type === 'user_message' && item.messageId && item.runId
       && item.textTruncated && item.text && request.message.startsWith(item.text))
     if (possible) return { kind: 'unconfirmed', afterPosition }
-    if (!page.hasMore) return { kind: 'absent', terminal: page.thread.archived || page.thread.settled }
+    if (!page.hasMore) {
+      return { kind: 'absent', terminal: !!page.thread.movedTo || page.thread.archived || page.thread.settled }
+    }
     if (page.nextPosition === null || page.nextPosition <= (afterPosition ?? -1)) break
     afterPosition = page.nextPosition
   }
@@ -285,7 +287,8 @@ async function threadReadiness(
   const { thread } = page
   if (thread.projectId !== writer.intent.t3ProjectId || thread.worktreePath !== writer.worktree
     || !thread.worktreePath || thread.branch !== writer.branch || thread.providerInstanceId !== writer.intent.provider
-    || thread.model !== writer.intent.choice.model || thread.archived || thread.settled) return 'terminal'
+    || thread.model !== writer.intent.choice.model
+    || thread.movedTo || thread.archived || thread.settled) return 'terminal'
   if (thread.pendingRequestCount || thread.activeRunId || thread.latestRunId !== writer.lastRunId
     || thread.readOnly || thread.snoozed || !['completed', 'idle'].includes(thread.status)) return 'blocked'
   return 'ready'

@@ -5,7 +5,7 @@ import { AGENT_PAIRING_SETTING_KEY, agentPairingAllowed, type AuthorizedActionCo
 import { resolveUoaSignInContext } from '../team-context.js'
 import { renewAgentConnectionGrant, type AgentGrantDeps } from './agent-connection-grant.js'
 import { replayableUoaIdentity } from './agent-credential.js'
-import { admitAgentTeam, agentConnectionTeams, type AgentConnectionTeam } from './agent-teams.js'
+import { admitAgentTeam, agentConnectionTeams, standingTeamIdentity, type AgentConnectionTeam } from './agent-teams.js'
 import type { RouteDeps } from '../../routes/types.js'
 
 export class TeamDirectoryError extends Error {
@@ -65,7 +65,7 @@ export const standingTeams = async (
       }
       dynamic.push({ standing: true, name: team.name, teamId: team.teamId, projectId: '',
         home: team.teamId === identity.teamId && team.organizationId === identity.organizationId,
-        uoaIdentity: { ...identity, organizationId: team.organizationId, teamId: team.teamId } })
+        uoaIdentity: standingTeamIdentity(identity, team.organizationId, team.teamId) })
     }
     await recordReach(prisma, credential, reached)
     const explicit = (await agentConnectionTeams(prisma, credential, displayNames)).filter(team =>
@@ -113,7 +113,7 @@ export async function standingPathTeam(prisma: PrismaClient, credential: AgentAc
       const team = { home: credential.teamId === row.id, name: id, publicId: id, projectId: row.projectId }
       return [...(captured ? [{ ...team, teamId: row.id, uoaIdentity: captured }] : []),
         { ...team, standing: true, teamId: id,
-          uoaIdentity: { ...identity, teamId: id, organizationId: row.externalOrgId } }]
+          uoaIdentity: standingTeamIdentity(identity, row.externalOrgId, id) }]
     }
   }
   if (!identity && !z.string().uuid().safeParse(id).success) return []

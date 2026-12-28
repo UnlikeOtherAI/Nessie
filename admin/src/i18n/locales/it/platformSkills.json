@@ -42,7 +42,7 @@
     "authorityTitle": "Gestione della piattaforma",
     "authority": "Solo i superutenti della piattaforma possono creare, modificare o pubblicare queste competenze.",
     "publishTitle": "Pubblica quando è pronto",
-    "publish": "Il salvataggio conserva una nuova versione da verificare. La pubblicazione rende disponibili agli agenti tutti i documenti e i dettagli attuali. La cronologia ripristina un documento precedente come nuova versione."
+    "publish": "Ogni documento ha una sola bozza, che si aggiorna a ogni salvataggio. Verifica la competenza, poi pubblica insieme tutti i documenti e i dettagli. Se ripristini una versione precedente, quella attuale rimane nella cronologia."
   },
   "author": {
     "user": "una persona",
@@ -116,6 +116,7 @@
   "readAtStartSkill": "Leggerla all’inizio di ogni attività: {{skill}}",
   "addedByNessie": "Aggiunta da Nessie",
   "agentConflict": "Qualcun altro ha modificato queste competenze. Gli interruttori ora mostrano ciò che è salvato.",
+  "recoveredText": "Le tue modifiche prima di ricaricare",
   "reloadLatest": "Ricarica l’ultima versione",
   "creating": "Creazione…",
   "detailRequired": "Una competenza ha bisogno di un nome e di una descrizione."

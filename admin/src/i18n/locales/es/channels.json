@@ -829,6 +829,7 @@
     "saving": "Guardando…",
     "saveSecretError": "No se pudo guardar este secreto.",
     "approvalGate": {
+      "skillChanged": "Esta habilidad ha cambiado. Comprueba la versión actual y vuelve a solicitar su publicación.",
       "document": {
         "published": "Se ha publicado la versión revisada.",
         "changed": "El documento ha cambiado o se ha trasladado. Esta aprobación no ha publicado nada. Se ha conservado cualquier versión publicada anteriormente.",

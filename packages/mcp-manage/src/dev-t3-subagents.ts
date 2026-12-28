@@ -28,16 +28,41 @@ const childRef = z.object({ projectId: wireId, threadId: wireId, parentThreadId:
 export const reviewerList = z.object({ projectId: wireId, nextCursor: z.number().int().nonnegative().safe().nullable(),
   threads: z.array(childRef.nullable().catch(null)).max(100) })
 export const reviewerActivity = z.object({
-  thread: childRef.extend({ archived: z.boolean(), settled: z.boolean(), movedTo: z.null().optional(),
+  hasMore: z.boolean(), nextPosition: z.number().int().nonnegative().safe().nullish(),
+  thread: childRef.extend({ archived: z.boolean(), settled: z.boolean(), movedTo: z.unknown().optional(),
     pendingRequestCount: z.number().int().nonnegative(), activeRunId: wireId.nullish(),
     latestRunId: wireId.nullish(), pendingBackgroundTasks: z.array(z.unknown()).nullish() }),
   items: z.array(z.object({ itemId: wireId, subagentId: wireId.nullish(), type: z.string(),
     sourceThreadId: wireId, visibility: z.string(), runId: wireId.nullish(), status: z.string() })).max(100),
 })
-type ReadActivity = (threadId: string, itemId?: string) => Promise<z.infer<typeof reviewerActivity>>
+type ReadActivity = (threadId: string, itemId?: string, after?: number) => Promise<z.infer<typeof reviewerActivity>>
 type Parent = { projectId: string; threadId: string; latestRunId?: string | null; childOrigins?: Set<string>
   activeRunId?: string | null; pendingBackgroundTasks?: boolean | null }
 type Child = z.infer<typeof childRef>
+
+export async function listReviewers(projectId: string,
+  read: (cursor: number, limit: number) => Promise<z.infer<typeof reviewerList>>, incomplete?: () => void) {
+  const listed: (Child | null)[] = []
+  let cursor = 0
+  while (listed.length < 100 && cursor < 100) {
+    const page = await read(cursor, 100 - listed.length).catch(() => null)
+    if (!page || page.projectId !== projectId) {
+      incomplete?.()
+      return listed
+    }
+    if (page.threads.includes(null)) incomplete?.()
+    listed.push(...page.threads)
+    if (page.nextCursor === null) return listed
+    if (page.nextCursor <= cursor || !page.threads.length) {
+      incomplete?.()
+      return listed
+    }
+    cursor = page.nextCursor
+  }
+  // Repeating a successful capped read cannot extend its coverage. Only
+  // transport and response failures need a fast retry. Never infer absence.
+  return listed
+}
 
 function directChild(parent: Parent, child: Child) {
   return child.projectId === parent.projectId && child.parentThreadId === parent.threadId
@@ -59,7 +84,7 @@ async function activeOrigin(read: ReadActivity, parent: Parent, child: Child) {
   const { thread, items } = await read(parent.threadId, itemId)
   if (thread.threadId !== parent.threadId || thread.projectId !== parent.projectId || thread.activeRunId !== runId
     || thread.latestRunId !== parent.latestRunId || thread.archived || thread.settled
-    || thread.pendingBackgroundTasks?.length) return false
+    || thread.movedTo != null || thread.pendingBackgroundTasks?.length) return false
   const [item] = items
   return items.length === 1 && item?.type === 'subagent' && item.runId === runId
     && item.itemId === itemId && item.subagentId === nodePrefix + command
@@ -67,19 +92,48 @@ async function activeOrigin(read: ReadActivity, parent: Parent, child: Child) {
     && ['running', 'waiting', 'pending'].includes(item.status)
 }
 
-export async function verifiedApprovalKeys(parent: Parent, listed: (Child | null)[], read: ReadActivity) {
+export async function verifiedApprovalKeys(parent: Parent, listed: (Child | null)[], read: ReadActivity,
+  incomplete?: () => void) {
   // A queued run has no authority over approvals in the active run.
   if (parent.activeRunId && parent.latestRunId !== parent.activeRunId && parent.pendingBackgroundTasks) return []
   const origins = parent.childOrigins
   const matching = listed.filter((c): c is Child => !!c && directChild(parent, c) && (origins
-    ? origins.has(fingerprint([c.threadId, parent.latestRunId])) : c.threadId.startsWith(threadPrefix))).slice(0, 8)
-  return (await Promise.all(matching.map(async child => {
+    ? origins.has(fingerprint([c.threadId, parent.latestRunId])) : c.threadId.startsWith(threadPrefix)))
+  return (await Promise.all(matching.slice(0, 8).map(async child => {
     if (!origins && !await activeOrigin(read, parent, child)) return []
-    const { thread: t, items } = await read(child.threadId)
-    if (t.threadId !== child.threadId || !directChild(parent, t) || !t.pendingRequestCount
-      || t.archived || t.settled) return []
-    return approvalKeys(t, items)
-  }).map(request => request.catch(() => [])))).flat()
+    let after: number | undefined
+    let run: string | null = null
+    const keys = new Set<string>()
+    for (let page = 0; page < 4; page++) {
+      const result = await read(child.threadId, undefined, after).catch(() => null)
+      if (!result) {
+        // An interrupted continuation cannot invalidate positive evidence
+        // already seen on this turn. A conflicting turn below does.
+        incomplete?.()
+        break
+      }
+      const { thread: t, items, hasMore, nextPosition } = result
+      if (t.threadId !== child.threadId || !directChild(parent, t)
+        || page && (t.activeRunId ?? null) !== run) {
+        incomplete?.()
+        return []
+      }
+      if (!t.pendingRequestCount || t.archived || t.settled || t.movedTo != null) return []
+      run = t.activeRunId ?? null
+      for (const key of approvalKeys(t, items)) keys.add(key)
+      if (!hasMore || keys.size >= t.pendingRequestCount) break
+      if (nextPosition == null || nextPosition <= (after ?? -1)) {
+        incomplete?.()
+        break
+      }
+      after = nextPosition
+    }
+    return [...keys]
+  }).map(request => request.catch(() => {
+    // Preserve positive results from other children without acknowledging an incomplete scan.
+    incomplete?.()
+    return []
+  })))).flat()
 }
 
 type ApprovalItem = { type: string; runId?: string | null; sourceThreadId: string; visibility: string

@@ -67,13 +67,18 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
     updatedAt: null as string | null, background: false, blocked: false, hasMore: false,
     position: null as number | null,
     childLists: 0, child: false, hideChild: false, runless: false, lost: false, link: undefined as string | undefined,
+    activity: false, failRead: false, failChild: false, noCard: false, openPr: false,
     childOrigin: undefined as string | undefined,
+    protectedType: 'secret_request' as 'secret_request' | 'approval_request',
+    beforeChildRead: undefined as undefined | (() => Promise<void>),
+    beforeClassification: undefined as undefined | (() => Promise<void>),
     question: null as string | null, protectedItem: null as string | null,
     classification: 'engineering' as 'engineering' | 'scope' | 'spend' | 'unknown' | 'error',
     model: 'fixture', refuseLaunch: false, questionToolActivity: false }
   const questionKey = (question: string) => createHash('sha256').update(question).digest('hex')
   const classificationInputs: unknown[] = []
   const classifier: DecisionModelClient = { evaluate: async input => {
+    await remote.beforeClassification?.()
     classificationInputs.push(input.state)
     if (remote.classification === 'error') throw new Error('Classifier unavailable')
     const choice = remote.classification
@@ -116,6 +121,10 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
       return response({ projectId: 'demo', nextCursor: null,
         threads: remote.child && !remote.hideChild ? [child, { ...child, threadId: 'fork', relationshipToParent: 'fork' }] : [] })
     }
+    if (name === 't3_thread_read' && args.threadId === child.threadId) {
+      if (remote.failChild) throw new Error('Reviewer read interrupted')
+      await remote.beforeChildRead?.()
+    }
     if (name === 't3_thread_read' && args.threadId === child.threadId) return response({
       thread: { ...child, status: 'running', archived: false, settled: false, pendingRequestCount: 2,
         activeRunId: remote.runless ? null : 'review', providerInstanceId: 'codex', model: 'fixture', updatedAt: at },
@@ -126,9 +135,11 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
       })), hasMore: false, nextPosition: null,
     })
     assert.equal(args.threadId, threadId)
+    if (name === 't3_thread_read' && remote.failRead) throw new Error('Read interrupted')
     if (name === 't3_thread_read') return response({
       thread: { threadId, projectId: 'demo', title: 'Coordinated writer', archived: remote.archived, settled: false,
         blockedOnThreadWait: remote.blocked, link: remote.link,
+        pullRequests: remote.openPr ? [{ url: 'https://github.com/example/demo/pull/10', state: 'open' }] : [],
         // A background command interrupts the quiet interval without proving a reviewer exists.
         pendingBackgroundTasks: [
           ...(remote.background ? [{ kind: 'command', taskId: 'background-command' }] : []),
@@ -144,7 +155,11 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
         startedAt: null, providerInstanceId: 'codex', model: 'fixture' }] : []),
         { runId: remote.latest, status: remote.active ? 'running' : remote.terminal,
         startedAt: at, providerInstanceId: 'codex', model: 'fixture' }] : [],
-      items: [...(remote.child && remote.active && !remote.runless
+      items: [...(remote.activity ? [{
+        sourceThreadId: threadId, itemId: 'checked', runId: remote.latest, visibility: 'local',
+        type: 'dynamic_tool', status: 'completed', text: null, title: null, textTruncated: false,
+        position: remote.position, updatedAt: at,
+      }] : []), ...(remote.child && remote.active && !remote.runless
         && args.itemId === 'turn-item:delegated-task:command%3Afixture' ? [{
         sourceThreadId: threadId, visibility: 'local', itemId: 'turn-item:delegated-task:command%3Afixture',
         subagentId: 'node:delegated-task:command%3Afixture', runId: remote.childOrigin ?? remote.latest,
@@ -164,7 +179,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
         text: JSON.stringify({ toolName: 'Read', input: { path: 'reference.md' } }, null, 2),
         textTruncated: false, updatedAt: at }] : []),
       ...(remote.protectedItem ? [{ sourceThreadId: threadId, itemId: remote.protectedItem, runId: remote.latest,
-        position: 1, visibility: 'local', status: 'pending', type: 'secret_request', title: null,
+        position: 1, visibility: 'local', status: 'pending', type: remote.protectedType, title: null,
         text: 'protected prompt text', textTruncated: false, updatedAt: at }] : [])],
       hasMore: remote.hasMore, nextPosition: remote.position,
     })
@@ -225,7 +240,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
   const check = (humanAuthority?: HumanAuthorityAdmission, real = false) => checkDevThreadRequest(prisma,
     { id: sessionId, workId: work.id, instanceId: env.instanceId!, triggerId },
     parent.mcpSecrets!.resolver, real ? createTicketWorkSeam(prisma, humanAuthority) : update(), connect, routes,
-    { ring, humanAuthority, classifier, realtimeTransport: ctx.realtimeTransport })
+    { ring, humanAuthority, classifier, realtimeTransport: remote.noCard ? undefined : ctx.realtimeTransport })
   const tool = (args: Record<string, unknown>) => runDevThread('dev_thread_coordinate', { ...args, sessionId }, ctx, connect, routes)
   const assign = async (role: string, model = role === 'design' ? 'claude-fable-5' : 'fixture-model',
     sourceDelegationIds?: string[]) => {

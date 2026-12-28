@@ -829,6 +829,7 @@
     "saving": "Salvataggio…",
     "saveSecretError": "Impossibile salvare questo segreto.",
     "approvalGate": {
+      "skillChanged": "Questa competenza è cambiata. Controlla la versione attuale e richiedi di nuovo la pubblicazione.",
       "document": {
         "published": "La versione verificata è stata pubblicata.",
         "changed": "Il documento è stato modificato o spostato. Questa approvazione non ha pubblicato nulla. È stata mantenuta l’eventuale versione pubblicata in precedenza.",

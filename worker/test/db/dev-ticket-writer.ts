@@ -270,6 +270,9 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   const { digest: computeDigest } = await import('../../src/run/dev-ticket-workspace.js')
   await prisma.devTicketWriter.update({ where: { id },
     data: { pendingTurn: legacyPending.requestKey, pendingDigest: computeDigest(legacyPending) } })
+  const pending = await recover()
+  assert.ok('pendingSend' in pending && pending.pendingSend)
+  assert.doesNotMatch(JSON.stringify(pending), new RegExp(legacyPending.requestKey))
   await send(legacyPending)
   const legacyTurn = await prisma.devTicketTurn.findUniqueOrThrow({ where: { writerId_requestKey: {
     writerId: id, requestKey: legacyPending.requestKey,

@@ -21,7 +21,8 @@
   "lifecycle": {
     "title": "Hur arbetet går från idé till verifierad release",
     "text": [
-      "En CTO-agent fungerar bäst när den följer en tydlig loop i stället för att hoppa rakt in i ändringar. Du styr produktriktning, riskabla sammanslagningar och långsiktiga regler; agenten sköter utforskning, implementation, kontroller och förberedelse av granskning."
+      "En CTO-agent fungerar bäst när den följer en tydlig loop i stället för att hoppa rakt in i ändringar. Du styr produktriktning, riskabla sammanslagningar och långsiktiga regler; agenten sköter utforskning, implementation, kontroller och förberedelse av granskning.",
+      "Ett ärende kan styra flera T3-sessioner. Andra ärenden kan följa deras status. Varje timme kontrollerar Nessie om pågående arbete är försenat eller om bekräftelser på avslutade sessioner saknas. En begäran om behörighet kan utlösa en tidigare kontroll. Anslutningens ägare måste godkänna skyddade åtgärder."
     ],
     "legend": [
       "<strong>Idé & granskning</strong>: stresstesta en grov förfrågan med korta, fokuserade frågor innan någon skriver kod.",

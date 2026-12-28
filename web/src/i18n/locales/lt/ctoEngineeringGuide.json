@@ -21,7 +21,8 @@
   "lifecycle": {
     "title": "Kaip darbas keliauja nuo idėjos iki patikrinto leidimo",
     "text": [
-      "CTO agentas geriausiai veikia, kai laikosi vieno aiškaus ciklo, užuot iš karto puolęs redaguoti kodo. Jūs išliekate atsakingi už produkto kryptį, rizikingus suliejimus ir ilgalaikes taisykles; agentas pasirūpina analize, įgyvendinimu, patikromis ir peržiūros paruošimu."
+      "CTO agentas geriausiai veikia, kai laikosi vieno aiškaus ciklo, užuot iš karto puolęs redaguoti kodo. Jūs išliekate atsakingi už produkto kryptį, rizikingus suliejimus ir ilgalaikes taisykles; agentas pasirūpina analize, įgyvendinimu, patikromis ir peržiūros paruošimu.",
+      "Viena užduotis gali valdyti kelis T3 seansus. Kitos užduotys gali stebėti jų būseną. Kas valandą „Nessie“ tikrina, ar nevėluoja vykdomi darbai ir ar netrūksta seansų užbaigimo patvirtinimų. Prašymas suteikti leidimą gali paankstinti patikrą. Apsaugotus veiksmus turi patvirtinti ryšio savininkas."
     ],
     "legend": [
       "<strong>Idėja ir klausimai</strong>: prieš kam nors pradedant rašyti kodą, patikrinkite pirminį prašymą trumpais, tiksliais klausimais.",

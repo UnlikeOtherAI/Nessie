@@ -25,8 +25,8 @@ export const platformSkillRecord = (row: PlatformSkill & { category: PlatformSki
 
 export const platformSkillDetailRecord = async (db: PrismaClient | Prisma.TransactionClient,
   row: PlatformSkill & { category: PlatformSkillCategory }) => {
-  const { digest, review } = await getPlatformSkillReview(db, row.id)
-  return { ...platformSkillRecord(row), currentDigest: digest, latestReview: review,
+  const { digest, review, hasUnpublishedChanges } = await getPlatformSkillReview(db, row.id)
+  return { ...platformSkillRecord(row), currentDigest: digest, latestReview: review, hasUnpublishedChanges,
     endorsed: row.endorsedDigest === digest }
 }
 export const platformVersionRecord = (row: PlatformSkillVersion) => PlatformSkillVersionSchema.parse({
@@ -109,34 +109,38 @@ export const authorizePublishedPlatformSkillMetadata = async (
 }
 
 /** No content cache: publication, deletion and revocation are rechecked for every chunk. */
-export const readPublishedPlatformSkill = async (prisma: PrismaClient, raw: unknown) => {
+export const readPublishedPlatformSkill = (prisma: PrismaClient, raw: unknown) =>
+  prisma.$transaction(async tx => (await readPlatformSkillReleasePage(tx, raw)).document)
+
+export const readPlatformSkillReleasePage = async (tx: Prisma.TransactionClient, raw: unknown) => {
   const input = ReadPlatformSkillSchema.parse(raw)
   const path = assertBundlePath(input.path)
-  return prisma.$transaction(async (tx) => {
-    const skill = await tx.platformSkill.findUnique({ where: { id: input.skillId } })
-    if (!skill?.publishedReleaseId) throw new PlatformSkillError(404, 'Published skill not found')
-    const release = await tx.platformSkillRelease.findFirst({
-      where: { id: input.releaseId ?? skill.publishedReleaseId, skillId: skill.id, revokedAt: null },
-    })
-    if (!release) throw new PlatformSkillError(404, 'Skill revision was revoked or is unavailable')
-    await assertPlatformSkillReleaseReview(tx, skill.slug, release)
-    const documents = releaseDocuments(release.documents)
-    const doc = documents[path]
-    if (!doc || (input.versionId && input.versionId !== doc.versionId)) {
-      throw new PlatformSkillError(404, 'Published reference revision not found in this skill')
-    }
-    const page = await tx.platformSkillPage.findFirst({
-      where: { id: doc.pageId, skillId: skill.id, kind: 'document', status: { not: 'archived' } }, select: { id: true },
-    })
-    if (!page) throw new PlatformSkillError(404, 'Skill reference was withdrawn')
-    const version = await tx.platformSkillVersion.findFirst({ where: { id: doc.versionId, pageId: page.id } })
-    if (!version) throw new PlatformSkillError(404, 'Published document revision not found')
-    return { skillId: skill.id, name: release.name, releaseId: release.id, path,
-      source: platformSkillSource(release.source), classification: releaseClassification(release),
-      versionId: version.id, versionNumber: version.versionNumber,
-      contentHash: createHash('sha256').update(version.body).digest('hex'),
-      references: platformSkillReferences({ path, body: version.body }), ...sliceDocumentRevision(version.body, input) }
+  const skill = await tx.platformSkill.findUnique({ where: { id: input.skillId } })
+  if (!skill?.publishedReleaseId) throw new PlatformSkillError(404, 'Published skill not found')
+  const release = await tx.platformSkillRelease.findFirst({
+    where: { id: input.releaseId ?? skill.publishedReleaseId, skillId: skill.id, revokedAt: null },
   })
+  if (!release) throw new PlatformSkillError(404, 'Skill revision was revoked or is unavailable')
+  await assertPlatformSkillReleaseReview(tx, skill.slug, release)
+  const documents = releaseDocuments(release.documents)
+  const doc = documents[path]
+  if (!doc || (input.versionId && input.versionId !== doc.versionId)) {
+    throw new PlatformSkillError(404, 'Published reference revision not found in this skill')
+  }
+  const page = await tx.platformSkillPage.findFirst({
+    where: { id: doc.pageId, skillId: skill.id, kind: 'document', status: { not: 'archived' } }, select: { id: true },
+  })
+  if (!page) throw new PlatformSkillError(404, 'Skill reference was withdrawn')
+  const version = await tx.platformSkillVersion.findFirst({ where: { id: doc.versionId, pageId: page.id } })
+  if (!version) throw new PlatformSkillError(404, 'Published document revision not found')
+  const document = { skillId: skill.id, name: release.name, releaseId: release.id, path,
+    source: platformSkillSource(release.source), classification: releaseClassification(release),
+    versionId: version.id, versionNumber: version.versionNumber,
+    contentHash: createHash('sha256').update(version.body).digest('hex'),
+    references: platformSkillReferences({ path, body: version.body }), ...sliceDocumentRevision(version.body, input) }
+  return { document, bundle: {
+    paths: Object.keys(documents).sort(), category: release.category, description: release.description,
+  } }
 }
 
 /** Durable context receipts remain admitted only while their exact release is live. */

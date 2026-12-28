@@ -71,7 +71,7 @@ const queueResult = z.object({ errors: z.array(z.unknown()).optional(), data: z.
 /** All paths are constructed from the workspace allowlist, immutable IDs and page numbers.
  * The only POST is a fixed, read-only GitHub GraphQL query. Do not pass through host URLs or text. */
 export async function readRepositoryFeedback(writer: TicketWriter, request: Request, options: {
-  stateOnly?: boolean; inlineCursor?: string | null; onRateLimit?: (until: Date) => void
+  stateOnly?: boolean; singlePull?: boolean; inlineCursor?: string | null; onRateLimit?: (until: Date) => void
 } = {})
   : Promise<RepositoryFeedbackSnapshot> {
   const route = writer.intent.repository
@@ -128,7 +128,7 @@ export async function readRepositoryFeedback(writer: TicketWriter, request: Requ
     queue: 'unknown', draft: first.draft ?? false, discussion: {}, checks: {}, incomplete: [] }
   // A writer can land a second repair PR from the same branch before the ticket closes.
   // Keep the original binding. A list entry alone never proves a merge or authorizes delivery.
-  if (github && first.merged && !writer.workUnitId) {
+  if (github && first.merged && !writer.workUnitId && !options.singlePull) {
     const query = new URLSearchParams({ state: 'closed', base: route.base, per_page: '10',
       head: liveRepository.full_name.split('/')[0] + ':' + writer.branch })
     const listed = await read(root + '/pulls?' + query).catch(() => undefined)

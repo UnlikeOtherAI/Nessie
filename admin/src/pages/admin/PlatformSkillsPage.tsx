@@ -48,6 +48,7 @@ export const PlatformSkillsPage = () => {
 const PlatformSkillsWorkspace = () => {
   const route = useParams()
   const help = useHelpRail('platform-skills')
+  const { t: storeText } = useTranslation('agentStore')
   const hosted = useNestedStageHosted()
   const {
     t, navigate, skillId, pageId, params, category, categoryId, search, status, categoriesOpen, setCategoriesOpen,
@@ -61,17 +62,19 @@ const PlatformSkillsWorkspace = () => {
   if (route.skillId && !skillId) return <div className="flex h-full flex-col"><ScreenHeader title={t('title')} />
     <div className="p-[var(--page-gutter)]"><FormError>{t('loadError')}</FormError></div></div>
 
-  const checkState = reviewQuery.data?.review?.state
+  const changed = Boolean(skill?.publishedReleaseId && skill.hasUnpublishedChanges)
+  const checkState = reviewQuery.data?.digest === skill?.currentDigest ? reviewQuery.data?.review?.state : undefined
   // The server decides again from the stored evidence; a blocked or oversized version stays refused there too.
   const canPublish = checkState === 'clean'
     || Boolean(skill?.endorsed && checkState && ['uncertain', 'unavailable'].includes(checkState))
   const publication = skill ? <div className="flex flex-wrap items-center gap-3">
-    <Pill tone={skill.publishedReleaseId ? 'success' : 'muted'}>{t(skill.publishedReleaseId
-      ? 'published' : 'draft')}</Pill>
+    <Pill tone={skill.publishedReleaseId && !changed ? 'success' : 'muted'}>
+      {changed ? storeText('templates.state.changes') : t(skill.publishedReleaseId ? 'published' : 'draft')}
+    </Pill>
     <span className="text-sm text-[color:var(--tx2)]">
       {t(skill.publishedReleaseId ? 'publishedHelp' : 'draftHelp')}</span>
     <span className="text-sm text-[color:var(--tx2)]" role="status">{t('checkStatus', {
-      status: t(`check.${reviewQuery.data?.review?.state ?? 'notChecked'}`) })}</span>
+      status: t(`check.${checkState ?? 'notChecked'}`) })}</span>
     <SkillClassification value={skill.origin === 'nessie' ? 'nessie_made' : skill.endorsed ? 'nessie_approved'
       : reviewQuery.data?.review?.state === 'clean' ? 'checked' : 'public_unverified'} />
   </div> : null
@@ -222,6 +225,7 @@ const PlatformSkillsWorkspace = () => {
       {editing ? <QueryState errorLabel={t('loadError')} loadingLabel={t('loading')}
         query={pageId ? pageQuery : skillQuery}>{() => <PageEditor bodyFormat="markdown" createAction="save"
           draftIdentity={editorDraftIdentity}
+          revisionGuard={{ changed: t('conflict'), reload: t('reloadLatest'), recovered: t('recoveredText') }}
           editorTitle={page?.kind === 'folder' ? t('editFolder') : undefined}
           errorMessage={message} submissionError={error}
           initialTitle={params.get('title') ?? 'instructions.md'} labelsEditable={false}

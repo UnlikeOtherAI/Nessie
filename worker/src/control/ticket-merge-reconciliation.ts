@@ -1,3 +1,8 @@
+import { projectTurn, withheldTurn } from '../run/dev-ticket-follow.js'
+import { canRecordMerge, moveSettlement, movedTurn } from '../run/dev-ticket-record-merge.js'
+import { identity, idlePage, pendingRun, pullLinks } from '../run/dev-ticket-import-proof.js'
+import { publisher } from '../run/dev-ticket-pull-request.js'
+import { verifiedTicketMerge } from '../run/dev-ticket-linked-pulls.js'
 import { settlementBeforeDone } from './ticket-session-check.js'
 import { physicalT3OrganizePolicy } from '@nessie/executor-manage'
 import { t3TurnBusy, type devT3Connection, type SecretResolver } from '@nessie/mcp-manage'
@@ -8,7 +13,8 @@ import { writerPullRequestUrl } from '../run/repository-feedback-changes.js'
 import { deliveryReceipt, wakeTicketNow } from '../run/ticket-work-delivery.js'
 import { goalAllowsTicketWake } from './ticket-work-run.js'
 import type { WorkspaceReader } from '../run/dev-ticket-workspace.js'
-import { stateSchema, type FeedbackState } from './repository-feedback-records.js'
+import { mergedWriterTarget } from './verified-writer-merge.js'
+import type { FeedbackState } from './repository-feedback-records.js'
 
 /** A pending ticket comment blocks automatic sends to the writer, but a new conflict
  * still needs a decision from the ticket agent. Never treat it as a human answer. */
@@ -77,7 +83,7 @@ export async function reconcileMergedTicket(tx: Prisma.TransactionClient, writer
 /** Settle only the idle, still-bound writer. A lost response is read back on the next sweep.
  * The usual archive/withdrawal path owns the final release, including outstanding delivery leases. */
 export async function settleMergedWriter(db: PrismaClient, writer: TicketWriter, link: DevThreadLink,
-  resolver: SecretResolver, connect: typeof devT3Connection, routes: WorkspaceReader) {
+  resolver: SecretResolver, connect: typeof devT3Connection, routes: WorkspaceReader, host = publisher) {
   const threadId = link.threadId
   if (!threadId) return false
   const retired = Boolean(writer.releasedAt && writer.withdrawnAt)
@@ -97,15 +103,35 @@ export async function settleMergedWriter(db: PrismaClient, writer: TicketWriter,
       await endedWriter(tx, writer, link)
       await currentWorkspace(tx, writer, link, routes)
     } else await currentWriter(tx, writer, link, routes, true)
-    const read = async () => (await client.read(threadId, { limit: 1 }, 50, 4000)).thread
-    const thread = await read()
-    if (thread.movedTo || thread.projectId !== writer.intent.t3ProjectId || t3TurnBusy(thread)
+    const read = () => client.read(threadId, { limit: 1 }, 50, 4000)
+    const page = await read()
+    const { thread } = page
+    if (pendingRun(page) || thread.movedTo || thread.projectId !== writer.intent.t3ProjectId || t3TurnBusy(thread)
       || thread.latestRunId !== writer.lastRunId || thread.branch !== writer.branch
       || !thread.worktreePath || thread.worktreePath !== writer.worktree) return false
     if (retired && !thread.archived) return false
+    const recovered = movedTurn(writer)
+      || (writer.lastRunId != null && writer.intent.recoveredMergeRun === writer.lastRunId)
+    if (!thread.settled && !recovered && await withheldTurn(tx, writer, link)) return false
+    if (recovered && !thread.settled) {
+      if (!writer.prNumber || !current.head || !idlePage(page)
+        || await canRecordMerge(tx, writer) !== triggerId) return false
+      if (!await projectTurn(tx, writer) && (!movedTurn(writer)
+        || writer.intent.approvedMoveSettlement !== moveSettlement(writer, link, page,
+          writer.prNumber, current.head, sha))) return false
+      const route = await currentWorkspace(tx, writer, link, routes)
+      try {
+        const verified = await verifiedTicketMerge(writer, thread.pullRequests ?? [], await host(route), current.head)
+        if (verified.mergeCommit !== sha) return false
+      } catch { return false }
+      const fresh = await read()
+      if (fresh.thread.settled || !idlePage(fresh) || identity(fresh.thread) !== identity(thread)
+        || pullLinks(fresh.thread) !== pullLinks(thread)) return false
+    }
     if (!thread.settled) await client.organizeThread(threadId, { action: 'settle' })
-    const after = await read()
-    if (!after.settled || after.movedTo || t3TurnBusy(after)
+    const observed = await read()
+    const after = observed.thread
+    if (pendingRun(observed) || !after.settled || after.movedTo || t3TurnBusy(after)
       || after.latestRunId !== writer.lastRunId || after.projectId !== writer.intent.t3ProjectId) return false
     const recorded = await tx.$executeRaw`UPDATE dev_ticket_writers
       SET feedback_state = feedback_state || jsonb_build_object('settledMerge', ${sha}::text)
@@ -116,31 +142,4 @@ export async function settleMergedWriter(db: PrismaClient, writer: TicketWriter,
     data: { withdrawnAt: new Date(), checkedAt: null } })
     return changed.count === 1
   }, { timeout: 30_000 })
-}
-
-export async function mergedWriterTarget(tx: Prisma.TransactionClient, writer: TicketWriter, link: DevThreadLink,
-  imported = false) {
-  const threadId = link.threadId
-  if (!threadId || !writer.prNumber || writer.workUnitId || writer.pendingTurn || writer.publication) return
-  const retired = Boolean(writer.releasedAt && writer.withdrawnAt)
-  if (writer.id !== link.id || writer.sessionId !== threadId || writer.intent.environmentId !== link.environmentId
-  || writer.intent.t3ProjectId !== link.remoteProjectId || writer.teamId !== link.teamId
-  || writer.organizationId !== link.organizationId || writer.projectId !== link.projectId
-  || writer.taskId !== link.taskId || writer.agentId !== link.agentId) return
-
-  const row = await tx.devTicketWriter.findFirst({ where: { id: writer.id, pendingTurn: null,
-    releasedAt: retired ? { not: null } : null, withdrawnAt: retired ? { not: null } : null,
-    sessionId: threadId, prNumber: writer.prNumber, lastRunId: writer.lastRunId },
-    select: { feedbackState: true } })
-  const state = stateSchema.safeParse(row?.feedbackState).data
-  if (!state?.mergeWake || (state.settledMerge === state.mergeWake) !== imported || state.outbox
-    || state.status !== 'confirmed' || state.snapshot?.state !== 'merged'
-    || state.snapshot.mergeCommit !== state.mergeWake) return
-  const work = await tx.agentTicketWork.findFirst({ where: { id: writer.workId, status: 'active', endedAt: null,
-    taskId: writer.taskId, projectId: writer.projectId, agentId: writer.agentId, lastPrState: 'MERGED',
-    pullRequestUrl: writerPullRequestUrl(writer) }, select: { deliveryReceipt: true, triggerId: true } })
-  const gate = deliveryReceipt.parse(work?.deliveryReceipt ?? {})
-  if (work?.triggerId && !gate.hold && !gate.deliveryPolicy) {
-    return { triggerId: work.triggerId, sha: state.mergeWake }
-  }
 }

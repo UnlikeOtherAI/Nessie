@@ -152,6 +152,14 @@ export function buildLocalTestPlan(
     });
   }
 
+  // A cached build restores dist, but the Computer tests also open the pinned source archive.
+  if (scope.affectedPackages.some(name => name === '@nessie/t3-session-source' || name === '@nessie/executor')) {
+    steps.push({
+      kind: 'test-input', id: 'prepare:t3-session-source', cwd: '.',
+      command: 'pnpm --filter @nessie/t3-session-source run prepare:engine',
+    });
+  }
+
   for (const pkgName of scope.affectedPackages) {
     if (pkgName === '@nessie/admin' || pkgName === '@nessie/worker' || pkgName === '@nessie/api') continue;
     const pkg = ws.byName.get(pkgName);
@@ -247,38 +255,18 @@ export function buildLocalTestPlan(
     }
   }
 
-  for (const componentId of scope.affectedWorkerUnitComponents) {
-    steps.push({
-      kind: 'worker-unit-component',
-      id: `worker:${componentId}`,
-      package: '@nessie/worker',
-      component: componentId,
-      cwd: '.',
-      command: `node worker/scripts/run-worker-component.mjs ${componentId}`,
-    });
-  }
-
-  // Shared-Postgres poller safety: @nessie/worker DB components must finish before any @nessie/api component starts.
-  for (const componentId of scope.affectedWorkerDbComponents) {
-    steps.push({
-      kind: 'worker-db-component',
-      id: `worker:${componentId}`,
-      package: '@nessie/worker',
-      component: componentId,
-      cwd: '.',
-      command: `node worker/scripts/run-worker-component.mjs ${componentId}`,
-    });
-  }
-
-  for (const componentId of scope.affectedApiComponents) {
-    steps.push({
-      kind: 'api-component',
-      id: `api:${componentId}`,
-      package: '@nessie/api',
-      component: componentId,
-      cwd: '.',
-      command: `node api/scripts/run-api-component.mjs ${componentId}`,
-    });
+  // Shared Postgres requires all worker DB suites to finish before the API runs.
+  for (const [pkg, kind, components] of [
+    ['worker', 'worker-unit-component', scope.affectedWorkerUnitComponents],
+    ['worker', 'worker-db-component', scope.affectedWorkerDbComponents],
+    ['api', 'api-component', scope.affectedApiComponents],
+  ]) {
+    for (const component of components) {
+      steps.push({
+        kind, id: `${pkg}:${component}`, package: `@nessie/${pkg}`, component, cwd: '.',
+        command: `node ${pkg}/scripts/run-${pkg}-component.mjs ${component}`,
+      });
+    }
   }
 
   return {

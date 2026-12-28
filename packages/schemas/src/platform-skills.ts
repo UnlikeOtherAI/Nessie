@@ -52,6 +52,7 @@ export const ReadPlatformSkillSchema = z.object({
 })
 
 export const PlatformSkillVersionSchema = z.object({
+  activeDraft: z.boolean().optional(),
   id: z.string().uuid(), pageId: z.string().uuid(), versionNumber: z.number().int(), body: z.string(),
   changeComment: z.string().nullable(), authorType: z.enum(['user', 'service']), authorId: z.string(), createdAt: z.string(),
 })
@@ -60,6 +61,7 @@ export const PlatformSkillSchema = CreatePlatformSkillSchema.extend({
   category: z.string(), categoryId: z.string().uuid(), origin: CatalogContentOriginSchema,
   source: CatalogSourceSchema.nullable(), defaultLoadMode: z.enum(['available', 'always']).nullable(),
   endorsed: z.boolean().default(false),
+  hasUnpublishedChanges: z.boolean().optional(),
   currentDigest: z.string().nullable(), latestReview: CatalogContentReviewSchema.nullable(),
   createdAt: z.string(), updatedAt: z.string(),
 })

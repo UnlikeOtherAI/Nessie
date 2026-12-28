@@ -1,5 +1,6 @@
 import { publicThreadUrl, type DevT3Client } from '@nessie/mcp-manage'
 import { digest } from './dev-ticket-workspace.js'
+import { z } from 'zod'
 import { randomUUID } from 'node:crypto'
 import type { DevThreadLink, PrismaClient } from '@prisma/client'
 import { createApprovalRequestOnce, mayReviewTicketDecision } from '@nessie/team-admin'
@@ -12,6 +13,30 @@ import { childNoticePrefix, coordinationScope, lockedCoordination, validateCoord
   type CoordinationRow } from './dev-ticket-coordination.js'
 import type { TicketWriter } from './dev-ticket-writer.js'
 import type { WorkspaceReader } from './dev-ticket-workspace.js'
+
+export async function deliveredDecisionCards(prisma: PrismaClient, writer: TicketWriter,
+  pending: { id: string; approvalId: string | null }[]) {
+  const scope = coordinationScope(writer)
+  const cards = pending.length ? await prisma.approvalRequest.findMany({ where: {
+    id: { in: pending.flatMap(i => i.approvalId ? [i.approvalId] : []) },
+    organizationId: scope.organizationId, teamId: scope.teamId, projectId: scope.projectId,
+    taskId: writer.taskId, action: APPROVAL_ACTIONS.ticketCodingDecision,
+  }, select: { id: true, context: true, requiredApproverUserId: true, userAlerts: { where: {
+    organizationId: scope.organizationId, messageId: { not: null },
+  }, select: { userId: true } } } }) : []
+  return new Set(cards.flatMap(card => {
+    const id = z.object({ itemId: z.string() }).safeParse(card.context).data?.itemId
+    return id && pending.some(i => i.id === id && i.approvalId === card.id)
+      && card.userAlerts.some(a => a.userId === card.requiredApproverUserId) ? [id] : []
+  }))
+}
+
+export async function missingPrivateNotice(prisma: PrismaClient, writer: TicketWriter) {
+  const pending = await prisma.devTicketCoordination.findMany({ where: {
+    ...coordinationScope(writer), kind: 'question', status: 'human', runId: writer.lastRunId,
+  }, select: { id: true, approvalId: true } })
+  return (await deliveredDecisionCards(prisma, writer, pending)).size !== pending.length
+}
 
 const decisionNotice = {
   'en-GB': 'Open the linked T3 Code session to review the pending decision.',
