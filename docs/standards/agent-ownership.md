@@ -53,7 +53,11 @@
   reading the agent's id as a person's sent the room's title star to a user
   favourite that could not exist. Conversation lists, search and single reads
   use the current agent name for the viewer's own automatically named private
-  or shared agent DM. Only the General thread takes its title from the room.
+  or shared agent DM. Global Search, channel directory search and
+  `nessie_channels_search` use the same name to match, rank and display
+  the room. They check agent entitlement separately from room membership
+  and keep the original channel destination. Only the General thread takes
+  its title from the room.
   A room with a custom slug keeps its label, and authored thread titles stay
   intact even when they match an earlier agent name. Deactivating its
   owner pauses only its triggers and records one aggregate audit transition;

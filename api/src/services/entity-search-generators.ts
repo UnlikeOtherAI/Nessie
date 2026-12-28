@@ -61,7 +61,7 @@ export const personSearchGenerators = async (
       : { notOffered: 'section_disabled' },
     message: createPersonMessageSearchGenerator(prisma, actor, deps.personDisplays),
     document: documentGenerator,
-    channel: createChannelSearchGenerator(prisma),
+    channel: createChannelSearchGenerator(prisma, actor),
     project: projects
       ? createProjectSearchGenerator(prisma, { isOrganizationAdmin: isAdminActor(actor) })
       : { notOffered: 'section_disabled' },

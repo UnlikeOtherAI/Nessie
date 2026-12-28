@@ -16,7 +16,7 @@
       "In the mobile app, tap <strong>More</strong> in the bottom navigation. The plus button is hidden while the menu is open.",
       "<strong>Personal Assistant</strong> in the left menu is your own assistant’s conversation. Ask your assistant to find someone in the team’s current member list.",
       "Each agent you talk to has its conversations under its name in the menu. <strong>New conversation</strong> starts another one.",
-      "In your own list of conversations with an agent, <strong>Ongoing</strong> sits above <strong>Chats</strong>. It holds the conversations that routines and ticket work post into. The agent’s main conversation is the one that carries the agent’s name. When the agent’s name changes, the main conversation shows the new name. Names you chose stay the same.",
+      "In your own list of conversations with an agent, <strong>Ongoing</strong> sits above <strong>Chats</strong>. It holds the conversations that routines and ticket work post into. The agent’s main conversation is the one that carries the agent’s name. When the agent’s name changes, the main conversation shows the new name. Names you chose stay the same. Search for the name shown to find the chat under Channels.",
       "On an agent’s page, <strong>Open conversation</strong>.",
       "To see older exchanges between agents, open <strong>Advanced</strong> → <strong>Activity</strong> on the agent’s page and choose <strong>Show more</strong>. If they don’t load, try again from the list.",
       "In a channel, type <strong>@</strong> and the agent’s name.",
