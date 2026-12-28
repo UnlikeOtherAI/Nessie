@@ -31,15 +31,15 @@ struct DevT3ThreadLabel: View {
     HStack(alignment: .top, spacing: NessieSpace.s8) {
       if let glyph, !glyph.isEmpty {
         Text(glyph).nessieText(.captionStrong, .ink)
-          .padding(.horizontal, NessieSpace.s4)
-          .frame(minWidth: NessieSize.avatarXs, minHeight: NessieSize.avatarXs)
+          .lineLimit(1).minimumScaleFactor(0.7)
+          .frame(width: NessieSize.avatarSm, height: NessieSize.avatarSm)
           .background(palette.surfaceRaised, in: .rect(cornerRadius: NessieRadius.sm))
           .accessibilityLabel(project)
       } else {
-        NessieAvatar(name: project, icon: project.isEmpty ? .folder : nil, size: .xs, shape: .tile)
+        NessieAvatar(name: project, icon: project.isEmpty ? .folder : nil, size: .sm, shape: .tile)
       }
       VStack(alignment: .leading, spacing: NessieSpace.s4) {
-        HStack(spacing: NessieSpace.s6) {
+        HStack(alignment: .top, spacing: NessieSpace.s6) {
           Text(title).nessieText(emphasized ? .bodyStrong : .body, .ink).lineLimit(2)
             .frame(maxWidth: .infinity, alignment: .leading)
           if !pinned.isEmpty { NessieIcon(.pin, size: .sm, role: .link, label: pinned) }
@@ -116,6 +116,8 @@ struct DevT3MenuRow: View {
 }
 
 struct DevT3Filters: View {
+  @Environment(\.nessiePalette) private var palette
+  @Environment(\.nessieLook) private var look
   let entry: MenuEntry
   let choose: (String, String) -> Void
   @State private var query: String?
@@ -133,8 +135,20 @@ struct DevT3Filters: View {
           NessieMenu(items: (command.items ?? []).map { item in
             NessieMenuItem(id: item.id, item.label, selected: item.icon == "check") { choose(item.id, "") }
           }) {
-            NessieChip(command.label, icon: command.icon == "folder" ? .folder : .computer)
-              .frame(minHeight: NessieSize.touchTarget)
+            let ink: NessieColorRole = look.isOpen ? .ink : .inkMuted
+            HStack(spacing: NessieSpace.s4) {
+              NessieIcon(command.icon == "folder" ? .folder : .computer, size: .sm, role: ink)
+              Text(command.label).nessieText(.label, ink).lineLimit(1)
+              NessieIcon(.chevronDown, size: .sm, role: ink)
+            }
+            .padding(.horizontal, NessieSpace.s12)
+            .frame(minHeight: NessieSize.controlCompact)
+            .background(look.isOpen ? .clear : palette.surfaceRaised, in: Capsule())
+            .overlay {
+              if look.isOpen { Capsule().strokeBorder(palette.border, lineWidth: NessieSize.borderWidth) }
+            }
+            .frame(minHeight: NessieSize.touchTarget)
+            .contentShape(Rectangle())
           }
         }
       }

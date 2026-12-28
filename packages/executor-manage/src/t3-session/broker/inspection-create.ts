@@ -12,6 +12,7 @@ import { t3RelayDigest } from './crypto.js'
 import { resolveT3InspectionRouting } from './inspection-routing.js'
 import { requireT3 } from './validation.js'
 import { requireUnrecordedT3Launch } from './launch-attempt.js'
+import { activeT3Relay } from './retire.js'
 
 /** The caller waits for nonexecuting proof before any command delivery exists.
  * The native writer allocates providerSessionId later during authorized original
@@ -45,7 +46,7 @@ export async function prepareT3BrokerExecution(deps: T3BrokerDeps, credential: T
         approvedAt: { not: null }, revokedAt: null, expiresAt: { gt: new Date() } }, select: { id: true }, take: 2 })
     requireT3(issuers.length === 1, 'T3_EXECUTION_ISSUER_UNAVAILABLE')
     const relays = await tx.executorT3Relay.count({ where: { executorId: request.executorId,
-      state: { in: ['queued', 'offered', 'responding'] }, expiresAt: { gt: new Date() } } })
+      ...activeT3Relay, expiresAt: { gt: new Date() } } })
     const pending = await tx.executorT3ExecutionInspection.count({ where: { executorId: request.executorId,
       revokedAt: null, expiresAt: { gt: new Date() } } })
     requireT3(relays + pending < T3_LANE_LIMITS.active, 'T3_LANE_CAPACITY')

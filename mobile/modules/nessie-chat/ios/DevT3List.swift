@@ -221,6 +221,20 @@ struct DevThreads: View {
   }
 }
 
+func devT3Status(_ status: String, startedAt: String) -> String {
+  let phases = ["approval", "input", "action", "request", "preparing", "working",
+                "waiting", "failed", "limited", "done", "woke"]
+  guard phases.contains(status) else { return "" }
+  var text = devText("t3Session.status." + status)
+  if status == "working", let started = DevTime.date(startedAt) {
+    let seconds = max(0, Int(Date().timeIntervalSince(started)))
+    let minutes = seconds / 60
+    text += " " + (seconds < 60 ? "\(seconds)s" : minutes < 60 ? "\(minutes)m"
+      : minutes % 60 == 0 ? "\(minutes / 60)h" : "\(minutes / 60)h \(minutes % 60)m")
+  }
+  return text
+}
+
 private struct DevCatalogRow: View {
   let api: ChatAPI
   let item: DevThread
@@ -231,17 +245,8 @@ private struct DevCatalogRow: View {
   let refresh: () -> Void
 
   private var state: String {
-    let phases = ["approval", "input", "action", "request", "preparing", "working",
-                  "waiting", "failed", "limited", "done", "woke"]
-    guard !slim, item.snoozedUntil == nil, phases.contains(item.status) else { return "" }
-    var text = devText("t3Session.status." + item.status)
-    if item.status == "working", let started = DevTime.date(item.row["workingStartedAt"].text) {
-      let seconds = max(0, Int(Date().timeIntervalSince(started)))
-      let minutes = seconds / 60
-      text += " " + (seconds < 60 ? "\(seconds)s" : minutes < 60 ? "\(minutes)m"
-        : minutes % 60 == 0 ? "\(minutes / 60)h" : "\(minutes / 60)h \(minutes % 60)m")
-    }
-    return text
+    guard !slim, item.snoozedUntil == nil else { return "" }
+    return devT3Status(item.status, startedAt: item.row["workingStartedAt"].text)
   }
 
   private var when: String {

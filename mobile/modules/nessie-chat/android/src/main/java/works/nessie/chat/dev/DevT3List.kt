@@ -226,6 +226,15 @@ internal fun devStatusTone(status: String) = when (status) {
     else -> null
 }
 
+internal fun devT3Status(session: PageSession, thread: JSONObject): String {
+    val status = thread.text("status").ifEmpty { if (thread.optBoolean("running")) "working" else "ready" }
+    if (devStatusTone(status) == null) return ""
+    return listOf(
+        session.dev("t3Session.status.$status"),
+        if (status == "working") devWorking(devInstant(thread.text("workingStartedAt"))) else "",
+    ).filter(String::isNotEmpty).joinToString(" ")
+}
+
 /** "Until Mon 09:00" for a snoozed session, the full date a week or more away. */
 private fun devWake(session: PageSession, wake: Instant): String {
     val far = Duration.between(Instant.now(), wake).toDays() >= 7
@@ -249,11 +258,7 @@ private fun DevT3Row(
     val icon = thread.obj("projectIcon")
     val glyph = icon.text("emoji").ifEmpty { icon.text("text") }.ifEmpty { thread.text("projectMonogram") }
     val wake = item.snoozedUntil
-    val tone = devStatusTone(item.status).takeIf { !shelf.slim && wake == null }
-    val status = if (tone == null) "" else listOf(
-        session.dev("t3Session.status.${item.status}"),
-        if (item.status == "working") devWorking(devInstant(thread.text("workingStartedAt"))) else "",
-    ).filter(String::isNotEmpty).joinToString(" ")
+    val status = if (shelf.slim || wake != null) "" else devT3Status(session, thread)
     Row(Modifier.fillMaxWidth().padding(horizontal = NessieSpace.s12), verticalAlignment = Alignment.CenterVertically) {
         NessiePressable({ session.open(item.target) }, Modifier.weight(1f)) {
             DevT3ThreadLabel(title, thread.text("projectTitle"), glyph, devDetails(computer, group),
