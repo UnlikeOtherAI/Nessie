@@ -128,7 +128,7 @@
     "intro": "Úsáid é seo nuair is gá meaisín a stopadh anois: tá sé uait ar ais, tá rud éigin ag dul amú, nó tá sé ar tí a bheith bogtha.",
     "steps": [
       "Oscail an meaisín ó <strong>Machines</strong>.",
-      "Brúigh <strong>Pause all work</strong> ag an mbarr agus roghnaigh <strong>For 1 hour</strong> (Ar feadh 1 uair an chloig), <strong>Until tomorrow at 08:00</strong> (Go dtí 08:00 amárach) nó <strong>Until I resume it</strong> (Go dtí go n-atosóidh mé é).",
+      "Brúigh <strong>Pause all work</strong> ag an mbarr agus roghnaigh <strong>For 1 hour</strong> (Ar feadh 1 uair an chloig), <strong>Until tomorrow at 08:00</strong> (Go dtí 08:00 amárach) nó <strong>Until I resume it</strong> (Go dtí go n-atosóidh mé é). Maireann sos uair an chloig 60 nóiméad fiú nuair a athraítear na cloig. Is de réir am áitiúil do ghléis a ríomhtar 08:00 amárach.",
       "Stopann céimeanna atá ar siúl. Coinnítear seisiúin agus a bhfillteáin. Deir an leathanach cé a chuir an meaisín ar sos agus go dtí cén uair, mar shampla “Marta paused all work on this machine until 7 Dec 2026, 11:00.” (Chuir Marta an obair ar fad ar an meaisín seo ar sos go dtí 7 Nollaig 2026, 11:00), taispeánann an meaisín <strong>Paused</strong> (Ar sos) ar Machines, agus taispeánann a thicéid <strong>Paused</strong> ar Work.",
       "Chun tosú arís, brúigh <strong>Resume work</strong> (Atosaigh an obair). Tagann deireadh le sos ama leis féin freisin."
     ],

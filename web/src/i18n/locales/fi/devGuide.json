@@ -128,7 +128,7 @@
     "intro": "Käytä tätä, kun koneen pitää pysähtyä heti: tarvitset sen takaisin, jokin menee vikaan tai sitä ollaan siirtämässä.",
     "steps": [
       "Avaa kone sivulta <strong>Koneet</strong>.",
-      "Paina ylhäällä <strong>Keskeytä kaikki työ</strong> ja valitse <strong>Tunniksi</strong>, <strong>Huomiseen klo 08.00 asti</strong> tai <strong>Kunnes jatkan</strong>.",
+      "Paina ylhäällä <strong>Keskeytä kaikki työ</strong> ja valitse <strong>Tunniksi</strong>, <strong>Huomiseen klo 08.00 asti</strong> tai <strong>Kunnes jatkan</strong>. Tunnin tauko kestää 60 minuuttia myös kelloja siirrettäessä. Huomisaamun klo 8 määräytyy laitteesi paikallisen ajan mukaan.",
       "Käynnissä olevat vaiheet pysähtyvät. Istunnot ja niiden kansiot säilyvät. Sivu kertoo, kuka keskeytti koneen ja mihin asti, esimerkiksi ”Marta keskeytti kaiken työn tällä koneella 7.12.2026 klo 11.00 asti.”, kone näkyy sivulla Koneet tilassa <strong>Keskeytetty</strong> ja sen tiketit sivulla Työ tilassa <strong>Keskeytetty</strong>.",
       "Aloita uudelleen painamalla <strong>Jatka työtä</strong>. Määräaikainen keskeytys päättyy myös itsestään."
     ],

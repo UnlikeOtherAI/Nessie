@@ -128,7 +128,7 @@
     "intro": "Použite to, keď sa stroj musí hneď zastaviť: potrebujete ho späť, niečo sa kazí alebo ho idete presunúť.",
     "steps": [
       "Otvorte stroj zo stránky <strong>Stroje</strong>.",
-      "Hore stlačte <strong>Pozastaviť všetku prácu</strong> a vyberte <strong>Na 1 hodinu</strong>, <strong>Do zajtra do 08:00</strong> alebo <strong>Kým prácu neobnovím</strong>.",
+      "Hore stlačte <strong>Pozastaviť všetku prácu</strong> a vyberte <strong>Na 1 hodinu</strong>, <strong>Do zajtra do 08:00</strong> alebo <strong>Kým prácu neobnovím</strong>. Hodinová prestávka trvá 60 minút aj pri zmene času. Zajtrajších 8:00 sa riadi miestnym časom vášho zariadenia.",
       "Bežiace kroky sa zastavia. Relácie a ich priečinky zostanú. Stránka uvádza, kto stroj pozastavil a dokedy, napríklad „Marta pozastavila všetku prácu na tomto stroji do 7. 12. 2026, 11:00.“, stroj má na stránke Stroje stav <strong>Pozastavené</strong> a jeho tikety majú na stránke Práca stav <strong>Pozastavené</strong>.",
       "Prácu znova spustíte tlačidlom <strong>Obnoviť prácu</strong>. Časovo obmedzené pozastavenie sa skončí aj samo."
     ],

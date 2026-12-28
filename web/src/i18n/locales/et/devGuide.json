@@ -128,7 +128,7 @@
     "intro": "Kasuta seda, kui masin peab kohe peatuma: vajad seda tagasi, midagi läheb valesti või seda hakatakse teisaldama.",
     "steps": [
       "Ava masin lehelt <strong>Machines</strong>.",
-      "Vajuta üleval <strong>Pause all work</strong> ja vali <strong>For 1 hour</strong> (1 tunniks), <strong>Until tomorrow at 08:00</strong> (Homme kella 08.00-ni) või <strong>Until I resume it</strong> (Kuni ma jätkan).",
+      "Vajuta üleval <strong>Pause all work</strong> ja vali <strong>For 1 hour</strong> (1 tunniks), <strong>Until tomorrow at 08:00</strong> (Homme kella 08.00-ni) või <strong>Until I resume it</strong> (Kuni ma jätkan). Tunnine paus kestab 60 minutit ka kellakeeramise ajal. Homme kell 08:00 tähendab sinu seadme kohalikku aega.",
       "Käimasolevad sammud peatuvad. Seansid ja nende kaustad jäävad alles. Leht ütleb, kes masina peatas ja kui kauaks, näiteks „Marta paused all work on this machine until 7 Dec 2026, 11:00.“ (Marta peatas selles masinas kogu töö kuni 7. dets 2026 kell 11.00), masin kuvatakse lehel Machines olekus <strong>Paused</strong> (Peatatud) ja selle piletid lehel Work olekus <strong>Paused</strong>.",
       "Uuesti alustamiseks vajuta <strong>Resume work</strong> (Jätka tööd). Tähtajaline peatamine lõpeb ka ise."
     ],

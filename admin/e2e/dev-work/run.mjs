@@ -3,7 +3,7 @@ import { mkdir } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { resolve } from 'node:path'
 
-import { checkAvailability } from './availability.mjs'
+import { checkAvailability, checkPauseDurations } from './availability.mjs'
 import { checkSessionRecovery } from './session-recovery.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
@@ -157,6 +157,9 @@ try {
   await page.waitForTimeout(300)
   assert.equal(await machine.inputValue(), '')
   await context.close()
+  const london = await browser.newContext({ locale: 'en-GB', timezoneId: 'Europe/London', viewport: { height: 900, width: 1280 } })
+  await checkPauseDurations(await london.newPage(), address(SCREENS.find(screen => screen.name === 'machine-availability'), 1280))
+  await london.close()
   console.log(`dev-work: pictures in ${output}`)
 } finally {
   await browser.close()

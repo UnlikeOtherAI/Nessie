@@ -128,7 +128,7 @@
     "intro": "Usalo quando una macchina deve fermarsi subito: ti serve di nuovo, qualcosa sta andando storto o sta per essere spostata.",
     "steps": [
       "Apri la macchina da <strong>Macchine</strong>.",
-      "Premi <strong>Metti in pausa tutto il lavoro</strong> in alto e scegli <strong>Per 1 ora</strong>, <strong>Fino a domani alle 08:00</strong> o <strong>Finché non lo riprendo</strong>.",
+      "Premi <strong>Metti in pausa tutto il lavoro</strong> in alto e scegli <strong>Per 1 ora</strong>, <strong>Fino a domani alle 08:00</strong> o <strong>Finché non lo riprendo</strong>. Una pausa di un’ora dura 60 minuti anche quando cambia l’ora. Per le 08:00 di domani vale l’ora locale del dispositivo.",
       "I passaggi in corso si fermano. Le sessioni e le relative cartelle vengono conservate. La pagina dice chi ha messo in pausa la macchina e fino a quando, per esempio «Marta ha messo in pausa tutto il lavoro su questa macchina fino al 7 dic 2026, 11:00.», la macchina risulta <strong>In pausa</strong> in Macchine e i suoi ticket risultano <strong>In pausa</strong> in Lavoro.",
       "Per ripartire, premi <strong>Riprendi lavoro</strong>. Una pausa a tempo termina anche da sola."
     ],

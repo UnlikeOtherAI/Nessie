@@ -1,5 +1,28 @@
 import assert from 'node:assert/strict'
 
+/** Run in Europe/London. At 01:30 BST the next 01:30 is one hour away. */
+export const checkPauseDurations = async (page, url) => {
+  await page.clock.setFixedTime(new Date('2026-10-25T00:30:00.000Z'))
+  await page.goto(url, { timeout: 120_000 })
+  const notice = page.getByTestId('dev-machine-paused')
+  const writes = []
+  for (const [choice, until] of [
+    ['For 1 hour', '2026-10-25T01:30:00.000Z'],
+    ['Until tomorrow at 08:00', '2026-10-26T08:00:00.000Z'],
+    ['Until I resume it', null],
+  ]) {
+    await page.getByRole('button', { name: 'Pause all work', exact: true }).click()
+    await page.getByRole('menuitem', { name: choice, exact: true }).click()
+    await notice.waitFor()
+    writes.push({ method: 'POST', body: { until } })
+    assert.deepEqual(await page.evaluate(() => window.pauseWrites), writes, choice)
+    await notice.getByRole('button', { name: 'Resume work' }).click()
+    await notice.waitFor({ state: 'detached' })
+    writes.push({ method: 'DELETE', body: null })
+    assert.deepEqual(await page.evaluate(() => window.pauseWrites), writes)
+  }
+}
+
 export const checkAvailability = async (page, url) => {
   const panel = page.getByTestId('dev-machine-availability')
   const builds = panel.getByRole('switch', { name: 'Builds may run on this machine' })

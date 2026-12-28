@@ -128,7 +128,7 @@
     "intro": "Utilisez cette fonction quand une machine doit s’arrêter tout de suite : vous en avez besoin, quelque chose tourne mal ou elle va être déplacée.",
     "steps": [
       "Ouvrez la machine depuis <strong>Machines</strong>.",
-      "Appuyez sur <strong>Mettre tout le travail en pause</strong> en haut et choisissez <strong>Pendant 1 heure</strong>, <strong>Jusqu’à demain à 08:00</strong> ou <strong>Jusqu’à ce que je le reprenne</strong>.",
+      "Appuyez sur <strong>Mettre tout le travail en pause</strong> en haut et choisissez <strong>Pendant 1 heure</strong>, <strong>Jusqu’à demain à 08:00</strong> ou <strong>Jusqu’à ce que je le reprenne</strong>. Une pause d’une heure dure 60 minutes, même lors du changement d’heure. Demain à 8 h correspond à l’heure locale de votre appareil.",
       "Les étapes en cours s’arrêtent. Les sessions et leurs dossiers sont conservés. La page indique qui a mis la machine en pause et jusqu’à quand, par exemple « Marta a mis tout le travail en pause sur cette machine jusqu’au 7 déc. 2026, 11:00. », la machine affiche <strong>En pause</strong> dans Machines et ses tickets affichent <strong>En pause</strong> dans Travail.",
       "Pour repartir, appuyez sur <strong>Reprendre le travail</strong>. Une pause à durée limitée se termine aussi d’elle-même."
     ],

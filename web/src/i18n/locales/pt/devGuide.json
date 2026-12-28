@@ -128,7 +128,7 @@
     "intro": "Use isto quando uma máquina tem de parar já: precisa dela de volta, algo está a correr mal ou vai ser mudada de sítio.",
     "steps": [
       "Abra a máquina a partir de <strong>Machines</strong>.",
-      "Carregue em <strong>Pause all work</strong> no topo e escolha <strong>For 1 hour</strong> (Durante 1 hora), <strong>Until tomorrow at 08:00</strong> (Até amanhã às 08:00) ou <strong>Until I resume it</strong> (Até eu retomar).",
+      "Carregue em <strong>Pause all work</strong> no topo e escolha <strong>For 1 hour</strong> (Durante 1 hora), <strong>Until tomorrow at 08:00</strong> (Até amanhã às 08:00) ou <strong>Until I resume it</strong> (Até eu retomar). Uma pausa de uma hora dura 60 minutos mesmo quando muda a hora. As 08:00 de amanhã seguem a hora local do dispositivo.",
       "Os passos em curso param. As sessões e as respetivas pastas são mantidas. A página diz quem pausou a máquina e até quando, por exemplo «Marta paused all work on this machine until 7 Dec 2026, 11:00.» (Marta pausou todo o trabalho nesta máquina até 7 de dezembro de 2026, 11:00), a máquina aparece como <strong>Paused</strong> (Em pausa) em Machines e os seus tickets aparecem como <strong>Paused</strong> em Work.",
       "Para recomeçar, carregue em <strong>Resume work</strong> (Retomar o trabalho). Uma pausa com prazo também termina sozinha."
     ],

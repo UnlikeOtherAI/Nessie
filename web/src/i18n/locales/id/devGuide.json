@@ -128,7 +128,7 @@
     "intro": "Gunakan ini saat mesin harus berhenti sekarang: Anda memerlukannya kembali, ada yang salah, atau mesin akan dipindahkan.",
     "steps": [
       "Buka mesin dari <strong>Mesin</strong>.",
-      "Tekan <strong>Jeda semua pekerjaan</strong> di bagian atas lalu pilih <strong>Selama 1 jam</strong>, <strong>Sampai besok pukul 08.00</strong>, atau <strong>Sampai saya lanjutkan</strong>.",
+      "Tekan <strong>Jeda semua pekerjaan</strong> di bagian atas lalu pilih <strong>Selama 1 jam</strong>, <strong>Sampai besok pukul 08.00</strong>, atau <strong>Sampai saya lanjutkan</strong>. Jeda satu jam berlangsung selama 60 menit meskipun jam bergeser karena perubahan waktu musiman. Pukul 08.00 besok mengacu pada waktu setempat di perangkat Anda.",
       "Langkah yang sedang berjalan berhenti. Sesi dan foldernya dipertahankan. Halaman menyebut siapa yang menjeda mesin dan sampai kapan, misalnya “Marta menjeda semua pekerjaan di mesin ini sampai 7 Des 2026, 11.00.”, mesin ditampilkan <strong>Dijeda</strong> di Mesin, dan tiketnya ditampilkan <strong>Dijeda</strong> di Pekerjaan.",
       "Untuk memulai lagi, tekan <strong>Lanjutkan pekerjaan</strong>. Jeda berwaktu juga berakhir sendiri."
     ],

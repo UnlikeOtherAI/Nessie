@@ -128,7 +128,7 @@
     "intro": "Folosiți asta când o mașină trebuie oprită imediat: aveți nevoie de ea, ceva merge prost sau urmează să fie mutată.",
     "steps": [
       "Deschideți mașina din <strong>Machines</strong>.",
-      "Apăsați sus <strong>Pause all work</strong> și alegeți <strong>For 1 hour</strong> (Pentru 1 oră), <strong>Until tomorrow at 08:00</strong> (Până mâine la 08:00) sau <strong>Until I resume it</strong> (Până îl reiau).",
+      "Apăsați sus <strong>Pause all work</strong> și alegeți <strong>For 1 hour</strong> (Pentru 1 oră), <strong>Until tomorrow at 08:00</strong> (Până mâine la 08:00) sau <strong>Until I resume it</strong> (Până îl reiau). O pauză de o oră durează 60 de minute chiar și la schimbarea orei. Ora 08:00 de mâine se raportează la ora locală a dispozitivului tău.",
       "Pașii în curs se opresc. Sesiunile și dosarele lor sunt păstrate. Pagina spune cine a pus mașina pe pauză și până când, de exemplu „Marta paused all work on this machine until 7 Dec 2026, 11:00.” (Marta a pus pe pauză tot lucrul de pe această mașină până la 7 decembrie 2026, 11:00), mașina apare ca <strong>Paused</strong> (Pe pauză) în Machines, iar tichetele ei apar ca <strong>Paused</strong> în Work.",
       "Pentru a porni din nou, apăsați <strong>Resume work</strong> (Reia lucrul). O pauză cu termen se încheie și de la sine."
     ],

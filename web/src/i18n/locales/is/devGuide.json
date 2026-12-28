@@ -128,7 +128,7 @@
     "intro": "Notaðu þetta þegar vél þarf að stöðvast núna: þú þarft hana aftur, eitthvað er að fara úrskeiðis eða það á að færa hana.",
     "steps": [
       "Opnaðu vélina úr <strong>Machines</strong>.",
-      "Ýttu á <strong>Pause all work</strong> efst og veldu <strong>For 1 hour</strong> (Í 1 klukkustund), <strong>Until tomorrow at 08:00</strong> (Til morguns kl. 08:00) eða <strong>Until I resume it</strong> (Þar til ég held áfram).",
+      "Ýttu á <strong>Pause all work</strong> efst og veldu <strong>For 1 hour</strong> (Í 1 klukkustund), <strong>Until tomorrow at 08:00</strong> (Til morguns kl. 08:00) eða <strong>Until I resume it</strong> (Þar til ég held áfram). Klukkustundarhlé varir í 60 mínútur jafnvel þegar klukkunni er breytt. Klukkan 08:00 á morgun miðast við staðartíma tækisins.",
       "Skref sem eru í gangi stöðvast. Lotur og möppur þeirra haldast. Síðan segir hver setti vélina í bið og hve lengi, til dæmis „Marta paused all work on this machine until 7 Dec 2026, 11:00.“ (Marta setti alla vinnu á þessari vél í bið til 7. des. 2026 kl. 11:00), vélin sýnir <strong>Paused</strong> (Í bið) á Machines og verkmiðar hennar sýna <strong>Paused</strong> á Work.",
       "Til að byrja aftur ýtirðu á <strong>Resume work</strong> (Halda vinnu áfram). Tímabundin bið endar líka af sjálfu sér."
     ],

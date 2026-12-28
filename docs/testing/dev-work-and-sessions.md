@@ -18,7 +18,11 @@ the T3 transport is simulated in the database tests.
   first-time doorway, the phone menu, a ticket working and needing you, a T3
   log, Machines with and without T3 Code, Availability and a paused machine at
   1280 and 390 px into `~/.nessie/testing/dev-work`, over mock data, and presses
-  a machine's switch, Pause all work, Resume and a ticket's machine. It opens
+  a machine's switch, Pause all work, Resume and a ticket's machine.
+  In the London clock-change case, choose each duration on the mock machine
+  at 01:30 BST on 25 October 2026. An hour ends at 01:30 GMT, tomorrow at
+  08:00 ends at 08:00 GMT on 26 October and a manual pause has no deadline.
+  Check the exact requests and resume once after each choice. The runner opens
   a malformed computer address directly on Sessions and checks the unavailable
   state before any session catalogue mounts. On Availability, `machines=retry`
   refuses the first read and `machines=missing` omits the machine from a

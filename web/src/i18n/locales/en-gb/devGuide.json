@@ -128,7 +128,7 @@
     "intro": "Use this when a machine must stop now: you need it back, something is going wrong, or it is about to be moved.",
     "steps": [
       "Open the machine from <strong>Machines</strong>.",
-      "Press <strong>Pause all work</strong> at the top and choose <strong>For 1 hour</strong>, <strong>Until tomorrow at 08:00</strong> or <strong>Until I resume it</strong>.",
+      "Press <strong>Pause all work</strong> at the top and choose <strong>For 1 hour</strong>, <strong>Until tomorrow at 08:00</strong> or <strong>Until I resume it</strong>. A one-hour pause lasts 60 minutes even when the clocks change. Tomorrow at 08:00 uses your device’s local time.",
       "Running steps stop. Sessions and their folders are kept. The page says who paused the machine and until when, for example “Marta paused all work on this machine until 7 Dec 2026, 11:00.”, the machine shows <strong>Paused</strong> on Machines, and its tickets show <strong>Paused</strong> on Work.",
       "To start again, press <strong>Resume work</strong>. A timed pause also ends by itself."
     ],

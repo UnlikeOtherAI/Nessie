@@ -128,7 +128,7 @@
     "intro": "Akkor használja, ha egy gépnek azonnal le kell állnia: vissza kell kapnia, valami elromlik, vagy éppen elköltöztetik.",
     "steps": [
       "Nyissa meg a gépet a <strong>Gépek</strong> oldalról.",
-      "Felül nyomja meg a <strong>Minden munka szüneteltetése</strong> gombot, és válassza az <strong>1 órára</strong>, a <strong>Holnap 08:00-ig</strong> vagy az <strong>Amíg folytatom</strong> lehetőséget.",
+      "Felül nyomja meg a <strong>Minden munka szüneteltetése</strong> gombot, és válassza az <strong>1 órára</strong>, a <strong>Holnap 08:00-ig</strong> vagy az <strong>Amíg folytatom</strong> lehetőséget. Az egyórás szünet óraátállításkor is 60 percig tart. A holnap reggel 8 óra az eszközöd helyi ideje szerint értendő.",
       "A futó lépések leállnak. A munkamenetek és mappáik megmaradnak. Az oldal megmutatja, ki és meddig szüneteltette a gépet, például: „Marta szüneteltetett minden munkát ezen a gépen 2026. dec. 7. 11:00-ig.”, a gép a Gépek oldalon <strong>Szüneteltetve</strong> állapotot mutat, a jegyei pedig a Munka oldalon <strong>Szüneteltetve</strong> állapotban vannak.",
       "Az újraindításhoz nyomja meg a <strong>Munka folytatása</strong> gombot. A határidős szüneteltetés magától is véget ér."
     ],

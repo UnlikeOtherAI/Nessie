@@ -128,7 +128,7 @@
     "intro": "Bruk dette når en maskin må stoppe nå: du trenger den tilbake, noe går galt, eller den skal flyttes.",
     "steps": [
       "Åpne maskinen fra <strong>Maskiner</strong>.",
-      "Trykk på <strong>Sett alt arbeid på pause</strong> øverst og velg <strong>I 1 time</strong>, <strong>Til i morgen kl. 08.00</strong> eller <strong>Til jeg gjenopptar det</strong>.",
+      "Trykk på <strong>Sett alt arbeid på pause</strong> øverst og velg <strong>I 1 time</strong>, <strong>Til i morgen kl. 08.00</strong> eller <strong>Til jeg gjenopptar det</strong>. En times pause varer i 60 minutter selv når klokken stilles. I morgen kl. 08.00 følger lokal tid på enheten din.",
       "Trinn som kjører, stoppes. Øktene og mappene deres beholdes. Siden sier hvem som satte maskinen på pause og hvor lenge, for eksempel «Marta har satt alt arbeid på denne maskinen på pause til 7. des. 2026, 11.00.», maskinen vises som <strong>Pauset</strong> i Maskiner, og sakene vises som <strong>Pauset</strong> i Arbeid.",
       "Trykk på <strong>Gjenoppta arbeidet</strong> for å starte igjen. En tidsbegrenset pause tar også slutt av seg selv."
     ],

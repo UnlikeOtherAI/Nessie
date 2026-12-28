@@ -128,7 +128,7 @@
     "intro": "Använd det när en maskin måste sluta nu: du behöver tillbaka den, något går fel eller den ska flyttas.",
     "steps": [
       "Öppna maskinen från <strong>Maskiner</strong>.",
-      "Tryck på <strong>Pausa allt arbete</strong> längst upp och välj <strong>I 1 timme</strong>, <strong>Till i morgon kl. 08.00</strong> eller <strong>Tills jag återupptar det</strong>.",
+      "Tryck på <strong>Pausa allt arbete</strong> längst upp och välj <strong>I 1 timme</strong>, <strong>Till i morgon kl. 08.00</strong> eller <strong>Tills jag återupptar det</strong>. En timmes paus varar i 60 minuter även när klockan ställs om. I morgon kl. 08.00 avser den lokala tiden på din enhet.",
       "Pågående steg stoppas. Sessionerna och deras mappar behålls. Sidan säger vem som pausade maskinen och till när, till exempel ”Marta har pausat allt arbete på den här maskinen till 7 dec. 2026 11.00.”, maskinen visas som <strong>Pausad</strong> under Maskiner och dess ärenden visas som <strong>Pausad</strong> under Arbete.",
       "Tryck på <strong>Återuppta arbetet</strong> för att börja igen. En tidsbegränsad paus tar också slut av sig själv."
     ],

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Pause a machine for one hour when the clocks go back",
+  "changes": [
+    "In Dev on the web, choosing For 1 hour now pauses work for 60 minutes even when the clock repeats an hour. Until tomorrow at 08:00 still uses local time."
+  ]
+}

@@ -128,7 +128,7 @@
     "intro": "Úsalo cuando una máquina deba parar ya: la necesitas de vuelta, algo va mal o la vas a mover.",
     "steps": [
       "Abre la máquina desde <strong>Máquinas</strong>.",
-      "Pulsa <strong>Pausar todo el trabajo</strong> arriba y elige <strong>Durante 1 hora</strong>, <strong>Hasta mañana a las 08:00</strong> o <strong>Hasta que lo reanude yo</strong>.",
+      "Pulsa <strong>Pausar todo el trabajo</strong> arriba y elige <strong>Durante 1 hora</strong>, <strong>Hasta mañana a las 08:00</strong> o <strong>Hasta que lo reanude yo</strong>. Una pausa de una hora dura 60 minutos incluso cuando cambia la hora. Las 08:00 de mañana se calculan según la hora local de tu dispositivo.",
       "Los pasos en curso se detienen. Las sesiones y sus carpetas se conservan. La página indica quién ha pausado la máquina y hasta cuándo, por ejemplo «Marta ha pausado todo el trabajo en esta máquina hasta 7 dic 2026, 11:00.», la máquina aparece como <strong>En pausa</strong> en Máquinas y sus tickets aparecen como <strong>En pausa</strong> en Trabajo.",
       "Para volver a empezar, pulsa <strong>Reanudar el trabajo</strong>. Una pausa con hora de fin también termina sola."
     ],
