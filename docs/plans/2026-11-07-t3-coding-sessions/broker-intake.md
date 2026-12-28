@@ -520,13 +520,18 @@ private owner, whole-source grant, actor/agent, source, operation and initiation
 It does not renew the reference, inspection or graph, and inspection authority
 cannot project a result or execute effects.
 
-`T3LaunchReconciliation` distinguishes `outcome:'terminal'` with an already
-projected original launch reply from `outcome:'unknown'` with safe receipt
-evidence or null. Terminal readback requires an unacknowledged final mailbox,
+`T3LaunchReconciliation` returns `outcome:'terminal'` with a projected original
+launch reply, `outcome:'unknown'` with optional receipt evidence, or
+`outcome:'not_dispatched'` for an expired inspection with no graph, delivery,
+relay or command receipt. The last outcome permits a new command ID while the
+old inspection stays as the original command's fence. Terminal readback requires a final mailbox,
 exact saved reader/command/correlation/HMAC/delivery and a separately restored
 normal operation admission, live runtime and canonical result projection.
-Acknowledgement erases replies; neither admission nor `provider_observed` receipt
-metadata reconstructs one. Unknown never licenses fresh execution. A separate
+MCP launch acknowledgement or disconnect after a final frame closes the mailbox
+and clears delivery payloads. The encrypted request and final reply count
+towards the existing buffer cap and expire at the original mailbox deadline.
+Admission and `provider_observed` receipt metadata cannot reconstruct a reply.
+Unknown outcomes require reconciliation with the same command ID. A separate
 `getThreadProjection` suggestion is present only when the original input names
 a thread, needs its own read admission, and does not prove command completion.
 

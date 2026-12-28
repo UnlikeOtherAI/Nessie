@@ -5,8 +5,36 @@ import { t3BrokerFixture } from './t3-broker.fixture.js'
 import { lockExecutorConnection } from '../src/executor-daemon-proof.js'
 import { readT3LaunchAttempt, requireUnrecordedT3Launch } from '../src/t3-session/broker/launch-attempt.js'
 import { expireT3Deliveries } from '../src/t3-session/receipts/expiry.js'
+import { acknowledgeT3RelayFrame, cancelT3Relay } from '../src/t3-session/broker/reader.js'
+import type { T3BrokerDeps } from '../src/t3-session/broker/exchange.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
+
+databaseTest('launch mailbox survives acknowledgement or caller disconnect until its original expiry', async t => {
+  const f = await t3BrokerFixture(t)
+  const deps = { prisma: f.prisma } as T3BrokerDeps
+  for (const disconnect of [false, true]) {
+    const offered = await f.offer()
+    const identity = { executorId: f.executorId, environmentId: f.environmentId,
+      commandId: offered.delivery.commandId, correlationId: offered.delivery.correlationId }
+    const relay = await f.prisma.executorT3Relay.create({ data: { ...identity, readerId: randomUUID(),
+      connectionEpoch: 1n, runtimeGeneration: 'runtime:1', stream: false, final: true, state: 'responding',
+      requestCiphertext: 'fixture-request', responseCiphertext: 'fixture-response', responseBytes: 16,
+      responseOrdinal: 1, authorityReference: { fixture: 'not-authority' },
+      requestDigest: 'hmac-sha256:' + 'a'.repeat(64), fingerprintKeyVersion: 'fixture',
+      expiresAt: new Date(Date.now() + 60_000) } })
+    if (disconnect) await cancelT3Relay(deps, relay, true)
+    else await acknowledgeT3RelayFrame(deps, relay, 1, true)
+    const attempt = await f.prisma.$transaction(tx => readT3LaunchAttempt(tx, identity))
+    assert.equal(attempt.relay?.state, 'complete')
+    assert.equal(attempt.relay?.acknowledgedOrdinal, 1)
+    assert.equal(attempt.relay?.requestCiphertext, relay.requestCiphertext)
+    assert.equal(attempt.relay?.responseCiphertext, relay.responseCiphertext)
+    assert.equal(attempt.relay?.responseBytes, relay.responseBytes)
+    assert.deepEqual(attempt.relay?.expiresAt, relay.expiresAt)
+    assert.equal(attempt.delivery?.payloadCiphertext, null)
+  }
+})
 
 // Real storage fence only. No test-supplied callback or forged admission stands
 // in for positive UOA/tool/source/result authorization.

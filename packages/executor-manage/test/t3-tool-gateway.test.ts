@@ -148,10 +148,20 @@ test('launch uses original codec, execute policy and complete original target ex
   ]) assert.throws(() => decodeExecutorT3ToolInput(launchOperation, invalid), /T3_TOOL_INPUT_REJECTED/)
 })
 
-test('recorded launch serialization preserves unknown evidence and status reads without claiming completion', () => {
+test('recorded launch serialization distinguishes an expired inspection from unknown execution', () => {
   const decoded = snapshotT3ToolRequest(launchOperation,
     decodeExecutorT3ToolInput(launchOperation, launchArgs()), routing)
   assert.ok(decoded.method === 'orchestration.launchThread')
+  assert.ok(decoded.commandId)
+  const expired = t3LaunchReconciliationToolResult({ outcome: 'not_dispatched',
+    reason: 'inspection_expired', retry: 'start_new_command',
+    commandId: decoded.commandId, correlationId: decoded.correlationId })
+  assert.equal(expired.isError, true)
+  assert.deepEqual(JSON.parse(expired.content[0]!.text), {
+    error: 'CODING_SESSION_INSPECTION_EXPIRED', outcome: 'not_dispatched',
+    reason: 'inspection_expired', retry: 'start_new_command',
+    commandId: decoded.commandId, correlationId: decoded.correlationId,
+  })
   const evidence = { state: 'provider_observed' as const, sourceSequence: '9007199254740991',
     providerObservationRef: 'provider:observation/原文' }
   for (const unknown of [unknownT3Launch(decoded, 'pending', evidence),
