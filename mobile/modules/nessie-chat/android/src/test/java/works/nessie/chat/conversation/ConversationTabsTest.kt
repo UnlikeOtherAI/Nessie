@@ -1,9 +1,25 @@
 package works.nessie.chat
 
+import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
 
 class ConversationTabsTest {
+    @Test fun completedTriggersKeepTheirOwnOutcomesAcrossOverlappingPages() {
+        fun row(id: String, outcome: String) =
+            JSONObject().put("trigger", JSONObject().put("id", id)).put("lastOutcome", outcome)
+        val one = row("a", "succeeded")
+        val two = row("b", "failed")
+        val three = row("c", "cancelled")
+        val first = Feed(listOf(one, two), "older", 3).after(emptyList(), ::completedTriggerId)
+        assertEquals(listOf(one, two), first.items)
+        val updated = row("b", "succeeded")
+        val next = Feed(listOf(updated, three), null, 3).after(first.items, ::completedTriggerId)
+        assertEquals(listOf(one, updated, three), next.items)
+        assertEquals(listOf("a", "b", "c"), next.items.map(::completedTriggerId))
+        assertNull(next.next)
+    }
+
     @Test fun anEmptyPageStillLeadsToOlderConversationsAndExchanges() {
         assertEquals(ConversationResults.Pending, conversationResults(false, false, "", true))
         assertEquals(ConversationResults.Pending, conversationResults(false, false, "older", false))

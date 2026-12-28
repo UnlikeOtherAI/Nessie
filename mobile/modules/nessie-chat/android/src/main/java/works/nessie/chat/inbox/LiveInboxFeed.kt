@@ -30,7 +30,7 @@ internal data class LiveInboxFeed(val read: Read<Feed>, val page: Feed, val load
 internal fun liveInboxFeed(
     session: PageSession, kind: InboxFeedKind, unread: Boolean, actions: PageActions, load: suspend (String?) -> Feed,
 ): LiveInboxFeed {
-    val (read, state) = pagedFeed(unread, actions, load)
+    val (read, state) = pagedFeed(unread, actions, kind::key, load)
     var live by remember(state) { mutableIntStateOf(0) }
     var newest by remember(state) { mutableStateOf<Feed?>(null) }
     InboxLive(session, "${kind.liveKey}:$unread", 15_000L, actions.busy != null || read.loading) { live++ }

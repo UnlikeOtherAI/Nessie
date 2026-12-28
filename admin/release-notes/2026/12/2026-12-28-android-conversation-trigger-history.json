@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "android",
+  "title": "See every completed trigger in a conversation",
+  "changes": [
+    "The Triggers tab now lists each completed trigger with its own outcome. Loading older entries used to leave only one row."
+  ]
+}
