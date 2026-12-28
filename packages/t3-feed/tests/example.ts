@@ -1,4 +1,4 @@
-import type { Catalog, SessionInput } from '../src/index.js'
+import type { Catalog, SessionInput } from '../src/index'
 
 type Row = SessionInput['items'][number]
 const at = (minute: number, second = 0): string => new Date(Date.UTC(2026, 11, 28, 9, minute, second)).toISOString()

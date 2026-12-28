@@ -24,19 +24,30 @@ public struct NessieBrandMark: View {
   @Environment(\.nessiePalette) private var palette
   @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
   private let name: NessieMarkName
-  private let size: NessieIconSize
+  private let size: CGFloat
+  private let follows: Bool
   private let tint: Color?
   private let label: String?
 
   public init(_ name: NessieMarkName, size: NessieIconSize = .md, tint: Color? = nil, label: String? = nil) {
     self.name = name
-    self.size = size
+    self.size = size.points
+    follows = true
+    self.tint = tint
+    self.label = label
+  }
+
+  /// A mark drawn exactly `points` wide, for a screen that scales its own measurements.
+  public init(_ name: NessieMarkName, points: CGFloat, tint: Color? = nil, label: String? = nil) {
+    self.name = name
+    size = points
+    follows = false
     self.tint = tint
     self.label = label
   }
 
   public var body: some View {
-    let side = size.points * min(scale, 1.4)
+    let side = follows ? size * min(scale, 1.4) : size
     Canvas { context, canvas in draw(&context, in: canvas) }
       .frame(width: side, height: side)
       .accessibilityElement()

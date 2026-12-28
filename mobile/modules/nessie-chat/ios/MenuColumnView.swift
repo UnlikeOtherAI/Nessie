@@ -428,7 +428,13 @@ struct MenuColumnView: View {
   var context: [String: [MenuContextItem]] = [:]
   let command: (Int, String, String) -> Void
   var body: some View {
-    if let snapshot = state.snapshot {
+    if let snapshot = state.snapshot, snapshot.model.id == "dev-sessions" {
+      T3SessionList(entries: snapshot.model.entries, clearance: palette.clearance + additionalBottomClearance) {
+        command(snapshot.revision, $0, $1)
+      }
+      .t3Surface().accessibilityLabel(snapshot.model.label)
+      .accessibilityIdentifier("nessie.interface.menu." + snapshot.model.id)
+    } else if let snapshot = state.snapshot {
       let lanes = menuIconLanes(snapshot.model.entries)
       List {
         ForEach(snapshot.model.entries, id: \.id) { entry in
@@ -442,14 +448,8 @@ struct MenuColumnView: View {
               command(snapshot.revision, entry.id, target)
             })
           Group {
-            if snapshot.model.id == "dev", entry.kind == "filters" {
-              DevT3Filters(entry: entry) { command(snapshot.revision, $0, $1) }
-                .nessieScope(.navigation).nessieTheme(palette.conversationTheme)
-            } else if entry.kind == "more", let next = entry.commands.first, next.role == "more" {
+            if entry.kind == "more", let next = entry.commands.first, next.role == "more" {
               NessieLoadMore(.more, title: entry.title) { command(snapshot.revision, next.id, entry.count ?? "") }
-            } else if entry.kind == "row", entry.id.hasPrefix("dev-t3-") {
-              DevT3MenuRow(entry: entry) { command(snapshot.revision, $0, "") }
-                .nessieScope(.navigation).nessieTheme(palette.conversationTheme)
             } else if let group = entry.reorderGroup {
               row.draggable(entry.id)
                 .dropDestination(for: String.self) { values, _ in

@@ -219,4 +219,4 @@ export const phrases: {
   | 'olderLess' | 'olderMore'
   | 'noMatches' | 'noFavorites' | 'noModels' | 'findModel' | 'chooseModel' | 'askAnything' | 'copied'
   | 'showFullMessage' | 'handoffPending' | 'copyMessage' | 'shareResponse' | 'openThread' | 'scrollToEnd'
-  | 'stopAgent', Phrase>>
+  | 'stopAgent' | 'readAloud' | 'stopReading', Phrase>>

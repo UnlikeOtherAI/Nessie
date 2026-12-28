@@ -8080,6 +8080,8 @@
  "\"Stopped before the agent confirmed reading this. It may not have been delivered.\"": "Se detuvo antes de que el agente confirmara la lectura. Es posible que el mensaje no se haya entregado.",
  "\"Steered the active turn\"": "Redirigió el turno activo",
  "\"Originally queued, then promoted to steer the active turn\"": "Se puso en cola y luego se promovió para redirigir el turno activo",
+ "\"Read aloud\"": "Leer en voz alta",
+ "\"Stop reading\"": "Dejar de leer",
  "\"None selected\"": "Ninguna opción seleccionada",
  "[[\"count\",\"plural\",{\"one\":[\"Wrote \",[\"count\"],\" T3 feedback report\"],\"other\":[\"Wrote \",[\"count\"],\" T3 feedback reports\"]}]]": [
   [

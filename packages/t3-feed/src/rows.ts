@@ -5,8 +5,8 @@ import {
   resolveUserMessageIntentBadge, resolveUserMessagePresentation, resolveWorkEntryToolPresentation,
   subagentCardElapsed, threadFeedCompactionLabels, workEntryRowLabel, type Activity, type FeedEntry, type Item,
 } from '../upstream/t3.js'
-import type { Mark, Providers } from './providers.js'
-import type { Words } from './words.js'
+import type { Mark, Providers } from './providers'
+import type { Words } from './words'
 
 export type RowIcon = 'agent' | 'warning' | 'browser' | 'check' | 'command' | 'computer' | 'code' | 'edit' | 'eye'
   | 'globe' | 'search' | 'stop' | 'hammer' | 'lock' | 'message' | 'close' | 'wrench' | 'zap' | 'brain' | 't3'
@@ -119,7 +119,10 @@ const messageRow = (
   const base = { id: entry.id, at: message.createdAt }
   if (message.role === 'assistant') {
     const working = feedReplyIsInProgress(message, { unsettledRunId: activeRun, runlessWorkActive: false })
-    return { kind: 'assistant', ...base, text: message.text, done: answers.has(message.id) && !working }
+    // The footer says when the reply was finished, not when it began.
+    return {
+      kind: 'assistant', ...base, at: message.updatedAt, text: message.text, done: answers.has(message.id) && !working,
+    }
   }
   if (isThreadMoveMessage(message)) {
     return { kind: 'divider', id: entry.id, icon: 'moved', label: say(phrases.moved()), live: false, failed: false }

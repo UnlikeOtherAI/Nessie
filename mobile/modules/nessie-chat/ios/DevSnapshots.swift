@@ -327,6 +327,10 @@ actor DevSnapshots {
       } else if path.hasSuffix("/transcript") {
         let cursor = (priorEntry?.value ?? self.read(api, path))?["cursor"].count ?? 0
         value = try await api.get(path + "?after=" + String(cursor), forceNetwork: true)
+      } else if DevSync.isSession(path) {
+        // The computer sends its model catalogue only when it is not the one held here.
+        let held = (priorEntry?.value ?? self.read(api, path)).map(DevSync.heldCatalog) ?? ""
+        value = try await api.get(ClientsLink.api(path, ["catalog": held]), forceNetwork: true)
       } else if isT3List {
         let result = try await self.fetchConditionalT3List(
           api, path, etag: priorEntry?.etag, cachedValue: priorEntry?.value

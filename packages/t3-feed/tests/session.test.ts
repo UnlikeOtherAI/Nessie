@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { Session, wordsFor, type SessionInput, type SessionRow } from '../src/index.js'
-import { exampleCatalog, exampleSession } from './example.js'
+import { Session, wordsFor, type SessionInput, type SessionRow } from '../src/index'
+import { exampleCatalog, exampleSession } from './example'
 
 const now = Date.UTC(2026, 11, 28, 9, 14)
 const open = async (locale = 'en') => new Session(await wordsFor(locale))

@@ -16,7 +16,7 @@ const screenOf = (service: DrawingService, screen = 'thread-1') => async <Answer
   await service.run({
     action: 'session', screen, ask: { locale: 'en-GB', request, ...ask } as T3SessionAsk,
   }) as Answer | null)
-const rows = { kind: 'rows', open: [], sent: [] } as const
+const rows: Part<T3SessionAsk> & { kind: 'rows' } = { kind: 'rows', open: [], sent: [] }
 
 test('a screen draws a session it handed over once, and asks for it again after the app let go of it', async () => {
   const service = new DrawingService()

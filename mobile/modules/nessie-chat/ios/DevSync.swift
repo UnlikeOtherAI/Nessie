@@ -118,6 +118,17 @@ enum DevSync {
     return "native.bridge." + (words[code] ?? "failed")
   }
 
+  /// One T3 session's own address, without its history, items or actions.
+  static func isSession(_ path: String) -> Bool {
+    guard let start = path.range(of: "/t3-sessions/") else { return false }
+    return !path[start.upperBound...].contains("/")
+  }
+
+  /// Which model catalogue came with a session, or nothing when it has none.
+  static func heldCatalog(_ detail: ChatValue) -> String {
+    detail["catalog"] == .null ? "" : detail["catalogKey"].text
+  }
+
   static func refresh(_ prior: ChatValue?, _ next: ChatValue, path: String) -> ChatValue {
     guard let prior else { return next }
     if path.hasSuffix("/log") {
@@ -152,7 +163,11 @@ enum DevSync {
     }
     guard path.contains("/t3-sessions/"), prior["environmentId"] != .null,
       prior["environmentId"] == next["environmentId"], prior["threadId"] == next["threadId"] else { return next }
-    let next = next.devReplacing(["expandedItems": prior["expandedItems"]])
+    var kept = ["expandedItems": prior["expandedItems"]]
+    if next["catalog"] == .null, next["catalogKey"] != .null, next["catalogKey"] == prior["catalogKey"] {
+      kept["catalog"] = prior["catalog"]
+    }
+    let next = next.devReplacing(kept)
     if !next["bridgeReady"].yes, !next["bridgeError"].text.isEmpty, next["messages"].items.isEmpty {
       return prior.devDisplay.devReplacing(["bridgeReady": .flag(false), "runs": .array([]),
                                              "bridgeError": next["bridgeError"],

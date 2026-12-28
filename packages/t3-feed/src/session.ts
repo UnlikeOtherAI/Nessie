@@ -2,11 +2,11 @@ import {
   buildThreadFeed, createThreadFeedCache, deriveThreadFeedPresentation, formatWholeSecondsDuration, phrases,
   resolvePendingHandoff, resolveSubagentRowPresentation, terminalAnswerIds, type Item, type ItemRow, type Selection,
 } from '../upstream/t3.js'
-import { workDetail, type WorkDetail } from './detail.js'
-import { Models, type ModelButton, type ModelRequest } from './models.js'
-import { Providers, type Catalog, type OlderProvider } from './providers.js'
-import { drawRows, type SessionRow } from './rows.js'
-import type { Words } from './words.js'
+import { workDetail, type WorkDetail } from './detail'
+import { Models, type ModelButton, type ModelRequest } from './models'
+import { Providers, type Catalog, type OlderProvider } from './providers'
+import { drawRows, type SessionRow } from './rows'
+import type { Words } from './words'
 
 export type SessionRun = {
   readonly id: string; readonly ordinal: number; readonly status: string
@@ -31,7 +31,7 @@ export type SessionView = {
   readonly agents?: string
 }
 export type SessionLabels = Readonly<Record<
-  'ask' | 'copied' | 'copy' | 'end' | 'less' | 'more' | 'share' | 'stop' | 'thread', string>>
+  'ask' | 'copied' | 'copy' | 'end' | 'less' | 'more' | 'quiet' | 'share' | 'speak' | 'stop' | 'thread', string>>
 
 const ACTIVE = ['queued', 'preparing', 'starting', 'running', 'waiting']
 
@@ -129,7 +129,8 @@ export class Session {
     return {
       ask: say(phrases.askAnything()), copied: say(phrases.copied()), copy: say(phrases.copyMessage()),
       end: say(phrases.scrollToEnd()), less: say(phrases.showLess()), more: say(phrases.showFullMessage()),
-      share: say(phrases.shareResponse()), stop: say(phrases.stopAgent()), thread: say(phrases.openThread()),
+      quiet: say(phrases.stopReading()), share: say(phrases.shareResponse()), speak: say(phrases.readAloud()),
+      stop: say(phrases.stopAgent()), thread: say(phrases.openThread()),
     }
   }
 

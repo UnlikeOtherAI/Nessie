@@ -29,11 +29,16 @@ import Foundation
 
   /// Nil when there is nothing to answer about. A page that could not be read throws.
   static func ask<Value: Decodable & Sendable>(_ request: [String: Any], for type: Value.Type) async throws -> Value? {
+    let bytes = try JSONSerialization.data(withJSONObject: request)
+    guard let words = String(bytes: bytes, encoding: .utf8) else { throw Failure.unavailable }
+    return try await ask(json: words, for: type)
+  }
+
+  /// The same with a request that is JSON already: a large one is written away from the main thread.
+  static func ask<Value: Decodable & Sendable>(json words: String, for type: Value.Type) async throws -> Value? {
     // A screen that a notification opens may be here before JavaScript is.
     for _ in 0..<100 where !connected { try await Task.sleep(for: .milliseconds(100)) }
     guard connected, let send else { throw Failure.unavailable }
-    let bytes = try JSONSerialization.data(withJSONObject: request)
-    guard let words = String(bytes: bytes, encoding: .utf8) else { throw Failure.unavailable }
     let id = UUID().uuidString
     let json = try await withCheckedThrowingContinuation { continuation in
       waiting[id] = continuation

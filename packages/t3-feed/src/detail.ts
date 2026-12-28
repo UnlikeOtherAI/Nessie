@@ -1,5 +1,5 @@
 import { phrases, toolCallLines, turnItemOutputText, type Item } from '../upstream/t3.js'
-import type { Words } from './words.js'
+import type { Words } from './words'
 
 /** What an opened tool row shows under itself. `prose` is Markdown, the rest is code. */
 export type WorkDetail = {

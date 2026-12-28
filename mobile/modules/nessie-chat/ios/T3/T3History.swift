@@ -72,15 +72,33 @@ private final class DevHistoryMotion {
   }
 }
 
-struct DevT3History<Content: View>: View {
+/// A session opens at its end and stays there while it grows, unless the reader has gone up.
+private struct T3Follow: ViewModifier {
+  let follows: Bool
+  func body(content: Content) -> some View {
+    if #available(iOS 18.0, *) {
+      content.defaultScrollAnchor(.bottom, for: .initialOffset)
+        .defaultScrollAnchor(.top, for: .alignment)
+        .defaultScrollAnchor(follows ? .bottom : nil, for: .sizeChanges)
+    } else {
+      content.defaultScrollAnchor(.bottom)
+    }
+  }
+}
+
+struct T3History<Content: View>: View {
   let cursor: String
   let anchor: DevHistoryAnchor
   let enabled: Bool
   let retry: Int
+  /// False while something was just opened, so that it opens where it stands.
+  let follows: Bool
+  /// Counts up to ask for the end.
+  let end: Int
+  @Binding var aboveLatest: Bool
   let earlier: () -> Void
   @ViewBuilder let content: () -> Content
   @State private var motion = DevHistoryMotion()
-  @State private var aboveLatest = false
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Namespace private var bottom
 
@@ -88,27 +106,23 @@ struct DevT3History<Content: View>: View {
     GeometryReader { viewport in
       ScrollViewReader { proxy in
         ScrollView {
-          LazyVStack(alignment: .leading, spacing: NessieSpace.s8) {
+          LazyVStack(alignment: .leading, spacing: NessieSpace.s0) {
             content()
             Color.clear.frame(height: NessieSpace.s0).id(bottom)
           }
             .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .scrollView) }) { frame in
               let height = viewport.size.height
-              let above = frame.maxY > height * 1.5
+              let above = frame.maxY > height + 120
               if above != aboveLatest { aboveLatest = above }
               if motion.moved(frame, viewport: height) { request() }
             }
         }
-        .defaultScrollAnchor(.bottom)
+        .modifier(T3Follow(follows: follows && !aboveLatest))
         .scrollDismissesKeyboard(.interactively)
-        .overlay(alignment: .bottom) {
-          if aboveLatest {
-            NessieIconButton(.arrowDown, label: assistantText("siteAgent.latestMessages"), variant: .tinted) {
-              motion.tracking = false
-              motion.consecutive = 0
-              withAnimation(reduceMotion ? nil : .default) { proxy.scrollTo(bottom, anchor: .bottom) }
-            }
-          }
+        .onChange(of: end) {
+          motion.tracking = false
+          motion.consecutive = 0
+          withAnimation(reduceMotion ? nil : .default) { proxy.scrollTo(bottom, anchor: .bottom) }
         }
         .onPreferenceChange(DevHistoryRows.self) { rows in
           anchor.observe(rows, viewport: viewport.size.height, scrollable: motion.height > viewport.size.height)

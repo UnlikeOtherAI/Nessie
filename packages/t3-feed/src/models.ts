@@ -5,8 +5,8 @@ import {
   phrases, resolveProviderOptionDescriptors, runtimeModeChoicesForSupportedModes, searchCatalogModels,
   selectableProviderOptionChoices, withStoredThreadModelOptions, type ModelOption, type ProviderGroup, type Selection,
 } from '../upstream/t3.js'
-import type { Mark, Providers } from './providers.js'
-import type { Words } from './words.js'
+import type { Mark, Providers } from './providers'
+import type { Words } from './words'
 
 export const FAVORITES = 'favorites'
 
