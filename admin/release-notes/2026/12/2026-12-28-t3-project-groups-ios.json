@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "ios",
+  "title": "Folded T3 Code groups stay folded",
+  "changes": [
+    "The T3 Sessions lists in Dev remember which groups you folded. A folded group still shows the sessions that need you."
+  ]
+}

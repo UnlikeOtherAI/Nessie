@@ -276,7 +276,9 @@
   "organize": {
     "title": "Usporiadanie relácií T3 Code",
     "text": "V časti Dev → Work → T3 Sessions otvorte ⋯. Reláciu môžete pripnúť, odložiť, uzavrieť alebo archivovať. Skupiny môžu spájať relácie z viacerých počítačov. Otvorte Archivované a vyberte Obnoviť, čím reláciu vrátite. Ponuka je aj v relácii, úlohe a denníku. Hlavná relácia zostáva otvorená, kým sa na úlohe pracuje alebo sa kontroluje.",
-    "availability": "V ponuke úlohy a záznamu môžete reláciu uzavrieť, znovu otvoriť, zoskupiť, archivovať alebo obnoviť. Skupiny vlákien zapnete v T3 Code v Nastaveniach → Labs."
+    "availability": "V ponuke úlohy a záznamu môžete reláciu uzavrieť, znovu otvoriť, zoskupiť, archivovať alebo obnoviť. Skupiny vlákien zapnete v T3 Code v Nastaveniach → Labs.",
+    "project": "Keď agent spustí reláciu k úlohe, relácia sa zaradí do skupiny s názvom projektu. Je to tá istá skupina na každom počítači, ktorý má zapnuté skupiny vlákien. Relácie, ktoré už boli otvorené, sa pridajú, keď ich agent najbližšie skontroluje. Relácie vo vašich ostatných skupinách agenti nechávajú na mieste. Ak pri relácii vyberiete No group, zostane mimo skupiny.",
+    "fold": "Stlačením názvu skupinu zbalíte, ďalším stlačením ju otvoríte. Nessie si na každom zariadení pamätá, čo ste zbalili, na webe aj v aplikáciách pre iOS a Android. Zbalená skupina naďalej ukazuje relácie, ktoré na vás čakajú."
   },
   "deepTest": {
     "title": "DeepTest",

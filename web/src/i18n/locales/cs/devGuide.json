@@ -276,7 +276,9 @@
   "organize": {
     "title": "Uspořádání relací T3 Code",
     "text": "V části Dev → Práce → Relace T3 otevřete nabídku ⋯. Relaci můžete připnout, odložit, uzavřít nebo archivovat. Skupiny spojují relace z více počítačů. Relaci můžete obnovit z archivu. Nabídku najdete i v relaci, úkolu a jeho protokolu. Hlavní relace zůstává otevřená, dokud je úkol rozpracovaný nebo v kontrole.",
-    "availability": "V nabídce úkolu a protokolu můžete relaci uzavřít, znovu otevřít, seskupit, archivovat nebo obnovit. Skupiny vláken zapnete v T3 Code v Nastavení → Labs."
+    "availability": "V nabídce úkolu a protokolu můžete relaci uzavřít, znovu otevřít, seskupit, archivovat nebo obnovit. Skupiny vláken zapnete v T3 Code v Nastavení → Labs.",
+    "project": "Když agent zahájí relaci k úkolu, relace se zařadí do skupiny s názvem projektu. Je to stejná skupina na každém počítači, který má skupiny vláken zapnuté. Relace, které už byly otevřené, se přidají, až je agent příště zkontroluje. Relace ve vašich ostatních skupinách agenti nechají na místě. Když u relace zvolíte Bez skupiny, zůstane mimo skupinu.",
+    "fold": "Stisknutím názvu skupinu sbalíte, dalším stisknutím ji otevřete. Nessie si na každém zařízení pamatuje, co jste sbalili, na webu i v aplikacích pro iOS a Android. Sbalená skupina dál ukazuje relace, které na vás čekají."
   },
   "deepTest": {
     "title": "DeepTest",
