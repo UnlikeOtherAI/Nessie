@@ -16,8 +16,6 @@ type ListingItemListProps<TItem extends AgentListingItemSummary> = {
   /** Opens on this item, its text showing and scrolled into view — where a kept finding leads. */
   initialItemId?: string | null
   items: readonly TItem[]
-  /** Called the first time an item's row is opened, so a reviewer's reading can be counted. */
-  onOpened?: (item: TItem) => void
   /** The opened row's body: the text, and whatever the surface adds to it. */
   renderBody: (item: TItem) => ReactNode
   /** A small mark after a row's title — a reviewer's count of kept findings. */
@@ -36,7 +34,6 @@ export const ListingItemList = <TItem extends AgentListingItemSummary>({
   initialGroup = null,
   initialItemId = null,
   items,
-  onOpened,
   renderBody,
   renderMark,
 }: ListingItemListProps<TItem>) => {
@@ -50,10 +47,7 @@ export const ListingItemList = <TItem extends AgentListingItemSummary>({
     setOpen((current) => {
       const next = new Set(current)
       if (next.has(item.id)) next.delete(item.id)
-      else {
-        next.add(item.id)
-        onOpened?.(item)
-      }
+      else next.add(item.id)
       return next
     })
   }

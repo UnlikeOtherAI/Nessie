@@ -19,11 +19,18 @@ import { ITEM_TEXT, REFUND_ITEMS, itemId, refundDetail } from './fixture-data'
  * queue read fails), `forbidden` (the server refuses, whatever the session
  * says), `decided` (the opened submission was decided meanwhile), `refuse`
  * (the decision is refused: somebody else decided first), `missing` (the
- * submission disappeared after the reviewer opened the queue).
+ * submission disappeared after the reviewer opened the queue), `retry`
+ * (Decided, the submission and its second instruction each fail once).
  */
 
 const params = new URLSearchParams(location.search)
 const mood = params.get('review') ?? 'stocked'
+const failures = new Set<string>()
+const failFirstRead = (part: 'decided' | 'submission' | 'instruction') => {
+  if (mood !== 'retry' || failures.has(part)) return
+  failures.add(part)
+  throw new ApiClientError('Unavailable', 'UNAVAILABLE', 503)
+}
 
 export const SUBMISSION_ID = 'f0000000-0000-4000-8000-000000000001'
 const submissionId = (index: number): string => `f0000000-0000-4000-8000-${String(index).padStart(12, '0')}`
@@ -87,6 +94,7 @@ const keptFindings = (): AgentStoreFindingDetail[] => {
 }
 
 const queue = (status: string): AgentStoreReviewListResponse => {
+  if (status === 'decided') failFirstRead('decided')
   if (mood === 'error') throw new ApiClientError('Internal error', 'INTERNAL', 500)
   if (mood === 'forbidden') throw new ApiClientError('Forbidden', 'FORBIDDEN', 403)
   const waiting = state.rows.filter((entry) => entry.decision === null)
@@ -107,6 +115,7 @@ const decidedDetails = new Map([
 ])
 
 const submission = (versionId: string): AgentStoreSubmissionDetail => {
+  failFirstRead('submission')
   const entry = state.rows.find((candidate) => candidate.versionId === versionId)
   const past = decidedDetails.get(versionId)
   if (!entry || mood === 'missing' || (versionId !== SUBMISSION_ID && !past)) {
@@ -168,6 +177,7 @@ export const answerReviewGet = (pathname: string, search: URLSearchParams): unkn
   const itemMatch = /^\/api\/v1\/agents\/agent-store\/review\/([^/]+)\/items\/([^/]+)$/.exec(pathname)
   if (itemMatch?.[1] && itemMatch[2]) {
     const id = decodeURIComponent(itemMatch[2])
+    if (id === itemId(2)) failFirstRead('instruction')
     const past = decidedDetails.get(decodeURIComponent(itemMatch[1]))
     if (past) {
       const text = past.instructions[REFUND_ITEMS.findIndex((item) => item.id === id)]
