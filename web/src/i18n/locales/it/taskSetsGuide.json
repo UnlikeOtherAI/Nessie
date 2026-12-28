@@ -91,7 +91,7 @@
       "Sulla sua pagina, scegli <strong>Aggiungi voce</strong> finché è ancora una bozza.",
       "Scrivi le <strong>Istruzioni per la voce</strong>. Imposta <strong>Tipo di input</strong> su Testo o JSON e compila <strong>Immettere i dati</strong> se la voce ne ha bisogno.",
       "Se la voce si basa su quelle precedenti, scegli quelle in <strong>Aggiungi un prerequisito</strong>. I loro risultati vengono passati a questa voce.",
-      "Scegli <strong>Aggiungi voce</strong>. Le voci vengono eseguite nell’ordine mostrato."
+      "Scegli <strong>Aggiungi voce</strong>. Le voci vengono eseguite nell’ordine mostrato. Mentre la voce viene salvata, il modulo resta aperto e non puoi modificarlo. Se il salvataggio non riesce, puoi correggere i dati e riprovare."
     ]
   },
   "output": {

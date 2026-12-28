@@ -91,7 +91,7 @@
       "Na njegovi strani izberite <strong>Dodaj postavko</strong>, medtem ko je še osnutek.",
       "Napišite <strong>Navodila za postavko</strong>. Nastavite <strong>Vrsto vnosa</strong> na Besedilo ali JSON in izpolnite <strong>Podatke vnosa</strong>, če jih postavka potrebuje.",
       "Če postavka temelji na prejšnjih, jih izberite pod <strong>Dodaj predpogoj</strong>. Njihovi rezultati se posredujejo tej postavki.",
-      "Izberite <strong>Dodaj postavko</strong>. Postavke se izvajajo v prikazanem vrstnem redu."
+      "Izberite <strong>Dodaj postavko</strong>. Postavke se izvajajo v prikazanem vrstnem redu. Med shranjevanjem postavke obrazec ostane odprt in ga ne morete urejati. Če shranjevanje ne uspe, lahko popravite podatke in poskusite znova."
     ]
   },
   "output": {

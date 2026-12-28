@@ -91,7 +91,7 @@
       "På dets side vælger du <strong>Tilføj post</strong>, mens det stadig er en kladde.",
       "Skriv <strong>Instruktioner til post</strong>. Sæt <strong>Inputtype</strong> til Tekst eller JSON, og udfyld <strong>Inputdata</strong>, hvis posten har brug for det.",
       "Hvis posten bygger på tidligere poster, vælg dem under <strong>Tilføj en forudsætning</strong>. Deres resultater sendes til denne post.",
-      "Vælg <strong>Tilføj post</strong>. Poster kører i den viste rækkefølge."
+      "Vælg <strong>Tilføj post</strong>. Poster kører i den viste rækkefølge. Mens posten gemmes, forbliver formularen åben, og du kan ikke redigere den. Hvis det ikke lykkes at gemme, kan du rette oplysningerne og prøve igen."
     ]
   },
   "output": {

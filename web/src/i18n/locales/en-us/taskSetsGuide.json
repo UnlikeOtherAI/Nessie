@@ -91,7 +91,7 @@
       "On its page, choose <strong>Add item</strong> while it is still a draft.",
       "Write the <strong>Item instructions</strong>. Set <strong>Input type</strong> to Text or JSON and fill in <strong>Input data</strong> if the item needs it.",
       "If the item builds on earlier ones, choose them under <strong>Add a prerequisite</strong>. Their results are passed to this item.",
-      "Choose <strong>Add item</strong>. Items run in the order shown."
+      "Choose <strong>Add item</strong>. Items run in the order shown. While Nessie saves the item, the form stays open and you can’t edit it. If the save fails, you can correct the details and try again."
     ]
   },
   "output": {

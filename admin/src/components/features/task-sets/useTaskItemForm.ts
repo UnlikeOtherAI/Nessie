@@ -25,9 +25,11 @@ export type TaskItemProps = {
   item?: TaskSetItemRecord
   /** A new item was added. */
   onSaved: () => void
+  /** The surrounding Add item dialog owns dismissal. */
+  onSubmitting?: (pending: boolean) => void
 }
 
-export function useTaskItemForm({ setId, item, onSaved }: TaskItemProps) {
+export function useTaskItemForm({ setId, item, onSaved, onSubmitting }: TaskItemProps) {
   const { t } = useTranslation('taskSets')
   const add = useAddTaskSetItem(setId)
   const { mutateAsync: updateItem } = useUpdateTaskSetItem(setId, item?.id ?? '')
@@ -72,7 +74,9 @@ export function useTaskItemForm({ setId, item, onSaved }: TaskItemProps) {
       setAttempted(true)
       return
     }
+    onSubmitting?.(true)
     void submit.submit(next).then((saved) => {
+      onSubmitting?.(false)
       if (!saved) return
       clear({ ...initial, clientKey: crypto.randomUUID() })
       onSaved()

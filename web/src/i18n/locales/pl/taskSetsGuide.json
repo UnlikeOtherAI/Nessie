@@ -91,7 +91,7 @@
       "Na jego stronie wybierz <strong>Dodaj pozycję</strong>, dopóki zestaw jest jeszcze szkicem.",
       "Napisz <strong>Instrukcje pozycji</strong>. Ustaw <strong>Typ wejścia</strong> na Tekst albo JSON i wypełnij <strong>Dane wejściowe</strong>, jeśli pozycja ich potrzebuje.",
       "Jeśli pozycja opiera się na wcześniejszych, wybierz je w sekcji <strong>Dodaj warunek wstępny</strong>. Ich wyniki zostaną przekazane tej pozycji.",
-      "Wybierz <strong>Dodaj pozycję</strong>. Pozycje działają w kolejności pokazanej na liście."
+      "Wybierz <strong>Dodaj pozycję</strong>. Pozycje działają w kolejności pokazanej na liście. Podczas zapisywania pozycji formularz pozostaje otwarty i nie można go edytować. Jeśli zapis się nie powiedzie, możesz poprawić dane i spróbować ponownie."
     ]
   },
   "output": {

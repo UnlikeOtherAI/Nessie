@@ -91,7 +91,7 @@
       "A la seva pàgina, tria <strong>Afegeix element</strong> mentre encara és un esborrany.",
       "Escriu les <strong>Instruccions de l’element</strong>. Posa el <strong>Tipus d’entrada</strong> a Text o JSON i omple les <strong>Dades d’entrada</strong> si l’element les necessita.",
       "Si l’element es basa en altres d’anteriors, tria’ls a <strong>Afegeix un requisit previ</strong>. Els seus resultats es passen a aquest element.",
-      "Tria <strong>Afegeix element</strong>. Els elements s’executen en l’ordre que es mostra."
+      "Tria <strong>Afegeix element</strong>. Els elements s’executen en l’ordre que es mostra. Mentre es desa l’element, el formulari es manté obert i no el pots editar. Si no es desa, pots corregir les dades i tornar-ho a provar."
     ]
   },
   "output": {

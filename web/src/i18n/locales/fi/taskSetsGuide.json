@@ -91,7 +91,7 @@
       "Valitse sen sivulla <strong>Lisää kohde</strong>, kun se on vielä luonnos.",
       "Kirjoita <strong>Kohteen ohjeet</strong>. Aseta <strong>Syötetyypiksi</strong> Teksti tai JSON ja täytä <strong>Syötetiedot</strong>, jos kohde niitä tarvitsee.",
       "Jos kohde rakentuu aiempien kohteiden varaan, valitse ne kohdassa <strong>Lisää edeltävä kohde</strong>. Niiden tulokset annetaan tälle kohteelle.",
-      "Valitse <strong>Lisää kohde</strong>. Kohteet käsitellään näytetyssä järjestyksessä."
+      "Valitse <strong>Lisää kohde</strong>. Kohteet käsitellään näytetyssä järjestyksessä. Kun kohdetta tallennetaan, lomake pysyy auki eikä sitä voi muokata. Jos tallennus epäonnistuu, voit korjata tiedot ja yrittää uudelleen."
     ]
   },
   "output": {

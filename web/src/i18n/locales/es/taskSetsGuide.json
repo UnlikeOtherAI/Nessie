@@ -91,7 +91,7 @@
       "En su página, elige <strong>Añadir concepto</strong> mientras siga siendo un borrador.",
       "Escribe las <strong>Instrucciones del elemento</strong>. Pon el <strong>Tipo de entrada</strong> en Texto o JSON y rellena los <strong>Datos de entrada</strong> si el elemento los necesita.",
       "Si el elemento se basa en otros anteriores, elígelos en <strong>Agregar un requisito previo</strong>. Sus resultados se pasan a este elemento.",
-      "Elige <strong>Añadir concepto</strong>. Los elementos se ejecutan en el orden mostrado."
+      "Elige <strong>Añadir concepto</strong>. Los elementos se ejecutan en el orden mostrado. Mientras se guarda el elemento, el formulario permanece abierto y no puedes editarlo. Si no se guarda, puedes corregir los datos y volver a intentarlo."
     ]
   },
   "output": {

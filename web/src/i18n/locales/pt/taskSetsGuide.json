@@ -91,7 +91,7 @@
       "Na sua página, escolha <strong>Adicionar item</strong> enquanto ainda for um rascunho.",
       "Escreva as <strong>Instruções do item</strong>. Defina o <strong>Tipo de entrada</strong> como Texto ou JSON e preencha os <strong>Dados de entrada</strong> se o item precisar deles.",
       "Se o item se basear em itens anteriores, escolha-os em <strong>Adicionar um pré-requisito</strong>. Os seus resultados são passados para este item.",
-      "Escolha <strong>Adicionar item</strong>. Os itens são executados pela ordem apresentada."
+      "Escolha <strong>Adicionar item</strong>. Os itens são executados pela ordem apresentada. Enquanto o item é guardado, o formulário permanece aberto e não pode ser editado. Se não for possível guardar o item, pode corrigir os dados e tentar novamente."
     ]
   },
   "output": {

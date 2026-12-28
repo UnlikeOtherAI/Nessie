@@ -57,6 +57,7 @@ private class AutoBatchPage(private val session: AdminSession, private val id: S
     private val processors = AutoQuery()
     private val models = AutoLocalModels(session)
     private val work = AutoWork()
+    private val itemSubmission = AutoWork()
     private val form = AutoSaver(session)
     private val items = AutoSaver(session)
     private var selected by mutableStateOf(Auto.filled(session.query["item"]))
@@ -164,7 +165,10 @@ private class AutoBatchPage(private val session: AdminSession, private val id: S
             action("retry", adminText("taskSets.detail.retryDelivery"), true)
         }
         if (status == "draft" && job["source"].isNull) {
-            button("add-item", adminText("taskSets.detail.addItem")) { adding = true }
+            button("add-item", adminText("taskSets.detail.addItem")) {
+                itemSubmission.error = null
+                adding = true
+            }
         }
         if (status in ACTIVE) action("pause", adminText("taskSets.detail.pause"))
         if (status != "completed" && status != "cancelled") action("cancel", adminText("taskSets.detail.cancel"))
@@ -215,8 +219,9 @@ private class AutoBatchPage(private val session: AdminSession, private val id: S
                 }
             }
             adding && status == "draft" && job != null && job["source"].isNull -> AutoSheet(
-                session.adminText("taskSets.detail.addItemDialog"), close = { adding = false }) {
-                AutoBatchItemEditor(session, id, null, items, changed) { adding = false }
+                session.adminText("taskSets.detail.addItemDialog"), locked = itemSubmission.busy,
+                close = { if (!itemSubmission.busy) adding = false }) {
+                AutoBatchItemEditor(session, id, null, items, itemSubmission, changed) { adding = false }
             }
             editing && (editable || receiverOnly) && job != null -> {
                 val close = {

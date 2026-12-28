@@ -91,7 +91,7 @@
       "Ar a leathanach, roghnaigh <strong>Cuir mír leis</strong> fad a bhíonn sé fós ina dhréacht.",
       "Scríobh na <strong>Treoracha míre</strong>. Socraigh <strong>Cineál ionchuir</strong> go Téacs nó JSON agus líon isteach <strong>Sonraí ionchuir</strong> má theastaíonn sé ón mír.",
       "Má thógann an mhír ar mhíreanna roimhe seo, roghnaigh iad faoi <strong>Cuir réamhriachtanas leis</strong>. Tugtar a dtorthaí don mhír seo.",
-      "Roghnaigh <strong>Cuir mír leis</strong>. Ritheann míreanna san ord a thaispeántar."
+      "Roghnaigh <strong>Cuir mír leis</strong>. Ritheann míreanna san ord a thaispeántar. Fanann an fhoirm ar oscailt agus ní féidir leat í a chur in eagar fad atá an mhír á sábháil. Má theipeann ar an sábháil, is féidir leat na sonraí a cheartú agus triail eile a bhaint as."
     ]
   },
   "output": {

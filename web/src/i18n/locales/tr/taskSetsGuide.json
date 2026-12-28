@@ -91,7 +91,7 @@
       "Sayfasında, hâlâ taslak durumdayken <strong>Öğe ekle</strong> seçeneğini seçin.",
       "<strong>Öğe talimatları</strong> alanını yazın. <strong>Giriş türü</strong> değerini Metin veya JSON olarak ayarlayın ve öğenin ihtiyacı varsa <strong>Giriş verisi</strong> alanını doldurun.",
       "Öğe önceki öğelere dayanıyorsa bunları <strong>Ön koşul ekle</strong> altında seçin. Onların sonuçları bu öğeye aktarılır.",
-      "<strong>Öğe ekle</strong> seçeneğini seçin. Öğeler gösterilen sırayla çalışır."
+      "<strong>Öğe ekle</strong> seçeneğini seçin. Öğeler gösterilen sırayla çalışır. Öğe kaydedilirken form açık kalır ve düzenlenemez. Kayıt başarısız olursa bilgileri düzeltip yeniden deneyebilirsiniz."
     ]
   },
   "output": {

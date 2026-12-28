@@ -91,7 +91,7 @@
       "Tās lapā, kamēr tā vēl ir melnraksts, izvēlieties <strong>Pievienot vienumu</strong>.",
       "Uzrakstiet <strong>Vienuma norādījumus</strong>. Iestatiet <strong>Ievades tipu</strong> uz Teksts vai JSON un aizpildiet <strong>Ievades datus</strong>, ja vienumam tie vajadzīgi.",
       "Ja vienums balstās uz iepriekšējiem, izvēlieties tos sadaļā <strong>Pievienot priekšnosacījumu</strong>. To rezultāti tiek nodoti šim vienumam.",
-      "Izvēlieties <strong>Pievienot vienumu</strong>. Vienumi tiek palaisti redzamajā secībā."
+      "Izvēlieties <strong>Pievienot vienumu</strong>. Vienumi tiek palaisti redzamajā secībā. Kamēr vienums tiek saglabāts, veidlapa paliek atvērta un to nevar rediģēt. Ja saglabāšana neizdodas, varat labot datus un mēģināt vēlreiz."
     ]
   },
   "output": {

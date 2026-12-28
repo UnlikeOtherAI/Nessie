@@ -5,6 +5,8 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { assertFreshServersAvailable, startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { checkBatchAutosave } from './autosave.mjs'
+import { checkAddItemRecovery } from './add-item-recovery.mjs'
+import { watchFixtureIsolation } from '../support/fixture-isolation.mjs'
 
 await assertFreshServersAvailable()
 const admin = await startAdmin()
@@ -17,10 +19,12 @@ const context = await browser.newContext({ viewport: { width: 1280, height: 1000
 const open = async (scenario, clock = false) => {
   if (page) await page.close()
   page = await context.newPage()
+  const checkStorage = await watchFixtureIsolation(page, 'task-sets')
   if (clock) await page.clock.install()
   page.on('pageerror', (error) => errors.push(String(error)))
   await page.goto(`${ADMIN_URL}/e2e/task-sets/index.html?scenario=${scenario}`, { waitUntil: 'domcontentloaded', timeout: 60_000 })
   await page.getByRole('heading', { level: 1 }).waitFor()
+  await checkStorage()
   return page
 }
 const headerAction = async (name) => {
@@ -255,7 +259,10 @@ try {
     await onSecondPage.waitFor()
     assert.equal(await page.getByRole('button', { name: 'Open item 1', exact: true }).count(), 0)
   }
-  for (const width of [1280, 390]) await checkBatchAutosave(open, width)
+  for (const width of [1280, 390]) {
+    await checkBatchAutosave(open, width)
+    await checkAddItemRecovery(open, headerAction, width)
+  }
   assert.deepEqual(errors, [], errors.join('\n'))
   console.log(`Task Set UI contract proofs passed: ${screenshots}`)
 } catch (error) {

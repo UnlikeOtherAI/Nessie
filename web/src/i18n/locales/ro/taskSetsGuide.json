@@ -91,7 +91,7 @@
       "Pe pagina lui, alegeți <strong>Adaugă element</strong> cât timp este încă ciornă.",
       "Scrieți <strong>Instrucțiunile elementului</strong>. Setați <strong>Tipul intrării</strong> la Text sau JSON și completați <strong>Datele de intrare</strong> dacă elementul are nevoie de ele.",
       "Dacă elementul se bazează pe cele anterioare, alegeți-le sub <strong>Adaugă o condiție prealabilă</strong>. Rezultatele lor sunt transmise acestui element.",
-      "Alegeți <strong>Adaugă element</strong>. Elementele rulează în ordinea afișată."
+      "Alegeți <strong>Adaugă element</strong>. Elementele rulează în ordinea afișată. Cât timp se salvează elementul, formularul rămâne deschis și nu îl puteți edita. Dacă salvarea eșuează, puteți corecta datele și puteți încerca din nou."
     ]
   },
   "output": {

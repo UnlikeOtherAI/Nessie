@@ -91,7 +91,7 @@
       "Kies op de pagina <strong>Item toevoegen</strong> zolang het nog een concept is.",
       "Schrijf de <strong>Iteminstructies</strong>. Zet het <strong>Invoertype</strong> op Tekst of JSON en vul de <strong>Invoergegevens</strong> in als het item die nodig heeft.",
       "Als het item op eerdere items voortbouwt, kies die dan onder <strong>Een voorwaarde toevoegen</strong>. Hun resultaten worden aan dit item doorgegeven.",
-      "Kies <strong>Item toevoegen</strong>. Items draaien in de getoonde volgorde."
+      "Kies <strong>Item toevoegen</strong>. Items draaien in de getoonde volgorde. Terwijl het item wordt opgeslagen, blijft het formulier open en kun je het niet bewerken. Als het opslaan mislukt, kun je de gegevens corrigeren en het opnieuw proberen."
     ]
   },
   "output": {

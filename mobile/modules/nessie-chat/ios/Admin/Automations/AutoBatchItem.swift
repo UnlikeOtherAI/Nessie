@@ -23,7 +23,7 @@ struct AutoBatchItem: View {
   var body: some View {
     Group {
       if editing, let item = query.data, canEdit(item) {
-        AutoBatchItemEditor(session: session, jobID: jobID, item: item, saver: saver, changed: changed) {
+        AutoBatchItemEditor(session: session, jobID: jobID, item: item, saver: saver, work: work, changed: changed) {
           editing = false
           Task { await query.reload(session) }
         }
@@ -105,16 +105,17 @@ struct AutoBatchItemEditor: View {
   @State private var attempted = false
   @State private var key = UUID().uuidString.lowercased()
   @StateObject private var earlier = AutoPages()
-  @StateObject private var work = AutoWork()
+  @ObservedObject var work: AutoWork
 
   init(
-    session: AdminSession, jobID: String, item: ChatValue?, saver: AutoSaver, changed: @escaping () -> Void,
-    close: @escaping () -> Void
+    session: AdminSession, jobID: String, item: ChatValue?, saver: AutoSaver, work: AutoWork,
+    changed: @escaping () -> Void, close: @escaping () -> Void
   ) {
     self.session = session
     self.jobID = jobID
     self.item = item
     self.saver = saver
+    self.work = work
     self.changed = changed
     self.close = close
     let given = item?["input"] ?? .null
@@ -135,6 +136,7 @@ struct AutoBatchItemEditor: View {
 
   var body: some View {
     AutoItems(items: items)
+      .disabled(item == nil && work.busy)
       .task(id: earlier.path(base)) { await earlier.load(session, earlier.path(base)) }
   }
 
@@ -177,8 +179,8 @@ struct AutoBatchItemEditor: View {
         }
       ]))
     }
-    if let error = work.error { items.append(.notice("failure", error, .danger)) }
     if item == nil {
+      if let error = work.error { items.append(.notice("failure", error, .danger)) }
       items.append(.button(
         "create", work.busy ? adminText("taskSets.item.adding") : adminText("taskSets.item.add"), primary: true,
         disabled: work.busy || value == nil, run: create))

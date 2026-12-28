@@ -91,7 +91,7 @@
       "Na njegovoj stranici odaberite <strong>Dodaj stavku</strong> dok je još nacrt.",
       "Napišite <strong>Upute za stavku</strong>. Postavite <strong>Vrstu ulaza</strong> na Tekst ili JSON i ispunite <strong>Ulazne podatke</strong> ako ih stavka treba.",
       "Ako stavka ovisi o prethodnima, odaberite ih pod <strong>Dodaj preduvjet</strong>. Njihovi se rezultati predaju ovoj stavki.",
-      "Odaberite <strong>Dodaj stavku</strong>. Stavke se pokreću redom kojim su prikazane."
+      "Odaberite <strong>Dodaj stavku</strong>. Stavke se pokreću redom kojim su prikazane. Dok se stavka sprema, obrazac ostaje otvoren i ne možete ga uređivati. Ako spremanje ne uspije, možete ispraviti podatke i pokušati ponovno."
     ]
   },
   "output": {

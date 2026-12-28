@@ -91,7 +91,7 @@
       "Välj <strong>Lägg till post</strong> på dess sida medan den fortfarande är ett utkast.",
       "Skriv <strong>Instruktioner för posten</strong>. Ställ in <strong>Indatatyp</strong> till Text eller JSON och fyll i <strong>Indata</strong> om objektet behöver det.",
       "Om objektet bygger på tidigare, välj dem under <strong>Lägg till ett förkrav</strong>. Deras resultat skickas till det här objektet.",
-      "Välj <strong>Lägg till post</strong>. Objekten körs i den ordning som visas."
+      "Välj <strong>Lägg till post</strong>. Objekten körs i den ordning som visas. Medan posten sparas är formuläret öppet och går inte att redigera. Om det inte går att spara kan du rätta uppgifterna och försöka igen."
     ]
   },
   "output": {
