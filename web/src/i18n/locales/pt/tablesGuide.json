@@ -129,7 +129,7 @@
       "title": "Guardar uma vista",
       "text": [
         "Quando um filtro, uma ordenação ou um resumo está ativo, aparece <strong>Guardar como vista</strong> na barra. Dê um nome à vista, por exemplo «Para pesquisar». Aparece como um separador acima da grelha, ao lado de <strong>Todas as linhas</strong>, para todos os que podem ver a tabela. O menu de uma vista permite mudar-lhe o nome, atualizá-la com o que está a ser mostrado ou eliminá-la. Eliminar uma vista nunca elimina linhas. Mude para outro separador e volte para repor os filtros e a pesquisa guardados na vista.",
-        "Na Web, a pesquisa, os filtros e a ordenação mantêm-se quando muda o nome da vista, ajusta a largura de uma coluna ou adiciona um total."
+        "A pesquisa, os filtros e a ordenação mantêm-se quando muda o nome da vista, ajusta a largura de uma coluna ou adiciona um total. Quando guarda ou atualiza uma vista, todas as pessoas com acesso à tabela podem ver a pesquisa guardada."
       ]
     },
     "export": {

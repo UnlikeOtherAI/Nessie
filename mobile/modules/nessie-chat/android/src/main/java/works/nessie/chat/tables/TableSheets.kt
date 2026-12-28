@@ -62,7 +62,7 @@ private fun applyAsked(model: TablePageModel, sheets: TableSheetsState) {
 /** The bar's sheets and Ask a question, over the table's page. */
 @Composable
 internal fun TableSheets(
-    session: PageSession, model: TablePageModel, sheets: TableSheetsState,
+    session: PageSession, model: TablePageModel, sheets: TableSheetsState, search: String,
     /** Export the rows an answer counted. */
     exportRows: (TableExportTarget) -> Unit,
 ) {
@@ -164,7 +164,7 @@ internal fun TableSheets(
         ) {
             scope.launch {
                 // The saved view is read with the table and opened.
-                val saved = sheets.saveView.save(session, model) ?: return@launch
+                val saved = sheets.saveView.save(session, model, search) ?: return@launch
                 model.load(saved.id)
                 model.select(saved.id)
                 sheets.close()

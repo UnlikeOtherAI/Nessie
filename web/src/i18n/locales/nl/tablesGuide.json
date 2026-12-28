@@ -129,7 +129,7 @@
       "title": "Een weergave opslaan",
       "text": [
         "Wanneer een filter, sortering of samenvatting actief is, verschijnt <strong>Opslaan als weergave</strong> in de balk. Geef de weergave een naam, bijvoorbeeld “Te onderzoeken”. Ze verschijnt als tabblad boven het raster, naast <strong>Alle rijen</strong>, voor iedereen die de tabel kan zien. Het menu van een weergave hernoemt haar, werkt haar bij met wat er wordt getoond, of verwijdert haar. Een weergave verwijderen verwijdert nooit rijen. Ga naar een ander tabblad en weer terug om de opgeslagen filters en zoekopdracht van de weergave te herstellen.",
-        "In de webversie blijven je zoekopdracht, filters en sortering behouden als je de weergave hernoemt, de kolombreedte aanpast of een totaal toevoegt."
+        "Je zoekopdracht, filters en sortering blijven behouden als je de weergave hernoemt, de kolombreedte aanpast of een totaal toevoegt. Als je een weergave opslaat of bijwerkt, kan iedereen die de tabel kan openen de opgeslagen zoekopdracht zien."
       ]
     },
     "export": {

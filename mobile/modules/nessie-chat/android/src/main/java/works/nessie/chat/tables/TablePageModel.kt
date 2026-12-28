@@ -46,8 +46,7 @@ internal class TablePageModel(private val session: PageSession, val tableId: Str
     private var cursor: String? = null
     /** Which read of the rows is the current one; an answer to an older one is dropped. */
     private var read = 0
-    /** The open view and when it last changed; a view changed since is opened again from itself. */
-    private var viewStamp = ""
+    private var openedView: TableViewSource? = null
     /** The parts the rows on screen answer. */
     private var shownParts by mutableStateOf<TableQueryParts?>(null)
 
@@ -81,8 +80,10 @@ internal class TablePageModel(private val session: PageSession, val tableId: Str
     suspend fun load(view: String?) {
         failure = null
         if (detail == null) session.keptRead { session.tableDetail(tableId) }?.let { show(it, view) }
+        val selected = viewId
         try {
-            show(session.tableDetail(tableId), view)
+            val fresh = session.tableDetail(tableId)
+            show(fresh, if (selected == viewId) view else viewId)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
@@ -112,34 +113,23 @@ internal class TablePageModel(private val session: PageSession, val tableId: Str
         total = null
         paging = NessiePagingState.Finished
         rowsLoading = false
-        viewStamp = ""
+        openedView = null
         failure = sentence
     }
 
-    private fun stamp(view: TableView?): String = view?.let { it.id + ":" + it.updatedAt } ?: "all"
-
-    /** A view whose layout alone changed here: the bar keeps what it has set. */
-    fun keptLayout(view: TableView) {
-        viewStamp = stamp(view)
-    }
-
     private fun adopt(read: TableDetail, routeView: String?) {
-        val wanted = read.views.firstOrNull { it.id == routeView }
-        val next = stamp(wanted)
-        if (next == viewStamp) return
-        viewStamp = next
-        viewId = wanted?.id
-        parts = tablePartsFromView(wanted)
+        val next = TableViewSource(read.views.firstOrNull { it.id == routeView })
+        if (next == openedView) return
+        openedView = next
+        viewId = next.id
+        parts = next.parts
     }
 
     /** Opens a view, or All rows for null: its query is what shows. */
     fun select(view: String?) {
         val held = detail ?: return
         if (view == viewId) return
-        val wanted = held.views.firstOrNull { it.id == view }
-        viewId = view
-        viewStamp = stamp(wanted)
-        parts = tablePartsFromView(wanted)
+        adopt(held, view)
     }
 
     /** The query of what shows, for running it and for exporting it. */

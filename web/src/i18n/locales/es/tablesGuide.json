@@ -129,7 +129,7 @@
       "title": "Guardar una vista",
       "text": [
         "Cuando hay un filtro, un orden o un resumen activo, en la barra aparece <strong>Guardar como vista</strong>. Ponle un nombre, por ejemplo «Por investigar». Aparece como pestaña sobre la cuadrícula, junto a <strong>Todas las filas</strong>, para todos los que pueden ver la tabla. El menú de una vista la renombra, la actualiza con lo que se muestra o la elimina. Eliminar una vista nunca elimina filas. Cambia de pestaña y vuelve para recuperar los filtros y la búsqueda guardados en la vista.",
-        "En la web, la búsqueda, los filtros y el orden se mantienen al cambiar el nombre de la vista, ajustar el ancho de una columna o añadir un total."
+        "La búsqueda, los filtros y el orden se mantienen al cambiar el nombre de la vista, ajustar el ancho de una columna o añadir un total. Al guardar o actualizar una vista, cualquier persona con acceso a la tabla puede ver la búsqueda guardada."
       ]
     },
     "export": {

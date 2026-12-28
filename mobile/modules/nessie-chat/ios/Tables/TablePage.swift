@@ -194,7 +194,7 @@ struct TablePage: View {
   @ViewBuilder func bars(_ detail: TableDetail) -> some View {
     description(detail)
     if let agent = live.agent { agentLine(agent) }
-    TableViewsStrip(model: model, client: client, tableID: tableID, toast: { toast = $0 })
+    TableViewsStrip(model: model, client: client, tableID: tableID, search: search, toast: { toast = $0 })
     HStack(spacing: NessieSpace.s8) {
       NessieSearchField(text: $search, placeholder: tablesText("bar.search"))
       NessieIconButton(.sparkles, label: tablesText("page.ask"), variant: .tinted) { sheet = .ask }

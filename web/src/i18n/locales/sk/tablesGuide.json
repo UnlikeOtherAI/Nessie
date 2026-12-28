@@ -129,7 +129,7 @@
       "title": "Uložte zobrazenie",
       "text": [
         "Keď je zapnutý filter, zoradenie alebo zhrnutie, na lište sa objaví <strong>Uložiť ako zobrazenie</strong>. Dajte zobrazeniu názov, napríklad „Na preskúmanie“. Objaví sa ako karta nad mriežkou vedľa <strong>Všetky riadky</strong>, pre všetkých, ktorí tabuľku vidia. Ponuka zobrazenia ho premenuje, aktualizuje podľa toho, čo sa zobrazuje, alebo ho odstráni. Odstránenie zobrazenia nikdy neodstráni riadky. Prejdite na inú kartu a vráťte sa, aby sa obnovili filtre a hľadaný výraz uložené v zobrazení.",
-        "Na webe sa vyhľadávanie, filtre a zoradenie zachovajú, keď premenujete zobrazenie, zmeníte šírku stĺpca alebo pridáte súčet."
+        "Vyhľadávanie, filtre a zoradenie sa zachovajú, keď premenujete zobrazenie, zmeníte šírku stĺpca alebo pridáte súčet. Po uložení alebo aktualizácii zobrazenia uvidia uložené vyhľadávanie všetci, ktorí môžu tabuľku otvoriť."
       ]
     },
     "export": {

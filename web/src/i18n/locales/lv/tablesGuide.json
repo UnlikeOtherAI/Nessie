@@ -129,7 +129,7 @@
       "title": "Saglabājiet skatu",
       "text": [
         "Kad ir ieslēgts filtrs, kārtošana vai kopsavilkums, josla rāda <strong>Saglabāt kā skatu</strong>. Dodiet skatam nosaukumu, piemēram, „Izpētei“. Tas parādās kā cilne virs režģa blakus <strong>Visas rindas</strong>, visiem, kas var redzēt tabulu. Skata izvēlne to pārdēvē, atjauno ar to, kas redzams, vai dzēš. Skata dzēšana nekad nedzēš rindas. Pārslēdzieties uz citu cilni un atgriezieties, lai atjaunotu skatā saglabātos filtrus un meklēšanas vaicājumu.",
-        "Tīmekļa versijā meklēšanas vaicājums, filtri un kārtošanas secība saglabājas, kad maināt skata nosaukumu vai kolonnas platumu vai pievienojat kopsummu."
+        "Meklēšanas vaicājums, filtri un kārtošanas secība saglabājas, kad maināt skata nosaukumu vai kolonnas platumu vai pievienojat kopsummu. Saglabājot vai atjauninot skatu, saglabāto vaicājumu redz visi, kas var atvērt tabulu."
       ]
     },
     "export": {

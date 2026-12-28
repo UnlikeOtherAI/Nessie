@@ -129,7 +129,7 @@
       "title": "Salvați o vizualizare",
       "text": [
         "Când un filtru, o sortare sau un sumar este activ, în bară apare <strong>Salvează ca vizualizare</strong>. Dați vizualizării un nume, de exemplu „De cercetat”. Ea apare ca un filă deasupra grilei, lângă <strong>Toate rândurile</strong>, pentru toți cei care pot vedea tabela. Meniul unei vizualizări o redenumește, o actualizează cu ce se afișează sau o șterge. Ștergerea unei vizualizări nu șterge niciodată rânduri. Treci la altă filă și revino pentru a restabili filtrele și căutarea salvate în vizualizare.",
-        "Pe web, căutarea, filtrele și sortarea se păstrează când redenumești vizualizarea, schimbi lățimea unei coloane sau adaugi un total."
+        "Căutarea, filtrele și sortarea se păstrează când redenumești vizualizarea, schimbi lățimea unei coloane sau adaugi un total. Când salvezi sau actualizezi o vizualizare, oricine poate deschide tabelul vede căutarea salvată."
       ]
     },
     "export": {

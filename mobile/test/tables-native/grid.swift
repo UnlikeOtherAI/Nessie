@@ -31,6 +31,23 @@ private func checkExportView() {
   check(!cleared.parts.offersViewExport && cleared.query.search == nil, "clearing the field retires the old search")
 }
 
+func checkSavedTableView(_ view: TableView) {
+  let opened = TableViewSource(view)
+  let layout = TableViewLayout(hiddenColumns: view.layout.hiddenColumns, widths: ["name": 180], footer: [:])
+  func revised(_ query: TableQueryDocument, _ layout: TableViewLayout) -> TableView {
+    TableView(
+      id: view.id, tableId: view.tableId, name: "Scout list", query: query, layout: layout,
+      position: view.position, createdAt: view.createdAt, createdBy: view.createdBy,
+      updatedAt: "later", updatedBy: view.updatedBy, dropped: view.dropped)
+  }
+  check(TableViewSource(revised(view.query, layout)) == opened, "rename, widths and footer preserve a draft")
+  check(TableViewSource(revised(view.query, .plain)) != opened, "a column visibility change opens the new layout")
+  let query = tableViewQuery(tableKey: "venues", parts: opened.parts, search: " Gull ")
+  check(query.search == "Gull" && query.filter == view.query.filter, "save keeps the search and filter")
+  check(TableViewSource(revised(query, layout)) != opened, "a changed saved search replaces a draft")
+  if case .records(let rows) = query { check(rows.select == nil, "visibility belongs to the layout only") }
+}
+
 private func checkRowDeletion() {
   let first = TableQueryParts(search: "Gull")
   let second = TableQueryParts(search: "Bay")

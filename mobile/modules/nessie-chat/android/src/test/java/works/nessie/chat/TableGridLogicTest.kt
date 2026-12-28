@@ -26,6 +26,25 @@ class TableGridLogicTest {
     )
 
     @Test
+    fun metadataChangesKeepDraftsAndViewSavesKeepSearch() {
+        val parts = TableQueryParts(hidden = listOf("email"))
+        val query = tableViewQuery("venues", parts, " Gull ")
+        assertEquals("Gull", query.search)
+        assertNull((query as TableQueryDocument.Records).query.select)
+        val view = TableView(
+            id = "view", tableId = "table", name = "To research", query = query,
+            layout = TableViewLayout.PLAIN.copy(hiddenColumns = parts.hidden), position = 1.0,
+            createdAt = "before", createdBy = "me", updatedAt = "now", updatedBy = "me", dropped = emptyList(),
+        )
+        val opened = TableViewSource(view)
+        val layout = view.layout.copy(widths = mapOf("name" to 180.0), footer = mapOf("spend" to "sum"))
+        assertEquals(opened, TableViewSource(view.copy(name = "Scout list", updatedAt = "later", layout = layout)))
+        assertFalse(opened == TableViewSource(view.copy(layout = TableViewLayout.PLAIN)))
+        assertFalse(opened == TableViewSource(view.copy(query = tableViewQuery("venues", parts, "Bay"))))
+        assertFalse(opened == TableViewSource(view.copy(id = "other")))
+    }
+
+    @Test
     fun exportCapturesTheSearchBeforeTheNextRead() {
         val parts = TableQueryParts(search = "Earlier")
         val view = TableExportView("venues", parts, " Gull ", listOf("name", "email"))

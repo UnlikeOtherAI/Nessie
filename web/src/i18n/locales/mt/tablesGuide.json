@@ -129,7 +129,7 @@
       "title": "Issejvja bħala view",
       "text": [
         "Meta filtru, ordni jew sommarju jkun attiv, <strong>Issejvja bħala view</strong> jidher fil-barra. Agħti isem lill-view, pereżempju “Biex tiġi investigat”. Jidher bħala tab fuq il-grilja ħdejn <strong>Ir-ringieli kollha</strong>, għal kulmin jista' jara t-tabella. Il-menu ta' view jbiddel l-isem, jaġġornah b'dak li qed jidher, jew iħassru. Ħassar view qatt ma jħassar ringieli. Aqleb għal tab oħra u erġa’ lura biex tirrestawra l-filtri u t-tfittxija ssejvjati fil-veduta.",
-        "Fuq il-web, it-tfittxija, il-filtri u l-ordni jibqgħu kif inhuma meta tibdel l-isem tal-view jew il-wisa’ ta’ kolonna, jew iżżid total."
+        "It-tfittxija, il-filtri u l-ordni jibqgħu kif inhuma meta tibdel l-isem tal-veduta jew il-wisa’ ta’ kolonna, jew iżżid total. Meta tissejvja jew taġġorna veduta, kull min jista’ jiftaħ it-tabella jkun jista’ jara t-tfittxija ssejvjata."
       ]
     },
     "export": {
