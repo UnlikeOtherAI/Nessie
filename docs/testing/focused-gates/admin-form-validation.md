@@ -38,9 +38,12 @@ Check **Connected accounts → Project tools** for the same destination.
 board integrations. No account or key is needed.
 
 In `node admin/e2e/app-connect-scope/run.mjs`, choosing **A project** again
-must retain the existing project. The synthetic Edit audience save holds
-the response while the runner checks the account label, audience picker
-and recipient input are disabled, then reopens the saved connection.
+must retain the existing project. In `held-audience.mjs`, the synthetic
+Edit audience save holds the response. Wait for the exact PUT and the
+disabled field to render. The account label, audience picker, recipient
+input, Save and Cancel must all be disabled before releasing the response.
+Reopen the connection and check the updated label, Morgan Rivers, enabled
+Save and the single custom audience payload.
 The fixture and its catalogue admit an in-memory team before mounting the
 dialog. In a fresh browser context, opening the GitHub offer, expanding
 the third-party apps, viewing the Gmail card and opening the catalogue
