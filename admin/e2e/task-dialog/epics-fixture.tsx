@@ -96,11 +96,14 @@ let tickets: TaskRecord[] = [
   ticket('e2000000-0000-4000-8000-000000000002', 'Receipts email', 'Chore'),
 ]
 const CHILD = tickets[epics.length]!.id
+const dependencyColumn = (row: TaskRecord) => row.status === 'inbox'
+  ? { columnName: 'Stored default', columnSystemNameKey: 'todo' }
+  : { columnName: null, columnSystemNameKey: null }
 const dependsOn = new Map<string, Set<string>>()
 let retryDependencies = params.get('dependencies') === 'retry'
 const dependenciesOf = (taskId: string) => {
   const related = (include: (id: string) => boolean) => tickets.flatMap((row, index) => include(row.id)
-    ? [{ ...row, key: `SHOP-${index + 1}`, number: index + 1, projectName: 'Checkout', columnName: null }]
+    ? [{ ...row, key: `SHOP-${index + 1}`, number: index + 1, projectName: 'Checkout', ...dependencyColumn(row) }]
     : [])
   return TaskDependenciesRecordSchema.parse({
     taskId,
@@ -145,7 +148,8 @@ const search = (url: URL) => {
   const limit = Number(query.get('limit') ?? 50)
   if (parent && parent !== 'none') found.sort(compareEpicChildren)
   const start = Number(query.get('cursor') ?? 0)
-  const page = found.slice(start, start + limit)
+  const page = found.slice(start, start + limit).map(row =>
+    query.get('includeColumn') === 'true' ? { ...row, ...dependencyColumn(row) } : row)
   const more = start + limit < found.length
   return { data: page, meta: { hasMore: more, nextCursor: more ? String(start + limit) : null, prevCursor: null } }
 }

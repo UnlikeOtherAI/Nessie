@@ -106,6 +106,14 @@ export const TaskRecordSchema = z.object({
 })
 export type TaskRecord = z.infer<typeof TaskRecordSchema>
 
+/** The dependency picker asks for the same column as the linked ticket.
+ * Unrequested or older responses have no placement fields. */
+export const TaskSearchRecordSchema = TaskRecordSchema.extend({
+  columnName: TaskDependencyTicketSchema.shape.columnName.optional(),
+  columnSystemNameKey: TaskDependencyTicketSchema.shape.columnSystemNameKey.optional(),
+})
+export type TaskSearchRecord = z.infer<typeof TaskSearchRecordSchema>
+
 /** A board read's server-resolved placement, shared with browser snapshot validation. */
 export const BoardTaskRecordSchema = TaskRecordSchema.extend({
   columnId: z.string().uuid().nullable(),

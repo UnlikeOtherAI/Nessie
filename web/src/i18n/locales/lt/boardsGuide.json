@@ -190,7 +190,8 @@
   "dependencies": {
     "title": "Priklausomybės",
     "text": [
-      "Priklausomybė reiškia, kad užduotis laukia kitos užduoties. Užduotis gali priklausyti nuo kelių kitų, ir kelios gali priklausyti nuo jos, taip pat tarp jūsų komandos projektų."
+      "Priklausomybė reiškia, kad užduotis laukia kitos užduoties. Užduotis gali priklausyti nuo kelių kitų, ir kelios gali priklausyti nuo jos, taip pat tarp jūsų komandos projektų.",
+      "Paieškos rezultatuose matysite, kuriame lentos stulpelyje yra kiekviena užduotis. Jei ji nėra jokiame stulpelyje, rodoma jos būsena."
     ],
     "steps": [
       "Atidarykite užduotį ir raskite <strong>Priklauso nuo</strong>.",

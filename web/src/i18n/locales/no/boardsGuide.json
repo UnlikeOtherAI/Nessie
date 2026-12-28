@@ -190,7 +190,8 @@
   "dependencies": {
     "title": "Avhengigheter",
     "text": [
-      "En avhengighet sier at en sak venter på en annen. En sak kan avhenge av flere andre, og flere kan avhenge av den, også på tvers av prosjekter i teamet ditt."
+      "En avhengighet sier at en sak venter på en annen. En sak kan avhenge av flere andre, og flere kan avhenge av den, også på tvers av prosjekter i teamet ditt.",
+      "Søkeresultatene viser hvilken kolonne på tavlen hver sak ligger i, eller statusen hvis saken ikke ligger i noen kolonne."
     ],
     "steps": [
       "Åpne saken og finn <strong>Avhenger av</strong>.",

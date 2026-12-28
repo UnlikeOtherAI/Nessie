@@ -190,7 +190,8 @@
   "dependencies": {
     "title": "Varësitë",
     "text": [
-      "Një varësi tregon se një biletë pret një tjetër. Një biletë mund të varet nga disa të tjera dhe disa mund të varen prej saj, edhe mes projekteve të ekipit tuaj."
+      "Një varësi tregon se një biletë pret një tjetër. Një biletë mund të varet nga disa të tjera dhe disa mund të varen prej saj, edhe mes projekteve të ekipit tuaj.",
+      "Rezultatet e kërkimit tregojnë kolonën e tabelës ku ndodhet çdo biletë ose statusin e saj nëse nuk ndodhet në asnjë kolonë."
     ],
     "steps": [
       "Hapni biletën dhe gjeni <strong>Varet nga</strong>.",

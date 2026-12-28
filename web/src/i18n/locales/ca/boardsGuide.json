@@ -190,7 +190,8 @@
   "dependencies": {
     "title": "Dependències",
     "text": [
-      "Una dependència indica que un tiquet n’espera un altre. Un tiquet pot dependre de diversos tiquets i diversos poden dependre d’ell, també entre projectes del teu equip."
+      "Una dependència indica que un tiquet n’espera un altre. Un tiquet pot dependre de diversos tiquets i diversos poden dependre d’ell, també entre projectes del teu equip.",
+      "Els resultats de la cerca mostren en quina columna del tauler és cada tiquet o, si no és en cap columna, el seu estat."
     ],
     "steps": [
       "Obre el tiquet i busca <strong>Depèn de</strong>.",

@@ -190,7 +190,8 @@
   "dependencies": {
     "title": "Dependências",
     "text": [
-      "Uma dependência indica que um ticket espera por outro. Um ticket pode depender de vários outros e vários podem depender dele, também entre projetos da sua equipe."
+      "Uma dependência indica que um ticket espera por outro. Um ticket pode depender de vários outros e vários podem depender dele, também entre projetos da sua equipe.",
+      "Os resultados da pesquisa mostram a coluna do quadro em que se encontra cada ticket ou, se não estiver em nenhuma coluna, o respetivo estado."
     ],
     "steps": [
       "Abra o ticket e encontre <strong>Depende de</strong>.",

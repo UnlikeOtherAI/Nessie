@@ -190,7 +190,8 @@
   "dependencies": {
     "title": "Tengsl milli verkmiða",
     "text": [
-      "Tengsl segja að einn verkmiði bíði eftir öðrum. Verkmiði getur beðið eftir mörgum öðrum og margir geta beðið eftir honum, líka á milli verkefna í teyminu þínu."
+      "Tengsl segja að einn verkmiði bíði eftir öðrum. Verkmiði getur beðið eftir mörgum öðrum og margir geta beðið eftir honum, líka á milli verkefna í teyminu þínu.",
+      "Leitarniðurstöðurnar sýna í hvaða dálki á töflunni hver verkmiði er, eða stöðu hans ef hann er ekki í neinum dálki."
     ],
     "steps": [
       "Opnaðu verkmiðann og finndu <strong>Depends on</strong>.",

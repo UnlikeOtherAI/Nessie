@@ -129,11 +129,6 @@ private fun DependencyRow(
     onOpen: (String, String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val column = session.projColumnName(
-        JSONObject()
-            .put("name", ticket.text("columnName"))
-            .put("systemNameKey", ticket.text("columnSystemNameKey")),
-    )
     val project = ticket.text("projectId")
     NessieListRow(
         session.projTicketTitle(ticket),
@@ -141,13 +136,20 @@ private fun DependencyRow(
         subtitle = projDetails(
             ticket.text("key"),
             if (project != projectId) ticket.text("projectName") else "",
-            column.ifEmpty { session.projStatusLabel(ticket.text("status")) },
+            session.dependencyColumnLabel(ticket),
             session.projTypeName(ticket.obj("type")),
         ),
         leading = projTicketMark(ticket),
         onClick = { onOpen(ticket.id, project) },
     )
 }
+
+private fun PageSession.dependencyColumnLabel(ticket: JSONObject): String =
+    projColumnName(
+        JSONObject()
+            .put("name", ticket.text("columnName"))
+            .put("systemNameKey", ticket.text("columnSystemNameKey")),
+    ).ifEmpty { projStatusLabel(ticket.text("status")) }
 
 /**
  * The search inside *Add dependency*: a title, a number or a key finds any ticket of the team.
@@ -172,7 +174,7 @@ private fun ProjectTicketPicker(
     if (refusal != null) {
         NessiePageMargin { NessieNotice(refusal, tone = NessieTone.Danger) }
     }
-    TicketSearchRows(session, filter, text, exclude) { ticket ->
+    TicketSearchRows(session, filter, text, exclude, includeColumn = true) { ticket ->
         val alreadyWaits = ticket.id in waiting
         NessieListRow(
             session.projTicketTitle(ticket),
@@ -181,7 +183,7 @@ private fun ProjectTicketPicker(
                 if (alreadyWaits) {
                     session.proj("taskDependencies.alreadyWaits")
                 } else {
-                    session.projStatusLabel(ticket.text("status"))
+                    session.dependencyColumnLabel(ticket)
                 },
                 session.projTypeName(ticket.obj("type")),
             ),

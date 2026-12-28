@@ -190,7 +190,8 @@
   "dependencies": {
     "title": "Závislosti",
     "text": [
-      "Závislosť hovorí, že tiket čaká na iný tiket. Tiket môže závisieť od viacerých ďalších a viaceré môžu závisieť od neho, aj medzi projektmi vášho tímu."
+      "Závislosť hovorí, že tiket čaká na iný tiket. Tiket môže závisieť od viacerých ďalších a viaceré môžu závisieť od neho, aj medzi projektmi vášho tímu.",
+      "Vo výsledkoch vyhľadávania vidíte pri každom tikete stĺpec na tabuli. Ak tiket nie je v žiadnom stĺpci, vidíte jeho stav."
     ],
     "steps": [
       "Otvorte tiket a nájdite <strong>Závisí od</strong>.",

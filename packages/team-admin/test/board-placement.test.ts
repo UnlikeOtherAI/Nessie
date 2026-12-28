@@ -16,6 +16,7 @@ import {
   resolveTaskHomeBoard,
   transitionProjectTask,
   updateBoard,
+  withTaskBoardColumns,
 } from '../src/index.js'
 import { seedTaskActivity } from './task-activity-db-fixture.js'
 
@@ -178,6 +179,14 @@ runDatabaseTest('a board shows only its own tickets', async () => {
     assert.equal(locations.size, 2)
     assert.deepEqual(locations.get(own.id)?.board, { id: second.id, name: second.name })
     assert.equal(locations.get(unpinned.id)?.board.id, defaultBoard.id)
+    const archived = { ...own, id: randomUUID(), archivedAt: new Date() }
+    const results = await withTaskBoardColumns(prisma, [missing, own, archived, wrongProject])
+    assert.deepEqual(results.map(row => [row.id, row.columnName, row.columnSystemNameKey]), [
+      [missing.id, null, null],
+      [own.id, locations.get(own.id)?.column, locations.get(own.id)?.columnSystemNameKey],
+      [archived.id, null, null],
+      [wrongProject.id, null, null],
+    ])
     assert.deepEqual(
       (await listBoardTasks(prisma, defaultBoard, { limit: 50 })).tasks.map((task) => task.id),
       [seeded.taskId],

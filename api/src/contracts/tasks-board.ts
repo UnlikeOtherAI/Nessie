@@ -6,6 +6,7 @@ import {
   PaginationParamsSchema,
   PersonColourSchema,
   TaskRecordSchema,
+  TaskSearchRecordSchema,
   TaskStatusSchema,
   UpdateTicketFieldsInputSchema,
   UserIdSchema,
@@ -26,6 +27,7 @@ export {
   TaskPrioritySchema,
   TaskDetailRecordSchema,
   TaskRecordSchema,
+  TaskSearchRecordSchema,
   type TaskDetailRecord,
   type TaskPriority,
   type TaskRecord,
@@ -89,6 +91,8 @@ export const SearchTasksQuerySchema = z.object({
   isEpic: QueryFlagSchema.optional(),
   parentTaskId: IdOrNoneSchema.optional(),
   includeArchived: QueryFlagSchema.optional(),
+  /** Presentation only. It cannot start a search or change which rows match. */
+  includeColumn: QueryFlagSchema.optional(),
 }).merge(PaginationParamsSchema).superRefine((value, context) => {
   if (value.query !== undefined || SEARCH_TASKS_NARROWING_FILTERS.some((key) => value[key] !== undefined)) return
   context.addIssue({

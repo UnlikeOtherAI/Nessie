@@ -190,7 +190,8 @@
   "dependencies": {
     "title": "Závislosti",
     "text": [
-      "Závislost říká, že úkol čeká na jiný úkol. Úkol může záviset na několika dalších a několik jich může záviset na něm, i napříč projekty vašeho týmu."
+      "Závislost říká, že úkol čeká na jiný úkol. Úkol může záviset na několika dalších a několik jich může záviset na něm, i napříč projekty vašeho týmu.",
+      "U každého úkolu ve výsledcích hledání vidíte jeho sloupec na nástěnce. Pokud úkol v žádném sloupci není, vidíte jeho stav."
     ],
     "steps": [
       "Otevřete úkol a najděte <strong>Závisí na</strong>.",

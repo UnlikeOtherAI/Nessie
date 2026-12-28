@@ -190,7 +190,8 @@
   "dependencies": {
     "title": "Zavisnosti",
     "text": [
-      "Zavisnost govori da jedan tiket čeka drugi. Tiket može zavisiti od više drugih i više njih može zavisiti od njega, i između projekata vašeg tima."
+      "Zavisnost govori da jedan tiket čeka drugi. Tiket može zavisiti od više drugih i više njih može zavisiti od njega, i između projekata vašeg tima.",
+      "Rezultati pretrage prikazuju kolonu svakog tiketa na ploči ili njegov status ako nije ni u jednoj koloni."
     ],
     "steps": [
       "Otvorite tiket i pronađite <strong>Zavisi od</strong>.",

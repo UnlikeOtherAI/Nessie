@@ -237,6 +237,20 @@ export const readTaskBoardLocations = async (prisma: DetailDatabase, tasks: read
   return locations
 }
 
+/** The same home column before and after a person links a ticket. Pass only
+ * the page the viewer can read, never the unfiltered search candidates. */
+export const withTaskBoardColumns = async <T extends DetailTask>(prisma: DetailDatabase, tasks: readonly T[]) => {
+  const locations = await readTaskBoardLocations(prisma, tasks.filter(task => !task.archivedAt))
+  return tasks.map(task => {
+    const location = locations.get(task.id)
+    return {
+      ...task,
+      columnName: location?.column ?? null,
+      columnSystemNameKey: location?.columnSystemNameKey ?? null,
+    }
+  })
+}
+
 /**
  * The board a task's labels live on: its own, or the project's default.
  * Null for a projectless task, and for a project with no boards at all —

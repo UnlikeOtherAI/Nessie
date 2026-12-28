@@ -190,7 +190,8 @@
   "dependencies": {
     "title": "Dependențe",
     "text": [
-      "O dependență spune că un tichet așteaptă alt tichet. Un tichet poate depinde de mai multe altele și mai multe pot depinde de el, inclusiv între proiectele echipei dumneavoastră."
+      "O dependență spune că un tichet așteaptă alt tichet. Un tichet poate depinde de mai multe altele și mai multe pot depinde de el, inclusiv între proiectele echipei dumneavoastră.",
+      "Rezultatele căutării arată coloana de pe panou în care se află fiecare tichet sau starea acestuia dacă nu se află în nicio coloană."
     ],
     "steps": [
       "Deschideți tichetul și găsiți <strong>Depends on</strong>.",
