@@ -1,6 +1,9 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import org.json.JSONObject
 import works.nessie.ui.*
 
@@ -21,7 +24,7 @@ private class DevStartForm {
     var sendError by mutableStateOf<String?>(null)
 
     val state get() = status.text("state")
-    val editable get() = attempt == null || state == "unavailable" || sendError != null ||
+    val editable get() = attempt == null || state == "unavailable" || sendError == "newSession.sendRefused" ||
         state == "refused" && status.text("code") != "outcome_unknown"
 }
 
@@ -95,7 +98,8 @@ private fun DevStartFields(
     sending: Boolean, stale: Boolean, send: (JSONObject) -> Unit,
 ) {
     val roots = data.cardStrings("rootNames")
-    val root = form.folder.takeIf { it in roots } ?: roots.firstOrNull().orEmpty()
+    val root = form.attempt?.takeUnless { form.editable }?.text("root")
+        ?: form.folder.takeIf { it in roots } ?: roots.firstOrNull().orEmpty()
     val choices = DevStartChoices(data.optJSONObject("modelCatalog"), form.agent, form.model, form.effort)
     val busy = sending || form.state == "starting"
     val editable = form.editable
@@ -103,13 +107,15 @@ private fun DevStartFields(
         NessieNotice(session.dev("newSession.description", "computer" to computer))
         if (choices.hasCatalog) DevStartModels(session, choices, form)
         DevChoice(session.dev("newSession.folder"), root, roots.map { it to it }, editable) { form.folder = it }
-        NessieSectionHeader(session.dev("newSession.path"))
+        val pathLabel = session.dev("newSession.path")
+        val promptLabel = session.dev("newSession.prompt")
+        NessieSectionHeader(pathLabel)
         NessieTextField(form.path, { form.path = it }, session.dev("newSession.pathPlaceholder"),
-            enabled = editable)
-        NessieListRow(title = session.dev("newSession.pathHint", "folder" to root), subtitleLines = 3)
-        NessieSectionHeader(session.dev("newSession.prompt"))
+            modifier = Modifier.semantics { contentDescription = pathLabel }, enabled = editable)
+        NessieText(session.dev("newSession.pathHint", "folder" to root), role = NessieTextRole.Footnote)
+        NessieSectionHeader(promptLabel)
         NessieTextArea(form.prompt, { form.prompt = it.take(32_000) }, session.dev("newSession.promptPlaceholder"),
-            minLines = 4, enabled = editable)
+            modifier = Modifier.semantics { contentDescription = promptLabel }, minLines = 4, enabled = editable)
         if (busy) NessieNotice(session.dev("newSession.starting", "computer" to computer))
         DevStartOutcome(session, machine, root, form)
         val attempt = form.attempt
