@@ -72,9 +72,9 @@
       "Kad vaš tim koristi Google Meet ili Microsoft Teams, osoba koja pokreće poziv treba svoj povezan račun, jer se sastanak stvara u tom računu. Pozvani ljudi trebaju samo poveznicu."
     ],
     "items": [
-      "<strong>Google Meet.</strong> Ako Nessie to traži, pritisnite <strong>Poveži Google</strong> i dopustite mu stvaranje Google Meet poveznica. Vidi <accounts>povezane račune</accounts>. Ako ste povezali više Google računa, odspojite onaj koji ne želite upotrebljavati.",
+      "<strong>Google Meet.</strong> Ako Nessie to traži, pritisnite <strong>Poveži Google</strong> i dopustite mu stvaranje Google Meet poveznica. Vidi <accounts>povezane račune</accounts>.",
       "<strong>Microsoft Teams.</strong> Pritisnite <strong>Poveži Microsoft</strong>. Teams sastanci trebaju poslovni ili školski račun. Svaki sastanak rezervira se na jedan sat i nakon toga se može ponovno pridružiti.",
-      "Ako ste povezali više Microsoft računa, prekinite vezu s onim koji ne želite koristiti."
+      "Ako ste povezali više računa za istu uslugu, otvorite <strong>Povezani računi</strong> za Google ili <strong>Upravljanje uslugom Microsoft 365</strong> za Microsoft. Odspojite račun koji ne želite upotrebljavati."
     ]
   },
   "meetings": {

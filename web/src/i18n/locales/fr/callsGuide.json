@@ -72,9 +72,9 @@
       "Lorsque votre équipe utilise Google Meet ou Microsoft Teams, la personne qui démarre l’appel doit connecter son propre compte, car la réunion est créée dans ce compte. Les personnes invitées ont seulement besoin du lien."
     ],
     "items": [
-      "<strong>Google Meet.</strong> Si Nessie le demande, appuyez sur <strong>Connecter Google</strong> et autorisez-le à créer des liens Google Meet. Voir <accounts>comptes connectés</accounts>. Si vous avez connecté plusieurs comptes Google, déconnectez celui que vous ne souhaitez pas utiliser.",
+      "<strong>Google Meet.</strong> Si Nessie le demande, appuyez sur <strong>Connecter Google</strong> et autorisez-le à créer des liens Google Meet. Voir <accounts>comptes connectés</accounts>.",
       "<strong>Microsoft Teams.</strong> Appuyez sur <strong>Connecter Microsoft</strong>. Les réunions Teams exigent un compte professionnel ou scolaire. Chaque réunion est réservée pour une heure et peut être rejointe après cela.",
-      "Si vous avez connecté plusieurs comptes Microsoft, déconnectez celui que vous ne voulez pas utiliser."
+      "Si vous avez connecté plusieurs comptes du même service, ouvrez <strong>Comptes connectés</strong> pour Google ou <strong>Gérer Microsoft 365</strong> pour Microsoft. Déconnectez le compte que vous ne souhaitez pas utiliser."
     ]
   },
   "meetings": {

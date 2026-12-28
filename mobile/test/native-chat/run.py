@@ -32,7 +32,7 @@ def main():
         "agent-tool-policy": ["ChatWire", "Admin/Agents/AdminAgentToolCatalog"],
         "agent-model-context": ["ChatWire", "Admin/Agents/AdminAgentModels"],
         "chat-cards": ["ChatWire", "ChatCardCatalogue"],
-        "calls-native": ["ChatWire", "ChatCardCatalogue", "Calls/CallRingLog"],
+        "calls-native": ["ChatWire", "ChatCardCatalogue", "Calls/CallRingLog", "Calls/CallStartFailure"],
         "agent-failure-notice": ["ChatWire", "ChatAgentFailureNotice"],
         "chat-drafts": ["ChatDraftStore", "PersonStore", "ChatSecretScan", "ChatDrafts"],
         "chat-path": ["ChatPath"],

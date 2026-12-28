@@ -72,9 +72,9 @@
       "Når teamet ditt bruker Google Meet eller Microsoft Teams, må personen som starter samtalen ha sin egen konto koblet til, fordi møtet opprettes i den kontoen. Folk som bare er invitert, trenger bare lenken."
     ],
     "items": [
-      "<strong>Google Meet.</strong> Hvis Nessie spør, trykk på <strong>Koble til Google</strong> og tillat at det opprettes Google Meet-lenker. Se <accounts>tilkoblede kontoer</accounts>. Hvis du har koblet til flere Google-kontoer, kobler du fra den du ikke vil bruke.",
+      "<strong>Google Meet.</strong> Hvis Nessie spør, trykk på <strong>Koble til Google</strong> og tillat at det opprettes Google Meet-lenker. Se <accounts>tilkoblede kontoer</accounts>.",
       "<strong>Microsoft Teams.</strong> Trykk på <strong>Koble til Microsoft</strong>. Teams-møter krever en jobb- eller skolekonto. Hvert møte bestilles for én time og kan brukes etter det.",
-      "Hvis du har koblet til mer enn én Microsoft-konto, kobler du fra den du ikke vil skal brukes."
+      "Hvis du har koblet til flere kontoer for samme tjeneste, åpner du <strong>Tilkoblede kontoer</strong> for Google eller <strong>Administrer Microsoft 365</strong> for Microsoft. Koble fra kontoen du ikke vil bruke."
     ]
   },
   "meetings": {

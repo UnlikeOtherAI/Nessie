@@ -1,10 +1,22 @@
 package works.nessie.chat
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ConversationCallsTest {
+    @Test fun multipleAccountsOpenManagementWhileMissingAccountsOfferConnection() {
+        val microsoft = "/admin/apps/integrations/microsoft-365"
+        assertEquals("Connected accounts" to "/settings/accounts", callAccountAction("GOOGLE_ACCOUNT_AMBIGUOUS"))
+        assertEquals("Manage Microsoft 365" to microsoft, callAccountAction("MICROSOFT_ACCOUNT_AMBIGUOUS"))
+        assertEquals("Connect Google" to "/settings/accounts", callAccountAction("GOOGLE_NOT_CONNECTED"))
+        assertEquals("Connect Microsoft" to microsoft, callAccountAction("MICROSOFT_NOT_CONNECTED"))
+        assertNull(callAccountAction("CALL_START_FAILED"))
+        assertNull(callAccountAction("GOOGLE_LINK_FAILED"))
+    }
+
     @Test fun answeringEndsTheRingButOnlyTheMeetingEndingRetiresJoin() {
         val call = IncomingCall("first", "design", "Design", "ada", "Ada", "https://meet.example/a", 100L, 4)
         assertFalse(IncomingCallEnd(5, null).meetingHasEnded(call))

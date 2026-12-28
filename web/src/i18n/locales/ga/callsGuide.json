@@ -72,9 +72,9 @@
       "Nuair a úsáideann d’fhoireann Google Meet nó Microsoft Teams, teastaíonn cuntas nasctha ón duine a thosaíonn an glao, mar go ndéantar an cruinniú sa chuntas sin. Ní theastaíonn ach an nasc ó dhaoine a cuireadh cuireadh chucu."
     ],
     "items": [
-      "<strong>Google Meet.</strong> Mura n-iarrann Nessie air, brúigh <strong>Nasc Google</strong> agus ceadaigh dó naisc Google Meet a chruthú. Féach <accounts>cuntais nasctha</accounts>. Má tá níos mó ná cuntas Google amháin nasctha agat, dícheangail an ceann nach mian leat a úsáid.",
+      "<strong>Google Meet.</strong> Mura n-iarrann Nessie air, brúigh <strong>Nasc Google</strong> agus ceadaigh dó naisc Google Meet a chruthú. Féach <accounts>cuntais nasctha</accounts>.",
       "<strong>Microsoft Teams.</strong> Brúigh <strong>Nasc Microsoft</strong>. Teastaíonn cuntas oibre nó scoile le haghaidh cruinnithe Teams. Coinnítear gach cruinniú ar feadh uair an chloig agus is féidir dul isteach ann tar éis sin.",
-      "Má tá níos mó ná cuntas Microsoft amháin nasctha agat, dínasc an ceann nach dteastaíonn uait a úsáid."
+      "Má tá níos mó ná cuntas amháin nasctha agat don tseirbhís chéanna, oscail <strong>Cuntais nasctha</strong> le haghaidh Google nó <strong>Bainistigh Microsoft 365</strong> le haghaidh Microsoft. Dícheangail an cuntas nach mian leat a úsáid."
     ]
   },
   "meetings": {

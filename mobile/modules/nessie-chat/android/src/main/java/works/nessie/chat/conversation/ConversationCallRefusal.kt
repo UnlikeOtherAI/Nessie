@@ -3,6 +3,15 @@ package works.nessie.chat
 import androidx.compose.runtime.*
 import works.nessie.ui.*
 
+internal fun callAccountAction(code: String): Pair<String, String>? = when (code) {
+    "GOOGLE_ACCOUNT_AMBIGUOUS" -> "Connected accounts" to "/settings/accounts"
+    "MICROSOFT_ACCOUNT_AMBIGUOUS" -> "Manage Microsoft 365" to "/admin/apps/integrations/microsoft-365"
+    "GOOGLE_NOT_CONNECTED", "GOOGLE_REAUTH_REQUIRED", "MEET_SCOPE_MISSING" -> "Connect Google" to "/settings/accounts"
+    "MICROSOFT_NOT_CONNECTED", "MICROSOFT_REAUTH_REQUIRED", "TEAMS_SCOPE_MISSING", "TEAMS_LINK_FAILED" ->
+        "Connect Microsoft" to "/admin/apps/integrations/microsoft-365"
+    else -> null
+}
+
 /**
  * Why a call could not be started and where the person can put it right, as the web's
  * `StartCallFailureDialog`. Keyed on the server's code, never on its words. [running] is the call already
@@ -36,12 +45,7 @@ internal fun ConversationCallRefusal(
             else "A call is already happening in this channel. You can join it."
         else -> "Unable to start a call right now. Try again."
     }
-    val connection = when {
-        code.startsWith("GOOGLE_") || code == "MEET_SCOPE_MISSING" -> "Connect Google" to "/settings/accounts"
-        code.startsWith("MICROSOFT_") || code == "TEAMS_SCOPE_MISSING" || code == "TEAMS_LINK_FAILED" ->
-            "Connect Microsoft" to "/admin/apps/integrations/microsoft-365"
-        else -> null
-    }
+    val connection = callAccountAction(code)
     NessieSheet(copy(if (existing) "Call already in progress" else "Couldn’t start call"), true, close) {
         NessieText(copy(message))
         if (existing && running != null) {

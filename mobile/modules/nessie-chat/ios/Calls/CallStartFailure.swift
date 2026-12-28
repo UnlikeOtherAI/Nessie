@@ -5,7 +5,12 @@ import Foundation
 struct CallStartFailure: Equatable {
   let code: String
   /// The call already running in the channel, when that is why.
-  var running: URL?
+  let running: URL?
+
+  init(code: String, running: URL? = nil) {
+    self.code = code
+    self.running = code == "ACTIVE_CALL_EXISTS" ? running : nil
+  }
 
   var title: String {
     L(code == "ACTIVE_CALL_EXISTS" ? "Call already in progress" : "Couldn’t start call")
@@ -33,13 +38,16 @@ struct CallStartFailure: Equatable {
     }
   }
 
-  /// The page where the missing connection is made.
+  /// Manage existing accounts when the service cannot pick one for the call.
   var connection: (title: String, path: String)? {
     switch code {
-    case "GOOGLE_NOT_CONNECTED", "GOOGLE_ACCOUNT_AMBIGUOUS", "MEET_SCOPE_MISSING", "GOOGLE_REAUTH_REQUIRED":
+    case "GOOGLE_ACCOUNT_AMBIGUOUS":
+      return (L("Connected accounts"), "/settings/accounts")
+    case "MICROSOFT_ACCOUNT_AMBIGUOUS":
+      return (L("Manage Microsoft 365"), "/admin/apps/integrations/microsoft-365")
+    case "GOOGLE_NOT_CONNECTED", "MEET_SCOPE_MISSING", "GOOGLE_REAUTH_REQUIRED":
       return (L("Connect Google"), "/settings/accounts")
-    case "MICROSOFT_NOT_CONNECTED", "TEAMS_SCOPE_MISSING", "MICROSOFT_REAUTH_REQUIRED",
-      "MICROSOFT_ACCOUNT_AMBIGUOUS", "TEAMS_LINK_FAILED":
+    case "MICROSOFT_NOT_CONNECTED", "TEAMS_SCOPE_MISSING", "MICROSOFT_REAUTH_REQUIRED", "TEAMS_LINK_FAILED":
       return (L("Connect Microsoft"), "/admin/apps/integrations/microsoft-365")
     default: return nil
     }

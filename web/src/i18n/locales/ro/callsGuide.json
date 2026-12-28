@@ -72,9 +72,9 @@
       "Când echipa dvs. folosește Google Meet sau Microsoft Teams, persoana care pornește apelul are nevoie de propriul cont conectat, pentru că întâlnirea se creează în acel cont. Persoanele invitate au nevoie doar de link."
     ],
     "items": [
-      "<strong>Google Meet.</strong> Dacă Nessie vă cere, apăsați <strong>Conectați Google</strong> și permiteți crearea linkurilor Google Meet. Vedeți <accounts>conturile conectate</accounts>. Dacă ați conectat mai multe conturi Google, deconectați contul pe care nu doriți să îl folosiți.",
+      "<strong>Google Meet.</strong> Dacă Nessie vă cere, apăsați <strong>Conectați Google</strong> și permiteți crearea linkurilor Google Meet. Vedeți <accounts>conturile conectate</accounts>.",
       "<strong>Microsoft Teams.</strong> Apăsați <strong>Conectați Microsoft</strong>. Întâlnirile Teams necesită un cont de la serviciu sau de la școală. Fiecare întâlnire este rezervată pe o oră și se poate intra și după aceea.",
-      "Dacă ați conectat mai multe conturi Microsoft, deconectați-l pe cel care nu doriți să fie folosit."
+      "Dacă ați conectat mai multe conturi pentru același serviciu, deschideți <strong>Conturi conectate</strong> pentru Google sau <strong>Gestionați Microsoft 365</strong> pentru Microsoft. Deconectați contul pe care nu doriți să îl folosiți."
     ]
   },
   "meetings": {

@@ -72,9 +72,9 @@
       "Če vaša ekipa uporablja Google Meet ali Microsoft Teams, mora oseba, ki začne klic, imeti povezan svoj račun, ker se srečanje ustvari v tem računu. Ljudje, ki so samo povabljeni, potrebujejo samo povezavo."
     ],
     "items": [
-      "<strong>Google Meet.</strong> Če Nessie vpraša, pritisnite <strong>Poveži Google</strong> in dovolite ustvarjanje povezav za Google Meet. Glejte <accounts>povezane račune</accounts>. Če ste povezali več računov Google, prekinite povezavo s tistim, ki ga ne želite uporabljati.",
+      "<strong>Google Meet.</strong> Če Nessie vpraša, pritisnite <strong>Poveži Google</strong> in dovolite ustvarjanje povezav za Google Meet. Glejte <accounts>povezane račune</accounts>.",
       "<strong>Microsoft Teams.</strong> Pritisnite <strong>Poveži Microsoft</strong>. Srečanja v Teams potrebujejo službeni ali šolski račun. Vsako srečanje je rezervirano za eno uro, pridružiti pa se mu je mogoče tudi po tem.",
-      "Če ste povezali več računov Microsoft, prekinite povezavo tistega, ki ga ne želite uporabiti."
+      "Če ste povezali več računov iste storitve, za Google odprite <strong>Povezani računi</strong>, za Microsoft pa <strong>Upravljanje storitve Microsoft 365</strong>. Prekinite povezavo z računom, ki ga ne želite uporabljati."
     ]
   },
   "meetings": {

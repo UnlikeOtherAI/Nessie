@@ -72,9 +72,9 @@
       "Kai jūsų komanda naudoja Google Meet ar Microsoft Teams, žmogui, pradedančiam skambutį, reikia savo prijungtos paskyros, nes susitikimas sukuriamas toje paskyroje. Pakviestiems žmonėms reikia tik nuorodos."
     ],
     "items": [
-      "<strong>Google Meet.</strong> Jei Nessie paklaus, paspauskite <strong>Prijungti Google</strong> ir leiskite kurti Google Meet nuorodas. Žr. <accounts>prijungtos paskyros</accounts>. Jei prijungėte kelias „Google“ paskyras, atjunkite tą, kurios nenorite naudoti.",
+      "<strong>Google Meet.</strong> Jei Nessie paklaus, paspauskite <strong>Prijungti Google</strong> ir leiskite kurti Google Meet nuorodas. Žr. <accounts>prijungtos paskyros</accounts>.",
       "<strong>Microsoft Teams.</strong> Paspauskite <strong>Prijungti Microsoft</strong>. Teams susitikimams reikia darbo ar mokyklos paskyros. Kiekvienas susitikimas rezervuojamas vienai valandai, ir į jį galima prisijungti ir po to.",
-      "Jei prijungėte daugiau nei vieną Microsoft paskyrą, atjunkite tą, kurios nenorite naudoti."
+      "Jei prijungėte kelias tos pačios paslaugos paskyras, „Google“ atveju atverkite <strong>Prijungtos paskyros</strong>, o „Microsoft“ atveju – <strong>Valdyti „Microsoft 365“</strong>. Atjunkite paskyrą, kurios nenorite naudoti."
     ]
   },
   "meetings": {

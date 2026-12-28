@@ -225,18 +225,24 @@ try {
     await join.waitFor()
     assert.equal(await join.getAttribute('href'), 'https://meet.example/room')
     assert.equal(await dialog.count(), 0)
-    for (const [mode, text, path] of [
-      ['start-google', 'More than one Google account is connected.', '/settings/accounts'],
-      ['start-teams', 'Microsoft Teams could not create a link.', '/admin/apps/integrations/microsoft-365'],
-      ['start-offline', 'Unable to start a call right now. Try again.', null],
+    const microsoft = '/admin/apps/integrations/microsoft-365'
+    for (const [mode, text, path, label] of [
+      ['start-google', 'More than one Google account is connected.', '/settings/accounts', 'Connected accounts'],
+      ['start-microsoft', 'More than one Microsoft account is connected.', microsoft, 'Manage Microsoft 365'],
+      ['start-google-missing', 'Connect Google before starting', '/settings/accounts', 'Connect Google'],
+      ['start-microsoft-missing', 'Connect Microsoft before starting', microsoft, 'Connect Microsoft'],
+      ['start-teams', 'Microsoft Teams could not create a link.', microsoft, 'Connect Microsoft'],
+      ['start-offline', 'Unable to start a call right now. Try again.', null, null],
     ]) {
       await page.goto(`${adminUrl}/e2e/calls/index.html?scenario=${mode}`)
       await page.getByRole('button', { name: 'Start a call' }).click()
       const refusal = page.getByRole('dialog', { name: 'Couldn’t start call', exact: true })
       await refusal.getByText(text, { exact: false }).waitFor()
       const connection = refusal.getByRole('link')
-      if (path) assert.equal(await connection.getAttribute('href'), path)
-      else assert.equal(await connection.count(), 0)
+      if (path) {
+        assert.equal(await connection.count(), 1)
+        assert.equal(await refusal.getByRole('link', { name: label, exact: true }).getAttribute('href'), path)
+      } else assert.equal(await connection.count(), 0)
       await refusal.getByRole('button', { name: 'Close', exact: true }).last().click()
       await refusal.waitFor({ state: 'hidden' })
     }

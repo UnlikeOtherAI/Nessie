@@ -18,6 +18,7 @@ export const callProviderLabel = (provider: CallProvider): string => {
 
 export type StartCallFailure = {
   connection: 'google' | 'microsoft' | null
+  settingsLabel?: 'page.title' | 'microsoftPage.manage'
   message: string
 }
 
@@ -25,14 +26,16 @@ export type StartCallFailure = {
 export const presentStartCallFailure = (code: string | undefined): StartCallFailure => {
   switch (code) {
     case 'GOOGLE_NOT_CONNECTED': return { connection: 'google', message: 'googleNotConnected' }
-    case 'GOOGLE_ACCOUNT_AMBIGUOUS': return { connection: 'google', message: 'googleAccountAmbiguous' }
+    case 'GOOGLE_ACCOUNT_AMBIGUOUS':
+      return { connection: 'google', settingsLabel: 'page.title', message: 'googleAccountAmbiguous' }
     case 'MEET_SCOPE_MISSING': return { connection: 'google', message: 'meetScopeMissing' }
     case 'GOOGLE_REAUTH_REQUIRED': return { connection: 'google', message: 'googleReauthRequired' }
     case 'MICROSOFT_NOT_CONNECTED': return { connection: 'microsoft', message: 'microsoftNotConnected' }
     case 'TEAMS_SCOPE_MISSING': return { connection: 'microsoft', message: 'teamsScopeMissing' }
     case 'TEAMS_LINK_FAILED': return { connection: 'microsoft', message: 'teamsLinkFailed' }
     case 'MICROSOFT_REAUTH_REQUIRED': return { connection: 'microsoft', message: 'microsoftReauthRequired' }
-    case 'MICROSOFT_ACCOUNT_AMBIGUOUS': return { connection: 'microsoft', message: 'microsoftAccountAmbiguous' }
+    case 'MICROSOFT_ACCOUNT_AMBIGUOUS':
+      return { connection: 'microsoft', settingsLabel: 'microsoftPage.manage', message: 'microsoftAccountAmbiguous' }
     case 'ACTIVE_CALL_EXISTS': return { connection: null, message: 'alreadyRunning' }
     default: return { connection: null, message: 'startFailed' }
   }

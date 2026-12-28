@@ -72,9 +72,9 @@
       "Kada vaš tim koristi Google Meet ili Microsoft Teams, osoba koja pokreće poziv mora imati povezan svoj nalog, jer se sastanak pravi u tom nalogu. Ljudi koji su samo pozvani treba im samo link."
     ],
     "items": [
-      "<strong>Google Meet.</strong> Ako Nessie to traži, pritisnite <strong>Poveži Google</strong> i dozvolite mu da pravi Google Meet linkove. Pogledajte <accounts>povezane naloge</accounts>. Ako ste povezali više Google naloga, prekinite vezu sa onim koji ne želite da koristite.",
+      "<strong>Google Meet.</strong> Ako Nessie to traži, pritisnite <strong>Poveži Google</strong> i dozvolite mu da pravi Google Meet linkove. Pogledajte <accounts>povezane naloge</accounts>.",
       "<strong>Microsoft Teams.</strong> Pritisnite <strong>Poveži Microsoft</strong>. Teams sastanci zahtevaju poslovni ili školski nalog. Svaki sastanak se rezerviše na jedan sat i posle toga se može pristupiti.",
-      "Ako ste povezali više od jednog Microsoft naloga, prekinite vezu sa onim koji ne želite da se koristi."
+      "Ako ste povezali više naloga za istu uslugu, otvorite <strong>Povezani nalozi</strong> za Google ili <strong>Upravljanje uslugom Microsoft 365</strong> za Microsoft. Prekinite vezu sa nalogom koji ne želite da koristite."
     ]
   },
   "meetings": {
