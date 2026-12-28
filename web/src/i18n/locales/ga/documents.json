@@ -174,7 +174,8 @@
     "workbooks": {
       "title": "Rianaigh taighde ar chomhad Excel líne ar líne",
       "text": [
-        "Má uaslódálann tú comhad .xlsx le <strong>Upload…</strong>, déantar scarbhileog de. Osclaíonn comhad Excel atá fós ina chomhad, mar shampla ceann a sábháladh ó chomhrá, mar <strong>Réamhamharc an leabhair oibre</strong>. Roghnaigh <strong>Bileog oibre</strong>, nó clóscríobh uimhir i <strong>Go to row</strong> agus brúigh <strong>Téigh</strong>. Fanann an comhad bunaidh gan athrú."
+        "Má uaslódálann tú comhad .xlsx le <strong>Upload…</strong>, déantar scarbhileog de. Osclaíonn comhad Excel atá fós ina chomhad, mar shampla ceann a sábháladh ó chomhrá, mar <strong>Réamhamharc an leabhair oibre</strong>. Roghnaigh <strong>Bileog oibre</strong>, nó clóscríobh uimhir i <strong>Go to row</strong> agus brúigh <strong>Téigh</strong>. Fanann an comhad bunaidh gan athrú.",
+        "Ar an ngréasán, má dhéanann tú iarracht eile tar éis earráid shealadach luchtaithe, osclaítear an bhileog chéanna ag an ró céanna. Má théann nasc thar an ró deireanach, brúigh Roimhe Seo chun an leathanach deireanach a oscailt."
       ],
       "steps": [
         "Brúigh <strong>Próiseáil línte</strong> chun poist baisc a shocrú a oibríonn tríd an gcomhad. Féach <taskSets>poist bhaisc</taskSets>.",

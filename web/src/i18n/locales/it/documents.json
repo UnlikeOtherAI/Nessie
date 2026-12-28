@@ -174,7 +174,8 @@
     "workbooks": {
       "title": "Seguire la ricerca su un file Excel riga per riga",
       "text": [
-        "Caricare un file .xlsx con <strong>Carica…</strong> lo rende uno spreadsheet. Un file Excel che è ancora un file, come uno salvato da una conversazione, si apre come <strong>Anteprima della cartella di lavoro</strong>. Scegli un <strong>Foglio di lavoro</strong>, oppure scrivi un numero in <strong>Vai alla riga</strong> e premi <strong>Vai</strong>. Il file originale resta invariato."
+        "Caricare un file .xlsx con <strong>Carica…</strong> lo rende uno spreadsheet. Un file Excel che è ancora un file, come uno salvato da una conversazione, si apre come <strong>Anteprima della cartella di lavoro</strong>. Scegli un <strong>Foglio di lavoro</strong>, oppure scrivi un numero in <strong>Vai alla riga</strong> e premi <strong>Vai</strong>. Il file originale resta invariato.",
+        "Sul web, se riprovi dopo un errore temporaneo di caricamento, si apre lo stesso foglio alla stessa riga. Se un link punta oltre l’ultima riga, premi Precedente per aprire l’ultima pagina."
       ],
       "steps": [
         "Premi <strong>Elabora righe</strong> per impostare un processo batch che lavora sul file. Vedi <taskSets>processi batch</taskSets>.",

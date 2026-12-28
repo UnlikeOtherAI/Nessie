@@ -174,7 +174,8 @@
     "workbooks": {
       "title": "Följ research i en Excel-fil rad för rad",
       "text": [
-        "När du laddar upp en .xlsx-fil med <strong>Ladda upp…</strong> blir den ett kalkylblad. En Excel-fil som fortfarande är en fil, till exempel en som sparats från en konversation, öppnas som en <strong>Förhandsgranskning av arbetsbok</strong>. Välj ett <strong>Kalkylblad</strong>, eller skriv ett nummer i <strong>Gå till rad</strong> och tryck på <strong>Gå</strong>. Originalfilen förblir oförändrad."
+        "När du laddar upp en .xlsx-fil med <strong>Ladda upp…</strong> blir den ett kalkylblad. En Excel-fil som fortfarande är en fil, till exempel en som sparats från en konversation, öppnas som en <strong>Förhandsgranskning av arbetsbok</strong>. Välj ett <strong>Kalkylblad</strong>, eller skriv ett nummer i <strong>Gå till rad</strong> och tryck på <strong>Gå</strong>. Originalfilen förblir oförändrad.",
+        "På webben öppnas samma kalkylblad på samma rad när du försöker igen efter ett tillfälligt inläsningsfel. Om en länk pekar förbi sista raden trycker du på Föregående för att öppna sista sidan."
       ],
       "steps": [
         "Tryck på <strong>Bearbeta rader</strong> för att starta ett batchjobb som arbetar igenom filen. Se <taskSets>batchjobb</taskSets>.",

@@ -174,7 +174,8 @@
     "workbooks": {
       "title": "Sledovanie výskumu v súbore Excel riadok po riadku",
       "text": [
-        "Nahratím súboru .xlsx cez <strong>Nahrať…</strong> sa stane tabuľkou. Súbor Excel, ktorý je stále súborom, napríklad uložený z konverzácie, sa otvorí ako <strong>Náhľad zošita</strong>. Zvoľte <strong>Hárok</strong> alebo zadajte číslo do <strong>Prejsť na riadok</strong> a stlačte <strong>Prejsť</strong>. Pôvodný súbor zostane nezmenený."
+        "Nahratím súboru .xlsx cez <strong>Nahrať…</strong> sa stane tabuľkou. Súbor Excel, ktorý je stále súborom, napríklad uložený z konverzácie, sa otvorí ako <strong>Náhľad zošita</strong>. Zvoľte <strong>Hárok</strong> alebo zadajte číslo do <strong>Prejsť na riadok</strong> a stlačte <strong>Prejsť</strong>. Pôvodný súbor zostane nezmenený.",
+        "Na webe sa po dočasnej chybe načítania pri ďalšom pokuse otvorí ten istý hárok na tom istom riadku. Ak odkaz smeruje za posledný riadok, tlačidlom Predchádzajúca otvoríte poslednú stranu."
       ],
       "steps": [
         "Stlačte <strong>Spracovať riadky</strong>, aby sa spustila dávková úloha, ktorá prejde súbor. Pozrite si <taskSets>dávkové úlohy</taskSets>.",

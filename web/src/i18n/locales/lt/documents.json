@@ -174,7 +174,8 @@
     "workbooks": {
       "title": "Sekite tyrimą Excel faile eilutė po eilutės",
       "text": [
-        "Įkėlus .xlsx failą su <strong>Įkelti…</strong>, jis tampa skaičiuokle. Excel failas, kuris vis dar yra failas, pavyzdžiui išsaugotas iš pokalbio, atsidaro kaip <strong>Sąsiuvinio peržiūra</strong>. Pasirinkite <strong>Lapas</strong> arba įveskite numerį laukelyje <strong>Eiti į eilutę</strong> ir paspauskite <strong>Eiti</strong>. Originalus failas nekeičiamas."
+        "Įkėlus .xlsx failą su <strong>Įkelti…</strong>, jis tampa skaičiuokle. Excel failas, kuris vis dar yra failas, pavyzdžiui išsaugotas iš pokalbio, atsidaro kaip <strong>Sąsiuvinio peržiūra</strong>. Pasirinkite <strong>Lapas</strong> arba įveskite numerį laukelyje <strong>Eiti į eilutę</strong> ir paspauskite <strong>Eiti</strong>. Originalus failas nekeičiamas.",
+        "Žiniatinklio versijoje po laikinos įkėlimo klaidos bandant dar kartą atidaroma ta pati darbalapio eilutė. Jei nuoroda veda už paskutinės eilutės, spustelėkite „Ankstesnis“, kad atidarytumėte paskutinį puslapį."
       ],
       "steps": [
         "Paspauskite <strong>Apdoroti eilutes</strong>, kad nustatytumėte paketinę užduotį, kuri apdoroja failą. Žr. <taskSets>paketines užduotis</taskSets>.",

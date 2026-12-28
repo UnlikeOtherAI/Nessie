@@ -174,7 +174,8 @@
     "workbooks": {
       "title": "Eine Excel-Datei Zeile für Zeile durcharbeiten",
       "text": [
-        "Wenn Sie eine .xlsx-Datei mit <strong>Hochladen…</strong> hochladen, wird sie zu einem Spreadsheet. Eine Excel-Datei, die noch eine Datei ist, etwa eine aus einer Unterhaltung gespeicherte, öffnet sich als <strong>Arbeitsmappenvorschau</strong>. Wählen Sie ein <strong>Tabellenblatt</strong> oder geben Sie eine Zahl bei <strong>Gehe zu Zeile</strong> ein und drücken Sie <strong>Los</strong>. Die Originaldatei bleibt unverändert."
+        "Wenn Sie eine .xlsx-Datei mit <strong>Hochladen…</strong> hochladen, wird sie zu einem Spreadsheet. Eine Excel-Datei, die noch eine Datei ist, etwa eine aus einer Unterhaltung gespeicherte, öffnet sich als <strong>Arbeitsmappenvorschau</strong>. Wählen Sie ein <strong>Tabellenblatt</strong> oder geben Sie eine Zahl bei <strong>Gehe zu Zeile</strong> ein und drücken Sie <strong>Los</strong>. Die Originaldatei bleibt unverändert.",
+        "In der Webversion öffnet ein neuer Versuch nach einem vorübergehenden Ladefehler dasselbe Arbeitsblatt in derselben Zeile. Zeigt ein Link über die letzte Zeile hinaus, führt dich Zurück zur letzten Seite."
       ],
       "steps": [
         "Drücken Sie <strong>Zeilen verarbeiten</strong>, um einen Stapelauftrag einzurichten, der die Datei abarbeitet. Siehe <taskSets>Stapelaufträge</taskSets>.",

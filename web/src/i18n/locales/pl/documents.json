@@ -174,7 +174,8 @@
     "workbooks": {
       "title": "Śledź badania w pliku Excel wiersz po wierszu",
       "text": [
-        "Wgranie pliku .xlsx przyciskiem <strong>Wgraj…</strong> zamienia go w spreadsheet. Plik Excel, który nadal jest zwykłym plikiem, na przykład zapisany z rozmowy, otwiera się jako <strong>Podgląd skoroszytu</strong>. Wybierz <strong>Arkusz</strong>, albo wpisz numer w <strong>Przejdź do wiersza</strong> i naciśnij <strong>Przejdź</strong>. Oryginalny plik pozostaje bez zmian."
+        "Wgranie pliku .xlsx przyciskiem <strong>Wgraj…</strong> zamienia go w spreadsheet. Plik Excel, który nadal jest zwykłym plikiem, na przykład zapisany z rozmowy, otwiera się jako <strong>Podgląd skoroszytu</strong>. Wybierz <strong>Arkusz</strong>, albo wpisz numer w <strong>Przejdź do wiersza</strong> i naciśnij <strong>Przejdź</strong>. Oryginalny plik pozostaje bez zmian.",
+        "W wersji internetowej ponowna próba po przejściowym błędzie ładowania otwiera ten sam arkusz w tym samym wierszu. Jeśli link prowadzi za ostatni wiersz, naciśnij Poprzednia, aby otworzyć ostatnią stronę."
       ],
       "steps": [
         "Naciśnij <strong>Przetwórz wiersze</strong>, aby utworzyć zadanie wsadowe, które przechodzi przez plik. Zobacz <taskSets>zadania wsadowe</taskSets>.",
