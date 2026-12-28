@@ -50,32 +50,6 @@ func tableRowIdSets(_ ids: [String]) -> TablePredicate {
   return .any(sets)
 }
 
-/// The rows picked on the page: some by id, or every row the bar's filter and search match.
-enum TableRowSelection: Equatable {
-  case ids(Set<String>)
-  case all
-
-  var isAll: Bool { self == .all }
-
-  func contains(_ id: String) -> Bool {
-    if case .ids(let ids) = self { return ids.contains(id) }
-    return true
-  }
-
-  /// Unticking one of "all" leaves the rows read so far, less that one (`toggleRow`).
-  mutating func toggle(_ id: String, loaded: [String]) {
-    var ids: Set<String>
-    if case .ids(let held) = self { ids = held } else { ids = Set(loaded) }
-    if ids.contains(id) { ids.remove(id) } else { ids.insert(id) }
-    self = .ids(ids)
-  }
-
-  func count(matching: Int) -> Int {
-    if case .ids(let ids) = self { return ids.count }
-    return matching
-  }
-}
-
 /// "3 rows selected" · Delete 3 rows · Export selected · Clear.
 struct TableSelectionBar: View {
   let count: Int
@@ -150,28 +124,37 @@ extension TablePage {
     }
   }
 
+  var rowSelection: Binding<TableRowSelection?> {
+    Binding(get: { selection }, set: { next in
+      if next == nil || model.canSelectRows(search: search) { selection = next }
+    })
+  }
+
   /// How many rows are picked.
   var selectedCount: Int { selection?.count(matching: model.total ?? model.rows.count) ?? 0 }
 
+  var deletionTarget: TableRowDeletion? { model.deletion(search: search, selection: selection) }
+
   @ViewBuilder func selectionBar(_ detail: TableDetail) -> some View {
     if selection != nil && model.parts.summary == nil {
+      let target = deletionTarget
       TableSelectionBar(
-        count: selectedCount, canDelete: detail.access.canEdit, delete: askDeleteSelected,
+        count: selectedCount, canDelete: detail.access.canEdit && target != nil,
+        delete: { if let target { askDelete(target) } },
         export: exportSelected, clear: { selection = nil })
     }
   }
 
   /// Above 50 rows a delete asks first; every matching row has a limit of its own.
-  private func askDeleteSelected() {
-    let count = selectedCount
-    if selection?.isAll == true && count > TableQueryLimit.filterWrite {
+  func askDelete(_ target: TableRowDeletion) {
+    guard target == deletionTarget else { return }
+    if (target.selection == nil || target.selection == .all) && target.count > TableQueryLimit.filterWrite {
       toast = NessieToast(tablesText("bulk.cannotDeleteAll"))
-    } else if count > 50 {
-      deleting = count
+    } else if target.selection == nil || target.count > 50 {
+      deleting = target
       askingDelete = true
     } else {
-      deleting = count
-      Task { await deleteSelected() }
+      Task { await deleteRows(target) }
     }
   }
 
@@ -185,11 +168,11 @@ extension TablePage {
   }
 
   /// Ticked rows go by id and can be undone; every matching row goes in one write by filter.
-  @MainActor func deleteSelected() async {
-    guard let picked = selection else { return }
+  @MainActor func deleteRows(_ target: TableRowDeletion) async {
+    guard target == deletionTarget else { return }
     selection = nil
-    guard case .ids(let ids) = picked else {
-      toast = NessieToast(await model.deleteMatching(client, tableID: tableID, expected: deleting))
+    guard case .ids(let ids) = target.selection else {
+      toast = NessieToast(await model.deleteMatching(client, tableID: tableID, target: target))
       return
     }
     let outcome = await model.deleteRows(client, tableID: tableID, ids: Array(ids))

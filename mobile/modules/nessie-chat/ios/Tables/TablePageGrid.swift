@@ -34,7 +34,7 @@ extension TablePage {
         if let failure = model.rowsFailure { failedRead(failure) }
         TableGrid(
           model: model, grid: grid, layout: layout, client: client, tableID: tableID, lit: live.cells,
-          selection: $selection, heading: { (heading, pressedPlace) = ($0, $1) },
+          selection: rowSelection, heading: { (heading, pressedPlace) = ($0, $1) },
           footing: { (footing, pressedPlace) = ($0, $1) }, failed: { toast = NessieToast($0) })
           .overlay { columnMenus }
         if !isCramped { underGrid(detail) }

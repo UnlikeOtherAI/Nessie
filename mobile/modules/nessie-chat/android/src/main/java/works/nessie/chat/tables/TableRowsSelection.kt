@@ -74,6 +74,26 @@ internal sealed class TableRowSelection {
     fun count(matching: Int): Int = if (this is Ids) ids.size else matching
 }
 
+/** A count alone cannot distinguish two searches or two sets of ticked rows.
+ * A null selection means the menu action for every row matching a filter. */
+internal data class TableRowDeletion(
+    val viewId: String?,
+    val parts: TableQueryParts,
+    val selection: TableRowSelection?,
+    val count: Int,
+)
+
+internal fun tableRowDeletion(
+    viewId: String?, parts: TableQueryParts, shown: TableQueryParts?, search: String,
+    selection: TableRowSelection?, total: Int?,
+): TableRowDeletion? {
+    if (parts != shown || search != parts.search || parts.summary != null) return null
+    if (selection == null && !parts.isNarrowed) return null
+    if (total == null || total <= 0) return null
+    val count = selection?.count(total) ?: total
+    return if (count > 0) TableRowDeletion(viewId, parts, selection, count) else null
+}
+
 /** "3 rows selected" · Delete 3 rows · Export selected · Clear. */
 @Composable
 internal fun TableSelectionBar(

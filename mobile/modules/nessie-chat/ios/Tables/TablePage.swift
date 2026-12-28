@@ -50,8 +50,7 @@ struct TablePage: View {
   /// The rows picked; nil while nothing is being picked.
   @State var selection: TableRowSelection?
   @State var toast: NessieToast?
-  /// The number of rows a bulk delete is asking about.
-  @State var deleting = 0
+  @State var deleting: TableRowDeletion?
   @State var askingDelete = false
   @State var askingDeleteTable = false
   @StateObject var columnEditor = TableFieldsModel()
@@ -98,13 +97,22 @@ struct TablePage: View {
   var canAdd: Bool { model.detail?.access.canEdit == true && model.detail?.isFull == false }
 
   var body: some View {
+    let count = deleting?.count ?? 0
     renameSheet(historySheet(transferSheets(schemaSheets(askSheet(barSheets(gridMenus(screen)))))))
       .nessieConfirm(
-        tablesCount("bulk.askTitle", deleting, ["formatted": tableCount(deleting)]),
+        tablesCount("bulk.askTitle", count, ["formatted": tableCount(count)]),
         isPresented: $askingDelete, message: tablesText("bulk.askBody"),
-        confirmTitle: tablesCount("bulk.delete", deleting, ["formatted": tableCount(deleting)]),
+        confirmTitle: tablesCount("bulk.delete", count, ["formatted": tableCount(count)]),
         cancelTitle: tablesText("bulk.keep"),
-        onConfirm: { Task { if selection == nil { await deleteMatching() } else { await deleteSelected() } } })
+        onConfirm: {
+          if let deleting { Task { await deleteRows(deleting) } }
+        })
+      .onChange(of: deletionTarget) { _, target in
+        if target != deleting {
+          askingDelete = false
+          deleting = nil
+        }
+      }
   }
 
   // MARK: The screen
@@ -136,10 +144,16 @@ struct TablePage: View {
       await model.run(client, tableID: tableID)
     }
     .task(id: search) {
+      let viewID = model.viewID
       // Search waits a moment after the last key before the rows are read again.
       do { try await Task.sleep(for: .milliseconds(250)) } catch { return }
-      if !Task.isCancelled && search != model.parts.search { model.parts.search = search }
+      if !Task.isCancelled && viewID == model.viewID && search != model.parts.search { model.parts.search = search }
     }
+    .onChange(of: model.viewID) { _, _ in
+      selection = nil
+      search = model.parts.search
+    }
+    .onChange(of: search) { _, _ in selection = nil }
     // A view, a cleared filter or a question sets the search too; the field shows it.
     .onChange(of: model.parts.search) { _, next in
       if next != search { search = next }
@@ -195,7 +209,7 @@ struct TablePage: View {
   func rows(_ detail: TableDetail) -> some View {
     TablePageRows(
       model: model, client: client, tableID: tableID, projectID: projectID, canAdd: canAdd, lit: live.lit,
-      selection: $selection,
+      selection: rowSelection,
       addRow: add,
       importRows: { openImport(into: detail) },
       clearFilter: {

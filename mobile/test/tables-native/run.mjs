@@ -35,7 +35,7 @@ const LOGIC = [
   'Tables/TablesModels.swift', 'Tables/TablesQueryModel.swift', 'Tables/TablesQueryDocument.swift',
   'Tables/TablesConditions.swift', 'Tables/TableCellFormat.swift', 'Tables/TablesWriteModels.swift', 'Tables/TablesDecode.swift',
   'Tables/TableRowEdit.swift', 'Tables/TableClipboard.swift', 'Tables/TableCellOverlay.swift', 'Tables/TableGridShape.swift',
-  'Tables/TableImportDirectory.swift',
+  'Tables/TableImportDirectory.swift', 'Tables/TableRowTargets.swift',
 ]
 
 // A Mac that only has Xcode leaves this one to the portable mobile check.

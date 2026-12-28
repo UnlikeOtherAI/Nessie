@@ -26,6 +26,28 @@ class TableGridLogicTest {
     )
 
     @Test
+    fun deletionNeedsTheSameViewSearchAndSelection() {
+        val first = TableQueryParts(search = "Gull")
+        val second = TableQueryParts(search = "Bay")
+        val all = TableRowSelection.All
+        fun target(
+            parts: TableQueryParts, selection: TableRowSelection?, view: String? = null,
+            shown: TableQueryParts = parts, search: String = parts.search,
+        ) = tableRowDeletion(view, parts, shown, search, selection, 75)
+        val pending = target(first, all)
+        assertEquals(75, pending?.count)
+        assertNull(target(first, all, search = "Bay"))
+        assertNull(target(second, null, shown = first))
+        assertFalse(target(first, all, view = "another") == pending)
+        assertFalse(target(second, all) == pending)
+        assertFalse(target(first, null) == pending)
+        val picked = TableRowSelection.Ids(setOf("r1"))
+        assertFalse(target(first, picked) == target(first, TableRowSelection.Ids(setOf("r2"))))
+        assertNull(target(TableQueryParts.EMPTY, null))
+        assertEquals(1, target(TableQueryParts.EMPTY, picked)?.count)
+    }
+
+    @Test
     fun viewExportKeepsSortAndHiddenColumnsWithoutFiltering() {
         assertFalse(TableQueryParts.EMPTY.offersViewExport)
         val sorted = TableQueryParts(order = listOf(TableOrder("name", "asc")))
