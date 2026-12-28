@@ -179,7 +179,7 @@
       "steps": [
         "Apăsați <strong>Procesați rândurile</strong> ca să configurați o sarcină în lot care parcurge fișierul. Vedeți <taskSets>sarcinile în lot</taskSets>.",
         "Apăsați <strong>Leagă spreadsheetul cu progresul</strong> și alegeți spreadsheetul în care agenții dvs. își notează cercetarea. Prima lui foaie de calcul are nevoie de coloanele <strong>Rândul sursă</strong> și <strong>Starea cercetării</strong> și trebuie să aibă o versiune salvată. Aveți nevoie de permisiunea de a edita fișierul. Dacă schimbați spațiul în aplicația web, selectați o foaie de calcul din noul spațiu înainte de a o asocia.",
-        "Apăsați <strong>Reîmprospătați progresul</strong> ca să citiți ultima versiune salvată. Previzualizarea arată starea de lângă fiecare rând. Progresul apare numai în foaia de lucru pe care ați asociat-o."
+        "Apăsați <strong>Reîmprospătați progresul</strong> ca să citiți ultima versiune salvată. Previzualizarea arată starea de lângă fiecare rând. Progresul apare numai în foaia de lucru pe care ați asociat-o. În acea foaie de lucru, alege <strong>Leagă spreadsheetul cu progresul</strong>, apoi <strong>Deconectează progresul</strong>. Poți elimina legătura chiar dacă foaia de calcul nu este disponibilă."
       ],
       "items": [
         "<strong>Rândul sursă</strong> este numărul rândului din fișierul Excel original, numărând antetul ca rândul 1.",

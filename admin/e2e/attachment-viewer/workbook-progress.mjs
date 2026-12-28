@@ -1,19 +1,27 @@
 import assert from 'node:assert/strict'
 
+const open = 'Link progress spreadsheet'
+const openProgress = async page => {
+  await page.getByRole('button', { name: open, exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: open, exact: true })
+  await dialog.waitFor()
+  return dialog
+}
+
 /** Switching spaces must clear the previous spreadsheet before the next list arrives. */
 export async function checkWorkbookProgress(page, origin) {
   await checkNamedWorksheet(page, origin)
+  await checkUnavailableProgress(page, origin)
   await page.goto(`${origin}/e2e/attachment-viewer/index.html?workbook=1&scene=link-switch&hold=1`)
-  const open = 'Link progress spreadsheet'
-  const dialog = page.getByRole('dialog', { name: open, exact: true })
+  await page.getByRole('link', { name: 'Open progress: Sales research progress', exact: true }).waitFor()
+  const dialog = await openProgress(page)
   const link = dialog.getByRole('button', { name: open, exact: true })
   const space = dialog.getByRole('combobox', { name: 'Progress spreadsheet space', exact: true })
   const sheet = dialog.getByRole('combobox', { name: 'Progress spreadsheet', exact: true })
   const saved = '10000000-0000-4000-8000-000000000023'
   const replacement = '10000000-0000-4000-8000-000000000025'
   const writes = () => page.evaluate(() => window.workbookFixture.writes)
-  await page.getByRole('link', { name: 'Open progress: Sales research progress', exact: true }).waitFor()
-  await page.getByRole('button', { name: open, exact: true }).click()
+  await dialog.getByRole('button', { name: 'Unlink progress', exact: true }).waitFor()
   await sheet.locator(`option[value="${saved}"]`).waitFor({ state: 'attached' })
   assert.equal(await sheet.inputValue(), saved)
   assert.ok(await link.isEnabled())
@@ -65,8 +73,30 @@ async function checkNamedWorksheet(page, origin) {
   assert.equal(await outlets.count(), 0)
   assert.equal(await progress.count(), 0)
   assert.deepEqual(await page.evaluate(() => window.workbookFixture.worksheets), [null, 'first'])
+  const dialog = await openProgress(page)
+  assert.equal(await dialog.getByRole('button', { name: 'Unlink progress', exact: true }).count(), 0)
+  await page.keyboard.press('Escape')
+  await dialog.waitFor({ state: 'hidden' })
+  assert.deepEqual(await page.evaluate(() => window.workbookFixture.writes), [])
   await worksheet.selectOption('outlets')
   await outlets.waitFor()
   await progress.waitFor()
   assert.equal(await branch.count(), 0)
+}
+
+async function checkUnavailableProgress(page, origin) {
+  await page.goto(`${origin}/e2e/attachment-viewer/index.html?workbook=1&scene=unavailable`)
+  const notice = page.getByRole('alert').filter({ hasText: 'Progress is unavailable.' })
+  await notice.waitFor()
+  assert.equal(await page.getByRole('link', { name: /^Open progress:/ }).count(), 0)
+  const dialog = await openProgress(page)
+  await dialog.getByRole('button', { name: 'Unlink progress', exact: true }).click()
+  await dialog.waitFor({ state: 'hidden' })
+  await notice.waitFor({ state: 'hidden' })
+  await page.getByText('CZ_2', { exact: true }).waitFor()
+  assert.deepEqual(await page.evaluate(() => window.workbookFixture.writes), [{
+    sourceVersionId: '10000000-0000-4000-8000-000000000022', sourceDraftRevision: 0,
+    expectedRevision: 1, sheet: 'outlets', progressPageId: null,
+  }])
+  assert.equal(await page.getByRole('button', { name: 'Refresh progress', exact: true }).count(), 0)
 }

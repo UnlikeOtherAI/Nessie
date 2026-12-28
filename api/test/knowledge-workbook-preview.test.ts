@@ -29,6 +29,8 @@ dbTest('original workbook preview gates exact versions and the selected team bef
   workbook.model.setUserInput(0, 1, 2, 'name')
   workbook.model.setUserInput(0, 2, 1, 'source-00123')
   workbook.model.setUserInput(0, 2, 2, 'Original business')
+  workbook.model.newSheet()
+  workbook.model.setUserInput(1, 1, 1, 'Instructions')
   const stored = await files.store({ organizationId: f.org.id, uploaderId: f.user.id,
     filename: 'source.xlsx', mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     body: Readable.from(exportXlsxBytes(workbook)), attribution: attributionFromActorContext(f.actor),
@@ -89,6 +91,13 @@ dbTest('original workbook preview gates exact versions and the selected team bef
   assert.equal(linked.statusCode, 200, linked.body)
   assert.equal((await f.app.inject({ method: 'POST', url: linkUrl, payload: linkBody })).statusCode, 409,
     'a stale linker cannot overwrite newer metadata')
+  const unlink = { ...linkBody, progressPageId: null, expectedRevision: linked.json().data.revision }
+  const otherSheet = preview.json().data.sheets[1].name
+  const other = await f.app.inject({ url: `${url}?sheet=${encodeURIComponent(otherSheet)}` })
+  assert.equal(other.statusCode, 200, other.body)
+  assert.equal(other.json().data.progress.state, 'none')
+  const wrongSheet = await f.app.inject({ method: 'POST', url: linkUrl, payload: { ...unlink, sheet: otherSheet } })
+  assert.equal(wrongSheet.statusCode, 409, 'a different worksheet cannot clear the saved link')
   const withProgress = await f.app.inject({ url: `${url}?sheet=Sheet1&firstRow=2&limit=1` })
   assert.equal(withProgress.statusCode, 200, withProgress.body)
   assert.equal(withProgress.json().data.rows[0].progress.status, 'Completed')
@@ -109,7 +118,14 @@ dbTest('original workbook preview gates exact versions and the selected team bef
   assert.equal(hidden.json().data.progress.state, 'unavailable')
   assert.equal(hidden.json().data.rows[0].progress, undefined)
   assert.notEqual((await f.app.inject({ url: downloadUrl })).statusCode, 200)
+  const unlinked = await f.app.inject({ method: 'POST', url: linkUrl, payload: unlink })
+  assert.equal(unlinked.statusCode, 200, 'a file editor can unlink an unavailable spreadsheet')
+  const cleared = await f.app.inject({ url: `${url}?sheet=Sheet1` })
+  assert.equal(cleared.json().data.progress.state, 'none')
   await f.prisma.knowledgePageVersionBasisScope.delete({ where: { id: restricted.id } })
+  const relinked = await f.app.inject({ method: 'POST', url: linkUrl,
+    payload: { ...linkBody, expectedRevision: unlinked.json().data.revision } })
+  assert.equal(relinked.statusCode, 200, relinked.body)
   await f.prisma.knowledgePageVersion.create({ data: { pageId: progressPage.id, versionNumber: 2,
     attachmentId: ledgerBytes.attachment.id, authorId: f.user.id, authorType: 'user' } })
   const privateHistory = await f.prisma.knowledgePageVersionBasisScope.create({ data: {
@@ -149,6 +165,11 @@ dbTest('original workbook preview gates exact versions and the selected team bef
   assert.equal(changed.statusCode, 200, changed.body)
   assert.equal(changed.json().data.progress.state, 'none', 'replaced bytes do not inherit old row matches')
   assert.equal(changed.json().data.rows[1].progress, undefined)
+  const replaced = await f.provider.getPage(f.org.id, page.id)
+  assert.ok(replaced)
+  const wrongDraft = await f.app.inject({ method: 'POST', url: linkUrl,
+    payload: { ...unlink, expectedRevision: replaced.revision, sourceDraftRevision: 1 } })
+  assert.equal(wrongDraft.statusCode, 409, 'replaced bytes cannot remove an earlier draft’s link')
   assert.equal((await f.app.inject({ url: `${downloadUrl}&draftRevision=1` })).statusCode, 404)
   await f.prisma.storageUsageEvent.deleteMany({ where: { organizationId: f.org.id } })
   await f.prisma.attachment.deleteMany({ where: { organizationId: f.org.id } })

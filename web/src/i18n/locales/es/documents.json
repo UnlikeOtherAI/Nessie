@@ -179,7 +179,7 @@
       "steps": [
         "Pulsa <strong>Procesar filas</strong> para crear un trabajo por lotes que recorra el archivo. Consulta <taskSets>trabajos por lotes</taskSets>.",
         "Pulsa <strong>Vincular spreadsheet de progreso</strong> y elige el spreadsheet donde tus agentes anotan su investigación. Su primera hoja necesita las columnas <strong>Fila de origen</strong> y <strong>Estado de investigación</strong>, y necesita una versión guardada. Necesitas permiso para editar el archivo. Si cambias de espacio en la web, elige una hoja de cálculo del nuevo espacio antes de vincularla.",
-        "Pulsa <strong>Actualizar progreso</strong> para leer la última versión guardada. La vista previa muestra el estado junto a cada fila. El progreso solo aparece en la hoja que has vinculado."
+        "Pulsa <strong>Actualizar progreso</strong> para leer la última versión guardada. La vista previa muestra el estado junto a cada fila. El progreso solo aparece en la hoja que has vinculado. En esa hoja, elige <strong>Vincular spreadsheet de progreso</strong> y después <strong>Desvincular progreso</strong> para quitar el vínculo, aunque la hoja de cálculo no esté disponible."
       ],
       "items": [
         "<strong>Fila de origen</strong> es el número de fila del archivo de Excel original, contando la cabecera como fila 1.",

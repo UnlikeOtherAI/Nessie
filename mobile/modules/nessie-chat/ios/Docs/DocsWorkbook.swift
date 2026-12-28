@@ -49,7 +49,7 @@ struct DocsWorkbookSection: View {
       if let data {
         DocsProgressLinkSheet(
           api: api, page: page, version: version, sheet: data["sheet"].text,
-          linked: data["progress"]["state"].text == "ready"
+          linked: docsWorkbookHasProgress(data["progress"]["state"].text)
         ) {
           linking = false
           revision += 1
@@ -99,7 +99,7 @@ struct DocsWorkbookSection: View {
       NessieButton(docsText("workbook.linkProgress"), icon: .link, fullWidth: true) { linking = true }
         .nessiePageMargin()
     }
-    if state == "ready" || state == "unavailable" {
+    if docsWorkbookHasProgress(state) {
       NessieButton(docsText("workbook.refreshProgress"), variant: .plain, fullWidth: true) { revision += 1 }
     }
   }

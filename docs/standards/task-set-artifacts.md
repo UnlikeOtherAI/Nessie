@@ -222,6 +222,12 @@ links. The focused real-database gate is `test:workbook-read` on `@nessie/worker
 The original's paged preview overlays status and CRM/dossier links from the
 latest authorized saved ledger version. Refresh reads a new exact version;
 missing access shows progress unavailable while the original remains readable.
+File editors can still choose **Link progress spreadsheet** and **Unlink
+progress** on that worksheet. Refresh and Unlink use the preview's `ready` or
+`unavailable` state. Another worksheet or file revision reports `none` and
+offers neither action. The API checks the stored source version, draft revision,
+worksheet and expected page revision before removing a link. A mismatch returns
+409. Unlinking does not read or change the target spreadsheet.
 The ledger title and Open link also require its native page's retained-history
 metadata authority; an accessible latest rendition cannot expose private history.
 **Download annotated copy** pins both exact versions, rechecks their independent

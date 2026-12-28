@@ -19,7 +19,7 @@ try {
   const executable = join(work, 'docs')
   run('swiftc', ['-swift-version', '5', join(ios, 'ChatMarkdownParser.swift'),
     ...readdirSync(join(ios, 'Docs'))
-      .filter(name => /^Docs(HTML|Markdown|Entities|Model|Place|VersionDiff|SheetRules|SheetWrites|SheetFindState)/.test(name))
+      .filter(name => /^Docs(HTML|Markdown|Entities|Model|Place|VersionDiff|SheetRules|SheetWrites|SheetFindState|WorkbookProgress)/.test(name))
       .map(name => join(ios, 'Docs', name)),
     join(root, 'packages/mobile-ui/ios/Sources/NessieUI/Lists/Sheet/SheetGeometry.swift'),
     join(test, 'sheets.swift'), join(test, 'html-edit.swift'), join(test, 'main.swift'), '-o', executable])
@@ -39,6 +39,7 @@ try {
 `)
     run('./gradlew', [':nessie-chat:testDebugUnitTest', '--tests', 'works.nessie.chat.DocsHtmlTest',
       '--tests', 'works.nessie.chat.DocsSheetFindTest',
+      '--tests', 'works.nessie.chat.DocsWorkbookProgressTest',
       '--console=plain', '-I', init], { cwd: project })
   }
 } finally {

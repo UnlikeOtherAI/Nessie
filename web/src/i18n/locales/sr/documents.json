@@ -179,7 +179,7 @@
       "steps": [
         "Pritisnite <strong>Obradi redove</strong> da napravite serijski posao koji prolazi kroz datoteku. Pogledajte <taskSets>serijske poslove</taskSets>.",
         "Pritisnite <strong>Poveži tabelu napretka</strong> i izaberite tabelu u koju vaši agenti beleže svoje istraživanje. Njen prvi radni list treba da ima kolone <strong>Izvorni red</strong> i <strong>Status istraživanja</strong>, i treba da ima sačuvanu verziju. Potrebno vam je pravo izmene datoteke. Ako u veb-aplikaciji promenite prostor, pre povezivanja izaberite tabelu u novom prostoru.",
-        "Pritisnite <strong>Osveži napredak</strong> da pročitate poslednju sačuvanu verziju. Pregled pokazuje status pored svakog reda. Napredak se prikazuje samo na radnom listu koji ste povezali."
+        "Pritisnite <strong>Osveži napredak</strong> da pročitate poslednju sačuvanu verziju. Pregled pokazuje status pored svakog reda. Napredak se prikazuje samo na radnom listu koji ste povezali. Na tom radnom listu izaberite <strong>Poveži tabelu napretka</strong>, a zatim <strong>Prekini vezu sa napretkom</strong>. Vezu možete ukloniti čak i kada tabela nije dostupna."
       ],
       "items": [
         "<strong>Izvorni red</strong> je broj reda u originalnoj Excel datoteci, pri čemu se zaglavlje računa kao red 1.",

@@ -179,7 +179,7 @@
       "steps": [
         "Paspauskite <strong>Apdoroti eilutes</strong>, kad nustatytumėte paketinę užduotį, kuri apdoroja failą. Žr. <taskSets>paketines užduotis</taskSets>.",
         "Paspauskite <strong>Susieti eigos skaičiuoklę</strong> ir pasirinkite skaičiuoklę, kurioje agentai įrašo savo tyrimus. Jos pirmajame lape turi būti stulpeliai <strong>Šaltinio eilutė</strong> ir <strong>Tyrimo būsena</strong>, ir jai reikia išsaugotos versijos. Failą redaguoti reikia leidimo. Jei žiniatinklio programoje pakeisite erdvę, prieš susiedami pasirinkite skaičiuoklę naujoje erdvėje.",
-        "Paspauskite <strong>Atnaujinti eigą</strong>, kad perskaitytumėte naujausią išsaugotą versiją. Peržiūra rodo kiekvienos eilutės būseną šalia. Eiga rodoma tik susietame darbalapyje."
+        "Paspauskite <strong>Atnaujinti eigą</strong>, kad perskaitytumėte naujausią išsaugotą versiją. Peržiūra rodo kiekvienos eilutės būseną šalia. Eiga rodoma tik susietame darbalapyje. Tame darbalapyje pasirinkite <strong>Susieti eigos skaičiuoklę</strong>, tada <strong>Atsieti eigą</strong>. Saitą galite pašalinti net tada, kai skaičiuoklė nepasiekiama."
       ],
       "items": [
         "<strong>Šaltinio eilutė</strong> – tai eilutės numeris originaliame Excel faile, skaičiuojant antraštę kaip 1 eilutę.",
