@@ -93,7 +93,8 @@
     "items": [
       "Þú fylgist með þræði um leið og þú hefur skrifað fyrstu skilaboðin í honum, svarað eða verið nefnd/ur í honum.",
       "Til að sjá þræðina þína saman skaltu opna <strong>Innhólf</strong> og síðan <strong>Þræðir</strong>. Þú getur sýnt <strong>Aðeins ólesið</strong>, ýtt á <strong>Merkja allt sem lesið</strong> eða <strong>Merkja sem lesið</strong>, og ýtt á <strong>Opna þráð</strong>.",
-      "Þræðir ná aðeins einu þrepi niður. Ef fyrstu skilaboðin eru eydd haldast svörin en enginn getur bætt við fleiri."
+      "Þræðir ná aðeins einu þrepi niður. Ef fyrstu skilaboðin eru eydd haldast svörin en enginn getur bætt við fleiri.",
+      "Byrjaðu nýjan þráð á opinni rás verkefnisins til að uppfæra mál sem tengist ekki umræðunni. Svaraðu í upprunalega þræðinum ef aðstoðarmaðurinn þarf eldri svör sem krefjast aðgangs að Dev."
     ]
   },
   "direct": {

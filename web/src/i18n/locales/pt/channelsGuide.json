@@ -93,7 +93,8 @@
     "items": [
       "Segue um tópico assim que escreve a primeira mensagem nele, responde ou é mencionado.",
       "Para ver os seus tópicos juntos, abra a <strong>Caixa de entrada</strong> e depois <strong>Tópicos</strong>. Pode mostrar apenas os <strong>Só não lidos</strong>, carregar em <strong>Marcar tudo como lido</strong> ou <strong>Marcar como lido</strong>, e carregar em <strong>Abrir tópico</strong>.",
-      "Os tópicos têm apenas um nível. Se a primeira mensagem for eliminada, as respostas ficam, mas ninguém pode acrescentar mais."
+      "Os tópicos têm apenas um nível. Se a primeira mensagem for eliminada, as respostas ficam, mas ninguém pode acrescentar mais.",
+      "Num canal público do projeto, inicie uma nova conversa para atualizar um pedido sem relação com o assunto. Responda na conversa original se o agente precisar de respostas anteriores que exijam acesso a Dev."
     ]
   },
   "direct": {

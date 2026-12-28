@@ -93,7 +93,8 @@
     "items": [
       "Segui un thread appena scrivi il primo messaggio, rispondi o vieni menzionato.",
       "Per vedere insieme i tuoi thread, apri <strong>Posta in arrivo</strong> e poi <strong>Discussioni</strong>. Puoi mostrare solo <strong>Solo non letti</strong>, premere <strong>Segna tutto come letto</strong> o <strong>Segna come letto</strong>, e premere <strong>Apri thread</strong>.",
-      "I thread hanno un solo livello. Se il primo messaggio viene eliminato, le risposte restano ma nessuno può aggiungerne altre."
+      "I thread hanno un solo livello. Se il primo messaggio viene eliminato, le risposte restano ma nessuno può aggiungerne altre.",
+      "In un canale pubblico del progetto, avvia una nuova discussione per aggiornare un ticket non correlato. Rispondi nella discussione originale se all’agente servono risposte precedenti che richiedono l’accesso a Dev."
     ]
   },
   "direct": {

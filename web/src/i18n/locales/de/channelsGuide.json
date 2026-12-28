@@ -93,7 +93,8 @@
     "items": [
       "Sie folgen einem Thread, sobald Sie seine erste Nachricht geschrieben, darauf geantwortet haben oder darin erwähnt wurden.",
       "Um Ihre Threads gemeinsam zu sehen, öffnen Sie den <strong>Posteingang</strong> und dann <strong>Threads</strong>. Sie können <strong>Nur ungelesene</strong> anzeigen, <strong>Alle als gelesen markieren</strong> oder <strong>Als gelesen markieren</strong> drücken und <strong>Thread öffnen</strong> drücken.",
-      "Threads gehen nur eine Ebene tief. Wird die erste Nachricht gelöscht, bleiben die Antworten, aber niemand kann weitere hinzufügen."
+      "Threads gehen nur eine Ebene tief. Wird die erste Nachricht gelöscht, bleiben die Antworten, aber niemand kann weitere hinzufügen.",
+      "Beginnen Sie in einem öffentlichen Projektkanal einen neuen Thread, um ein anderes, unabhängiges Ticket zu aktualisieren. Antworten Sie im ursprünglichen Thread, wenn der Agent frühere Antworten braucht, für die ein Zugriff auf Dev erforderlich ist."
     ]
   },
   "direct": {

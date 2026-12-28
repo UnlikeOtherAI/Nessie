@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import { AgentCardMessageMetadataSchema, NESSIE_SUPPORT_REPORT_TOOL, readPostedByRunId } from '@nessie/schemas'
 import { resetUoaFeatureFlagCache } from '@nessie/team-admin'
+import { DEV_SECTION_SCOPE } from '@nessie/runtime'
 
 import { CONVERSATION_UPDATE_INSTRUCTION } from '../../src/run/execute/run-arrivals.js'
 import { threadLabelOf } from '../../src/run/execute/thread-token.js'
@@ -298,6 +299,53 @@ runDatabaseTest('a card the run posts is its own: its next step does not read th
   assert.deepEqual(await messageChunks(h.prisma, started.runId), [])
   await h.deliver(started.runId)
 })
+
+for (const sameThread of [false, true]) {
+  const label = sameThread ? 'keeps the restriction in the original thread' : 'can update a separate ticket'
+  runDatabaseTest(`a project writer with Dev history ${label}`, async (t) => {
+    const h = await useHarness()
+    const room = await h.seedRoom(t, 2)
+    const { channelId, projectId, organizationId, agentId, threadId, teamId } = room
+    const userId = room.people[0]!
+    await h.prisma.channel.update({ where: { id: channelId }, data: { type: 'standard', visibility: 'public' } })
+    await h.prisma.agent.update({ where: { id: agentId }, data: { toolPolicy: { ticket_update: true } } })
+    const ticket = await h.prisma.task.create({ data: {
+      organizationId, projectId, createdByUserId: userId, title: 'Quotation editor', detail: 'Original brief',
+    } })
+    const root = await h.post(room, { content: 'Check the build.' })
+    const restricted = 'Private build result for a different conversation.'
+    const answer = await h.prisma.message.create({ data: {
+      agentId, threadId, role: 'assistant', content: restricted, rootMessageId: root,
+    } })
+    await h.prisma.messageBasisScope.createMany({ data: [
+      { scopeType: 'channel', scopeId: channelId }, { scopeType: 'user', scopeId: userId },
+      { scopeType: DEV_SECTION_SCOPE, scopeId: teamId },
+    ].map(scope => ({ ...scope, messageId: answer.id, organizationId })) })
+    const detail = 'The editor uses the totals returned by the pricing API.'
+    const started = await h.startRun(room, `Record this ticket brief. ${detail}`, {
+      replyPlacement: 'thread', ...(sameThread ? { rootMessageId: root } : {}),
+    })
+    // The provider counts any stored assistant answer, including a placeholder,
+    // when choosing the next turn. Both paths load the write before attempting it.
+    h.script([
+      catalogTurn('Checking tools.', 'project-list'),
+      catalogTurn('Loading ticket tools.', 'project-load', { action: 'load', operationIds: ['ticket_update'] }),
+      { text: 'Updating the brief.', toolCalls: [{ arguments: { ticketId: ticket.id, detail },
+        toolCallId: 'project-edit', toolName: 'ticket_update' }] },
+      { text: 'Finished checking the brief.' },
+    ])
+    await h.executeRunJob(h.pipeline.deps, started.payload, { attempt: 1, maxAttempts: 3 })
+    assert.equal(h.requests.some(body => body.includes(restricted)), sameThread)
+    assert.equal(await h.prisma.runBasisScope.count({ where: {
+      runId: started.runId, scopeType: DEV_SECTION_SCOPE, scopeId: teamId,
+    } }), Number(sameThread))
+    const edit = await h.prisma.toolCall.findFirstOrThrow({ where: { runId: started.runId, toolName: 'ticket_update' } })
+    assert.equal(edit.success, !sameThread)
+    const updated = await h.prisma.task.findUniqueOrThrow({ where: { id: ticket.id } })
+    assert.equal(updated.detail, sameThread ? 'Original brief' : detail)
+    await h.deliver(started.runId)
+  })
+}
 
 runDatabaseTest('harness teardown', async () => {
   if (!harness) return

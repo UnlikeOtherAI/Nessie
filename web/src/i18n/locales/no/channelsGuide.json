@@ -93,7 +93,8 @@
     "items": [
       "Du følger en tråd når du har skrevet den første meldingen i den, svart i den, eller blitt nevnt i den.",
       "For å se trådene dine samlet åpner du <strong>Innboks</strong> og deretter <strong>Tråder</strong>. Du kan vise <strong>Bare uleste</strong>, trykke på <strong>Merk alt som lest</strong> eller <strong>Merk som lest</strong>, og trykke på <strong>Åpne tråden</strong>.",
-      "Tråder går bare ett nivå dypt. Hvis den første meldingen slettes, blir svarene liggende, men ingen kan legge til flere."
+      "Tråder går bare ett nivå dypt. Hvis den første meldingen slettes, blir svarene liggende, men ingen kan legge til flere.",
+      "Start en ny tråd i en offentlig prosjektkanal for å oppdatere en sak som ikke gjelder samtalen. Svar i den opprinnelige tråden hvis agenten trenger tidligere svar som krever tilgang til Utvikling."
     ]
   },
   "direct": {

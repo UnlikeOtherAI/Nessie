@@ -6,7 +6,7 @@ import { readInvestigation, ClientsEmailRequestSchema, WireframeAuthoringContext
 import { ticketReferenceNote } from '../ticket-reference.js'
 import type { PrismaClient } from '@prisma/client'
 import { hashJsonValue } from '@deep/agent'
-import { partitionByDisclosure, WITHHELD_MESSAGE_PLACEHOLDER,
+import { DEV_SECTION_SCOPE, partitionByDisclosure, WITHHELD_MESSAGE_PLACEHOLDER,
   type DisclosureViewer, type FileService, type ProviderImage, type ProviderMessage } from '@nessie/runtime'
 import { createConsumedSourceSink, type BasisScope, type ConsumedSourceSink } from './disclosure-basis.js'
 import { roomSharedTurns, withRunSourceAccess } from './disclosure-viewer.js'
@@ -92,6 +92,8 @@ export const toPersonTurn = (
 export type ConversationAdmission = {
   compactSettledCards?: boolean
   triggerMessageId?: string
+  /** In a writable project room, keep automatic Dev history in the exchange that used it. */
+  devHistoryRootId?: string
 
   sourceActor?: AuthorizedActionContext
   readPeople?: WorkerPersonReader
@@ -175,9 +177,15 @@ const admitConversationSources = async (
       ...message.basisScopes,
       ...message.disclosureSources.map((source) => ({ scopeId: source.sourceChannelId, scopeType: 'channel' })),
     ]).length > 0
-  // A shared post is already the room's, so it never counts as adding.
+  // An older build answer in a different exchange must not disable every later
+  // board write. Withhold the answer itself before admitting text, files, cards
+  // or lineage. A reply in that exchange and an explicit read keep all guards.
+  const unrelatedDevReply = (message: ConversationTurnRow): boolean =>
+    input.devHistoryRootId !== undefined && message.role === 'assistant' && message.id !== input.triggerMessageId
+    && (message.rootMessageId ?? message.id) !== input.devHistoryRootId
+    && message.basisScopes.some(scope => scope.scopeType === DEV_SECTION_SCOPE)
   const restricting = new Set(visible
-    .filter((message) => !sharedIntoRoom(message) && addsRestriction(message))
+    .filter((message) => unrelatedDevReply(message) || (!sharedIntoRoom(message) && addsRestriction(message)))
     .map((message) => message.id))
   const readable = visible.filter((message) => !restricting.has(message.id))
   const withheldIds = new Set([

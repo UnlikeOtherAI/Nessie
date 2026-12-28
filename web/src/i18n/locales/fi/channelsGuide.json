@@ -93,7 +93,8 @@
     "items": [
       "Seuraat ketjua, kun kirjoitat sen ensimmäisen viestin, vastaat siihen tai sinut mainitaan siinä.",
       "Nähdäksesi ketjusi yhdessä avaa <strong>Saapuneet</strong> ja sitten <strong>Ketjut</strong>. Voit näyttää vain <strong>Vain lukemattomat</strong>, painaa <strong>Merkitse kaikki luetuiksi</strong> tai <strong>Merkitse luetuksi</strong> ja painaa <strong>Avaa ketju</strong>.",
-      "Ketjut menevät yhden tason syvyyteen. Jos ensimmäinen viesti poistetaan, vastaukset jäävät, mutta kukaan ei voi lisätä niihin."
+      "Ketjut menevät yhden tason syvyyteen. Jos ensimmäinen viesti poistetaan, vastaukset jäävät, mutta kukaan ei voi lisätä niihin.",
+      "Aloita projektin julkisella kanavalla uusi viestiketju, kun haluat päivittää keskusteluun liittymätöntä tehtävää. Vastaa alkuperäisessä ketjussa, jos agentti tarvitsee aiempia vastauksia, joiden lukeminen edellyttää pääsyä Dev-osioon."
     ]
   },
   "direct": {
