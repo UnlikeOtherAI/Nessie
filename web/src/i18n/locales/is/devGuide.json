@@ -108,7 +108,7 @@
   },
   "availability": {
     "title": "Stilltu hvenær vél vinnur og hve mikið",
-    "intro": "Opnaðu vélina úr <strong>Machines</strong> og veldu flipann <strong>Availability</strong>. Breytingar vistast jafnóðum. Ef stillingarnar hlaðast ekki á vefnum skaltu velja <strong>Reyna aftur</strong> á sama flipa.",
+    "intro": "Opnaðu vélina úr <strong>Machines</strong> og veldu flipann <strong>Availability</strong>. Breytingar vistast jafnóðum. Ef stillingarnar hlaðast ekki á vefnum skaltu velja <strong>Reyna aftur</strong> á sama flipa. Þú getur vistað aðrar stillingar þótt þú eigir eftir að fylla út tímana. Ef þú slekkur þá á lotum eða smíðum helst síðasta vistaða tímaáætlunin. Með lesaðgangi einum sérðu vistaðar stillingar.",
     "steps": [
       "Undir <strong>What this machine is</strong> (Hvers konar vél þetta er) velurðu <strong>A personal computer</strong> (Einkatölva) (vinna eigandans gengur fyrir) eða <strong>A team machine</strong> (Teymisvél) (tekin frá fyrir vinnu teymisins; verkmiðar fara fyrst þangað).",
       "Undir <strong>Coding sessions</strong> kveikir eða slekkur <strong>Agents may work on tickets here</strong> (Umboðsmenn mega vinna að verkmiðum hér) á vinnu við verkmiða.",

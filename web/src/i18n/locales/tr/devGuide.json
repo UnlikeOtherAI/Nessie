@@ -108,7 +108,7 @@
   },
   "availability": {
     "title": "Makinenin ne zaman ve ne kadar çalışacağını belirleyin",
-    "intro": "Makineyi <strong>Machines</strong>’ten açıp <strong>Availability</strong> sekmesini seçin. Değişiklikler yaptıkça kaydedilir. Web’de ayarlar yüklenmezse aynı sekmede <strong>Yeniden dene</strong> seçeneğini belirleyin.",
+    "intro": "Makineyi <strong>Machines</strong>’ten açıp <strong>Availability</strong> sekmesini seçin. Değişiklikler yaptıkça kaydedilir. Web’de ayarlar yüklenmezse aynı sekmede <strong>Yeniden dene</strong> seçeneğini belirleyin. Saatleri girmeyi bitirmeden de diğer ayarları kaydedebilirsiniz. Bu sırada oturumları veya derlemeleri kapatırsanız son kaydedilen zamanlama korunur. Salt okunur modda kaydedilmiş ayarları görürsünüz.",
     "steps": [
       "<strong>What this machine is</strong> (Bu makine nedir) altında <strong>A personal computer</strong> (Kişisel bilgisayar: önce sahibinin işi gelir) ya da <strong>A team machine</strong> (Ekip makinesi: ekibin işi için ayrılmış; görevler önce buraya gider) seçin.",
       "<strong>Coding sessions</strong> altında <strong>Agents may work on tickets here</strong> (Ajanlar burada görevlerde çalışabilir), görev işini açar ya da kapatır.",

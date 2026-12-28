@@ -27,6 +27,8 @@ export const checkAvailability = async (page, url) => {
   const panel = page.getByTestId('dev-machine-availability')
   const builds = panel.getByRole('switch', { name: 'Builds may run on this machine' })
   const limit = panel.getByRole('spinbutton', { name: 'Sessions at once' })
+  const monday = panel.getByLabel('Monday until')
+  const hoursError = panel.getByRole('alert').filter({ hasText: 'end must be after its start' })
   const writes = () => page.evaluate(() => window.settingsWrites)
   const saved = panel.getByRole('status').filter({ hasText: 'Saved' })
   const enableBuilds = { builds: { enabled: true, hours: null } }
@@ -66,6 +68,42 @@ export const checkAvailability = async (page, url) => {
   assert.equal(await limit.isDisabled(), true)
   assert.deepEqual(await writes(), [enableBuilds])
 
+  // A successful refresh can also retire edit access, without an intervening error.
+  await page.goto(url + '&machines=readonly')
+  await limit.fill('65')
+  await monday.fill('07:00')
+  await hoursError.waitFor()
+  await builds.click()
+  await panel.getByText('Only the person who connected this computer, or someone who manages it, can change these.',
+    { exact: true }).waitFor()
+  assert.equal(await builds.isDisabled(), true)
+  assert.equal(await builds.getAttribute('aria-checked'), 'true')
+  assert.equal(await limit.isDisabled(), true)
+  assert.equal(await limit.inputValue(), '2')
+  assert.equal(await monday.isDisabled(), true)
+  assert.equal(await monday.inputValue(), '18:00')
+  assert.equal(await panel.getByRole('alert').count(), 0)
+  assert.deepEqual(await writes(), [enableBuilds])
+
+  // Turning sessions off must be possible even with a half-edited schedule.
+  await page.goto(url)
+  const sessions = panel.getByRole('switch', { name: 'Agents may work on tickets here', exact: true })
+  await monday.fill('07:00')
+  await hoursError.waitFor()
+  await sessions.click()
+  await saved.waitFor()
+  assert.equal(await sessions.getAttribute('aria-checked'), 'false')
+  const day = { start: '08:00', end: '18:00' }
+  const days = { mon: day, tue: day, wed: day, thu: day, fri: day, sat: null, sun: null }
+  const hours = { mode: 'outside', hours: { timeZone: 'Europe/Prague', days } }
+  const disabled = { sessions: { enabled: false, hours } }
+  assert.deepEqual(await writes(), [disabled])
+  await sessions.click()
+  await page.waitForFunction(() => window.settingsWrites.length === 2)
+  await saved.waitFor()
+  assert.equal(await monday.inputValue(), '18:00')
+  assert.deepEqual(await writes(), [disabled, { sessions: { enabled: true, hours } }])
+
   await page.goto(url + '&settings=hold', { timeout: 120_000 })
   await panel.waitFor({ timeout: 90_000 })
   for (const value of ['', '1.5', '65']) {
@@ -96,9 +134,7 @@ export const checkAvailability = async (page, url) => {
 
   // An incomplete schedule stays on screen across a refused save and retry.
   await page.goto(url + '&settings=refuse')
-  const monday = panel.getByLabel('Monday until')
   await monday.fill('07:00')
-  const hoursError = panel.getByRole('alert').filter({ hasText: 'end must be after its start' })
   await hoursError.waitFor()
   await builds.click()
   const retry = panel.getByRole('button', { name: 'Retry' })

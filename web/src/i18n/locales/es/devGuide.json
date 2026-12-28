@@ -108,7 +108,7 @@
   },
   "availability": {
     "title": "Fijar cuándo y cuánto trabaja una máquina",
-    "intro": "Abre la máquina desde <strong>Máquinas</strong> y elige la pestaña <strong>Disponibilidad</strong>. Los cambios se guardan según los haces. Si no se cargan los ajustes en la web, elige <strong>Reintentar</strong> en la misma pestaña.",
+    "intro": "Abre la máquina desde <strong>Máquinas</strong> y elige la pestaña <strong>Disponibilidad</strong>. Los cambios se guardan según los haces. Si no se cargan los ajustes en la web, elige <strong>Reintentar</strong> en la misma pestaña. Puedes guardar otros ajustes aunque falte completar el horario. Si en ese momento desactivas las sesiones o las compilaciones, se conserva el último horario guardado. En modo de solo lectura ves los ajustes guardados.",
     "steps": [
       "En <strong>Qué es esta máquina</strong>, elige <strong>Un ordenador personal</strong> (el trabajo de su propietario va primero) o <strong>Una máquina de equipo</strong> (reservada para el trabajo del equipo; los tickets van primero aquí).",
       "En <strong>Sesiones de programación</strong>, <strong>Los agentes pueden trabajar en tickets aquí</strong> activa o desactiva el trabajo en tickets.",

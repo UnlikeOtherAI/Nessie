@@ -194,7 +194,9 @@ internal fun DevMachine(session: PageSession, id: String) {
                     "availability" to session.dev("availability.tab"),
                 ), true) { if (it != "availability") session.open("/dev/computers/${segment(id)}?view=$it") }
                 DevPause(session, machine, "$base/dev-pause", actions)
-                DevMachineSettings(session, machine, "$base/dev-settings", actions)
+                key(id, machine.obj("viewer").optBoolean("canManage")) {
+                    DevMachineSettings(session, machine, "$base/dev-settings", actions)
+                }
                 DevMachineLeases(session, id, actions)
             }
         }
@@ -320,6 +322,7 @@ private fun DevUseSettings(
         NessieText(session.dev("availability.$use.description"))
         NessieSwitchRow(session.dev("availability.$use.switch"), data.optBoolean("enabled"), onChange = {
             if (enabled && valid) write(payload(it))
+            else if (enabled && !it) write(cardJson("enabled" to false, "hours" to data.opt("hours")))
         }, lockedReason = if (enabled) null else session.dev("availability.readOnly"))
         if (data.optBoolean("enabled")) {
             DevChoice(session.dev("availability.when"), mode, listOf("any", "within", "outside")

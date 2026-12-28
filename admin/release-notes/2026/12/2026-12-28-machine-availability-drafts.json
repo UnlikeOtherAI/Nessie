@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Edit a computer’s availability one setting at a time",
+  "changes": [
+    "On iOS, you can save other settings while you finish a schedule. On iOS and Android, turning off coding sessions or builds with incomplete hours keeps the last saved schedule.",
+    "If you lose edit access, Availability shows the computer’s saved settings and clears unfinished edits."
+  ]
+}

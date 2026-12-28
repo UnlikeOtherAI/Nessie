@@ -108,7 +108,7 @@
   },
   "availability": {
     "title": "Angi når en maskin jobber og hvor mye",
-    "intro": "Åpne maskinen fra <strong>Maskiner</strong> og velg fanen <strong>Tilgjengelighet</strong>. Endringer lagres etter hvert som du gjør dem. Hvis innstillingene ikke lastes inn på nettet, velger du <strong>Prøv igjen</strong> i samme fane.",
+    "intro": "Åpne maskinen fra <strong>Maskiner</strong> og velg fanen <strong>Tilgjengelighet</strong>. Endringer lagres etter hvert som du gjør dem. Hvis innstillingene ikke lastes inn på nettet, velger du <strong>Prøv igjen</strong> i samme fane. Du kan lagre andre innstillinger mens du fyller ut tidene. Slår du av økter eller bygg før du er ferdig, beholdes den sist lagrede tidsplanen. Med kun lesetilgang ser du de lagrede innstillingene.",
     "steps": [
       "Under <strong>Hva denne maskinen er</strong> velger du <strong>En personlig datamaskin</strong> (eierens arbeid kommer først) eller <strong>En teammaskin</strong> (satt av til teamets arbeid; saker går hit først).",
       "Under <strong>Kodeøkter</strong> slår <strong>Agenter får jobbe med saker her</strong> saksarbeidet på eller av.",

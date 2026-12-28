@@ -108,7 +108,7 @@
   },
   "availability": {
     "title": "Stabiliți când și cât lucrează o mașină",
-    "intro": "Deschideți mașina din <strong>Machines</strong> și alegeți fila <strong>Availability</strong>. Modificările se salvează pe măsură ce le faceți. Dacă setările nu se încarcă pe web, alege <strong>Reîncercați</strong> în aceeași filă.",
+    "intro": "Deschideți mașina din <strong>Machines</strong> și alegeți fila <strong>Availability</strong>. Modificările se salvează pe măsură ce le faceți. Dacă setările nu se încarcă pe web, alege <strong>Reîncercați</strong> în aceeași filă. Poți salva alte setări chiar dacă nu ai terminat de introdus orele. Dacă dezactivezi atunci sesiunile sau compilările, Nessie păstrează ultimul program salvat. În modul doar pentru citire vezi setările salvate.",
     "steps": [
       "La <strong>What this machine is</strong> (Ce este această mașină), alegeți <strong>A personal computer</strong> (Un computer personal; lucrul proprietarului are prioritate) sau <strong>A team machine</strong> (O mașină a echipei; păstrată pentru lucrul echipei, tichetele merg întâi aici).",
       "La <strong>Coding sessions</strong>, <strong>Agents may work on tickets here</strong> (Agenții pot lucra aici la tichete) pornește sau oprește lucrul la tichete.",

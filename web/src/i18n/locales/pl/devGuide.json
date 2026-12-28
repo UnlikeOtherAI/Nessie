@@ -108,7 +108,7 @@
   },
   "availability": {
     "title": "Ustaw, kiedy i ile pracuje maszyna",
-    "intro": "Otwórz maszynę z <strong>Machines</strong> i wybierz kartę <strong>Availability</strong>. Zmiany zapisują się na bieżąco. Jeśli ustawienia w wersji internetowej się nie wczytają, wybierz <strong>Spróbuj ponownie</strong> na tej samej karcie.",
+    "intro": "Otwórz maszynę z <strong>Machines</strong> i wybierz kartę <strong>Availability</strong>. Zmiany zapisują się na bieżąco. Jeśli ustawienia w wersji internetowej się nie wczytają, wybierz <strong>Spróbuj ponownie</strong> na tej samej karcie. Możesz zapisać inne ustawienia nawet wtedy, gdy godziny są niekompletne. Jeśli wyłączysz wówczas sesje lub kompilacje, ostatni zapisany harmonogram zostanie zachowany. W trybie tylko do odczytu widzisz zapisane ustawienia.",
     "steps": [
       "W <strong>What this machine is</strong> (Czym jest ta maszyna) wybierz <strong>A personal computer</strong> (Komputer osobisty; praca właściciela ma pierwszeństwo) albo <strong>A team machine</strong> (Maszyna zespołu; do pracy zespołu, zgłoszenia trafiają tu najpierw).",
       "W <strong>Coding sessions</strong> opcja <strong>Agents may work on tickets here</strong> (Agenci mogą tu pracować nad zgłoszeniami) włącza i wyłącza pracę nad zgłoszeniami.",

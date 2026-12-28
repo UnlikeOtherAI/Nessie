@@ -40,6 +40,7 @@ import '../../src/styles.css'
  *   settings=refuse  refuse the first availability save
  *   machines=retry   refuse the first machine read
  *   machines=stale   refuse the refresh after an edit, then return read-only access
+ *   machines=readonly   return read-only access on the first refresh after an edit
  *   machines=missing keep inventory, but return no machines
  *   settings=hold    hold the first save until the journey releases it
  *   theme=<id>       a built-in theme; the product default when absent
@@ -156,7 +157,7 @@ window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
       machineReadRefused = true
       return Response.json({ error: { code: 'BAD_REQUEST', message: 'Machine read refused' } }, { status: 400 })
     }
-    if (machineRead === 'stale' && machineReadRefused) {
+    if ((machineRead === 'stale' && machineReadRefused) || (machineRead === 'readonly' && settingsWrites.length > 0)) {
       const rows = machines.machines.map(row => ({ ...row, viewer: { ...row.viewer, owns: false, canManage: false } }))
       return Response.json({ data: { machines: rows } satisfies DevMachinesResponse })
     }

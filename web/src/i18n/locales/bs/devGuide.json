@@ -108,7 +108,7 @@
   },
   "availability": {
     "title": "Postavite kada mašina radi i koliko",
-    "intro": "Otvorite mašinu sa stranice <strong>Mašine</strong> i izaberite karticu <strong>Dostupnost</strong>. Promjene se čuvaju čim ih napravite. Ako se postavke u web aplikaciji ne učitaju, odaberite <strong>Pokušaj ponovo</strong> na istoj kartici.",
+    "intro": "Otvorite mašinu sa stranice <strong>Mašine</strong> i izaberite karticu <strong>Dostupnost</strong>. Promjene se čuvaju čim ih napravite. Ako se postavke u web aplikaciji ne učitaju, odaberite <strong>Pokušaj ponovo</strong> na istoj kartici. Možete sačuvati druge postavke dok unosite sate. Ako tada isključite sesije ili buildove, ostaje posljednji sačuvani raspored. U načinu rada samo za čitanje vidite sačuvane postavke.",
     "steps": [
       "Pod <strong>Kakva je ovo mašina</strong> izaberite <strong>Lični računar</strong> (rad vlasnika ima prednost) ili <strong>Timska mašina</strong> (namijenjena radu tima; tiketi prvo idu ovdje).",
       "Pod <strong>Programerske sesije</strong>, <strong>Agenti ovdje smiju raditi na tiketima</strong> uključuje ili isključuje rad na tiketima.",

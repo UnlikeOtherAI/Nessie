@@ -108,7 +108,7 @@
   },
   "availability": {
     "title": "Iestatiet, kad mašīna strādā un cik daudz",
-    "intro": "Atveriet mašīnu no <strong>Machines</strong> un izvēlieties cilni <strong>Availability</strong>. Izmaiņas saglabājas, tiklīdz tās veicat. Ja tīmekļa versijā neizdodas ielādēt iestatījumus, tajā pašā cilnē izvēlies <strong>Mēģināt vēlreiz</strong>.",
+    "intro": "Atveriet mašīnu no <strong>Machines</strong> un izvēlieties cilni <strong>Availability</strong>. Izmaiņas saglabājas, tiklīdz tās veicat. Ja tīmekļa versijā neizdodas ielādēt iestatījumus, tajā pašā cilnē izvēlies <strong>Mēģināt vēlreiz</strong>. Varat saglabāt citus iestatījumus, kamēr vēl ievadāt laiku. Ja tad izslēdzat sesijas vai būvējumus, saglabājas pēdējais saglabātais grafiks. Tikai lasīšanas režīmā redzat saglabātos iestatījumus.",
     "steps": [
       "Sadaļā <strong>What this machine is</strong> (Kas ir šī mašīna) izvēlieties <strong>A personal computer</strong> (Personīgais dators) (vispirms īpašnieka darbs) vai <strong>A team machine</strong> (Komandas mašīna) (atvēlēta komandas darbam; uzdevumi vispirms nonāk šeit).",
       "Sadaļā <strong>Coding sessions</strong> slēdzis <strong>Agents may work on tickets here</strong> (Aģenti šeit drīkst strādāt ar uzdevumiem) ieslēdz vai izslēdz darbu ar uzdevumiem.",

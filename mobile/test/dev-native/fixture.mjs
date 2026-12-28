@@ -23,7 +23,11 @@ export function createNativeDevFixture() {
   let answer = answers()
 
   const control = (method, action) => {
-    if (method === 'POST' && action === 'reset') {
+    if (method === 'POST' && (action === 'availability-readonly' || action === 'availability-edit')) {
+      const machine = machines.machines[0]
+      const canManage = action === 'availability-edit'
+      machine.viewer = { ...machine.viewer, owns: canManage, canManage }
+    } else if (method === 'POST' && action === 'reset') {
       machines = structuredClone(devMachines)
       empty = false
       t3 = createSteeringSession(machines.machines[0])

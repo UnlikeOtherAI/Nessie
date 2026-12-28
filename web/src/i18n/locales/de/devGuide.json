@@ -108,7 +108,7 @@
   },
   "availability": {
     "title": "Festlegen, wann und wie viel ein Rechner arbeitet",
-    "intro": "Öffnen Sie den Rechner aus <strong>Rechner</strong> und wählen Sie den Tab <strong>Verfügbarkeit</strong>. Änderungen werden sofort gespeichert. Wenn die Einstellungen im Web nicht geladen werden, wählen Sie im selben Tab <strong>Erneut versuchen</strong>.",
+    "intro": "Öffnen Sie den Rechner aus <strong>Rechner</strong> und wählen Sie den Tab <strong>Verfügbarkeit</strong>. Änderungen werden sofort gespeichert. Wenn die Einstellungen im Web nicht geladen werden, wählen Sie im selben Tab <strong>Erneut versuchen</strong>. Du kannst andere Einstellungen speichern, während du die Zeiten noch eingibst. Wenn du dann Sitzungen oder Builds ausschaltest, bleibt der zuletzt gespeicherte Zeitplan erhalten. Mit Lesezugriff siehst du die gespeicherten Einstellungen.",
     "steps": [
       "Unter <strong>Was dieser Rechner ist</strong> wählen Sie <strong>Ein persönlicher Computer</strong> (die Arbeit des Eigentümers hat Vorrang) oder <strong>Ein Teamrechner</strong> (für die Arbeit des Teams; Tickets gehen zuerst hierher).",
       "Unter <strong>Programmiersitzungen</strong> schaltet <strong>Agenten dürfen hier an Tickets arbeiten</strong> die Ticketarbeit ein oder aus.",
