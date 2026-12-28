@@ -11,6 +11,14 @@ export async function accessJourney(browser, adminUrl) {
     const { page, context } = await createCommsPage(browser, fixture, canDelegate ? 1280 : 390, 900)
     let role = null
     const changes = []
+    const errors = []
+    const responses = []
+    page.on('pageerror', error => errors.push(error.name + ': ' + error.message))
+    page.on('response', response => {
+      const { pathname, searchParams } = new URL(response.url())
+      if (pathname.startsWith('/api/v1/finance/'))
+        responses.push([response.request().method(), pathname, searchParams.get('area'), response.status()])
+    })
     try {
       await page.route('**/api/v1/finance/access', async route => {
         const request = route.request()
@@ -27,6 +35,9 @@ export async function accessJourney(browser, adminUrl) {
       })
       await page.goto(adminUrl + '/finance/live/cash/accounts')
       await page.getByRole('button', { name: 'Finance access', exact: true }).click()
+      assert.ok(responses.some(([method, path, area, status]) =>
+        method === 'GET' && path === '/api/v1/finance/cash' && area === 'accounts' && status === 403),
+      'The account denial must lead to Finance access')
       await page.waitForURL('**/admin/finance?section=access')
       const panel = page.getByRole('tabpanel')
       await panel.getByText(/Ask a team administrator/).waitFor()
@@ -44,6 +55,14 @@ export async function accessJourney(browser, adminUrl) {
         await page.waitForFunction(() => !document.querySelector('[role=tabpanel] [role=status]'))
         assert.equal(await panel.getByRole('combobox').count(), 0)
       }
+      assert.deepEqual(errors, [])
+      assert.deepEqual(fixture.unhandled, [], 'Every access read must have an explicit fixture contract')
+    } catch (cause) {
+      const gates = await page.locator('[data-testid^="finance-terms-"]').evaluateAll(nodes =>
+        nodes.map(node => node.dataset.testid)).catch(() => [])
+      const state = { viewer: canDelegate ? 'admin' : 'member', width: page.viewportSize()?.width,
+        path: new URL(page.url()).pathname, gates, responses, errors, unhandled: fixture.unhandled }
+      throw new Error('Finance access journey failed ' + JSON.stringify(state), { cause })
     } finally { await context.close() }
   }
 }
