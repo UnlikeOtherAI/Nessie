@@ -37,8 +37,17 @@ export const checkNewTableRows = async page => {
 
   await empty.getByRole('button', { name: 'Add row', exact: true }).click()
   await editor.fill('Quayside stall')
-  await cell(0, 1).click()
+  assert.ok(await editor.evaluate(field => document.activeElement === field))
+  // Activate the toolbar without a pointer press. The click alone does not
+  // transfer focus, so the panel must take it before a condition hides the row.
+  await page.getByRole('button', { name: 'Filter', exact: true }).dispatchEvent('click')
+  await page.locator('[data-testid="filter-editor"]:focus-within').waitFor()
   await editor.waitFor({ state: 'detached' })
+  await page.waitForFunction(id => window.tablesFixture.writes(id).length >= 2, tableId)
+  assert.deepEqual((await writes()).map(write => write.mode), ['insert', 'update'])
+  await page.keyboard.press('Escape')
+  await page.getByTestId('filter-editor').waitFor({ state: 'hidden' })
+  await cell(0, 1).click()
   await cell(0, 0).getByText('Quayside stall', { exact: true }).waitFor()
   const search = page.getByPlaceholder('Search this table')
   const bulk = page.getByTestId('grid-bulk-bar')

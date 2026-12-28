@@ -58,6 +58,11 @@ journeys a person makes: the bar, Save as a view, a full table and Ask a
 question (`admin/e2e/tables/run-query.mjs`), and import, export, history and
 the conversation card (`admin/e2e/tables/run-transfer.mjs`).
 
+On desktop, `run-new-rows.mjs` also opens Filter from the first row's Name
+editor with a click that sends no pointer press. Focus must enter the filter
+controls and the edit must produce one update before a condition can hide the
+row. The real journey below checks a normal pointer click and a reload.
+
 At both widths `run-list-recovery.mjs` refuses the initial Tables and
 Recently deleted reads together and separately. Retry must repeat only
 failed reads, preserve the project's filter and reveal the recovered rows
