@@ -103,7 +103,7 @@
     "title": "Trimiteți un mesaj direct",
     "steps": [
       "Apăsați <strong>Creați</strong> și alegeți <strong>Mesaj</strong>. Se deschide pagina <strong>Mesaj nou</strong>.",
-      "La <strong>Către</strong>, căutați persoane sau agenți și alegeți-i. În versiunea web, avertismentul că lipsește destinatarul dispare când alegeți unul. Ciorna se păstrează.",
+      "La <strong>Către</strong>, căutați persoane sau agenți și alegeți-i. În versiunea web, avertismentul că lipsește destinatarul dispare când alegeți unul. Ciorna se păstrează. Dacă nu găsiți rezultate, încercați să scrieți doar o parte din nume.",
       "Scrieți mesajul și trimiteți-l. Conversația apare sub <strong>Mesaje directe</strong>."
     ],
     "items": [

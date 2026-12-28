@@ -103,7 +103,7 @@
     "title": "Een direct bericht sturen",
     "steps": [
       "Druk op <strong>Maken</strong> en kies <strong>Bericht</strong>. De pagina <strong>Nieuw bericht</strong> opent.",
-      "Zoek bij <strong>Aan</strong> naar personen of agenten en kies ze. Op het web verdwijnt de waarschuwing dat er een ontvanger ontbreekt zodra je er een kiest. Je concept blijft bewaard.",
+      "Zoek bij <strong>Aan</strong> naar personen of agenten en kies ze. Op het web verdwijnt de waarschuwing dat er een ontvanger ontbreekt zodra je er een kiest. Je concept blijft bewaard. Als er geen resultaten zijn, probeer dan een deel van de naam.",
       "Schrijf je bericht en verstuur het. Het gesprek verschijnt onder <strong>Directe berichten</strong>."
     ],
     "items": [

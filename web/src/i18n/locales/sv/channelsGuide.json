@@ -103,7 +103,7 @@
     "title": "Skicka ett direktmeddelande",
     "steps": [
       "Tryck på <strong>Skapa</strong> och välj <strong>Meddelande</strong>. Sidan <strong>Nytt meddelande</strong> öppnas.",
-      "Under <strong>Till</strong>, sök efter personer eller agenter och välj dem. På webben försvinner varningen om att en mottagare saknas så snart du väljer en. Utkastet finns kvar.",
+      "Under <strong>Till</strong>, sök efter personer eller agenter och välj dem. På webben försvinner varningen om att en mottagare saknas så snart du väljer en. Utkastet finns kvar. Om du inte får några träffar kan du prova att skriva en del av namnet.",
       "Skriv ditt meddelande och skicka det. Konversationen visas under <strong>Direktmeddelanden</strong>."
     ],
     "items": [

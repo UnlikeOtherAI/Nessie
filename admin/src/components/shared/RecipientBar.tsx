@@ -33,6 +33,8 @@ type RecipientBarProps = {
   placeholder: string
   /** Focused on mount. The compose screen wants it; a settings section does not. */
   autoFocus?: boolean
+  /** Only a complete directory can distinguish an empty search from a missing response. */
+  searchReady?: boolean
   /** A settings form needs its Save action reachable after choosing a recipient. */
   closeAfterSelection?: boolean
   /** A settings field with one recipient, its label above and no empty input after selection. */
@@ -81,6 +83,7 @@ export const RecipientBar = ({
   label,
   placeholder,
   autoFocus = false,
+  searchReady = false,
   closeAfterSelection = false,
   single = false,
   disabled = false,
@@ -138,9 +141,19 @@ export const RecipientBar = ({
     [onChange, recipients],
   )
 
-  const showOptions = focused && options.length > 0 && !disabled && !(single && recipients.length > 0)
+  const canSearch = focused && !disabled && !(single && recipients.length > 0)
+  const showOptions = canSearch && options.length > 0
+  const showNoMatches = canSearch && searchReady && query.trim() !== '' && options.length === 0
 
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (!canSearch) return
+    // The last chip can still be removed when every option is selected.
+    if (event.key === 'Backspace' && query === '' && recipients.length > 0) {
+      event.preventDefault()
+      const last = recipients[recipients.length - 1]
+      if (last) remove(last)
+      return
+    }
     if (!showOptions) return
     if (event.key === 'ArrowDown') {
       event.preventDefault()
@@ -157,13 +170,6 @@ export const RecipientBar = ({
       const option = options[highlightedIndex] ?? options[0]
       if (option) add(option)
       return
-    }
-    // Backspace on an empty field takes the last chip back, which is what every
-    // address bar a person has used does.
-    if (event.key === 'Backspace' && query === '' && recipients.length > 0) {
-      event.preventDefault()
-      const last = recipients[recipients.length - 1]
-      if (last) remove(last)
     }
   }
 
@@ -237,12 +243,14 @@ export const RecipientBar = ({
         </div>
       </div>
 
-      {showOptions ? (
+      {showOptions || showNoMatches ? (
         <div
           className="absolute left-0 right-0 top-[calc(100%+6px)] max-h-72 overflow-y-auto rounded-lg border border-[color:var(--sep)] bg-[color:var(--panel)] py-1 shadow-xl"
           style={{ zIndex: 'var(--layer-popover)' }}
         >
-          <ChannelPanelHost id="recipients" label={label} actions={options.map(option => ({
+          {showNoMatches ? (
+            <div className="px-3 py-1.5 text-xs text-[color:var(--tx3)]" role="status">{t('noMatches')}</div>
+          ) : <ChannelPanelHost id="recipients" label={label} actions={options.map(option => ({
             id: recipientKey(option), role: 'link', label: option.label,
             detail: [option.detail, categoryLabels[option.category]].filter(Boolean).join(' · '),
             activate: () => add(option),
@@ -287,7 +295,7 @@ export const RecipientBar = ({
               </span>
             </button>
           ))}
-          </ChannelPanelHost>
+          </ChannelPanelHost>}
         </div>
       ) : null}
     </div>

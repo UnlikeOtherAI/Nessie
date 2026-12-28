@@ -103,7 +103,7 @@
     "title": "Wyślij wiadomość bezpośrednią",
     "steps": [
       "Naciśnij <strong>Utwórz</strong> i wybierz <strong>Wiadomość</strong>. Otworzy się strona <strong>Nowa wiadomość</strong>.",
-      "W polu <strong>Do</strong> szukaj osób albo agentów i wybierz ich. W wersji internetowej ostrzeżenie o braku odbiorcy znika po jego wybraniu. Wersja robocza pozostaje bez zmian.",
+      "W polu <strong>Do</strong> szukaj osób albo agentów i wybierz ich. W wersji internetowej ostrzeżenie o braku odbiorcy znika po jego wybraniu. Wersja robocza pozostaje bez zmian. Jeśli nie ma wyników, spróbuj wpisać tylko część nazwy.",
       "Napisz wiadomość i wyślij ją. Rozmowa pojawi się w sekcji <strong>Bezpośrednie</strong>."
     ],
     "items": [

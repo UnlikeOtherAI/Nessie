@@ -103,7 +103,7 @@
     "title": "Pošaljite direktnu poruku",
     "steps": [
       "Pritisnite <strong>Kreiraj</strong> i izaberite <strong>Poruka</strong>. Otvara se stranica <strong>Nova poruka</strong>.",
-      "U polju <strong>Za</strong> pretražite ljude ili agente i izaberite ih. U web verziji upozorenje da niste odabrali primaoca nestaje čim ga odaberete. Nacrt ostaje sačuvan.",
+      "U polju <strong>Za</strong> pretražite ljude ili agente i izaberite ih. U web verziji upozorenje da niste odabrali primaoca nestaje čim ga odaberete. Nacrt ostaje sačuvan. Ako nema rezultata, unesite samo dio imena.",
       "Napišite poruku i pošaljite je. Razgovor se pojavljuje pod <strong>Direktne poruke</strong>."
     ],
     "items": [

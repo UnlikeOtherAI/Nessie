@@ -103,7 +103,7 @@
     "title": "Dërgo një mesazh direkt",
     "steps": [
       "Shtyp <strong>Krijo</strong> dhe zgjidh <strong>Mesazhi</strong>. Hapet faqja <strong>Mesazh i ri</strong>.",
-      "Te <strong>Për</strong>, kërko persona ose agjentë dhe zgjidhi ata. Në versionin në ueb, paralajmërimi se mungon marrësi zhduket sapo të zgjedhësh një të tillë. Drafti ruhet.",
+      "Te <strong>Për</strong>, kërko persona ose agjentë dhe zgjidhi ata. Në versionin në ueb, paralajmërimi se mungon marrësi zhduket sapo të zgjedhësh një të tillë. Drafti ruhet. Nëse nuk ka rezultate, provoni të shkruani vetëm një pjesë të emrit.",
       "Shkruaj mesazhin dhe dërgoje. Biseda shfaqet nën <strong>Mesazhet e drejtpërdrejta</strong>."
     ],
     "items": [

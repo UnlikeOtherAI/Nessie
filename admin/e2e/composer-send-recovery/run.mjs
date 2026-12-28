@@ -4,6 +4,7 @@ import { join, resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkRecipientSearch } from './recipient-search.mjs'
 
 const evidenceRoot = process.env.NESSIE_COMPOSER_RECOVERY_ARTIFACTS_DIR
   ?? '/private/tmp/nessie-composer-send-recovery'
@@ -26,6 +27,7 @@ try {
   })
   page.on('pageerror', (error) => errors.push(String(error)))
   await mkdir(screenshots, { recursive: true })
+  await checkRecipientSearch(browser, fixtureUrl, screenshots)
   await page.goto(`${fixtureUrl}?path=%2Fchannels`, {
     timeout: 120_000,
     waitUntil: 'domcontentloaded',

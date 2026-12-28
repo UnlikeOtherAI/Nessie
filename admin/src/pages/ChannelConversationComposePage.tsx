@@ -415,6 +415,7 @@ export const ChannelConversationComposePage = () => {
                   onChange={setRecipients}
                   placeholder={t('compose.searchRecipients')}
                   recipients={recipients}
+                  searchReady={people.isSuccess && roster.isSuccess && !people.isFetching && !roster.isFetching}
                   self={selfOption}
                   token={token}
                   users={users}
