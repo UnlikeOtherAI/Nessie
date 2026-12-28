@@ -94,7 +94,8 @@
       "Zvolte <strong>Vytvořit úkol</strong>. Úkol se objeví v prvním sloupci nástěnky. Otevřete úkol a vyplňte vlastní pole nebo ho přesuňte do jiného sloupce."
     ],
     "after": [
-      "Pokud dialog zavřete dřív, než úkol vytvoříte, váš koncept se uchová pro příště. Pokud Nessie nemůže potvrdit vytvoření úkolu, zkontrolujte před dalším pokusem nástěnku, abyste úkol nevytvořili dvakrát. Pokud se nástěnka změní, znovu vyberte štítky, typ a epic."
+      "Pokud dialog zavřete dřív, než úkol vytvoříte, váš koncept se uchová pro příště. Pokud Nessie nemůže potvrdit vytvoření úkolu, zkontrolujte před dalším pokusem nástěnku, abyste úkol nevytvořili dvakrát. Pokud se nástěnka změní, znovu vyberte štítky, typ a epic.",
+      "Na webu se změny v úkolu ukládají automaticky. Pokud se změna neuloží, před zavřením úkolu zvolte <strong>Zkusit znovu</strong>, i když se jiné pole uložilo."
     ]
   },
   "ticketNumbers": {

@@ -267,12 +267,14 @@ const now = () => new Date().toISOString()
 const mutate = (method: string) => async (path: string, body?: Record<string, unknown>) => {
   calls.push({ body, method, path })
   const route = new URL(path, location.origin).pathname
+  const failOnce = method === 'PATCH' && route === `/api/v1/tasks/${TASK}` ? 'editFailOnce'
+    : method === 'POST' && route === `/api/v1/tasks/${TASK}/assign` ? 'assignFailOnce' : null
+  if (failOnce && params.has(failOnce)) {
+    params.delete(failOnce)
+    throw new ApiClientError('Ticket unavailable', 'INTERNAL', 503)
+  }
   if (method === 'POST' && route === `/api/v1/tasks/${TASK}/transition`) {
     return { ...task, status: body?.status }
-  }
-  if (method === 'POST' && route === `/api/v1/tasks/${TASK}/assign` && params.has('assignFailOnce')) {
-    params.delete('assignFailOnce')
-    throw new ApiClientError('Assignment unavailable', 'INTERNAL', 503)
   }
   if (method === 'POST' && documentsFixture.handlesMutation(route)) return documentsFixture.mutate(route, body)
   if (documentLinksFixture.handles(route)) return documentLinksFixture.mutate(method, route, body)

@@ -94,7 +94,8 @@
       "Vælg <strong>Opret opgave</strong>. Ticketet vises i tavlens første kolonne. Åbn ticketet for at udfylde brugerdefinerede felter eller flytte det til en anden kolonne."
     ],
     "after": [
-      "Lukker du dialogen, før ticketet er oprettet, gemmes dit udkast til næste gang. Hvis Nessie ikke kan bekræfte, at dit ticket er oprettet, skal du tjekke tavlen, før du prøver igen, så du undgår dubletter. Hvis tavlen skifter, skal du vælge etiketter, type og epic igen."
+      "Lukker du dialogen, før ticketet er oprettet, gemmes dit udkast til næste gang. Hvis Nessie ikke kan bekræfte, at dit ticket er oprettet, skal du tjekke tavlen, før du prøver igen, så du undgår dubletter. Hvis tavlen skifter, skal du vælge etiketter, type og epic igen.",
+      "På nettet gemmes ændringer i et ticket automatisk. Hvis en ændring ikke gemmes, skal du vælge <strong>Prøv igen</strong>, før du lukker ticketet, også selvom et andet felt blev gemt."
     ]
   },
   "ticketNumbers": {

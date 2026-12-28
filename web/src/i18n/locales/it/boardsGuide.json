@@ -94,7 +94,8 @@
       "Scegli <strong>Crea attività</strong>. Il ticket compare nella prima colonna della bacheca. Apri il ticket per compilare i campi personalizzati o spostarlo in un’altra colonna."
     ],
     "after": [
-      "Se chiudi la finestra prima di creare il ticket, la tua bozza viene conservata per la prossima volta. Se Nessie non può confermare la creazione del ticket, controlla la bacheca prima di riprovare per evitare duplicati. Se la bacheca cambia, scegli di nuovo le etichette, il tipo e l’epic."
+      "Se chiudi la finestra prima di creare il ticket, la tua bozza viene conservata per la prossima volta. Se Nessie non può confermare la creazione del ticket, controlla la bacheca prima di riprovare per evitare duplicati. Se la bacheca cambia, scegli di nuovo le etichette, il tipo e l’epic.",
+      "Sul web le modifiche al ticket si salvano automaticamente. Se una modifica non viene salvata, scegli <strong>Riprova</strong> prima di chiudere il ticket, anche se un altro campo è stato salvato."
     ]
   },
   "ticketNumbers": {
