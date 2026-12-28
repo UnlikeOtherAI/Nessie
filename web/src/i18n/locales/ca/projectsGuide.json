@@ -27,7 +27,7 @@
       "A <strong>Projectes</strong>, tria <strong>Projecte nou</strong>.",
       "Posa-li un <strong>Nom</strong>.",
       "Tria la seva <strong>Visibilitat</strong>: <strong>Pública</strong> o <strong>Protegida</strong>. Pots canviar-ho més endavant.",
-      "Tria <strong>Crea el projecte</strong>."
+      "Tria <strong>Crea el projecte</strong>. Els camps es bloquegen mentre es desen les dades. Si no es poden desar, pots modificar les dades introduïdes i tornar-ho a provar."
     ],
     "after": [
       "El projecte nou té un tauler, <strong>Tauler principal</strong>, amb les columnes Per fer, En curs, Revisió i Fet, i els tipus de tiquet Error, Funcionalitat i Èpica. Canvia el nom de qualsevol d'ells o modifica'ls; consulta <boards>Taulers i tiquets</boards>."

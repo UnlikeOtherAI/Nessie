@@ -27,7 +27,7 @@
       "In <strong>Progetti</strong>, scegli <strong>Nuovo progetto</strong>.",
       "Dagli un <strong>Nome</strong>.",
       "Scegli la sua <strong>Visibilità</strong>: <strong>Pubblico</strong> o <strong>Protetto</strong>. Puoi cambiarla in seguito.",
-      "Scegli <strong>Crea progetto</strong>."
+      "Scegli <strong>Crea progetto</strong>. I campi sono bloccati durante il salvataggio. Se il salvataggio non riesce, puoi modificare i dati inseriti e riprovare."
     ],
     "after": [
       "Il nuovo progetto ha una bacheca, <strong>Bacheca principale</strong>, con le colonne Da fare, In corso, Revisione e Completato, e i tipi di ticket Bug, Funzionalità ed Epic. Rinominale o cambiane una qualsiasi; vedi <boards>Bacheche e ticket</boards>."

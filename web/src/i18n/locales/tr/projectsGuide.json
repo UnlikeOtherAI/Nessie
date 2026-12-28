@@ -27,7 +27,7 @@
       "<strong>Projeler</strong>’de <strong>Yeni proje</strong>’yi seçin.",
       "Bir <strong>Ad</strong> verin.",
       "<strong>Görünürlüğünü</strong> seçin: <strong>Herkese açık</strong> ya da <strong>Korumalı</strong>. Bunu daha sonra da değiştirebilirsiniz.",
-      "<strong>Proje oluştur</strong>’u seçin."
+      "<strong>Proje oluştur</strong>’u seçin. Kaydetme sırasında alanlar kilitlenir. Kaydetme başarısız olursa girdiğiniz bilgileri düzenleyip tekrar deneyebilirsiniz."
     ],
     "after": [
       "Yeni projenin Yapılacak, Devam ediyor, İnceleme ve Tamamlandı sütunları ve Bug, Feature ve Epic görev türleriyle birlikte, <strong>Ana pano</strong> adında bir panosu vardır. Bunların herhangi birini yeniden adlandırın ya da değiştirin; bkz. <boards>Panolar ve görevler</boards>."

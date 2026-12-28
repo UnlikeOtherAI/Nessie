@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep your entries when creating a project or board",
+  "changes": [
+    "The form stays open and the fields lock while Nessie saves. If creation fails, you can revise your entries and try again."
+  ]
+}

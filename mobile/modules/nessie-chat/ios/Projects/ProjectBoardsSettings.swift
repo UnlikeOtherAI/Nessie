@@ -41,12 +41,13 @@ struct ProjectBoardsSettings: View {
       }
     }
     .nessieSheet(
-      projectsText("boards.create.title"), isPresented: $creating,
+      projectsText("boards.create.title"),
+      isPresented: Binding(get: { creating }, set: { if !saving { creating = $0 } }),
       subtitle: projectsText("boards.create.description"), size: .large,
       confirm: NessieSheetAction(
         projectsText("boards.create.submit"), disabled: trimmed.isEmpty || saving, isLoading: saving
       ) { Task { await create() } }
-    ) { form }
+    ) { form.disabled(saving) }
     .task(id: projectID) {
       if startsCreating, canModify { creating = true }
       await readArchived()

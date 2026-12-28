@@ -27,7 +27,7 @@
       "Dans <strong>Projets</strong>, choisissez <strong>Nouveau projet</strong>.",
       "Donnez-lui un <strong>Nom</strong>.",
       "Choisissez sa <strong>Visibilité</strong> : <strong>Public</strong> ou <strong>Protégé</strong>. Vous pourrez la modifier plus tard.",
-      "Choisissez <strong>Créer le projet</strong>."
+      "Choisissez <strong>Créer le projet</strong>. Les champs sont verrouillés pendant l’enregistrement. En cas d’échec, vous pouvez modifier vos saisies et réessayer."
     ],
     "after": [
       "Le nouveau projet comporte un seul tableau, <strong>Tableau principal</strong>, avec les colonnes À faire, En cours, À vérifier et Terminé, ainsi que les types de tickets Bug, Fonctionnalité et Epic. Renommez-les ou modifiez-les à votre guise ; voir <boards>Tableaux et tickets</boards>."

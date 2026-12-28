@@ -27,7 +27,7 @@
       "Sadaļā <strong>Projekti</strong> izvēlieties <strong>Jauns projekts</strong>.",
       "Dodiet tam <strong>Nosaukumu</strong>.",
       "Izvēlieties tā <strong>Redzamību</strong>: <strong>Publisks</strong> vai <strong>Aizsargāts</strong>. To var mainīt vēlāk.",
-      "Izvēlieties <strong>Izveidot projektu</strong>."
+      "Izvēlieties <strong>Izveidot projektu</strong>. Saglabāšanas laikā lauki ir bloķēti. Ja saglabāšana neizdodas, varat mainīt ievadītos datus un mēģināt vēlreiz."
     ],
     "after": [
       "Jaunajam projektam ir viens dēlis, <strong>Galvenais dēlis</strong>, ar kolonnām Jādara, Procesā, Pārskatīšana un Pabeigts, un uzdevumu veidiem Kļūda, Funkcija un Epiks. Pārdēvējiet vai mainiet jebkuru no tiem; skatiet <boards>Dēļi un uzdevumi</boards>."

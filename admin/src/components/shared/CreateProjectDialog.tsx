@@ -42,6 +42,7 @@ export const CreateProjectDialog = ({ onClose, open }: CreateProjectDialogProps)
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (createProject.isPending) return
     const trimmedName = name.trim()
     if (!trimmedName) {
       setNameError(t('createDialog.nameRequired'))
@@ -67,6 +68,7 @@ export const CreateProjectDialog = ({ onClose, open }: CreateProjectDialogProps)
 
   return (
     <Dialog
+      dismissDisabled={createProject.isPending}
       initialFocusRef={nameInputRef}
       onClose={handleClose}
       open={open}
@@ -77,6 +79,7 @@ export const CreateProjectDialog = ({ onClose, open }: CreateProjectDialogProps)
           <Input
             ref={nameInputRef}
             autoComplete="off"
+            disabled={createProject.isPending}
             onChange={(event) => { setName(event.target.value); setNameError(undefined) }}
             placeholder={t('createDialog.namePlaceholder')}
             value={name}
@@ -84,6 +87,7 @@ export const CreateProjectDialog = ({ onClose, open }: CreateProjectDialogProps)
         </FormField>
         <FormField id="project-visibility" label={t('createDialog.visibility')}>
           <Select
+            disabled={createProject.isPending}
             onChange={(event) => setVisibility(event.target.value as typeof visibility)}
             value={visibility}
           >
@@ -104,7 +108,12 @@ export const CreateProjectDialog = ({ onClose, open }: CreateProjectDialogProps)
         ) : null}
 
         <div className="flex justify-end gap-2 pt-1">
-          <button className="admin-button admin-button-secondary" onClick={handleClose} type="button">
+          <button
+            className="admin-button admin-button-secondary"
+            disabled={createProject.isPending}
+            onClick={handleClose}
+            type="button"
+          >
             {tCommon('cancel')}
           </button>
           <button

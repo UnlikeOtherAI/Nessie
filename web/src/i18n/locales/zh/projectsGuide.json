@@ -27,7 +27,7 @@
       "在<strong>项目</strong>中，选择<strong>新建项目</strong>。",
       "为其填写<strong>名称</strong>。",
       "选择其<strong>可见性</strong>：<strong>公开</strong>或<strong>受保护</strong>。之后仍可更改。",
-      "选择<strong>创建项目</strong>。"
+      "选择<strong>创建项目</strong>。保存时无法修改表单中的内容。如果保存失败，你可以修改已填写的内容，然后重试。"
     ],
     "after": [
       "新项目包含一块看板，<strong>主看板</strong>，其列为待办、进行中、审阅和完成，工单类型为缺陷、功能和史诗。你可以重命名或更改其中任何一项；参阅<boards>看板与工单</boards>。"

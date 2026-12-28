@@ -27,7 +27,7 @@
       "În <strong>Proiecte</strong>, alegeți <strong>Proiect nou</strong>.",
       "Dați-i un <strong>Nume</strong>.",
       "Alegeți <strong>Vizibilitate</strong>: <strong>Public</strong> sau <strong>Protejat</strong>. Puteți schimba asta mai târziu.",
-      "Alegeți <strong>Creați project</strong>."
+      "Alegeți <strong>Creați proiect</strong>. Câmpurile sunt blocate în timpul salvării. Dacă salvarea eșuează, puteți modifica datele introduse și încerca din nou."
     ],
     "after": [
       "Proiectul nou are un singur panou, <strong>Tablou principal</strong>, cu coloanele De făcut, În lucru, Revizuire și Gata, și tipurile de tichete Eroare, Funcționalitate și Epic. Redenumiți sau modificați oricare dintre ele; vedeți <boards>Panouri și tichete</boards>."

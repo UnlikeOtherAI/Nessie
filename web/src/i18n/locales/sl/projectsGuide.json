@@ -27,7 +27,7 @@
       "V <strong>Projektih</strong> izberite <strong>Nov projekt</strong>.",
       "Dajte mu <strong>Ime</strong>.",
       "Izberite njegovo <strong>Vidnost</strong>: <strong>Javen</strong> ali <strong>Zaščiten</strong>. To lahko kasneje spremenite.",
-      "Izberite <strong>Ustvari projekt</strong>."
+      "Izberite <strong>Ustvari projekt</strong>. Med shranjevanjem so polja zaklenjena. Če shranjevanje ne uspe, lahko spremenite vnesene podatke in poskusite znova."
     ],
     "after": [
       "Novi projekt ima eno tablo, <strong>Glavno tablo</strong>, s stolpci Za narediti, V teku, Pregled in Opravljeno ter vrstami nalog Napaka, Funkcija in Epik. Preimenujte ali spremenite katerega koli od njih; glejte <boards>Table in naloge</boards>."

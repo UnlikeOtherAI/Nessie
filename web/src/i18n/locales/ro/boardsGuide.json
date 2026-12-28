@@ -33,7 +33,7 @@
       "În lista Proiecte, alegeți <strong>+</strong> lângă <strong>Tablouri</strong>. Puteți folosi și <strong>Configurați</strong> → <strong>Tablou nou…</strong> pe orice panou sau <strong>Tablou nou</strong> din <strong>Setări</strong> → <strong>Tablouri</strong> al proiectului.",
       "Dați-i un <strong>Nume</strong> și, dacă doriți, o pictogramă. Pictograma este modul în care apare panoul în lista Proiecte.",
       "La <strong>Coloane</strong>, porniți cu coloanele implicite sau copiați coloanele altui panou activ din acest proiect.",
-      "Alegeți <strong>Creați tablou</strong>. Panoul nou se deschide."
+      "Alegeți <strong>Creați tablou</strong>. Panoul nou se deschide. Câmpurile sunt blocate în timpul salvării. Dacă salvarea eșuează, puteți modifica datele introduse și încerca din nou."
     ]
   },
   "boardSettings": {

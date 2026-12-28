@@ -121,7 +121,7 @@ struct ProjectsMenuPage: View {
     .navigationTitle(projectsText("shell.navigation.projects"))
     .nessieSheet(
       projectsText("createDialog.title"),
-      isPresented: $showCreate,
+      isPresented: Binding(get: { showCreate }, set: { if !creating { showCreate = $0 } }),
       size: .medium,
       confirm: NessieSheetAction(
         projectsText("createDialog.create"),
@@ -132,6 +132,7 @@ struct ProjectsMenuPage: View {
       NessieFormField(projectsText("createDialog.name"), isRequired: true, error: createError) {
         NessieTextField(projectsText("createDialog.namePlaceholder"), text: $newName)
       }
+      .disabled(creating)
       .nessiePageMargin()
       NessieFormField(projectsText("createDialog.visibility")) {
         NessieSegmentedControl(
@@ -143,6 +144,7 @@ struct ProjectsMenuPage: View {
           ]
         )
       }
+      .disabled(creating)
       .nessiePageMargin()
     }
     .nessieConfirm(

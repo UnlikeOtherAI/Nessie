@@ -27,7 +27,7 @@
       "U <strong>Projektima</strong> izaberite <strong>Novi projekat</strong>.",
       "Dajte mu <strong>Naziv</strong>.",
       "Izaberite njegovu <strong>Vidljivost</strong>: <strong>Javno</strong> ili <strong>Zaštićeno</strong>. Ovo možete kasnije promijeniti.",
-      "Izaberite <strong>Kreiraj projekat</strong>."
+      "Izaberite <strong>Kreiraj projekat</strong>. Polja su zaključana dok traje spremanje. Ako spremanje ne uspije, možete izmijeniti unesene podatke i pokušati ponovo."
     ],
     "after": [
       "Novi projekat ima jednu tablu, <strong>Glavna tabla</strong>, s kolonama Za uraditi, U toku, Pregled i Završeno, i tipovima tiketa Greška, Funkcija i Ep. Preimenujte ili promijenite bilo koju od njih; pogledajte <boards>Table i tikete</boards>."

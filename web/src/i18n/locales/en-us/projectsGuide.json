@@ -27,7 +27,7 @@
       "In <strong>Projects</strong>, choose <strong>New project</strong>.",
       "Give it a <strong>Name</strong>.",
       "Choose its <strong>Visibility</strong>: <strong>Public</strong> or <strong>Protected</strong>. You can change this later.",
-      "Choose <strong>Create project</strong>."
+      "Choose <strong>Create project</strong>. The fields are locked while Nessie saves. If saving fails, you can edit your entries and try again."
     ],
     "after": [
       "The new project has one board, <strong>Main board</strong>, with the columns To do, In progress, Review and Done, and the ticket types Bug, Feature and Epic. Rename or change any of them; see <boards>Boards and tickets</boards>."

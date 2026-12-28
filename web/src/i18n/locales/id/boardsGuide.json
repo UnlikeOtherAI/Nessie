@@ -33,7 +33,7 @@
       "Di daftar Proyek, pilih <strong>+</strong> di samping <strong>Papan</strong>. Anda juga dapat menggunakan <strong>Konfigurasi</strong> → <strong>Papan baru…</strong> pada papan mana pun, atau <strong>Papan baru</strong> di <strong>Pengaturan</strong> → <strong>Papan</strong> proyek.",
       "Beri <strong>Nama</strong> dan, jika Anda mau, ikon. Ikon menentukan bagaimana papan tampil di daftar Proyek.",
       "Di bawah <strong>Kolom</strong>, mulailah dengan kolom default atau salin kolom dari papan aktif lain dalam proyek ini.",
-      "Pilih <strong>Buat papan</strong>. Papan baru terbuka."
+      "Pilih <strong>Buat papan</strong>. Papan baru terbuka. Kolom terkunci selama proses penyimpanan. Jika penyimpanan gagal, Anda dapat mengubah data yang telah dimasukkan dan mencoba lagi."
     ]
   },
   "boardSettings": {

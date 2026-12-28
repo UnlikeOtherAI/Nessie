@@ -27,7 +27,7 @@
       "Under <strong>Projekter</strong> vælger du <strong>Nyt projekt</strong>.",
       "Giv det et <strong>Navn</strong>.",
       "Vælg dets <strong>Synlighed</strong>: <strong>Offentlig</strong> eller <strong>Beskyttet</strong>. Du kan ændre det senere.",
-      "Vælg <strong>Opret projekt</strong>."
+      "Vælg <strong>Opret projekt</strong>. Felterne er låst, mens Nessie gemmer. Hvis det mislykkes, kan du rette det, du har indtastet, og prøve igen."
     ],
     "after": [
       "Det nye projekt har én tavle, <strong>Hovedtavlen</strong>, med kolonnerne At gøre, I gang, Review og Færdig og tickettyperne Bug, Feature og Epic. Omdøb eller ændr en af dem; se <boards>Tavler og tickets</boards>."

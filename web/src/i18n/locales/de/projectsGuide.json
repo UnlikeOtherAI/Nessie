@@ -27,7 +27,7 @@
       "Wählen Sie unter <strong>Projekte</strong> <strong>Neues Projekt</strong>.",
       "Geben Sie ihm einen <strong>Namen</strong>.",
       "Wählen Sie seine <strong>Sichtbarkeit</strong>: <strong>Öffentlich</strong> oder <strong>Geschützt</strong>. Das können Sie später ändern.",
-      "Wählen Sie <strong>Projekt erstellen</strong>."
+      "Wählen Sie <strong>Projekt erstellen</strong>. Während des Speicherns sind die Felder gesperrt. Schlägt das Speichern fehl, können Sie Ihre Eingaben ändern und es erneut versuchen."
     ],
     "after": [
       "Das neue Projekt hat ein Board, <strong>Hauptboard</strong>, mit den Spalten To do, In Arbeit, Review und Erledigt sowie den Ticket-Typen Bug, Feature und Epic. Benennen Sie jede davon um oder ändern Sie sie; siehe <boards>Boards und Tickets</boards>."

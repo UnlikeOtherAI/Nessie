@@ -19,7 +19,11 @@ require project modification authority. The active and archived lists return
 an empty array when there are no matching boards; reading creates no boards.
 In Project Settings → Boards, New board offers the project's active boards
 as column sources on both directory tabs. Cancelling clears the form and its
-validation state. The board removal journey covers reopening the dialog
+validation state. During project or board creation, all three clients keep
+the form open and prevent changes until the request settles. A failed save
+leaves the submitted values available to edit and retry. The project archives
+fixture holds the first creation request, rejects it and accepts the retry.
+The board removal journey covers reopening the dialog
 from Archived boards and choosing an active source on desktop and phone.
 An empty archive names only the archived list. New board stays in the
 section header because it creates an active board.

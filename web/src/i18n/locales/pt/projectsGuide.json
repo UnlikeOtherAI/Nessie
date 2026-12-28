@@ -27,7 +27,7 @@
       "Em <strong>Projetos</strong>, escolha <strong>Novo projeto</strong>.",
       "Dê-lhe um <strong>Nome</strong>.",
       "Escolha a sua <strong>Visibilidade</strong>: <strong>Público</strong> ou <strong>Protegido</strong>. Pode alterá-la mais tarde.",
-      "Escolha <strong>Criar projeto</strong>."
+      "Escolha <strong>Criar projeto</strong>. Os campos ficam bloqueados durante a gravação. Se a gravação falhar, pode alterar os dados introduzidos e tentar novamente."
     ],
     "after": [
       "O novo projeto tem um quadro, o <strong>Quadro principal</strong>, com as colunas A fazer, Em curso, Revisão e Concluído, e os tipos de ticket Erro, Funcionalidade e Épico. Renomeie ou altere qualquer um deles; veja <boards>Quadros e tickets</boards>."

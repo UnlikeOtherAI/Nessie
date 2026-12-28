@@ -27,7 +27,7 @@
       "Di <strong>Proyek</strong>, pilih <strong>Proyek baru</strong>.",
       "Beri <strong>Nama</strong>.",
       "Pilih <strong>Visibilitas</strong>-nya: <strong>Publik</strong> atau <strong>Dilindungi</strong>. Anda dapat mengubahnya nanti.",
-      "Pilih <strong>Buat proyek</strong>."
+      "Pilih <strong>Buat proyek</strong>. Kolom terkunci selama proses penyimpanan. Jika penyimpanan gagal, Anda dapat mengubah data yang telah dimasukkan dan mencoba lagi."
     ],
     "after": [
       "Proyek baru memiliki satu papan, <strong>Papan utama</strong>, dengan kolom Akan dikerjakan, Sedang dikerjakan, Tinjauan, dan Selesai, serta jenis tiket Bug, Feature, dan Epic. Ganti nama atau ubah salah satunya; lihat <boards>Papan dan tiket</boards>."

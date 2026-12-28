@@ -33,7 +33,7 @@
       "Dans la liste des Projets, choisissez <strong>+</strong> à côté de <strong>Tableaux</strong>. Vous pouvez aussi utiliser <strong>Configurer</strong> → <strong>Nouveau tableau…</strong> sur n’importe quel tableau, ou <strong>Nouveau tableau</strong> dans <strong>Réglages</strong> → <strong>Tableaux</strong> du projet.",
       "Donnez-lui un <strong>Nom</strong> et, si vous le souhaitez, une icône. L’icône est la manière dont le tableau apparaît dans la liste des Projets.",
       "Sous <strong>Colonnes</strong>, partez des colonnes par défaut ou copiez les colonnes d’un autre tableau actif de ce projet.",
-      "Choisissez <strong>Créer le tableau</strong>. Le nouveau tableau s’ouvre."
+      "Choisissez <strong>Créer le tableau</strong>. Le nouveau tableau s’ouvre. Les champs sont verrouillés pendant l’enregistrement. En cas d’échec, vous pouvez modifier vos saisies et réessayer."
     ]
   },
   "boardSettings": {

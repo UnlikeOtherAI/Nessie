@@ -27,7 +27,7 @@
       "En <strong>Proyectos</strong>, elige <strong>Nuevo proyecto</strong>.",
       "Ponle un <strong>Nombre</strong>.",
       "Elige su <strong>Visibilidad</strong>: <strong>Pública</strong> o <strong>Protegida</strong>. Puedes cambiarla más adelante.",
-      "Elige <strong>Crear proyecto</strong>."
+      "Elige <strong>Crear proyecto</strong>. Los campos se bloquean mientras se guardan los datos. Si no se pueden guardar, puedes modificar lo que has introducido y volver a intentarlo."
     ],
     "after": [
       "El proyecto nuevo tiene un tablero, <strong>Tablero principal</strong>, con las columnas Por hacer, En curso, Revisión y Hecho, y los tipos de ticket Error, Funcionalidad y Épica. Renombra o cambia cualquiera de ellos; consulta <boards>Tableros y tickets</boards>."

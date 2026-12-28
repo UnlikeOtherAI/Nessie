@@ -33,7 +33,7 @@
       "V seznamu Projektů zvolte <strong>+</strong> vedle <strong>Nástěnek</strong>. Můžete také použít <strong>Konfigurovat</strong> → <strong>Nová nástěnka…</strong> na libovolné nástěnce, nebo <strong>Nová nástěnka</strong> v <strong>Nastavení</strong> → <strong>Nástěnky</strong> projektu.",
       "Zadejte <strong>Název</strong> a případně ikonu. Ikona určuje, jak se nástěnka zobrazuje v seznamu Projektů.",
       "V části <strong>Sloupce</strong> začněte s výchozími sloupci, nebo zkopírujte sloupce jiné aktivní nástěnky v tomto projektu.",
-      "Zvolte <strong>Vytvořit nástěnku</strong>. Nová nástěnka se otevře."
+      "Zvolte <strong>Vytvořit nástěnku</strong>. Nová nástěnka se otevře. Během ukládání jsou pole uzamčená. Pokud se uložení nezdaří, můžete zadané údaje upravit a zkusit to znovu."
     ]
   },
   "boardSettings": {

@@ -33,7 +33,7 @@
       "Fil-lista ta’ Proġetti, agħżel <strong>+</strong> ħdejn <strong>Bordijiet</strong>. Tista’ wkoll tuża <strong>Ikkonfigura</strong> → <strong>Bord ġdid…</strong> fuq kull bord, jew <strong>Bord ġdid</strong> fl-<strong>Impostazzjonijiet</strong> → <strong>Bordijiet</strong> tal-proġett.",
       "Agħtih <strong>Isem</strong> u, jekk trid, ikona. L-ikona hija kif il-bord jidher fil-lista ta’ Proġetti.",
       "Taħt <strong>Kolonni</strong>, ibda bil-kolonni predefiniti jew ikkopja l-kolonni ta’ bord attiv ieħor f’dan il-proġett.",
-      "Agħżel <strong>Oħloq bord</strong>. Il-bord il-ġdid jinfetaħ."
+      "Agħżel <strong>Oħloq bord</strong>. Il-bord il-ġdid jinfetaħ. L-oqsma jkunu msakkra waqt li Nessie tissejvja d-data. Jekk dan ma jirnexxix, tista’ tibdel id-data li daħħalt u terġa’ tipprova."
     ]
   },
   "boardSettings": {
