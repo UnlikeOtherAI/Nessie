@@ -26,10 +26,13 @@ dictations are corrected and retained exactly like the app's.
 
 ## Desktop models
 
-Desktop now uses `transcribe-cpp` 0.4.2, with Metal on Apple hardware; phone
+Desktop now uses `transcribe-cpp` 0.6.0, with Metal on Apple hardware (adding
+`cohere_v2` support for Cohere Transcribe 2 and Cohere Transcribe 2 Nano); phone
 recognition remains sherpa-onnx; on Android the app and keyboard share one
 native engine. The common catalogue comes from
-`@handy-computer/models`, enriched with the qualified mobile variant. Both apps
+`@handy-computer/models`, enriched with the qualified mobile variant. Each
+desktop variant records its upstream `minEngine` as `engineVersion` so older
+`0.4.2` clients safely skip models requiring `0.6.0`. Both apps
 read `https://downloads.nessie.works/models/catalog/v1.json`. Generate the
 bundled offline copy with
 `node scripts/sync-dictation-catalog.mjs <upstream-catalog.json>`.

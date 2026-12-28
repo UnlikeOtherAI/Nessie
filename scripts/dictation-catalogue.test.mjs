@@ -4,8 +4,8 @@ import { readFile } from 'node:fs/promises'
 import { composeCatalogue, publishCatalogue, CATALOG_KEY, INDEX_KEY } from '../infrastructure/dictation-models/catalogue.mjs'
 import worker from '../infrastructure/dictation-models/worker.mjs'
 const sha = 'a'.repeat(64)
-const fixture = () => ({ schema: 2, transcribeCpp: '0.4.2', results: {}, models: [{
-  id: 'parakeet-unified-en-0.6b', role: 'asr', license: 'mit', repository: 'handy-computer/parakeet',
+const fixture = () => ({ schema: 2, transcribeCpp: '0.6.0', results: {}, models: [{
+  id: 'parakeet-unified-en-0.6b', role: 'asr', license: 'other', minEngine: '0.2.4', repository: 'handy-computer/parakeet',
   revision: 'b'.repeat(40), languages: ['en'], quant: 'Q8', files: { Q8: { filename: 'model.gguf', size: 1000, sha256: sha } },
 }] })
 class Bucket {
@@ -38,10 +38,24 @@ test('rejects unsafe upstream metadata before publication', () => {
   assert.throws(() => composeCatalogue(source))
 })
 test('excludes incompatible engines and unapproved licences', () => {
-  for (const change of [{ license: 'unknown' }, { minEngine: '0.5.0' }]) {
+  for (const change of [{ license: 'unknown' }, { minEngine: '0.7.0' }]) {
     const source = fixture(); Object.assign(source.models[0], change)
     assert.throws(() => composeCatalogue(source), /default_missing/)
   }
+  const source = fixture()
+  source.models.push(
+    { id: 'cohere-transcribe-2.0-nano', role: 'asr', license: 'apache-2.0', minEngine: '0.6.0',
+      repository: 'handy-computer/cohere-transcribe-2.0-nano-gguf', revision: 'd'.repeat(40),
+      languages: ['en'], quant: 'Q8_0', files: { Q8_0: { filename: 'cohere-transcribe-2.0-nano-Q8_0.gguf', size: 2000, sha256: 'e'.repeat(64) } } },
+    { id: 'unapproved-other', role: 'asr', license: 'other', minEngine: '0.2.4',
+      repository: 'handy-computer/unapproved', revision: 'f'.repeat(40),
+      languages: ['en'], quant: 'Q8_0', files: { Q8_0: { filename: 'unapproved.gguf', size: 2000, sha256: 'f'.repeat(64) } } },
+  )
+  const { catalogue } = composeCatalogue(source)
+  assert.deepEqual(catalogue.models.map(m => [m.id, m.variants['transcribe-cpp'].engineVersion]), [
+    ['parakeet-unified-en-0.6b', '0.2.4'],
+    ['cohere-transcribe-2.0-nano', '0.6.0'],
+  ])
 })
 test('keeps immutable downloads after upstream replacement and failed refresh', async () => {
   const bucket = new Bucket()

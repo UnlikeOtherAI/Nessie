@@ -8,8 +8,11 @@ const segment = value => typeof value === 'string' && /^[a-zA-Z0-9_][a-zA-Z0-9_.
 const version = value => /^\d+\.\d+\.\d+$/u.test(value) ? value.split('.').map(Number) : null
 const compatible = value => {
   const v = version(value)
-  return v && (v[0] === 0 && (v[1] < 4 || v[1] === 4 && v[2] <= 2))
+  return v && (v[0] === 0 && (v[1] < 6 || v[1] === 6 && v[2] <= 0))
 }
+const allowedLicense = model =>
+  ['mit', 'apache-2.0', 'cc-by-4.0', 'cc0-1.0'].includes(model.license?.toLowerCase())
+  || (model.id === 'parakeet-unified-en-0.6b' && model.license?.toLowerCase() === 'other')
 const language = code => code.toLowerCase().split('-')[0]
 const identity = code => ({ tl: 'fil', no: 'nb', iw: 'he', jw: 'jv' }[code] ?? code)
 function accuracyGrade(error) {
@@ -24,9 +27,10 @@ export function composeCatalogue(data, generatedAt = new Date().toISOString()) {
   if (data.schema !== 2 || !Array.isArray(data.models) || data.models.length > 1000) throw Error('catalogue_schema')
   const seen = new Set(), artifacts = {}
   const models = data.models.flatMap(model => {
-    if (model.role !== 'asr' || !['mit', 'apache-2.0', 'cc-by-4.0', 'cc0-1.0'].includes(model.license?.toLowerCase())
+    const engineVersion = model.minEngine ?? data.transcribeCpp
+    if (model.role !== 'asr' || !allowedLicense(model)
       || /^moonshine-(?:(?:base|tiny)-(?:ar|ja|ko|uk|vi|zh)|base-es)$/u.test(model.id)
-      || !compatible(model.minEngine ?? data.transcribeCpp)) return []
+      || !compatible(engineVersion)) return []
     const file = model.files?.[model.quant]
     if (!segment(model.id) || !file || !segment(file.filename) || !file.filename.endsWith('.gguf')
       || !/^handy-computer\/[\w.-]+$/u.test(model.repository) || !/^[a-f0-9]{40}$/u.test(model.revision)
@@ -35,7 +39,7 @@ export function composeCatalogue(data, generatedAt = new Date().toISOString()) {
       || model.languages.some(code => typeof code !== 'string' || !/^[a-z]{2,3}(?:-[A-Za-z0-9]+)*$/u.test(code))) throw Error('catalogue_model')
     if (seen.has(model.id)) throw Error('catalogue_duplicate')
     seen.add(model.id)
-    const variant = { runtime: 'transcribe-cpp', engineVersion: '0.4.2', format: 'gguf', revision: model.revision,
+    const variant = { runtime: 'transcribe-cpp', engineVersion, format: 'gguf', revision: model.revision,
       minimumMemoryBytes: Math.max(8 * 2 ** 30, Math.ceil(file.size * 4 / 2 ** 30) * 2 ** 30),
       files: [{ name: 'model.gguf', bytes: file.size, sha256: file.sha256,
         url: `${ORIGIN}/models/speech/${file.sha256}/model.gguf` }] }
