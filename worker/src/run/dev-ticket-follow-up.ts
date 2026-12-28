@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { Prisma } from '@prisma/client'
 import { devThreadAdmission, lockT3PhysicalThread, lockWriterFence, reserveTicketWriter } from '@nessie/executor-manage'
 import { devT3ChoiceId, publicThreadUrl } from '@nessie/mcp-manage'
-import { mergedWriterTarget } from '../control/verified-writer-merge.js'
+import { lockMergedWriterTarget, mergedWriterTarget } from '../control/verified-writer-merge.js'
 import { rememberSessionMove } from '../control/ticket-session-history.js'
 import { goalAllowsTicketWake } from '../control/ticket-work-run.js'
 import { confirmImport, type Candidate, type Discovery } from './dev-ticket-import.js'
@@ -70,11 +70,12 @@ export async function resumeFollowUp(ctx: BuiltinToolRuntimeContext, deps: Disco
       trigger: { is: { status: 'active', retiredAt: null, enabled: true, type: 'ticket_changed', agentId } },
     }, select: { id: true, status: true, goalMetadata: true, deliveryReceipt: true } })
     const receipt = deliveryReceipt.parse(work?.deliveryReceipt ?? {})
+    const original = await mergedWriterTarget(tx, writer, link, true)
     if (!work || !goalAllowsTicketWake(workId, work.status, work.goalMetadata) || receipt.hold
       || receipt.merge || receipt.deliveryPolicy || receipt.consent || receipt.approval
       || !await tx.run.count({ where: { id: ctx.run.id, status: 'running', cancelRequestedAt: null,
         agentId, ticketWorkId: workId, triggerId } })
-      || (await mergedWriterTarget(tx, writer, link, true))?.triggerId !== triggerId) throw refused()
+      || original?.triggerId !== triggerId) throw refused()
     const destination = await tx.devEnvironment.findFirstOrThrow({ where: { ...env, organizationId, teamId } })
     if (await devThreadAdmission(tx, encryption, destination, taskId, deps.ownerUserId)) throw refused()
     if (reopen) await checkBranch(writer, request, liveName, selected)
@@ -95,12 +96,14 @@ export async function resumeFollowUp(ctx: BuiltinToolRuntimeContext, deps: Disco
       source: 't3', id, requestKey, machineId: env.machineId,
       intent, transfer: previous, canonicalRepository: route.repository.host.toLowerCase() + '/'
         + route.repository.repositoryId })) throw refused()
-    // The import sweep and another agent cannot concurrently pin or settle this copy.
+    // Fencing a late poll must not consume another merge or a pending delivery.
+    const locked = await lockMergedWriterTarget(tx, writer, link, true)
+    if (locked?.triggerId !== triggerId || locked.head !== original.head || locked.sha !== original.sha) throw refused()
     const claimed = await tx.$executeRaw`UPDATE dev_ticket_writers
-      SET intent = (intent - 'importCleanup' - 'unsettledImportAt' - 'importToken')
+      SET feedback_claim = NULL, intent = (intent - 'importCleanup' - 'unsettledImportAt' - 'importToken')
         || jsonb_build_object('importSuccessor', ${id}::text)
       WHERE id = ${writer.id}::uuid AND withdrawn_at IS NOT NULL AND released_at IS NOT NULL
-        AND intent = ${JSON.stringify(writer.intent)}::jsonb AND feedback_claim IS NULL`
+        AND intent = ${JSON.stringify(writer.intent)}::jsonb`
     if (!claimed) throw refused()
     const fresh = await tx.devThreadLink.create({ data: {
       id, organizationId, teamId, taskId, agentId, projectId, environmentId: env.id, remoteProjectId: thread.projectId,

@@ -223,6 +223,24 @@ assignment, Computer, repository, project, policy and credential. The inventory 
 that entry `archiveOnly` and `statusOnly`. This grants no transcript access or control
 over a replacement. Only explicit retirement by settlement is allowed. Nessie rechecks
 the archive, current grant, replacement, holds and live T3 state before it acts.
+T3 refuses to settle an archived thread. On an explicit settlement with
+`retire:true`, Nessie records the verified identity, restores the idle thread,
+settles it and archives it again. It rechecks the assignment, access, linked PRs,
+run and pending work between changes. A pinned thread is left alone. If the
+connection drops, the next check shows `retirementPending`. Repeat the same
+decision only after rechecking the ticket. Each step is reserved before the
+T3 call. A retry can confirm it and continue, but cannot repeat an ambiguous
+command or undo a reopening. Respect a reversed step and check with the owner.
+A replacement with the same verified grant can take over as proof. T3 can drop
+closed links between steps. Nessie rechecks the current links and branch each
+time and requires both archive and settlement on readback.
+
+The repository monitor leaves its last claim on a writer after a successful
+poll. For a confirmed merge, recovery locks the writer and checks the receipt
+and pending feedback again. Selecting a moved session for settlement or
+resuming a verified follow-up invalidates the old poll in that transaction.
+The previous merge and reviews stay on the original writer. This is a
+machine-only change to ticket recovery and the existing reminder.
 
 Before replacing a verified Computer binding, Nessie records the original and destination
 in the same transaction. Later moves keep the earlier parent. The operator import below fills

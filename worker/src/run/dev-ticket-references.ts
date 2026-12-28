@@ -85,11 +85,15 @@ export async function ticketReferences(ctx: BuiltinToolRuntimeContext, raw: unkn
       if (error instanceof WriterWithdrawn) continue
       throw error
     }
-    const archiveOnly = archive?.archiveOnly === true
+    const archiveOnly = archive?.archiveOnly === true || Boolean(owns && writer.intent.archiveRetirement)
     const observed = owns ? DevSessionOrganizeStateSchema.safeParse(link.organizeState).data : undefined
     sessions.push({ sessionId: id, ownerTicketId: writer.taskId, statusOnly: !owns || archiveOnly, state: link.state,
       checkedAt: link.lastCheckedAt, released: !!writer.releasedAt,
-      ...(archiveOnly ? { archiveOnly: true, notice: archive?.awaitingAnswer
+      ...(owns && writer.intent.archiveRetirement ? { archiveOnly: true, retirementPending: true,
+        notice: archive?.awaitingAnswer ? 'Wait for the open answer before resuming settlement.'
+          : 'Cleanup is incomplete. Recheck the replacement and holds, then verify with settle and retire:true. '
+            + 'A reversed step stops cleanup. Respect a reopening. Do not send work or start a copy.' }
+        : archiveOnly ? { archiveOnly: true, notice: archive?.awaitingAnswer
         ? 'Earlier archived session. Await the open answer before requesting settlement.'
         : 'Archived session. No transcript access. Verify the replacement and any holds before settlement.' } : {}),
       ...(owns ? { referencedBy: archiveOnly ? [] : refs.filter(r => r.id === id).map(r => r.peer),
