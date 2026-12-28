@@ -1,9 +1,8 @@
-import { readDevAgentCapacity, liveDevThreadStates, verifiedDevEnvironmentMachine,
-  type DevAllowanceObservation } from '@nessie/executor-manage'
+import { readDevAgentCapacity, liveDevThreadStates, verifiedDevEnvironmentMachine } from '@nessie/executor-manage'
 import { devT3Connection, devT3ChoiceId } from '@nessie/mcp-manage'
 import { DevPlacementSchema } from '@nessie/schemas'
 import { authorizeDevThread, DevThreadDenied } from './dev-thread-authority.js'
-import { accountDecision, placementReading, requireAccount, ticketAccountObserver,
+import { accountDecision, exhausted, monitorProvider, placementReading, requireAccount, ticketAccountObserver,
   type AccountReadings } from './dev-ticket-accounts.js'
 import { actorContextInTeam } from './pa-tools/access.js'
 import { matchingProjects, providersFor, verifyChoice, type Choice, type EquivalentAccount,
@@ -41,21 +40,7 @@ export function betterPlaces<P extends { machine: Machine; active: number; other
   return places.filter(place => !tried.has(key(place)) && placementOrder(place, chosen) < 0).sort(placementOrder)
 }
 
-export const monitorProvider = (driver: string) => driver === 'claudeAgent' ? 'claude' : driver
-
-export function exhausted(driver: string, source: string | undefined, readings: DevAllowanceObservation[],
-  all = readings, now = Date.now()) {
-  const provider = monitorProvider(driver)
-  if (!source) return false
-  const matches = readings.filter(row => row.provider === provider && row.sourceKey === source)
-  if (matches.length !== 1) return false
-  const empty = (row: DevAllowanceObservation) => {
-    const age = now - Date.parse(row.checkedAt)
-    return age >= 0 && age <= 300_000 && !row.subscriptionsIncomplete && row.remainingPercent === 0
-  }
-  return matches.length > 0 && matches.every(row => empty(row) || row.shared !== 'unknown' && all.some(other =>
-    other.provider === provider && other.shared === row.shared && empty(other)))
-}
+export { monitorProvider, exhausted } from './dev-ticket-accounts.js'
 
 export const verifyAccount = (route: TicketWorkspace, usage: AccountReadings) => (accounts: EquivalentAccount[]) =>
   requireAccount(accountDecision(accounts, usage, a =>
@@ -65,7 +50,7 @@ export const verifyAccount = (route: TicketWorkspace, usage: AccountReadings) =>
 // refusal tells the planner where to retry. Never silently reroute the request.
 export async function planTicketLaunch(ctx: BuiltinToolRuntimeContext, input: StartArgs, route: TicketWorkspace,
   routes: TicketWorkspace[], connect: typeof devT3Connection, recovering: boolean,
-  exclusions?: { families: readonly string[]; models: readonly string[] }) {
+  exclusions?: { families: readonly string[]; models: readonly string[] }, workflowReview = false) {
   const { prisma, mcpSecrets, executorCommandEncryptionSecret: encryption } = ctx
   if (!mcpSecrets || !encryption) throw new Error('Ticket launch unavailable.')
   const placement = DevPlacementSchema.parse(await prisma.devTicketPlacement.findUnique({
@@ -114,27 +99,41 @@ export async function planTicketLaunch(ctx: BuiltinToolRuntimeContext, input: St
   const limited = (workspace: TicketWorkspace, driver: string, instance: string, usage: AccountReadings) =>
     exhausted(driver, workspace.quotaSources?.[instance] ?? instance, usage.readings, readings)
     || placementReading(usage, driver, instance, Date.now())?.remainingPercent === 0
-  for (const choice of [input.modelSelection, ...input.alternatives]) {
-    if (spent.has(choice.choiceId)) continue
+  if (!recovering && input.modelSelection.pinAccount && input.alternatives.length) {
+    throw new Error('A pinned account cannot have fallback choices.')
+  }
+  const choices = [input.modelSelection, ...input.alternatives]
+  for (const [index, requested] of choices.entries()) {
+    if (spent.has(requested.choiceId)) continue
     ctx.signal?.throwIfAborted()
-    const peers: EquivalentAccount[] = []
-    const checked = await verifyChoice(route, remote.client, input, choice, encryption,
-      recovering ? undefined : accounts => peers.push(...accounts))
+    let choice = requested
+    const checked = await verifyChoice(route, remote.client, input, requested, encryption,
+      recovering ? undefined : accounts => {
+        const selected = accounts[0]!
+        if (exclusions?.families.includes(monitorProvider(selected.driver))
+          || exclusions?.models.includes(requested.model)) return
+        const blocked = (a: EquivalentAccount) => limited(route, a.driver, a.instance, chosen.usage)
+        const decision = accountDecision(accounts, chosen.usage, blocked)
+        if (decision.kind !== 'prefer') return
+        // A workflow review names a policy model and effort, never an account.
+        // Freeze its best eligible match from this same catalogue before launch.
+        if (workflowReview) {
+          choice = decision.choice
+          return decision.choice
+        }
+        const next = choices.slice(index + 1).find(a => a.choiceId !== requested.choiceId && !spent.has(a.choiceId))
+        if (blocked(selected) && next?.choiceId === decision.choice.choiceId && next.model === requested.model
+          && next.effort === requested.effort
+          && JSON.stringify(next.options) === JSON.stringify(requested.options)) return
+        requireAccount(decision)
+      })
     if (!recovering && exclusions && (exclusions.families.includes(monitorProvider(checked.driver)) ||
       exclusions.models.includes(checked.modelSelection.model))) continue
-    if (peers.length) {
-      const decision = accountDecision(peers, chosen.usage, a => limited(route, a.driver, a.instance, chosen.usage))
-      const authorisedNext = decision.kind === 'prefer' && input.alternatives.some(a =>
-        a.choiceId === decision.choice.choiceId && a.model === choice.model && a.effort === choice.effort
-        && JSON.stringify(a.options) === JSON.stringify(choice.options))
-      if (decision.kind !== 'exhausted' && !(authorisedNext
-        && limited(route, checked.driver, checked.modelSelection.instanceId, chosen.usage))) requireAccount(decision)
-    }
     if (!recovering && limited(route, checked.driver, checked.modelSelection.instanceId, chosen.usage)) {
       spent.add(choice.choiceId)
       continue
     }
-    for (const peer of better) {
+    for (const peer of choice.pinAccount || recovering ? [] : better) {
       const { other, auth } = peer
       const client = await connect(prisma, mcpSecrets.resolver, route.organizationId, auth.env.instanceId,
         auth.triggerId).catch(() => null)

@@ -233,7 +233,7 @@ export async function replayWriter(seed: Seed, ctx: Ctx, taskId: string, environ
   assert.deepEqual((await readWriter(prisma, id))?.observed, {
     runId: 'run', provider: 'codex', executedModel: 'reported', effort: 'unknown',
   })
-  const checkTransfer = await checkPublication(prisma, live, route)
+  const checkTransfer = await checkPublication(prisma, live, route, ctx)
   const a = { sessionId: id, requestKey: randomUUID(), message: 'A' }
   const send = (args: typeof a) => runDevThread('dev_thread_send', args, ctx, connect, routes)
   const beforeRestrictedSend = calls.length

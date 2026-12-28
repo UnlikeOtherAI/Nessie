@@ -62,10 +62,12 @@ export async function selectWorkflowReview(request: ReviewRequest, writer: Ticke
         return selected ? [{ choiceId: selected.choiceId, model: selected.model, options: selected.options }] : []
       }
       const name = model
-      const matches = catalogue.filter(p => p.models.some(m => m.model === name))
+      const matches = catalogue.filter(p => p.models.some(m => m.model === name
+        && (effort === 'inherit' || m.effortOptionId && m.efforts.includes(effort))))
       const source = matches[0]
       const option = source?.models.find(m => m.model === name)?.effortOptionId
-      if (!source || matches.length !== 1 || effort !== 'inherit' && !option) throw new Error('REVIEW_MODEL_UNAVAILABLE')
+      if (!source || matches.some(p => p.driver !== source.driver)
+        || effort !== 'inherit' && !option) throw new Error('REVIEW_MODEL_UNAVAILABLE')
       return { choiceId: source.choiceId, model: name, options: option && effort !== 'inherit' ? [{ id: option, value: effort }] : [] }
     })
     if (!options.length) throw new Error('NO_COMPATIBLE_REVIEW_MODEL')
@@ -73,7 +75,7 @@ export async function selectWorkflowReview(request: ReviewRequest, writer: Ticke
       taskId: writer.taskId, environmentId: route.environmentId, t3ProjectId: writer.intent.t3ProjectId, requestKey: id,
       title: 'Review', role: 'implementer', selectionReason: 'Workflow review', message: spec.prompt,
       modelSelection: options[0]!, alternatives: options.slice(1), requires: [], workspaceStrategy: { type: 'worktree' },
-    }, route, [route], devT3Connection, false, exclusions)
+    }, route, [route], devT3Connection, false, exclusions, true)
     const provider = monitorProvider(plan.checked.driver)
     const chosen = plan.checked.modelSelection
     const result = await prisma.$transaction(async tx => {

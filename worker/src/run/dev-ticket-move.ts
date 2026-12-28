@@ -151,7 +151,7 @@ export async function moveTicketThread(
     environmentId: input.environmentId,
     t3ProjectId: input.t3ProjectId,
     selectionReason: input.selectionReason,
-  }, input.modelSelection, ring, peers => accounts.push(...peers))
+  }, input.modelSelection, ring, peers => { accounts.push(...peers) })
   const sourceRemote = await connect(prisma, mcpSecrets.resolver, sourceAuth.organizationId,
     sourceAuth.env.instanceId, sourceAuth.triggerId).catch(() => null)
   const oldThreadId = link.threadId

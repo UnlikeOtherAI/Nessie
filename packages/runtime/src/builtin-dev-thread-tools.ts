@@ -15,6 +15,8 @@ const tool = (id: string, label: string, summary: string, description: string | 
 
 const modelSelection = { type: 'object', required: ['choiceId', 'model'], properties: {
   choiceId: { type: 'string', description: 'Opaque provider instance handle from dev_machines.' },
+  pinAccount: { type: 'boolean', enum: [true],
+    description: 'Only for an explicit account restriction. Omit alternatives. Exhausted accounts cannot start.' },
   model: { type: 'string' }, effort: { type: 'string', description: 'One advertised effort. Omit its option ID from options when using this field.' }, options: { type: 'array', items: { type: 'object', required: ['id', 'value'],
     properties: { id: { type: 'string' }, value: { anyOf: [{ type: 'string' }, { type: 'boolean' }] } } } },
 } }

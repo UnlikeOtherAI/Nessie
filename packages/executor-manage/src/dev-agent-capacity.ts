@@ -83,7 +83,7 @@ export const readDevAgentCapacity = async (db: Prisma.TransactionClient, encrypt
       && row.machineId === machine.id && row.ownerId === machine.pairingOwnerUserId)
     const planning = ticket && !!recipients?.length
     const sample = hardware.dev
-    if (planning && load && sample?.t3Allowances) {
+    if (planning && machine.scopeKind === 'private' && load && sample?.t3Allowances) {
       const age = now.getTime() - Date.parse(sample.capturedAt)
       if (age >= -5_000 && age <= 30_000) {
         for (const recipient of recipients) recipient.observeT3?.(sample.t3Allowances)

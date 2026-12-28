@@ -5,6 +5,7 @@ import { DEV_T3_CATALOG_ID, ExecutorDaemonHeartbeatRequestSchema, ExecutorDaemon
   canonicalExecutorPayload, type T3RunUsage } from '@nessie/schemas'
 import { readDevTicketUsage, trackDevUsageThread } from '../src/dev-ticket-usage.js'
 import { reportExecutorHeartbeat } from '../src/executor-daemon.js'
+import { decryptExecutorCommandJson } from '../src/executor-command-codec.js'
 import { leaseTestPrisma, seedLeaseWorld } from './lease-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -15,9 +16,9 @@ const run = (runId: string, ordinal: number, extra: Partial<T3RunUsage> = {}): T
   otherOutputTokens: null, ...extra,
 })
 
-const seed = async () => {
+const seed = async (scope: 'private' | 'organization' = 'private') => {
   const db = leaseTestPrisma()
-  const world = await seedLeaseWorld(db, { scope: 'private' })
+  const world = await seedLeaseWorld(db, { scope })
   const { executorId, organizationId, projectId, adminId } = world
   const teamId = world.adminContext.tenant.teamId!
   const keys = generateKeyPairSync('ed25519')
@@ -62,6 +63,40 @@ const seed = async () => {
     } }
 }
 const after = (at: Date, seconds: number) => new Date(+at + seconds * 1000)
+
+dbTest('signed placement samples need a private active Computer and survive strict response parsing', async () => {
+  for (const scope of ['private', 'organization'] as const) {
+    const f = await seed(scope)
+    try {
+      const where = { id: f.world.executorId }
+      await f.db.executor.update({ where, data: { monitorRequestedUntil: after(f.now, 30) } })
+      const send = async (seconds: number, extra = {}) => {
+        const at = after(f.now, seconds)
+        const capturedAt = at.toISOString()
+        const t3Allowances = [{ providerKey: '7'.repeat(64), comparableGroup: 0, checkedAt: capturedAt,
+          expiresAt: after(at, 60).toISOString(), remainingPercent: 72 }]
+        const reply = await f.beat(at, { monitorVersion: 1, ...extra, monitor: {
+          capturedAt, os: 'windows', processor: 'Test CPU', cpu: 23, gpu: null, history: [], processes: [],
+          memoryUsedBytes: 100, memoryTotalBytes: 1000, diskUsedBytes: null, diskTotalBytes: null, uptimeSeconds: 42,
+          subscriptions: [], dev: { capturedAt, activeT3Sessions: 0, toolchain: {}, t3Allowances },
+        } })
+        const data = await f.db.executor.findUniqueOrThrow({ where, select: { devMonitorCiphertext: true } })
+        const decoded = decryptExecutorCommandJson('fixture', data.devMonitorCiphertext!) as Record<string, unknown>
+        const enabled = seconds === 1 && scope === 'private'
+        assert.equal(reply.devMonitorSupported, true)
+        assert.equal(reply.t3AllowancesSupported, enabled ? true : undefined)
+        assert.deepEqual(decoded.t3Allowances, enabled ? t3Allowances : undefined)
+        assert.equal(decoded.activeT3Sessions, 0)
+      }
+      await send(1)
+      await send(2, { t3SessionsServiceOnly: true })
+      await f.db.executor.update({ where, data: { devPausedAt: f.now } })
+      await send(3)
+      await f.db.executor.update({ where, data: { devPausedAt: null } })
+      await send(4, { ownerPaused: true })
+    } finally { await f.cleanup() }
+  }
+})
 
 dbTest('a run counts once however often and however concurrently it is reported', async () => {
   const f = await seed()

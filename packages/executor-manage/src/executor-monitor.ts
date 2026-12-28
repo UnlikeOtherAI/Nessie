@@ -11,7 +11,7 @@ import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 export const prepareExecutorMonitorHeartbeat = (
   executor: { monitorObservedAt: Date | null; monitorRequestedUntil: Date | null },
   input: { monitor?: ExecutorMonitorSnapshot; monitorVersion?: 1; observedAt: string },
-  now: Date, encryption?: EncryptionKeyRingInput,
+  now: Date, encryption?: EncryptionKeyRingInput, privateT3 = false,
 ) => {
   const capturedAt = input.monitor ? new Date(input.monitor.capturedAt) : null
   const limit = Date.parse(input.observedAt) + 5_000
@@ -22,15 +22,18 @@ export const prepareExecutorMonitorHeartbeat = (
   const watching = Boolean(executor.monitorRequestedUntil && executor.monitorRequestedUntil > now)
   if (input.monitor && watching && !encryption) throw new Error('Monitor encryption is not configured.')
   const { dev, ...legacy } = input.monitor ?? {}
+  const allowancesAllowed = privateT3 && input.monitorVersion === 1
+  const safeDev = dev && { ...dev }
+  if (safeDev && !allowancesAllowed) delete safeDev.t3Allowances
   return {
     data: watching && input.monitor && capturedAt && encryption
       && (!executor.monitorObservedAt || capturedAt > executor.monitorObservedAt) ? {
         monitorCiphertext: encryptExecutorCommandJson(encryption, { ...legacy, ci: undefined }),
-        devMonitorCiphertext: dev ? encryptExecutorCommandJson(encryption, dev) : null,
+        devMonitorCiphertext: safeDev ? encryptExecutorCommandJson(encryption, safeDev) : null,
         monitorObservedAt: capturedAt,
       } : {},
     response: input.monitorVersion === 1 ? { devMonitorSupported: true as const,
-      t3AllowancesSupported: true as const, monitorRequest: watching
+      ...(allowancesAllowed ? { t3AllowancesSupported: true as const } : {}), monitorRequest: watching
       ? { expiresAt: executor.monitorRequestedUntil!.toISOString() } : null } : {},
   }
 }

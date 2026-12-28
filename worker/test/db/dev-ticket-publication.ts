@@ -77,7 +77,8 @@ async function checkWorkingSession(db: PrismaClient, writer: TicketWriter, link:
     data: { pullRequestUrl: null, lastPrState: null, prSeenAt: null, deliveryReceipt: Prisma.DbNull } })
 }
 
-export async function checkPublication(db: PrismaClient, writer: TicketWriter, route: TicketWorkspace) {
+export async function checkPublication(db: PrismaClient, writer: TicketWriter, route: TicketWorkspace,
+  ctx: import('../../src/run/tool-types.js').BuiltinToolRuntimeContext) {
   const link = await db.devThreadLink.findUniqueOrThrow({ where: { id: writer.id } })
   const { request, state, url } = fixtureHost(writer, route)
   const publish = async (head = 'a'.repeat(40), pullRequestUrl?: string) => publishTicket(db,
@@ -171,11 +172,18 @@ export async function checkPublication(db: PrismaClient, writer: TicketWriter, r
   const group = { id: 'fixture', name: 'Fixture' }
   const beside = { ...link, groupState: { choice: 'grouped', threadId: writer.sessionId, group } }
   const review = async () => reviewTicket(db, (await readWriter(db, writer.id))!, beside, state.head, link.runId,
-    async () => [route], async () => {}, reviewer, async () => request, undefined, true)
+    async () => [route], async () => {}, reviewer, async () => request, undefined, true, ctx)
   await assert.rejects(review(), /policy changed/)
+  const readSelection = async () => {
+    const row = await db.agentTicketWork.findUniqueOrThrow({ where: { id: writer.workId } })
+    return (row.deliveryReceipt as { reviewAccount?: string }).reviewAccount
+  }
+  const frozen = await readSelection()
+  assert.ok(frozen && frozen !== 'codex')
   wrong = false
   const first = await review()
   assert.ok(first.approved)
+  assert.equal(await readSelection(), frozen)
   assert.deepEqual(placed, [{ threadId: 'review-' + key, action: 'group', group }],
     'a separate reviewer starts in the group of its writer, once')
   assert.deepEqual(await db.devUsageThread.findMany({ where: { taskId: link.taskId, role: 'reviewer' },

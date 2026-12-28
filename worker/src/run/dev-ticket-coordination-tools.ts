@@ -147,6 +147,15 @@ export async function coordinateTicketThread(ctx: BuiltinToolRuntimeContext, wri
       })).then(record => ({ assignmentId: record.id, status: record.status }))
   }
   if (input.action === 'model') {
+    const key = 'model:' + input.requestKey
+    const hash = digest(input.selection)
+    const saved = await transact(tx => tx.devTicketCoordination.findFirst({
+      where: { ...scope, key, kind: 'model' }, select: { status: true, verdict: true, digest: true },
+    }))
+    if (saved) {
+      if (saved.digest !== hash) throw new Error('The model request key is already in use.')
+      return { status: saved.status, model: saved.verdict, sessionId: writer.id }
+    }
     const page = await client.read(link.threadId, { limit: 1 }, 50)
     if (writer.pendingTurn || t3TurnBusy(page.thread)
       || (page.thread.latestRunId ?? null) !== writer.lastRunId) throw new Error('Wait for the current T3 turn.')
@@ -158,10 +167,9 @@ export async function coordinateTicketThread(ctx: BuiltinToolRuntimeContext, wri
       if (await tx.devTicketWriter.count({ where: { id: writer.id, pendingTurn: { not: null } } })) {
         throw new Error('Wait for the current T3 turn.')
       }
-      const hash = digest(input.selection)
       const row = await tx.devTicketCoordination.upsert({ where: { teamId_workId_generation_writerId_key: {
-        teamId: scope.teamId, workId: scope.workId, generation: scope.generation, writerId: scope.writerId, key: 'model:' + input.requestKey,
-      } }, create: { ...base, key: 'model:' + input.requestKey, kind: 'model', digest: hash,
+        teamId: scope.teamId, workId: scope.workId, generation: scope.generation, writerId: scope.writerId, key,
+      } }, create: { ...base, key, kind: 'model', digest: hash,
         status: 'deferred_to_next_launch', verdict: selected.modelSelection.model,
         sealed: sealCoordination(ring, input.selection) }, update: {} })
       if (row.writerId !== writer.id || row.digest !== hash) throw new Error('The model request key is already in use.')

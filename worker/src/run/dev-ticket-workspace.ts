@@ -110,6 +110,7 @@ export const digest = (value: unknown) => createHash('sha256').update(canonicalE
 const byOptionId = (left: { id: string }, right: { id: string }) =>
   left.id < right.id ? -1 : left.id === right.id ? 0 : 1
 export const writerSelection = z.object({
+  pinAccount: z.literal(true).optional(),
   choiceId: field, model: field, effort: field.refine(text => text.length <= 64).optional(), options: z.array(z.object({
     id: field, value: z.union([field, z.boolean()]),
   }).strict()).max(32).default([]),
@@ -166,7 +167,7 @@ export function offeredModels(route: TicketWorkspace, capabilities: Catalogue, e
 export type EquivalentAccount = { choice: Choice; instance: string; driver: string }
 export async function verifyChoice(route: TicketWorkspace, client: DevT3Client,
   input: Pick<StartArgs, 'environmentId' | 't3ProjectId' | 'selectionReason'>, choice: Choice, encryption: EncryptionKeyRingInput,
-  compare?: (accounts: EquivalentAccount[]) => void) {
+  compare?: (accounts: EquivalentAccount[]) => Choice | void) {
   if (isFableModel(choice.model)) throw new Error('Fable is reserved for the design specialist.')
   const [owner, name] = route.repository.repository.split('/')
   const [project, capabilities] = await Promise.all([
@@ -181,7 +182,9 @@ export async function verifyChoice(route: TicketWorkspace, client: DevT3Client,
     validateWorkspaceChoice(route, capabilities, project.id, input, option, encryption, at, report)
   const selected = check(choice)
   if (compare && ['codex', 'claudeAgent'].includes(selected.driver)) {
-    const accounts: EquivalentAccount[] = [{ instance: selected.modelSelection.instanceId, driver: selected.driver, choice }]
+    const accounts: EquivalentAccount[] = [
+      { instance: selected.modelSelection.instanceId, driver: selected.driver, choice },
+    ]
     for (const instance of providersFor(route, capabilities)) {
       if (instance === selected.modelSelection.instanceId) continue
       const other = { ...choice, choiceId: devT3ChoiceId(scope, instance) }
@@ -191,7 +194,11 @@ export async function verifyChoice(route: TicketWorkspace, client: DevT3Client,
         if (peer.driver === selected.driver) accounts.push({ instance, driver: peer.driver, choice: other })
       } catch { /* This account cannot run the same model and options. */ }
     }
-    compare(accounts)
+    const replacement = compare(accounts)
+    if (replacement) {
+      if (!accounts.some(account => account.choice === replacement)) throw new Error('Account unavailable.')
+      return check(replacement)
+    }
   }
   return selected
 }

@@ -132,7 +132,7 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
                 const scope = choiceScope(route, executorCommandEncryptionSecret)
                 const ids = new Map(providersFor(route, capabilities)
                   .map(id => [devT3ChoiceId(scope, id), id] as const))
-                reportUsage.push(() => describeAllowances(workspace.choices, ids, usage))
+                reportUsage.push(() => describeAllowances(workspace.choices, ids, usage, route.quotaSources))
               })
             }
             item.repositoryCheckout = 'matched'

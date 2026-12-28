@@ -255,7 +255,7 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       if (page.thread.activeRunId === undefined || t3TurnBusy(page.thread)) throw new Error('Wait for the writer to finish.')
       const result = await reviewTicket(prisma, writer, link, input.head, ctx.run.id, readRoutes,
         revalidate, client, undefined, input.workflowRequestId ? { id: input.workflowRequestId, ctx } : undefined,
-        mayGroupDevThreads(ctx.resolvedBuiltinToolIds))
+        mayGroupDevThreads(ctx.resolvedBuiltinToolIds), ctx)
       ctx.consumedSources!.addHostOutputScope(launchConversationScope(ctx.channel.id))
       return result
     }
