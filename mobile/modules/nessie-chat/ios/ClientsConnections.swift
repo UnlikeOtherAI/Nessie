@@ -1,5 +1,4 @@
 import Foundation
-import SwiftUI
 
 /// Wording of the Connections catalogue, with the same `{{name}}` placeholders the web strings use.
 func connectionsText(_ key: String, _ values: [String: String] = [:]) -> String {
@@ -95,5 +94,11 @@ enum ClientsConnections {
     else { return false }
     let approved = entry["approvedCapabilities"]
     return approved == .null || approved.items.contains { $0.text == capability }
+  }
+
+  static func offeredCalendars(_ providers: ChatValue) -> [String] {
+    ["google", "microsoft"].filter {
+      offered(providers, $0) && approved(providers, $0, "calendar.read")
+    }
   }
 }

@@ -36,8 +36,7 @@ private class FamilyWeekData(
 }
 
 private suspend fun PageSession.familyCanConnect(): Boolean =
-    familyOptional { projObj("/api/v1/comms/providers").rows("providers") }.orEmpty()
-        .any { it.optBoolean("available") }
+    offeredCalendarProviders(familyOptional { projObj("/api/v1/comms/providers") }).isNotEmpty()
 
 /**
  * The family's next seven days on one screen (docs/plans/2026-12-22-family-redesign/calendar.md):

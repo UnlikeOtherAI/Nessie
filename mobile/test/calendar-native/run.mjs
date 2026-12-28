@@ -15,7 +15,7 @@ try {
     'ChatWire', 'ChatPath', 'ChatAlertRoute', 'Clients/ClientsRoute', 'ClientsRecordsScope', 'ClientsCalendarAddress',
     'Calendar/CalendarPlanModel', 'Calendar/CalendarShiftRows', 'Calendar/CalendarPlanForm', 'Calendar/CalendarSaveFailures',
     'Calendar/CalendarPlanAround', 'Calendar/CalendarPlanDays', 'Calendar/CalendarTeamMonth', 'Calendar/CalendarProjects',
-    'Calendar/CalendarWeekCopy',
+    'Calendar/CalendarWeekCopy', 'ClientsConnections',
   ].map(source), here('main.swift'), '-o', executable], { stdio: 'inherit' })
   execFileSync(executable, [], { stdio: 'inherit' })
 } finally {

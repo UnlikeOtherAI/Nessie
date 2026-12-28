@@ -102,6 +102,6 @@ export const setUp = async ({ check, kit, prisma, session, world }) => {
   assert.deepEqual([shift.bookableIds.includes(world.bookables.drill.id), shift.title], [false, 'Install the kitchen'])
   check('1280 px: removing a tool asks first and leaves its shifts')
   await checkCalendarProviders(kit, page, session)
-  check('An account check can be retried and a calendar kept in Nessie still offers Google and Outlook')
+  check('Calendar retries provider checks and offers only approved accounts, even when keeping time in Nessie')
   await close()
 }

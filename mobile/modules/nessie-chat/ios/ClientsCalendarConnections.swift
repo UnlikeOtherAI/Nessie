@@ -56,9 +56,7 @@ struct ClientsCalendarConnections: View {
   @MainActor private func load() async {
     do {
       let result = try await api.get("/api/v1/comms/providers")
-      offered = result["providers"].items.filter {
-        $0["available"].yes && ["google", "microsoft"].contains($0["provider"].text)
-      }.map { $0["provider"].text }
+      offered = ClientsConnections.offeredCalendars(result)
       loaded = true
       problem = nil
     } catch { if !Task.isCancelled { problem = calendarReason(error, loading: true) } }

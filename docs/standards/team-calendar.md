@@ -44,6 +44,7 @@ Handlers: `registerTeamCalendarRoutes` (`api/src/routes/team-calendar.ts`) → `
 5. **Unknown ≠ empty:** any failing account (auth, error, range too large) marks whole person `unavailable` with no events (only error name logged). Events kept in Nessie for that person stay on the row ([in the team's week](nessie-calendars.md#in-the-teams-week)); the row stays unknown beside them.
 6. **Missing calendar visibility:** MS mail-only = `needs_permission` to owner, `not_connected` to others; teammates never see another person's accounts.
    In Set up, use the owner's `connections` list to offer an account. An empty list can accompany `calendar: 'connected'` when they keep time in Nessie. A failed provider read has its own retry. Only a confirmed provider list can prompt a connection on Mine.
+   For new accounts, Set up, Mine and the family calendar offer Google or Microsoft only when available and approved for `calendar.read`. An omitted approval list means there is no provider restriction. Mail approval alone never enables calendar sign-in.
 7. **No provider storage:** live read via `loadCommsSyncCredential`; header `cache-control: private, no-store`.
 8. **Dated tickets:** `dueDate` in range, non-archived/cancelled, via `projectTaskVisibilityWhere`. Family "Add to the family calendar" calls `POST /api/v1/tasks`.
 
