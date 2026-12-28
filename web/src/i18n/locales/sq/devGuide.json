@@ -32,7 +32,8 @@
       "Te Dev, hapni sesionin tuaj lokal të T3 Code për të lexuar mesazhet e mëparshme, për të dërguar udhëzime ose për të ndaluar ekzekutimin. Nuk ka nevojë të hyni përsëri. Lëvizni lart në një sesion të T3 Code që mesazhet më të vjetra të ngarkohen automatikisht.",
       "<strong>Një fije që Nessie nis për një biletë është një fije e zakonshme e T3 Code.</strong> Ajo shfaqet në aplikacionet e T3 Code pranë fijeve të tjera të zhvilluesit dhe mban emrin e projektit dhe të punës, për shembull <strong>Uebsajti: Rregullo formularin e hyrjes</strong>. Një fije e vetme bën të gjithë biletën: kodin, testet dhe shqyrtimin e ndryshimit. Kërkesa tregon degën e punës dhe modelin e përdorur në ekzekutimin e fundit. Nëse lidhja ndërpritet, vazhdoni të njëjtin sesion. Çdo dërgim ndryshimesh kërkon një shqyrtim të ri. Pronari i kompjuterit miraton veçmas çdo kërkesë për konfigurim. Në Dev, bisedat e kërkesave mund të lexohen vetëm."
     ],
-    "native": "Dev shfaq seancat T3 Code. Seancat e kodimit që Nessie Computer i ekzekuton vetë funksionojnë si më parë: hapni një prej tyre nga bileta e tyre ose nga biseda që e nisi."
+    "native": "Dev shfaq seancat T3 Code. Seancat e kodimit që Nessie Computer i ekzekuton vetë funksionojnë si më parë: hapni një prej tyre nga bileta e tyre ose nga biseda që e nisi.",
+    "personal": "Hapni seancën personale te Dev → Puna → Seancat T3. Gjatë ekzekutimit, vendoseni mesazhin në radhë për turnin tjetër ose drejtoni turnin aktual. Nëse nisja ndërpritet, riprovoni kërkesën fillestare. Pa lidhje mund të lexoni historikun e ruajtur. Rifreskojeni listën pasi të rilidheni."
   },
   "work": {
     "title": "Shihni cilat bileta po zhvillohen",

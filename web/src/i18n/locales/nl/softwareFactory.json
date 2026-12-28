@@ -22,7 +22,7 @@
       },
       {
         "title": "Goedkeuring",
-        "text": "Je beantwoordt zijn vragen in T3 Code of Dev."
+        "text": "Wacht een sessie op jou, dan staat dat in een melding bovenaan. Druk bij een T3 Code-sessie op Answer in T3 Code (Antwoorden in T3 Code) en antwoord daar. Druk bij een Nessie Computer-sessie op Answer it (Beantwoorden) om op haar pagina in Dev te antwoorden."
       },
       {
         "title": "Controle",
@@ -151,7 +151,7 @@
       "<strong>Modellen.</strong> Je team rangschikt zijn modellen per soort werk, bijvoorbeeld een sterk model voor architectuur, een snel model voor kleine klussen en een ander model voor review, elk met een eigen inspanningsniveau. Agents kiezen uit wat je verbonden computers echt aanbieden."
     ],
     "after": [
-      "Codesessies draaien in T3 Code, de opensource-app die veel ontwikkelaars al gebruiken, of in Nessie Computer zelf. Ze gebruiken de codeeraccounts die op die machine zijn ingelogd. Je kunt elke sessie in Dev volgen en vanaf je bureau of je telefoon antwoorden."
+      "Wacht een sessie op jou, dan staat dat in een melding bovenaan. Druk bij een T3 Code-sessie op <strong>Answer in T3 Code</strong> (Antwoorden in T3 Code) en antwoord daar. Druk bij een Nessie Computer-sessie op <strong>Answer it</strong> (Beantwoorden) om op haar pagina in Dev te antwoorden."
     ]
   },
   "example": {

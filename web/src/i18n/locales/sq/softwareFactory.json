@@ -22,7 +22,7 @@
       },
       {
         "title": "Miratimi",
-        "text": "Ju iu përgjigjeni pyetjeve të tij në T3 Code ose Dev."
+        "text": "Nëse një seancë po ju pret, një njoftim në krye e thotë këtë. Për një seancë T3 Code, shtypni Përgjigju në T3 Code dhe përgjigjuni aty. Për një seancë Nessie Computer, shtypni Përgjigju për t’iu përgjigjur në faqen e saj te Dev."
       },
       {
         "title": "Shqyrtimi",
@@ -151,7 +151,7 @@
       "<strong>Modelet.</strong> Ekipi juaj i rendit modelet sipas llojit të punës, për shembull një model të fuqishëm për arkitekturën, një të shpejtë për punë të vogla dhe një tjetër për shqyrtim, secili me nivelin e vet të përpjekjes. Agjentët zgjedhin nga ato që ofrojnë realisht kompjuterët tuaj të lidhur."
     ],
     "after": [
-      "Seancat e kodimit funksionojnë në T3 Code, aplikacionin me burim të hapur që shumë zhvillues e përdorin tashmë, ose në vetë Nessie Computer. Përdorin llogaritë e agjentëve të kodimit që janë identifikuar në atë makinë. Mund ta ndiqni çdo seancë në Dev, dhe t’i përgjigjeni nga kompjuteri ose nga telefoni juaj."
+      "Nëse një seancë po ju pret, një njoftim në krye e thotë këtë. Për një seancë T3 Code, shtypni <strong>Përgjigju në T3 Code</strong> dhe përgjigjuni aty. Për një seancë Nessie Computer, shtypni <strong>Përgjigju</strong> për t’iu përgjigjur në faqen e saj te Dev."
     ]
   },
   "example": {

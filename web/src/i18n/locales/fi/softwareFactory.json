@@ -22,7 +22,7 @@
       },
       {
         "title": "Hyväksyntä",
-        "text": "Vastaat sen kysymyksiin T3 Codessa tai Devissä."
+        "text": "Jos istunto odottaa sinua, ylhäällä oleva ilmoitus kertoo sen. T3 Code -istunnossa paina Vastaa T3 Codessa ja vastaa siellä. Nessie Computer -istunnossa paina Vastaa siihen, niin vastaat sen sivulla Devissä."
       },
       {
         "title": "Tarkistus",
@@ -151,7 +151,7 @@
       "<strong>Mallit.</strong> Tiimisi järjestää mallinsa työlajin mukaan, esimerkiksi vahvan mallin arkkitehtuuriin, nopean mallin pieniin töihin ja eri mallin tarkastukseen, kullakin oma panostustasonsa. Agentit valitsevat vain siitä, mitä yhdistetyt koneesi todella tarjoavat."
     ],
     "after": [
-      "Koodausistunnot ajetaan T3 Codessa, avoimen lähdekoodin sovelluksessa, jota monet kehittäjät jo käyttävät, tai itse Nessie Computerissa. Ne käyttävät koneelle kirjauduttuja koodaustilejä. Näet jokaisen istunnon kohdassa Dev, ja voit vastata siihen pöydältäsi tai puhelimeltasi."
+      "Jos istunto odottaa sinua, ylhäällä oleva ilmoitus kertoo sen. T3 Code -istunnossa paina <strong>Vastaa T3 Codessa</strong> ja vastaa siellä. Nessie Computer -istunnossa paina <strong>Vastaa siihen</strong>, niin vastaat sen sivulla Devissä."
     ]
   },
   "example": {

@@ -32,7 +32,8 @@
       "Åbn din lokale T3 Code-session i Dev for at læse tidligere beskeder, sende instruktioner eller stoppe en kørsel. Du behøver ikke at logge ind igen. Rul op i en T3 Code-session for automatisk at hente ældre beskeder.",
       "<strong>En tråd, som Nessie starter for en ticket, er en almindelig T3 Code-tråd.</strong> Den vises i T3 Codes egne apps ved siden af udviklerens andre tråde og er opkaldt efter projektet og arbejdet, for eksempel <strong>Websted: Ret loginformularen</strong>. Én tråd klarer hele opgaven: koden, testene og gennemgangen af ændringen. Opgaven viser arbejdsgrenen og modellen fra den seneste kørsel. Fortsæt i samme session efter en afbrydelse. Hver gang du sender ændringer, skal de gennemgås igen. Computerens ejer godkender hver anmodning om opsætning separat. I Dev kan du kun læse tråde, der er knyttet til en opgave."
     ],
-    "native": "Dev viser T3 Code-sessioner. Kodesessioner, som Nessie Computer selv kører, virker som før: åbn en fra dens ticket eller fra samtalen, der startede den."
+    "native": "Dev viser T3 Code-sessioner. Kodesessioner, som Nessie Computer selv kører, virker som før: åbn en fra dens ticket eller fra samtalen, der startede den.",
+    "personal": "Åbn din personlige session under Dev → Arbejde → T3-sessioner. Mens den kører, kan du sætte beskeden i kø til næste tur eller styre den aktuelle tur. Hvis starten afbrydes, så prøv samme anmodning igen. Offline kan du læse gemt historik. Opdatér listen, når forbindelsen er tilbage."
   },
   "work": {
     "title": "Se, hvilke tickets der er under udvikling",

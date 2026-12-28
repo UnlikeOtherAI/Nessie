@@ -32,7 +32,8 @@
       "W sekcji Dev otwórz lokalną sesję T3 Code, aby przeczytać wcześniejsze wiadomości, wysłać instrukcje lub zatrzymać wykonywanie zadania. Nie musisz logować się ponownie. Gdy przewijasz sesję T3 Code w górę, starsze wiadomości wczytują się automatycznie.",
       "<strong>Wątek, który Nessie uruchamia dla zgłoszenia, to zwykły wątek T3 Code.</strong> Widać go w aplikacjach T3 Code obok innych wątków programisty, a jego nazwa pochodzi od projektu i zadania, na przykład <strong>Strona internetowa: Naprawa formularza logowania</strong>. Jeden wątek wykonuje całe zgłoszenie: kod, testy i ocenę zmiany. W zgłoszeniu widać gałąź roboczą i model użyty przy ostatnim uruchomieniu. Po utracie połączenia wznów tę samą sesję. Po każdym wysłaniu zmian poprzednia ocena traci ważność. Właściciel komputera zatwierdza każdy wniosek o konfigurację osobno. W sekcji Dev wątki zgłoszeń są tylko do odczytu."
     ],
-    "native": "Dev pokazuje sesje T3 Code. Sesje programistyczne uruchamiane przez sam Nessie Computer działają jak dotąd: otwórz je ze zgłoszenia albo z rozmowy, która je uruchomiła."
+    "native": "Dev pokazuje sesje T3 Code. Sesje programistyczne uruchamiane przez sam Nessie Computer działają jak dotąd: otwórz je ze zgłoszenia albo z rozmowy, która je uruchomiła.",
+    "personal": "Otwórz sesję osobistą w Dev → Praca → Sesje T3. W trakcie działania dodaj wiadomość do kolejki na następną turę lub pokieruj trwającą turą. Jeśli uruchomienie zostanie przerwane, ponów pierwotne żądanie. Bez połączenia możesz czytać zapisaną historię. Odśwież listę po ponownym połączeniu."
   },
   "work": {
     "title": "Zobacz, które zgłoszenia są rozwijane",

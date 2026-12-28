@@ -22,7 +22,7 @@
       },
       {
         "title": "Schválenie",
-        "text": "Na jeho otázky odpovedáte v T3 Code alebo Dev."
+        "text": "Ak na vás čaká relácia, hovorí to upozornenie hore. Pri relácii T3 Code stlačte Odpovedať v T3 Code a odpovedzte tam. Pri relácii Nessie Computer stlačte Odpovedať a odpovedzte na jej stránke v sekcii Dev."
       },
       {
         "title": "Kontrola",
@@ -151,7 +151,7 @@
       "<strong>Modely.</strong> Váš tím radí modely podľa druhu práce, napríklad silný model na architektúru, rýchly na drobné úlohy a iný na revízie, každý s vlastnou úrovňou úsilia. Agenti vyberajú z toho, čo vaše pripojené počítače skutočne ponúkajú."
     ],
     "after": [
-      "Programátorské relácie bežia v T3 Code, aplikácii s otvoreným zdrojovým kódom, ktorú už mnohí vývojári používajú, alebo priamo v Nessie Computer. Používajú programátorské účty prihlásené na danom stroji. Každú reláciu môžete sledovať v sekcii Dev a odpovedať na ňu od stola aj z telefónu."
+      "Ak na vás čaká relácia, hovorí to upozornenie hore. Pri relácii T3 Code stlačte <strong>Odpovedať v T3 Code</strong> a odpovedzte tam. Pri relácii Nessie Computer stlačte <strong>Odpovedať</strong> a odpovedzte na jej stránke v sekcii Dev."
     ]
   },
   "example": {

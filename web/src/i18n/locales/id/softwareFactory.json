@@ -22,7 +22,7 @@
       },
       {
         "title": "Persetujuan",
-        "text": "Anda menjawab pertanyaannya di T3 Code atau Dev."
+        "text": "Jika sebuah sesi menunggu Anda, pemberitahuan di bagian atas menyatakannya. Untuk sesi T3 Code, tekan Jawab di T3 Code dan jawab di sana. Untuk sesi Nessie Computer, tekan Jawab untuk menjawab di halamannya di Dev."
       },
       {
         "title": "Tinjauan",
@@ -151,7 +151,7 @@
       "<strong>Model.</strong> Tim Anda mengurutkan model berdasarkan jenis pekerjaan, misalnya model yang kuat untuk arsitektur, model yang cepat untuk pekerjaan kecil, dan model lain untuk tinjauan, masing-masing dengan tingkat effort-nya. Agen memilih dari apa yang benar-benar ditawarkan komputer Anda yang terhubung."
     ],
     "after": [
-      "Sesi coding berjalan di T3 Code, aplikasi open-source yang sudah dipakai banyak developer, atau di Nessie Computer itu sendiri. Sesi tersebut memakai akun coding yang sudah masuk di mesin itu. Anda dapat mengikuti setiap sesi di Dev, dan menjawabnya dari meja kerja atau ponsel Anda."
+      "Jika sebuah sesi menunggu Anda, pemberitahuan di bagian atas menyatakannya. Untuk sesi T3 Code, tekan <strong>Jawab di T3 Code</strong> dan jawab di sana. Untuk sesi Nessie Computer, tekan <strong>Jawab</strong> untuk menjawab di halamannya di Dev."
     ]
   },
   "example": {

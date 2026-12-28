@@ -22,7 +22,7 @@
       },
       {
         "title": "Aprovació",
-        "text": "Respons les seves preguntes a T3 Code o a Dev."
+        "text": "Si una sessió t’espera, un avís a dalt ho diu. En una sessió de T3 Code, prem Answer in T3 Code (Respon a T3 Code) i respon-hi allà. En una sessió de Nessie Computer, prem Answer it (Respon) per respondre a la seva pàgina de Dev."
       },
       {
         "title": "Revisió",
@@ -151,7 +151,7 @@
       "<strong>Models.</strong> El teu equip ordena els seus models per tipus de feina: per exemple, un de potent per a l’arquitectura, un de ràpid per a les tasques petites i un altre de diferent per a la revisió, cadascun amb el seu nivell d’esforç. Els agents trien entre el que els teus ordinadors connectats ofereixen de debò."
     ],
     "after": [
-      "Les sessions de programació s’executen a T3 Code, l’aplicació de codi obert que ja fan servir molts desenvolupadors, o a la mateixa Nessie Computer. Fan servir els comptes de programació que tenen la sessió iniciada en aquella màquina. Pots seguir cada sessió a Dev i respondre-la des de la teva taula o des del mòbil."
+      "Si una sessió t’espera, un avís a dalt ho diu. En una sessió de T3 Code, prem <strong>Answer in T3 Code</strong> (Respon a T3 Code) i respon-hi allà. En una sessió de Nessie Computer, prem <strong>Answer it</strong> (Respon) per respondre a la seva pàgina de Dev."
     ]
   },
   "example": {

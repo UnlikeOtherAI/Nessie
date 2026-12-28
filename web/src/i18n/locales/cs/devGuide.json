@@ -32,7 +32,8 @@
       "V části Dev otevřete místní relaci T3 Code. Můžete si přečíst starší zprávy, poslat pokyny nebo zastavit běh bez dalšího přihlášení. Když v relaci T3 Code posouváte konverzaci nahoru, starší zprávy se načítají automaticky.",
       "<strong>Vlákno, které Nessie spustí pro tiket, je běžné vlákno T3 Code.</strong> Zobrazí se v aplikacích T3 Code vedle ostatních vláken vývojáře a jmenuje se podle projektu a práce, například <strong>Web: Oprava přihlašovacího formuláře</strong>. Celý tiket zvládne jedno vlákno: kód, testy i kontrolu změny. Na kartě úkolu uvidíte pracovní větev a model použitý při posledním spuštění. Po výpadku spojení pokračujte ve stejné relaci. Po každém odeslání změn je potřeba nová kontrola. Vlastník počítače schvaluje každý požadavek na nastavení zvlášť. V sekci Dev lze vlákna úkolů pouze číst."
     ],
-    "native": "Sekce Vývoj vypisuje relace T3 Code. Programovací relace, které spouští sama aplikace Nessie Computer, fungují jako dřív: otevřete je z jejich tiketu nebo z konverzace, ve které začaly."
+    "native": "Sekce Vývoj vypisuje relace T3 Code. Programovací relace, které spouští sama aplikace Nessie Computer, fungují jako dřív: otevřete je z jejich tiketu nebo z konverzace, ve které začaly.",
+    "personal": "Osobní relaci otevřete v Dev → Práce → Relace T3. Během běhu můžete zprávu zařadit do fronty na další tah nebo jí usměrnit aktuální tah. Pokud se spuštění přeruší, zopakujte stejný požadavek. Offline můžete číst uloženou historii. Po obnovení připojení seznam aktualizujte."
   },
   "work": {
     "title": "Zjistěte, které tikety se vyvíjejí",
