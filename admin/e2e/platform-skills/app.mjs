@@ -37,9 +37,16 @@ try {
       const button = page.getByRole('button', { name, exact: true }).filter({ visible: true })
       if (await button.count()) { await button.last().click(); return }
       await visible(page.getByRole('button', { name: 'More page actions', exact: true })).click()
-      await page.getByRole('menu').waitFor()
-      // The responsive strip can move this action out of overflow while the menu opens.
-      return visible(button.or(page.getByRole('menu').getByText(name, { exact: true }))).click()
+      const menu = page.getByRole('menu')
+      await menu.waitFor()
+      // The header can move an action out of overflow as the folder loads.
+      // A press outside the open menu only dismisses it. Close it before using the toolbar.
+      const item = menu.getByText(name, { exact: true })
+      await visible(button.or(item)).waitFor()
+      if (await item.isVisible()) return item.click()
+      await page.keyboard.press('Escape')
+      await menu.waitFor({ state: 'hidden' })
+      return button.last().click()
     }
     const shoot = async (name) => {
       await waitForStackSettled(page)
