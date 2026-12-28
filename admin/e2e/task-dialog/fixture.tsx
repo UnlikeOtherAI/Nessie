@@ -14,7 +14,6 @@ import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/clien
 import { DndContext } from '@dnd-kit/core'
 import { SortableContext } from '@dnd-kit/sortable'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import type { PropsWithChildren } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Route, Routes } from 'react-router-dom'
 import {
@@ -24,22 +23,28 @@ import {
 
 import { KanbanCard } from '../../src/components/features/projects/kanban/KanbanCard'
 import { TaskDialog } from '../../src/components/features/projects/kanban/TaskDialog'
-import { initializeLocalization, LANGUAGE_STORAGE_KEY } from '../../src/i18n/i18n'
+import { taskCreateDraftScope } from '../../src/components/features/projects/kanban/task-dialog-draft'
+import { ticketDestinationStorageKey } from '../../src/facades/boards/ticket-destination'
+import { draftKey } from '../../src/hooks/useDraft'
+import { removeStored } from '../../src/lib/draft-storage'
+import { activateTeamContent } from '../../src/lib/team-content-context'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { BoardSettingsPage } from '../../src/pages/project/BoardSettingsPage'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
-import { AuthSessionProvider, useAuthSession } from '../../src/providers/AuthSessionProvider'
+import { useAuthSession } from '../../src/providers/AuthSessionProvider'
 import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
 import '../../src/styles.css'
 import { BoardListView } from '../../src/components/features/projects/kanban/BoardListView'
 import { KanbanBoard } from '../../src/components/features/projects/kanban/KanbanBoard'
 import { inactiveAssignmentRule, ticketWorkFor as ticketWorkForState, WORK_REMINDER } from './ticket-work'
 import { taskTypeFixture } from './task-types'
+import { first, sibling as siblingProfile } from './fixture-profiles.mjs'
+import { loadEnglishCatalogues } from '../support/english-catalogues'
 
 /**
  * The real ticket dialog/card/settings render over a synthetic API transport.
  * `work` selects worker states and `delegated=1` exercises the minimal public owner projection.
- * Fetch-only session/upload bytes are intercepted by the browser runner.
+ * Fetch-only upload bytes are intercepted by the browser runner.
  * Labels/types/columns keep their own board, including the second-board fixtures.
  */
 
@@ -48,22 +53,6 @@ const scenario = params.get('scenario') ?? 'details'
 const lifecycle = scenario === 'lifecycle' ? params.get('state') : null
 const theme = params.get('theme')
 if (theme) document.documentElement.dataset.theme = theme
-try {
-  if (params.get('keep') !== '1') {
-    window.localStorage.clear()
-    window.sessionStorage.clear()
-  }
-} catch {
-  // A draft left by a previous run would change what the dialog shows.
-}
-const signedIn = ['settings', 'columns', 'types', 'ticket', 'viewer-back'].includes(scenario)
-if (signedIn) {
-  try {
-    window.localStorage.setItem('nessie.admin.token', 'task-dialog-fixture')
-  } catch {
-    // Without storage the page renders read-only and the settings proof says so.
-  }
-}
 
 const ORG = '10000000-0000-4000-8000-000000000001'
 const PROJECT = '10000000-0000-4000-8000-000000000002' as TaskLabelRecord['projectId']
@@ -376,16 +365,25 @@ const client = {
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 
-// A signed-out fixture has no session to restore. Running ambient restoration
-// over the mock client clears its boards on every failed renewal, remounting
-// the open picker when its board briefly becomes unknown.
-const signedOut = {
-  me: null, token: null, sessionMode: 'renewable', sessionState: 'unauthenticated',
+// No session restoration or browser sign-in writes. A failed renewal would
+// also clear the mock boards and remount the label picker during an edit.
+const signedIn = ['settings', 'columns', 'types', 'ticket', 'viewer-back'].includes(scenario)
+const profile = params.get('team') === 'sibling' ? siblingProfile : first
+const session = {
+  me: signedIn ? profile : null, token: signedIn ? 'isolated-task-dialog' : null,
+  sessionMode: 'renewable', sessionState: signedIn ? 'authenticated' : 'unauthenticated',
   startupSettled: true, refreshAccessToken: async () => null,
 } as AuthSessionContextValue
-const FixtureSession = ({ children }: PropsWithChildren) => signedIn
-  ? <AuthSessionProvider>{children}</AuthSessionProvider>
-  : <AuthSessionContext.Provider value={signedOut}>{children}</AuthSessionContext.Provider>
+if (signedIn) {
+  const { organizationId, teamId } = profile.context
+  const userId = profile.user.id
+  activateTeamContent({ apiOrigin: location.origin, organizationId, teamId, userId })
+  if (scenario === 'ticket' && params.get('keep') !== '1') {
+    removeStored(ticketDestinationStorageKey(organizationId, teamId, userId))
+    const draft = draftKey('task', taskCreateDraftScope({}))
+    if (draft) removeStored(draft)
+  }
+}
 
 const Scenario = () => {
   const { me } = useAuthSession()
@@ -465,18 +463,10 @@ const Scenario = () => {
   )
 }
 
-// The dialog's words come from the catalogues; without them every label is its
-// key, and the runner finds nothing by the name a person reads. The product's
-// default language, not the machine's: the runner reads British copy.
-try {
-  window.localStorage.setItem(LANGUAGE_STORAGE_KEY, 'en-GB')
-} catch {
-  // Without storage the machine's language decides, and British copy may not match.
-}
-await initializeLocalization()
+await loadEnglishCatalogues()
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
-    <FixtureSession>
+    <AuthSessionContext.Provider value={session}>
       <ApiClientProvider client={client}>
         <AgentIdentityProvider>
           <TaskDialogRouter
@@ -494,6 +484,6 @@ createRoot(document.getElementById('root')!).render(
           </TaskDialogRouter>
         </AgentIdentityProvider>
       </ApiClientProvider>
-    </FixtureSession>
+    </AuthSessionContext.Provider>
   </QueryClientProvider>,
 )
