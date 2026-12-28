@@ -322,7 +322,7 @@
     "customTheme": {
       "title": "Kendi temanızı yükleyin",
       "text": [
-        "Ekip yöneticileri kendi ekipleri için temalar ekleyebilir. Kuruluş yöneticileri bunları bir ekip için veya tüm kuruluş için ekleyebilir."
+        "Ekip yöneticileri kendi ekipleri için temalar ekleyebilir. Kuruluş yöneticileri bunları bir ekip için veya tüm kuruluş için ekleyebilir. Web sürümünde, seçtiğiniz ekip veya kuruluş için tema yükleme iznini kaybederseniz önizleme kapanır."
       ],
       "steps": [
         "<strong>Renkler</strong> altında <strong>Özel Tema Yükle</strong> düğmesine basın.",

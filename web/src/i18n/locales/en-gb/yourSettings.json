@@ -322,7 +322,7 @@
     "customTheme": {
       "title": "Upload your own theme",
       "text": [
-        "Team admins can add themes for their team. Organisation admins can add them for a team or for the whole organisation."
+        "Team admins can add themes for their team. Organisation admins can add them for a team or for the whole organisation. On the web, the preview closes if you lose permission to upload themes for the selected team or organisation."
       ],
       "steps": [
         "On <strong>Colours</strong>, press <strong>Upload Custom Theme</strong>.",

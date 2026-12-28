@@ -322,7 +322,7 @@
     "customTheme": {
       "title": "Prześlij własny motyw",
       "text": [
-        "Administratorzy zespołu mogą dodawać motywy dla swojego zespołu. Administratorzy organizacji mogą je dodawać dla zespołu albo dla całej organizacji."
+        "Administratorzy zespołu mogą dodawać motywy dla swojego zespołu. Administratorzy organizacji mogą je dodawać dla zespołu albo dla całej organizacji. W wersji internetowej podgląd zamknie się, jeśli utracisz uprawnienie do przesyłania motywów dla wybranego zespołu lub organizacji."
       ],
       "steps": [
         "W sekcji <strong>Kolory</strong> naciśnij <strong>Prześlij własny motyw</strong>.",

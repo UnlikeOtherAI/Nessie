@@ -322,7 +322,7 @@
     "customTheme": {
       "title": "Laadi üles oma teema",
       "text": [
-        "Meeskonna administraatorid saavad lisada teemasid oma meeskonnale. Organisatsiooni administraatorid saavad lisada neid meeskonnale või kogu organisatsioonile."
+        "Meeskonna administraatorid saavad lisada teemasid oma meeskonnale. Organisatsiooni administraatorid saavad lisada neid meeskonnale või kogu organisatsioonile. Veebis sulgub eelvaade, kui kaotad õiguse valitud meeskonna või organisatsiooni jaoks kujundusi üles laadida."
       ],
       "steps": [
         "Jaotises <strong>Värvid</strong> vajuta <strong>Laadi üles kohandatud teema</strong>.",

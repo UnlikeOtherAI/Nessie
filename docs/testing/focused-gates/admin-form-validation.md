@@ -13,6 +13,15 @@ without expecting the inline error. The current-team People baseline is
 Run focused `@nessie/admin` UI tests locally, and `pnpm lint:translations` for
 the error copy. See [the design system](../../standards/design-system.md).
 
+Use the synthetic theme preview in `admin/e2e/form-validation-settings/run.mjs
+--surface=theme` at 1280 and 390 px. Choose Organisation, enable Make default
+and switch the fixture to team-only access. The dialog must close after
+the preview request with no upload. Reopen it, preview for the team and
+restore both choices. Taking away organisation access again must preserve
+the team preview and default switch. The one upload goes to the team.
+Losing all upload access closes the next preview. Restoring permission
+does not reopen it. All requests stay in the fixture.
+
 Use **Invite by email** in the invitation method strip or, when it collapses,
 in **How to add someone**. Both layouts must open the same email field.
 The member roster journey (`node admin/e2e/member-management/run.mjs`) checks

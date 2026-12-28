@@ -322,7 +322,7 @@
     "customTheme": {
       "title": "Ngarkoni temën tuaj",
       "text": [
-        "Administratorët e ekipit mund të shtojnë tema për ekipin e tyre. Administratorët e organizatës mund t’i shtojnë për një ekip ose për gjithë organizatën."
+        "Administratorët e ekipit mund të shtojnë tema për ekipin e tyre. Administratorët e organizatës mund t’i shtojnë për një ekip ose për gjithë organizatën. Në versionin në ueb, pamja paraprake mbyllet nëse humbet lejen për të ngarkuar tema për ekipin ose organizatën e zgjedhur."
       ],
       "steps": [
         "Te <strong>Ngjyrat</strong>, shtypni <strong>Ngarko temën time</strong>.",

@@ -322,7 +322,7 @@
     "customTheme": {
       "title": "Sube tu propio tema",
       "text": [
-        "Los administradores de equipo pueden añadir temas para su equipo. Los administradores de la organización pueden añadirlos para un equipo o para toda la organización."
+        "Los administradores de equipo pueden añadir temas para su equipo. Los administradores de la organización pueden añadirlos para un equipo o para toda la organización. En la web, la vista previa se cierra si pierdes el permiso para subir temas para el equipo o la organización que elegiste."
       ],
       "steps": [
         "En <strong>Colores</strong>, pulsa <strong>Subir tema personalizado</strong>.",

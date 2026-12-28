@@ -322,7 +322,7 @@
     "customTheme": {
       "title": "Unggah tema Anda sendiri",
       "text": [
-        "Admin tim dapat menambahkan tema untuk tim mereka. Admin organisasi dapat menambahkannya untuk satu tim atau untuk seluruh organisasi."
+        "Admin tim dapat menambahkan tema untuk tim mereka. Admin organisasi dapat menambahkannya untuk satu tim atau untuk seluruh organisasi. Di web, pratinjau ditutup jika Anda kehilangan izin untuk mengunggah tema bagi tim atau organisasi yang dipilih."
       ],
       "steps": [
         "Di <strong>Warna</strong>, tekan <strong>Unggah tema kustom</strong>.",

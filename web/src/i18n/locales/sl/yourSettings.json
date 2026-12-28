@@ -322,7 +322,7 @@
     "customTheme": {
       "title": "Naložite svojo temo",
       "text": [
-        "Skrbniki ekipe lahko dodajo teme za svojo ekipo. Skrbniki organizacije jih lahko dodajo za ekipo ali za vso organizacijo."
+        "Skrbniki ekipe lahko dodajo teme za svojo ekipo. Skrbniki organizacije jih lahko dodajo za ekipo ali za vso organizacijo. V spletni različici se predogled zapre, če izgubite dovoljenje za nalaganje tem za izbrano ekipo ali organizacijo."
       ],
       "steps": [
         "Pod <strong>Barve</strong> pritisnite <strong>Naloži lastno temo</strong>.",

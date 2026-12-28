@@ -322,7 +322,7 @@
     "customTheme": {
       "title": "Importer votre propre thème",
       "text": [
-        "Les administrateurs d’équipe peuvent ajouter des thèmes pour leur équipe. Les administrateurs de l’organisation peuvent en ajouter pour une équipe ou pour toute l’organisation."
+        "Les administrateurs d’équipe peuvent ajouter des thèmes pour leur équipe. Les administrateurs de l’organisation peuvent en ajouter pour une équipe ou pour toute l’organisation. Sur le web, l’aperçu se ferme si vous perdez le droit d’importer des thèmes pour l’équipe ou l’organisation choisie."
       ],
       "steps": [
         "Sous <strong>Couleurs</strong>, appuyez sur <strong>Importer un thème personnalisé</strong>.",

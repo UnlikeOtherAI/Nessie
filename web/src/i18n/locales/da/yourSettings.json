@@ -322,7 +322,7 @@
     "customTheme": {
       "title": "Upload dit eget tema",
       "text": [
-        "Teamadministratorer kan tilføje temaer til deres team. Organisationsadministratorer kan tilføje dem til et team eller til hele organisationen."
+        "Teamadministratorer kan tilføje temaer til deres team. Organisationsadministratorer kan tilføje dem til et team eller til hele organisationen. På nettet lukker forhåndsvisningen, hvis du mister retten til at uploade temaer til det valgte team eller den valgte organisation."
       ],
       "steps": [
         "Under <strong>Farver</strong> trykker du på <strong>Upload brugerdefineret tema</strong>.",

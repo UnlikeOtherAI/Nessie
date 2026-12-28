@@ -322,7 +322,7 @@
     "customTheme": {
       "title": "Carregar o seu próprio tema",
       "text": [
-        "Os administradores de equipa podem acrescentar temas para a sua equipa. Os administradores da organização podem acrescentá-los para uma equipa ou para toda a organização."
+        "Os administradores de equipa podem acrescentar temas para a sua equipa. Os administradores da organização podem acrescentá-los para uma equipa ou para toda a organização. Na versão web, a pré-visualização fecha-se se perder a permissão para carregar temas para a equipa ou a organização que escolheu."
       ],
       "steps": [
         "Em <strong>Cores</strong>, carregue em <strong>Carregar tema personalizado</strong>.",

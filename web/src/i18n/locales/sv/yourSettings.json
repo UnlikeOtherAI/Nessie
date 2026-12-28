@@ -322,7 +322,7 @@
     "customTheme": {
       "title": "Ladda upp ett eget tema",
       "text": [
-        "Teamadministratörer kan lägga till teman för sitt team. Organisationsadministratörer kan lägga till dem för ett team eller för hela organisationen."
+        "Teamadministratörer kan lägga till teman för sitt team. Organisationsadministratörer kan lägga till dem för ett team eller för hela organisationen. På webben stängs förhandsvisningen om du förlorar behörigheten att ladda upp teman för det valda teamet eller den valda organisationen."
       ],
       "steps": [
         "Under <strong>Färger</strong>, tryck på <strong>Ladda upp eget tema</strong>.",

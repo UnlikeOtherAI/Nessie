@@ -322,7 +322,7 @@
     "customTheme": {
       "title": "Otpremite sopstvenu temu",
       "text": [
-        "Administratori tima mogu da dodaju teme za svoj tim. Administratori organizacije mogu da ih dodaju za tim ili za celu organizaciju."
+        "Administratori tima mogu da dodaju teme za svoj tim. Administratori organizacije mogu da ih dodaju za tim ili za celu organizaciju. Na vebu se pregled zatvara ako izgubite dozvolu za otpremanje tema za izabrani tim ili organizaciju."
       ],
       "steps": [
         "Na <strong>Boje</strong>, pritisnite <strong>Otpremi prilagođenu temu</strong>.",

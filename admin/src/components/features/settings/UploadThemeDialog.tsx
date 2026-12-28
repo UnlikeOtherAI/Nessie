@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { customThemeNavigation, customThemeColour, type CustomThemeUpload } from '@nessie/schemas'
 import { Dialog } from '../../shared/Dialog'
@@ -11,8 +11,8 @@ import { useThemeOperations } from '../../../facades/organization/themes'
 export const useThemeUpload = (canManageTeam: boolean, canManageOrganization: boolean, onClose: () => void) => {
   const { t } = useTranslation('settings')
   const operations = useThemeOperations()
-  const [target, setScope] = useState<'team' | 'organization'>(canManageTeam ? 'team' : 'organization')
-  const scope = canManageTeam && (target === 'team' || !canManageOrganization) ? 'team' : 'organization'
+  const [scope, setScope] = useState<'team' | 'organization'>(canManageTeam ? 'team' : 'organization')
+  const allowed = scope === 'team' ? canManageTeam : canManageOrganization
   const [makeDefault, setMakeDefault] = useState(false)
   const [archive, setArchive] = useState<string | null>(null)
   const [preview, setPreview] = useState<CustomThemeUpload | null>(null)
@@ -37,20 +37,27 @@ export const useThemeUpload = (canManageTeam: boolean, canManageOrganization: bo
     } finally { if (generation.current === current) setReading(false) }
   }
   const submit = async () => {
-    if (!archive || reading || !(scope === 'team' ? canManageTeam : canManageOrganization)) return
+    if (!allowed || !archive || reading || operations.upload.isPending) return
     setError('')
     try { await operations.upload.mutateAsync({ archive, scope, makeDefault }); onClose() }
     catch (failure) { setError(failure instanceof Error ? failure.message : t('appearance.custom.failed')) }
   }
-  return { t, operations, choose, submit, error, setError, reading, preview, manifest, scope,
+  return { t, operations, choose, submit, error, setError, reading, preview, manifest, scope, allowed,
     setScope, makeDefault, setMakeDefault }
 }
 
 export const UploadThemeDialog = ({ open, onClose, canManageOrganization, canManageTeam }: {
   open: boolean; onClose: () => void; canManageOrganization: boolean; canManageTeam: boolean
 }) => {
-  const { t, operations, choose, submit, error, setError, reading, preview, manifest, scope,
+  const { t, operations, choose, submit, error, setError, reading, preview, manifest, scope, allowed,
     setScope, makeDefault, setMakeDefault } = useThemeUpload(canManageTeam, canManageOrganization, onClose)
+  // Losing the selected destination must never redirect a reviewed theme
+  // or its Make default choice to another audience.
+  const withdrawn = open && !allowed && !operations.upload.isPending
+  useEffect(() => {
+    if (withdrawn) onClose()
+  }, [onClose, withdrawn])
+  if (withdrawn) return null
   const example = async () => {
     try {
       const response = await operations.example()
