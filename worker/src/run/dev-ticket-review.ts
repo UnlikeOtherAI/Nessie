@@ -64,7 +64,7 @@ export async function reviewTicket(db: PrismaClient, writer: TicketWriter, link:
   }
   const pending = await transaction()
   const policy = pending.deliveryPolicy!
-  const slot = workflow && await selectWorkflowReview(workflow, writer, client, route, policy)
+  const slot = workflow && await selectWorkflowReview(workflow, writer, client, route, routes, policy)
   const key = workflow?.id ?? pending.reviewKey!
   const target = slot ?? policy
   const catalogue = await client.capabilities()
@@ -73,6 +73,7 @@ export async function reviewTicket(db: PrismaClient, writer: TicketWriter, link:
     && (!slot || slot.instanceId === p.providerInstanceId)
     && monitorProvider(p.driverKind) === target.provider && !p.constraints.length
     && p.models.some(model => model?.id === target.model))
+  if (!candidates.length) throw stale()
   let instanceId = candidates.length === 1 ? candidates[0]?.providerInstanceId : undefined
   if (!slot && ctx?.executorCommandEncryptionSecret) {
     const scope = choiceScope(route, ctx.executorCommandEncryptionSecret)
@@ -83,9 +84,9 @@ export async function reviewTicket(db: PrismaClient, writer: TicketWriter, link:
     // opaque handle with the launch key, even if another seat now ranks first.
     let handle = pending.reviewAccount
     if (!handle) {
-      const usage = await writerAccountReadings(ctx, route)
+      const usage = await writerAccountReadings(ctx, route, writer.taskId, routes)
       const chosen = bestAccount(accounts, usage, a =>
-        exhausted(a.driver, route.quotaSources?.[a.instance] ?? a.instance, usage.readings))
+        exhausted(a.driver, route.quotaSources?.[a.instance] ?? a.instance, usage.readings, usage.all))
       if (!chosen) throw new Error('No eligible reviewer account has remaining allowance.')
       const frozen = await transaction(async receipt => {
         if (receipt.reviewKey !== key || receipt.reviewSessionId || digest(receipt.deliveryPolicy) !== digest(policy)) {

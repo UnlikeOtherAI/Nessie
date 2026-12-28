@@ -150,11 +150,12 @@ export async function checkPlacement(ctx: BuiltinToolRuntimeContext, route: Tick
       status: true, devPausedAt: true, ownerPausedAt: true, t3SessionsServiceOnly: true,
     } })
     try {
-      assert.equal((await writerAccountReadings(ctx, route)).allowances.length, 2)
+      const read = () => writerAccountReadings(ctx, route, input.taskId, async () => [route])
+      assert.equal((await read()).allowances.length, 2)
       for (const gate of [{ devPausedAt: at }, { ownerPausedAt: at }, { t3SessionsServiceOnly: true },
         { status: 'draining' }] as const) {
         await prisma.executor.update({ where: host, data: { ...originalGate, ...gate } })
-        assert.deepEqual((await writerAccountReadings(ctx, route)).allowances, [])
+        assert.deepEqual((await read()).allowances, [])
       }
     } finally {
       await prisma.executor.update({ where: host, data: originalGate })

@@ -154,11 +154,12 @@ export async function configureTicketThread(
     throw new Error('Wait for the current T3 turn to finish before changing the provider or model.')
   }
   const route = await currentWriter(prisma, writer, link, readRoutes)
+  const usage = await writerAccountReadings(ctx, route, writer.taskId, readRoutes)
   const selected = await verifyChoice(route, client, {
     environmentId: link.environmentId,
     t3ProjectId: link.remoteProjectId,
     selectionReason: input.selectionReason,
-  }, input.modelSelection, ring, verifyAccount(route, await writerAccountReadings(ctx, route)))
+  }, input.modelSelection, ring, verifyAccount(route, usage))
   const configured = await client.configure(link.threadId, selected.modelSelection)
   if (!selectionsMatch(configured.modelSelection, selected.modelSelection)) {
     throw new Error('T3 did not accept the requested provider or model configuration.')

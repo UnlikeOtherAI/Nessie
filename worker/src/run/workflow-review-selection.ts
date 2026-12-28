@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { devT3Connection, type DevT3Client } from '@nessie/mcp-manage'
-import { offeredModels, type TicketWorkspace } from './dev-ticket-workspace.js'
+import { offeredModels, type TicketWorkspace, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { monitorProvider, planTicketLaunch } from './dev-ticket-placement.js'
 import type { TicketWriter } from './dev-ticket-writer.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
@@ -20,7 +20,7 @@ const selection = z.object({
 /** Separate participant slots never attest the ticket's ordinary delivery
  * policy. Freeze the selected slot before launch, including on lost replies. */
 export async function selectWorkflowReview(request: ReviewRequest, writer: TicketWriter, client: DevT3Client,
-  route: TicketWorkspace, policy: { provider: string; model: string; versionId: string }) {
+  route: TicketWorkspace, routes: WorkspaceReader, policy: { provider: string; model: string; versionId: string }) {
   const { ctx, id } = request
   const { prisma, executorCommandEncryptionSecret: encryption } = ctx
   if (!writer.workUnitId || !encryption || !writer.prHead) throw new Error('WORKFLOW_REVIEW_UNAVAILABLE')
@@ -75,7 +75,7 @@ export async function selectWorkflowReview(request: ReviewRequest, writer: Ticke
       taskId: writer.taskId, environmentId: route.environmentId, t3ProjectId: writer.intent.t3ProjectId, requestKey: id,
       title: 'Review', role: 'implementer', selectionReason: 'Workflow review', message: spec.prompt,
       modelSelection: options[0]!, alternatives: options.slice(1), requires: [], workspaceStrategy: { type: 'worktree' },
-    }, route, [route], devT3Connection, false, exclusions, true)
+    }, route, await routes(route), devT3Connection, false, exclusions, true)
     const provider = monitorProvider(plan.checked.driver)
     const chosen = plan.checked.modelSelection
     const result = await prisma.$transaction(async tx => {

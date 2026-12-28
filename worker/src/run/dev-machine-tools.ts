@@ -2,7 +2,8 @@ import { currentWriter, readableEndedSession, readWriter, WriterWithdrawn } from
 import { approvedT3Projects, choiceScope, matchingProjects, offeredModels, providersFor, ticketWorkspaces,
   type WorkspaceReader } from './dev-ticket-workspace.js'
 import { devT3ChoiceId, devT3Connection, DevT3Error, linkedDevInterrupt, safeDevT3Field } from '@nessie/mcp-manage'
-import { describeAllowances, ticketAccountObserver, type AccountReadings } from './dev-ticket-accounts.js'
+import { describeAllowances, sameAccountScope, subscriptionObserver,
+  ticketAccountObserver } from './dev-ticket-accounts.js'
 import { TicketPlacementCatalogueSchema, DevAgentCapacitySchema, DevCapacityEnvironmentSchema,
   DevPlacementSchema, type DevMachinesInput } from '@nessie/schemas'
 import { authorizeDevEnvironment, authorizeDevReadiness, devReadinessEnvironments,
@@ -30,9 +31,10 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
     where: { taskId: work.taskId }, select: { platform: true, pinnedMachineId: true },
   }) ?? { platform: null, pinnedMachineId: null }) : null
   const environments: Array<{ machineId: string | null; item: z.infer<typeof DevCapacityEnvironmentSchema> }> = []
-  const observers: Array<Awaited<ReturnType<typeof ticketAccountObserver>>['observer']> = []
-  const observations: AccountReadings[] = []
-  const reportUsage: Array<(all: AccountReadings['readings']) => void> = []
+  const observations: Array<Awaited<ReturnType<typeof ticketAccountObserver>> & {
+    routes: Awaited<ReturnType<WorkspaceReader>>; local: boolean
+  }> = []
+  const reportUsage: Array<() => void> = []
   const signal = context.signal ?? new AbortController().signal
   const { environmentId, t3ProjectId, machineId: requestedMachine, machineOffset, modelOffset } = input
   if (modelOffset !== undefined && (!work || !environmentId || !t3ProjectId)) {
@@ -103,6 +105,11 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
           } catch (error) { if (!(error instanceof WriterWithdrawn)) throw error }
         }
       }
+      // A filter only narrows the catalogue. An authorised peer's subscription
+      // can still be empty, even when that T3 server cannot be reached.
+      const observation = machineId && machineId === auth.env.machineId && routesOnHost.length
+        ? { ...await ticketAccountObserver(context, auth.env), routes: routesOnHost, local: false } : undefined
+      if (observation) observations.push(observation)
       if (!details(row.id, machineId)) {
         if (item.writer) environments.push({ machineId, item })
         continue
@@ -125,16 +132,18 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
             const capabilities = await client.capabilities()
             item.workspaces = workspaces.map(w => ({ t3ProjectId: w.t3ProjectId, installed: w.installed,
               ...offeredModels(w, capabilities, executorCommandEncryptionSecret, modelOffset) }))
-            if (machineId && machineId === auth.env.machineId) {
-              const { usage, observer } = await ticketAccountObserver(context, auth.env)
-              observers.push(observer)
-              observations.push(usage)
+            if (observation) {
+              observation.local = true
               item.workspaces.forEach((workspace, i) => {
                 const route = workspaces[i]!
                 const scope = choiceScope(route, executorCommandEncryptionSecret)
                 const ids = new Map(providersFor(route, capabilities)
                   .map(id => [devT3ChoiceId(scope, id), id] as const))
-                reportUsage.push(all => describeAllowances(workspace.choices, ids, usage, route.quotaSources, all))
+                reportUsage.push(() => {
+                  const all = observations.flatMap(peer => peer.routes.some(r => sameAccountScope(r, route))
+                    ? peer.usage.readings : [])
+                  describeAllowances(workspace.choices, ids, observation.usage, route.quotaSources, all)
+                })
               })
             }
             item.repositoryCheckout = 'matched'
@@ -145,12 +154,12 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
     }
   }
   const capacityActor = setup?.member.actorContext ?? actor
+  const observers = observations.map(o => o.local ? o.observer : subscriptionObserver(o.observer))
+  const ids = [...new Set([...environments, ...observers].flatMap(e => e.machineId ? [e.machineId] : []))]
   const rows = await readDevAgentCapacity(context.prisma, executorCommandEncryptionSecret, capacityActor,
-    context.agentId, new Date(), environments.flatMap(e => e.machineId ? [e.machineId] : []), placement,
-    work ? observers : undefined, setup?.privateChat, requestedMachine
-      ? [requestedMachine, ...environments.flatMap(e => e.machineId && e.item.writer ? [e.machineId] : [])] : undefined)
-  const readings = observations.flatMap(observation => observation.readings)
-  for (const report of reportUsage) report(readings)
+    context.agentId, new Date(), ids, placement, work ? observers : undefined, setup?.privateChat,
+    requestedMachine ? [requestedMachine, ...ids] : work ? ids : undefined)
+  for (const report of reportUsage) report()
   const machines = rows.filter(machine => ((!requestedMachine || requestedMachine === machine.id)
     && (!environmentId || environments.some(entry => entry.machineId === machine.id)))
     || environments.some(entry => entry.machineId === machine.id && entry.item.writer)).map(machine => {

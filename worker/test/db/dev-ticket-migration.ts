@@ -16,6 +16,7 @@ import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { digest, type TicketWorkspace } from '../../src/run/dev-ticket-workspace.js'
 import { pullRequestMarker, readWriter } from '../../src/run/dev-ticket-writer.js'
 import { computerHeartbeat, createMockHost, type MockThread } from './dev-ticket-migration-host.js'
+import { checkSharedAllowance } from './dev-ticket-shared-allowance.js'
 import { checkPausedMove } from './dev-ticket-move-guards.js'
 import { checkRecoveredPulls } from './dev-ticket-recovered-pulls.js'
 import { checkGroupedStart } from './dev-t3-organize-checks.js'
@@ -230,13 +231,12 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
     modelSelection: { choiceId: choiceId(envB.env.id, 'claudeAgent'), model: 'claude-sonnet-4-6', effort: 'high' },
     selectionReason: 'Need Claude on Linux.', message: 'Finish tests on Linux.',
   }
-  // Busy source refused.
   Object.assign(threadA, { status: 'running', activeRunId: threadA.latestRunId })
   await assert.rejects(
     runDevThread('dev_thread_move', moveReq, ctx, connect, routes),
     /Wait for the current T3 turn on the source Computer/)
   Object.assign(threadA, { status: 'completed', activeRunId: null })
-  // Unpushed branch refused without archiving source.
+  await checkSharedAllowance(ctx, connect, routeOf(envA), routeOf(envB), envB.instance.id, task.id, sessionId)
   await assert.rejects(runDevThread('dev_thread_move', moveReq, ctx, connect, routes), /commit and push/)
   assert.equal(threadA.archived, false)
   // Placement / platform / private-source guards.

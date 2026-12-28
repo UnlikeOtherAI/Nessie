@@ -1,6 +1,6 @@
 import type { DevThreadLink, Prisma, PrismaClient } from '@prisma/client'
 import {
-  allowsExternalTicketLaunch, interruptPausedDevThreads, readDevAgentCapacity, verifiedDevEnvironmentMachine,
+  allowsExternalTicketLaunch, interruptPausedDevThreads, verifiedDevEnvironmentMachine,
 } from '@nessie/executor-manage'
 import {
   DevT3Refusal, devT3Connection, linkedDevInterrupt, publicThreadUrl, t3RunObservation,
@@ -16,11 +16,10 @@ import { coordinationSession } from './dev-ticket-coordination.js'
 import { followHandedOffSession, rebindTicketSession } from './dev-ticket-handoff.js'
 import { discoverImports, sameRepository, selectImport } from './dev-ticket-import.js'
 import { monitorProvider, verifyAccount } from './dev-ticket-placement.js'
-import { ticketAccountObserver } from './dev-ticket-accounts.js'
+import { writerAccountReadings } from './dev-ticket-accounts.js'
 import { digest, matchingProjects, verifyChoice, writerSelection, type EquivalentAccount,
   type WorkspaceReader } from './dev-ticket-workspace.js'
 import { currentWriter, pullRequestMarker, type TicketWriter } from './dev-ticket-writer.js'
-import { actorContextInTeam } from './pa-tools/access.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
 const field = z.string().min(1).max(200)
@@ -125,12 +124,8 @@ export async function moveTicketThread(
   const placement = DevPlacementSchema.parse(await prisma.devTicketPlacement.findUnique({
     where: { taskId: link.taskId }, select: { platform: true, pinnedMachineId: true },
   }) ?? { platform: null, pinnedMachineId: null })
-  const { usage, observer } = await ticketAccountObserver(ctx, targetAuth.env)
-  const [machine] = await readDevAgentCapacity(
-    prisma, ring, actorContextInTeam(ctx.actorContext, targetAuth.teamId), ctx.agentId, new Date(),
-    [targetAuth.env.machineId], placement, [observer],
-  )
-  if (!machine) throw new Error('No authorised Computer for the target workspace.')
+  const usage = await writerAccountReadings(ctx, baseTargetRoute, link.taskId, async () => routes, placement)
+  const { machine } = usage
   const sameMachine = targetAuth.env.machineId === writer.machineId
   if (!machine.now.sessions.available && !(sameMachine && machine.now.sessions.reason === 'slots_full')) {
     throw new Error(machine.now.sessions.reason ?? 'no_machine')

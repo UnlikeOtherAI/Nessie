@@ -1,7 +1,9 @@
 import { createHash } from 'node:crypto'
-import { readDevAgentCapacity, verifiedDevEnvironmentMachine, type DevAllowanceObservation } from '@nessie/executor-manage'
-import type { T3PlacementAllowance } from '@nessie/schemas'
-import type { EquivalentAccount, TicketWorkspace } from './dev-ticket-workspace.js'
+import { allowsExternalTicketLaunch, readDevAgentCapacity, verifiedDevEnvironmentMachine,
+  type DevAllowanceObservation } from '@nessie/executor-manage'
+import { authorizeDevThread, DevThreadDenied } from './dev-thread-authority.js'
+import type { DevPlacement, T3PlacementAllowance } from '@nessie/schemas'
+import type { EquivalentAccount, TicketWorkspace, WorkspaceReader } from './dev-ticket-workspace.js'
 import { actorContextInTeam } from './pa-tools/access.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
@@ -26,21 +28,57 @@ export async function ticketAccountObserver(ctx: BuiltinToolRuntimeContext,
   }
 }
 
-// The same binding and pairing owner checks apply when configuring a running
-// writer as when choosing a new one. Never read from an adjacent registration.
-export async function writerAccountReadings(ctx: BuiltinToolRuntimeContext, route: TicketWorkspace) {
+// A shared subscription may be exhausted on a different Computer. Compare
+// only independently granted registrations for this exact ticket repository.
+export const sameAccountScope = (a: TicketWorkspace, b: TicketWorkspace) =>
+  a.organizationId === b.organizationId && a.teamId === b.teamId && a.projectId === b.projectId
+  && a.repository.provider === b.repository.provider && a.repository.host === b.repository.host
+  && a.repository.repositoryId === b.repository.repositoryId && a.repository.repository === b.repository.repository
+  && a.repository.base === b.repository.base
+
+// An out-of-focus Computer can contribute a known zero, never a T3 account
+// choice or a new monitor lease. No peer T3 connection is required.
+export function subscriptionObserver({ machineId, ownerId, observe }:
+  Awaited<ReturnType<typeof ticketAccountObserver>>['observer']) {
+  return { machineId, ownerId, observe }
+}
+
+export async function ticketAccountCapacity(ctx: BuiltinToolRuntimeContext, taskId: string,
+  route: TicketWorkspace, routes: readonly TicketWorkspace[], placement: DevPlacement | null,
+  mode: 'choose' | 'focused' | 'recover') {
   const { prisma, executorCommandEncryptionSecret: ring } = ctx
-  const env = await prisma.devEnvironment.findFirst({ where: { id: route.environmentId, teamId: route.teamId,
-    machineId: route.machineId, organizationId: route.organizationId } })
-  if (!ring || !env?.instanceId || !env.machineId
-    || !await verifiedDevEnvironmentMachine(prisma, route, env.instanceId, env.machineId)) {
-    throw new Error('Verify the current Computer before changing the ticket account.')
+  if (!ring) throw new Error('Ticket capacity is unavailable.')
+  const candidates = []
+  for (const other of [route, ...routes.filter(r => r.environmentId !== route.environmentId)]) {
+    const peer = other !== route
+    if (peer && (mode === 'recover' || !sameAccountScope(other, route))) continue
+    try {
+      const auth = await authorizeDevThread(ctx, other.environmentId, taskId)
+      if (auth.env.machineId !== other.machineId || !auth.workId || auth.projectId !== route.projectId
+        || auth.teamId !== route.teamId || auth.organizationId !== route.organizationId
+        || !await verifiedDevEnvironmentMachine(prisma, other, auth.env.instanceId, other.machineId)
+        || !await allowsExternalTicketLaunch(prisma, other.projectId, other.environmentId,
+          other.machineId, other.repository)) continue
+      const { usage, observer } = await ticketAccountObserver(ctx, auth.env)
+      candidates.push({ auth, other, usage, observer: peer && mode === 'focused'
+        ? subscriptionObserver(observer) : observer })
+    } catch (error) { if (!(error instanceof DevThreadDenied)) throw error }
   }
-  const { usage, observer } = await ticketAccountObserver(ctx, { ...env, instanceId: env.instanceId })
-  const rows = await readDevAgentCapacity(prisma, ring, actorContextInTeam(ctx.actorContext, route.teamId),
-    ctx.agentId, new Date(), [env.machineId], null, [observer], false, [env.machineId])
-  if (!rows.some(row => row.id === env.machineId)) throw new Error('The Computer is no longer available.')
-  return usage
+  const ids = candidates.map(c => c.other.machineId)
+  const machines = await readDevAgentCapacity(prisma, ring, actorContextInTeam(ctx.actorContext, route.teamId),
+    ctx.agentId, new Date(), ids, placement, candidates.map(c => c.observer), false, ids)
+  const all = candidates.flatMap(candidate => candidate.usage.readings)
+  return { candidates: candidates.filter(c => mode === 'choose' || c.other === route), machines, all }
+}
+
+export async function writerAccountReadings(ctx: BuiltinToolRuntimeContext, route: TicketWorkspace,
+  taskId: string, readRoutes: WorkspaceReader, placement: DevPlacement | null = null) {
+  const { candidates, machines, all } = await ticketAccountCapacity(ctx, taskId, route,
+    await readRoutes(route), placement, 'focused')
+  const machine = machines.find(m => m.id === route.machineId)
+  const target = candidates.find(c => c.other === route)
+  if (!machine || !target) throw new Error('The Computer is no longer available.')
+  return { ...target.usage, all, machine }
 }
 
 export function placementReading(usage: AccountReadings, driver: string, instance: string, now: number) {

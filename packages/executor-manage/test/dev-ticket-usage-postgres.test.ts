@@ -94,6 +94,8 @@ dbTest('signed placement samples need a private active Computer and survive stri
       await send(3)
       await f.db.executor.update({ where, data: { devPausedAt: null } })
       await send(4, { ownerPaused: true })
+      await f.db.executor.update({ where, data: { status: 'draining', ownerPausedAt: null } })
+      await send(5)
     } finally { await f.cleanup() }
   }
 })

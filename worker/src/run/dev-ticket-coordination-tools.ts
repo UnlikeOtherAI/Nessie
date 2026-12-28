@@ -162,7 +162,7 @@ export async function coordinateTicketThread(ctx: BuiltinToolRuntimeContext, wri
     const route = await currentWriter(prisma, writer, link, routes)
     const selected = await verifyChoice(route, client, {
       environmentId: link.environmentId, t3ProjectId: link.remoteProjectId, selectionReason: input.reason,
-    }, input.selection, ring, verifyAccount(route, await writerAccountReadings(ctx, route)))
+    }, input.selection, ring, verifyAccount(route, await writerAccountReadings(ctx, route, writer.taskId, routes)))
     return transact(async tx => {
       if (await tx.devTicketWriter.count({ where: { id: writer.id, pendingTurn: { not: null } } })) {
         throw new Error('Wait for the current T3 turn.')

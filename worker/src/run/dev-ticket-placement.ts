@@ -1,10 +1,8 @@
-import { readDevAgentCapacity, liveDevThreadStates, verifiedDevEnvironmentMachine } from '@nessie/executor-manage'
+import { readDevAgentCapacity, liveDevThreadStates } from '@nessie/executor-manage'
 import { devT3Connection, devT3ChoiceId } from '@nessie/mcp-manage'
 import { DevPlacementSchema } from '@nessie/schemas'
-import { authorizeDevThread, DevThreadDenied } from './dev-thread-authority.js'
-import { accountDecision, exhausted, monitorProvider, placementReading, requireAccount, ticketAccountObserver,
+import { accountDecision, exhausted, monitorProvider, placementReading, requireAccount, ticketAccountCapacity,
   type AccountReadings } from './dev-ticket-accounts.js'
-import { actorContextInTeam } from './pa-tools/access.js'
 import { matchingProjects, providersFor, verifyChoice, type Choice, type EquivalentAccount,
   type StartArgs, type TicketWorkspace } from './dev-ticket-workspace.js'
 import type { RunContext } from './execute/types.js'
@@ -42,9 +40,10 @@ export function betterPlaces<P extends { machine: Machine; active: number; other
 
 export { monitorProvider, exhausted } from './dev-ticket-accounts.js'
 
-export const verifyAccount = (route: TicketWorkspace, usage: AccountReadings) => (accounts: EquivalentAccount[]) =>
-  requireAccount(accountDecision(accounts, usage, a =>
-    exhausted(a.driver, route.quotaSources?.[a.instance] ?? a.instance, usage.readings)))
+export const verifyAccount = (route: TicketWorkspace, usage: AccountReadings & { all: AccountReadings['readings'] }) =>
+  (accounts: EquivalentAccount[]) =>
+    requireAccount(accountDecision(accounts, usage, a =>
+      exhausted(a.driver, route.quotaSources?.[a.instance] ?? a.instance, usage.readings, usage.all)))
 
 // Re-evaluate the selected route and other granted, equivalent checkouts. A
 // refusal tells the planner where to retry. Never silently reroute the request.
@@ -56,22 +55,8 @@ export async function planTicketLaunch(ctx: BuiltinToolRuntimeContext, input: St
   const placement = DevPlacementSchema.parse(await prisma.devTicketPlacement.findUnique({
     where: { taskId: input.taskId }, select: { platform: true, pinnedMachineId: true },
   }) ?? { platform: null, pinnedMachineId: null })
-  const candidates = []
-  for (const other of routes) {
-    if (other.repository.repositoryId !== route.repository.repositoryId
-      || other.repository.host !== route.repository.host || other.repository.base !== route.repository.base
-      || other.repository.repository !== route.repository.repository || recovering && other !== route) continue
-    try {
-      const auth = await authorizeDevThread(ctx, other.environmentId, input.taskId)
-      if (auth.env.machineId !== other.machineId || !auth.workId
-        || !await verifiedDevEnvironmentMachine(prisma, other, auth.env.instanceId, other.machineId)) continue
-      const { usage, observer } = await ticketAccountObserver(ctx, auth.env)
-      candidates.push({ auth, other, usage, observer })
-    } catch (error) { if (!(error instanceof DevThreadDenied)) throw error }
-  }
-  const machines = await readDevAgentCapacity(prisma, encryption, actorContextInTeam(ctx.actorContext, route.teamId),
-    ctx.agentId, new Date(), candidates.map(c => c.other.machineId), placement, candidates.map(c => c.observer))
-  const readings = candidates.flatMap(candidate => candidate.usage.readings)
+  const { candidates, machines, all: readings } = await ticketAccountCapacity(ctx, input.taskId, route,
+    routes, placement, recovering ? 'recover' : workflowReview ? 'focused' : 'choose')
   const places = []
   for (const candidate of candidates) {
     const { other } = candidate
