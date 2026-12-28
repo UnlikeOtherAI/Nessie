@@ -1,4 +1,4 @@
-import type { ExecutorT3Relay } from '@prisma/client'
+import type { ExecutorT3Relay, Prisma } from '@prisma/client'
 import { decodeExecutorT3LaneReply, T3_LANE_LIMITS } from '@nessie/schemas/t3-session'
 import { decryptExecutorCommandJson } from '../../executor-command-codec.js'
 import { lockExecutorConnection, requireDaemonExecutor } from '../../executor-daemon-proof.js'
@@ -6,7 +6,7 @@ import { requireT3 } from './validation.js'
 import { relayOperation, t3RelayKey, type T3BrokerDeps } from './exchange.js'
 import { requireT3LaneCorrelation } from './lane-codec.js'
 import { resolveT3OperationRouting } from './routing.js'
-import { eraseT3Attempt, retireT3Relay } from './retire.js'
+import { activeT3Relay, eraseT3Attempt, retireT3Relay } from './retire.js'
 import { lockT3BrokerAuthorities } from './authority.js'
 import { readT3FiniteTransfer, requireT3SameFiniteTransfer, validateT3FiniteFragment } from './fragment-store.js'
 
@@ -23,7 +23,8 @@ export async function readT3RelayFrame(deps: T3BrokerDeps, identity: ExecutorT3R
     const row = await tx.executorT3Relay.findUniqueOrThrow({ where: t3RelayKey(identity) })
     requireT3(executor.status === 'online' && executor.activeConnectionEpoch === row.connectionEpoch
       && executor.lastSeenAt && executor.lastSeenAt.getTime() > Date.now() - T3_LANE_LIMITS.leaseMs
-      && row.expiresAt > new Date() && ['queued', 'offered', 'responding'].includes(row.state), 'T3_LANE_CLOSED')
+      && row.expiresAt > new Date() && row.requestCiphertext
+      && ['queued', 'offered', 'responding'].includes(row.state), 'T3_LANE_CLOSED')
     // Finite retained reads never renew their original admission/catalog lease.
     // Polling is demand, not authority to prolong an expired descriptor.
     if (!row.responseCiphertext) return null
@@ -48,6 +49,15 @@ export async function readT3RelayFrame(deps: T3BrokerDeps, identity: ExecutorT3R
   })
 }
 
+async function retainLaunchReply(tx: Prisma.TransactionClient, row: ExecutorT3Relay) {
+  // Terminal states require both payloads to be erased. Leave the reply in
+  // place only for the original reader's authorized readback.
+  await tx.executorT3Relay.update({ where: t3RelayKey(row), data: {
+    acknowledgedOrdinal: row.responseOrdinal, requestCiphertext: null,
+  } })
+  await eraseT3Attempt(tx, row)
+}
+
 export async function acknowledgeT3RelayFrame(deps: T3BrokerDeps, identity: ExecutorT3Relay, ordinal: number,
   retainFinalLaunch = false) {
   await deps.prisma.$transaction(async tx => {
@@ -56,10 +66,12 @@ export async function acknowledgeT3RelayFrame(deps: T3BrokerDeps, identity: Exec
     requireT3(row.readerId === identity.readerId && row.responseOrdinal === ordinal, 'T3_LANE_CORRELATION')
     if (row.acknowledgedOrdinal === ordinal) return
     requireT3(row.state === 'responding', 'T3_LANE_CLOSED')
-    const retain = retainFinalLaunch && row.final && row.commandId && row.responseCiphertext
+    if (retainFinalLaunch && row.final && row.commandId && row.responseCiphertext) {
+      return retainLaunchReply(tx, row)
+    }
     await tx.executorT3Relay.update({ where: t3RelayKey(row), data: { acknowledgedOrdinal: ordinal,
-      ...(retain ? {} : { responseCiphertext: null, responseBytes: 0 }),
-      ...(row.final ? { state: 'complete', ...(retain ? {} : { requestCiphertext: null }) } : {}),
+      responseCiphertext: null, responseBytes: 0,
+      ...(row.final ? { state: 'complete', requestCiphertext: null } : {}),
     } })
     if (row.final) await eraseT3Attempt(tx, row)
   })
@@ -69,12 +81,9 @@ export async function cancelT3Relay(deps: T3BrokerDeps, identity: ExecutorT3Rela
   await deps.prisma.$transaction(async tx => {
     await lockExecutorConnection(tx, identity.executorId)
     const row = await tx.executorT3Relay.findUnique({ where: t3RelayKey(identity) })
-    if (!row || row.readerId !== identity.readerId || ['complete', 'cancelled', 'expired'].includes(row.state)) return
+    if (!row?.requestCiphertext || row.readerId !== identity.readerId) return
     if (retainFinalLaunch && row.state === 'responding' && row.commandId && row.final && row.responseCiphertext) {
-      await tx.executorT3Relay.update({ where: t3RelayKey(row), data: { state: 'complete',
-        acknowledgedOrdinal: row.responseOrdinal } })
-      await eraseT3Attempt(tx, row)
-      return
+      return retainLaunchReply(tx, row)
     }
     await retireT3Relay(tx, row)
   })
@@ -84,7 +93,7 @@ export async function cancelT3Relay(deps: T3BrokerDeps, identity: ExecutorT3Rela
  * demand without waiting for that consumer to resume the async generator.
  */
 export async function cancelT3Reader(deps: T3BrokerDeps, readerId: string) {
-  const rows = await deps.prisma.executorT3Relay.findMany({ where: { readerId,
-    state: { in: ['queued', 'offered', 'responding'] } }, take: T3_LANE_LIMITS.active })
+  const rows = await deps.prisma.executorT3Relay.findMany({ where: { readerId, ...activeT3Relay },
+    take: T3_LANE_LIMITS.active })
   for (const row of rows) await cancelT3Relay(deps, row)
 }

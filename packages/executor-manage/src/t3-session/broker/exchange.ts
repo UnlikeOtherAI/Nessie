@@ -13,7 +13,7 @@ import { lockT3BrokerAuthorities, type T3BrokerAuthorization } from './authority
 import { recordT3RuntimeAnnouncements, resolveT3OperationRouting } from './routing.js'
 import { recordT3InspectionRuntimeAnnouncements } from './inspection-routing.js'
 import { T3EnvironmentError } from '../authorization/errors.js'
-import { retireT3Relay } from './retire.js'
+import { activeT3Relay, retireT3Relay } from './retire.js'
 import { prepareT3CatalogOffer } from './catalog-offer.js'
 import { ExecutorError } from '../../executor-errors.js'
 import { prepareT3BrokerInspections, exchangeT3BrokerInspections } from './inspection-exchange.js'
@@ -57,7 +57,7 @@ export async function exchangeExecutorT3Operations(deps: T3BrokerDeps, input: un
         parsed.inspectionRuntimes ?? [], now)
     }, now)
   const candidates = await deps.prisma.executorT3Relay.findMany({ where: { executorId: parsed.executorId,
-    connectionEpoch: BigInt(parsed.connectionEpoch), expiresAt: { gt: now }, state: { in: ['queued', 'offered', 'responding'] },
+    connectionEpoch: BigInt(parsed.connectionEpoch), expiresAt: { gt: now }, ...activeT3Relay,
   }, orderBy: { createdAt: 'asc' }, take: T3_LANE_LIMITS.active })
   const prepared = new Map<string, Awaited<ReturnType<T3BrokerAuthorization['prepare']>>>()
   const deadline = AbortSignal.timeout(5_000)
@@ -101,7 +101,7 @@ export async function exchangeExecutorT3Operations(deps: T3BrokerDeps, input: un
       const key = { executorId: parsed.executorId,
         environmentId: frame.environmentId, correlationId: frame.correlationId }
       const row = await tx.executorT3Relay.findUnique({ where: t3RelayKey(key) })
-      if (!row || row.expiresAt <= new Date() || row.state === 'cancelled' || row.state === 'expired') {
+      if (!row?.requestCiphertext || row.expiresAt <= new Date()) {
         result.controls.push({ ...key, state: 'cancel', nextOrdinal: 0 })
         continue
       }
@@ -163,7 +163,7 @@ export async function exchangeExecutorT3Operations(deps: T3BrokerDeps, input: un
     const active = new Set(parsed.active.map(row => JSON.stringify([row.environmentId, row.correlationId])))
     for (const candidate of candidates) {
       const row = await tx.executorT3Relay.findUnique({ where: t3RelayKey(candidate) })
-      if (!row || row.expiresAt <= new Date() || !['queued', 'offered', 'responding'].includes(row.state)) continue
+      if (!row?.requestCiphertext || row.expiresAt <= new Date()) continue
       const authority = await consume(tx, row)
       if (!authority) continue
       if (row.state === 'responding' && !row.final && !active.has(JSON.stringify([row.environmentId, row.correlationId]))) {
@@ -200,7 +200,8 @@ export async function exchangeExecutorT3Operations(deps: T3BrokerDeps, input: un
       const row = await tx.executorT3Relay.findUnique({
         where: t3RelayKey({ ...target, executorId: parsed.executorId }),
       })
-      const current = row && row.expiresAt > new Date() && row.connectionEpoch === BigInt(parsed.connectionEpoch)
+      const current = row?.requestCiphertext && row.expiresAt > new Date()
+        && row.connectionEpoch === BigInt(parsed.connectionEpoch)
         && row.runtimeGeneration === target.runtimeGeneration && ['offered', 'responding'].includes(row.state)
       if (!current) result.controls.push({ ...target, state: 'cancel', nextOrdinal: 0 })
       else {
