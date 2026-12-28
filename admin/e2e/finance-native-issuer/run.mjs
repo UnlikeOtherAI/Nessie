@@ -91,6 +91,21 @@ try {
     try {
       await page.goto(base + '/e2e/finance-native-issuer/index.html?locale=' + locale)
       const input = page.getByRole('textbox', { name: copy.fields.legalName, exact: true }); await input.waitFor()
+      const control = (role, label) => page.getByRole(role, { name: label.replace('{{number}}', '1'), exact: true })
+      for (const group of [copy.registrations, copy.taxRegistrations]) {
+        await control('button', group.add).click()
+      }
+      await control('textbox', copy.registrations.scheme).fill('Company')
+      await control('textbox', copy.registrations.value).fill('12345678')
+      await control('textbox', copy.taxRegistrations.scheme).fill('VAT')
+      const taxNumber = control('textbox', copy.taxRegistrations.value)
+      await taxNumber.fill('GB999999973')
+      await control('button', copy.registrations.remove).click()
+      assert.equal(await control('textbox', copy.registrations.value).count(), 0)
+      assert.equal(await taxNumber.inputValue(), 'GB999999973')
+      await control('button', copy.taxRegistrations.remove).click()
+      assert.equal(await taxNumber.count(), 0)
+      assert.equal(await page.evaluate(() => window.__issuerFixture.writes.length), 0)
       await page.evaluate(() => { document.documentElement.style.zoom = '2' })
       await input.focus(); await page.keyboard.press('Tab')
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)

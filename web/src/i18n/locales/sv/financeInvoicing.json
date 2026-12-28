@@ -34,7 +34,7 @@
     "steps": [
       "Öppna <strong>Admin</strong> › <strong>Ekonomiinställningar</strong> › <strong>Utfärdare och numrering</strong>. Har teamet fler än ett företag väljer du det du ställer in under <strong>Företagsenhet</strong>.",
       "Om inget är sparat ännu kan du välja <strong>Fyll i från företagsenheten</strong> för att börja från enhetens post.",
-      "Under <strong>Företagsuppgifter</strong> skriver du det juridiska namnet, bolagsformen, adressen, registreringarna och de kontakt- och registeruppgifter som ska stå på dina dokument.",
+      "Under <strong>Företagsuppgifter</strong> skriver du det juridiska namnet, bolagsformen, adressen, organisationsnummer och skatteregistreringsnummer och de kontakt- och registeruppgifter som ska stå på dina dokument.",
       "Under <strong>Skatt och regler</strong> kontrollerar du landet, väljer valutan och registrerar momsregistreringen med de datum den gäller. Skriv bara in datum du kan visa. Ett okänt slutdatum och inget slutdatum är olika svar.",
       "Under <strong>Utseende och logotyp</strong> laddar du upp en PNG- eller JPEG-logotyp på högst 2 MiB, mellan 16 och 4 096 pixlar per sida. Välj placering och storlek, <strong>Fakturamall</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> eller <strong>Executive</strong>), pappersstorlek, accentfärg, fakturaspråk och vilka kolumner som ska visas. Om förhandsvisningen av logotypen inte laddas kan du försöka igen utan att ladda upp filen på nytt eller ändra fakturan.",
       "Under <strong>Bank- och betalningsuppgifter</strong> skriver du in kontot, betalningsinstruktioner, standard antal förfallodagar och standardbetalningsvillkor.",

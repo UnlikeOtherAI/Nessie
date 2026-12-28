@@ -82675,214 +82675,214 @@
         }
       }
     },
-    "financeNativeIssuer.registration.add": {
+    "financeNativeIssuer.registrations.add": {
       "extractionState": "manual",
       "localizations": {
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Přidat registraci"
+            "value": "Přidat firemní registraci"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Registrierung hinzufügen"
+            "value": "Unternehmensregistrierung hinzufügen"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add registration"
+            "value": "Add business registration"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add registration"
+            "value": "Add business registration"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Add registration"
+            "value": "Add business registration"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Añadir registro"
+            "value": "Añadir registro de la empresa"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajouter une immatriculation"
+            "value": "Ajouter une immatriculation de l’entreprise"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aggiungi registrazione"
+            "value": "Aggiungi registrazione aziendale"
           }
         }
       }
     },
-    "financeNativeIssuer.registration.remove": {
+    "financeNativeIssuer.registrations.remove": {
       "extractionState": "manual",
       "localizations": {
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odebrat registraci {{number}}"
+            "value": "Odebrat firemní registraci {{number}}"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Registrierung {{number}} entfernen"
+            "value": "Unternehmensregistrierung {{number}} entfernen"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remove registration {{number}}"
+            "value": "Remove business registration {{number}}"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remove registration {{number}}"
+            "value": "Remove business registration {{number}}"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remove registration {{number}}"
+            "value": "Remove business registration {{number}}"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quitar registro {{number}}"
+            "value": "Quitar registro de la empresa {{number}}"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Retirer l’immatriculation {{number}}"
+            "value": "Retirer l’immatriculation de l’entreprise {{number}}"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rimuovi registrazione {{number}}"
+            "value": "Rimuovi registrazione aziendale {{number}}"
           }
         }
       }
     },
-    "financeNativeIssuer.registration.scheme": {
+    "financeNativeIssuer.registrations.scheme": {
       "extractionState": "manual",
       "localizations": {
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Registrace {{number}} — typ"
+            "value": "Firemní registrace {{number}} — typ"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Registrierung {{number}} — Art"
+            "value": "Unternehmensregistrierung {{number}} — Art"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Registration {{number}} — type"
+            "value": "Business registration {{number}} — type"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Registration {{number}} — type"
+            "value": "Business registration {{number}} — type"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Registration {{number}} — type"
+            "value": "Business registration {{number}} — type"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Registro {{number}} — tipo"
+            "value": "Registro de la empresa {{number}} — tipo"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Immatriculation {{number}} — type"
+            "value": "Immatriculation de l’entreprise {{number}} — type"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Registrazione {{number}} — tipo"
+            "value": "Registrazione aziendale {{number}} — tipo"
           }
         }
       }
     },
-    "financeNativeIssuer.registration.value": {
+    "financeNativeIssuer.registrations.value": {
       "extractionState": "manual",
       "localizations": {
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Registrace {{number}} — číslo"
+            "value": "Firemní registrace {{number}} — číslo"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Registrierung {{number}} — Nummer"
+            "value": "Unternehmensregistrierung {{number}} — Nummer"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Registration {{number}} — number"
+            "value": "Business registration {{number}} — number"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Registration {{number}} — number"
+            "value": "Business registration {{number}} — number"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Registration {{number}} — number"
+            "value": "Business registration {{number}} — number"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Registro {{number}} — número"
+            "value": "Registro de la empresa {{number}} — número"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Immatriculation {{number}} — numéro"
+            "value": "Immatriculation de l’entreprise {{number}} — numéro"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Registrazione {{number}} — numero"
+            "value": "Registrazione aziendale {{number}} — numero"
           }
         }
       }
@@ -84526,6 +84526,218 @@
           "stringUnit": {
             "state": "translated",
             "value": "Imposte e regole"
+          }
+        }
+      }
+    },
+    "financeNativeIssuer.taxRegistrations.add": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přidat daňovou registraci"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steuerregistrierung hinzufügen"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add tax registration"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add tax registration"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add tax registration"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir registro fiscal"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter une immatriculation fiscale"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi registrazione fiscale"
+          }
+        }
+      }
+    },
+    "financeNativeIssuer.taxRegistrations.remove": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odebrat daňovou registraci {{number}}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steuerregistrierung {{number}} entfernen"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove tax registration {{number}}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove tax registration {{number}}"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove tax registration {{number}}"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar registro fiscal {{number}}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer l’immatriculation fiscale {{number}}"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimuovi registrazione fiscale {{number}}"
+          }
+        }
+      }
+    },
+    "financeNativeIssuer.taxRegistrations.scheme": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daňová registrace {{number}} — typ"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steuerregistrierung {{number}} — Art"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tax registration {{number}} — type"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tax registration {{number}} — type"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tax registration {{number}} — type"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registro fiscal {{number}} — tipo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Immatriculation fiscale {{number}} — type"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrazione fiscale {{number}} — tipo"
+          }
+        }
+      }
+    },
+    "financeNativeIssuer.taxRegistrations.value": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daňová registrace {{number}} — číslo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steuerregistrierung {{number}} — Nummer"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tax registration {{number}} — number"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tax registration {{number}} — number"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tax registration {{number}} — number"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registro fiscal {{number}} — número"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Immatriculation fiscale {{number}} — numéro"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrazione fiscale {{number}} — numero"
           }
         }
       }

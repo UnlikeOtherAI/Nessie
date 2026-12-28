@@ -34,7 +34,7 @@
     "steps": [
       "Obre <strong>Admin</strong> › <strong>Configuració de finances</strong> › <strong>Emissor i numeració</strong>. Si l’equip té més d’una empresa, tria la que estàs configurant sota <strong>Entitat empresarial</strong>.",
       "Si encara no hi ha res desat, pots triar <strong>Omple des de l’entitat empresarial</strong> per començar des del registre de l’entitat.",
-      "A <strong>Dades de l’empresa</strong>, escriu el nom legal, la forma jurídica, l’adreça, els registres i les dades de contacte i de registre que han d’aparèixer als teus documents.",
+      "A <strong>Dades de l’empresa</strong>, escriu el nom legal, la forma jurídica, l’adreça, els números de registre mercantil i fiscal i les dades de contacte i de registre que han d’aparèixer als teus documents.",
       "A <strong>Impostos i normes</strong>, comprova el país, tria la divisa i registra el registre d’IVA amb les dates en què és vàlid. Escriu només dates que puguis demostrar. Una data de fi desconeguda i una data de fi inexistent són respostes diferents.",
       "A <strong>Aparença i logotip</strong>, puja un logotip PNG o JPEG de fins a 2 MiB, entre 16 i 4.096 píxels per costat. Tria’n la ubicació i la mida, la <strong>Plantilla de factura</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> o <strong>Executiu</strong>), la mida del paper, el color d’accent, l’idioma de la factura i les columnes que es mostren. Si falla la previsualització del logotip, torna-ho a provar sense tornar a pujar el fitxer ni modificar la factura.",
       "A <strong>Dades bancàries i de pagament</strong>, escriu el compte, les instruccions de pagament, els dies de venciment per defecte i les condicions de pagament per defecte.",

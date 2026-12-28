@@ -34,7 +34,7 @@
     "steps": [
       "Otwórz <strong>Administracja</strong> › <strong>Ustawienia finansów</strong> › <strong>Wystawca i numeracja</strong>. Jeśli zespół ma więcej niż jedną firmę, wybierz tę, którą konfigurujesz, w polu <strong>Podmiot gospodarczy</strong>.",
       "Jeśli nic jeszcze nie zapisano, możesz wybrać <strong>Uzupełnij z podmiotu gospodarczego</strong>, aby zacząć od rekordu podmiotu.",
-      "W <strong>Dane firmy</strong> wpisz nazwę prawną, formę prawną, adres, rejestracje oraz dane kontaktowe i rejestrowe, które mają się pojawić na twoich dokumentach.",
+      "W <strong>Dane firmy</strong> wpisz nazwę prawną, formę prawną, adres, numery rejestracyjne firmy i numery identyfikacji podatkowej oraz dane kontaktowe i rejestrowe, które mają się pojawić na twoich dokumentach.",
       "W <strong>Podatki i zasady</strong> sprawdź kraj, wybierz walutę i wpisz rejestrację VAT wraz z datami, w których jest ważna. Wpisuj tylko daty, które możesz pokazać. Nieznana data końca i brak daty końca to różne odpowiedzi.",
       "W <strong>Wygląd i logo</strong> wgraj logo w PNG lub JPEG do 2 MiB, o bokach od 16 do 4096 pikseli. Wybierz jego położenie i rozmiar, <strong>Szablon faktury</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> albo <strong>Menedżerski</strong>), format papieru, kolor akcentu, język faktury i kolumny do pokazania. Jeśli podgląd logo się nie wczyta, spróbuj ponownie. Nie musisz ponownie przesyłać pliku, a faktura pozostanie bez zmian.",
       "W <strong>Dane bankowe i płatności</strong> wpisz konto, instrukcje płatności, domyślną liczbę dni do płatności i domyślne warunki płatności.",

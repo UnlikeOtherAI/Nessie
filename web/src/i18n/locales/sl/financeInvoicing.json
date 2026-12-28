@@ -34,7 +34,7 @@
     "steps": [
       "Odprite <strong>Admin</strong> › <strong>Finančne nastavitve</strong> › <strong>Izdajatelj in številčenje</strong>. Če ima ekipa več podjetij, pod <strong>Poslovni subjekt</strong> izberite tisto, ki ga nastavljate.",
       "Če še nič ni shranjeno, lahko izberete <strong>Predizpolni iz poslovnega subjekta</strong> in začnete z zapisom subjekta.",
-      "Pod <strong>Podatki o podjetju</strong> vnesite uradni naziv, pravno obliko, naslov, registracije ter kontaktne in registrske podatke, ki morajo biti na vaših dokumentih.",
+      "Pod <strong>Podatki o podjetju</strong> vnesite uradni naziv, pravno obliko, naslov, registrske in davčne številke podjetja ter kontaktne in registrske podatke, ki morajo biti na vaših dokumentih.",
       "Pod <strong>Davki in pravila</strong> preverite državo, izberite valuto in vnesite registracijo za DDV z datumi, v katerih velja. Vnesite samo datume, ki jih lahko dokažete. Neznan končni datum in brez končnega datuma sta različna odgovora.",
       "Pod <strong>Videz in logotip</strong> naložite logotip v PNG ali JPEG, velik do 2 MiB, s stranico med 16 in 4.096 slikovnimi pikami. Izberite njegov položaj in velikost, <strong>Predlogo računa</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> ali <strong>Poslovni</strong>), format papirja, barvo poudarka, jezik računa in stolpce, ki se prikažejo. Če se predogled logotipa ne naloži, poskusite znova. Datoteke vam ni treba znova naložiti, račun pa ostane nespremenjen.",
       "Pod <strong>Bančni in plačilni podatki</strong> vnesite račun, navodila za plačilo, privzeto število dni do zapadlosti in privzete plačilne pogoje.",

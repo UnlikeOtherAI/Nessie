@@ -34,7 +34,7 @@
     "steps": [
       "Otvorte <strong>Admin</strong> › <strong>Nastavenia financií</strong> › <strong>Vystavovateľ a číslovanie</strong>. Ak má tím viac firiem, v časti <strong>Obchodný subjekt</strong> vyberte tú, ktorú nastavujete.",
       "Ak zatiaľ nič nie je uložené, môžete zvoliť <strong>Predvyplniť z obchodného subjektu</strong> a začať zo záznamu subjektu.",
-      "V časti <strong>Údaje o firme</strong> zadajte úradný názov, právnu formu, adresu, registrácie a kontaktné a registračné údaje, ktoré musia byť na vašich dokumentoch.",
+      "V časti <strong>Údaje o firme</strong> zadajte úradný názov, právnu formu, adresu, čísla firemných a daňových registrácií a kontaktné a registračné údaje, ktoré musia byť na vašich dokumentoch.",
       "V časti <strong>Daň a pravidlá</strong> skontrolujte krajinu, zvoľte menu a zaznamenajte registráciu DPH s dátumami, v ktorých platí. Zadávajte iba dátumy, ktoré viete preukázať. Neznámy dátum konca a žiadny dátum konca sú rozdielne odpovede.",
       "V časti <strong>Vzhľad a logo</strong> nahrajte logo vo formáte PNG alebo JPEG do 2 MiB, s rozmerom strany od 16 do 4 096 pixelov. Zvoľte jeho umiestnenie a veľkosť, <strong>Šablónu faktúry</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> alebo <strong>Executive</strong>), veľkosť papiera, zvýrazňujúcu farbu, jazyk faktúry a stĺpce, ktoré sa majú zobraziť. Ak sa ukážka loga nenačíta, skúste to znova. Súbor nemusíte znova nahrať a faktúra sa nezmení.",
       "V časti <strong>Bankové a platobné údaje</strong> zadajte účet, pokyny na platbu, predvolený počet dní splatnosti a predvolené platobné podmienky.",

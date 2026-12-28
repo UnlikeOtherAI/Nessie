@@ -17,11 +17,17 @@
   "retainedUnsupported": "Saved value (unsupported)",
   "invalidField": "Check this value and its required format.",
   "remove": "Remove",
-  "registration": {
-    "scheme": "Registration {{number}} — type",
-    "value": "Registration {{number}} — number",
-    "remove": "Remove registration {{number}}",
-    "add": "Add registration"
+  "registrations": {
+    "scheme": "Business registration {{number}} — type",
+    "value": "Business registration {{number}} — number",
+    "remove": "Remove business registration {{number}}",
+    "add": "Add business registration"
+  },
+  "taxRegistrations": {
+    "scheme": "Tax registration {{number}} — type",
+    "value": "Tax registration {{number}} — number",
+    "remove": "Remove tax registration {{number}}",
+    "add": "Add tax registration"
   },
   "fields": {
     "legalName": "Legal business name",

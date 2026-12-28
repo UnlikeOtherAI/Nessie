@@ -34,7 +34,7 @@
     "steps": [
       "Buka <strong>Admin</strong> › <strong>Pengaturan keuangan</strong> › <strong>Penerbit dan penomoran</strong>. Jika tim memiliki lebih dari satu usaha, pilih usaha yang sedang Anda atur di bawah <strong>Entitas bisnis</strong>.",
       "Jika belum ada yang disimpan, Anda dapat memilih <strong>Isi dari entitas bisnis</strong> untuk memulai dari catatan entitas.",
-      "Di <strong>Detail bisnis</strong>, isi nama resmi, bentuk badan hukum, alamat, registrasi, serta detail kontak dan register yang harus tampil di dokumen Anda.",
+      "Di <strong>Detail bisnis</strong>, isi nama resmi, bentuk badan hukum, alamat, nomor registrasi usaha dan pajak, serta detail kontak dan register yang harus tampil di dokumen Anda.",
       "Di <strong>Pajak dan aturan</strong>, periksa negaranya, pilih mata uangnya, dan catat registrasi PPN beserta tanggal berlakunya. Isi hanya tanggal yang dapat Anda tunjukkan. Tanggal akhir yang tidak diketahui dan tidak ada tanggal akhir adalah dua jawaban yang berbeda.",
       "Di <strong>Tampilan & logo</strong>, unggah logo PNG atau JPEG hingga 2 MiB, dengan sisi antara 16 dan 4.096 piksel. Pilih posisi dan ukurannya, <strong>Templat faktur</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong>, atau <strong>Eksekutif</strong>), ukuran kertas, warna aksen, bahasa faktur, dan kolom yang ditampilkan. Jika pratinjau logo gagal dimuat, coba lagi tanpa mengunggah ulang berkas atau mengubah faktur.",
       "Di bawah <strong>Detail bank dan pembayaran</strong>, isi rekening, instruksi pembayaran, jumlah hari jatuh tempo default, dan syarat pembayaran default.",
