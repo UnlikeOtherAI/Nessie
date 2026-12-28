@@ -329,13 +329,6 @@ const answer = (url: string, init?: RequestInit): unknown => {
       snapshot.capturedAt = new Date(Date.now() - 120_000).toISOString()
       snapshot.os = 'windows'
     }
-    if (snapshot?.ci && params.get('ci') === 'clear') snapshot.ci.pullRequests = []
-    if (snapshot?.ci && params.get('ci') === 'truncated') snapshot.ci.truncated = true
-    if (snapshot?.ci && ['signed_out', 'unavailable'].includes(params.get('ci') ?? '') && id === STUDIO) {
-      snapshot.ci.status = params.get('ci') as 'signed_out' | 'unavailable'
-      snapshot.ci.pullRequests = []
-    }
-    if (snapshot?.ci && params.get('ci') === 'signed_out') snapshot.ci.pullRequests = []
     if (snapshot && params.get('accounts') === 'incomplete') snapshot.subscriptionsIncomplete = true
     if (snapshot && params.get('providerFailure')) snapshot.subscriptions = snapshot.subscriptions.map(subscription =>
       subscription.provider === params.get('providerFailure') ? { ...subscription, windows: [], status: 'signed_out' } : subscription)
