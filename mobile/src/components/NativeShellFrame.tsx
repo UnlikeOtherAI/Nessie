@@ -159,10 +159,9 @@ export const NativeShellFrame = ({
 
       {showTabs && !family && IS_ANDROID && !tabsOnSide && !androidKeyboardOpen ? (
         <AndroidDock navigationState={navigationState} bottom={insets.bottom}
-          palette={{ rail: chromeSurface, railInk: inactive, accent: dockAccent, onAccent: nativeReadableForeground(
-            dockAccent, phoneOnAccent,
-            nativeReadableForeground(phoneHeaderSurface, theme.phoneHeaderText, theme.phoneText),
-          ) }}
+          palette={{ rail: t3Paper ? header : chromeSurface, railInk: inactive, accent: dockAccent,
+            onAccent: nativeReadableForeground(dockAccent, phoneOnAccent,
+              nativeReadableForeground(phoneHeaderSurface, theme.phoneHeaderText, theme.phoneText)) }}
           onIndexChange={onIndexChange} onMore={onMore} />
       ) : null}
 
