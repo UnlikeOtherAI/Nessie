@@ -99,7 +99,7 @@ The sweep checks that fingerprint, merge, grants and idle state again before dis
 access, sends no input and never counts as a settlement receipt. An ordinary read-only pin remains insufficient
 for a private follow-up. A changed turn needs a fresh decision.
 
-An external receipt records a past observation. Recheck the copy and branch for later work.
+An external receipt records a past observation. Recheck copy and branch for later work.
 
 ## Session access and waiting sessions
 
