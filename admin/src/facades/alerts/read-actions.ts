@@ -8,10 +8,11 @@ export const useAlertReadActions = (rows: readonly UserAlertRecord[]) => {
   const { t } = useTranslation('inbox')
   const summary = useAttentionSummary()
   const unreadCount = summary.isSuccess ? summary.data.unreadCount : 0
-  const mark = useMarkAlertsRead((error) => {
+  const onError = (error: Error) => {
     claimError(error)
     notifyMutationError(t('alerts.markReadFailed'))
-  })
+  }
+  const mark = useMarkAlertsRead(onError)
   const canMarkAll = !mark.isPending && (unreadCount > 0 || rows.some((row) => row.readAt === null))
   return {
     canMarkAll,

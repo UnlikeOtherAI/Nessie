@@ -19,6 +19,7 @@ import {
   type UserAlertRecord,
 } from '../../facades/alerts/hooks'
 import { useAlertReadActions } from '../../facades/alerts/read-actions'
+import { formErrorMessage } from '../../facades/forms/form-errors'
 import { useAcceptTeamInvitation } from '../../facades/team/invitations'
 
 const DROPDOWN_ALERT_COUNT = 8
@@ -143,7 +144,7 @@ export const AlertsBell = ({ buttonClassName = 'admin-topbar-btn' }: AlertsBellP
               && acceptInvitation.variables?.inviteId === invite?.inviteId
             const acceptError = acceptInvitation.isError
               && acceptInvitation.variables?.inviteId === invite?.inviteId
-              ? acceptInvitation.error.message
+              ? formErrorMessage(acceptInvitation.error, t('alerts.acceptFailed'))
               : null
             return (
               <AlertRow
