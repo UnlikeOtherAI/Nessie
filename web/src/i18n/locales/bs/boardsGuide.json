@@ -95,7 +95,7 @@
       "Izaberite <strong>Kreiraj zadatak</strong>. Tiket se pojavljuje u prvoj koloni table. Otvorite tiket da popunite prilagođena polja ili ga premjestite u drugu kolonu."
     ],
     "after": [
-      "Ako zatvorite dijalog prije nego što kreirate tiket, vaš nacrt se čuva za sljedeći put. Ako Nessie ne može potvrditi da je tiket kreiran, provjerite tablu prije novog pokušaja da ne napravite duplikat. Ako se tabla promijeni, ponovo izaberite oznake, tip i ep.",
+      "Ako zatvorite dijalog prije nego što kreirate tiket, vaš nacrt se čuva za sljedeći put. Dok Nessie kreira tiket, ne možete uređivati ni zatvoriti nacrt. Ako Nessie ne može potvrditi da je tiket kreiran, provjerite tablu prije novog pokušaja da ne napravite duplikat. Ako se tabla promijeni, ponovo izaberite oznake, tip i ep.",
       "Na webu se izmjene tiketa spremaju automatski. Ako spremanje ne uspije, odaberite <strong>Pokušaj ponovo</strong> prije nego što zatvorite tiket, čak i ako je drugo polje spremljeno."
     ]
   },

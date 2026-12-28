@@ -28,8 +28,15 @@ const FREE = 'e2000000-0000-4000-8000-000000000001'
 
 const open = async (context, scenario) => {
   const page = await context.newPage()
+  await page.addInitScript(() => {
+    localStorage.setItem('epic-proof:other-draft', 'kept')
+    sessionStorage.setItem('epic-proof:other-tab-state', 'kept')
+  })
   await page.goto(`${ADMIN_URL}/e2e/task-dialog/epics.html?scenario=${scenario}`)
   await page.locator('[data-ready="true"]').waitFor()
+  assert.deepEqual(await page.evaluate(() => [
+    localStorage.getItem('epic-proof:other-draft'), sessionStorage.getItem('epic-proof:other-tab-state'),
+  ]), ['kept', 'kept'])
   return page
 }
 
@@ -167,21 +174,46 @@ const epicProofs = async ({ context, settled, shot, width }) => {
 
 const unconfirmedCreate = async (context) => {
   for (const receipt of ['lost', 'incomplete']) {
-    const page = await open(context, `epic&create=${receipt}`)
+    const page = await open(context, `epic&create=${receipt}&holdCreate`)
     const section = page.locator('[data-task-epic-children]')
     const add = section.getByRole('button', { name: 'Add ticket' })
     await section.getByText('Tickets in this epic · 12 of 30 done').waitFor()
     await add.click()
     const create = page.getByRole('dialog', { name: 'New task' })
     const title = create.getByRole('textbox', { name: 'Title' })
+    const excerpt = create.getByRole('textbox', { name: 'Excerpt' })
+    const deadline = create.getByLabel('Deadline')
+    const urgent = create.getByRole('radio', { name: 'Urgent' })
+    const picker = create.getByRole('button', { name: 'Priority', exact: true })
+    const priority = urgent.or(picker)
+    const selected = urgent.and(create.locator('[aria-checked="true"]')).or(picker.filter({ hasText: 'Urgent' }))
+    const close = create.locator('form').getByRole('button', { name: 'Close', exact: true })
+    const submit = create.getByRole('button', { name: 'Create task' })
     const name = `Check ${receipt} receipt`
     await title.fill(name)
-    await create.getByRole('button', { name: 'Create task' }).click()
+    await excerpt.fill('Confirm the original request.')
+    await deadline.fill('2027-01-28')
+    if (await picker.isVisible()) {
+      await picker.click()
+      await page.getByRole('option', { name: 'Urgent' }).click()
+    } else await urgent.click()
+    await selected.waitFor()
+    await submit.click()
+    await page.waitForFunction(() => window.epicsFixture.createPending)
+    await create.locator('button[type="submit"]:disabled').waitFor()
+    for (const control of [title, excerpt, deadline, priority, close, submit]) assert.ok(await control.isDisabled())
+    await page.keyboard.press('Escape')
+    assert.ok(await create.isVisible())
+    await page.evaluate(() => window.epicsFixture.releaseCreate())
     await create.getByRole('alert').filter({
       hasText: 'We couldn’t confirm whether the ticket was created. Check the board before trying again.',
     }).waitFor()
+    for (const control of [title, excerpt, deadline, priority, close, submit]) assert.ok(await control.isEnabled())
     assert.equal(await title.inputValue(), name)
-    await create.locator('form').getByRole('button', { name: 'Close', exact: true }).click()
+    assert.equal(await excerpt.inputValue(), 'Confirm the original request.')
+    assert.equal(await deadline.inputValue(), '2027-01-28')
+    await selected.waitFor()
+    await close.click()
     await section.getByText('Tickets in this epic · 12 of 31 done').waitFor()
     await section.getByRole('button', { name: 'Show more tickets' }).click()
     await section.getByText(name, { exact: true }).waitFor()
@@ -193,9 +225,14 @@ const unconfirmedCreate = async (context) => {
     await add.click()
     await create.locator('[data-task-epic-field] [data-task-epic-value]').getByText('Payments revamp').waitFor()
     assert.equal(await title.inputValue(), name, 'leaving to check the epic preserved the draft')
+    assert.equal(await excerpt.inputValue(), 'Confirm the original request.')
+    assert.equal(await deadline.inputValue(), '2027-01-28')
+    await selected.waitFor()
     const posts = await page.evaluate(() => window.epicsFixture.calls.filter(call =>
       call.method === 'POST' && call.path === '/api/v1/tasks'))
     assert.deepEqual(posts.map(({ body }) => [body.parentTaskId, body.title]), [[EPIC, name]])
+    assert.equal(posts[0].body.purpose, 'Confirm the original request.')
+    assert.equal(posts[0].body.priority, 'urgent')
     await page.close()
   }
 }

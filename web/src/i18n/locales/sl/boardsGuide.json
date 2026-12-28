@@ -95,7 +95,7 @@
       "Izberite <strong>Ustvari nalogo</strong>. Naloga se pojavi v prvem stolpcu table. Odprite nalogo, da izpolnite polja po meri ali jo premaknete v drug stolpec."
     ],
     "after": [
-      "Če zaprete pogovorno okno, preden ustvarite nalogo, vaš osnutek shranjen za naslednjič. Če Nessie ne more potrditi, ali je bila naloga ustvarjena, pred ponovnim poskusom preverite tablo, da ne ustvarite dvojnika. Če se tabla spremeni, znova izberite oznake, vrsto in epik.",
+      "Če zaprete pogovorno okno, preden ustvarite nalogo, vaš osnutek shranjen za naslednjič. Medtem ko Nessie ustvarja nalogo, osnutka ne morete urejati ali zapreti. Če Nessie ne more potrditi, ali je bila naloga ustvarjena, pred ponovnim poskusom preverite tablo, da ne ustvarite dvojnika. Če se tabla spremeni, znova izberite oznake, vrsto in epik.",
       "V spletni različici se spremembe naloge shranijo samodejno. Če se sprememba ne shrani, pred zapiranjem naloge izberite <strong>Poskusi znova</strong>, tudi če se je drugo polje shranilo."
     ]
   },

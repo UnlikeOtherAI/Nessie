@@ -95,7 +95,7 @@
       "Velg <strong>Opprett oppgave</strong>. Saken vises i tavlens første kolonne. Åpne saken for å fylle ut egendefinerte felt eller flytte saken til en annen kolonne."
     ],
     "after": [
-      "Hvis du lukker dialogen før du oppretter saken, lagres utkastet ditt til neste gang. Hvis Nessie ikke kan bekrefte at saken ble opprettet, bør du sjekke tavlen før du prøver igjen, slik at du unngår duplikater. Hvis tavlen endres, velger du etiketter, type og epic på nytt.",
+      "Hvis du lukker dialogen før du oppretter saken, lagres utkastet ditt til neste gang. Mens Nessie oppretter saken, kan du ikke redigere eller lukke utkastet. Hvis Nessie ikke kan bekrefte at saken ble opprettet, bør du sjekke tavlen før du prøver igjen, slik at du unngår duplikater. Hvis tavlen endres, velger du etiketter, type og epic på nytt.",
       "På nettet lagres endringer i saken automatisk. Hvis en endring ikke lagres, velger du <strong>Prøv igjen</strong> før du lukker saken, selv om et annet felt ble lagret."
     ]
   },

@@ -10,12 +10,15 @@ import {
 } from '@nessie/schemas'
 
 import { TaskDialog } from '../../src/components/features/projects/kanban/TaskDialog'
-import { initializeLocalization, LANGUAGE_STORAGE_KEY } from '../../src/i18n/i18n'
+import { taskCreateDraftScope } from '../../src/components/features/projects/kanban/task-dialog-draft'
+import { draftKey } from '../../src/hooks/useDraft'
+import { removeStored } from '../../src/lib/draft-storage'
 import { activateTeamContent } from '../../src/lib/team-content-context'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
 import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
 import '../../src/styles.css'
+import { loadEnglishCatalogues } from '../support/english-catalogues'
 import { taskTypeFixture } from './task-types'
 
 /**
@@ -33,13 +36,6 @@ import { taskTypeFixture } from './task-types'
 
 const params = new URLSearchParams(location.search)
 const scenario = params.get('scenario') ?? 'epic'
-try {
-  window.localStorage.clear()
-  window.sessionStorage.clear()
-  window.localStorage.setItem(LANGUAGE_STORAGE_KEY, 'en-GB')
-} catch {
-  // A draft left by a previous run would change what the dialog shows.
-}
 
 const ORG = '10000000-0000-4000-8000-000000000001'
 const PROJECT = '10000000-0000-4000-8000-000000000002'
@@ -158,6 +154,7 @@ const search = (url: URL) => {
 
 const calls: { body?: unknown; method: string; path: string }[] = []
 let releaseSearch: (() => void) | undefined
+let releaseCreate: (() => void) | undefined
 let retrySearch = params.get('retrySearch')
 Object.assign(window, { epicsFixture: { calls } })
 
@@ -275,6 +272,7 @@ const write = async (method: string, path: string, body?: Record<string, unknown
       String(body?.title), 'Feature', { parentTaskId: (body?.parentTaskId ?? null) as TaskRecord['parentTaskId'] })
     tickets = [...tickets, created]
     // The server saved it, but the response was lost or arrived without an id.
+    if (params.has('holdCreate')) await new Promise<void>((resolve) => { releaseCreate = resolve })
     if (params.get('create') === 'lost') throw new ApiClientError('Response lost', 'UNAVAILABLE', 503)
     if (params.get('create') === 'incomplete') return { title: created.title }
     return created
@@ -329,6 +327,8 @@ const TicketHost = () => {
         releaseSearch: () => { releaseSearch?.(); releaseSearch = undefined },
         get dependencyPending() { return Boolean(releaseDependency) },
         releaseDependency: () => { releaseDependency?.(); releaseDependency = undefined },
+        get createPending() { return Boolean(releaseCreate) },
+        releaseCreate: () => { releaseCreate?.(); releaseCreate = undefined },
       },
     })
   }, [current.search, navigate])
@@ -355,7 +355,9 @@ const me = MeResponseSchema.parse({
 })
 const session = { token: 'isolated-epic', me, sessionState: 'authenticated' } as AuthSessionContextValue
 activateTeamContent({ apiOrigin: location.origin, userId: PERSON, organizationId: ORG, teamId: TEAM })
-await initializeLocalization()
+const draft = draftKey('task', taskCreateDraftScope({ parentTaskId: EPIC }))
+if (draft) removeStored(draft)
+await loadEnglishCatalogues()
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
     <AuthSessionContext.Provider value={session}>

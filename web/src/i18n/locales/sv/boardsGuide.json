@@ -95,7 +95,7 @@
       "Välj <strong>Skapa uppgift</strong>. Ärendet visas i tavlans första kolumn. Öppna ärendet för att fylla i egna fält eller flytta det till en annan kolumn."
     ],
     "after": [
-      "Om du stänger dialogen innan du skapar ärendet sparas ditt utkast till nästa gång. Om Nessie inte kan bekräfta att ärendet har skapats kontrollerar du tavlan innan du försöker igen för att undvika dubbletter. Om tavlan ändras väljer du etiketter, typ och epic på nytt.",
+      "Om du stänger dialogen innan du skapar ärendet sparas ditt utkast till nästa gång. Medan Nessie skapar ärendet kan du inte redigera eller stänga utkastet. Om Nessie inte kan bekräfta att ärendet har skapats kontrollerar du tavlan innan du försöker igen för att undvika dubbletter. Om tavlan ändras väljer du etiketter, typ och epic på nytt.",
       "På webben sparas ändringar i ärendet automatiskt. Om en ändring inte sparas väljer du <strong>Försök igen</strong> innan du stänger ärendet, även om ett annat fält har sparats."
     ]
   },

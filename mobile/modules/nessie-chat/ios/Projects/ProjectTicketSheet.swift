@@ -62,6 +62,7 @@ struct ProjectTicketSheet: View {
   }
 
   private var held: ChatValue { store.held }
+  private var submittingDraft: Bool { store.isCreate && store.writing }
   private var trimmedTitle: String { title.trimmingCharacters(in: .whitespacesAndNewlines) }
   private var canSave: Bool {
     store.editable && !trimmedTitle.isEmpty && !store.writing && !(store.isCreate && !store.loaded)
@@ -90,7 +91,7 @@ struct ProjectTicketSheet: View {
       } else if !store.loaded {
         NessieSpinner()
       } else {
-        fields
+        fields.disabled(submittingDraft)
       }
     }
     .task {
@@ -215,12 +216,12 @@ struct ProjectTicketSheet: View {
     }
     .nessiePageMargin()
 
-    if store.editable {
+    if store.editable && !submittingDraft {
       NessieRichTextEditor(projectsText("taskDescription.title"), text: $detail, labels: .reach)
         .nessieAppearance(palette)
         .accessibilityIdentifier("nessie.native.ticket.description")
         .nessiePageMargin()
-    } else if held["detail"].text.isEmpty {
+    } else if detail.isEmpty {
       NessieListRow(ticketsText("taskDescription.empty"), leading: .icon(.document))
         .padding(.horizontal, NessieSpace.s16)
     } else {
@@ -391,7 +392,8 @@ struct ProjectTicketSheet: View {
   /// The words as they stand go first, so neither closing nor following a link loses what was typed. An
   /// emptied title is held, and the ticket keeps its own.
   private func leave(_ then: @escaping () -> Void) {
-    guard !leaving else { return }
+    // A failed creation must stay open with the draft and its refusal.
+    guard !leaving, !submittingDraft else { return }
     leaving = true
     Task {
       defer { leaving = false }
