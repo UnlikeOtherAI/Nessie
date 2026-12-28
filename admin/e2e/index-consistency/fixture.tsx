@@ -1,4 +1,5 @@
 import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import { ChannelRecordSchema } from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
@@ -83,6 +84,7 @@ let failWrite = true
 let activation = 0
 let openCount = 0
 let failActivity = state === 'retry'
+let failDirectory = params.get('directory') === 'retry'
 let refuseMark = params.get('refuseMark') === '1'
 const page = (path: string) => {
   calls.push({ method: 'GET', path })
@@ -122,6 +124,19 @@ const page = (path: string) => {
 const client = {
   getPage: async (path: string) => page(path),
   get: async (path: string) => {
+    if (surface === 'threads' && params.get('directory') === 'retry' && path === '/api/v1/messaging/channels') {
+      calls.push({ method: 'GET', path })
+      if (failDirectory) {
+        failDirectory = false
+        throw new ApiClientError('Unavailable', 'UNAVAILABLE', 503)
+      }
+      return [ChannelRecordSchema.parse({
+        id: id(500), defaultThreadId: id(100), label: 'Design', type: 'standard', visibility: 'public',
+        organizationId: id(999), teamId: id(998), projectId: id(700), projectName: 'Project', teamName: 'Team',
+        viewerCanPost: true, viewerCanManage: true, viewerCanManageAgents: true, viewerIsMember: true,
+        createdAt: stamp, updatedAt: stamp,
+      })]
+    }
     if (path.startsWith('/api/v1/comms/hubspot-sync/') && path.includes('/schema?')) return {
       groups: [{ group: 'contacts', deepcrm: [], hubspot: [], errorCode: null }],
     }

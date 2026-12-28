@@ -133,7 +133,8 @@ internal fun ThreadsPage(session: PageSession) {
     val read = feed.listRead
     val rows = feed.page.items
     val unreadTotal = feed.page.count
-    val directory = rememberThreadInboxDirectory(session, actions.version)
+    var directoryRetry by remember(session.route.owner) { mutableIntStateOf(0) }
+    val directory = rememberThreadInboxDirectory(session, actions.version, directoryRetry)
     PageList(session, t("Threads"), actions, read, t("Unread messages could not load"), controls = {
         NessieChipStrip {
             NessieChip(t("Only unread replies"), isSelected = unread, onClick = {
@@ -148,6 +149,10 @@ internal fun ThreadsPage(session: PageSession) {
             })
         }
     }) {
+        if (directory.channelsFailed && rows.isNotEmpty() && !read.failed) item {
+            NessieErrorState(t("Channels could not load"), layout = NessieStateLayout.Inline,
+                onRetry = { directoryRetry++ })
+        }
         if (read.value != null && rows.isEmpty()) item {
             NessieEmptyState(t(if (unread) "No unread threads" else "No thread activity yet"))
         }

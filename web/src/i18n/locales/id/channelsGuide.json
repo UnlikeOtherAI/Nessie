@@ -96,6 +96,7 @@
     "items": [
       "Anda mengikuti sebuah utas setelah menulis pesan pertamanya, membalas, atau disebut di dalamnya.",
       "Untuk melihat utas Anda bersama-sama, buka <strong>Kotak Masuk</strong> lalu <strong>Utas</strong>. Anda dapat menampilkan <strong>Hanya yang belum dibaca</strong>, menekan <strong>Tandai semua sebagai sudah dibaca</strong> atau <strong>Tandai sudah dibaca</strong>, dan menekan <strong>Buka utas</strong>. Jika utas gagal dimuat, Anda dapat mencoba lagi tanpa meninggalkan halaman. Pilih jumlah balasan sebelumnya untuk membuka seluruh utas. Di iOS dan Android, jika Anda membaca semua balasan di perangkat lain, daftar utas yang belum dibaca akan kosong saat diperbarui.",
+      "Jika utas terlihat tetapi saluran gagal dimuat, pilih Coba lagi di atas daftar. Kotak balasan akan muncul kembali di tempat Anda diizinkan membalas.",
       "Utas hanya memiliki satu tingkat. Jika pesan pertama dihapus, balasannya tetap ada tetapi tidak ada yang dapat menambahkan balasan lagi. Untuk membalas di utas kerja tiket, Anda perlu izin untuk mengedit papan tempat tiket itu berada."
     ]
   },

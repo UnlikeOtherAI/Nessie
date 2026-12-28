@@ -96,6 +96,7 @@
     "items": [
       "Vous suivez un fil dès que vous y avez écrit le premier message, répondu ou été mentionné.",
       "Pour voir vos fils ensemble, ouvrez <strong>Boîte de réception</strong> puis <strong>Fils</strong>. Vous pouvez afficher <strong>Non lus uniquement</strong>, appuyer sur <strong>Tout marquer comme lu</strong> ou <strong>Marquer comme lu</strong>, et appuyer sur <strong>Ouvrir le fil</strong>. Si un fil ne se charge pas, vous pouvez réessayer sans quitter la page. Sélectionnez le nombre de réponses précédentes pour ouvrir le fil complet. Sur iOS et Android, si vous lisez toutes les réponses sur un autre appareil, la liste des fils non lus se vide lorsqu’elle s’actualise.",
+      "Si les fils s’affichent mais que les canaux ne se sont pas chargés, choisissez « Réessayer » au-dessus de la liste. Les champs de réponse réapparaîtront là où vous pouvez répondre.",
       "Les fils ne comportent qu’un niveau de réponses. Si le premier message est supprimé, les réponses restent, mais personne ne peut en ajouter. Pour répondre dans le fil de travail d’un ticket, vous devez avoir le droit de modifier son tableau."
     ]
   },
