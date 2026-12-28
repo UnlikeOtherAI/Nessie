@@ -8,6 +8,13 @@ Public submissions are managed in **Admin → Agent Store review**. The agents
 Nessie itself offers on the store's shelf are [agent templates](agent-templates.md),
 which a platform superuser edits and publishes on their own page.
 
+The review queue is the parent of a submission. Header Back pops the
+previous queue entry, keeping **Decided** or **Waiting**, even when a
+submission has disappeared. A direct submission link with no previous
+queue or status returns to **Waiting**. Posting a decision also returns
+to **Waiting**. Exercise the shell ledger at both widths with
+`AGENT_STORE_STEPS=review` and `test:e2e:agent-store`.
+
 If Browse fails, Retry requests the same audience, category and search.
 Keep the chosen category selectable even when the response has no counts.
 Do not present a previous filter's results as the answer to a failed read.

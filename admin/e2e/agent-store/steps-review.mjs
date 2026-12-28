@@ -15,6 +15,14 @@ const STATUSES = ['Waiting', 'Decided']
 const SECTIONS = ['About', "What's inside", 'Checks']
 const row = (index) => `listing-item-c0000000-0000-4000-8000-${String(index).padStart(12, '0')}`
 
+const backToReview = async (page, status) => {
+  await page.getByTestId('agent-store-submission-page')
+    .getByRole('button', { name: 'Agent Store review', exact: true }).click()
+  await page.getByTestId(`review-queue-${status}`).waitFor()
+  assert.equal(await address(page), status === 'decided' ? `${QUEUE}?status=decided` : QUEUE)
+  assert.deepEqual(await reviewDecisions(page), [], 'going back never decides a submission')
+}
+
 export const reviewSteps = async (context, viewport) => {
   const before = process.argv.includes('--before')
   // Anybody else is told who reviews; no queue is drawn for them.
@@ -46,6 +54,15 @@ export const reviewSteps = async (context, viewport) => {
   await decided.getByText('Approved').first().waitFor()
   await decided.getByText('Rejected').first().waitFor()
   assert.match(await address(page), /status=decided/)
+  for (const name of ['Price Watcher', 'Contract Reader']) {
+    await decided.getByRole('button', { name: `Open: ${name}`, exact: true }).click()
+    await page.getByTestId('agent-listing-hero').getByText(name, { exact: true }).waitFor()
+    await page.getByTestId('review-already-decided').waitFor()
+    assert.equal(await page.getByTestId('review-decision-bar').count(), 0)
+    await openTab(page, 'Listing sections', SECTIONS, 'Checks')
+    await page.getByTestId('agent-store-submission-panel-checks').waitFor()
+    await backToReview(page, 'decided')
+  }
   await openTab(page, 'Which submissions', STATUSES, 'Waiting')
 
   // A row opens the submission as an installer will see it, with who sent it.
@@ -177,5 +194,11 @@ export const reviewSteps = async (context, viewport) => {
   await failed.close()
   const missing = await openAt(context, `${QUEUE}/f0000000-0000-4000-8000-000000000042`, STAFF)
   await missing.getByTestId('review-submission-missing').waitFor()
+  await backToReview(missing, 'waiting')
   await missing.close()
+  const removed = await openAt(context, `${QUEUE}?status=decided`, { ...STAFF, review: 'missing' })
+  await removed.getByRole('button', { name: 'Open: Price Watcher', exact: true }).click()
+  await removed.getByTestId('review-submission-missing').waitFor()
+  await backToReview(removed, 'decided')
+  await removed.close()
 }
