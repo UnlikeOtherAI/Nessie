@@ -9,7 +9,8 @@ import { retrySetupCards } from '../run/execute/approval-suspend.js'
 import { followSession } from '../run/dev-ticket-follow.js'
 import { followThreadConfig } from '../run/dev-ticket-config.js'
 import { followHandedOffSession } from '../run/dev-ticket-handoff.js'
-import { currentWriter, readWriter, recordThreadEvidence, threadEvidence } from '../run/dev-ticket-writer.js'
+import { currentWriter, finishedBehindQueue, readWriter, recordThreadEvidence,
+  threadEvidence } from '../run/dev-ticket-writer.js'
 import { ticketWorkspaces, type WorkspaceReader } from '../run/dev-ticket-workspace.js'
 import { reconcileTicketImports } from './ticket-import-settlement.js'
 import { rememberTicketChildren } from './ticket-session-history.js'
@@ -189,6 +190,7 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
   const fence = { id, threadId: link.threadId, turnKey: link.turnKey, requestCheckAt: link.requestCheckAt,
     updatedAt: link.updatedAt }
   const queued = !!writer && !unresolved && queuedBehindWriter(page, writer.lastRunId)
+  const completedPrior = writer && !unresolved && finishedBehindQueue(writer, page)
   // A queued follow-up can hide a wait on the active run. Even a snapshot
   // that we cannot adopt must disqualify the last healthy check.
   if (writer?.lastRunId && (queued || thread.latestRunId !== writer.lastRunId || unresolved
@@ -197,7 +199,7 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
       WHERE l.id = ${id}::uuid AND p.writer_id = l.id AND p.turn = ${writer.lastRunId}
         AND l.request_check_at IS NOT DISTINCT FROM ${link.requestCheckAt} AND p.activity_at IS NOT NULL`
   }
-  if (!unresolved && writer && !queued && (thread.latestRunId ?? null) !== writer.lastRunId) {
+  if (!unresolved && writer && !queued && !completedPrior && (thread.latestRunId ?? null) !== writer.lastRunId) {
     // A coordinated or workflow writer cannot adopt an outside turn. It can
     // still retire the former turn's notice without reading the new activity.
     const started = thread.activeRunId ? thread.activeRunId === thread.latestRunId
@@ -223,7 +225,10 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     ? await ticketChildApprovals(client, page, writer.lastRunId, () => { incomplete = true },
       child => children.add(child)) : []
   const childApproval = approvals.length > 0
-  if (queued && !childApproval && !awaiting) return
+  // Even a quiet reviewer needs a ticket link. Save only that relationship
+  // behind a queued message, without consuming the signal or moving the cursor.
+  const historyOnly = queued && !childApproval && !awaiting
+  if (historyOnly && !children.size) return
   if ((awaiting || childApproval) && writer && !coordinated) {
     coordinated = await ensureQuestionQueue(db, writer, link, routes)
   }
@@ -285,7 +290,7 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     ? await priorTicketChildren(db, client, writer, link, thread, visibleRuns).catch(() => undefined)
     : undefined
   for (const id of history?.children ?? []) children.add(id)
-  const progress = writer && !unresolved && !queued
+  const progress = writer && !unresolved && !queued && !completedPrior
     ? await readProgress(db, client, writer, link, page, coordination?.humanAuthority).catch(() => null)
     : null
   // A completed parent can still have children doing real work. Only the
@@ -306,13 +311,16 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     const fresh = await permitted(tx, link, candidate)
     if (!fresh || fresh.launchRevision !== current.launchRevision) return
     if (writer) await currentWriter(tx, writer, link, routes, true)
-    const updated = await tx.devThreadLink.updateMany({ where: fence, data: {
+    const updated = await tx.devThreadLink.updateMany({ where: fence, data: historyOnly ? {
+      lastCheckedAt: snapshot.lastCheckedAt, updatedAt: link.updatedAt,
+    } : {
       ...(history ? { ticketHistoryScan: history.checkpoint } : {}),
       ...(unresolved ? { state: 'idle' } : snapshot), pollPosition: queued ? link.pollPosition
         : raw.nextPosition ?? link.pollPosition,
     } })
     if (!updated.count) return
     if (writer && children.size) await rememberTicketChildren(tx, writer, link, children, history?.remote)
+    if (historyOnly) return
     const active = writer && coordinated ? await coordinationSession(tx, writer) : null
     if (coordinated && active?.status !== 'open') return
     if (!unresolved && writer && !raw.hasMore) await recordThreadEvidence(tx, writer, page)
@@ -320,7 +328,8 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
       ? await recordCoordinationObservations(tx, writer, active, page, pending, finished)
       : requestIds
     observed.push(...approvalKeys, ...protectedKeys)
-    const quiet = !unresolved && !queued && writer && await persistProgress(tx, writer, page, progress)
+    const quiet = !unresolved && !queued && !completedPrior && writer
+      && await persistProgress(tx, writer, page, progress)
     if (quiet) observed.push(quiet)
     if (finished) await tx.$executeRaw`UPDATE dev_ticket_writers SET last_wake = last_run_id WHERE id = ${id}::uuid`
     observedSignal = true
@@ -376,7 +385,7 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
       data: { status: 'delivered', deliveredAt } })
     await tx.agentTrigger.update({ where: { id: triggerId }, data: { lastFiredAt: deliveredAt } })
   })
-  if (!unresolved && (childApproval || !raw.hasMore)) await drain(childApproval)
+  if (!unresolved && !completedPrior && !historyOnly && (childApproval || !raw.hasMore)) await drain(childApproval)
   // Compare the lease and the signal. A crash, a partial or failed read, or a
   // new request during this check leaves a durable retry for the normal sweep.
   if (link.requestHintAt && observedSignal && !incomplete && !deliveryPending && !unresolved && !raw.hasMore) {

@@ -10,18 +10,19 @@ type Run = { runId: string; status: string; startedAt: string | null }
 // T3 returns recentRuns newest first. A cancelled queue entry can remain
 // latest while the completed writer waits on its reviewers. Never skip a
 // started turn, an ambiguous history or a still-queued message.
-function precedingWriter(latest: string | null | undefined, runs: Run[] | undefined) {
+export function precedingWriter(latest: string | null | undefined, runs: Run[] | undefined) {
   if (!latest || !runs || runs[0]?.runId !== latest || new Set(runs.map(r => r.runId)).size !== runs.length) return
   const index = runs.findIndex(r => r.status !== 'cancelled' || r.startedAt !== null)
   const prior = runs[index]
-  if (index > 0 && prior?.status === 'completed' && prior.startedAt) return prior.runId
+  if (index > 0 && prior?.startedAt) return prior
 }
 
 // The task belongs to the run that started it, which can precede the visible turn.
 // Discard descriptions and identifiers. Absent or conflicting origins prove nothing.
 export function backgroundActivity(tasks: unknown[] | null | undefined, latestRunId?: string | null, waiting?: Run[]):
   { pendingBackgroundTasks?: boolean | null; childOrigins?: Set<string>; monitorsOnly?: true; reviewerRunId?: string } {
-  const prior = precedingWriter(latestRunId, waiting)
+  const writer = precedingWriter(latestRunId, waiting)
+  const prior = writer?.status === 'completed' ? writer.runId : undefined
   const origin = prior ?? latestRunId
   const children = new Map<string, boolean>()
   for (const value of tasks ?? []) {
