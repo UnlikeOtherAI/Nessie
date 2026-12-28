@@ -183,6 +183,8 @@ export function registerReviewerApprovalTests(fixture: () => { ctx: Parent; seed
     assert.equal(f.remote.childLists, 0)
     f.remote.child = false
     await f.check()
+    await assert.rejects(runDevThread('dev_thread_read', { sessionId: f.sessionId }, f.ctx, f.connect, f.routes),
+      /just started another turn/)
     assert.equal(await f.wakes(), before)
     assert.equal((await f.query()).length, 0)
   })
@@ -217,6 +219,13 @@ export function registerReviewerApprovalTests(fixture: () => { ctx: Parent; seed
     assert.ok(notices[0]?.approvalId)
     assert.equal(await f.prisma.userAlert.count({ where: { userId: seed.editorId,
       approvalRequestId: notices[0].approvalId } }), 1)
+    f.remote.monitor = false
+    f.remote.child = false
+    await f.check()
+    await f.check()
+    const card = await f.prisma.approvalRequest.findUniqueOrThrow({ where: { id: notices[0].approvalId } })
+    assert.equal(card.status, 'expired')
+    assert.equal(await f.wakes(), before + 2)
     assert.equal((await readWriter(f.prisma, f.sessionId))?.lastRunId, original)
     assert.equal(f.sentAnswers.size, 0)
     assert.equal(f.classificationInputs.length, 0)
@@ -248,6 +257,7 @@ export function registerReviewerApprovalTests(fixture: () => { ctx: Parent; seed
     await f.check()
     assert.equal(await f.wakes(), before, 'duplicate run IDs are not evidence')
     f.remote.earlierCancellation = randomUUID()
+    const sent = f.messages.size
     await f.check()
     const notice = (await f.query()).find(row => row.verdict === 'approval')
     assert.ok(notice?.approvalId)
@@ -259,6 +269,15 @@ export function registerReviewerApprovalTests(fixture: () => { ctx: Parent; seed
     await f.check()
     assert.equal((await card()).status, 'pending')
     f.remote.monitor = false
+    for (const state of ['queued', 'running'] as const) {
+      f.remote.heldRun = state
+      await f.check()
+      assert.equal((await card()).status, 'pending')
+      assert.equal(await f.wakes(), before + 1)
+      await assert.rejects(runDevThread('dev_thread_read', { sessionId: f.sessionId }, f.ctx, f.connect, f.routes),
+        /just started another turn/)
+    }
+    f.remote.heldRun = null
     f.remote.hasMore = true
     await f.check()
     assert.equal((await card()).status, 'pending')
@@ -266,11 +285,31 @@ export function registerReviewerApprovalTests(fixture: () => { ctx: Parent; seed
     await f.check()
     await f.check()
     assert.equal((await card()).status, 'expired')
+    const read = await runDevThread('dev_thread_read', { sessionId: f.sessionId }, f.ctx, f.connect, f.routes)
+    assert.ok('entries' in read && Array.isArray(read.entries))
+    assert.ok(!('childApprovalPending' in read))
     assert.equal(await f.wakes(), before + 2, 'only one further wake when the writer is done')
     assert.equal((await f.query()).filter(row => row.key === 'turn:' + original).length, 1)
+    assert.equal(f.messages.size, sent, 'a completion is not a new instruction')
     assert.equal((await readWriter(f.prisma, f.sessionId))?.lastRunId, original)
     assert.equal(f.sentAnswers.size, 0)
     assert.equal(f.classificationInputs.length, 0)
+  })
+
+  it('reports an interrupted writer as interrupted even when a cancelled message is latest', async () => {
+    const f = await coordinatedWriter()
+    f.remote.child = true
+    await f.check()
+    const notice = (await f.query()).find(row => row.verdict === 'approval')
+    assert.ok(notice?.approvalId)
+    f.remote.queued = randomUUID()
+    f.remote.cancelled = true
+    f.remote.child = false
+    f.finish('interrupted')
+    await f.check()
+    const card = await f.prisma.approvalRequest.findUniqueOrThrow({ where: { id: notice.approvalId } })
+    assert.equal(card.status, 'expired')
+    assert.equal((await f.query()).find(r => r.key === 'turn:' + f.remote.latest)?.status, 'interrupted')
   })
 
   it('expires a coordinated notice when the parent enters a turn Nessie cannot follow', async () => {

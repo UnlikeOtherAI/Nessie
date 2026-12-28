@@ -86,7 +86,7 @@ export async function ticketTimeline(db: PrismaClient, link: DevThreadLink,
       coordination: { where: { OR: [{ kind: 'session' }, { status: 'delivered', runId: { not: null } }] },
         select: { id: true, kind: true, runId: true, lineage: true } } } })
   if (!writer) return { ...page, items: [], activeTurnVisible: false, latestTurnVisible: false,
-    reviewerVisible: false, completedBeforeCancellation: null }
+    reviewerVisible: false, endedBeforeCancellation: null }
   if (writer.sessionId !== page.thread.threadId || writer.taskId !== link.taskId
     || writer.teamId !== link.teamId || writer.organizationId !== link.organizationId) {
     throw new DevT3Error('invalid_response')
@@ -111,14 +111,15 @@ export async function ticketTimeline(db: PrismaClient, link: DevThreadLink,
     }
     return allowed.has(item.runId) && !isQuestionToolActivity(item) ? [item] : []
   })
-  // The reviewer can finish without T3 starting another turn. A visible
-  // completion is evidence for the wake and card, never for a new send.
+  // The reviewer can finish without T3 starting another turn. Check the
+  // whole history window for held work that the header does not show.
   const t = page.thread
-  const completed = t.activeRunId === null && !t.archived && !t.settled && !t.movedTo && !t.readOnly
-    && ['idle', 'completed', 'cancelled'].includes(t.status) && !t3TurnBusy(t)
+  const ended = t.activeRunId === null && !t.archived && !t.settled && !t.movedTo && !t.readOnly && !t3TurnBusy(t)
+    && page.recentRuns?.every(r =>
+      ['completed', 'cancelled', 'failed', 'interrupted', 'rolled_back'].includes(r.status))
     ? precedingWriter(t.latestRunId, page.recentRuns) : undefined
   return { ...page, thread: { ...page.thread, title: link.title }, items,
-    completedBeforeCancellation: completed && allowed.has(completed) ? completed : null,
+    endedBeforeCancellation: ended && allowed.has(ended.runId) ? ended.runId : null,
     reviewerVisible: !!page.thread.reviewerRunId && allowed.has(page.thread.reviewerRunId),
     latestTurnVisible: !!page.thread.latestRunId && allowed.has(page.thread.latestRunId),
     activeTurnVisible: !!page.thread.activeRunId && allowed.has(page.thread.activeRunId) }

@@ -6,7 +6,7 @@ import { updateApprovalCardsStatus } from '@nessie/team-admin'
 import {
   AT_REST_SECRET_PURPOSE, decryptWithKeyRing, encryptWithKeyRing, toEncryptionKeyRing, type EncryptionKeyRingInput,
 } from '@nessie/runtime'
-import { currentWriter, type TicketWriter } from './dev-ticket-writer.js'
+import { currentWriter, finishedBehindQueue, type TicketWriter } from './dev-ticket-writer.js'
 import { digest, type WorkspaceReader } from './dev-ticket-workspace.js'
 
 export type CoordinationDb = PrismaClient | Prisma.TransactionClient
@@ -154,7 +154,7 @@ export async function recordCoordinationObservations(tx: Prisma.TransactionClien
   const runId = writer.lastRunId
   const active = activeTicketTurn(page, runId)
   if (runId && page.thread.latestRunId !== runId && !active
-    && !(terminal === 'completed' && page.completedBeforeCancellation === runId)) return []
+    && !(terminal && finishedBehindQueue(writer, page))) return []
   const classifiedKeys: string[] = []
   if (runId && active && pending.length) {
     const where = { ...scope, runId, kind: 'question', status: 'classified', requestId: { in: pending } }

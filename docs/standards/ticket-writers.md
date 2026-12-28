@@ -156,7 +156,9 @@ alert proves delivery. A finished or superseded turn closes pending cards even w
 writer cannot follow. Keep checking the visible writer while another turn is queued. An unstarted
 follow-up or inconclusive scan leaves the card open. If the cancelled queue remains after the
 reviewers finish, close the card and wake the ticket agent once on a complete, idle observation
-of the visible writer. The cancelled entry grants no authority to send or settle.
+of the visible writer. Any queued or running entry in the history still blocks this check. The
+agent can read the finished turn and its actual outcome, including interruption or failure. The
+cancellation grants no authority to send or settle.
 
 The machine-only `dev_thread_read` applies the same visibility checks as wakes. A positive result
 includes `childApprovalPending: true` and a notice. A bounded or offline scan can miss requests.

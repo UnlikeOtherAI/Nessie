@@ -9,7 +9,8 @@ import { retrySetupCards } from '../run/execute/approval-suspend.js'
 import { followSession } from '../run/dev-ticket-follow.js'
 import { followThreadConfig } from '../run/dev-ticket-config.js'
 import { followHandedOffSession } from '../run/dev-ticket-handoff.js'
-import { currentWriter, readWriter, recordThreadEvidence, threadEvidence } from '../run/dev-ticket-writer.js'
+import { currentWriter, finishedBehindQueue, readWriter, recordThreadEvidence,
+  threadEvidence } from '../run/dev-ticket-writer.js'
 import { ticketWorkspaces, type WorkspaceReader } from '../run/dev-ticket-workspace.js'
 import { reconcileTicketImports } from './ticket-import-settlement.js'
 import { rememberTicketChildren } from './ticket-session-history.js'
@@ -189,8 +190,7 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
   const fence = { id, threadId: link.threadId, turnKey: link.turnKey, requestCheckAt: link.requestCheckAt,
     updatedAt: link.updatedAt }
   const queued = !!writer && !unresolved && queuedBehindWriter(page, writer.lastRunId)
-  const completedPrior = !!writer?.lastRunId && !writer.workUnitId && !unresolved
-    && page.completedBeforeCancellation === writer.lastRunId
+  const completedPrior = writer && !unresolved && finishedBehindQueue(writer, page)
   // A queued follow-up can hide a wait on the active run. Even a snapshot
   // that we cannot adopt must disqualify the last healthy check.
   if (writer?.lastRunId && (queued || thread.latestRunId !== writer.lastRunId || unresolved
