@@ -48,6 +48,7 @@ struct T3ModelPicker: View {
             T3SearchField(prompt: picker.find, text: $query)
           }
         }
+        .ignoresSafeArea(.container, edges: .bottom)
       } else {
         ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
       }

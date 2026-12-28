@@ -107,6 +107,7 @@ private struct T3Inspection: View {
           }.scrollDismissesKeyboard(.interactively)
           T3SearchField(prompt: L("Search"), text: $find)
         }
+        .ignoresSafeArea(.container, edges: .bottom)
         .overlay { if files.isEmpty { says(devText("t3Session.drawers.noFiles")) } }
       } else if let changed {
         if changed.isEmpty {
@@ -241,7 +242,7 @@ private struct T3ChangeLines: View {
   }
 }
 
-/// T3's search field, at the foot of the sheets that search.
+/// T3's search field, at the foot of the sheets that search. What holds it runs to the foot of the sheet.
 struct T3SearchField: View {
   @Environment(\.t3Look) private var look
   let prompt: String
@@ -264,7 +265,7 @@ struct T3SearchField: View {
     }
     .padding(.horizontal, 17).frame(minHeight: 45)
     .background(look[.grouped], in: Capsule())
-    // At rest it stands as far from the foot of the sheet as from its sides, below the safe area.
-    .padding(.horizontal, 27).padding(.top, 14).padding(.bottom, focused ? 8 : -6)
+    // At rest it stands as far from the foot of the sheet as from its sides.
+    .padding(.horizontal, 27).padding(.top, 14).padding(.bottom, focused ? 8 : 28)
   }
 }
