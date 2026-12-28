@@ -95,7 +95,7 @@
       "Choose <strong>Create task</strong>. The ticket appears in the board's first column. Open the ticket to fill in custom fields or move it to another column."
     ],
     "after": [
-      "If you close the dialog before creating the ticket, your draft is kept for next time. If Nessie can’t confirm whether the ticket was created, check the board before trying again to avoid a duplicate. If the board changes, choose the labels, type, and epic again.",
+      "If you close the dialog before creating the ticket, your draft is kept for next time. While Nessie creates the ticket, you can’t edit or close the draft. If Nessie can’t confirm whether the ticket was created, check the board before trying again to avoid a duplicate. If the board changes, choose the labels, type, and epic again.",
       "On the web, edits to an existing ticket save automatically. If an edit fails, choose <strong>Retry</strong> before closing the ticket, even if another field saved successfully."
     ]
   },

@@ -95,7 +95,7 @@
       "Choisissez <strong>Créer la tâche</strong>. Le ticket apparaît dans la première colonne du tableau. Ouvrez le ticket pour remplir les champs personnalisés ou le déplacer vers une autre colonne."
     ],
     "after": [
-      "Si vous fermez la fenêtre avant de créer le ticket, votre brouillon est conservé pour la prochaine fois. Si Nessie ne peut pas confirmer la création du ticket, vérifiez le tableau avant de réessayer pour éviter un doublon. Si le tableau change, choisissez à nouveau les libellés, le type et l’epic.",
+      "Si vous fermez la fenêtre avant de créer le ticket, votre brouillon est conservé pour la prochaine fois. Pendant que Nessie crée le ticket, vous ne pouvez ni modifier ni fermer le brouillon. Si Nessie ne peut pas confirmer la création du ticket, vérifiez le tableau avant de réessayer pour éviter un doublon. Si le tableau change, choisissez à nouveau les libellés, le type et l’epic.",
       "Sur le Web, les modifications du ticket s’enregistrent automatiquement. Si l’une d’elles échoue, choisissez <strong>Réessayer</strong> avant de fermer le ticket, même si un autre champ a été enregistré."
     ]
   },

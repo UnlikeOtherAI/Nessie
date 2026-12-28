@@ -95,7 +95,7 @@
       "Wählen Sie <strong>Aufgabe erstellen</strong>. Das Ticket erscheint in der ersten Spalte des Boards. Öffnen Sie das Ticket, um benutzerdefinierte Felder auszufüllen oder es in eine andere Spalte zu verschieben."
     ],
     "after": [
-      "Schließen Sie den Dialog, bevor Sie das Ticket erstellt haben, wird Ihr Entwurf für das nächste Mal aufbewahrt. Wenn Nessie die Erstellung des Tickets nicht bestätigen kann, prüfe vor dem nächsten Versuch das Board, damit du das Ticket nicht doppelt anlegst. Wenn sich das Board ändert, wählen Sie Labels, Typ und Epic erneut aus.",
+      "Schließen Sie den Dialog, bevor Sie das Ticket erstellt haben, wird Ihr Entwurf für das nächste Mal aufbewahrt. Während Nessie das Ticket erstellt, können Sie den Entwurf weder bearbeiten noch schließen. Wenn Nessie die Erstellung des Tickets nicht bestätigen kann, prüfe vor dem nächsten Versuch das Board, damit du das Ticket nicht doppelt anlegst. Wenn sich das Board ändert, wählen Sie Labels, Typ und Epic erneut aus.",
       "Im Web werden Änderungen am Ticket automatisch gespeichert. Wenn eine Änderung fehlschlägt, wählen Sie vor dem Schließen des Tickets <strong>Erneut versuchen</strong>, auch wenn ein anderes Feld gespeichert wurde."
     ]
   },

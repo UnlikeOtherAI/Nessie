@@ -331,7 +331,9 @@ const TaskDialogEditor = ({
       {isEdit && task && dialogTab === 'activity' ? <TaskActivityTab onLeave={handleClose} taskId={task.id} /> : null}
 
       {isEdit && task && dialogTab === 'details' ? <LiveVerificationPanel canCheck={canEdit} taskId={task.id} /> : null}
-      {sourceView ? source?.header(sourceView) : null}
+      {sourceView ? (
+        <fieldset className="min-w-0" disabled={createTask.isPending}>{source?.header(sourceView)}</fieldset>
+      ) : null}
 
       <form
         className={dialogTab === 'details' ? 'task-dialog-form' : 'hidden'}
@@ -343,7 +345,7 @@ const TaskDialogEditor = ({
       >
         {/* Three groups: DOM order is the phone order (short controls, then
             long content), grid placement is the desktop layout — ui.md §5.2. */}
-        <div className="task-dialog-head">
+        <fieldset className="task-dialog-head" disabled={createTask.isPending}>
           <FormField
             error={isEdit && autosave.titleHeld ? t('taskDialog.titleRequired')
               : !isEdit && attemptedCreate && !title.trim() ? t('taskDialog.titleRequiredCreate') : undefined}
@@ -376,12 +378,12 @@ const TaskDialogEditor = ({
               value={purpose}
             />
           </FormField>
-        </div>
+        </fieldset>
 
         <TaskDialogMeta
           archived={archived}
           boardId={boardId}
-          canEdit={canEdit}
+          canEdit={canEdit && !createTask.isPending}
           columnId={columnId}
           destination={destination}
           draft={{ assignee, due, fieldValues, labelIds, parentTaskId: draftParentId, priority, typeId }}
@@ -448,16 +450,11 @@ const TaskDialogEditor = ({
           ) : null}
         </div>
 
-        {/*
-          One banner for four mutations (save, column move, status transition,
-          unarchive),
-          so it belongs to the form rather than to a field — no `aria-invalid`
-          target exists. `role="alert"` is the whole delta: each of the three
-          catch blocks clears the message before its await and writes it only
-          on failure, so it announces once per rejected action.
-        */}
-        {sourceView ? source?.footer(sourceView) : null}
+        {sourceView ? (
+          <fieldset className="min-w-0" disabled={createTask.isPending}>{source?.footer(sourceView)}</fieldset>
+        ) : null}
 
+        {/* Each form action clears the banner before sending, so a refusal is announced once. */}
         {error ? (
           <Notice role="alert" size="sm" tone="danger">
             {error}
@@ -465,6 +462,7 @@ const TaskDialogEditor = ({
         ) : null}
 
         <TaskDialogActions
+          pending={pending}
           readOnly={!canEdit}
           archived={archived}
           canChangeStatus={canChangeStatus}

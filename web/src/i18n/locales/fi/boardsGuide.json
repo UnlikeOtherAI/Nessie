@@ -95,7 +95,7 @@
       "Valitse <strong>Luo tehtävä</strong>. Tiketti ilmestyy taulun ensimmäiseen sarakkeeseen. Avaa tiketti, jos haluat täyttää mukautetut kentät tai siirtää tiketin toiseen sarakkeeseen."
     ],
     "after": [
-      "Jos suljet ikkunan ennen tiketin luomista, luonnoksesi säilyy seuraavaa kertaa varten. Jos Nessie ei voi vahvistaa tiketin luontia, tarkista taulu ennen uutta yritystä, jotta et luo samaa tikettiä kahdesti. Jos taulu vaihtuu, valitse tunnisteet, tyyppi ja epic uudelleen.",
+      "Jos suljet ikkunan ennen tiketin luomista, luonnoksesi säilyy seuraavaa kertaa varten. Kun Nessie luo tikettiä, et voi muokata tai sulkea luonnosta. Jos Nessie ei voi vahvistaa tiketin luontia, tarkista taulu ennen uutta yritystä, jotta et luo samaa tikettiä kahdesti. Jos taulu vaihtuu, valitse tunnisteet, tyyppi ja epic uudelleen.",
       "Verkkoversiossa tiketin muutokset tallentuvat automaattisesti. Jos muutos ei tallennu, valitse <strong>Yritä uudelleen</strong> ennen tiketin sulkemista, vaikka toinen kenttä olisi tallentunut."
     ]
   },

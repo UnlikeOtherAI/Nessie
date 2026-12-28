@@ -95,7 +95,7 @@
       "Zgjidhni <strong>Krijo detyrën</strong>. Bileta shfaqet në kolonën e parë të tabelës. Hapni biletën për të plotësuar fushat e personalizuara ose për ta zhvendosur në një kolonë tjetër."
     ],
     "after": [
-      "Nëse mbyllni dialogun para se të krijoni biletën, drafti juaj ruhet për herën tjetër. Nëse Nessie nuk mund të konfirmojë krijimin e biletës, kontrolloni tabelën para se të provoni përsëri për të shmangur dublikatat. Nëse ndryshon tabela, zgjidhni përsëri etiketat, llojin dhe epikën.",
+      "Nëse mbyllni dialogun para se të krijoni biletën, drafti juaj ruhet për herën tjetër. Ndërsa Nessie krijon biletën, nuk mund ta ndryshoni ose ta mbyllni draftin. Nëse Nessie nuk mund të konfirmojë krijimin e biletës, kontrolloni tabelën para se të provoni përsëri për të shmangur dublikatat. Nëse ndryshon tabela, zgjidhni përsëri etiketat, llojin dhe epikën.",
       "Në ueb, ndryshimet në biletë ruhen automatikisht. Nëse një ndryshim nuk ruhet, zgjidhni <strong>Provo përsëri</strong> para se ta mbyllni biletën, edhe nëse një fushë tjetër u ruajt."
     ]
   },

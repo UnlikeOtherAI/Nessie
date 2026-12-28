@@ -95,7 +95,7 @@
       "Pasirinkite <strong>Sukurti užduotį</strong>. Užduotis pasirodo pirmajame lentos stulpelyje. Atidarykite užduotį, kad užpildytumėte pasirinktinius laukus arba perkeltumėte ją į kitą stulpelį."
     ],
     "after": [
-      "Jei uždarote langą prieš sukurdami užduotį, jūsų juodraštis išsaugomas kitam kartui. Jei „Nessie“ negali patvirtinti, ar užduotis sukurta, prieš bandydami dar kartą patikrinkite lentą, kad nesukurtumėte dublikato. Jei lenta pasikeičia, iš naujo pasirinkite žymas, tipą ir epą.",
+      "Jei uždarote langą prieš sukurdami užduotį, jūsų juodraštis išsaugomas kitam kartui. Kol „Nessie“ kuria užduotį, negalite redaguoti ar uždaryti juodraščio. Jei „Nessie“ negali patvirtinti, ar užduotis sukurta, prieš bandydami dar kartą patikrinkite lentą, kad nesukurtumėte dublikato. Jei lenta pasikeičia, iš naujo pasirinkite žymas, tipą ir epą.",
       "Žiniatinklyje užduoties pakeitimai išsaugomi automatiškai. Jei pakeitimo išsaugoti nepavyko, prieš užverdami užduotį pasirinkite <strong>Bandyti dar kartą</strong>, net jei kitas laukas buvo išsaugotas."
     ]
   },

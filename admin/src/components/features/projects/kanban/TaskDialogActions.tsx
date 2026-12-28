@@ -8,6 +8,7 @@ type TaskDialogActionsProps = {
   readOnly?: boolean
   archived: boolean
   canSubmit: boolean
+  pending: boolean
   canChangeStatus?: boolean
   onCancel: () => void
   onClose: () => void
@@ -31,6 +32,7 @@ export const TaskDialogActions = ({
   onClose,
   onRestore,
   onUnarchive,
+  pending,
   saveStatus,
   task,
 }: TaskDialogActionsProps) => {
@@ -72,7 +74,7 @@ export const TaskDialogActions = ({
     }
   >
     {saveStatus}
-    <button className="admin-button admin-button-secondary" onClick={onClose} type="button">
+    <button className="admin-button admin-button-secondary" disabled={pending} onClick={onClose} type="button">
       {t('taskDialog.close')}
     </button>
     {task ? null : (

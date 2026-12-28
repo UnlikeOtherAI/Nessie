@@ -15,6 +15,8 @@ import org.json.JSONObject
 import works.nessie.ui.*
 
 private val PRIORITIES = listOf("low", "medium", "high", "urgent")
+private const val SAVE_TICKET = "save-ticket"
+private val TicketStore.submittingDraft: Boolean get() = isCreate && actions.busy == SAVE_TICKET
 
 /** The three fields of a ticket a person types into. */
 private data class TicketWords(val title: String, val detail: String, val points: String)
@@ -67,7 +69,7 @@ internal fun ProjectTicketSheet(
     /** The words as typed go to the ticket; the sheet closes once they have landed. */
     fun saveWords(after: () -> Unit) {
         val fallback = session.proj("common.forms.actionFailed")
-        actions.submitRecovering("save-ticket", { session.ticketFailure(it, fallback) }) {
+        actions.submitRecovering(SAVE_TICKET, { session.ticketFailure(it, fallback) }) {
             // An emptied title is held, and the ticket keeps its own.
             val name = title.ifBlank { store.held.text("title") }
             if (store.saveText(name, detail, points.trim().toIntOrNull()) != null) {
@@ -83,7 +85,8 @@ internal fun ProjectTicketSheet(
      * being sent ends first, so what is saved here is not turned away.
      */
     fun leave(then: () -> Unit) {
-        if (leaving) return
+        // A failed creation must stay open with the draft and its refusal.
+        if (leaving || store.submittingDraft) return
         if (store.writing) {
             leaving = true
             scope.launch {
@@ -225,14 +228,15 @@ private fun TicketSheetWords(
         NessiePageMargin { NessieNotice(source, tone = NessieTone.Info) }
     }
     val titleLabel = session.ticket("taskDialog.title")
+    val canEditWords = store.editable && !store.submittingDraft
     NessiePageMargin {
         NessieFormField(titleLabel, isRequired = true) {
-            NessieTextField(title, setTitle, session.ticket("taskDialog.titlePlaceholder"), enabled = store.editable)
+            NessieTextField(title, setTitle, session.ticket("taskDialog.titlePlaceholder"), enabled = canEditWords)
         }
     }
     // The description in Markdown, drawn as it reads; edited with the library's editor by whoever may.
     val descriptionLabel = session.proj("taskDescription.title")
-    if (store.editable) {
+    if (canEditWords) {
         NessiePageMargin { EmailBodyEditor(session, descriptionLabel, detail, change = setDetail) }
     } else if (detail.isNotBlank()) {
         NessieSectionHeader(descriptionLabel)
@@ -283,7 +287,7 @@ private fun TicketSheetWords(
     NessiePageMargin {
         NessieFormField(session.proj("backlog.storyPoints")) {
             NessieTextField(
-                points, { setPoints(it.filter(Char::isDigit)) }, "0", enabled = store.editable,
+                points, { setPoints(it.filter(Char::isDigit)) }, "0", enabled = canEditWords,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             )
         }

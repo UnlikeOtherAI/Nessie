@@ -95,7 +95,7 @@
       "Izaberite <strong>Napravi zadatak</strong>. Zadatak se pojavljuje u prvoj koloni table. Otvorite zadatak da biste popunili prilagođena polja ili ga premestili u drugu kolonu."
     ],
     "after": [
-      "Ako zatvorite prozor pre nego što napravite zadatak, vaš nacrt se čuva za sledeći put. Ako Nessie ne može da potvrdi da li je zadatak napravljen, proverite tablu pre nego što pokušate ponovo da ne biste napravili duplikat. Ako se tabla promeni, ponovo izaberite oznake, vrstu i epik.",
+      "Ako zatvorite prozor pre nego što napravite zadatak, vaš nacrt se čuva za sledeći put. Dok Nessie pravi zadatak, ne možete da izmenite ili zatvorite nacrt. Ako Nessie ne može da potvrdi da li je zadatak napravljen, proverite tablu pre nego što pokušate ponovo da ne biste napravili duplikat. Ako se tabla promeni, ponovo izaberite oznake, vrstu i epik.",
       "Na vebu se izmene zadatka čuvaju automatski. Ako se izmena ne sačuva, izaberite <strong>Pokušaj ponovo</strong> pre nego što zatvorite zadatak, čak i ako je drugo polje sačuvano."
     ]
   },

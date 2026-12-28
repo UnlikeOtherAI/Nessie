@@ -95,7 +95,7 @@
       "Elige <strong>Crear tarea</strong>. El ticket aparece en la primera columna del tablero. Abre el ticket para rellenar los campos personalizados o moverlo a otra columna."
     ],
     "after": [
-      "Si cierras el diálogo antes de crear el ticket, tu borrador se guarda para la próxima vez. Si Nessie no puede confirmar si se creó el ticket, comprueba el tablero antes de volver a intentarlo para evitar duplicados. Si cambia el tablero, vuelve a elegir las etiquetas, el tipo y la épica.",
+      "Si cierras el diálogo antes de crear el ticket, tu borrador se guarda para la próxima vez. Mientras Nessie crea el ticket, no puedes editar ni cerrar el borrador. Si Nessie no puede confirmar si se creó el ticket, comprueba el tablero antes de volver a intentarlo para evitar duplicados. Si cambia el tablero, vuelve a elegir las etiquetas, el tipo y la épica.",
       "En la web, los cambios en un ticket se guardan automáticamente. Si un cambio no se guarda, elige <strong>Reintentar</strong> antes de cerrar el ticket, aunque se haya guardado otro campo."
     ]
   },

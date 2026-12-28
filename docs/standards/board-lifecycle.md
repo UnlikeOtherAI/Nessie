@@ -37,6 +37,11 @@ opened it. Closing a ticket clears both `task` and `taskTab` and preserves
 the board view and filters. A card opens on Details. A direct link can
 still select Checklist or Activity for that ticket.
 
+Creating a ticket locks the draft until the server responds. Dismissing
+the form during that wait must not hide a refusal. If confirmation is
+missing, the form keeps the draft and asks the person to check the board
+before trying again. Only a confirmed creation clears the draft.
+
 Web, iOS and Android only offer custom fields and column changes on a
 saved ticket. `CreateTicketInputSchema` accepts neither `fieldValues` nor
 `columnId`. The board places the new ticket in its first column. Opening

@@ -401,6 +401,10 @@ They run locally on request, never in GitHub Actions; the rules are in
   a label focuses Labels. Moving focus to Title or activating it without a
   pointer press closes the list, keeps the selection and leaves Create task
   clickable. After a board change, only the new board's label is sent.
+  In the epic fixture, Add ticket waits for a held response. A lost or
+  incomplete confirmation restores the editable draft. Close, check the
+  epic and reopen the draft without a second creation request. The fixture
+  resets only its own epic draft and preserves unrelated browser storage.
   Use `?scenario=lifecycle&state=failed`, `cancelled`, `archived`, `done` or
   `in_progress` to inspect the footer. The suite checks each status action and
   exact write on both widths, including the read-only mirror's lack of Cancel task.
