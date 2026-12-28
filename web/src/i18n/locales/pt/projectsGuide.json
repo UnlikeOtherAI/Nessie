@@ -126,7 +126,8 @@
   "general": {
     "title": "Nome, descrição e imagem",
     "text": [
-      "Altere o <strong>Nome</strong>, a <strong>Descrição</strong> ou a <strong>Imagem do projeto</strong> em <strong>Definições</strong> → <strong>Geral</strong>. O menu na linha do projeto em <strong>Projetos</strong> abre a mesma página com <strong>Definições do projeto</strong>. As alterações são guardadas à medida que as faz."
+      "Altere o <strong>Nome</strong>, a <strong>Descrição</strong> ou a <strong>Imagem do projeto</strong> em <strong>Definições</strong> → <strong>Geral</strong>. O menu na linha do projeto em <strong>Projetos</strong> abre a mesma página com <strong>Definições do projeto</strong>. As alterações são guardadas à medida que as faz.",
+      "Na Web, <strong>Tentar novamente</strong> reenvia apenas as alterações ao projeto que ainda não foram guardadas."
     ],
     "steps": [
       "Abra as <strong>Definições</strong> do projeto → <strong>Geral</strong>.",

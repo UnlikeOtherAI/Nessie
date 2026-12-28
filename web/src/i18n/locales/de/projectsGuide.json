@@ -126,7 +126,8 @@
   "general": {
     "title": "Name, Beschreibung und Bild",
     "text": [
-      "Ändern Sie den <strong>Namen</strong>, die <strong>Beschreibung</strong> oder das <strong>Projektbild</strong> des Projekts unter <strong>Einstellungen</strong> → <strong>Allgemein</strong>. Das Menü in der Zeile des Projekts unter <strong>Projekte</strong> öffnet dieselbe Seite mit <strong>Projekteinstellungen</strong>. Änderungen werden sofort gespeichert."
+      "Ändern Sie den <strong>Namen</strong>, die <strong>Beschreibung</strong> oder das <strong>Projektbild</strong> des Projekts unter <strong>Einstellungen</strong> → <strong>Allgemein</strong>. Das Menü in der Zeile des Projekts unter <strong>Projekte</strong> öffnet dieselbe Seite mit <strong>Projekteinstellungen</strong>. Änderungen werden sofort gespeichert.",
+      "Im Web sendet <strong>Erneut versuchen</strong> nur die noch nicht gespeicherten Projektänderungen erneut."
     ],
     "steps": [
       "Öffnen Sie die <strong>Einstellungen</strong> des Projekts → <strong>Allgemein</strong>.",

@@ -126,7 +126,8 @@
   "general": {
     "title": "Ad, açıklama ve resim",
     "text": [
-      "Projenin <strong>Ad</strong>, <strong>Açıklama</strong> ya da <strong>Proje resmini</strong>, <strong>Ayarlar</strong> → <strong>Genel</strong> altında değiştirin. <strong>Projeler</strong> içindeki proje satırının menüsü aynı sayfayı <strong>Proje ayarları</strong> ile açar. Değişiklikleri yaptığınız anda kaydedilir."
+      "Projenin <strong>Ad</strong>, <strong>Açıklama</strong> ya da <strong>Proje resmini</strong>, <strong>Ayarlar</strong> → <strong>Genel</strong> altında değiştirin. <strong>Projeler</strong> içindeki proje satırının menüsü aynı sayfayı <strong>Proje ayarları</strong> ile açar. Değişiklikleri yaptığınız anda kaydedilir.",
+      "Web sürümünde <strong>Yeniden dene</strong> seçeneği yalnızca henüz kaydedilmemiş proje değişikliklerini yeniden gönderir."
     ],
     "steps": [
       "Projenin <strong>Ayarlar</strong> → <strong>Genel</strong> bölümünü açın.",

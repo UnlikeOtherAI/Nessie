@@ -126,7 +126,8 @@
   "general": {
     "title": "Nom, descripció i imatge",
     "text": [
-      "Canvia el <strong>Nom</strong>, la <strong>Descripció</strong> o la <strong>Imatge del projecte</strong> a <strong>Configuració</strong> → <strong>General</strong>. El menú de la fila del projecte a <strong>Projectes</strong> obre la mateixa pàgina amb <strong>Configuració del projecte</strong>. Els canvis es desen a mesura que els fas."
+      "Canvia el <strong>Nom</strong>, la <strong>Descripció</strong> o la <strong>Imatge del projecte</strong> a <strong>Configuració</strong> → <strong>General</strong>. El menú de la fila del projecte a <strong>Projectes</strong> obre la mateixa pàgina amb <strong>Configuració del projecte</strong>. Els canvis es desen a mesura que els fas.",
+      "Al web, l’opció <strong>Torna-ho a provar</strong> només torna a enviar els canvis del projecte que encara no s’han desat."
     ],
     "steps": [
       "Obre la <strong>Configuració</strong> → <strong>General</strong> del projecte.",

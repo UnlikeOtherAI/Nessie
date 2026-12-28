@@ -126,7 +126,8 @@
   "general": {
     "title": "名前、説明、画像",
     "text": [
-      "プロジェクトの<strong>名前</strong>、<strong>説明</strong>、<strong>プロジェクトの画像</strong>は、<strong>設定</strong> → <strong>一般</strong>で変更します。<strong>プロジェクト</strong>の一覧にあるプロジェクトの行のメニューからも、<strong>プロジェクトの設定</strong>で同じページを開けます。変更は行うたびに保存されます。"
+      "プロジェクトの<strong>名前</strong>、<strong>説明</strong>、<strong>プロジェクトの画像</strong>は、<strong>設定</strong> → <strong>一般</strong>で変更します。<strong>プロジェクト</strong>の一覧にあるプロジェクトの行のメニューからも、<strong>プロジェクトの設定</strong>で同じページを開けます。変更は行うたびに保存されます。",
+      "ウェブ版で <strong>再試行</strong> を選ぶと、プロジェクトの未保存の変更だけが再送信されます。"
     ],
     "steps": [
       "プロジェクトの<strong>設定</strong> → <strong>一般</strong>を開きます。",

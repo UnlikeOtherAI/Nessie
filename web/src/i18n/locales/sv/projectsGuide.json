@@ -126,7 +126,8 @@
   "general": {
     "title": "Namn, beskrivning och bild",
     "text": [
-      "Ändra projektets <strong>Namn</strong>, <strong>Beskrivning</strong> eller <strong>Projektbild</strong> under <strong>Inställningar</strong> → <strong>Allmänt</strong>. Menyn på projektets rad i <strong>Projekt</strong> öppnar samma sida med <strong>Projektinställningar</strong>. Ändringar sparas när du gör dem."
+      "Ändra projektets <strong>Namn</strong>, <strong>Beskrivning</strong> eller <strong>Projektbild</strong> under <strong>Inställningar</strong> → <strong>Allmänt</strong>. Menyn på projektets rad i <strong>Projekt</strong> öppnar samma sida med <strong>Projektinställningar</strong>. Ändringar sparas när du gör dem.",
+      "På webben skickar <strong>Försök igen</strong> bara de projektändringar som ännu inte har sparats."
     ],
     "steps": [
       "Öppna projektets <strong>Inställningar</strong> → <strong>Allmänt</strong>.",

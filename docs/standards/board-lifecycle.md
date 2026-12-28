@@ -28,6 +28,12 @@ from Archived boards and choosing an active source on desktop and phone.
 An empty archive names only the archived list. New board stays in the
 section header because it creates an active board.
 
+Web Project Settings → General and the ticket editor each share one save
+line across fields. A successful edit settles only its own fields. Retry
+keeps other refused changes available and uses the latest valid typed
+values. Leaving an unchanged field sends nothing. A refused visibility
+choice rolls back and the save line names the choice Retry would apply.
+
 ## Ticket creation
 
 The board's New task and the List view's Add to epic require a resolved,

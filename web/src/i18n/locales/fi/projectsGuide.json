@@ -126,7 +126,8 @@
   "general": {
     "title": "Nimi, kuvaus ja kuva",
     "text": [
-      "Muuta projektin <strong>Nimi</strong>, <strong>Kuvaus</strong> tai <strong>Projektin kuva</strong> kohdassa <strong>Asetukset</strong> → <strong>Yleiset</strong>. Projektin rivin valikko kohdassa <strong>Projektit</strong> avaa saman sivun kohdalla <strong>Projektin asetukset</strong>. Muutokset tallentuvat, kun teet ne."
+      "Muuta projektin <strong>Nimi</strong>, <strong>Kuvaus</strong> tai <strong>Projektin kuva</strong> kohdassa <strong>Asetukset</strong> → <strong>Yleiset</strong>. Projektin rivin valikko kohdassa <strong>Projektit</strong> avaa saman sivun kohdalla <strong>Projektin asetukset</strong>. Muutokset tallentuvat, kun teet ne.",
+      "Verkkoversiossa <strong>Yritä uudelleen</strong> lähettää uudelleen vain projektin tallentamattomat muutokset."
     ],
     "steps": [
       "Avaa projektin <strong>Asetukset</strong> → <strong>Yleiset</strong>.",

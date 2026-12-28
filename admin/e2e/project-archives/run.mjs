@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { checkCreateRecovery } from './create-recovery.mjs'
+import { checkSettingsRecovery } from './settings-recovery.mjs'
 
 // Run against this worktree's Vite dev server, never a production bundle.
 const output = resolve(process.env.PROJECT_ARCHIVE_EVIDENCE_DIR ?? '../Nessie-artifacts/project-archives')
@@ -33,6 +34,7 @@ try {
       await page.screenshot({ path: resolve(output, `${name}-${width}.png`) })
     }
     await checkCreateRecovery(page)
+    await checkSettingsRecovery(page)
     await page.goto(`${ADMIN_URL}/e2e/project-archives/index.html`)
     await page.getByRole('link', { name: 'Website launch', exact: true }).waitFor()
     assert.equal(await page.getByRole('button', { name: 'Archived projects', exact: true }).getAttribute('aria-expanded'), 'false')

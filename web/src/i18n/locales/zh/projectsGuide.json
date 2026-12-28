@@ -126,7 +126,8 @@
   "general": {
     "title": "名称、描述与图片",
     "text": [
-      "在 <strong>设置</strong> → <strong>常规</strong> 下,可更改项目的 <strong>名称</strong>、<strong>描述</strong> 或 <strong>项目图片</strong>。<strong>项目</strong> 中该项目所在行的菜单会通过 <strong>项目设置</strong> 打开同一页面。更改会在你操作时即时保存。"
+      "在 <strong>设置</strong> → <strong>常规</strong> 下,可更改项目的 <strong>名称</strong>、<strong>描述</strong> 或 <strong>项目图片</strong>。<strong>项目</strong> 中该项目所在行的菜单会通过 <strong>项目设置</strong> 打开同一页面。更改会在你操作时即时保存。",
+      "在网页版中，选择<strong>重试</strong>只会重新提交尚未保存的项目更改。"
     ],
     "steps": [
       "打开项目的<strong>设置</strong> → <strong>常规</strong>。",

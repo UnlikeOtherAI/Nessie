@@ -126,7 +126,8 @@
   "general": {
     "title": "Nume, descriere și imagine",
     "text": [
-      "Schimbați <strong>Nume</strong>, <strong>Descriere</strong> sau <strong>Imaginea proiectului</strong> la <strong>Setări</strong> → <strong>General</strong>. Meniul de pe rândul proiectului din <strong>Proiecte</strong> deschide aceeași pagină, cu <strong>Project settings</strong>. Modificările se salvează pe măsură ce le faceți."
+      "Schimbați <strong>Nume</strong>, <strong>Descriere</strong> sau <strong>Imaginea proiectului</strong> la <strong>Setări</strong> → <strong>General</strong>. Meniul de pe rândul proiectului din <strong>Proiecte</strong> deschide aceeași pagină, cu <strong>Project settings</strong>. Modificările se salvează pe măsură ce le faceți.",
+      "În versiunea web, opțiunea <strong>Încearcă din nou</strong> retrimite doar modificările proiectului care nu au fost încă salvate."
     ],
     "steps": [
       "Deschideți <strong>Setări</strong> → <strong>General</strong> al proiectului.",

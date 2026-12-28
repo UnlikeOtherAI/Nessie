@@ -126,7 +126,8 @@
   "general": {
     "title": "Ime, opis in slika",
     "text": [
-      "<strong>Ime</strong> projekta, <strong>Opis</strong> ali <strong>Slika projekta</strong> spremenite pod <strong>Nastavitve</strong> → <strong>Splošno</strong>. Meni v vrstici projekta v <strong>Projekti</strong> odpre isto stran z <strong>Nastavitve projekta</strong>. Spremembe se shranijo takoj, ko jih naredite."
+      "<strong>Ime</strong> projekta, <strong>Opis</strong> ali <strong>Slika projekta</strong> spremenite pod <strong>Nastavitve</strong> → <strong>Splošno</strong>. Meni v vrstici projekta v <strong>Projekti</strong> odpre isto stran z <strong>Nastavitve projekta</strong>. Spremembe se shranijo takoj, ko jih naredite.",
+      "V spletni različici možnost <strong>Poskusi znova</strong> znova pošlje samo še neshranjene spremembe projekta."
     ],
     "steps": [
       "Odprite <strong>Nastavitve</strong> → <strong>Splošno</strong> projekta.",

@@ -126,7 +126,8 @@
   "general": {
     "title": "Naziv, opis i slika",
     "text": [
-      "Promijenite <strong>Naziv</strong>, <strong>Opis</strong> ili <strong>Sliku projekta</strong> pod <strong>Postavke</strong> → <strong>Općenito</strong>. Izbornik u retku projekta na <strong>Projekti</strong> otvara istu stranicu s <strong>Postavke projekta</strong>. Promjene se spremaju čim ih napravite."
+      "Promijenite <strong>Naziv</strong>, <strong>Opis</strong> ili <strong>Sliku projekta</strong> pod <strong>Postavke</strong> → <strong>Općenito</strong>. Izbornik u retku projekta na <strong>Projekti</strong> otvara istu stranicu s <strong>Postavke projekta</strong>. Promjene se spremaju čim ih napravite.",
+      "Na webu se odabirom opcije <strong>Pokušaj ponovno</strong> ponovno šalju samo promjene projekta koje još nisu spremljene."
     ],
     "steps": [
       "Otvorite <strong>Postavke</strong> → <strong>Općenito</strong> projekta.",

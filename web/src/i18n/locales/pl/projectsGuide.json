@@ -126,7 +126,8 @@
   "general": {
     "title": "Nazwa, opis i zdjęcie",
     "text": [
-      "Zmień <strong>Nazwę</strong>, <strong>Opis</strong> albo <strong>Zdjęcie projektu</strong> w sekcji <strong>Ustawienia</strong> → <strong>Ogólne</strong>. Menu w wierszu projektu w <strong>Projekty</strong> otwiera tę samą stronę, z pozycją <strong>Ustawienia projektu</strong>. Zmiany zapisują się od razu."
+      "Zmień <strong>Nazwę</strong>, <strong>Opis</strong> albo <strong>Zdjęcie projektu</strong> w sekcji <strong>Ustawienia</strong> → <strong>Ogólne</strong>. Menu w wierszu projektu w <strong>Projekty</strong> otwiera tę samą stronę, z pozycją <strong>Ustawienia projektu</strong>. Zmiany zapisują się od razu.",
+      "W wersji internetowej opcja <strong>Spróbuj ponownie</strong> ponownie wysyła tylko niezapisane zmiany w projekcie."
     ],
     "steps": [
       "Otwórz <strong>Ustawienia</strong> → <strong>Ogólne</strong> projektu.",

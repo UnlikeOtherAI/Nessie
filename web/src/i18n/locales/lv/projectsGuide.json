@@ -126,7 +126,8 @@
   "general": {
     "title": "Nosaukums, apraksts un attēls",
     "text": [
-      "Mainiet projekta <strong>Nosaukumu</strong>, <strong>Aprakstu</strong> vai <strong>Projekta attēlu</strong> sadaļā <strong>Iestatījumi</strong> → <strong>Vispārīgi</strong>. Izvēlne projekta rindā sadaļā <strong>Projekti</strong> atver to pašu lapu ar <strong>Projekta iestatījumi</strong>. Izmaiņas saglabājas, kamēr tās veicat."
+      "Mainiet projekta <strong>Nosaukumu</strong>, <strong>Aprakstu</strong> vai <strong>Projekta attēlu</strong> sadaļā <strong>Iestatījumi</strong> → <strong>Vispārīgi</strong>. Izvēlne projekta rindā sadaļā <strong>Projekti</strong> atver to pašu lapu ar <strong>Projekta iestatījumi</strong>. Izmaiņas saglabājas, kamēr tās veicat.",
+      "Tīmekļa versijā, izvēloties <strong>Mēģināt vēlreiz</strong>, atkārtoti tiek nosūtītas tikai vēl nesaglabātās projekta izmaiņas."
     ],
     "steps": [
       "Atveriet projekta <strong>Iestatījumi</strong> → <strong>Vispārīgi</strong>.",

@@ -126,7 +126,8 @@
   "general": {
     "title": "Navn, beskrivelse og bilde",
     "text": [
-      "Endre prosjektets <strong>Navn</strong>, <strong>Beskrivelse</strong> eller <strong>Prosjektbilde</strong> under <strong>Innstillinger</strong> → <strong>Generelt</strong>. Menyen på prosjektets rad i <strong>Prosjekter</strong> åpner den samme siden med <strong>Prosjektinnstillinger</strong>. Endringer lagres etter hvert som du gjør dem."
+      "Endre prosjektets <strong>Navn</strong>, <strong>Beskrivelse</strong> eller <strong>Prosjektbilde</strong> under <strong>Innstillinger</strong> → <strong>Generelt</strong>. Menyen på prosjektets rad i <strong>Prosjekter</strong> åpner den samme siden med <strong>Prosjektinnstillinger</strong>. Endringer lagres etter hvert som du gjør dem.",
+      "På nettet sender <strong>Prøv igjen</strong> bare prosjektendringene som ennå ikke er lagret, på nytt."
     ],
     "steps": [
       "Åpne prosjektets <strong>Innstillinger</strong> → <strong>Generelt</strong>.",
