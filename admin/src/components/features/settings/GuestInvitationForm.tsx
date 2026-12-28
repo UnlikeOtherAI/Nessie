@@ -63,7 +63,8 @@ export const GuestInvitationForm = ({
   teamId: string | undefined
 }) => {
   const { t, guests, invite, form, emailRef, email, setEmail, name, setName, projects, projectIds, setProjectIds,
-    canSubmit, emailError, setEmailError, projectsError, setProjectsError, submit } = useGuestInvitation(teamId, onSent, projectId)
+    canSubmit, emailError, setEmailError, projectsError, setProjectsError, submit,
+  } = useGuestInvitation(teamId, onSent, projectId)
   return (
     <form className="space-y-4" noValidate onSubmit={(event) => void submit(event)}>
       <p className="text-sm text-[color:var(--tx2)]">{t('members.guests.inviteHelp')}</p>

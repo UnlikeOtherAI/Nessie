@@ -42,7 +42,8 @@ type Props = {
 function useLogoPreview(attachmentId: string | undefined, entityId: Props['entityId']) {
   const readToken = useOptionalAuthSession()?.readCurrentToken
   const [attempt, retry] = useState(0)
-  const request = useMemo(() => ({ attachmentId, entityId, readToken, attempt }), [attachmentId, entityId, readToken, attempt])
+  const request = useMemo(() => ({ attachmentId, entityId, readToken, attempt }),
+    [attachmentId, entityId, readToken, attempt])
   const [result, setResult] = useState<{ request: typeof request; url: string | null } | null>(null)
   const url = result?.request === request ? result.url : undefined
 

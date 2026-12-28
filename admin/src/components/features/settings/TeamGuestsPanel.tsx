@@ -76,7 +76,9 @@ const GuestList = ({ canManage, roster, teamId }: {
         ))}
       </RowList>
       {editing && items.includes(editing) && (
-        <GuestProjectsDialog guest={editing} onClose={() => setEditing(null)} projects={shareableProjects} teamId={teamId} />
+        <GuestProjectsDialog
+          guest={editing} onClose={() => setEditing(null)} projects={shareableProjects} teamId={teamId}
+        />
       )}
       {removing && items.includes(removing) && (
         <RemoveGuestDialog guest={removing} name={nameOf(removing)} onClose={() => setRemoving(null)} teamId={teamId} />
