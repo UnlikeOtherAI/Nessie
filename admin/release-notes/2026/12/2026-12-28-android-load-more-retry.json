@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "android",
+  "title": "Retry loading older items without losing your place",
+  "changes": [
+    "If Load more fails in Alerts, Threads or a conversation’s completed triggers, you can retry at the end of the list. The entries you’ve already loaded stay in place."
+  ]
+}

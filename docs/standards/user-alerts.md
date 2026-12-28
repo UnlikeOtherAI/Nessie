@@ -21,7 +21,9 @@ On both native apps a complete live first page replaces earlier pages, including
 
 On iOS, a failed individual read shows Retry under that alert. Retry sends only its ID and leaves navigation alone. The unread dot clears as soon as the server confirms the write. A pending list refresh cannot restore that dot or an earlier count. Replacing the list retires its row requests.
 
-Regression coverage lives in `admin/e2e/alerts/run.mjs` (including `?limit=10&summary=offline&mark=retry`), the native chat `chat-alerts` checks and Android `AlertRefreshTest`.
+Android Alerts, Threads and completed conversation triggers retry a failed continuation in the footer. Preserve the visible rows and request the same cursor again, unless a refresh supplied a new one. Cache the response for that cursor alone. Combining it with the current list at display time prevents a previous visit's rows from returning.
+
+Regression coverage lives in `admin/e2e/alerts/run.mjs` (including `?limit=10&summary=offline&mark=retry`), the native chat `chat-alerts` checks and Android `AlertRefreshTest` and `FeedPagingTest`.
 
 Channel lists, full channel reads and search results carry the viewer's own membership settings. A directory refresh replaces the listed row, so it must preserve both `muted` and `startWithLatestConversation`. A successful notification save updates the matching room from the returned `muted` value on web, iOS and Android. A second GET is unnecessary for confirmation. On web, settle older channel list and detail reads before applying the change to each cache. An initial read in another view must not hold up the switch. The Settings list only overrides mute during an unmute request, so later directory updates remain visible.
 

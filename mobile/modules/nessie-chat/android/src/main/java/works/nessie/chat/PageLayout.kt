@@ -354,22 +354,55 @@ internal data class Feed(val items: List<JSONObject>, val next: String?, val cou
 }
 
 internal class FeedState {
-    var page by mutableStateOf(Feed(emptyList(), null, 0))
-    var cursor by mutableStateOf<String?>(null)
+    private var earlier by mutableStateOf(Feed(emptyList(), null, 0))
+    val cursor get() = earlier.next
+    var attempt by mutableIntStateOf(0)
+        private set
+
+    fun more(visible: Feed) {
+        if (visible.next == null) return
+        earlier = visible
+        // A retry has exactly the same cursor. Give it its own read without resetting the list.
+        attempt++
+    }
+
+    fun reset() {
+        earlier = Feed(emptyList(), null, 0)
+        attempt = 0
+    }
+
+    fun showing(read: Read<Feed>, keyOf: (JSONObject) -> String): Feed {
+        if (read.accessLost) return Feed(emptyList(), null, 0)
+        if (cursor != null && read.failed) return earlier
+        return read.value?.after(earlier.items, keyOf) ?: earlier
+    }
+}
+
+/** A failed continuation belongs beside the rows it follows. Retry only that read. */
+internal data class PagedFeed(val read: Read<Feed>, val page: Feed, val state: FeedState) {
+    private val continuing get() = !read.accessLost && state.cursor != null
+    val listRead get() = if (continuing) read.copy(value = page, loading = false, failed = false) else read
+    val hasFooter get() = page.next != null || (continuing && read.loading)
+
+    @Composable
+    fun Footer(failure: String, beforeMore: () -> Unit = {}) {
+        val phase = when {
+            read.loading -> NessiePagingState.Loading
+            continuing && read.failed -> NessiePagingState.Failed(failure)
+            else -> NessiePagingState.More
+        }
+        NessieLoadMore(phase, { beforeMore(); state.more(page) })
+    }
 }
 
 @Composable
 internal fun pagedFeed(
     filter: Boolean, actions: PageActions, keyOf: (JSONObject) -> String, load: suspend (String?) -> Feed,
-): Pair<Read<Feed>, FeedState> {
+): PagedFeed {
     val state = remember(filter, actions.version, LocalGrantRevision.current) { FeedState() }
     val cursor = state.cursor
-    val read = readPage(filter to cursor, actions.version) {
-        val earlier = if (cursor == null) emptyList() else state.page.items
-        load(cursor).after(earlier, keyOf).also { state.page = it }
-    }
-    read.value?.let { value ->
-        if (state.page != value) state.page = value
-    }
-    return read to state
+    // Cache just the response for this cursor. The prefix belongs to this visit and may change live.
+    val read = readPage(filter to cursor, actions.version + state.attempt) { load(cursor) }
+    val page = remember(state, state.attempt, read) { state.showing(read, keyOf) }
+    return PagedFeed(read, page, state)
 }

@@ -33,7 +33,7 @@
         "Välj <strong>Endast olästa</strong> på sidan <strong>Aviseringar</strong> för att se vad som återstår. Välj <strong>Markera alla som lästa</strong> för att rensa alla olästa aviseringar tillsammans. När du byter filter visas de senaste aviseringarna först. När du markerar alla aviseringar som lästa återgår listan över olästa aviseringar till första sidan. Om du ser olästa aviseringar kan du markera alla som lästa även när antalet inte visas. Om det misslyckas kan du försöka igen från samma lista."
       ],
       "after": [
-        "Om du läser alla aviseringar på föregående sida på en annan enhet visar Nessie på webben de senaste olästa aviseringarna. I mobilappen försvinner de senaste aviseringarna som du har läst på en annan enhet från listan över olästa aviseringar när den uppdateras.",
+        "Om du läser alla aviseringar på föregående sida på en annan enhet visar Nessie på webben de senaste olästa aviseringarna. I mobilappen försvinner de senaste aviseringarna som du har läst på en annan enhet från listan över olästa aviseringar när den uppdateras. Om det inte går att läsa in fler aviseringar, trådar eller slutförda utlösare på Android kan du försöka igen längst ned i listan utan att tappa bort dig.",
         "Olästa konversationer och svar finns i <inbox>Inkorg</inbox> högst upp i <strong>Kanaler</strong>. Se <conversations>läsa och hantera konversationer</conversations> om reglagen, eller <settings>Dina inställningar</settings> om aviseringar."
       ]
     },

@@ -33,7 +33,7 @@
         "Tria <strong>Només no llegits</strong> a la pàgina <strong>Avisos</strong> per veure què queda. Tria <strong>Marca-ho tot com a llegit</strong> per esborrar junts els avisos no llegits. Quan canvies el filtre, es mostren primer els avisos més recents. Quan marqueu tots els avisos com a llegits, la llista d’avisos sense llegir torna a la primera pàgina. Si veus avisos sense llegir, pots marcar-los tots com a llegits encara que no se’n mostri el nombre. Si falla, torna-ho a provar des de la mateixa llista."
       ],
       "after": [
-        "Si llegeixes en un altre dispositiu tots els avisos de la pàgina anterior, al web Nessie et mostra els avisos no llegits més recents. A l’aplicació mòbil, quan s’actualitza la llista d’alertes no llegides, en desapareixen les alertes recents que heu llegit en un altre dispositiu.",
+        "Si llegeixes en un altre dispositiu tots els avisos de la pàgina anterior, al web Nessie et mostra els avisos no llegits més recents. A l’aplicació mòbil, quan s’actualitza la llista d’alertes no llegides, en desapareixen les alertes recents que heu llegit en un altre dispositiu. A Android, si no es poden carregar més avisos, fils o activadors completats, torneu-ho a provar al final de la llista sense perdre el punt on éreu.",
         "Per a converses i respostes sense llegir, obre la <inbox>Safata d’entrada</inbox> a dalt de <strong>Canals</strong>. Vegeu <conversations>llegir i gestionar converses</conversations> per a aquests controls, o <settings>La teva configuració</settings> per a les notificacions."
       ]
     },

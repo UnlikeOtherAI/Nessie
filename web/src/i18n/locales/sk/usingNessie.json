@@ -33,7 +33,7 @@
         "Na stránke <strong>Upozornenia</strong> vyberte <strong>Iba neprečítané</strong> a pozrite si, čo zostáva. Výberom možnosti <strong>Označiť všetky ako prečítané</strong> naraz vymažete neprečítané upozornenia. Po zmene filtra sa ako prvé zobrazia najnovšie upozornenia. Keď všetky upozornenia označíte ako prečítané, zoznam neprečítaných upozornení sa vráti na prvú stranu. Ak vidíte neprečítané upozornenia, môžete ich všetky označiť ako prečítané, aj keď sa nezobrazuje ich počet. Ak sa to nepodarí, skúste to znova v tom istom zozname."
       ],
       "after": [
-        "Ak si na inom zariadení prečítate všetky upozornenia z predchádzajúcej stránky, Nessie na webe zobrazí najnovšie neprečítané upozornenia. V mobilnej aplikácii po obnovení zoznamu neprečítaných upozornení zmiznú nedávne upozornenia, ktoré ste si prečítali na inom zariadení.",
+        "Ak si na inom zariadení prečítate všetky upozornenia z predchádzajúcej stránky, Nessie na webe zobrazí najnovšie neprečítané upozornenia. V mobilnej aplikácii po obnovení zoznamu neprečítaných upozornení zmiznú nedávne upozornenia, ktoré ste si prečítali na inom zariadení. Ak sa v systéme Android nepodarí načítať ďalšie upozornenia, vlákna alebo dokončené spúšťače, skúste to znova na konci zoznamu. O svoje miesto neprídete.",
         "Neprečítané konverzácie a odpovede nájdete v časti <inbox>Doručená pošta</inbox> navrchu v <strong>Kanáloch</strong>. Ovládanie opisuje stránka <conversations>čítanie a správa konverzácií</conversations>, upozornenia nastavíte vo <settings>Vašich nastaveniach</settings>."
       ]
     },

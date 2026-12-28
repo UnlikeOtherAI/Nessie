@@ -33,7 +33,7 @@
         "Pe pagina <strong>Alerts</strong>, alegeți <strong>Unread only</strong> pentru a vedea alertele necitite. Alegeți <strong>Mark all read</strong> pentru a le marca pe toate ca citite. Când schimbați filtrul, vedeți mai întâi cele mai recente alerte. Când marchezi toate alertele ca citite, lista alertelor necitite revine la prima pagină. Dacă vedeți alerte necitite, le puteți marca pe toate ca citite chiar dacă nu apare numărul lor. Dacă nu reușiți, încercați din nou din aceeași listă."
       ],
       "after": [
-        "Dacă citiți toate alertele de pe pagina anterioară pe un alt dispozitiv, Nessie vă arată pe web cele mai recente alerte necitite. În aplicația mobilă, alertele recente pe care le-ai citit pe alt dispozitiv dispar din lista celor necitite când aceasta se actualizează.",
+        "Dacă citiți toate alertele de pe pagina anterioară pe un alt dispozitiv, Nessie vă arată pe web cele mai recente alerte necitite. În aplicația mobilă, alertele recente pe care le-ai citit pe alt dispozitiv dispar din lista celor necitite când aceasta se actualizează. Pe Android, dacă nu se încarcă alte alerte, fire de discuție sau declanșatoare finalizate, încercați din nou la sfârșitul listei fără a vă pierde locul.",
         "Pentru conversațiile și răspunsurile necitite, deschideți <inbox>Mesaje primite</inbox> în partea de sus a <strong>Canalelor</strong>. Vedeți <conversations>citirea și gestionarea conversațiilor</conversations> pentru comenzi sau <settings>Setările dvs.</settings> pentru notificări."
       ]
     },
