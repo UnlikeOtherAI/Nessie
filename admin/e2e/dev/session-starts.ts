@@ -58,9 +58,13 @@ export const answerSessionStart = (url: string, init?: RequestInit): unknown => 
     return { data: start === 'ready' ? { rootNames, unavailable: null,
       ...(hasCatalog ? { modelCatalog: {
         configDigest: `sha256:${'c'.repeat(64)}`, checkedAt: new Date().toISOString(), providers: {
-          codex: { status: 'listed', models: [{ id: 'codex-fast', displayName: 'Codex Fast', selectable: true, isDefault: true }] },
-          claude: { status: 'listed', models: [{ id: 'claude-review', displayName: 'Claude Review',
-            description: 'For multi-file review', selectable: true, efforts: [{ level: 'high' }] }] },
+          ...(options === 'claude-only' ? {} : { codex: { status: 'listed', models: [
+            { id: 'codex-fast', displayName: 'Codex Fast', selectable: true, isDefault: true },
+          ] } }),
+          ...(options === 'codex-only' ? {} : { claude: { status: 'listed', models: [
+            { id: 'claude-review', displayName: 'Claude Review', isDefault: true,
+              description: 'For multi-file review', selectable: true, efforts: [{ level: 'high' }] },
+          ] } }),
         },
       } } : {}) }
       : { rootNames: [], unavailable: start } }

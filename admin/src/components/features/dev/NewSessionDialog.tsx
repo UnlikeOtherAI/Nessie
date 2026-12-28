@@ -67,6 +67,8 @@ export const NewSessionDialog = (
   const { refetch: refreshChoices } = choices
   const rootNames = choices.data?.rootNames ?? []
   const modelCatalog = choices.data?.modelCatalog
+  const providers = PROVIDERS.filter(name => modelCatalog?.providers[name])
+  const initialProvider = providers[0] ?? 'codex'
   const available = choices.isSuccess && choices.data?.unavailable === null
   const [root, setRoot] = useState(rootNames[0] ?? '')
   // A refreshed list must never silently move an open draft to another folder.
@@ -74,7 +76,10 @@ export const NewSessionDialog = (
   if (!open && !rootAvailable && rootNames[0]) setRoot(rootNames[0])
   const [path, setPath] = useState('')
   const [prompt, setPrompt] = useState('')
-  const [provider, setProvider] = useState<Provider>('codex')
+  const [provider, setProvider] = useState<Provider>(initialProvider)
+  // Only a new draft may default to the first provider. A poll must not
+  // redirect the prompt to a different coding agent.
+  if (!open && provider !== initialProvider) setProvider(initialProvider)
   const [model, setModel] = useState('')
   const [effort, setEffort] = useState<ExecutorCodingEffort | ''>('')
   const [promptError, setPromptError] = useState<string | undefined>()
@@ -85,9 +90,8 @@ export const NewSessionDialog = (
   const status = useExecutorSessionStart(executorId, following)
   const current: ExecutorSessionStartStatus | undefined = status.data ?? start.data
   const sessionId = current?.state === 'started' ? current.sessionId : null
-  const providers = PROVIDERS.filter(name => modelCatalog?.providers[name])
-  const activeProvider = providers.includes(provider) ? provider : providers[0] ?? 'codex'
-  const catalog = modelCatalog?.providers[activeProvider]
+  const providerMissing = providers.length > 0 && !providers.includes(provider)
+  const catalog = modelCatalog?.providers[provider]
   const models = catalog?.status === 'listed' ? catalog.models : []
   const selected = models.find(row => model ? row.selectable && row.id === model : row.isDefault)
   const efforts = selected?.efforts?.filter(row => row.selectable !== false) ?? []
@@ -108,7 +112,7 @@ export const NewSessionDialog = (
     reset()
     setPath('')
     setPrompt('')
-    setProvider('codex')
+    setProvider(initialProvider)
     setModel('')
     setEffort('')
     setPromptError(undefined)
@@ -145,8 +149,8 @@ export const NewSessionDialog = (
     const folder = path.trim() ? `${root}/${path.trim()}` : root
     send({
       id: crypto.randomUUID(), root, ...(path.trim() ? { path: path.trim() } : {}), prompt: trimmed,
-      ...(modelCatalog ? { agent: activeProvider } : {}), ...(model ? { model } : {}), ...(effort ? { effort } : {}),
-      message: t('newSession.message', { agent: PROVIDER_NAMES[activeProvider], computer: computerLabel, folder, prompt: trimmed }),
+      ...(modelCatalog ? { agent: provider } : {}), ...(model ? { model } : {}), ...(effort ? { effort } : {}),
+      message: t('newSession.message', { agent: PROVIDER_NAMES[provider], computer: computerLabel, folder, prompt: trimmed }),
     })
   }
 
@@ -165,12 +169,14 @@ export const NewSessionDialog = (
       description={t('newSession.description', { computer: computerLabel })} title={t('newSession.title')}>
       <form className="grid gap-4" data-testid="dev-new-session" noValidate onSubmit={handleSubmit}>
         {modelCatalog || model || effort || provider !== 'codex' ? <>
-          {providers.length > 1 ? <FormField id="dev-new-session-agent" label={t('newSession.codingAgent')}>
-            <Select disabled={!editable} value={activeProvider} onChange={(event) => {
+          {providers.length > 1 || providerMissing ? <FormField id="dev-new-session-agent" label={t('newSession.codingAgent')}
+            error={providerMissing && editable ? t('newSession.agentMissing', { agent: PROVIDER_NAMES[provider] }) : undefined}>
+            <Select disabled={!editable} value={provider} onChange={(event) => {
               setProvider(event.target.value as Provider)
               setModel('')
               setEffort('')
             }}>
+              {providerMissing ? <option disabled value={provider}>{PROVIDER_NAMES[provider]}</option> : null}
               {providers.map(name => <option key={name} value={name}>{PROVIDER_NAMES[name]}</option>)}
             </Select>
           </FormField> : null}
@@ -187,7 +193,7 @@ export const NewSessionDialog = (
               ))}
             </Select>
             {selected?.description ? <p className="text-xs text-[color:var(--tx3)]">{selected.description}</p> : null}
-            {choiceInvalid ? <p className="text-xs text-[color:var(--tx3)]">
+            {choiceInvalid && !providerMissing && editable ? <p className="text-xs text-[color:var(--tx3)]">
               {t(catalog?.status === 'unavailable' ? 'newSession.unavailable.model_unavailable'
                 : catalog?.status === 'listed' ? 'newSession.chooseModel' : 'newSession.modelsUnknown')}
             </p> : null}

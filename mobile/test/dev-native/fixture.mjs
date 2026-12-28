@@ -14,7 +14,7 @@ export function createNativeDevFixture() {
   let machines = structuredClone(devMachines)
   let empty = false
   let t3 = createSteeringSession(machines.machines[0])
-  const exerciseStarts = process.env.DEV_NATIVE_START_RECOVERY === '1'
+  const exerciseStarts = ['1', 'agent'].includes(process.env.DEV_NATIVE_START_RECOVERY)
   let starts = createStartRecovery(machines.machines[0])
   /** Every write the app or the page made, newest last: method and address only. */
   let writes = []
@@ -32,6 +32,8 @@ export function createNativeDevFixture() {
       answer = answers()
     } else if (exerciseStarts && method === 'POST' && action === 'remove-folder') {
       starts.removeFolder()
+    } else if (exerciseStarts && method === 'POST' && ['add-codex', 'remove-claude'].includes(action)) {
+      starts.changeAgents(action)
     } else if (method === 'POST' && (action === 'empty' || action === 'filled')) {
       empty = action === 'empty'
     } else if (method !== 'GET') return { status: 400, data: {} }
@@ -87,19 +89,28 @@ export function createNativeDevFixture() {
 function createStartRecovery(machine) {
   const path = `/api/v1/executors/${machine.id}/coding-sessions`
   let roots = ['nessie', 'web']
+  const provider = id => ({ status: 'listed', models: [{ id, displayName: id, isDefault: true, selectable: true }] })
+  const catalog = process.env.DEV_NATIVE_START_RECOVERY === 'agent'
+    ? { configDigest: `sha256:${'c'.repeat(64)}`, checkedAt: new Date().toISOString(),
+      providers: { claude: provider('claude-review') } } : undefined
   let reads = 0
   let first
   const failure = { status: 503, json: { error: { code: 'UNAVAILABLE', message: 'No reply.' } } }
   return {
     owns: url => url === path + '/start-options' || url === path + '/starts',
     removeFolder: () => { roots = ['nessie'] },
+    changeAgents(action) {
+      if (!catalog) return
+      catalog.providers.codex = provider('codex-fast')
+      if (action === 'remove-claude') delete catalog.providers.claude
+    },
     respond(url, request) {
       if (request.method() === 'GET' && url === path + '/start-options') {
-        return ++reads === 1 ? failure : { json: { data: { rootNames: roots, unavailable: null } } }
+        return ++reads === 1 ? failure : { json: { data: { rootNames: roots, unavailable: null, modelCatalog: catalog } } }
       }
       if (request.method() !== 'POST' || url !== path + '/starts') return { status: 404, json: {} }
       const body = request.postDataJSON()
-      if (!first && body.id && roots.includes(body.root)) {
+      if (!first && body.id && roots.includes(body.root) && (!catalog || catalog.providers[body.agent])) {
         first = body
         return failure
       }

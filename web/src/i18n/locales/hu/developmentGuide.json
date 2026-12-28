@@ -70,7 +70,7 @@
     "steps": [
       "Nyissa meg a <strong>Dev → Gépek</strong> oldalt, és válassza ki a klónt tartalmazó gépet.",
       "Nyomja meg az <strong>Új munkamenet</strong> gombot az oldal tetején.",
-      "Ha a számítógép modelleket jelenít meg, az új munkamenet ablakában válaszd ki a modellt és a következtetés szintjét. A lehetőségek a bejelentkezett fióktól és a hozzáférési beállításoktól függenek.",
+      "Ha a számítógép modelleket jelenít meg, az új munkamenet ablakában válaszd ki a modellt és a következtetés szintjét. A lehetőségek a bejelentkezett fióktól és a hozzáférési beállításoktól függenek. Ha a kiválasztott programozóügynök már nem érhető el, a munkamenet indítása előtt válassz másikat.",
       "Válasszon egy <strong>Mappát</strong> — a Nessie Computer <strong>Hozzáférés</strong> részében hozzáadott mappák közül —, és ha a munka mélyebben van benne, egy <strong>Almappát</strong>, például <code>apps/web</code>. Ha a mappák nem töltődnek be, próbálja újra. Ha a kiválasztott mappa már nem érhető el, a munkamenet indítása előtt válasszon másikat.",
       "Írja le a feladatot a <strong>Mit tegyen a Codex?</strong> alatt, és nyomja meg az <strong>Indítás</strong> gombot.",
       "A párbeszédablak a <strong>Codex indítása ezen: …</strong> üzenetet mutatja, majd megnyitja a munkamenetet. Küldhet további üzeneteket, a <strong>Megszakítás</strong> gombbal leállíthat egy kört, a <strong>Bezárás</strong> gombbal pedig véget vethet a munkamenetnek, ahogy bármely másiknál."

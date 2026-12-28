@@ -452,6 +452,7 @@
     "updated": "Actualizado {{time}}"
   },
   "newSession": {
+    "agentMissing": "Este equipo ya no ofrece {{agent}}. Elige otro agente de programación.",
     "optionsFailed": "No se pudieron cargar las carpetas y los modelos para una nueva sesión.",
     "action": "Nueva sesión",
     "title": "Nueva sesión",

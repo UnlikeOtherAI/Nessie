@@ -95,9 +95,12 @@ Wire: [live-sessions](../executor-protocol/live-sessions.md), [terminal-sessions
 
 Owner on private computer (`/dev/computers/:executorId`, **New session**, `other_coding_sessions` on): `codingSessions.rootNames`, subfolder, CLI model/effort (digest-pinned, 5 min TTL), prompt. `POST …/coding-sessions/starts` routes via PA home (`launchExecutorRun`, `preparedToolCalls: [coding_session_start…]`, idempotent per id). `GET …/starts/:id` → `starting|waiting_approval|started|refused|not_started`. Agents use `dev_thread_start`.
 
-Opening the form selects the initial folder. A live refresh can remove a
-folder. Keep the draft on its original folder and require the person to
-choose a replacement. A failed options read offers a retry. Stale choices
+Opening the form selects the initial folder and coding agent. Adding a
+coding agent to the list must not change an open draft, even if it becomes
+the first choice. If a refresh removes the chosen folder or coding agent,
+keep the original choice visible and require the person to choose a
+replacement. Changing agent clears the previous model and thinking effort.
+A failed options read offers a retry. Stale choices
 or an unavailable computer cannot start a fresh session. Refusal messages
 name the submitted folder even if the person edits the draft afterwards.
 

@@ -5,8 +5,9 @@ import org.json.JSONObject
 /** What the New session form may offer and whether the choice stands, as `NewSessionDialog` decides it. */
 internal class DevStartChoices(catalog: JSONObject?, agent: String, model: String, effort: String) {
     val hasCatalog = catalog != null
-    val providers = listOf("codex", "claude").filter { catalog?.obj("providers")?.has(it) == true }
-    val provider = if (agent in providers) agent else providers.firstOrNull() ?: "codex"
+    val providers = offered(catalog)
+    val provider = agent
+    val providerMissing = providers.isNotEmpty() && provider !in providers
     private val entry = catalog?.obj("providers")?.obj(provider) ?: JSONObject()
     val listed = entry.text("status")
     val models = if (listed == "listed") entry.rows("models") else emptyList()
@@ -17,8 +18,8 @@ internal class DevStartChoices(catalog: JSONObject?, agent: String, model: Strin
         .filter { !it.has("selectable") || it.optBoolean("selectable") }.map { it.text("level") }
 
     /** A model or effort the computer does not offer: Start waits for another. */
-    val invalid = (hasCatalog || model.isNotEmpty() || effort.isNotEmpty() || agent != "codex") &&
-        (selected == null || (effort.isNotEmpty() && effort !in efforts))
+    val showChoices = hasCatalog || model.isNotEmpty() || effort.isNotEmpty() || agent != "codex"
+    val invalid = showChoices && (selected == null || (effort.isNotEmpty() && effort !in efforts))
 
     val invalidKey get() = when (listed) {
         "unavailable" -> "newSession.unavailable.model_unavailable"
@@ -27,6 +28,9 @@ internal class DevStartChoices(catalog: JSONObject?, agent: String, model: Strin
     }
 
     companion object {
+        fun offered(catalog: JSONObject?) = listOf("codex", "claude").filter {
+            catalog?.obj("providers")?.has(it) == true
+        }
         fun name(provider: String) = if (provider == "claude") "Claude Code" else "Codex"
     }
 }

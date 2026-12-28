@@ -70,7 +70,7 @@
     "steps": [
       "Åbn <strong>Dev → Maskiner</strong>, og vælg maskinen med checkoutet.",
       "Tryk på <strong>Ny session</strong> øverst på siden.",
-      "Hvis computeren viser modeller, kan du vælge model og ræsonneringsniveau i dialogen til en ny session. Valgene afhænger af den konto, der er logget ind, og adgangsindstillingerne.",
+      "Hvis computeren viser modeller, kan du vælge model og ræsonneringsniveau i dialogen til en ny session. Valgene afhænger af den konto, der er logget ind, og adgangsindstillingerne. Hvis den valgte kodeagent ikke længere er tilgængelig, skal du vælge en anden, før du starter sessionen.",
       "Vælg en <strong>Mappe</strong> — de mapper, du tilføjede under Nessie Computers <strong>Adgang</strong> — og, hvis arbejdet ligger dybere inde i den, en <strong>Undermappe</strong> som <code>apps/web</code>. Prøv igen, hvis mapperne ikke indlæses. Hvis den valgte mappe ikke længere er tilgængelig, skal du vælge en anden, før du starter sessionen.",
       "Beskriv opgaven under <strong>Hvad skal Codex gøre?</strong>, og tryk på <strong>Start</strong>.",
       "Dialogen viser <strong>Starter Codex på …</strong>, og åbner derefter sessionen. Send opfølgninger, tryk på <strong>Afbryd</strong> for at stoppe en tur, og <strong>Luk</strong> for at afslutte den, ligesom med enhver anden session."

@@ -452,6 +452,7 @@
     "updated": "Updated {{time}}"
   },
   "newSession": {
+    "agentMissing": "This computer no longer offers {{agent}}. Choose another coding agent.",
     "optionsFailed": "Could not load the folders and models for a new session.",
     "action": "New session",
     "title": "New session",

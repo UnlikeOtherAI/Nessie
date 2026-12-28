@@ -89,6 +89,41 @@ async function checkStartOptions(page) {
   assert.equal(await dialog.count(), 0)
 }
 
+async function checkStartAgent(page) {
+  const refresh = state => page.evaluate(next => window.refreshSessionChoices(next), state)
+  await open(page, 'start=ready&catalog=1&options=claude-only&outcome=busy')
+  const dialog = await fillForm(page)
+  const provider = dialog.locator('#dev-new-session-agent')
+  const submit = dialog.getByRole('button', { name: 'Start', exact: true })
+  await dialog.getByText('For multi-file review').waitFor()
+  assert.ok(await submit.isEnabled())
+  // Adding Codex ahead of Claude must not redirect a draft with the provider's default model.
+  await refresh('ready')
+  assert.equal(await provider.inputValue(), 'claude')
+  await refresh('codex-only')
+  const warning = dialog.getByText('This computer no longer offers Claude Code. Choose another coding agent.')
+  await warning.waitFor()
+  assert.equal(await provider.inputValue(), 'claude')
+  assert.ok(await submit.isDisabled())
+  assert.deepEqual((await sent(page)).bodies, [])
+  await refresh('ready')
+  await warning.waitFor({ state: 'hidden' })
+  assert.equal(await provider.inputValue(), 'claude')
+  assert.ok(await submit.isEnabled())
+  await dialog.locator('#dev-new-session-model').selectOption('claude-review')
+  await dialog.locator('#dev-new-session-effort').selectOption('high')
+  await refresh('codex-only')
+  await warning.waitFor()
+  await provider.selectOption('codex')
+  await warning.waitFor({ state: 'hidden' })
+  await submit.click()
+  await dialog.getByTestId('dev-new-session-refused').waitFor()
+  const { bodies } = await sent(page)
+  assert.equal(bodies.length, 1)
+  assert.deepEqual([bodies[0].agent, bodies[0].model, bodies[0].effort], ['codex', undefined, undefined])
+  assert.match(bodies[0].message, /Start a Codex session on Studio Mac in web\/apps\/admin/u)
+}
+
 export const checkNewSession = async (browser, output) => {
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ hasTouch: width === 390, locale: 'en-GB',
@@ -104,6 +139,7 @@ export const checkNewSession = async (browser, output) => {
     assert.equal(await page.getByRole('button', { name: 'New session', exact: true }).count(), 0)
 
     await checkStartOptions(page)
+    await checkStartAgent(page)
 
     // The main path: start, land on the session, follow up, interrupt, close.
     await open(page, 'start=ready&conversation=managed&working=1')

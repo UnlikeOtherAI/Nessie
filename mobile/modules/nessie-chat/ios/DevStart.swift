@@ -9,7 +9,7 @@ struct DevStart: View {
   let navigate: (String) -> Void
   @State private var expanded = false
   @State private var folder = ""
-  @State private var agent = "codex"
+  @State private var agent = ""
   @State private var subpath = ""
   @State private var prompt = ""
   @State private var model = ""
@@ -53,6 +53,7 @@ struct DevStart: View {
     } else {
       NessieButton(devText("newSession.action")) {
         if folder.isEmpty { folder = data["rootNames"].items.first?.text ?? "" }
+        if agent.isEmpty { agent = DevStartChoices.offered(data["modelCatalog"]).first ?? "codex" }
         expanded.toggle()
       }
       .task(id: status.id) { await follow() }
@@ -77,7 +78,7 @@ struct DevStart: View {
       NessieNotice(devText("newSession.refused.coding_session_root_unknown", ["folder": root]), tone: .warning)
     }
     Group {
-      if choices.hasCatalog { pickers(choices) }
+      if choices.showChoices { pickers(choices) }
       Picker(devText("newSession.folder"), selection: Binding(get: { root }, set: { folder = $0 })) {
         if missing { Text(root).tag(root).selectionDisabled() }
         ForEach(roots, id: \.self) { Text($0).tag($0) }
@@ -100,10 +101,14 @@ struct DevStart: View {
   }
 
   @ViewBuilder private func pickers(_ choices: DevStartChoices) -> some View {
-    if choices.providers.count > 1 {
+    if choices.providers.count > 1 || choices.providerMissing {
       Picker(devText("newSession.codingAgent"), selection: Binding(
         get: { choices.provider }, set: { agent = $0; model = ""; effort = "" })) {
+        if choices.providerMissing { Text(choices.providerName).tag(choices.provider).selectionDisabled() }
         ForEach(choices.providers, id: \.self) { Text(DevStartChoices.name($0)).tag($0) }
+      }
+      if choices.providerMissing && editable {
+        NessieNotice(devText("newSession.agentMissing", ["agent": choices.providerName]), tone: .warning)
       }
     }
     Picker(devText("newSession.model"), selection: Binding(get: { model }, set: { model = $0; effort = "" })) {
@@ -117,7 +122,9 @@ struct DevStart: View {
       }
     }.disabled(choices.listed != "listed")
     if let about = choices.selected?["description"].text, !about.isEmpty { Text(about) }
-    if choices.invalid { NessieNotice(devText(choices.invalidKey), tone: .warning) }
+    if choices.invalid && !choices.providerMissing && editable {
+      NessieNotice(devText(choices.invalidKey), tone: .warning)
+    }
     if !choices.efforts.isEmpty || !effort.isEmpty {
       Picker(devText("newSession.effort"), selection: $effort) {
         Text(devText("newSession.providerDefault")).tag("")

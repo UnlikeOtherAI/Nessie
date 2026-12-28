@@ -39274,6 +39274,59 @@
         }
       }
     },
+    "newSession.agentMissing": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento počítač už nenabízí agenta {{agent}}. Vyberte jiného programovacího agenta."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Computer bietet {{agent}} nicht mehr an. Wähle einen anderen Programmieragenten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This computer no longer offers {{agent}}. Choose another coding agent."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This computer no longer offers {{agent}}. Choose another coding agent."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This computer no longer offers {{agent}}. Choose another coding agent."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este equipo ya no ofrece {{agent}}. Elige otro agente de programación."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet ordinateur ne propose plus {{agent}}. Choisissez un autre agent de programmation."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo computer non offre più {{agent}}. Scegli un altro agente di programmazione."
+          }
+        }
+      }
+    },
     "newSession.chooseModel": {
       "extractionState": "manual",
       "localizations": {

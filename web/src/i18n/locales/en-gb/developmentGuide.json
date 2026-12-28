@@ -70,7 +70,7 @@
     "steps": [
       "Open <strong>Dev → Machines</strong> and choose the machine with the checkout.",
       "Press <strong>New session</strong> at the top of the page.",
-      "If the computer reports model choices, pick a Model and Thinking effort in the dialog. The choices depend on the signed-in account and the computer’s access settings.",
+      "If the computer reports model choices, pick a Model and Thinking effort in the dialog. The choices depend on the signed-in account and the computer’s access settings. If the coding agent you chose is no longer available, choose another before starting the session.",
       "Pick a <strong>Folder</strong> — the folders you added in Nessie Computer’s <strong>Access</strong> — and, if the work is deeper inside it, a <strong>Subfolder</strong> such as <code>apps/web</code>. If the folders fail to load, try again. If your chosen folder is no longer available, pick another before starting the session.",
       "Describe the task under <strong>What should the coding agent do?</strong> and press <strong>Start</strong>.",
       "The dialog shows <strong>Starting the session on …</strong>, then opens the session. Send follow-ups, press <strong>Interrupt</strong> to stop a turn, and <strong>Close</strong> to end it."
