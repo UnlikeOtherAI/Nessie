@@ -15,8 +15,10 @@ let state = params.get('permission') ?? 'none'
 let projectId: string | undefined
 let expiresAt: string | null = null
 type Write = { path: string; body: unknown }
-declare global { interface Window { __emailReplyConsentWrites: Write[] } }
+declare global { interface Window { __emailReplyConsentWrites: Write[]; __emailReplyConsentReads: number } }
 window.__emailReplyConsentWrites = []
+window.__emailReplyConsentReads = 0
+let refusal = params.get('refuse')
 
 export const replyConsentTrigger: AgentTriggerRecord = {
   id: ID, agentId: PA_ID, type: 'event', status: 'active', enabled: true, name: 'Project email updates',
@@ -39,7 +41,12 @@ const view = (): z.infer<typeof EmailTriggerReplyConsentViewSchema> => ({
 })
 export const emailReplyConsentGet = (url: URL): unknown => {
   if (url.pathname === `/api/v1/workflows/triggers/${ID}/email-replies`) {
-    if (params.get('refuse') === '1') throw new ApiClientError('Not available', 'NOT_FOUND', 404)
+    window.__emailReplyConsentReads += 1
+    if (refusal === '1') throw new ApiClientError('Not available', 'NOT_FOUND', 404)
+    if (refusal === 'once' || (refusal === 'refresh' && window.__emailReplyConsentWrites.length > 0)) {
+      refusal = null
+      throw new ApiClientError('Not available', 'UNAVAILABLE', 503)
+    }
     return view()
   }
   return undefined

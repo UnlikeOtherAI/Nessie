@@ -43,7 +43,7 @@
       "Öffnen Sie das verbundene E-Mail-Konto. Wählen Sie unter <strong>Ordneraktionen</strong> bei <strong>Agenten für den Posteingang</strong> einen oder mehrere Agenten aus.",
       "Wenn der Posteingang die Aktion erbt, liest jeder ausgewählte Agent neue E-Mails, auf die er Zugriff hat. Eine direkt für den Posteingang festgelegte Aktion hat Vorrang. Leeren Sie die Liste, um die Standardaktion des Postfachs wiederherzustellen.",
       "Bei einem privaten Postfach wählt die Person, der es gehört, die Leser aus. Team-Admins verwalten die Leser eines gemeinsamen Postfachs.",
-      "Automatische Antworten benötigen eine eigene Freigabe. Soll ein anderer Agent private E-Mails beantworten, stoppen Sie die automatischen Antworten des bisherigen Auslösers und erteilen Sie dem neuen die Freigabe. Übernehmen Sie die Unterhaltung in Clients, um selbst zu antworten. Setzen Sie die Antworten fort, um sie dem Agenten zurückzugeben."
+      "Automatische Antworten benötigen eine eigene Freigabe. Soll ein anderer Agent private E-Mails beantworten, stoppen Sie die automatischen Antworten des bisherigen Auslösers und erteilen Sie dem neuen die Freigabe. Übernehmen Sie die Unterhaltung in Clients, um selbst zu antworten. Setzen Sie die Antworten fort, um sie dem Agenten zurückzugeben. Wenn die Berechtigung nicht geprüft werden kann, kannst du die Prüfung wiederholen, ohne die Berechtigung zu ändern."
     ]
   },
   "schedule": {
