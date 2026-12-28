@@ -93,7 +93,8 @@
     "items": [
       "Je volgt een draad zodra je het eerste bericht erin hebt geschreven, erop hebt geantwoord of erin bent genoemd.",
       "Om je draden samen te zien, open je <strong>Postvak IN</strong> en dan <strong>Threads</strong>. Je kunt alleen <strong>Alleen ongelezen</strong> tonen, op <strong>Alles als gelezen markeren</strong> of <strong>Markeren als gelezen</strong> drukken, en op <strong>Draad openen</strong> drukken.",
-      "Draden gaan maar één niveau diep. Als het eerste bericht wordt verwijderd, blijven de antwoorden staan, maar kan niemand er meer aan toevoegen."
+      "Draden gaan maar één niveau diep. Als het eerste bericht wordt verwijderd, blijven de antwoorden staan, maar kan niemand er meer aan toevoegen.",
+      "Start in een openbaar projectkanaal een nieuwe discussie om een ticket over een ander onderwerp bij te werken. Reageer in de oorspronkelijke discussie als de agent eerdere antwoorden nodig heeft waarvoor toegang tot Dev vereist is."
     ]
   },
   "direct": {

@@ -93,7 +93,8 @@
     "items": [
       "Vous suivez un fil dès que vous y avez écrit le premier message, répondu ou été mentionné.",
       "Pour voir vos fils ensemble, ouvrez <strong>Boîte de réception</strong> puis <strong>Fils</strong>. Vous pouvez afficher <strong>Non lus uniquement</strong>, appuyer sur <strong>Tout marquer comme lu</strong> ou <strong>Marquer comme lu</strong>, et appuyer sur <strong>Ouvrir le fil</strong>.",
-      "Les fils ne comportent qu’un niveau de réponses. Si le premier message est supprimé, les réponses restent, mais personne ne peut en ajouter."
+      "Les fils ne comportent qu’un niveau de réponses. Si le premier message est supprimé, les réponses restent, mais personne ne peut en ajouter.",
+      "Dans un canal public du projet, ouvrez un nouveau fil pour mettre à jour un ticket sans rapport avec la discussion. Répondez dans le fil d’origine si l’agent a besoin de réponses antérieures qui nécessitent un accès à Dev."
     ]
   },
   "direct": {

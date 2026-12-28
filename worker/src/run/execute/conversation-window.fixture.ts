@@ -1,4 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
+import type { ConversationTurnRow } from './conversation-rows.js'
 
 /** A stored message as the conversation window's select returns it, `at` seconds into the conversation. */
 export const windowTurn = (input: {
@@ -22,8 +23,9 @@ export const windowTurn = (input: {
   role: input.agentId ? 'assistant' as const : 'user' as const,
   rootMessageId: input.rootMessageId ?? null,
   thread: { channel: { id: 'channel', systemChannelType: null, type: 'standard', visibility: 'public' } },
+  threadId: 'thread',
   userId: input.agentId ? null : 'person',
-})
+} satisfies ConversationTurnRow)
 
 export type WindowTurn = ReturnType<typeof windowTurn>
 

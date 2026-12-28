@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { test, type TestContext } from 'node:test'
 import { PrismaClient } from '@prisma/client'
+import { enqueueRunExecution } from '@nessie/db'
 import { ticketTimeline } from '@nessie/mcp-manage'
 import { QueueRetryAfterError } from '@nessie/runtime'
 import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
@@ -81,10 +82,14 @@ for (const mode of modes) {
     await assert.rejects(guardTicketRedelivery(db, retry, runId), (error: unknown) =>
       error instanceof QueueRetryAfterError && error.delayMs > 60_000)
     await guardTicketRedelivery(db, { ...retry, attempt: 3 }, runId)
-    const competing = await db.$queryRaw<{ id: string }[]>`INSERT INTO queue_jobs (topic, payload)
-      SELECT topic, payload FROM queue_jobs WHERE id = ${job.id}::uuid RETURNING id`
+    // A second delivery needs its own transaction-scoped admission, even for the same run.
+    const competingKey = `competing-ticket:${runId}`
+    assert.ok(await db.$transaction(tx => enqueueRunExecution(tx, input, competingKey)))
+    const competing = await db.queueJob.findFirstOrThrow({
+      where: { runId, topic: 'run.execute', idempotencyKey: competingKey, status: 'pending' },
+    })
     await guardTicketRedelivery(db, retry, runId)
-    await db.queueJob.delete({ where: { id: competing[0]!.id } })
+    await db.queueJob.delete({ where: { id: competing.id } })
     const third = await db.queueJob.update({ where: { id: job.id }, data: {
       attempt: 3, maxAttempts: 4, errorMessage: 'Ticket run still owns its executor claim' } })
     await db.run.update({ where: { id: runId }, data: { executorHeartbeatAt: new Date(0) } })

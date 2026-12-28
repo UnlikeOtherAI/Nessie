@@ -240,6 +240,10 @@ A replacement with the same verified grant can take over as proof. T3 can drop
 closed links between steps. Nessie rechecks the current links and branch each
 time and requires both archive and settlement on readback.
 
+Only [repository feedback](../testing/repository-feedback-routing.md) may
+reach a completed T3 turn waiting solely on its own open PR watch. The
+watch still blocks review and settlement.
+
 The repository monitor leaves its last claim on a writer after a successful
 poll. For a confirmed merge, recovery locks the writer and checks the receipt
 and pending feedback again. Selecting a moved session for settlement or

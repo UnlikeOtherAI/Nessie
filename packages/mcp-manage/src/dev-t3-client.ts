@@ -4,6 +4,7 @@ import { isT3GroupAction, t3OrganizeCall, T3ThreadGroupSchema, T3ThreadOrganizeS
   type T3ThreadGroup, type T3ThreadOrganize } from '@nessie/schemas'
 import { randomUUID } from 'node:crypto'
 import { backgroundActivity, reviewerActivity, reviewerList, ticketReviewers } from './dev-t3-subagents.js'
+import { pullWatchEvidence } from './dev-t3-pull-watch.js'
 import type { McpToolResult } from '@nessie/mcp-client'
 import { isRejectedMcpCredential } from './mcp-credential-health.js'
 import { safeDevT3Field } from './dev-t3-fields.js'
@@ -66,7 +67,7 @@ const thread = z.object({
   pullRequests: z.array(z.object({ url: z.string().max(1024), state: z.string().nullish() })).nullish(),
   providerInstanceId: id, model: z.string(), updatedAt: z.string().datetime(), link: z.string().optional(),
 }).transform(({ pendingBackgroundTasks, ...t }) =>
-  ({ ...t, ...backgroundActivity(pendingBackgroundTasks, t.latestRunId) }))
+  ({ ...t, ...backgroundActivity(pendingBackgroundTasks, t.latestRunId) })).and(pullWatchEvidence)
 type ThreadActivity = Pick<z.infer<typeof thread>, 'status' | 'activeRunId' | 'pendingRequestCount' | 'blockedOnThreadWait'
   | 'pendingBackgroundTasks'>
 
