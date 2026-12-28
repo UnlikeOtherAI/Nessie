@@ -33,6 +33,7 @@
         "Escolha <strong>Somente não lidos</strong> na página <strong>Alertas</strong> para ver o que resta. Escolha <strong>Marcar todos como lidos</strong> para limpar os alertas não lidos juntos. Ao alterar o filtro, os alertas mais recentes aparecem primeiro. Ao marcar todos os alertas como lidos, a lista de alertas por ler volta à primeira página. Se vir alertas por ler, pode marcá-los todos como lidos mesmo que o número não apareça. Se não conseguir, tente novamente na mesma lista."
       ],
       "after": [
+        "Se ler todos os alertas da página anterior noutro dispositivo, o Nessie mostra na Web os alertas por ler mais recentes.",
         "Para conversas e respostas por ler, abra a <inbox>Caixa de entrada</inbox> no topo de <strong>Canais</strong>. Veja <conversations>ler e gerir conversas</conversations> para esses controlos, ou <settings>As suas definições</settings> para as notificações."
       ]
     },

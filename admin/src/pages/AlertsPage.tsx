@@ -49,10 +49,10 @@ export const AlertsPage = () => {
     path: '/api/v1/messaging/alerts',
     queryKey: cacheKey,
   })
-  // Reading alerts here, from the bell or on another device can remove
-  // the current page. Wait for the list's own count before moving the reader.
+  // A backward cursor can return no rows even on page zero when another
+  // device has read everything newer. Unread rows may still exist behind it.
   const pageGone = unreadOnly && rows.query.isSuccess && !rows.query.isFetching
-    && rows.total !== undefined && (rows.page >= rows.pageCount || (rows.total === 0 && params.has('cursor')))
+    && rows.total !== undefined && (rows.page >= rows.pageCount || (rows.items.length === 0 && params.has('cursor')))
   useEffect(() => {
     if (!pageGone) return
     const search = firstPageParams(params, pagedListParamNames('')).toString()
@@ -132,7 +132,7 @@ export const AlertsPage = () => {
         <QueryState
           emptyLabel={billingReminder ? undefined : unreadOnly ? t('alerts.noUnread') : t('alerts.empty')}
           errorLabel={t('alerts.loadError')}
-          isEmpty={storedAlerts.length === 0}
+          isEmpty={!pageGone && storedAlerts.length === 0}
           loadingLabel={t('alerts.loading')}
           query={rows.query}
         >

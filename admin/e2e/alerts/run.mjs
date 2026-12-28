@@ -80,6 +80,28 @@ try {
   await page.waitForURL(url => !url.searchParams.has('cursor'))
   assert.equal(await markAll.isDisabled(), true)
   assert.equal(await page.evaluate(() => window.__alertWrites.length), 2)
+
+  // A backward cursor asks for rows newer than Caller 21. Another device
+  // has just read all of them. The remaining 22 still belong in Unread only.
+  await page.goto(`${ADMIN_URL}/e2e/alerts/index.html?limit=10&unread=true&readElsewhere=newer`)
+  await caller(1).waitFor()
+  await next.click()
+  await caller(21).waitFor()
+  const previous = page.getByRole('button', { name: 'Previous page', exact: true })
+  await previous.click()
+  await page.waitForURL(url => !url.searchParams.has('cursor'))
+  await page.getByText('1–10 of 22', { exact: true }).waitFor()
+  await caller(21).waitFor()
+  assert.deepEqual(Object.fromEntries(params()), { limit: '10', unread: 'true', readElsewhere: 'newer' })
+  assert.equal(await caller(1).count(), 0)
+  assert.equal(await previous.isDisabled(), true)
+  assert.equal(await next.isEnabled(), true)
+  assert.equal(await page.evaluate(() => window.__alertWrites.length), 0)
+  await next.click()
+  await caller(41).waitFor()
+  await previous.click()
+  await caller(21).waitFor()
+  assert.equal(params().get('direction'), 'backward', 'a populated previous page keeps its boundary')
   assert.deepEqual(errors, [])
 } finally {
   await browser.close()
