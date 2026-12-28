@@ -18,6 +18,8 @@ export const NATIVE_PROJECTS_SECTIONS = [
   'tables',
   'dashboards',
   'dashboard',
+  'architecture',
+  'architectureFinding',
   'settings',
   'boardSettings',
   'knowledge',
@@ -50,6 +52,8 @@ export const NATIVE_PROJECTS_ROUTES: ReadonlyArray<{
   { section: 'dashboard', pattern: new RegExp(`^/projects/${PROJECT_ID}/dashboards/${ID}(?:/designer(?:/(?:replies|tools)/${ID})?)?/?$`) },
   { section: 'dashboard', pattern: new RegExp(`^/channels/${ID}/threads/${ID}/dashboards/${ID}/?$`) },
   { section: 'dashboards', pattern: new RegExp(`^/projects/${PROJECT_ID}/dashboards/?$`) },
+  { section: 'architectureFinding', pattern: new RegExp(`^/projects/${PROJECT_ID}/architecture/findings/${ID}/?$`) },
+  { section: 'architecture', pattern: new RegExp(`^/projects/${PROJECT_ID}/architecture/?$`) },
   { section: 'board', pattern: new RegExp(`^/projects/${PROJECT_ID}/board/?$`) },
   { section: 'backlog', pattern: new RegExp(`^/projects/${PROJECT_ID}/backlog/?$`) },
   { section: 'insights', pattern: new RegExp(`^/projects/${PROJECT_ID}/insights/?$`) },
@@ -71,11 +75,14 @@ export function projectsSectionForLayout(path: string, besideList: boolean): Nat
     ?? null
 }
 
+/** A review page (DeepTest): its tab, which review it shows, and the filters of its findings. */
+const REVIEW_QUERY = ['tab', 'review', 'show', 'severity', 'track', 'by', 'in', 'q']
+
 const ALLOWED_QUERY_KEYS: Readonly<Record<NativeProjectsSection, ReadonlySet<string>>> = {
   menu: new Set(),
   directory: new Set(['page', 'cursor', 'direction', 'limit']),
   sharedBoard: new Set(['task']),
-  securityProject: new Set(['tab']),
+  securityProject: new Set(REVIEW_QUERY),
   securityFinding: new Set(),
   overview: new Set(['board', 'task']),
   board: new Set(['board', 'task', 'view', 'assignee', 'type', 'archived']),
@@ -89,6 +96,8 @@ const ALLOWED_QUERY_KEYS: Readonly<Record<NativeProjectsSection, ReadonlySet<str
   tables: new Set(['view', 'sort', 'page', 'into', 'document', 'upload', 'sheet', 'headings', 'import', 'create']),
   dashboards: new Set(),
   dashboard: new Set(),
+  architecture: new Set(REVIEW_QUERY),
+  architectureFinding: new Set(),
   settings: new Set(['section', 'create', 'source', 'connect']),
   boardSettings: new Set(['tab', 'source', 'connect']),
   knowledge: new Set([

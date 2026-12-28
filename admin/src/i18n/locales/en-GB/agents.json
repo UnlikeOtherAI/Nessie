@@ -879,6 +879,10 @@
         "label": "Projects & tickets",
         "description": "Creating projects and managing the tickets on their boards."
       },
+      "code-reviews": {
+        "label": "Code reviews",
+        "description": "Reviewing a repository’s architecture or security and making tickets of what is found."
+      },
       "agents": {
         "label": "Agents & delegation",
         "description": "Creating agents, binding them to channels, and delegating work."

@@ -280,8 +280,8 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Ouvrez <strong>Dev → DeepTest</strong> pour faire examiner le code d’un dépôt à la recherche de failles de sécurité. Avant votre premier examen, vous vérifiez votre identité et votre organisation signe l’accord DeepTest.",
-    "access": "<deepTest>Lancer une revue de sécurité d’un dépôt</deepTest> explique chaque étape, comment lire les résultats et qui peut les voir."
+    "preview": "Ouvrez <strong>Dev → DeepTest</strong> pour faire examiner le code d’un dépôt à la recherche de failles de sécurité. Avant votre premier examen de sécurité, vous vérifiez votre identité et votre organisation signe l’accord DeepTest. Un examen d’architecture n’exige ni l’un ni l’autre et fonctionne dans tout projet, sous <strong>Architecture</strong>.",
+    "access": "<deepTest>Examiner un dépôt avec DeepTest</deepTest> détaille chaque étape, la façon de lire les constats et les personnes qui peuvent les voir."
   },
   "dashboard": {
     "title": "Suivre la charge d’un ordinateur et les quotas des comptes",

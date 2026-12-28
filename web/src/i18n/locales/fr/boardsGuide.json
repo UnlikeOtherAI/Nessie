@@ -383,7 +383,7 @@
       "Les applications iPhone et Android ont leurs propres écrans pour les projets et les tableaux."
     ],
     "items": [
-      "Choisir un projet dans <strong>Projets</strong> ouvre son tableau sur un téléphone, et sa <strong>Vue d’ensemble</strong> sur une tablette. Les onglets en haut passent d’une section du projet à l’autre, y compris <strong>Vue d’ensemble</strong>, <strong>Tableaux</strong>, <strong>Docs</strong>, <strong>Tableaux de bord</strong> et <strong>Paramètres</strong>.",
+      "Choisissez un projet dans <strong>Projets</strong> : sur téléphone, son tableau s’ouvre, et sur tablette, sa <strong>Vue d’ensemble</strong>. Les onglets en haut permettent de passer d’une section du projet à l’autre, dont <strong>Vue d’ensemble</strong>, <strong>Tableaux</strong>, <strong>Docs</strong>, <strong>Tableaux de bord</strong>, <strong>Architecture</strong> et <strong>Réglages</strong>.",
       "Lorsqu’un projet compte plus d’un tableau, leurs noms se trouvent au-dessus des tickets. Dans les vues en cartes et en lignes, choisissez <strong>Tout</strong> ou le nom d’une colonne en dessous pour réduire la liste à cette colonne.",
       "Le bouton plus ajoute un ticket. En haut du tableau, vous pouvez le filtrer, ouvrir <strong>Paramètres du tableau…</strong>, et ouvrir un menu pour synchroniser les sources connectées, archiver les tickets terminés, voir les membres du projet et <strong>Nouveau tableau…</strong>. Les entrées affichées dépendent du tableau et de votre accès.",
       "Un ticket s’ouvre dans une feuille. Après avoir modifié son titre ou sa description, choisissez <strong>Enregistrer</strong>.",

@@ -8,7 +8,7 @@
   "where": {
     "title": "Gdje ih pronaći",
     "items": [
-      "<strong>Projekti</strong> u glavnoj navigaciji navodi projekte u vašem timu. Proširite jedan da dođete do njegovog <strong>Pregleda</strong>, <strong>Tabli</strong>, <strong>Dokumenata</strong>, <strong>Kontrolnih tabli</strong> i <strong>Postavki</strong>.",
+      "<strong>Projekti</strong> u glavnoj navigaciji navodi projekte vašeg tima. Proširite jedan da dođete do njegovog <strong>Pregleda</strong>, <strong>Tabli</strong>, <strong>Dokumenata</strong>, <strong>Kontrolnih tabli</strong>, <strong>Arhitekture</strong> i <strong>Postavki</strong>.",
       "<strong>Pregledaj sve projekte</strong>, ispod spiska, otvara stranicu <strong>Svi projekti</strong>. Ona pokazuje javne projekte vašeg trenutnog tima, uključujući one kojima se niste pridružili, i projekte u kojima ste. Zaštićeni projekti u kojima niste nisu navedeni, osim ako ste vlasnik ili administrator organizacije.",
       "<strong>Novi projekat</strong>, ispod spiska, i <strong>Kreiraj novo</strong> → <strong>Projekat</strong> oboje pokreću novi.",
       "Na telefonu, koristite prošireni projekat u <strong>Projekti</strong> da izaberete njegov odjeljak; pogledajte <phone>Table i projekti na telefonu</phone>."
@@ -53,7 +53,7 @@
   "overview": {
     "title": "Pregled",
     "text": [
-      "<strong>Pregled</strong> je naslovna stranica projekta. Njegove pločice otvaraju <strong>Table</strong>, <strong>Dokumente</strong>, <strong>Kontrolne table</strong>, <strong>Kanale</strong>, <strong>Ljude</strong> i <strong>Postavke</strong>."
+      "<strong>Pregled</strong> je početna stranica projekta. Njegove pločice otvaraju <strong>Table</strong>, <strong>Dokumenti</strong>, <strong>Kontrolne table</strong>, <strong>Arhitekturu</strong>, <strong>Kanale</strong>, <strong>Ljude</strong> i <strong>Postavke</strong>."
     ]
   },
   "stalled": {
@@ -116,11 +116,12 @@
     ]
   },
   "docs": {
-    "title": "Dokumenti, razgovori i kontrolne table",
+    "title": "Dokumenti, razgovori, kontrolne table i arhitektura",
     "items": [
       "Izaberite <strong>Dokumenti</strong> ispod projekta u bočnoj traci ili iz njegove pločice <strong>Pregled</strong> da pregledate bilješke, tabele, datoteke i fascikle. Pogledajte <documents>Dokumente</documents> za rad s njima.",
       "<strong>Kanali</strong> na pregledu otvara najaktivniji razgovor projekta. Da dodate jedan, idite na <strong>Kanali</strong> u glavnoj navigaciji, otvorite meni na redu projekta i izaberite <strong>Dodaj kanal u projekat</strong>.",
-      "<strong>Kontrolne table</strong> prikazuju žive brojeve iz usluga koje projekat povezuje. Započnite jednu iz <strong>Prazne kontrolne table</strong>, ili opišite šta želite s <strong>Pitaj Dizajnera kontrolnih tabli</strong>; pogledajte <dashboards>Kontrolne table</dashboards>."
+      "<strong>Kontrolne table</strong> prikazuju žive brojeve iz usluga koje projekat povezuje. Započnite jednu iz <strong>Prazne kontrolne table</strong>, ili opišite šta želite s <strong>Pitaj Dizajnera kontrolnih tabli</strong>; pogledajte <dashboards>Kontrolne table</dashboards>.",
+      "<strong>Arhitektura</strong> omogućava da DeepTest pregleda kod projekta, a ono što izaberete da popravite pretvara se u zadatke; pogledajte <deepTest>Pregledajte repozitorij s DeepTestom</deepTest>."
     ]
   },
   "general": {

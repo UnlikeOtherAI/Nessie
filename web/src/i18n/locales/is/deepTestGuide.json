@@ -2,19 +2,40 @@
   "purpose": {
     "title": "Til hvers DeepTest er",
     "text": [
-      "DeepTest yfirfer kóðann í geymslu með tilliti til öryggisveikleika og sýnir kóðann á bak við hvern þeirra. Þú tengir geymslu, gervigreindarlíkön DeepTest lesa hana, og annar, óháður gervigreindaryfirferðarmaður véfengir alvarlegu niðurstöðurnar áður en þú sérð þær. DeepTest breytir aldrei kóðanum þínum."
+      "DeepTest yfirfer kóðann í geymslu. Þú tengir geymsluna, gervigreindarlíkön DeepTest lesa hana, og annar, óháður gervigreindaryfirferðarmaður skoðar alvarlegar niðurstöður áður en þú treystir á þær. DeepTest breytir aldrei kóðanum þínum.",
+      "Það eru tvær tegundir yfirferða. Arkitektúryfirferð finnur það sem gerir hugbúnaðinn erfiðan í breytingum eða líklegan til að bila, og hún keyrir í hvaða verkefni sem er. Öryggisyfirferð finnur veikleika sem einhver gæti nýtt gegn þér, og hún keyrir aðeins í öryggisverkefni, sem fáir geta opnað."
     ]
   },
   "where": {
     "title": "Hvar þetta er",
     "items": [
-      "Veldu <strong>Dev</strong>, og síðan <strong>DeepTest</strong>.",
+      "Fyrir arkitektúryfirferð skaltu opna verkefni í <strong>Verkefni</strong> og velja <strong>Arkitektúr</strong>.",
+      "Fyrir öryggisyfirferð skaltu velja <strong>Dev</strong>, og síðan <strong>DeepTest</strong>.",
       "Öryggisverkefni eru líka skráð í valmyndinni <strong>Verkefni</strong>, merkt með viðvörunarþríhyrningi. Lás í staðinn þýðir að auðkenni þitt hefur ekki verið staðfest enn.",
-      "Á iPhone og Android er DeepTest undir <strong>Meira</strong>, síðan <strong>Dev</strong>."
+      "Á iPhone og Android er DeepTest undir <strong>Meira</strong>, og síðan <strong>Dev</strong>. <strong>Arkitektúr</strong> er einn af flipunum efst í verkefni."
     ]
   },
+  "architecture": {
+    "title": "Yfirfara arkitektúr verkefnis",
+    "text": [
+      "Hver sem getur breytt verkefni getur hafið yfirferð. Engin auðkenningarstaðfesting og ekkert samþykki þarf, og allir sem geta opnað verkefnið sjá það sem yfirferðin finnur."
+    ],
+    "steps": [
+      "Opnaðu verkefnið, veldu <strong>Arkitektúr</strong> og síðan <strong>Hefja yfirferð</strong>.",
+      "Í fyrsta skipti skaltu segja hvar kóðinn er: <strong>GitHub</strong>, <strong>GitLab</strong> eða <strong>Annar Git-þjónn</strong>, <strong>Slóð geymslu</strong> og <strong>Grein</strong>. Einkageymsla þarf líka <strong>Lesaðgangslykil</strong>.",
+      "Hakaðu við yfirlýsinguna um að stofnunin eigi kóðann, eða hafi skriflegt leyfi eiganda hans til að yfirfara hann.",
+      "Veldu <strong>Hefja yfirferð</strong>. Niðurstöður birtast á síðunni þegar DeepTest staðfestir þær."
+    ],
+    "after": [
+      "Arkitektúryfirferð getur líka fundið öryggisveikleika. Ef aðeins fáeinir eiga að sjá þá skaltu frekar yfirfara arkitektúrinn í öryggisverkefni: veldu <strong>Arkitektúr</strong> meðal yfirferðarþátta þess."
+    ],
+    "figure": {
+      "alt": "Arkitektúrsíða verkefnis: 38 niðurstöður, listinn Á að ákveða með leit og alvarleika, og fyrstu niðurstöðurnar með alvarleika, skrá og öryggi.",
+      "caption": "Niðurstöður úr arkitektúryfirferð, sem bíða ákvörðunar."
+    }
+  },
   "before": {
-    "title": "Áður en þú byrjar",
+    "title": "Áður en þú gerir fyrstu öryggisyfirferðina",
     "text": [
       "Listi yfir veikleika í hugbúnaðinum þínum er hættulegur í röngum höndum. DeepTest athugar því hver notar hann, og fyrirtækið þitt samþykkir á hverju hann megi nota. Þú þarft að vera skráð/ur inn með UnlikeOtherAI Authenticator, og DeepTest þarf að vera sett upp á Nessie-þjóninum þínum.",
       "Þangað til þú hefur aðgang býður síðan upp á <strong>Opna dæmisskýrsluna</strong>: fullgerða yfirferð á uppdiktaðri greiðsluþjónustu með sjö niðurstöðum, svo þú sjáir hvernig yfirferð lítur út."
@@ -50,24 +71,25 @@
   "review": {
     "title": "Fylgstu með yfirferð",
     "steps": [
-      "Opnaðu verkefnið. Staðan efst segir hvar yfirferðin er.",
+      "Opnaðu verkefnið og veldu <strong>Arkitektúr</strong> eða, í öryggisverkefni, <strong>Öryggi</strong>. Staðan efst segir hvar yfirferðin er.",
       "Á meðan yfirferð keyrir skaltu fylgjast með <strong>Athugunum lokið</strong> til að sjá hversu langt hún er komin. Niðurstöður birtast fyrir neðan þegar DeepTest staðfestir þær.",
       "Þú mátt yfirgefa síðuna ef þú vilt. Yfirferðin heldur áfram, og yfirferð á stórri geymslu getur tekið klukkustundir.",
-      "Þegar yfirferð er lokið skaltu velja <strong>Yfirfara aftur</strong> til að keyra aðra. Veldu <strong>Umsagnir</strong> til að sjá hverja yfirferð geymslunnar, hvenær hún hófst, niðurstöðu hennar og hversu margar niðurstöður hún hafði."
+      "<strong>Gera hlé</strong> heldur yfirferðinni í bið þar til einhver velur <strong>Resume</strong>. <strong>Stop</strong> lýkur henni fyrir fullt og allt: það sem hún hefur fundið hingað til helst, og til að halda áfram þarf nýja yfirferð.",
+      "Þegar yfirferð er lokið skaltu velja <strong>Yfirfara aftur</strong> til að keyra aðra. Til að skoða aðeins það sem breyttist skaltu velja <strong>Yfirferð að hluta</strong> undir <strong>Umfang yfirferðar</strong> og slá inn skuldbindinguna eða greinina sem á að bera saman við.",
+      "Veldu <strong>Umsagnir</strong> til að sjá allar yfirferðir, hvenær þær hófust, niðurstöðu þeirra og hversu margar niðurstöður þær höfðu. Veldu eina til að lesa niðurstöðurnar hennar."
     ],
     "after": [
       "Heimasíða DeepTest er með flipann <strong>Verkefni</strong> sem listar hvert öryggisverkefni með nýjustu yfirferð þess, hversu stór hluti geymslunnar var athugaður og opnar niðurstöður."
     ]
   },
   "tracks": {
-    "title": "Veldu hvað er yfirfarið",
+    "title": "Veldu hvað yfirferð öryggisverkefnis skoðar",
     "text": [
-      "Yfirferð keyrir allt að þrjár leiðir samhliða. Þú velur þær þegar þú býrð til verkefni eða byrjar yfirferð."
+      "Yfirferð öryggisverkefnis keyrir allt að þrjár þætti hlið við hlið. Veldu hvaða sem er þegar þú býrð til verkefnið eða hefur yfirferð."
     ],
     "steps": [
       "Veldu <strong>Ræsa yfirferð</strong> eða <strong>Yfirfara aftur</strong>, hakaðu við leiðirnar undir <strong>Yfirferðarleiðir</strong> og byrjaðu yfirferðina.",
-      "Til að skoða aðeins breytingar skaltu velja <strong>Yfirferð að hluta</strong> og slá inn commit eða grein til að bera saman við.",
-      "Hver leið hefur sitt eigið spjald með framvindu og niðurstöðum. <strong>Gera hlé</strong>, <strong>Halda áfram</strong>, <strong>Reyna aftur</strong> og <strong>Hætta við</strong> eiga aðeins við þá leið."
+      "Hver þáttur er með eigið spjald með framvindu sinni og niðurstöðum. <strong>Gera hlé</strong>, <strong>Resume</strong>, <strong>Reyna aftur</strong> og <strong>Stop</strong> verka aðeins á þann þátt."
     ],
     "terms": [
       {
@@ -76,24 +98,40 @@
       },
       {
         "term": "Högun",
-        "meaning": "Les hvernig hlutar kerfisins falla saman og hvað er háð hverju."
+        "meaning": "Les hvernig hlutar kerfisins tengjast og hvað reiðir sig á hvað. Þetta er sama yfirferð og venjulegt verkefni getur haft."
       },
       {
         "term": "Decepticon",
         "meaning": "Ræðst á kerfi í gangi til að sjá hvað gefur sig. Þetta keyrir aðeins þar sem DeepTest hefur verið sett upp til þess og aðeins gegn skotmörkum sem samþykktar reglur ná yfir. Annars mistekst leiðin og segir hvers vegna."
       }
+    ]
+  },
+  "inference": {
+    "title": "Hvar gervigreindin keyrir",
+    "text": [
+      "Þegar þú hefur yfirferð segir <strong>Hvar gervigreindin keyrir</strong> hvað gerist við kóðann þinn."
     ],
-    "after": [
-      "Á meðan síðan sýnir <strong>Í beinni</strong> birtast framvinda og nýjar niðurstöður jafnóðum. Leiðir, framvinda í beinni og skýrslur eru enn sem komið er aðeins í vefforritinu."
+    "terms": [
+      {
+        "term": "Ytri keyrsla",
+        "meaning": "Kóðinn þinn er sendur til gervigreindarveitna utan Nessie."
+      },
+      {
+        "term": "Nessie-keyrsla",
+        "meaning": "Kóðinn þinn helst á vélum Nessie. Þetta er ekki enn í boði, svo ekki er hægt að velja það."
+      }
     ]
   },
   "findings": {
     "title": "Lestu niðurstöðurnar",
+    "text": [
+      "Alvarleikastigin hér að neðan eru þau sem öryggisyfirferð notar. Í arkitektúryfirferð sýna þau hversu víðtækt vandamál er: Mikilvægt hefur áhrif á allt kerfið, Hátt á stóran hluta þess, Miðlungs tengir saman nokkra hluta og Lágt gerir einn hluta erfiðari í breytingum."
+    ],
     "steps": [
-      "Opnaðu verkefnið og veldu <strong>Niðurstöður</strong>. Hver röð hefur alvarleikastig, niðurstöðuna, hversu viss DeepTest er og verkbeiðni hennar.",
-      "Veldu niðurstöðu. Síðan byrjar á því hvað er rangt, síðan <strong>Hvar</strong>, <strong>Laga fyrir</strong>, <strong>Fundið</strong> og <strong>Regla brotin</strong>.",
+      "Opnaðu yfirferðina og veldu <strong>Niðurstöður</strong>. Hver röð sýnir alvarleika, niðurstöðuna, hvar hún er og hversu viss DeepTest er.",
+      "Veldu niðurstöðu. Síðan byrjar á því hvað er rangt, og síðan koma <strong>Hvar</strong>, <strong>Fundið</strong> og <strong>Brotin regla</strong>. Öryggisniðurstaða hefur líka dagsetningu sem laga þarf hana fyrir.",
       "Lestu <strong>Það sem DeepTest fann</strong> og <strong>Sönnunargögn</strong>, kóðann sem niðurstaðan byggir á. Þar kemur fram hvort kóðinn samsvarar yfirfarinni skuldbindingu eða var ekki hægt að bera hann saman við hana.",
-      "Lestu <strong>Hvers vegna það skiptir máli</strong> og <strong>Hvernig á að laga það</strong>.",
+      "Lestu <strong>Hvers vegna það skiptir máli</strong> og <strong>Hvernig á að laga það</strong> þegar DeepTest hefur skrifað þá.",
       "Athugaðu <strong>Annað álit</strong>. Niðurstöður með lægra alvarleikastig en Hátt eru ekki sendar til annars yfirferðarmanns."
     ],
     "terms": [
@@ -128,25 +166,35 @@
     ]
   },
   "tickets": {
-    "title": "Breyttu niðurstöðu í verkbeiðni",
+    "title": "Ákveddu hvaða niðurstöður verða að miðum",
     "text": [
-      "Niðurstaða verður ekki að verkbeiðni fyrr en einhver biður um það."
+      "Ekkert fer á borð fyrr en þú segir til. Hver niðurstaða byrjar undir <strong>Á að ákveða</strong>. Hinir listarnir eru <strong>Með miða</strong>, <strong>Hunsað</strong> og <strong>Allt</strong>. Þú getur ákveðið meðan yfirferðin er enn í gangi."
     ],
     "steps": [
-      "Opnaðu niðurstöðuna.",
-      "Veldu <strong>Verkmiði</strong> í hausnum. Nessie býr til verkbeiðni á verkspjaldi öryggisverkefnisins og opnar spjaldið við þá verkbeiðni.",
-      "Síðar skaltu velja <strong>Opna verkbeiðni</strong> á sömu niðurstöðu til að fara aftur í hana."
+      "Til að þrengja langan lista skaltu leita í honum eða velja alvarleika. Til að taka hóp í einu skaltu velja <strong>Flokkað eftir alvarleika</strong>, <strong>Flokkað eftir reglu</strong> eða <strong>Flokkað eftir möppu</strong>.",
+      "Hakaðu við niðurstöðurnar, eða heila hópa, sem eiga saman. Í síma skaltu fyrst velja <strong>Velja</strong>.",
+      "Veldu <strong>Hunsa</strong> til að leggja þær til hliðar. Síðari yfirferðir á sama kóða spyrja ekki um þær aftur.",
+      "Veldu <strong>Búa til miða</strong> til að setja þá á borðið. Ef ekkert er hakað við býr hnappurinn til miða fyrir hverja niðurstöðu á listanum.",
+      "Undir <strong>Verkhlutar</strong> skaltu velja hvernig miðarnir eru raðaðir: einn verkhluti fyrir hvern alvarleika, hverja reglu eða hverja möppu, einn fyrir alla yfirferðina, eða engan.",
+      "Veldu <strong>Tafla</strong> og búðu til miðana. Hver miði segir til um hvað er rangt og hvar í kóðanum það er.",
+      "Veldu <strong>Opna borðið</strong> til að sjá þá."
     ],
     "after": [
-      "Verkmiðadálkurinn sýnir <strong>Enginn verkmiði enn</strong> þangað til, og síðan <strong>Á að gera</strong>, <strong>Í vinnslu</strong> eða <strong>Lagað, ekki yfirfarið</strong>."
-    ]
+      "Til að ákveða eina niðurstöðu skaltu opna hana og velja <strong>Búa til miða</strong> eða <strong>Hunsa</strong>. Þegar hún er komin með miða opnar hnappurinn þann miða.",
+      "Til að fá aftur niðurstöðu sem var hunsuð skaltu haka við hana undir <strong>Hunsað</strong> og velja <strong>Hætta að hunsa</strong>.",
+      "Hver niðurstaða heldur einum miða meðan miðinn er opinn: ef síðari yfirferð finnur það sama sýnir hún miðann og býr ekki til annan. Þegar miðanum er lokið og yfirferð finnur vandamálið enn, fer hann aftur undir <strong>Á að ákveða</strong>. Listinn sýnir stöðu vinnunnar: <strong>Á að gera</strong>, <strong>Í vinnslu</strong> eða <strong>Lagað, ekki yfirfarið aftur</strong>."
+    ],
+    "figure": {
+      "alt": "Glugginn Búa til 35 miða: sjö Há, 21 Miðlungs og sjö Lág niðurstöður, raðaðar í einn verkhluta fyrir hvern alvarleika, og borðið sem þær fara á.",
+      "caption": "Áður en nokkuð fer á borðið sérðu hversu marga miða það býr til og í hvaða verkhluta þeir fara."
+    }
   },
   "coverage": {
     "title": "Sjáðu hvað var athugað",
     "steps": [
-      "Opnaðu verkefnið og veldu <strong>Hvað var athugað</strong>.",
+      "Opnaðu yfirferðina og veldu <strong>Hvað var athugað</strong>.",
       "Lestu <strong>Skrár</strong>. <strong>Athugaðar</strong> skrár eru frumkóðaskrár sem allar reglur voru notaðar á, <strong>Lesnar til samhengis</strong> nær yfir stillingar, skjölun og prófanir, og <strong>Skilið eftir</strong> nær yfir háð, sjálfvirkt búinn kóða, myndir og aðrar skrár sem engin yfirferð er á.",
-      "Lestu <strong>Reglur</strong>. Fyrir hverja reglu sýnir hún staðina sem voru athugaðir, staðist, fallið og óákveðnir.",
+      "Lestu <strong>Reglur</strong>. Fyrir hverja reglu sýnir hún staðina sem voru athugaðir, staðist, fallið og óljósa.",
       "Lestu <strong>Hvað þessi yfirferð getur ekki sagt þér</strong> áður en þú telur hreina niðurstöðu vera sönnun."
     ]
   },
@@ -154,15 +202,15 @@
     "title": "Fá skýrslu",
     "steps": [
       "Opnaðu verkefnið og veldu <strong>Skýrslur</strong>. DeepTest býr til HTML- og JSON-skýrslu í hvert sinn sem leið lýkur.",
-      "Til að búa til aðra skaltu velja leið og snið (HTML, JSON, Markdown eða PDF) og svo <strong>Búa til skýrslu</strong>.",
-      "Þegar þar stendur <strong>Tilbúið</strong> skaltu velja <strong>Skoða</strong> til að lesa hana eða <strong>Sækja</strong> til að vista hana. PDF er aðeins hægt að sækja."
+      "Veldu snið (PDF, HTML, Markdown eða JSON) og síðan <strong>Búa til skýrslu</strong>. Í öryggisverkefni með nokkrum þáttum skaltu líka velja þáttinn.",
+      "Þegar skýrslan er tilbúin skaltu velja <strong>Sækja</strong> til að vista hana. Hægt er að lesa HTML-, Markdown- og JSON-skýrslu í Nessie með <strong>Sýn</strong>."
     ],
     "after": [
       "Skýrsla telur upp sömu veikleika og niðurstöðurnar, svo deildu henni af sömu varkárni."
     ]
   },
   "people": {
-    "title": "Veldu hver getur opnað verkefni",
+    "title": "Veldu hver getur opnað öryggisverkefni",
     "steps": [
       "Opnaðu verkefnið og ýttu á hnappinn <strong>Meðlimir</strong>, sem sýnir hversu margir þeir eru.",
       "Til að bæta einhverjum við skaltu finna viðkomandi undir <strong>Fólk sem getur opnað það</strong> og velja <strong>Bæta við verkefni</strong>.",
@@ -202,7 +250,7 @@
       },
       {
         "term": "Stöðvað",
-        "meaning": "Yfirferðin var stöðvuð."
+        "meaning": "Einhver stöðvaði yfirferðina. Niðurstöðurnar hennar halda sér."
       },
       {
         "term": "Mistókst",
@@ -213,11 +261,13 @@
   "good": {
     "title": "Gott að vita",
     "items": [
-      "DeepTest les aðeins geymsluna. Það ýtir aldrei kóða inn, opnar beiðnir um samruna eða breytir stillingum. Kóðinn sem það les er sendur til gervigreindarveitnanna sem nefndar eru í samkomulaginu, og það sendir ekkert á þjónana þína nema fyrirtækið þitt undirriti sérstaka heimild til prófunar.",
+      "DeepTest les aðeins geymsluna. Það ýtir aldrei kóða, opnar aldrei pull request og breytir aldrei stillingum. Það sendir ekkert á þjóna þína nema stofnunin þín undirriti sérstaka prófunarheimild.",
       "Nessie geymir aðgangslykilinn dulkóðaðan og notar hann aðeins til að sækja kóðann fyrir yfirferðir.",
       "Aðeins meðlimir öryggisverkefnis sjá niðurstöður þess, og hver og einn verður að vera staðfestur. Stjórnendur teymis og fyrirtækis utan verkefnisins geta það ekki. Niðurstöður birtast aldrei í leit, í <strong>Rásir</strong> eða í öðrum verkefnum.",
+      "Allir sem geta opnað venjulegt verkefni sjá arkitektúryfirferð þess. Að hefja yfirferð, ákveða niðurstöður og breyta geymslunni krefst heimildar til að breyta verkefninu.",
       "Stripe geymir myndirnar úr auðkenningarathuguninni. Nessie fær aðeins niðurstöðuna: staðfest nafn þitt og dagsetninguna.",
-      "Öryggisverkefni tilheyra völdu teymi. Staðfest auðkenni þitt og undirritað samkomulag gilda fyrir allt fyrirtækið."
+      "Öryggisverkefni tilheyra völdu teymi. Staðfest auðkenni þitt og undirritað samkomulag gilda fyrir allt fyrirtækið.",
+      "Þú getur líka beðið aðstoðarmanninn þinn í spjallinu um að hefja yfirferð, segja hvað yfirferðin fann eða búa til miða. Forrit tengt Nessie getur unnið sama verk í gegnum MCP-hlutann <strong>code-reviews</strong>."
     ]
   }
 }

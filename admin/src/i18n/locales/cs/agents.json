@@ -881,6 +881,10 @@
         "label": "Projekty a tikety",
         "description": "Vytváření projektů a správa tiketů na jejich nástěnkách."
       },
+      "code-reviews": {
+        "label": "Kontroly kódu",
+        "description": "Kontrola architektury nebo zabezpečení repozitářů a vytváření úkolů z nálezů."
+      },
       "agents": {
         "label": "Agenti a delegování",
         "description": "Vytváření agentů, jejich přidávání do kanálů a delegování práce."

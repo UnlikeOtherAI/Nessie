@@ -8,7 +8,7 @@
   "where": {
     "title": "Ku t’i gjeni",
     "items": [
-      "<strong>Projektet</strong> në navigimin kryesor liston projektet e ekipit tuaj. Zgjeroni një prej tyre për të arritur te <strong>Përmbledhja</strong>, <strong>Tabelat</strong>, <strong>Dokumentet</strong>, <strong>Panelet</strong> dhe <strong>Cilësimet</strong>.",
+      "<strong>Projektet</strong> në navigimin kryesor listojnë projektet e ekipit tënd. Zgjero një për të arritur te <strong>Përmbledhja</strong>, <strong>Tabelat</strong>, <strong>Dokumentet</strong>, <strong>Panelet</strong>, <strong>Arkitektura</strong> dhe <strong>Cilësimet</strong> e tij.",
       "<strong>Shfleto të gjitha projektet</strong>, nën listë, hap faqen <strong>Të gjitha projektet</strong>. Ajo tregon projektet publike të ekipit tënd aktual, përfshi ato ku nuk je bashkuar, dhe projektet ku je. Projektet e mbrojtura ku nuk je ti nuk listohen, përveç nëse je pronar ose administrator i organizatës.",
       "<strong>Projekt i ri</strong>, nën listë, dhe <strong>Krijo të re</strong> → <strong>Projekt</strong> nisin një të ri.",
       "Në telefon, përdor projektin e zgjeruar te <strong>Projektet</strong> për të zgjedhur seksionin e tij; shiko <phone>Tabelat dhe projektet në telefon</phone>."
@@ -53,7 +53,7 @@
   "overview": {
     "title": "Përmbledhja",
     "text": [
-      "<strong>Përmbledhja</strong> është faqja kryesore e projektit. Pllakat e saj hapin <strong>Tabelat</strong>, <strong>Dokumentet</strong>, <strong>Panelet</strong>, <strong>Kanalet</strong>, <strong>Personat</strong> dhe <strong>Cilësimet</strong>."
+      "<strong>Përmbledhja</strong> është faqja kryesore e projektit. Pllakat e saj hapin <strong>Tabelat</strong>, <strong>Dokumentet</strong>, <strong>Panelet</strong>, <strong>Arkitekturën</strong>, <strong>Kanalet</strong>, <strong>Personat</strong> dhe <strong>Cilësimet</strong>."
     ]
   },
   "stalled": {
@@ -116,11 +116,12 @@
     ]
   },
   "docs": {
-    "title": "Dokumentet, bisedat dhe panelet",
+    "title": "Dokumentet, bisedat, panelet dhe arkitektura",
     "items": [
       "Zgjidhni <strong>Dokumentet</strong> nën projektin në shiritin anësor ose nga pllaka e tij <strong>Përmbledhje</strong> për të shfletuar shënimet, tabelat, skedarët dhe dosjet. Shihni <documents>Dokumentet</documents> për të punuar me to.",
       "<strong>Kanalet</strong> në përmbledhje hap bisedën më të zënë të projektit. Për të shtuar një, shkoni te <strong>Kanalet</strong> në navigimin kryesor, hapni menunë te rreshti i projektit dhe zgjidhni <strong>Shto kanal në projekt</strong>.",
-      "<strong>Panelet</strong> shfaq numra të drejtpërdrejtë nga shërbimet që lidh projekti. Nisni një nga një <strong>Panel bosh</strong>, ose përshkruajeni çfarë doni me <strong>Pyet Dizajnuesin e paneleve</strong>; shihni <dashboards>Panelet</dashboards>."
+      "<strong>Panelet</strong> shfaq numra të drejtpërdrejtë nga shërbimet që lidh projekti. Nisni një nga një <strong>Panel bosh</strong>, ose përshkruajeni çfarë doni me <strong>Pyet Dizajnuesin e paneleve</strong>; shihni <dashboards>Panelet</dashboards>.",
+      "<strong>Arkitektura</strong> e lë DeepTest të shqyrtojë kodin e projektit, dhe ajo që zgjedh të rregullosh kthehet në kartela; shih <deepTest>Shqyrto një depo me DeepTest</deepTest>."
     ]
   },
   "general": {

@@ -14,7 +14,6 @@ export const BOB_ID = '00000000-0000-4000-8000-000000000012'
 export const CAROL_ID = '00000000-0000-4000-8000-000000000013'
 export const PROJECT_ID = '00000000-0000-4000-8000-000000000021'
 export const BOARD_ID = '00000000-0000-4000-8000-000000000031'
-export const TASK_ID = '00000000-0000-4000-8000-000000000041'
 
 export const actorFor = (userId: string, uoaSub: string): AuthorizedActionContext =>
   ({
@@ -245,18 +244,12 @@ export const createDeepTestWorld = () => {
     startedAt: Date
     finishedAt: Date | null
   }
-  type MockTicket = {
-    findingId: string
-    taskId: string
-    task: { id: string; status: string }
-  }
   const state: {
     project: MockProject | null
-    securityProject: Record<string, unknown> | null
+    deepTestRepository: Record<string, unknown> | null
     members: Array<{ userId: string; role: string; createdAt: Date }>
     reviews: MockReview[]
-    tickets: MockTicket[]
-  } = { project: null, securityProject: null, members: [], reviews: [], tickets: [] }
+  } = { project: null, deepTestRepository: null, members: [], reviews: [] }
 
   const fakePrisma = {
     organization: {
@@ -325,8 +318,8 @@ export const createDeepTestWorld = () => {
         return [
           {
             ...state.project,
-            securityProject: state.securityProject,
-            securityProjectReviews: [...state.reviews],
+            deepTestRepository: state.deepTestRepository,
+            deepTestReviews: [...state.reviews],
             members: state.members.map((m) => ({ ...m, user: users.get(m.userId) })),
           },
         ]
@@ -337,9 +330,10 @@ export const createDeepTestWorld = () => {
         if (uid && !state.members.some((m) => m.userId === uid)) return null
         return {
           ...state.project,
-          securityProject: state.securityProject,
-          securityProjectReviews: [...state.reviews],
-          securityFindingTickets: [...state.tickets],
+          deepTestRepository: state.deepTestRepository,
+          deepTestReviews: [...state.reviews],
+          deepTestFindingTickets: [],
+          deepTestIgnoredFindings: [],
           members: state.members.map((m) => ({ ...m, user: users.get(m.userId) })),
         }
       },
@@ -351,17 +345,17 @@ export const createDeepTestWorld = () => {
     },
     boardColumn: { createMany: async () => ({ count: 3 }) },
     taskType: { createMany: async () => ({ count: 2 }), findMany: async () => [] },
-    securityProject: {
+    deepTestRepository: {
       create: async ({ data }: { data: Record<string, unknown> }) => {
-        state.securityProject = { ...data }
-        return state.securityProject
+        state.deepTestRepository = { ...data }
+        return state.deepTestRepository
       },
       update: async ({ data }: { data: Record<string, unknown> }) => {
-        state.securityProject = { ...state.securityProject, ...data }
-        return state.securityProject
+        state.deepTestRepository = { ...state.deepTestRepository, ...data }
+        return state.deepTestRepository
       },
     },
-    securityProjectReview: {
+    deepTestReview: {
       findMany: async () =>
         state.reviews.map((r) => ({ projectId: r.projectId, investigationId: r.investigationId })),
       create: async ({ data }: { data: Omit<MockReview, 'id' | 'finishedAt'> & { finishedAt?: Date | null } }) => {
@@ -372,16 +366,6 @@ export const createDeepTestWorld = () => {
       update: async ({ where, data }: { where: { id: string }; data: Partial<MockReview> }) => {
         const row = state.reviews.find((r) => r.id === where.id)
         if (row) Object.assign(row, data)
-        return row
-      },
-    },
-    task: {
-      create: async ({ data }: { data: Record<string, unknown> }) => ({ id: TASK_ID, status: 'todo', ...data }),
-    },
-    securityFindingTicket: {
-      create: async ({ data }: { data: { findingId: string; taskId: string } }) => {
-        const row: MockTicket = { ...data, task: { id: TASK_ID, status: 'todo' } }
-        state.tickets.push(row)
         return row
       },
     },

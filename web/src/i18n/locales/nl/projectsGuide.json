@@ -8,7 +8,7 @@
   "where": {
     "title": "Waar je ze vindt",
     "items": [
-      "<strong>Projecten</strong> in de hoofdnavigatie toont de projecten van je team. Klap er één uit om bij zijn <strong>Overzicht</strong>, <strong>Borden</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> en <strong>Instellingen</strong> te komen.",
+      "<strong>Projecten</strong> in het hoofdmenu toont de projecten van je team. Vouw er een uit om bij de <strong>Overzicht</strong>, <strong>Borden</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Architectuur</strong> en <strong>Instellingen</strong> te komen.",
       "<strong>Alle projecten bekijken</strong>, onder de lijst, opent de pagina <strong>Alle projecten</strong>. Die toont de openbare projecten van je huidige team, ook die waar je geen lid van bent, en de projecten waar je wel in zit. Beschermde projecten waar je niet in zit, worden niet getoond, tenzij je eigenaar of beheerder van de organisatie bent.",
       "<strong>Nieuw project</strong>, onder de lijst, en <strong>Nieuw aanmaken</strong> → <strong>Project</strong> starten er allebei een.",
       "Gebruik op een telefoon het uitgeklapte project onder <strong>Projecten</strong> om het onderdeel te kiezen; zie <phone>Borden en projecten op een telefoon</phone>."
@@ -53,7 +53,7 @@
   "overview": {
     "title": "Het overzicht",
     "text": [
-      "<strong>Overzicht</strong> is de voorpagina van het project. De tegels openen <strong>Borden</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Kanalen</strong>, <strong>Mensen</strong> en <strong>Instellingen</strong>."
+      "<strong>Overzicht</strong> is de voorpagina van het project. De tegels openen <strong>Borden</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Architectuur</strong>, <strong>Kanalen</strong>, <strong>Mensen</strong> en <strong>Instellingen</strong>."
     ]
   },
   "stalled": {
@@ -116,11 +116,12 @@
     ]
   },
   "docs": {
-    "title": "Docs, gesprekken en dashboards",
+    "title": "Docs, gesprekken, dashboards en architectuur",
     "items": [
       "Kies <strong>Docs</strong> onder het project in de zijbalk of vanuit de tegel <strong>Overzicht</strong> om de notities, spreadsheets, bestanden en mappen te bekijken. Zie <documents>Documenten</documents> voor het werken ermee.",
       "<strong>Kanalen</strong> op het overzicht opent het drukste gesprek van het project. Om er een toe te voegen, ga je in de hoofdnavigatie naar <strong>Kanalen</strong>, open je het menu op de rij van het project en kies je <strong>Kanaal aan project toevoegen</strong>.",
-      "<strong>Dashboards</strong> toont live cijfers van de diensten die het project koppelt. Start er een vanaf een <strong>Leeg dashboard</strong>, of beschrijf wat je wilt met <strong>Dashboard Designer vragen</strong>; zie <dashboards>Dashboards</dashboards>."
+      "<strong>Dashboards</strong> toont live cijfers van de diensten die het project koppelt. Start er een vanaf een <strong>Leeg dashboard</strong>, of beschrijf wat je wilt met <strong>Dashboard Designer vragen</strong>; zie <dashboards>Dashboards</dashboards>.",
+      "<strong>Architectuur</strong> laat DeepTest de code van het project beoordelen en zet de punten die je kiest om op te lossen in tickets; zie <deepTest>Een repository beoordelen met DeepTest</deepTest>."
     ]
   },
   "general": {

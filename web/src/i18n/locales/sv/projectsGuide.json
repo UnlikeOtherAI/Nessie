@@ -8,7 +8,7 @@
   "where": {
     "title": "Så hittar du dem",
     "items": [
-      "<strong>Projekt</strong> i huvudnavigeringen listar projekten i ditt team. Expandera ett för att nå dess <strong>Översikt</strong>, <strong>Tavlor</strong>, <strong>Dokument</strong>, <strong>Instrumentpaneler</strong> och <strong>Inställningar</strong>.",
+      "<strong>Projekt</strong> i huvudnavigeringen listar projekten i ditt team. Expandera ett för att nå dess <strong>Översikt</strong>, <strong>Tavlor</strong>, <strong>Dokument</strong>, <strong>Instrumentpaneler</strong>, <strong>Arkitektur</strong> och <strong>Inställningar</strong>.",
       "<strong>Bläddra bland alla projekt</strong>, under listan, öppnar sidan <strong>Alla projekt</strong>. Den visar det aktuella teamets offentliga projekt, även dem du inte har gått med i, och de projekt du är med i. Skyddade projekt du inte är med i visas inte, om du inte är organisationsägare eller administratör.",
       "<strong>Nytt projekt</strong>, under listan, och <strong>Skapa ny</strong> → <strong>Projekt</strong> startar båda ett nytt.",
       "På en telefon använder du det utökade projektet under <strong>Projekt</strong> för att välja dess avsnitt; se <phone>Tavlor och projekt på en telefon</phone>."
@@ -53,7 +53,7 @@
   "overview": {
     "title": "Översikten",
     "text": [
-      "<strong>Översikt</strong> är projektets startsida. Dess rutor öppnar <strong>Tavlor</strong>, <strong>Dokument</strong>, <strong>Instrumentpaneler</strong>, <strong>Kanaler</strong>, <strong>Personer</strong> och <strong>Inställningar</strong>."
+      "<strong>Översikt</strong> är projektets framsida. Dess brickor öppnar <strong>Tavlor</strong>, <strong>Dokument</strong>, <strong>Instrumentpaneler</strong>, <strong>Arkitektur</strong>, <strong>Kanaler</strong>, <strong>Personer</strong> och <strong>Inställningar</strong>."
     ]
   },
   "stalled": {
@@ -116,11 +116,12 @@
     ]
   },
   "docs": {
-    "title": "Dokument, konversationer och instrumentpaneler",
+    "title": "Dokument, konversationer, instrumentpaneler och arkitektur",
     "items": [
       "Välj <strong>Dokument</strong> under projektet i sidofältet eller från rutan <strong>Översikt</strong> för att bläddra bland anteckningar, kalkylblad, filer och mappar. Se <documents>Dokument</documents> för hur du arbetar med dem.",
       "<strong>Kanaler</strong> på översikten öppnar projektets mest aktiva konversation. För att lägga till en, gå till <strong>Kanaler</strong> i huvudnavigeringen, öppna menyn på projektets rad och välj <strong>Lägg till kanal i projektet</strong>.",
-      "<strong>Instrumentpaneler</strong> visar live-siffror från tjänsterna projektet ansluter. Starta en från en <strong>Tom instrumentpanel</strong>, eller beskriv vad du vill med <strong>Fråga Dashboard Designer</strong>; se <dashboards>Instrumentpaneler</dashboards>."
+      "<strong>Instrumentpaneler</strong> visar live-siffror från tjänsterna projektet ansluter. Starta en från en <strong>Tom instrumentpanel</strong>, eller beskriv vad du vill med <strong>Fråga Dashboard Designer</strong>; se <dashboards>Instrumentpaneler</dashboards>.",
+      "<strong>Arkitektur</strong> låter DeepTest granska projektets kod, och det du väljer att åtgärda blir ärenden på tavlan; se <deepTest>Granska ett förråd med DeepTest</deepTest>."
     ]
   },
   "general": {

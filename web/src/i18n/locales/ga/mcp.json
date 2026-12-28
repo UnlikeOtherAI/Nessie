@@ -381,8 +381,8 @@
       "htmlEdit": "Chun comhad HTML a chur in eagar sa rannán Doiciméid, tabhair frása nach bhfuil sa chomhad ach uair amháin do do chúntóir, chomh maith leis an téacs a thiocfaidh ina áit.",
       "archiveUpload": "Iarr ar do chúntóir nasctha comhad ZIP a uaslódáil chuig Doiciméid. Is féidir leis an chartlann a choinneáil, í a dhíphacáil i bhfillteán nó <code>.wf.zip</code> a iompórtáil mar sceitse comhéadain ar féidir é a chur in eagar.",
       "rows": {
-        "boardsRead": "Tionscadail, cláir agus ticéid (lena dtuairimí, comhaid, lipéid, cineálacha agus liostaí seiceála), ullmhacht agus comharthaí cáilíochta tionscadail, agus ceartúcháin innealtóireachta cuimhnithe",
-        "boardsWrite": "Cruthaigh cláir i dtionscadail ar féidir leat iad a chur in eagar; cruthaigh, cuir in eagar, bog agus scrios ticéid agus liostaí seiceála Nessie; bainistigh seiceálacha cáilíochta tionscadail; agus taifead, fíoraigh, réitigh nó scoir ceartúcháin innealtóireachta cuimhnithe.",
+        "boardsRead": "Tionscadail, cláir, ticéid (le tuairimí, comhaid, lipéid, cineálacha agus seiceliostaí), réadiacht cáilíochta tionscadail agus comharthaí, athbhreithnithe cóid agus a dtorthaí, agus ceartúcháin innealtóireachta a cuimhníodh",
+        "boardsWrite": "Cruthaigh cláir i dtionscadail is féidir leat a chur in eagar; cruthaigh, cuir in eagar, bog agus scrios ticéid agus seiceliostaí Nessie; bainistigh seiceálacha cáilíochta tionscadail; tosaigh athbhreithnithe cóid agus athraigh a dtorthaí ina dticéid; agus taifead, fíoraigh, réitigh nó tarraing siar ceartúcháin innealtóireachta a cuimhníodh.",
         "documentsRead": "Léigh spásanna eolais, doiciméid, leathanaigh oibre agus táblaithe atá inrochtana.",
         "documentsWrite": "Cruthaigh spásanna doiciméad foirne agus cuir doiciméid agus leathanaigh oibre in eagar. Athraigh táblaithe agus scrios róga, colún nó tábla. Bainistigh polasaí comhroinnte agus cealaigh naisc phoiblí áit a cheadaítear é.",
         "clientsRead": "Léigh comhráite, teagmhálaithe, nuachtlitreacha, tuairiscí seachadta agus socruithe chainéal is féidir leat teacht orthu.",
@@ -463,6 +463,10 @@
         "projects": {
           "title": "Tionscadail agus ticéid",
           "covers": "Tionscadail, boird, ticéid, seiceálacha, meastóireachtaí, lipéid, cineálacha, spleáchais, réidheacht cáilíochta agus ceartúcháin innealtóireachta."
+        },
+        "codeReviews": {
+          "title": "Tionscadail: Athbhreithnithe cóid",
+          "covers": "Athbhreithnithe DeepTest ar ailtireacht tionscadail nó ar chód tionscadail slándála: iad a thosú, a chur ar sos agus a stopadh, torthaí a léamh agus a ghrúpáil, neamhaird a dhéanamh díobh nó iad a athrú ina dticéid agus eipicí, agus tuarascálacha a fháil."
         },
         "documents": {
           "title": "Doiciméid",

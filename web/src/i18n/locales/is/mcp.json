@@ -381,8 +381,8 @@
       "htmlEdit": "Til að breyta HTML-skrá í Skjölum skaltu gefa aðstoðarmanninum textabrot sem kemur aðeins einu sinni fyrir í skránni og textann sem á að koma í staðinn.",
       "archiveUpload": "Biddu tengda aðstoðarmanninn um að hlaða ZIP-skrá upp í Skjöl. Hann getur geymt safnskrána, afþjappað henni í möppu eða flutt <code>.wf.zip</code> inn sem breytanlega viðmótsteikningu.",
       "rows": {
-        "boardsRead": "Verkefni, borð, verkmiðar (með athugasemdum, skrám, merkimiðum, gerðum og gátlistum), gæðatilbúningur og merki verkefna og munaðar verkfræðileiðréttingar",
-        "boardsWrite": "Búa til borð í verkefnum sem þú getur breytt; búa til, breyta, færa og eyða Nessie-miðum og gátlistum; stýra gæðaathugunum verkefna; og skrá, sannprófa, leysa eða leggja niður munaðar verkfræðileiðréttingar.",
+        "boardsRead": "Verkefni, borð, miðar (með athugasemdum, skrám, merkimiðum, gerðum og gátlistum), tilbúnigæði verkefnis og merki þess, kóðayfirferðir og niðurstöður þeirra, og munaðar verkfræðileiðréttingar",
+        "boardsWrite": "Búa til borð í verkefnum sem þú getur breytt; búa til, breyta, færa og eyða Nessie-miðum og gátlistum; stjórna gæðaathugunum verkefnis; hefja kóðayfirferðir og breyta niðurstöðum þeirra í miða; og skrá, sannreyna, leysa eða leggja niður munaðar verkfræðileiðréttingar.",
         "documentsRead": "Lesa aðgengileg þekkingarsvæði, gögn, töflureikna og taflna.",
         "documentsWrite": "Býr til gögnumssvæði teymis og breytir gögnum og töflureiknum. Breytir töflum og eyðir línum, dálkum eða töflum. Sýslar deilistefnu og afturkallar opnar tenglar þar sem leyft er.",
         "clientsRead": "Lesa spjallsumræður, tengiliði, fréttabréf, afhendingarskýrslur og rásastillinga sem þú hefur aðgang að.",
@@ -463,6 +463,10 @@
         "projects": {
           "title": "Verkefni og verkmiðar",
           "covers": "Verkefni, spjöld, verkmiðar, gátlistar, matsprófanir, merki, gerðir, háð, gæðaviðbúnaður og leiðréttingar í verkfræði."
+        },
+        "codeReviews": {
+          "title": "Verkefni: Kóðayfirferðir",
+          "covers": "Yfirferðir DeepTest á arkitektúr verkefnis eða kóða öryggisverkefnis: hefja, gera hlé á og stöðva þær, lesa og flokka niðurstöður, hunsa þær eða breyta þeim í miða og verkhluta, og sækja skýrslur."
         },
         "documents": {
           "title": "Skjöl",

@@ -8,7 +8,7 @@
   "where": {
     "title": "Gdzie je znaleźć",
     "items": [
-      "<strong>Projekty</strong> w głównej nawigacji wymienia projekty twojego zespołu. Rozwiń jeden, by dotrzeć do jego <strong>Przeglądu</strong>, <strong>Tablic</strong>, <strong>Dokumentów</strong>, <strong>Pulpitów</strong> i <strong>Ustawień</strong>.",
+      "<strong>Projekty</strong> w głównej nawigacji pokazuje projekty Twojego zespołu. Rozwiń jeden, aby dojść do <strong>Przegląd</strong>, <strong>Tablice</strong>, <strong>Dokumenty</strong>, <strong>Pulpity</strong>, <strong>Architektura</strong> i <strong>Ustawienia</strong>.",
       "<strong>Przeglądaj wszystkie projekty</strong>, pod listą, otwiera stronę <strong>Wszystkie projekty</strong>. Pokazuje publiczne projekty twojego bieżącego zespołu, także te, do których jeszcze nie dołączyłeś, oraz projekty, w których jesteś. Chronionych projektów, w których nie jesteś, nie widać, chyba że jesteś właścicielem lub administratorem organizacji.",
       "<strong>Nowy projekt</strong>, pod listą, oraz <strong>Utwórz nowe</strong> → <strong>Projekt</strong> rozpoczynają nowy.",
       "Na telefonie użyj rozwiniętego projektu w <strong>Projekty</strong>, aby wybrać jego sekcję; zobacz <phone>Tablice i projekty na telefonie</phone>."
@@ -53,7 +53,7 @@
   "overview": {
     "title": "Przegląd",
     "text": [
-      "<strong>Overview</strong> jest pierwszą stroną projektu. Jego kafelki otwierają <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> i <strong>Settings</strong>."
+      "<strong>Przegląd</strong> to strona główna projektu. Jego kafelki otwierają <strong>Tablice</strong>, <strong>Dokumenty</strong>, <strong>Pulpity</strong>, <strong>Architektura</strong>, <strong>Kanały</strong>, <strong>Osoby</strong> i <strong>Ustawienia</strong>."
     ]
   },
   "stalled": {
@@ -116,11 +116,12 @@
     ]
   },
   "docs": {
-    "title": "Dokumenty, rozmowy i pulpity",
+    "title": "Dokumenty, rozmowy, pulpity i architektura",
     "items": [
       "Wybierz <strong>Dokumenty</strong> pod projektem w pasku bocznym lub z jego kafelka <strong>Przegląd</strong>, aby przeglądać jego notatki, arkusze kalkulacyjne, pliki i foldery. Zobacz <documents>Dokumenty</documents>, aby pracować z nimi.",
       "<strong>Kanały</strong> na przeglądzie otwierają najbardziej ruchliwą rozmowę projektu. Aby dodać kanał, przejdź do <strong>Kanałów</strong> w głównej nawigacji, otwórz menu w wierszu projektu i wybierz <strong>Dodaj kanał do projektu</strong>.",
-      "<strong>Pulpity</strong> pokazują żywe liczby z usług, które łączy projekt. Zacznij od <strong>Pustego pulpitu</strong> albo opisz, czego chcesz, przez <strong>Zapytaj Projektanta pulpitów</strong>; zobacz <dashboards>Pulpity</dashboards>."
+      "<strong>Pulpity</strong> pokazują żywe liczby z usług, które łączy projekt. Zacznij od <strong>Pustego pulpitu</strong> albo opisz, czego chcesz, przez <strong>Zapytaj Projektanta pulpitów</strong>; zobacz <dashboards>Pulpity</dashboards>.",
+      "<strong>Architektura</strong> pozwala DeepTest sprawdzić kod projektu, a to, co wybierzesz do naprawy, trafia do zadań; zobacz <deepTest>Przegląd repozytorium z DeepTest</deepTest>."
     ]
   },
   "general": {

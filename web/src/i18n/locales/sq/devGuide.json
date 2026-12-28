@@ -280,8 +280,8 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Hapni <strong>Dev → DeepTest</strong> për të pasur kodin e një depoje të rishikuar për dobësi sigurie. Para rishikimit tuaj të parë verifikoni identitetin tuaj dhe organizata juaj nënshkruan marrëveshjen e DeepTest.",
-    "access": "<deepTest>Bëni një rishikim sigurie të një depoje</deepTest> shpjegon çdo hap, si të lexoni gjetjet dhe kush mund t’i shohë ato."
+    "preview": "Hap <strong>Dev → DeepTest</strong> për të pasur kodin në një depo të shqyrtuar për dobësi sigurie. Para shqyrtimit të parë të sigurisë verifikon identitetin dhe organizata jote nënshkruan marrëveshjen e DeepTest. Një shqyrtim arkitekture nuk kërkon asnjërën dhe funksionon në çdo projekt, nën <strong>Arkitektura</strong>.",
+    "access": "<deepTest>Shqyrto një depo me DeepTest</deepTest> shpjegon çdo hap, si të lexohen gjetjet dhe kush mund t'i shohë ato."
   },
   "dashboard": {
     "title": "Shikoni ngarkesën e një kompjuteri dhe kuotat e llogarive",

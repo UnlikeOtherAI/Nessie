@@ -381,8 +381,8 @@
       "htmlEdit": "A Dokumentumok között lévő HTML-fájl szerkesztéséhez adjon meg az asszisztensnek egy olyan szövegrészletet, amely csak egyszer szerepel a fájlban, és az azt helyettesítő szöveget.",
       "archiveUpload": "Kérje meg a csatlakoztatott asszisztenst, hogy töltsön fel egy ZIP-fájlt a Dokumentumok közé. Megőrizheti az archívumot, kibonthatja egy mappába, vagy szerkeszthető drótvázként importálhat egy <code>.wf.zip</code>-fájlt.",
       "rows": {
-        "boardsRead": "Projektek, táblák, jegyek (megjegyzésekkel, fájlokkal, címkékkel, típusokkal és ellenőrzőlistákkal), projektminőségi készenlét és jelek, valamint megjegyzett mérnöki javítások",
-        "boardsWrite": "Táblák létrehozása a szerkeszthető projektekben; Nessie-jegyek és ellenőrzőlisták létrehozása, szerkesztése, áthelyezése és törlése; projektminőségi ellenőrzések kezelése; valamint megjegyzett mérnöki javítások rögzítése, ellenőrzése, megoldása vagy nyugdíjazása.",
+        "boardsRead": "Projektek, táblák, feladatok (megjegyzésekkel, fájlokkal, címkékkel, típusokkal és ellenőrzőlistákkal), a projekt minőségi készültségi állapota és jelzései, kódátnézések és megállapításaik, valamint a megjegyzett mérnöki javítások",
+        "boardsWrite": "Táblák létrehozása azokban a projektekben, amelyeket szerkeszthet; Nessie-feladatok és ellenőrzőlisták létrehozása, szerkesztése, áthelyezése és törlése; projektminőségi ellenőrzések kezelése; kódátnézések indítása és megállapításaik feladatokká alakítása; valamint megjegyzett mérnöki javítások rögzítése, ellenőrzése, lezárása vagy visszavonása.",
         "documentsRead": "Hozzáférhető tudásterek, dokumentumok, táblázatok és táblázatok olvasása.",
         "documentsWrite": "Csapat dokumentumterek létrehozása, valamint dokumentumok és táblázatok szerkesztése. Táblázatok módosítása, sorok, oszlopok vagy táblázatok törlése. A megosztási szabályzat kezelése és a nyilvános hivatkozások visszavonása ott, ahol ez engedélyezett.",
         "clientsRead": "Hozzáféréseddel rendelkező beszélgetések, névjegyzékek, hírlevelek, kézbesítési jelentések és csatornabeállítások olvasása.",
@@ -463,6 +463,10 @@
         "projects": {
           "title": "Projektek és jegyek",
           "covers": "Projektek, munkatáblák, jegyek, ellenőrzőlisták, értékelések, címkék, típusok, függőségek, minőségi készenlét és mérnöki javítások."
+        },
+        "codeReviews": {
+          "title": "Projektek: Kódátnézések",
+          "covers": "A DeepTest átnézései egy projekt architektúrájáról vagy egy biztonsági projekt kódjáról: indítás, szüneteltetés és leállítás, a megállapítások olvasása és csoportosítása, figyelmen kívül hagyás vagy feladattá és epicekké alakítás, valamint jelentések kérése."
         },
         "documents": {
           "title": "Dokumentumok",

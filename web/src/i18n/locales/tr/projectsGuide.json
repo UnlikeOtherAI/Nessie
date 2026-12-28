@@ -8,7 +8,7 @@
   "where": {
     "title": "Nerede bulunur",
     "items": [
-      "Ana gezinmedeki <strong>Projeler</strong>, ekibinizdeki projeleri listeler. Birini genişletin ve <strong>Genel bakış</strong>, <strong>Panolar</strong>, <strong>Belgeler</strong>, <strong>Gösterge panelleri</strong> ve <strong>Ayarlar</strong>’a ulaşın.",
+      "Ana gezinmedeki <strong>Projeler</strong>, ekibinizin projelerini listeler. Birini genişleterek <strong>Genel bakış</strong>, <strong>Panolar</strong>, <strong>Belgeler</strong>, <strong>Gösterge panelleri</strong>, <strong>Mimari</strong> ve <strong>Ayarlar</strong> bölümlerine ulaşın.",
       "Listenin altındaki <strong>Browse all projeler</strong>, <strong>Tüm projeler</strong> sayfasını açar. Bu sayfa, mevcut ekibinizin herkese açık projelerini (katılmadığınız olanlar dahil) ve üyesi olduğunuz projeleri gösterir. Üyesi olmadığınız korumalı projeler, kuruluş sahibi ya da yöneticisi değilseniz listelenmez.",
       "Listenin altındaki <strong>Yeni proje</strong> ve <strong>Yeni oluştur</strong> → <strong>Proje</strong>, ikisi de yeni bir proje başlatır.",
       "Telefonda, <strong>Projeler</strong> içinde genişletilmiş projeyi kullanarak bölümünü seçin; bkz. <phone>Telefonda paneller ve projeler</phone>."
@@ -53,7 +53,7 @@
   "overview": {
     "title": "Genel bakış",
     "text": [
-      "<strong>Overview</strong> olur proje's front sayfa. Its tiles open <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>kanallar</strong>, <strong>kişiler</strong> ve <strong>ayarlar</strong>."
+      "<strong>Genel bakış</strong>, projenin ana sayfasıdır. Kutucukları <strong>Panolar</strong>, <strong>Belgeler</strong>, <strong>Gösterge panelleri</strong>, <strong>Mimari</strong>, <strong>Kanallar</strong>, <strong>Kişiler</strong> ve <strong>Ayarlar</strong>’ı açar."
     ]
   },
   "stalled": {
@@ -116,11 +116,12 @@
     ]
   },
   "docs": {
-    "title": "Belgeler, sohbetler ve gösterge panelleri",
+    "title": "Belgeler, konuşmalar, gösterge panelleri ve mimari",
     "items": [
       "Seçiçinde <strong>Docs</strong> under proje içinde sidebar veya şuradan its <strong>Overview</strong> tile içiçinde browse its notes, spreadsheets, dosyalar ve folders. gör <documents>belgeler</documents> for çalışıyor ile them.",
       "Genel bakıştaki <strong>Kanallar</strong>, projenin en yoğun sohbetini açar. Bir tane eklemek için ana gezinmedeki <strong>Kanallar</strong>’a gidin, projenin satırındaki menüyü açın ve <strong>Projeye kanal ekle</strong>’yi seçin.",
-      "<strong>Gösterge panelleri</strong>, projenin bağlandığı hizmetlerden canlı sayılar gösterir. Bir <strong>Boş gösterge paneli</strong>’nden başlatın ya da <strong>Dashboard Designer’a sor</strong> ile istediğinizi tarif edin; bkz. <dashboards>Gösterge panelleri</dashboards>."
+      "<strong>Gösterge panelleri</strong>, projenin bağlandığı hizmetlerden canlı sayılar gösterir. Bir <strong>Boş gösterge paneli</strong>’nden başlatın ya da <strong>Dashboard Designer’a sor</strong> ile istediğinizi tarif edin; bkz. <dashboards>Gösterge panelleri</dashboards>.",
+      "<strong>Mimari</strong> bölümünde DeepTest projenin kodunu inceler ve düzeltmeyi seçtikleriniz ticket’lara dönüşür; bkz. <deepTest>DeepTest ile bir depoyu inceleyin</deepTest>."
     ]
   },
   "general": {

@@ -12,8 +12,12 @@ import {
   type DeepTestServiceDeps,
   type ResolvedDeepTestContext,
 } from './deeptest-access.js'
+import { inferenceOptionFor, type DeepTestInferenceId } from './deeptest-inference.js'
 
-const DEFAULT_PACK = 'software-security'
+/** The installed pack a deployment without review jobs runs for the first chosen track. */
+const TRACK_PACK: Record<DeepTestReviewTrack, string> = {
+  architecture: 'software-architecture', decepticon: 'software-security', security: 'software-security',
+}
 const VALID_TRACKS = new Set<DeepTestReviewTrack>(['security', 'decepticon', 'architecture'])
 
 export const normalizeTracks = (raw: readonly string[] | null | undefined): DeepTestReviewTrack[] => {
@@ -43,6 +47,7 @@ export type ReviewLaunchOptions = {
   scope?: {
     changedSince?: string
   }
+  inference?: DeepTestInferenceId
 }
 
 export const triggerReviewJob = async (
@@ -61,6 +66,7 @@ export const triggerReviewJob = async (
   options: ReviewLaunchOptions = {},
 ) => {
   const client = requireDeepTestClient(deps)
+  const inferenceOption = await inferenceOptionFor(client, ctx.deepTestCall, options.inference ?? 'external')
   const rawToken = decryptGitToken(deps.encryptionKeyRing, project.encryptedGitToken)
   const credentialRef = rawToken
     ? (await client.storeSourceCredential(ctx.deepTestCall, rawToken)).credential_ref
@@ -87,6 +93,7 @@ export const triggerReviewJob = async (
         ...(credentialRef ? { credential_ref: credentialRef } : {}),
       },
       tracks,
+      ...(inferenceOption ? { inference_option: inferenceOption } : {}),
       ...(options.scope?.changedSince ? { scope: { changed_since: options.scope.changedSince } } : {}),
       ...(decepticonPayload && Object.keys(decepticonPayload).length
         ? { decepticon: decepticonPayload }
@@ -98,7 +105,7 @@ export const triggerReviewJob = async (
     const trackInvestigations = Object.fromEntries(job.tracks.map((t) => [t.track, t.investigation_id]))
 
     await deps.prisma.$transaction(async (tx) => {
-      await tx.securityProjectReview.create({
+      await tx.deepTestReview.create({
         data: {
           projectId: project.id,
           organizationId: ctx.organizationId,
@@ -114,7 +121,7 @@ export const triggerReviewJob = async (
           startedAt: job.started_at ? new Date(job.started_at) : new Date(),
         },
       })
-      await tx.securityProject.update({
+      await tx.deepTestRepository.update({
         where: { projectId: project.id },
         data: {
           latestInvestigationId: primaryInvestigationId,
@@ -135,15 +142,14 @@ export const triggerReviewJob = async (
 
   // Fallback for legacy single-investigation clients
   const packs = await client.listPacks(ctx.deepTestCall).catch(() => [])
-  const preferredPack =
-    packs.find((p) => p.name === DEFAULT_PACK)?.name ??
-    packs.find((p) => p.name === 'software-architecture')?.name ??
-    packs[0]?.name
+  const preferredPack = packs.find((p) => p.name === TRACK_PACK[tracks[0]!])?.name
   const pack = preferredPack
     ? ({ kind: 'installed', name: preferredPack } as const)
     : ({
         kind: 'topic',
-        requirement: `Perform a thorough security and architecture vulnerability review of ${project.name}`,
+        requirement: tracks[0] === 'architecture'
+          ? `Review the architecture of ${project.name}`
+          : `Perform a thorough security vulnerability review of ${project.name}`,
       } as const)
 
   const created = await client.createInvestigation(ctx.deepTestCall, {
@@ -160,7 +166,7 @@ export const triggerReviewJob = async (
   const started = await client.startInvestigation(ctx.deepTestCall, created.id).catch(() => created)
 
   await deps.prisma.$transaction(async (tx) => {
-    await tx.securityProjectReview.create({
+    await tx.deepTestReview.create({
       data: {
         projectId: project.id,
         organizationId: ctx.organizationId,
@@ -175,7 +181,7 @@ export const triggerReviewJob = async (
         startedAt: started.started_at ? new Date(started.started_at) : new Date(),
       },
     })
-    await tx.securityProject.update({
+    await tx.deepTestRepository.update({
       where: { projectId: project.id },
       data: { latestInvestigationId: started.id },
     })

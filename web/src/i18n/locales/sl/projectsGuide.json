@@ -8,7 +8,7 @@
   "where": {
     "title": "Kje jih najdete",
     "items": [
-      "<strong>Projekti</strong> v glavni navigaciji naštevajo projekte vaše ekipe. Razširite enega, da pridete do njegovega <strong>Pregleda</strong>, <strong>Tabel</strong>, <strong>Dokumentov</strong>, <strong>Nadzornih plošč</strong> in <strong>Nastavitev</strong>.",
+      "<strong>Projekti</strong> v glavni navigaciji prikazujejo projekte vaše ekipe. Razširite enega, da pridete do njegovih razdelkov <strong>Pregled</strong>, <strong>Table</strong>, <strong>Dokumenti</strong>, <strong>Nadzorne plošče</strong>, <strong>Arhitektura</strong> in <strong>Nastavitve</strong>.",
       "<strong>Prebrskaj vse projekte</strong> pod seznamom odpre stran <strong>Vsi projekti</strong>. Prikazuje javne projekte vaše trenutne ekipe, tudi tiste, ki se jim še niste pridružili, in projekte, v katerih ste. Zaščiteni projekti, v katerih niste, niso navedeni, razen če ste lastnik ali skrbnik organizacije.",
       "<strong>Nov projekt</strong>, pod seznamom, in <strong>Ustvari novo</strong> → <strong>Projekt</strong> začneta novega.",
       "Na telefonu uporabite razširjeni projekt v <strong>Projekti</strong>, da izberete njegov razdelek; glejte <phone>Table in projekti na telefonu</phone>."
@@ -53,7 +53,7 @@
   "overview": {
     "title": "Pregled",
     "text": [
-      "<strong>Pregled</strong> je prva stran projekta. Njegove ploščice odprejo <strong>Table</strong>, <strong>Dokumente</strong>, <strong>Nadzorne plošče</strong>, <strong>Kanale</strong>, <strong>Ljudi</strong> in <strong>Nastavitve</strong>."
+      "<strong>Pregled</strong> je naslovna stran projekta. Njegove ploščice odpirajo <strong>Table</strong>, <strong>Dokumente</strong>, <strong>Nadzorne plošče</strong>, <strong>Arhitekturo</strong>, <strong>Kanale</strong>, <strong>Osebe</strong> in <strong>Nastavitve</strong>."
     ]
   },
   "stalled": {
@@ -116,11 +116,12 @@
     ]
   },
   "docs": {
-    "title": "Dokumenti, pogovori in nadzorne plošče",
+    "title": "Dokumenti, pogovori, nadzorne plošče in arhitektura",
     "items": [
       "Izberite <strong>Dokumenti</strong> pod projektom v stranski vrstici ali na ploščici <strong>Pregled</strong>, da brskate po njegovih opombah, preglednicah, datotekah in mapah. Za delo z njimi glejte <documents>Dokumenti</documents>.",
       "<strong>Kanali</strong> na pregledu odprejo najbolj zaseden pogovor projekta. Če želite dodati enega, pojdite na <strong>Kanali</strong> v glavni navigaciji, odprite meni vrstice projekta in izberite <strong>Dodaj kanal projektu</strong>.",
-      "<strong>Nadzorne plošče</strong> prikazujejo žive številke iz storitev, ki jih projekt poveže. Začnete lahko z <strong>Prazno nadzorno ploščo</strong> ali z opisom, kaj želite videti, z <strong>Vprašaj Oblikovalca nadzornih plošč</strong>; glejte <dashboards>Nadzorne plošče</dashboards>."
+      "<strong>Nadzorne plošče</strong> prikazujejo žive številke iz storitev, ki jih projekt poveže. Začnete lahko z <strong>Prazno nadzorno ploščo</strong> ali z opisom, kaj želite videti, z <strong>Vprašaj Oblikovalca nadzornih plošč</strong>; glejte <dashboards>Nadzorne plošče</dashboards>.",
+      "<strong>Arhitektura</strong> da DeepTestu, da pregleda kodo projekta, in to, kar se odločite popraviti, se pretvori v naloge; glejte <deepTest>Pregled repozitorija z DeepTestom</deepTest>."
     ]
   },
   "general": {

@@ -280,8 +280,8 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Otvorite <strong>Dev → DeepTest</strong> da se kod u repozitoriju pregleda zbog sigurnosnih slabosti. Prije prvog pregleda potvrđujete svoj identitet, a vaša organizacija potpisuje DeepTest sporazum.",
-    "access": "<deepTest>Pokrenite sigurnosni pregled repozitorija</deepTest> objašnjava svaki korak, kako čitati nalaze i tko ih može vidjeti."
+    "preview": "Otvorite <strong>Dev → DeepTest</strong> da se kod u repozitoriju pregleda zbog sigurnosnih slabosti. Prije prvog sigurnosnog pregleda provjeravate svoj identitet, a vaša organizacija potpisuje DeepTest ugovor. Pregled arhitekture ne traži ni jedno ni drugo i radi u svakom projektu, pod <strong>Arhitektura</strong>.",
+    "access": "<deepTest>Pregledajte repozitorij pomoću DeepTesta</deepTest> objašnjava svaki korak, kako čitati nalaze i tko ih može vidjeti."
   },
   "dashboard": {
     "title": "Pratite opterećenje računala i kvote računa",

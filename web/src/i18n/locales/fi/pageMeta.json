@@ -424,9 +424,9 @@
       "summary": "Hallinnoi istuntoja, käyttöavaimia ja parillisia ohjelmia, tarkista lokikirja ja hallitse dokumenttien jakamista linkillä."
     },
     "deepTestGuide": {
-      "navLabel": "DeepTest-turvatarkastukset",
-      "title": "Tee repositoriolle turvatarkastus",
-      "summary": "Vahvista henkilöllisyytesi, allekirjoita sopimus, anna DeepTestin tarkastaa repositorio ja lue, mitä se löytää."
+      "navLabel": "DeepTest-koodiarvostelut",
+      "title": "Arvioi repositorio DeepTestillä",
+      "summary": "Anna DeepTestin arvioida repositorion arkkitehtuuri tai tietoturva, päätä mitä korjataan ja muuta löydökset tiketeiksi."
     },
     "desktopAppGuide": {
       "navLabel": "Työpöytäsovellus",

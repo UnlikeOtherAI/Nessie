@@ -424,9 +424,9 @@
       "summary": "Tvarkykite sesijas, prieigos raktus ir susietas programas, peržiūrėkite audito žurnalą ir valdykite dokumentų bendrinimą nuorodomis."
     },
     "deepTestGuide": {
-      "navLabel": "DeepTest saugumo peržiūros",
-      "title": "Atlikite saugyklos saugumo peržiūrą",
-      "summary": "Patvirtinkite tapatybę, pasirašykite sutartį, leiskite DeepTest peržiūrėti saugyklą ir perskaitykite, ką jis rado."
+      "navLabel": "DeepTest kodo peržiūros",
+      "title": "Saugyklos peržiūra su DeepTest",
+      "summary": "Leiskite DeepTest peržiūrėti saugyklos architektūrą ar saugumą, nuspręskite, ką taisyti, ir išvadas paverskite užduotimis."
     },
     "desktopAppGuide": {
       "navLabel": "Darbalaukio programa",

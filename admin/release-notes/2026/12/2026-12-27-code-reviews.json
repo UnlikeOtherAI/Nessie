@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Review any project’s architecture and turn what it finds into tickets",
+  "changes": [
+    "Every project has an Architecture section. DeepTest reads the project’s repository, checks how the software is built and lists what to fix. Everyone who can open the project can read the review.",
+    "Security projects and Architecture work the same way: go through the findings, create tickets for the ones you want and ignore the rest. Or create tickets for all of them at once.",
+    "Group findings by severity, rule or folder. Each group becomes an epic on the board, and a later review adds to the epic while it is open.",
+    "The next review remembers what you decided. It asks again when it finds a problem whose ticket is already closed.",
+    "When you start a review, choose where it runs. External inference is available now. Nessie inference is listed but not available yet.",
+    "You can change the repository, branch or access token of a project. A stored token is never sent to a different repository.",
+    "Ask your assistant to start a review, read its findings or create the tickets. AI apps connected to Nessie can do the same in their Code reviews section."
+  ]
+}

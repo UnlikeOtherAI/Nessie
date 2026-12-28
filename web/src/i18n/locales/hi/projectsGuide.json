@@ -8,7 +8,7 @@
   "where": {
     "title": "इन्हें कहाँ खोजें",
     "items": [
-      "मुख्य नेविगेशन में <strong>प्रोजेक्ट</strong> आपकी टीम के प्रोजेक्ट दिखाता है। किसी एक को फैलाकर उसके <strong>सार</strong>, <strong>बोर्ड</strong>, <strong>दस्तावेज़</strong>, <strong>डैशबोर्ड</strong> और <strong>सेटिंग्स</strong> तक पहुँचिए।",
+      "मुख्य नेविगेशन में <strong>प्रोजेक्ट</strong> आपकी टीम के प्रोजेक्ट सूचीबद्ध करता है। किसी एक को विस्तृत करें और उसके <strong>परिचय</strong>, <strong>बोर्ड</strong>, <strong>दस्तावेज़</strong>, <strong>डैशबोर्ड</strong>, <strong>आर्किटेक्चर</strong> और <strong>सेटिंग्स</strong> तक पहुँचें।",
       "सूची के नीचे <strong>Browse all projects</strong> <strong>सभी प्रोजेक्ट</strong> पेज खोलता है। यह आपकी मौजूदा टीम के सार्वजनिक प्रोजेक्ट दिखाता है, जिनमें वे भी शामिल हैं जिनमें आप नहीं जुड़े, और वे प्रोजेक्ट जिनमें आप हैं। सुरक्षित प्रोजेक्ट जिनमें आप नहीं हैं, नहीं दिखाए जाते, जब तक आप संगठन के मालिक या एडमिन न हों।",
       "सूची के नीचे <strong>नया प्रोजेक्ट</strong>, और <strong>नया बनाएँ</strong> → <strong>प्रोजेक्ट</strong>, दोनों एक नया प्रोजेक्ट शुरू करते हैं।",
       "फ़ोन पर <strong>प्रोजेक्ट</strong> में खुले प्रोजेक्ट का इस्तेमाल करके उसका भाग चुनें; देखें <phone>फ़ोन पर बोर्ड और प्रोजेक्ट</phone>।"
@@ -53,7 +53,7 @@
   "overview": {
     "title": "ओवरव्यू",
     "text": [
-      "<strong>Overview</strong> प्रोजेक्ट का मुख्य पेज है। उसके टाइल <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> और <strong>Settings</strong> खोलते हैं।"
+      "<strong>परिचय</strong> प्रोजेक्ट का मुख्य पेज है। उसके टाइल <strong>बोर्ड</strong>, <strong>दस्तावेज़</strong>, <strong>डैशबोर्ड</strong>, <strong>आर्किटेक्चर</strong>, <strong>चैनल</strong>, <strong>लोग</strong> और <strong>सेटिंग्स</strong> खोलते हैं।"
     ]
   },
   "stalled": {
@@ -116,11 +116,12 @@
     ]
   },
   "docs": {
-    "title": "दस्तावेज़, बातचीतें और डैशबोर्ड",
+    "title": "दस्तावेज़, बातचीत, डैशबोर्ड और आर्किटेक्चर",
     "items": [
       "साइडबार में प्रोजेक्ट के नीचे या उसके <strong>Overview</strong> टाइल से <strong>Docs</strong> चुनकर उसके नोट, स्प्रेडशीट, फ़ाइल और फ़ोल्डर ब्राउज़ करें। उनके साथ काम करने के लिए <documents>दस्तावेज़</documents> देखें।",
       "सार पर <strong>चैनल</strong> प्रोजेक्ट की सबसे व्यस्त बातचीत खोलता है। एक जोड़ने के लिए मुख्य नेविगेशन में <strong>चैनल</strong> पर जाइए, प्रोजेक्ट की पंक्ति का मेनू खोलिए और <strong>चैनल जोड़ें to प्रोजेक्ट</strong> चुनिए।",
-      "<strong>डैशबोर्ड</strong> प्रोजेक्ट से जुड़ी सेवाओं के लाइव आँकड़े दिखाता है। एक <strong>खाली डैशबोर्ड</strong> से शुरू कीजिए, या <strong>Dashboard Designer से पूछें</strong> से अपनी ज़रूरत बताइए; देखिए <dashboards>डैशबोर्ड</dashboards>।"
+      "<strong>डैशबोर्ड</strong> प्रोजेक्ट से जुड़ी सेवाओं के लाइव आँकड़े दिखाता है। एक <strong>खाली डैशबोर्ड</strong> से शुरू कीजिए, या <strong>Dashboard Designer से पूछें</strong> से अपनी ज़रूरत बताइए; देखिए <dashboards>डैशबोर्ड</dashboards>।",
+      "<strong>आर्किटेक्चर</strong> में DeepTest प्रोजेक्ट के कोड की समीक्षा करता है, और जो भी आप ठीक करने के लिए चुनते हैं वह टिकटों में बदल जाता है; देखें <deepTest>DeepTest से रिपॉज़िटरी की समीक्षा करें</deepTest>।"
     ]
   },
   "general": {

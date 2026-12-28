@@ -381,8 +381,8 @@
       "htmlEdit": "Om du vill redigera en HTML-fil i Dokument ger du assistenten ett textstycke som bara förekommer en gång i filen och den text som ska ersätta det.",
       "archiveUpload": "Be din anslutna assistent att ladda upp en ZIP-fil till Dokument. Den kan behålla arkivet, packa upp det i en mapp eller importera en <code>.wf.zip</code> som en redigerbar gränssnittsskiss.",
       "rows": {
-        "boardsRead": "Projekt, tavlor, ärenden (med kommentarer, filer, etiketter, typer och checklistor), projektets kvalitetsberedskap och signaler samt ihågkomna utvecklingsrättelser",
-        "boardsWrite": "Skapa tavlor i projekt som du kan redigera; skapa, redigera, flytta och ta bort Nessie-ärenden och checklistor; hantera projektets kvalitetskontroller; och registrera, verifiera, lösa eller pensionera ihågkomna utvecklingsrättelser.",
+        "boardsRead": "Projekt, tavlor, ärenden (med kommentarer, filer, etiketter, typer och checklistor), projektets kvalitetsberedskap och signaler, kodgranskningar och deras fynd, samt sparade tekniska rättelser",
+        "boardsWrite": "Skapa tavlor i projekt du kan redigera; skapa, redigera, flytta och ta bort Nessie-ärenden och checklistor; hantera kvalitetskontroller för projekt; starta kodgranskningar och göra deras fynd till ärenden; samt registrera, verifiera, lösa eller ta bort sparade tekniska rättelser.",
         "documentsRead": "Läs tillgängliga kunskapsutrymmen, dokument, kalkylark och tabeller.",
         "documentsWrite": "Skapa teamdokumentutrymmen och redigera dokument och kalkylark. Ändra tabeller och ta bort rader, kolumner eller tabeller. Hantera delningspolicy och dra tillbaka publika länkar där detta är tillåtet.",
         "clientsRead": "Läsa konversationer, kontakter, nyhetsbrev, leveransrapporter och kanalinställningar som du har tillgång till.",
@@ -463,6 +463,10 @@
         "projects": {
           "title": "Projekt och ärenden",
           "covers": "Projekt, tavlor, ärenden, checklistor, utvärderingar, etiketter, typer, beroenden, kvalitetsberedskap och tekniska korrigeringar."
+        },
+        "codeReviews": {
+          "title": "Projekt: Kodgranskningar",
+          "covers": "DeepTest-granskningar av ett projekts arkitektur eller av ett säkerhetsprojekts kod: starta, pausa och stoppa dem, läsa och gruppera fynd, ignorera dem eller göra dem till ärenden och epics, samt hämta rapporter."
         },
         "documents": {
           "title": "Dokument",

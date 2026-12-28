@@ -424,9 +424,9 @@
       "summary": "Gestiona sesiones, claves de acceso y programas emparejados, revisa el registro de auditoría y controla los documentos compartidos por enlace."
     },
     "deepTestGuide": {
-      "navLabel": "Revisiones de seguridad con DeepTest",
-      "title": "Haz una revisión de seguridad de un repositorio",
-      "summary": "Verifica tu identidad, firma el acuerdo, pide a DeepTest que revise un repositorio y lee lo que encuentra."
+      "navLabel": "Revisiones de código de DeepTest",
+      "title": "Revisar un repositorio con DeepTest",
+      "summary": "Haz que DeepTest revise la arquitectura o la seguridad de un repositorio, decide qué corregir y convierte los hallazgos en tickets."
     },
     "desktopAppGuide": {
       "navLabel": "Aplicación de escritorio",

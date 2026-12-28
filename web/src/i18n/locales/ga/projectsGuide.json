@@ -8,7 +8,7 @@
   "where": {
     "title": "Cá bhfaighear iad",
     "items": [
-      "Liostálann <strong>Tionscadail</strong> sa phríomhnascleanúint na tionscadail i d’fhoireann. Leathnaigh ceann chun a <strong>Forbhreathnú</strong>, <strong>Cláir</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> agus <strong>Socruithe</strong> a bhaint amach.",
+      "Liostaíonn <strong>Tionscadail</strong> sa phríomhnascleanúint tionscadail do fhoirne. Leathnaigh ceann chun a <strong>Forbhreathnú</strong>, a <strong>Cláir</strong>, a <strong>Docs</strong>, a <strong>Dashboards</strong>, a <strong>Ailtireacht</strong> agus a <strong>Socruithe</strong> a bhaint amach.",
       "Osclaíonn <strong>Browse all projects</strong>, faoin liosta, an leathanach <strong>Gach tionscadal</strong>. Taispeánann sé tionscadail phoiblí do fhoirne reatha, lena n-áirítear iad siúd nach ndearna tú iontráil iontu, agus na tionscadail a bhfuil tú iontu. Ní liostaítear tionscadail chosanta nach bhfuil tú iontu, mura úinéir nó riarthóir eagraíochta thú.",
       "Tosaíonn <strong>Tionscadal nua</strong>, faoin liosta, agus <strong>Cruthaigh nua</strong> → <strong>Tionscadal</strong> ceann nua araon.",
       "Ar fhón, úsáid an tionscadal leathnaithe faoi <strong>Tionscadail</strong> chun a rannóg a roghnú; féach <phone>Boird agus tionscadail ar fhón</phone>."
@@ -53,7 +53,7 @@
   "overview": {
     "title": "An forbhreathnú",
     "text": [
-      "Is é <strong>Overview</strong> leathanach tosaigh an tionscadail. Osclaíonn a tíleanna <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> agus <strong>Settings</strong>."
+      "Is é an <strong>Forbhreathnú</strong> leathanach baile an tionscadail. Osclaíonn a thíleanna na <strong>Cláir</strong>, na <strong>Docs</strong>, na <strong>Dashboards</strong>, an <strong>Ailtireacht</strong>, na <strong>Cainéil</strong>, na <strong>Daoine</strong> agus na <strong>Socruithe</strong>."
     ]
   },
   "stalled": {
@@ -116,11 +116,12 @@
     ]
   },
   "docs": {
-    "title": "Docs, comhráite agus dashboards",
+    "title": "Docs, comhráite, dashboards agus ailtireacht",
     "items": [
       "Roghnaigh <strong>Docs</strong> faoin tionscadal sa bharra taoibh nó óna tíl <strong>Overview</strong> chun a nótaí, scarbhileoga, comhaid agus fillteáin a bhrabhsáil. Féach <documents>Doiciméid</documents> le haghaidh oibriú leo.",
       "Osclaíonn <strong>Cainéil</strong> ar an bhforbhreathnú an comhrá is gnóthaí sa tionscadal. Chun ceann a chur leis, téigh go <strong>Cainéil</strong> sa phríomhnascleanúint, oscail an roghchlár ar líne an tionscadail agus roghnaigh <strong>Cuir cainéal leis an tionscadal</strong>.",
-      "Taispeánann <strong>Dashboards</strong> uimhreacha beo ó na seirbhísí a nascann an tionscadal. Tosaigh ceann ó <strong>Dashboard bán</strong>, nó déan cur síos ar an méid ba mhaith leat le <strong>Iarr ar Dhearthóir Dashboard</strong>; féach <dashboards>Dashboards</dashboards>."
+      "Taispeánann <strong>Dashboards</strong> uimhreacha beo ó na seirbhísí a nascann an tionscadal. Tosaigh ceann ó <strong>Dashboard bán</strong>, nó déan cur síos ar an méid ba mhaith leat le <strong>Iarr ar Dhearthóir Dashboard</strong>; féach <dashboards>Dashboards</dashboards>.",
+      "Déanann <strong>Ailtireacht</strong> DeepTest athbhreithniú ar chód an tionscadail, agus athraíonn an rud a roghnaíonn tú a cheartú ina dticéid; féach <deepTest>Athbhreithnigh stór le DeepTest</deepTest>."
     ]
   },
   "general": {

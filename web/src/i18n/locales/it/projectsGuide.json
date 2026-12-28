@@ -8,7 +8,7 @@
   "where": {
     "title": "Dove trovarli",
     "items": [
-      "<strong>Progetti</strong> nella navigazione principale elenca i progetti del tuo team. Espandine uno per raggiungere la sua <strong>Panoramica</strong>, <strong>Bacheche</strong>, <strong>Docs</strong>, <strong>Dashboard</strong> e <strong>Impostazioni</strong>.",
+      "<strong>Progetti</strong> nella navigazione principale elenca i progetti del tuo team. Espandine uno per raggiungere <strong>Panoramica</strong>, <strong>Bacheche</strong>, <strong>Docs</strong>, <strong>Dashboard</strong>, <strong>Architettura</strong> e <strong>Impostazioni</strong>.",
       "<strong>Esplora tutti i progetti</strong>, sotto l’elenco, apre la pagina <strong>Tutti i progetti</strong>. Mostra i progetti pubblici del tuo team attuale, anche quelli a cui non hai aderito, e i progetti a cui partecipi. I progetti protetti a cui non partecipi non compaiono, a meno che tu non sia proprietario o amministratore dell’organizzazione.",
       "<strong>Nuovo progetto</strong>, sotto l’elenco, e <strong>Crea nuovo</strong> → <strong>Progetto</strong> avviano entrambi un progetto nuovo.",
       "Su un telefono, usa il progetto espanso in <strong>Progetti</strong> per scegliere la sua sezione; vedi <phone>Bacheche e progetti su un telefono</phone>."
@@ -53,7 +53,7 @@
   "overview": {
     "title": "La panoramica",
     "text": [
-      "<strong>Overview</strong> è la pagina principale del progetto. I suoi tile aprono <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> e <strong>Settings</strong>."
+      "<strong>Panoramica</strong> è la pagina iniziale del progetto. Le sue tessere aprono <strong>Bacheche</strong>, <strong>Docs</strong>, <strong>Dashboard</strong>, <strong>Architettura</strong>, <strong>Canali</strong>, <strong>Persone</strong> e <strong>Impostazioni</strong>."
     ]
   },
   "stalled": {
@@ -116,11 +116,12 @@
     ]
   },
   "docs": {
-    "title": "Docs, conversazioni e dashboard",
+    "title": "Docs, conversazioni, dashboard e architettura",
     "items": [
       "Scegli <strong>Docs</strong> sotto il progetto nella barra laterale o dalla sua riquadri <strong>Overview</strong> per esplorare le sue note, fogli di calcolo, file e cartelle. Vedi <documents>Documenti</documents> per lavorare con essi.",
       "<strong>Canali</strong> nella panoramica apre la conversazione più attiva del progetto. Per aggiungerne una, vai su <strong>Canali</strong> nella navigazione principale, apri il menu sulla riga del progetto e scegli <strong>Aggiungi canale al progetto</strong>.",
-      "<strong>Dashboard</strong> mostra numeri in tempo reale dai servizi che il progetto collega. Avviane una da una <strong>Dashboard vuota</strong>, oppure descrivi ciò che vuoi con <strong>Chiedi a Dashboard Designer</strong>; vedi <dashboards>Dashboard</dashboards>."
+      "<strong>Dashboard</strong> mostra numeri in tempo reale dai servizi che il progetto collega. Avviane una da una <strong>Dashboard vuota</strong>, oppure descrivi ciò che vuoi con <strong>Chiedi a Dashboard Designer</strong>; vedi <dashboards>Dashboard</dashboards>.",
+      "<strong>Architettura</strong> fa esaminare a DeepTest il codice del progetto e trasforma in ticket ciò che scegli di sistemare; vedi <deepTest>Revisiona un repository con DeepTest</deepTest>."
     ]
   },
   "general": {

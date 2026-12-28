@@ -8,7 +8,7 @@
   "where": {
     "title": "On trobar-los",
     "items": [
-      "<strong>Projectes</strong> a la navegació principal enumera els projectes del teu equip. Desplega'n un per arribar a la seva <strong>Visió general</strong>, <strong>Taulers</strong>, <strong>Docs</strong>, <strong>Quadres de comandament</strong> i <strong>Configuració</strong>.",
+      "<strong>Projectes</strong> a la navegació principal enumera els projectes del vostre equip. Desplegueu-ne un per arribar a la seva <strong>Visió general</strong>, <strong>Taulers</strong>, <strong>Documents</strong>, <strong>Quadres de comandament</strong>, <strong>Arquitectura</strong> i <strong>Configuració</strong>.",
       "<strong>Explora tots els projectes</strong>, sota la llista, obre la pàgina <strong>Tots els projectes</strong>. Mostra els projectes públics del teu equip actual, inclosos els que no t’has unit, i els projectes en què ets. Els projectes protegits en què no ets no es mostren, tret que siguis propietari o administrador de l’organització.",
       "<strong>Projecte nou</strong>, sota la llista, i <strong>Crea nou</strong> → <strong>Projecte</strong> en comencen un de nou.",
       "En un telèfon, usa el projecte expandit a <strong>Projectes</strong> per triar-ne la secció; vegeu <phone>Taulers i projectes en un telèfon</phone>."
@@ -53,7 +53,7 @@
   "overview": {
     "title": "La visió general",
     "text": [
-      "<strong>Visió general</strong> és la pàgina principal del projecte. Les seves fitxes obren <strong>Taulers</strong>, <strong>Documents</strong>, <strong>Quadres de comandament</strong>, <strong>Canals</strong>, <strong>Persones</strong> i <strong>Configuració</strong>."
+      "La <strong>Visió general</strong> és la pàgina principal del projecte. Les seves targetes obren <strong>Taulers</strong>, <strong>Documents</strong>, <strong>Quadres de comandament</strong>, <strong>Arquitectura</strong>, <strong>Canals</strong>, <strong>Persones</strong> i <strong>Configuració</strong>."
     ]
   },
   "stalled": {
@@ -116,11 +116,12 @@
     ]
   },
   "docs": {
-    "title": "Docs, converses i quadres de comandament",
+    "title": "Documents, converses, quadres de comandament i arquitectura",
     "items": [
       "Tria <strong>Documents</strong> sota el projecte a la barra lateral o des de la seva fitxa de <strong>Visió general</strong> per explorar les notes, els spreadsheets, els fitxers i les carpetes. Consulta <documents>Documents</documents> per treballar-hi.",
       "<strong>Canals</strong> a la visió general obre la conversa més activa del projecte. Per afegir-ne un, ves a <strong>Canals</strong> a la navegació principal, obre el menú de la fila del projecte i tria <strong>Afegeix un canal al projecte</strong>.",
-      "<strong>Quadres de comandament</strong> mostra xifres en directe dels serveis que connecta el projecte. Comença'n un amb un <strong>Quadre en blanc</strong>, o descriu el que vols amb <strong>Demana al Dissenyador de quadres de comandament</strong>; consulta <dashboards>Quadres de comandament</dashboards>."
+      "<strong>Quadres de comandament</strong> mostra xifres en directe dels serveis que connecta el projecte. Comença'n un amb un <strong>Quadre en blanc</strong>, o descriu el que vols amb <strong>Demana al Dissenyador de quadres de comandament</strong>; consulta <dashboards>Quadres de comandament</dashboards>.",
+      "<strong>Arquitectura</strong> fa que DeepTest revisi el codi del projecte i converteix en tiquets el que trieu arreglar; vegeu <deepTest>Revisa un repositori amb DeepTest</deepTest>."
     ]
   },
   "general": {

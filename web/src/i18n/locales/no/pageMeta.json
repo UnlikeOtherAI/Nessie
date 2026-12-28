@@ -424,9 +424,9 @@
       "summary": "Administrer økter, tilgangsnøkler og sammenkoblede programmer, se revisjonsloggen, og styr deling av dokumenter med lenke."
     },
     "deepTestGuide": {
-      "navLabel": "DeepTest-sikkerhetsgjennomganger",
-      "title": "Kjør en sikkerhetsgjennomgang av et repositorium",
-      "summary": "Bekreft identiteten din, signer avtalen, la DeepTest gjennomgå et repositorium, og les hva det finner."
+      "navLabel": "DeepTest-kodegjennomganger",
+      "title": "Gjennomgå et repository med DeepTest",
+      "summary": "La DeepTest gjennomgå arkitekturen eller sikkerheten i et repository, bestem hva som skal fikses, og gjør funnene om til oppgaver."
     },
     "desktopAppGuide": {
       "navLabel": "Skrivebordsapp",

@@ -8,7 +8,7 @@
   "where": {
     "title": "Mistä ne löytyvät",
     "items": [
-      "<strong>Projektit</strong> päänavigoinnissa listaa tiimisi projektit. Laajenna yksi päästäksesi sen <strong>Yleiskatsaukseen</strong>, <strong>Tauluihin</strong>, <strong>Dokumentteihin</strong>, <strong>Kojelautoihin</strong> ja <strong>Asetuksiin</strong>.",
+      "<strong>Projektit</strong> päävalikossa listaa tiimisi projektit. Laajenna projekti päästäksesi sen kohtiin <strong>Yleiskatsaus</strong>, <strong>Taulut</strong>, <strong>Dokumentit</strong>, <strong>Koontinäytöt</strong>, <strong>Arkkitehtuuri</strong> ja <strong>Asetukset</strong>.",
       "<strong>Selaa kaikkia projekteja</strong> luettelon alla avaa sivun <strong>Kaikki projektit</strong>. Se näyttää nykyisen tiimisi julkiset projektit, myös ne, joihin et ole liittynyt, sekä projektit, joissa olet. Suojattuja projekteja, joihin et kuulu, ei listata, ellet ole organisaation omistaja tai ylläpitäjä.",
       "<strong>Uusi projekti</strong> luettelon alla ja <strong>Luo uusi</strong> → <strong>Projekti</strong> aloittavat uuden.",
       "Puhelimella valitse projektin osio laajennetusta projektista kohdassa <strong>Projektit</strong>; katso <phone>Taulut ja projektit puhelimella</phone>."
@@ -53,7 +53,7 @@
   "overview": {
     "title": "Yleiskatsaus",
     "text": [
-      "<strong>Yleiskatsaus</strong> on projektin etusivu. Sen ruudut avaavat <strong>Palvelut</strong>, <strong>Dokumentit</strong>, <strong>Hallintapaneelit</strong>, <strong>Kanavat</strong>, <strong>Ihmiset</strong> ja <strong>Asetukset</strong>."
+      "<strong>Yleiskatsaus</strong> on projektin etusivu. Sen laatat avaavat kohdat <strong>Taulut</strong>, <strong>Dokumentit</strong>, <strong>Koontinäytöt</strong>, <strong>Arkkitehtuuri</strong>, <strong>Kanavat</strong>, <strong>Ihmiset</strong> ja <strong>Asetukset</strong>."
     ]
   },
   "stalled": {
@@ -116,11 +116,12 @@
     ]
   },
   "docs": {
-    "title": "Dokumentit, keskustelut ja kojelaudat",
+    "title": "Dokumentit, keskustelut, koontinäytöt ja arkkitehtuuri",
     "items": [
       "Valitse <strong>Dokumentit</strong> projektin alta sivupalkista tai sen <strong>Yleiskatsaus</strong>-ruudusta selataksesi sen muistiinpanoja, laskentataulukoita, tiedostoja ja kansioita. Katso <documents>Asiakirjat</documents>, jos haluat työskennellä niiden kanssa.",
       "<strong>Kanavat</strong> yleiskatsauksessa avaa projektin vilkkaimman keskustelun. Lisätäksesi kanavan mene päänavigoinnin <strong>Kanavat</strong>-kohtaan, avaa projektin rivin valikko ja valitse <strong>Lisää kanava projektiin</strong>.",
-      "<strong>Kojelaudat</strong> näyttää elävät luvut projektiin yhdistetyistä palveluista. Aloita <strong>Tyhjästä kojelaudasta</strong> tai kuvaile haluamasi <strong>Kysy Dashboard Designerilta</strong>; katso <dashboards>Kojelaudat</dashboards>."
+      "<strong>Kojelaudat</strong> näyttää elävät luvut projektiin yhdistetyistä palveluista. Aloita <strong>Tyhjästä kojelaudasta</strong> tai kuvaile haluamasi <strong>Kysy Dashboard Designerilta</strong>; katso <dashboards>Kojelaudat</dashboards>.",
+      "<strong>Arkkitehtuuri</strong>: DeepTest arvioi projektin koodin, ja valitsemasi korjattavat asiat muuttuvat tiketeiksi. Katso <deepTest>Arvioi repositorio DeepTestillä</deepTest>."
     ]
   },
   "general": {

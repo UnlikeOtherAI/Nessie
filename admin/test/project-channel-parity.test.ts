@@ -77,7 +77,7 @@ test('every project section is reachable from the Projects sidebar', () => {
   // scrollers; the remaining project tabs retain the document surface. Both
   // route entries still have to cover every sidebar doorway.
   assert.ok(surfaces.includes('(?:\\/board)?$'), 'project board route is missing')
-  for (const section of ['backlog', 'insights', 'docs', 'dashboards', 'settings']) {
+  for (const section of ['backlog', 'insights', 'docs', 'dashboards', 'architecture', 'settings']) {
     assert.equal(surfaceScreen(`/projects/project-id/${section}`)?.section, 'projects')
   }
   assert.match(projectSectionRows, /projectSections\(\{ assignedWorkCount, knowledgeCount, projectId \}\)/)

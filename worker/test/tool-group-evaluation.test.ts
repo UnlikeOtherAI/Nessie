@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { BUILTIN_TOOL_DEFINITIONS, SYSTEM_TOOL_DEFINITIONS,
   type InferenceResult, type ProviderToolCall } from '@nessie/runtime'
+import { CODE_REVIEWS_DISCOVERY_CASE } from './fixtures/code-reviews-discovery.js'
 import { DEV_THREAD_DISCOVERY_CASE } from './fixtures/dev-thread-discovery.js'
 import { GOOGLE_DRIVE_DISCOVERY_CASE } from './fixtures/google-drive-discovery.js'
 import { HTTP_DISCOVERY_CASE } from './fixtures/web-http-discovery.js'
@@ -32,7 +33,7 @@ test('frozen and supplemental fixtures cover every current catalog group across 
   const members = discoveryMembers()
   const coverage = [
     ...CASES, HTTP_DISCOVERY_CASE, RUN_UPDATE_DISCOVERY_CASE, TABLES_DISCOVERY_CASE, GOOGLE_DRIVE_DISCOVERY_CASE,
-    DEV_THREAD_DISCOVERY_CASE,
+    DEV_THREAD_DISCOVERY_CASE, CODE_REVIEWS_DISCOVERY_CASE,
   ]
   const cases = new Set(coverage.map(scenario => scenario.capabilityId))
   const callableCategories = new Set(BUILTIN_TOOL_DEFINITIONS.map(tool => tool.category))

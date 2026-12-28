@@ -280,8 +280,8 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Otevřete <strong>Vývoj → DeepTest</strong>, aby se kód v repozitáři zkontroloval na bezpečnostní slabiny. Před první kontrolou ověříte svou totožnost a vaše organizace podepíše dohodu DeepTest.",
-    "access": "<deepTest>Spuštění bezpečnostní kontroly repozitáře</deepTest> popisuje každý krok, jak číst nálezy a kdo je může vidět."
+    "preview": "Otevřete <strong>Vývoj → DeepTest</strong>, aby se kód v repozitáři zkontroloval kvůli bezpečnostním slabinám. Před první kontrolou zabezpečení ověříte svou identitu a vaše organizace podepíše dohodu o DeepTestu. Kontrola architektury nic z toho nevyžaduje, běží v jakémkoli projektu pod <strong>Architektura</strong>.",
+    "access": "<deepTest>Zkontrolujte repozitář pomocí DeepTestu</deepTest> vysvětluje každý krok, jak číst nálezy a kdo je může vidět."
   },
   "dashboard": {
     "title": "Sledování zátěže počítače a limitů účtů",

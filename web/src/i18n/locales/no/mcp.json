@@ -381,8 +381,8 @@
       "htmlEdit": "For å redigere en HTML-fil i Dokumenter gir du assistenten en tekstbit som bare forekommer én gang i filen, og teksten som skal erstatte den.",
       "archiveUpload": "Be den tilkoblede assistenten om å laste opp en ZIP-fil til Dokumenter. Den kan beholde arkivet, pakke det ut i en mappe eller importere en <code>.wf.zip</code> som en redigerbar grensesnittskisse.",
       "rows": {
-        "boardsRead": "Prosjekter, tavler, saker (med kommentarer, filer, etiketter, typer og sjekklister), prosjektets kvalitetsstatus og signaler, og huskede utviklingskorrigeringer",
-        "boardsWrite": "Opprett tavler i prosjekter du kan redigere; opprett, rediger, flytt og slett Nessie-saker og sjekklister; administrer prosjektets kvalitetssjekker; og registrer, verifiser, løs eller trekk tilbake huskede utviklingskorrigeringer.",
+        "boardsRead": "Prosjekter, tavler, oppgaver (med kommentarer, filer, etiketter, typer og sjekklister), prosjektkvalitetens beredskap og signaler, kodegjennomganger og deres funn, og huskede tekniske rettelser",
+        "boardsWrite": "Opprette tavler i prosjekter du kan redigere; opprette, redigere, flytte og slette Nessie-oppgaver og sjekklister; administrere kvalitetskontroller for prosjekter; starte kodegjennomganger og gjøre funnene om til oppgaver; og registrere, verifisere, løse eller pensjonere huskede tekniske rettelser.",
         "documentsRead": "Les tilgjengelige kunnskapsrom, dokumenter, regneark og tabeller.",
         "documentsWrite": "Opprett teamdokumentrom og rediger dokumenter og regneark. Endre tabeller og slett rader, kolonner eller tabeller. Administrer delingspolicy og opphev offentlige lenker der dette er tillatt.",
         "clientsRead": "Les samtaler, kontakter, nyhetsbrev, leveringsrapporter og kanalinnstillinger du har tilgang til.",
@@ -463,6 +463,10 @@
         "projects": {
           "title": "Prosjekter og oppgaver",
           "covers": "Prosjekter, tavler, oppgaver, sjekklister, evalueringer, etiketter, typer, avhengigheter, kvalitetsberedskap og rettelser i utviklingen."
+        },
+        "codeReviews": {
+          "title": "Prosjekter: Kodegjennomganger",
+          "covers": "DeepTest-gjennomganger av et prosjekts arkitektur eller et sikkerhetsprosjekts kode: starte, pause og stoppe dem; lese og gruppere funn; ignorere dem eller gjøre dem om til oppgaver og epics; og hente rapporter."
         },
         "documents": {
           "title": "Dokumenter",

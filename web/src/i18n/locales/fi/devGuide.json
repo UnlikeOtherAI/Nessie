@@ -280,8 +280,8 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Avaa <strong>Dev → DeepTest</strong>, jos haluat tarkistaa repositorion koodin tietoturvaheikkouksien varalta. Ennen ensimmäistä tarkistusta vahvistat henkilöllisyytesi, ja organisaatiosi hyväksyy DeepTest-sopimuksen.",
-    "access": "<deepTest>Repositorion tietoturvatarkistuksen tekeminen</deepTest> selittää jokaisen vaiheen, kuinka löydöksiä luetaan ja kuka ne näkee."
+    "preview": "Avaa <strong>Dev → DeepTest</strong>, niin repositorion koodi arvioidaan tietoturvaheikkouksien varalta. Ennen ensimmäistä tietoturva-arviota vahvistat henkilöllisyytesi ja organisaatiosi allekirjoittaa DeepTest-sopimuksen. Arkkitehtuuriarvio ei vaadi kumpaakaan, ja se toimii missä tahansa projektissa kohdassa <strong>Arkkitehtuuri</strong>.",
+    "access": "<deepTest>Arvioi repositorio DeepTestillä</deepTest> selittää jokaisen vaiheen, sen, miten löydöksiä luetaan, ja sen, kuka ne näkee."
   },
   "dashboard": {
     "title": "Seuraa tietokoneen kuormitusta ja tilien kiintiöitä",

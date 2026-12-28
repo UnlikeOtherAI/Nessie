@@ -280,8 +280,8 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Open <strong>Dev → DeepTest</strong> om de code in een repository te laten controleren op beveiligingszwakheden. Voor je eerste controle verifieer je je identiteit, en je organisatie ondertekent de DeepTest-overeenkomst.",
-    "access": "<deepTest>Een beveiligingscontrole van een repository uitvoeren</deepTest> legt elke stap uit, hoe je de bevindingen leest en wie ze kan zien."
+    "preview": "Open <strong>Dev → DeepTest</strong> om de code in een repository op beveiligingszwakheden te laten beoordelen. Voor je eerste beveiligingsbeoordeling controleer je je identiteit en tekent je organisatie de DeepTest-overeenkomst. Een architectuurbeoordeling heeft geen van beide nodig en werkt in elk project, onder <strong>Architectuur</strong>.",
+    "access": "<deepTest>Een repository beoordelen met DeepTest</deepTest> legt elke stap uit, hoe je de bevindingen leest en wie ze kan zien."
   },
   "dashboard": {
     "title": "De belasting van een computer en accountquota bekijken",

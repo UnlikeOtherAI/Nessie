@@ -383,7 +383,7 @@
       "Aplikacije za iPhone i Android imaju vlastite zaslone za projekte i ploče."
     ],
     "items": [
-      "Izbor projekta u <strong>Projekti</strong> na telefonu otvara njegovu ploču, a na tabletu njegov <strong>Pregled</strong>. Kartice na vrhu prebacuju se između odjeljaka projekta, uključujući <strong>Pregled</strong>, <strong>Ploče</strong>, <strong>Dokumenti</strong>, <strong>Nadzorne ploče</strong> i <strong>Postavke</strong>.",
+      "Odabirom projekta pod <strong>Projekti</strong> na telefonu se otvara njegova ploča, a na tabletu njegov <strong>Pregled</strong>. Kartice pri vrhu prebacuju se među dijelovima projekta, uključujući <strong>Pregled</strong>, <strong>Ploče</strong>, <strong>Dokumenti</strong>, <strong>Nadzorne ploče</strong>, <strong>Arhitektura</strong> i <strong>Postavke</strong>.",
       "Kad projekt ima više ploča, njihova imena stoje iznad zadataka. U prikazu kartica i redaka izaberite <strong>Sve</strong> ili ime stupca ispod njih da suzite popis na taj stupac.",
       "Gumb s plusom dodaje zadatak. Na vrhu ploče možete ga filtrirati, otvoriti <strong>Postavke ploče…</strong> i otvoriti izbornik za sinkronizaciju povezanih izvora, arhiviranje završenih zadataka, članove projekta i <strong>Nova ploča…</strong>. Koje se stavke pojavljuju ovisi o ploči i vašem pristupu.",
       "Zadatak se otvara kao list. Nakon uređivanja naslova ili opisa izaberite <strong>Spremi</strong>.",

@@ -381,8 +381,8 @@
       "htmlEdit": "Biex teditja fajl HTML fid-Dokumenti, agħti lill-assistent tiegħek frażi li tidher darba biss fil-fajl u t-test li għandu jieħu postha.",
       "archiveUpload": "Itlob lill-assistent konness tiegħek itella’ fajl ZIP f’Dokumenti. Jista’ jżomm l-arkivju, jiftaħ il-fajls f’folder jew jimporta <code>.wf.zip</code> bħala skizz tal-interfaċċa li tista’ teditja.",
       "rows": {
-        "boardsRead": "Proġetti, bordijiet, biljetti (bil-kummenti, il-fajls, it-tikketti, it-tipi u l-checklists tagħhom), tħejjija u sinjali tal-kwalità tal-proġett, u korrezzjonijiet tal-inġinerija mfakkra",
-        "boardsWrite": "Oħloq bordijiet fi proġetti li tista’ teditja; oħloq, editja, ċaqlaq u ħassar biljetti u checklists ta’ Nessie; immaniġġja l-kontrolli tal-kwalità tal-proġett; u rreġistra, ivverifika, solvi jew irtira korrezzjonijiet tal-inġinerija mfakkra.",
+        "boardsRead": "Proġetti, bordijiet, tikketti (b’kummenti, fajls, tikketti, tipi u listi ta’ kontroll), tħejjija u sinjali tal-kwalità tal-proġett, reviżjonijiet tal-kodiċi u s-sejbiet tagħhom, u korrezzjonijiet tal-inġinerija mfakkra",
+        "boardsWrite": "Toħloq bordijiet f’proġetti li tista’ timmodifika; toħloq, timmodifika, tmexxi u tħassar tikketti u listi ta’ kontroll ta’ Nessie; tmexxi kontrolli tal-kwalità tal-proġett; tibda reviżjonijiet tal-kodiċi u tbiddel is-sejbiet tagħhom f’tikketti; u tirreġistra, tivverifika, tsolvi jew titlaq korrezzjonijiet tal-inġinerija mfakkra.",
         "documentsRead": "Aqra l-ispazji tal-għarfien, id-dokumenti, l-istreadmills u t-tabelli aċċessibbli.",
         "documentsWrite": "Oħloq spazji dokmentari tal-firqa u editja d-dokumenti u l-istreadmills. Ibdel it-tabelli u aħdem ringieli, kolonni jew tabelli. Ġestixxi l-politika ta' kondiviżjoni u neħħi links pubbliċi fejn huwa permess.",
         "clientsRead": "Aqra konversazzjonijiet, kuntatti, newsletters, reports ta' konklużjoni u settings tal-channel li tista' t-aċċedi.",
@@ -463,6 +463,10 @@
         "projects": {
           "title": "Proġetti u tickets",
           "covers": "Proġetti, bords, tickets, checklists, evals, labels, tipi, dipendenzi, lest tal-kwalità u korrezzjonijiet tal-inġinerija."
+        },
+        "codeReviews": {
+          "title": "Proġetti: Reviżjonijiet tal-kodiċi",
+          "covers": "Reviżjonijiet ta’ DeepTest tal-arkitettura ta’ proġett jew tal-kodiċi ta’ proġett tas-sigurtà: tibda, tipawża u twaqqafhom, taqra u tiggruppa s-sejbiet, tinjorahom jew tbiddilhom f’tikketti u epics, u tikseb rapporti."
         },
         "documents": {
           "title": "Dokumenti",

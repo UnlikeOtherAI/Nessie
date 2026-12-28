@@ -58,7 +58,7 @@ pub fn parse(bytes: &[u8]) -> Result<Vec<Entry>, String> {
         if variant["runtime"] != "transcribe-cpp" || variant["format"] != "gguf" {
             return Err("catalog".into());
         }
-        if version(string(variant, "engineVersion")?).ok_or("catalog")? > (0, 4, 2) {
+        if version(string(variant, "engineVersion")?).ok_or("catalog")? > (0, 6, 0) {
             continue;
         }
         let id = string(model, "id")?;
@@ -236,11 +236,13 @@ mod tests {
     #[test]
     fn skips_engine_versions_this_client_cannot_load() {
         let mut input = fixture();
+        let total = input["models"].as_array().unwrap().len();
         input["models"][0]["variants"]["transcribe-cpp"]["engineVersion"] = "1.0.0".into();
-        assert_eq!(
-            parse(&serde_json::to_vec(&input).unwrap()).unwrap().len(),
-            50
-        );
+        let parsed = parse(&serde_json::to_vec(&input).unwrap()).unwrap();
+        assert_eq!(parsed.len(), total - 1);
+        assert!(parsed
+            .iter()
+            .any(|m| m.id.starts_with("cohere-transcribe-2.0-nano-")));
     }
     #[test]
     fn withdrawal_preserves_only_installed_versions_and_not_the_bundled_inventory() {

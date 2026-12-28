@@ -381,8 +381,8 @@
       "htmlEdit": "Para editar un archivo HTML en Documentos, indica a tu asistente una frase que aparezca una sola vez en el archivo y el texto que debe sustituirla.",
       "archiveUpload": "Pide a tu asistente conectado que suba un ZIP a Documentos. Puede guardar el archivo, descomprimirlo en una carpeta o importar un <code>.wf.zip</code> como esquema de interfaz editable.",
       "rows": {
-        "boardsRead": "Proyectos, tableros y tickets (con comentarios, archivos, etiquetas, tipos y listas de comprobación), preparación y señales de calidad del proyecto, y correcciones de ingeniería recordadas",
-        "boardsWrite": "Crear tableros en proyectos que puedes editar; crear, editar, mover y eliminar tickets y listas de comprobación de Nessie; gestionar las comprobaciones de calidad del proyecto; y registrar, verificar, resolver o retirar correcciones de ingeniería recordadas.",
+        "boardsRead": "Proyectos, tableros, tickets (con comentarios, archivos, etiquetas, tipos y listas de verificación), preparación y señales de calidad de los proyectos, revisiones de código y sus hallazgos, y correcciones de ingeniería recordadas",
+        "boardsWrite": "Crear tableros en proyectos que puedas editar; crear, editar, mover y eliminar tickets y listas de verificación de Nessie; gestionar comprobaciones de calidad de proyectos; iniciar revisiones de código y convertir sus hallazgos en tickets; y registrar, verificar, resolver o retirar correcciones de ingeniería recordadas.",
         "documentsRead": "Lee los espacios de conocimiento, documentos, hojas de cálculo y tablas a los que tienes acceso.",
         "documentsWrite": "Crea espacios de documentos del equipo y edita documentos y hojas de cálculo. Modifica tablas y elimina filas, columnas o tablas. Gestiona la política de uso compartido y revoca los enlaces públicos cuando esté permitido.",
         "clientsRead": "Leer conversaciones, contactos, boletines, informes de entrega y configuraciones de canal a las que puedas acceder.",
@@ -463,6 +463,10 @@
         "projects": {
           "title": "Proyectos y tickets",
           "covers": "Proyectos, tableros, tickets, listas de comprobación, evaluaciones, etiquetas, tipos, dependencias, preparación de calidad y correcciones de ingeniería."
+        },
+        "codeReviews": {
+          "title": "Proyectos: Revisiones de código",
+          "covers": "Revisiones de DeepTest de la arquitectura de un proyecto o del código de un proyecto de seguridad: iniciarlas, pausarlas y detenerlas, leer y agrupar hallazgos, ignorarlos o convertirlos en tickets y épicas, y obtener informes."
         },
         "documents": {
           "title": "Documentos",

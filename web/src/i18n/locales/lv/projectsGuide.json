@@ -8,7 +8,7 @@
   "where": {
     "title": "Kur tos atrast",
     "items": [
-      "<strong>Projekti</strong> galvenajā navigācijā uzskaita projektus jūsu komandā. Izvērsiet vienu, lai nokļūtu līdz tā <strong>Pārskatam</strong>, <strong>Dēļiem</strong>, <strong>Dokumentiem</strong>, <strong>Informācijas paneļiem</strong> un <strong>Iestatījumiem</strong>.",
+      "<strong>Projekti</strong> galvenajā navigācijā uzskaita jūsu komandas projektus. Izvērsiet vienu, lai nokļūtu līdz tā <strong>Pārskats</strong>, <strong>Dēļi</strong>, <strong>Dokumenti</strong>, <strong>Informācijas paneļi</strong>, <strong>Arhitektūra</strong> un <strong>Iestatījumi</strong>.",
       "<strong>Pārlūkot visus projektus</strong> zem saraksta atver lapu <strong>Visi projekti</strong>. Tajā redzami pašreizējās komandas publiskie projekti, arī tie, kuriem neesat pievienojies, un projekti, kuros esat. Aizsargātie projekti, kuros neesat, nav uzskaitīti, ja vien neesat organizācijas īpašnieks vai administrators.",
       "<strong>Jauns projekts</strong> zem saraksta un <strong>Izveidot jaunu</strong> → <strong>Projekts</strong> abi sāk jaunu.",
       "Tālrunī izmantojiet paplašināto projektu sadaļā <strong>Projekti</strong>, lai izvēlētos tā sadaļu; skatiet <phone>Tāfeles un projekti tālrunī</phone>."
@@ -53,7 +53,7 @@
   "overview": {
     "title": "Pārskats",
     "text": [
-      "<strong>Overview</strong> ir projekta sākumlapa. Tās elementus var atvērt <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> un <strong>Settings</strong>."
+      "<strong>Pārskats</strong> ir projekta sākumlapa. Tā pogas atver <strong>Dēļi</strong>, <strong>Dokumenti</strong>, <strong>Informācijas paneļi</strong>, <strong>Arhitektūra</strong>, <strong>Kanāli</strong>, <strong>Cilvēki</strong> un <strong>Iestatījumi</strong>."
     ]
   },
   "stalled": {
@@ -116,11 +116,12 @@
     ]
   },
   "docs": {
-    "title": "Dokumenti, sarunas un informācijas paneļi",
+    "title": "Dokumenti, sarunas, informācijas paneļi un arhitektūra",
     "items": [
       "Sānjoslā zem projekta vai tā <strong>Overview</strong> elementā izvēlieties <strong>Docs</strong>, lai pārlūkotu piezīmes, izklājlapas, failus un mapes. Par darbu ar tiem skatiet <documents>Dokumenti</documents>.",
       "<strong>Kanāli</strong> pārskatā atver projekta visaktīvāko sarunu. Lai pievienotu vienu, dodieties uz <strong>Kanāli</strong> galvenajā navigācijā, atveriet izvēlni projekta rindā un izvēlieties <strong>Pievienot kanālu projektam</strong>.",
-      "<strong>Informācijas paneļi</strong> rāda tiešraides skaitļus no pakalpojumiem, ko projekts savieno. Sāciet vienu no <strong>Tukšs informācijas panelis</strong>, vai aprakstiet, ko vēlaties, ar <strong>Jautāt Informācijas paneļu dizaineram</strong>; skatiet <dashboards>Informācijas paneļi</dashboards>."
+      "<strong>Informācijas paneļi</strong> rāda tiešraides skaitļus no pakalpojumiem, ko projekts savieno. Sāciet vienu no <strong>Tukšs informācijas panelis</strong>, vai aprakstiet, ko vēlaties, ar <strong>Jautāt Informācijas paneļu dizaineram</strong>; skatiet <dashboards>Informācijas paneļi</dashboards>.",
+      "<strong>Arhitektūra</strong> ļauj DeepTest pārskatīt projekta kodu, un to, ko izvēlaties labot, pārvērš uzdevumos; skatiet <deepTest>Repozitorija pārskatīšana ar DeepTest</deepTest>."
     ]
   },
   "general": {

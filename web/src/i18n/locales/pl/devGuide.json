@@ -280,8 +280,8 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Otwórz <strong>Dev → DeepTest</strong>, aby kod w repozytorium został przejrzany pod kątem słabości bezpieczeństwa. Przed pierwszym przeglądem weryfikujesz swoją tożsamość, a Twoja organizacja podpisuje umowę DeepTest.",
-    "access": "<deepTest>Uruchom przegląd bezpieczeństwa repozytorium</deepTest> wyjaśnia każdy krok, jak czytać ustalenia i kto je widzi."
+    "preview": "Otwórz <strong>Dev → DeepTest</strong>, aby kod w repozytorium został sprawdzony pod kątem słabości bezpieczeństwa. Przed pierwszym przeglądem bezpieczeństwa weryfikujesz swoją tożsamość, a organizacja podpisuje umowę DeepTest. Przegląd architektury nie wymaga żadnego z tych kroków i działa w każdym projekcie, pod <strong>Architektura</strong>.",
+    "access": "<deepTest>Przegląd repozytorium z DeepTest</deepTest> wyjaśnia każdy krok, sposób czytania ustaleń i to, kto je widzi."
   },
   "dashboard": {
     "title": "Obserwuj obciążenie komputera i limity kont",

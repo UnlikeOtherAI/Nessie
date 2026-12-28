@@ -280,8 +280,8 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Abre <strong>Dev → DeepTest</strong> para que se revise el código de un repositorio en busca de debilidades de seguridad. Antes de tu primera revisión verificas tu identidad y tu organización firma el acuerdo de DeepTest.",
-    "access": "<deepTest>Ejecutar una revisión de seguridad de un repositorio</deepTest> explica cada paso, cómo leer los resultados y quién puede verlos."
+    "preview": "Abre <strong>Dev → DeepTest</strong> para revisar en busca de debilidades de seguridad el código de un repositorio. Antes de tu primera revisión de seguridad, verificas tu identidad y tu organización firma el acuerdo de DeepTest. Una revisión de arquitectura no necesita ninguna de las dos cosas y se ejecuta en cualquier proyecto, en <strong>Arquitectura</strong>.",
+    "access": "<deepTest>Revisar un repositorio con DeepTest</deepTest> explica cada paso, cómo leer los hallazgos y quién puede verlos."
   },
   "dashboard": {
     "title": "Ver la carga de un ordenador y las cuotas de las cuentas",

@@ -679,7 +679,8 @@ inputs = [
   "infrastructure/docker",
 ]
 
-# Three of these tests list Admin's files with `git ls-files`, and a job's copy has no repository.
+# Some tests use `git ls-files` in the snapshot. Intent-to-add entries give
+# them the file paths without reading and staging every file's contents.
 [[recipes.admin-unit-test.steps]]
 name = "repository"
 run = "git init -q"
@@ -687,7 +688,7 @@ run = "git init -q"
 [[recipes.admin-unit-test.steps]]
 name = "files"
 needs = ["repository"]
-run = "git add -A -- admin"
+run = "git add --intent-to-add -- admin"
 
 [[recipes.admin-unit-test.steps]]
 name = "install"

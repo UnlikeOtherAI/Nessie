@@ -383,7 +383,7 @@
       "Aplikacije za iPhone i Android imaju vlastite ekrane za projekte i table."
     ],
     "items": [
-      "Izbor projekta u <strong>Projekti</strong> na telefonu otvara njegovu tablu, a na tabletu njegov <strong>Pregled</strong>. Kartice na vrhu prelaze između odjeljaka projekta, uključujući <strong>Pregled</strong>, <strong>Table</strong>, <strong>Dokumenti</strong>, <strong>Kontrolne table</strong> i <strong>Postavke</strong>.",
+      "Odabir projekta u <strong>Projekti</strong> otvara njegovu tablu na telefonu, a njegov <strong>Pregled</strong> na tabletu. Kartice na vrhu prelaze između dijelova projekta, uključujući <strong>Pregled</strong>, <strong>Table</strong>, <strong>Dokumenti</strong>, <strong>Kontrolne table</strong>, <strong>Arhitektura</strong> i <strong>Postavke</strong>.",
       "Kad projekat ima više od jedne table, njihova imena stoje iznad tiketa. U prikazima kartica i redova izaberite <strong>Sve</strong> ili ime kolone ispod njih da suzite spisak na tu kolonu.",
       "Dugme plus dodaje tiket. Na vrhu table možete je filtrirati, otvoriti <strong>Postavke table…</strong>, i otvoriti meni za sinhronizaciju povezanih izvora, arhiviranje završenih tiketa, članove projekta i <strong>Nova tabla…</strong>. Koji se unosi pojavljuju zavisi od table i vašeg pristupa.",
       "Tiket se otvara kao list. Nakon uređivanja naslova ili opisa izaberite <strong>Sačuvaj</strong>.",

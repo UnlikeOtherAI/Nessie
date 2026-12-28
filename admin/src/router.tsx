@@ -34,7 +34,8 @@ import {
   AppearancePage, AppsPage, AuditEntryPage, AutomationsPage, BillingPage, BillingCyclesPage, BillingInvoicesPage,
   BoardSettingsPage, ChannelConversationComposePage, ChannelsInboxTriagePage, ChannelsPage, CompanyAccountPage,
   CompanyConnectionsPage, ComputersPage, ConnectedMailPage, ConnectionsPage, ComputerDetailPage,
-  SecurityProjectPage, SecurityProjectFindingPage, FinanceSettingsPage, TablePage, TableRowPage, TablesDeletedPage,
+  SecurityProjectPage, SecurityProjectFindingPage, ProjectArchitectureFindingPage, FinanceSettingsPage, TablePage,
+  TableRowPage, TablesDeletedPage,
   TablesImportPage, TablesPage, ExecutorSessionPage, ExecutorSessionsPage, FeedbackPage, IntegrationPage, KeysPage,
   KnowledgeBasePage, ModelPricingPage, ModelsPage, ModelProfilesPage, SuperModelsPage, NewAgentPage, NewsPage,
   ConnectAppPage, NotificationsPage, OpsHealthPage, OrganizationPage, EnterprisePage, AdminSecurityPage,
@@ -244,6 +245,14 @@ export const createAppRouter = (basename = '/') => {
       {
         path: '/projects/:projectId/dashboards',
         element: lazyElement(ProjectView, 'board'),
+      },
+      {
+        path: '/projects/:projectId/architecture',
+        element: lazyElement(ProjectView, 'board'),
+      },
+      {
+        path: '/projects/:projectId/architecture/findings/:findingId',
+        element: lazyElement(ProjectArchitectureFindingPage, 'detail'),
       },
       {
         // One dashboard, full screen — its own page rather than a project tab,

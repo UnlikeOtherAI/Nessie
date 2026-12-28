@@ -25,7 +25,7 @@ export type ToolDomainDescriptor = {
 }
 
 export const TOOL_DOMAINS: readonly ToolDomainDescriptor[] = [
-  { id: 'projects', title: 'Projects', when: 'Projects, boards, tickets, checklists, evals, labels and types.' },
+  { id: 'projects', title: 'Projects', when: 'Projects, boards, tickets, checklists, evals, labels, types and code reviews.' },
   { id: 'documents', title: 'Documents', when: 'Knowledge spaces, documents, files, wireframes, sharing and spreadsheets.' },
   { id: 'tables', title: 'Tables', when: 'Team databases: schemas, queries, rows, saved views and CSV/Excel transfer.' },
   { id: 'mail', title: 'Mail', when: 'Connected personal and shared mailboxes: search, threads, drafts and send.' },

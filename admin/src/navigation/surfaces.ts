@@ -101,6 +101,11 @@ const PROJECT_INTENT: SurfaceIntent = {
   state: [...KNOWLEDGE_INTENT.state ?? [], 'board', 'section', 'source', 'task'],
 }
 
+/** A review page (DeepTest): its tab, which review it shows, and the filters of its findings. */
+const REVIEW_INTENT: SurfaceIntent = {
+  state: ['tab', 'review', 'show', 'severity', 'track', 'by', 'in', 'q'],
+}
+
 export const SURFACES: Surface[] = [
   // ── Redirects ────────────────────────────────────────────────────────────
   // The landing route only: it resolves a notification or billing return, or
@@ -375,7 +380,7 @@ export const SURFACES: Surface[] = [
     // otherwise read `security` as a project id.
     depth: 1,
     identityOf: (match) => `security-project:${match[1]}`,
-    intent: { state: ['tab'] },
+    intent: REVIEW_INTENT,
     keyScope: () => 'security-project',
     parentOf: toProjects,
     pattern: /^\/projects\/security\/([^/]+)$/,
@@ -440,6 +445,27 @@ export const SURFACES: Surface[] = [
     root: PROJECTS_ROOT,
     section: 'projects',
     type: 'tabHost',
+  },
+  {
+    // How the project's code is built, reviewed by DeepTest: a section like the others.
+    depth: 1,
+    identityOf: (match) => `project:${match[1]}`,
+    keyScope: () => 'project',
+    intent: REVIEW_INTENT,
+    parentOf: toProjects,
+    pattern: /^\/projects\/([^/]+)\/architecture$/,
+    root: PROJECTS_ROOT,
+    section: 'projects',
+    type: 'tabHost',
+  },
+  {
+    depth: 2,
+    identityOf: (match) => `architecture-finding:${match[1]}:${match[2]}`,
+    parentOf: (match) => ({ label: 'Back to Architecture', pathname: `/projects/${match[1]}/architecture` }),
+    pattern: /^\/projects\/([^/]+)\/architecture\/findings\/([^/]+)$/,
+    root: PROJECTS_ROOT,
+    section: 'projects',
+    type: 'detail',
   },
   // A project's tables, pushed over its Docs: the list, its import, a table and a row.
   ...createProjectTablesSurfaces(PROJECTS_ROOT),

@@ -280,8 +280,8 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Abra <strong>Dev → DeepTest</strong> para que o código de um repositório seja revisto quanto a falhas de segurança. Antes da primeira revisão, verifica a sua identidade e a sua organização assina o acordo do DeepTest.",
-    "access": "<deepTest>Fazer uma revisão de segurança de um repositório</deepTest> explica cada passo, como ler os resultados e quem os pode ver."
+    "preview": "Abra <strong>Dev → DeepTest</strong> para que o código de um repositório seja revisto quanto a fragilidades de segurança. Antes da primeira revisão de segurança, verifica a sua identidade e a sua organização assina o acordo do DeepTest. Uma revisão de arquitetura não precisa de nenhum dos dois e funciona em qualquer projeto, em <strong>Arquitetura</strong>.",
+    "access": "<deepTest>Rever um repositório com o DeepTest</deepTest> explica cada passo, como ler as conclusões e quem pode vê-las."
   },
   "dashboard": {
     "title": "Acompanhar a carga de um computador e as quotas das contas",

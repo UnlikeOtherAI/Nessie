@@ -383,7 +383,7 @@
       "Le app per iPhone e Android hanno schermate proprie per progetti e bacheche."
     ],
     "items": [
-      "Scegliere un progetto in <strong>Progetti</strong> apre la sua bacheca su un telefono, e la sua <strong>Panoramica</strong> su un tablet. Le schede in alto passano tra le sezioni del progetto, incluse <strong>Panoramica</strong>, <strong>Bacheche</strong>, <strong>Docs</strong>, <strong>Dashboard</strong> e <strong>Impostazioni</strong>.",
+      "Scegliendo un progetto in <strong>Progetti</strong>, sul telefono si apre la sua bacheca e sul tablet la sua <strong>Panoramica</strong>. Le schede in alto passano tra le sezioni del progetto, tra cui <strong>Panoramica</strong>, <strong>Bacheche</strong>, <strong>Docs</strong>, <strong>Dashboard</strong>, <strong>Architettura</strong> e <strong>Impostazioni</strong>.",
       "Quando un progetto ha più di una bacheca, i loro nomi stanno sopra i ticket. Nelle viste a scheda e a riga, scegli <strong>Tutte</strong> o il nome di una colonna sotto di essi per restringere l’elenco a quella colonna.",
       "Il pulsante più aggiunge un ticket. In cima alla bacheca puoi filtrarla, aprire <strong>Impostazioni bacheca…</strong>, e aprire un menu per sincronizzare le fonti collegate, archiviare i ticket completati, vedere i membri del progetto e <strong>Nuova bacheca…</strong>. Le voci che compaiono dipendono dalla bacheca e dal tuo accesso.",
       "Un ticket si apre come foglio. Dopo aver modificato titolo o descrizione, scegli <strong>Salva</strong>.",

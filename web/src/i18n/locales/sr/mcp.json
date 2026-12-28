@@ -381,8 +381,8 @@
       "htmlEdit": "Da izmenite HTML datoteku u Dokumentima, dajte asistentu frazu koja se u datoteci pojavljuje samo jednom i tekst kojim je treba zameniti.",
       "archiveUpload": "Zatražite od povezanog asistenta da otpremi ZIP datoteku u Dokumente. Može da sačuva arhivu, raspakuje je u fasciklu ili uveze <code>.wf.zip</code> kao skicu interfejsa koju možete da uređujete.",
       "rows": {
-        "boardsRead": "Projekti, table, zadaci (sa komentarima, fajlovima, oznakama, vrstama i kontrolnim listama), spremnost i signali kvaliteta projekta i zapamćene inženjerske ispravke",
-        "boardsWrite": "Kreirajte table u projektima koje možete da uređujete; kreirajte, menjajte, pomerajte i brišite Nessie zadatke i kontrolne liste; upravljajte proverama kvaliteta projekta; i beležite, proveravajte, rešavajte ili povlačite zapamćene inženjerske ispravke.",
+        "boardsRead": "Projekti, table, kartice (sa komentarima, fajlovima, oznakama, tipovima i listama provere), spremnost i signali kvaliteta projekta, pregledi koda i njihovi nalazi, i zapamćene inženjerske ispravke",
+        "boardsWrite": "Pravi table u projektima koje možete da menjate; pravi, menja, premešta i briše Nessie kartice i liste provere; upravlja proverama kvaliteta projekta; pokreće preglede koda i pretvara njihove nalaze u kartice; beleži, proverava, rešava ili povlači zapamćene inženjerske ispravke.",
         "documentsRead": "Čitanje dostupnih prostora za dokumente, dokumenata, spreadsheet-a i tabela.",
         "documentsWrite": "Kreiranje timskih prostora za dokumente i izmena dokumenata i spreadsheet-a. Menjanje tabela i brisanje redova, kolona ili tabela. Upravljanje pravilima deljenja i opozivanje javnih linkova gde je to dozvoljeno.",
         "clientsRead": "Čitanje razgovora, kontakata, biltena, izveštaja o isporuci i podešavanja kanala kojima imate pristup.",
@@ -463,6 +463,10 @@
         "projects": {
           "title": "Projekti i zadaci",
           "covers": "Projekti, table, zadaci, kontrolne liste, provere, oznake, tipovi, zavisnosti, spremnost kvaliteta i inženjerske ispravke."
+        },
+        "codeReviews": {
+          "title": "Projekti: Pregledi koda",
+          "covers": "DeepTest pregledi arhitekture projekta ili koda bezbednosnog projekta: pokretanje, pauziranje i zaustavljanje, čitanje i grupisanje nalaza, ignorisanje ili pretvaranje u kartice i epike, i dobijanje izveštaja."
         },
         "documents": {
           "title": "Dokumenti",

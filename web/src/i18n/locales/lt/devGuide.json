@@ -280,8 +280,8 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Atidarykite <strong>Dev → DeepTest</strong>, kad saugumo spragoms būtų patikrintas saugykloje esantis kodas. Prieš pirmąją peržiūrą patvirtinate savo tapatybę, o jūsų organizacija pasirašo DeepTest sutartį.",
-    "access": "<deepTest>Saugumo peržiūros atlikimas saugykloje</deepTest> paaiškina kiekvieną žingsnį, kaip skaityti rezultatus ir kas juos gali matyti."
+    "preview": "Atverkite <strong>Dev → DeepTest</strong>, kad saugyklos kodą peržiūrėtų dėl saugumo silpnybių. Prieš pirmąją saugumo peržiūrą patvirtinate savo tapatybę, o jūsų organizacija pasirašo DeepTest sutartį. Architektūros peržiūrai nei vieno, nei kito nereikia, ji veikia bet kuriame projekte skiltyje <strong>Architektūra</strong>.",
+    "access": "<deepTest>Saugyklos peržiūra su DeepTest</deepTest> paaiškina kiekvieną žingsnį, kaip skaityti išvadas ir kas jas gali matyti."
   },
   "dashboard": {
     "title": "Stebėkite kompiuterio apkrovą ir paskyrų limitus",

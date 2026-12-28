@@ -8,7 +8,7 @@
   "where": {
     "title": "Πού τα βρίσκετε",
     "items": [
-      "Τα <strong>Έργα</strong> στο κύριο μενού απαριθμούν τα έργα της ομάδας σας. Ανοίξτε ένα για να φτάσετε στην <strong>Επισκόπηση</strong>, στους <strong>Πίνακες</strong>, στα <strong>Docs</strong>, στα <strong>Dashboards</strong> και στις <strong>Ρυθμίσεις</strong> του.",
+      "Τα <strong>Έργα</strong> στην κύρια πλοήγηση εμφανίζουν τα έργα της ομάδας σας. Αναπτύξτε ένα για να φτάσετε στην <strong>Επισκόπηση</strong>, στους <strong>Πίνακες</strong>, στα <strong>Docs</strong>, στα <strong>Dashboards</strong>, στην <strong>Αρχιτεκτονική</strong> και στις <strong>Ρυθμίσεις</strong>.",
       "Το <strong>Εξερεύνηση όλων των έργων</strong>, κάτω από τη λίστα, ανοίγει τη σελίδα <strong>Όλα τα έργα</strong>. Δείχνει τα δημόσια έργα της τρέχουσας ομάδας σας, συμπεριλαμβανομένων εκείνων στα οποία δεν έχετε μπει, και τα έργα στα οποία είστε. Τα προστατευμένα έργα στα οποία δεν είστε δεν εμφανίζονται, εκτός αν είστε ιδιοκτήτης ή διαχειριστής του οργανισμού.",
       "Το <strong>Νέο έργο</strong>, κάτω από τη λίστα, και το <strong>Δημιουργία νέου</strong> → <strong>Έργο</strong> ξεκινούν ένα νέο.",
       "Σε τηλέφωνο, χρησιμοποιήστε το ανοιχτό έργο στα <strong>Έργα</strong> για να επιλέξετε την ενότητά του· δείτε <phone>Πίνακες και έργα σε τηλέφωνο</phone>."
@@ -53,7 +53,7 @@
   "overview": {
     "title": "Η επισκόπηση",
     "text": [
-      "Η <strong>Επισκόπηση</strong> είναι η πρώτη σελίδα του έργου. Οι πλακέτες της ανοίγουν τους <strong>Πίνακες</strong>, τα <strong>Docs</strong>, τα <strong>Dashboards</strong>, τα <strong>Κανάλια</strong>, τα <strong>Άτομα</strong> και τις <strong>Ρυθμίσεις</strong>, καθεμία με μια σύντομη καταμέτρηση: ανοιχτά tickets, πότε άλλαξαν τελευταία φορά τα έγγραφα, πόσα κανάλια και πόσα άτομα υπάρχουν."
+      "Η <strong>Επισκόπηση</strong> είναι η αρχική σελίδα του έργου. Οι κάρτες της ανοίγουν τους <strong>Πίνακες</strong>, τα <strong>Docs</strong>, τα <strong>Dashboards</strong>, την <strong>Αρχιτεκτονική</strong>, τα <strong>Κανάλια</strong>, τα <strong>Άτομα</strong> και τις <strong>Ρυθμίσεις</strong>."
     ]
   },
   "stalled": {
@@ -116,11 +116,12 @@
     ]
   },
   "docs": {
-    "title": "Docs, συνομιλίες και dashboards",
+    "title": "Docs, συνομιλίες, dashboards και αρχιτεκτονική",
     "items": [
       "Στα ελληνικά: Choose <strong>Docs</strong> under the project in the sidebar or from its <strong>Overview</strong> tile to browse its notes, spreadsheets, files and folders. See <documents>Documents</documents> for working with them.",
       "Τα <strong>Κανάλια</strong> στην επισκόπηση ανοίγουν την πιο πολυσύχναστη συνομιλία του έργου. Για να προσθέσετε ένα, μεταβείτε στα <strong>Κανάλια</strong> στο κύριο μενού, ανοίξτε το μενού της γραμμής του έργου και επιλέξτε <strong>Προσθήκη καναλιού στο έργο</strong>.",
-      "Τα <strong>Dashboards</strong> δείχνουν ζωντανούς αριθμούς από τις υπηρεσίες που συνδέει το έργο. Ξεκινήστε ένα από ένα <strong>Κενό dashboard</strong>, ή περιγράψτε τι θέλετε με το <strong>Ρωτήστε τον Dashboard Designer</strong>· δείτε <dashboards>Dashboards</dashboards>."
+      "Τα <strong>Dashboards</strong> δείχνουν ζωντανούς αριθμούς από τις υπηρεσίες που συνδέει το έργο. Ξεκινήστε ένα από ένα <strong>Κενό dashboard</strong>, ή περιγράψτε τι θέλετε με το <strong>Ρωτήστε τον Dashboard Designer</strong>· δείτε <dashboards>Dashboards</dashboards>.",
+      "Η <strong>Αρχιτεκτονική</strong> βάζει το DeepTest να ελέγξει τον κώδικα του έργου, και ό,τι επιλέγετε να διορθώσετε γίνεται tickets· δείτε το <deepTest>Ελέγξτε ένα repository με το DeepTest</deepTest>."
     ]
   },
   "general": {

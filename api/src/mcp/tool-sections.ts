@@ -29,6 +29,7 @@ import { devModelPreferencesTools } from './tools/dev-model-preferences.js'
 import { projectCorrectionTools } from './tools/project-corrections.js'
 import { projectQualityReadinessTools } from './tools/project-quality-readiness.js'
 import { retroTraceTools } from './tools/retro-traces.js'
+import { codeReviewsSkill } from './skills/code-reviews.js'
 import { codingSessionsSkill } from './skills/coding-sessions.js'
 import { documentsSkill } from './skills/documents.js'
 import { financeBillingSkill } from './skills/finance-billing.js'
@@ -88,6 +89,7 @@ import { clientsSignupFormTools } from './tools/clients-signup-forms.js'
 import { clientsTemplateTools } from './tools/clients-templates.js'
 import { clientsTranslationTools } from './tools/clients-translation.js'
 import { clientsWebsiteChatTools } from './tools/clients-website-chat.js'
+import { codeReviewTools } from './tools/code-reviews.js'
 import { codingSessionTools } from './tools/coding-sessions.js'
 import { documentFileTools } from './tools/document-files.js'
 import { documentPackageTools } from './tools/document-packages.js'
@@ -180,6 +182,12 @@ export const nessieMcpToolSections = (
       ...labelTools(),
       ...taskTypeTools(),
     ],
+  },
+  {
+    id: 'code-reviews', domain: 'projects', access: 'projects',
+    title: codeReviewsSkill.title,
+    skill: codeReviewsSkill, workflows: [],
+    tools: codeReviewTools(),
   },
   {
     id: 'documents', domain: 'documents', access: null,

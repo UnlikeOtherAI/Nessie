@@ -42,7 +42,7 @@
   },
   "welcome": {
     "lead": "DeepTest examine votre code à la recherche de failles de sécurité et montre le code derrière chacune.",
-    "how": "Vous connectez un dépôt. Les modèles d’IA de DeepTest le lisent, et un second relecteur d’IA, indépendant, remet en question les constats graves. Chaque constat indique ce qui ne va pas, montre le code concerné et explique comment le corriger ; vous pouvez le transformer en ticket. DeepTest ne modifie jamais votre code.",
+    "how": "Vous connectez un dépôt. Les modèles d’IA de DeepTest le lisent, et un second relecteur d’IA, indépendant, remet en question les constats graves. Chaque constat indique ce qui ne va pas et montre le code concerné, et vous pouvez le transformer en ticket. DeepTest ne modifie jamais votre code.",
     "example": {
       "group": "À quoi ressemble un examen",
       "title": "Ouvrir le rapport d’exemple",
@@ -241,24 +241,19 @@
     "action": "Envoyer la demande"
   },
   "review": {
-    "none": "Aucun examen de {{repository}} n’a encore été lancé.",
     "preparing": "Récupération de {{repository}} et détermination de ce qu’il faut vérifier sur {{branch}}.",
     "running": "Examen de {{branch}} au commit {{commit}} depuis {{when}}.",
     "paused": "L’examen de {{branch}} au commit {{commit}} est en pause. Reprenez-le pour qu’il continue.",
     "finished": "Examen de {{branch}} au commit {{commit}} terminé le {{date}}.",
-    "stillOpen_one": "{{open}} constat sur {{count}} est encore ouvert.",
-    "stillOpen_many": "{{open}} constats sur {{count}} sont encore ouverts.",
-    "stillOpen_other": "{{open}} constats sur {{count}} sont encore ouverts.",
-    "allFixed": "Chaque constat a une correction vérifiée.",
     "stuck": "L’examen de {{branch}} au commit {{commit}} s’est arrêté le {{date}} et attend votre action.",
     "stopped": "L’examen de {{branch}} au commit {{commit}} a été arrêté le {{date}}.",
     "failed": "L’examen de {{branch}} au commit {{commit}} a échoué le {{date}}.",
     "start": "Lancer un examen",
     "again": "Relancer l’examen",
     "stuckAccess": "DeepTest ne peut plus lire {{repository}} : son accès a été refusé. L’examen reprend tout seul une fois l’accès mis à jour.",
-    "fixAccess": "Mettre à jour l’accès dans Paramètres",
+    "fixAccess": "Mettre à jour l’accès",
     "tabs": {
-      "label": "Examen de sécurité",
+      "label": "Examen",
       "findings": "Constats",
       "checked": "Ce qui a été vérifié",
       "reviews": "Examens",
@@ -266,11 +261,16 @@
     },
     "progress": "Vérifications effectuées",
     "progressCount": "{{done}} sur {{total}}",
-    "runningNote": "Les constats apparaissent ci-dessous au fur et à mesure que DeepTest les confirme. Vous pouvez quitter cette page ; l’examen continue.",
+    "runningNote": "Ce que DeepTest trouve apparaît ci-dessous au fur et à mesure. Vous pouvez quitter cette page ; l’examen continue.",
     "launchTitle": "Démarrer une analyse pour {{project}}",
     "launchAction_one": "Démarrer 1 piste",
     "launchAction_other": "Démarrer {{count}} pistes en parallèle",
-    "startFailed": "Impossible de démarrer l’analyse."
+    "startFailed": "Impossible de démarrer l’analyse.",
+    "first": {
+      "title": "Pas encore d’examen",
+      "text": "Lancez un examen et DeepTest lit {{repository}} sur {{branch}}. Ce qu’il trouve est listé ici."
+    },
+    "takes": "Un grand dépôt prend des heures à examiner. Vous n’avez pas besoin d’attendre ici."
   },
   "findings": {
     "label": "Constats",
@@ -281,19 +281,19 @@
     "open": "Ouvrir {{title}}",
     "ticketPending": "Pas encore de ticket",
     "empty": {
-      "noneYet": {
-        "title": "Pas encore d’examen",
-        "text": "Lancez un examen et DeepTest lit {{repository}} sur {{branch}}. Ce qu’il trouve est listé ici."
-      },
       "running": {
         "title": "Rien trouvé pour l’instant",
-        "text": "L’examen est toujours en cours. Les constats apparaissent ici au fur et à mesure que DeepTest les confirme."
+        "text": "L’examen est toujours en cours. Ce que DeepTest trouve apparaît ici au fur et à mesure."
       },
       "clean": {
         "title": "Rien trouvé",
         "text": "DeepTest n’a trouvé aucune faiblesse qu’il puisse prouver dans le code vérifié. Ce qui a été vérifié montre jusqu’où il a regardé et ce qu’il a laissé de côté."
       }
-    }
+    },
+    "decision": "Décision",
+    "ignoredBy": "Ignoré par {{name}} le {{date}}",
+    "ignoredOn": "Ignoré le {{date}}",
+    "confidenceValue": "Niveau de certitude : {{confidence}}"
   },
   "coverage": {
     "files": {
@@ -308,13 +308,13 @@
     },
     "rules": {
       "title": "Règles",
-      "text": "Chaque règle est vérifiée à chaque endroit où elle s’applique. Un échec devient un constat ; plusieurs échecs au même endroit comptent pour un seul constat.",
+      "text": "Un emplacement est une partie du code vérifiée comme un tout. Chaque règle est vérifiée dans chaque emplacement auquel elle s’applique. Un échec devient un constat ; plusieurs échecs dans un même emplacement comptent pour un seul constat.",
       "rule": "Règle",
       "checked": "Emplacements vérifiés",
       "passed": "Réussis",
       "problems": "Échoués",
-      "undecided": "Indéterminés",
-      "narrow": "{{checked}} emplacements vérifiés · {{passed}} réussis · {{problems}} échoués · {{undecided}} indéterminés"
+      "undecided": "Incertains",
+      "narrow": "{{checked}} emplacements vérifiés · {{passed}} réussis · {{problems}} échoués · {{undecided}} incertains"
     },
     "limits": {
       "title": "Ce que cet examen ne peut pas vous dire"
@@ -333,7 +333,11 @@
       "title": "Pas encore d’examen",
       "text": "Chaque examen de ce dépôt est listé ici."
     },
-    "tracks": "Pistes"
+    "tracks": "Pistes",
+    "older": "Ce sont les constats de l’examen lancé le {{date}}, et non du plus récent.",
+    "showLatest": "Afficher le dernier examen",
+    "shown": "Actuellement affiché",
+    "show": "Afficher l’examen lancé le {{date}}"
   },
   "finding": {
     "lines": "Lignes {{from}}–{{to}}",
@@ -382,7 +386,8 @@
       "none": "Les constats inférieurs à Élevée ne sont pas envoyés à un second relecteur.",
       "agreed": "Un second relecteur, travaillant de façon indépendante, est arrivé à la même conclusion.",
       "lowered": "Un second relecteur a abaissé ce niveau de {{from}} à {{to}}."
-    }
+    },
+    "createTicket": "Créer un ticket"
   },
   "example": {
     "title": "Exemple : {{name}}",
@@ -437,24 +442,28 @@
     },
     "progress": {
       "title": "Pendant qu’un examen tourne",
-      "body": "L’examen d’un grand dépôt peut prendre des heures. Les constats apparaissent au fur et à mesure qu’ils sont confirmés. Pour qu’un constat soit corrigé, ouvrez-le et choisissez Ticket. Vous n’avez pas besoin de garder la page ouverte."
-    }
-  },
-  "preview": {
-    "notice": "Ceci est un aperçu sur des données d’exemple. Rien ici ne vérifie une identité, n’enregistre une signature ni ne lit un dépôt.",
-    "show": "Afficher",
-    "scenes": {
-      "first": "Première visite",
-      "refused": "Vérification d’identité refusée",
-      "verified": "Identité vérifiée, accord non signé",
-      "asked": "Une personne a été invitée à signer",
-      "colleague": "Ajout à un projet, identité non vérifiée",
-      "ready": "Accès complet, aucun projet pour l’instant",
-      "working": "Accès complet, avec des projets"
+      "body": "L’examen d’un grand dépôt peut prendre des heures. Ce qu’il trouve apparaît au fur et à mesure, et vous pouvez créer des tickets tout de suite. Vous n’avez pas besoin de garder la page ouverte."
     },
-    "stops": {
-      "title": "L’aperçu s’arrête ici",
-      "text": "Les projets d’exemple n’ont ni tableau, ni membres, ni paramètres. Un vrai projet de sécurité en a, comme tout autre projet."
+    "architecture": {
+      "what": {
+        "title": "Ce que fait un examen d’architecture",
+        "body": "L’IA de DeepTest lit le dépôt du projet à un commit donné et vérifie comment le logiciel est construit, selon un ensemble de règles. Elle signale ce qui rend le code difficile à modifier ou susceptible de casser, avec le code derrière chaque constat. Un second relecteur d’IA, indépendant, remet en question les constats graves."
+      },
+      "decide": {
+        "title": "Décider des constats",
+        "body": "Chaque constat commence dans À décider. Créez un ticket et le travail va sur le tableau du projet. Ignorez-le et il reste à l’écart, y compris dans les prochains examens, jusqu’à ce que vous choisissiez Ne plus ignorer."
+      },
+      "who": {
+        "title": "Qui peut voir et décider",
+        "body": "Toute personne qui peut ouvrir le projet voit ses examens. Quiconque peut modifier le projet peut lancer un examen et décider de ses constats. Si seules quelques personnes doivent voir les constats, créez un projet de sécurité sous Dev › DeepTest et examinez l’architecture là-bas."
+      },
+      "severity": {
+        "critical": "Tout le système peut perdre ou mélanger des données, ou laisser les personnes faire ce qu’elles ne devraient pas. Le repenser dès maintenant.",
+        "high": "Il touche une grande partie du système, ou casse ce qui sépare ses parties. Le corriger demande un plan.",
+        "medium": "Il relie des parties du code entre elles, donc chaque modification y coûte plus cher.",
+        "low": "Il rend une partie du code plus difficile à modifier.",
+        "title": "Gravité des constats d’architecture"
+      }
     }
   },
   "tracks": {
@@ -491,7 +500,12 @@
       "pause": "Pause",
       "resume": "Reprendre",
       "retry": "Réessayer",
-      "cancel": "Annuler"
+      "cancel": "Arrêter"
+    },
+    "stop": {
+      "title": "Arrêter cet examen ?",
+      "trackTitle": "Arrêter {{track}} ?",
+      "text": "Ce qu’il a trouvé jusqu’ici reste. Un examen arrêté ne peut pas être repris ; il faudrait en lancer un nouveau."
     },
     "reason": {
       "noRules": "Decepticon a besoin d’une cible et de règles approuvées dans DeepTest. Réessayez une fois que c’est fait.",
@@ -500,8 +514,6 @@
     }
   },
   "live": {
-    "connected": "En direct",
-    "reconnecting": "Reconnexion",
     "announcementsTitle_one": "1 nouveau constat annoncé en direct",
     "announcementsTitle_other": "{{count}} nouveaux constats annoncés en direct",
     "clear": "Effacer",
@@ -513,15 +525,11 @@
     "allTracks": "Toutes les pistes",
     "format": "Format",
     "status": "Statut",
-    "size": "Taille",
-    "created": "Créé",
-    "actions": "Actions",
     "generate": "Générer un rapport",
     "view": "Afficher",
     "download": "Télécharger",
     "close": "Fermer",
     "loading": "Chargement du rapport…",
-    "pdfInlineNote": "Les rapports PDF ne peuvent pas être affichés ici. Utilisez Télécharger pour ouvrir le fichier.",
     "generateFailed": "Impossible de demander le rapport.",
     "previewFailed": "Impossible de charger le rapport.",
     "downloadFailed": "Impossible de télécharger le rapport.",
@@ -533,7 +541,141 @@
     },
     "empty": {
       "title": "Aucun rapport pour l’instant",
-      "text": "Les rapports HTML et JSON sont créés automatiquement à la fin de chaque piste, ou générez-en un ci-dessus."
+      "text": "Choisissez un format, puis cliquez sur Générer un rapport. Le fichier apparaît ici, prêt à être téléchargé."
     }
+  },
+  "architecture": {
+    "title": "Architecture",
+    "launchTitle": "Examiner l’architecture de {{project}}",
+    "first": {
+      "title": "Découvrez où le code de ce projet est fragile",
+      "text": "DeepTest lit le dépôt du projet et vérifie comment le logiciel est construit : ce qui dépend de quoi, qui possède les données, ce qui se passe quand quelque chose échoue. Vous décidez quels constats deviennent des tickets sur le tableau.",
+      "readOnly": "L’architecture de ce projet n’a pas encore été examinée. Une personne qui peut modifier le projet peut lancer un examen ici."
+    },
+    "seen": "Toute personne qui peut ouvrir ce projet voit ce que l’examen trouve, y compris les failles de sécurité.",
+    "private": "Seules quelques personnes doivent voir ? Créez un projet de sécurité"
+  },
+  "triage": {
+    "lists": {
+      "label": "Constats à afficher",
+      "new": "À décider",
+      "ticket": "Avec un ticket",
+      "ignored": "Ignorés",
+      "all": "Tous"
+    },
+    "search": "Rechercher des constats",
+    "allSeverities": "Toutes les gravités",
+    "groupBy": "Grouper les constats",
+    "groupedBy": {
+      "none": "Non groupés",
+      "severity": "Groupés par gravité",
+      "rule": "Groupés par règle",
+      "area": "Groupés par dossier"
+    },
+    "by": {
+      "severity": "Gravité",
+      "rule": "Règle",
+      "area": "Dossier",
+      "review": "Examen"
+    },
+    "noRule": "Sans règle",
+    "noArea": "Pas dans un seul emplacement",
+    "trackGroup": "{{track}} : {{group}}",
+    "allGroups": "Tous les groupes",
+    "groupsLabel": "Groupes de constats",
+    "selection": "Sélectionner",
+    "select": "Sélectionner {{title}}",
+    "selectAll_one": "Sélectionner {{count}} constat de cette liste",
+    "selectAll_other": "Sélectionner les {{count}} constats de cette liste",
+    "selected_one": "{{count}} constat sélectionné",
+    "selected_other": "{{count}} constats sélectionnés",
+    "undecided_one": "{{count}} constat à décider",
+    "undecided_other": "{{count}} constats à décider",
+    "createAll_one": "Créer un ticket pour celui-ci",
+    "createAll_other": "Créer les tickets pour les {{count}}",
+    "createSelected_one": "Créer {{count}} ticket",
+    "createSelected_other": "Créer {{count}} tickets",
+    "ignore": "Ignorer",
+    "restore": "Ne plus ignorer",
+    "clear": "Effacer la sélection",
+    "noneMatch": "Aucun constat ne correspond.",
+    "empty": {
+      "new": {
+        "title": "Rien à décider",
+        "text": "Chaque constat a un ticket ou est ignoré."
+      },
+      "ticket": {
+        "title": "Pas encore de tickets",
+        "text": "Les constats pour lesquels vous créez un ticket sont listés ici."
+      },
+      "ignored": {
+        "title": "Aucun constat ignoré",
+        "text": "Les constats que vous ignorez sont listés ici. Le prochain examen ne vous les redemandera pas."
+      }
+    },
+    "ignored_one": "{{count}} constat ignoré",
+    "ignored_other": "{{count}} constats ignorés",
+    "restored_one": "{{count}} constat est revenu dans À décider",
+    "restored_other": "{{count}} constats sont revenus dans À décider",
+    "undo": "Annuler",
+    "hint": "Cochez des constats pour créer des tickets pour certains, ou pour les ignorer.",
+    "restoreHint": "Cochez des constats pour ne plus les ignorer."
+  },
+  "import": {
+    "title_one": "Créer {{count}} ticket",
+    "title_other": "Créer {{count}} tickets",
+    "what": "Ce qui reçoit un ticket",
+    "text": "Chaque constat devient un ticket qui indique ce qui ne va pas et où il se trouve dans le code.",
+    "epics": "Epics",
+    "by": {
+      "severity": "Un pour chaque gravité",
+      "rule": "Un pour chaque règle",
+      "area": "Un pour chaque dossier",
+      "review": "Un pour l’examen entier",
+      "none": "Aucun epic"
+    },
+    "epicCount_one": "Les tickets vont dans {{count}} epic :",
+    "epicCount_other": "Les tickets vont dans {{count}} epics :",
+    "ticketCount_one": "{{count}} ticket",
+    "ticketCount_other": "{{count}} tickets",
+    "moreEpics_one": "et {{count}} de plus",
+    "moreEpics_other": "et {{count}} de plus",
+    "noEpics": "Les tickets vont directement sur le tableau.",
+    "board": "Tableau",
+    "noBoard": "Ce projet n’a pas de tableau qui accepte de nouveaux tickets. Créez-en un dans les Paramètres du projet, sous Tableaux.",
+    "progress": "{{done}} sur {{total}} tickets créés",
+    "failed": "Les tickets n’ont pas pu être créés.",
+    "carryOn": "Créer le reste",
+    "close": "Fermer",
+    "openBoard": "Ouvrir le tableau",
+    "doneTitle_one": "{{count}} ticket créé",
+    "doneTitle_other": "{{count}} tickets créés",
+    "doneInEpics_one": "Sur le tableau du projet, dans {{count}} epic.",
+    "doneInEpics_other": "Sur le tableau du projet, dans {{count}} epics.",
+    "doneText": "Sur le tableau du projet.",
+    "reviewEpic": "{{track}} : ce que l’examen a trouvé"
+  },
+  "inference": {
+    "label": "Où tourne l’IA",
+    "later": "{{what}} Pas encore disponible.",
+    "external": {
+      "label": "Inférence externe",
+      "text": "Votre code est envoyé à des fournisseurs d’IA hors de Nessie."
+    },
+    "nessie": {
+      "label": "Inférence Nessie",
+      "text": "Votre code reste sur les propres machines de Nessie."
+    }
+  },
+  "repository": {
+    "title": "Dépôt",
+    "change": "Modifier",
+    "tokenKept": "Laissez le jeton vide pour garder celui déjà enregistré.",
+    "tokenOptional": "Un dépôt public n’a pas besoin de jeton.",
+    "allowed": "Mon organisation possède ce code, ou a l’autorisation écrite de son propriétaire de l’examiner.",
+    "editTitle": "Dépôt à examiner",
+    "editText": "DeepTest ne fait que lire le dépôt. Un examen arrêté parce que son accès a été refusé reprend tout seul dès que vous enregistrez.",
+    "save": "Enregistrer",
+    "saveFailed": "Le dépôt n’a pas été enregistré."
   }
 }

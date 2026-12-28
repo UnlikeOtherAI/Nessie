@@ -280,8 +280,8 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Buka <strong>Dev → DeepTest</strong> untuk meminta kode di sebuah repositori diperiksa dari kelemahan keamanan. Sebelum tinjauan pertama, Anda memverifikasi identitas Anda dan organisasi Anda menyetujui perjanjian DeepTest.",
-    "access": "<deepTest>Jalankan tinjauan keamanan pada sebuah repositori</deepTest> menjelaskan setiap langkah, cara membaca temuan, dan siapa yang dapat melihatnya."
+    "preview": "Buka <strong>Dev → DeepTest</strong> untuk meminta kode di sebuah repositori ditinjau untuk mencari kelemahan keamanan. Sebelum tinjauan keamanan pertama, verifikasi identitas Anda dan organisasi Anda menandatangani perjanjian DeepTest. Tinjauan arsitektur tidak memerlukan keduanya dan berjalan di proyek mana pun, di bawah <strong>Arsitektur</strong>.",
+    "access": "<deepTest>Tinjau repositori dengan DeepTest</deepTest> menjelaskan setiap langkah, cara membaca temuan, dan siapa saja yang bisa melihatnya."
   },
   "dashboard": {
     "title": "Pantau beban komputer dan kuota akun",

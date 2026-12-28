@@ -39,6 +39,7 @@ type ReviewState = z.infer<typeof DeepTestReviewStateSchema>
 type Review = z.infer<typeof DeepTestReviewSchema>
 type ReviewPart = z.infer<typeof DeepTestReviewPartSchema>
 type FindingSummary = z.infer<typeof DeepTestFindingSummarySchema>
+export type FindingStanding = Pick<FindingSummary, 'decision' | 'ignored' | 'ticket'>
 type FindingDetail = z.infer<typeof DeepTestFindingDetailSchema>
 type FindingAnnouncement = z.infer<typeof DeepTestFindingAnnouncementSchema>
 type Coverage = z.infer<typeof DeepTestCoverageSchema>
@@ -105,6 +106,10 @@ export const mapConfidence = (finding: Pick<DeepTestFindingRow, 'status' | 'clas
   // Until it is validated, the second reviewer may still turn it down.
   return classification === 'supported' && (finding.status ?? '').toLowerCase() === 'validated' ? 'confirmed' : 'likely'
 }
+
+/** The same problem in every review that finds it; DeepTest compares two reviews by it too. */
+export const findingLineage = (finding: Pick<DeepTestFindingRow, 'fingerprint' | 'id' | 'provenance'>): string =>
+  finding.provenance?.lineage || finding.fingerprint || finding.id
 
 const SETTLED_AWAY = new Set(['rejected', 'superseded', 'withdrawn'])
 
@@ -174,6 +179,14 @@ export const mapJobTrackToPart = (track: DeepTestJobTrack): ReviewPart => {
   }
 }
 
+/** The branch a review read. One started at a commit names only that, and the commit is said beside it. */
+export const reviewedBranch = (
+  source: { ref?: string | null; revision?: string | null } | null | undefined, fallback: string,
+): string => (source?.ref && !source.revision?.startsWith(source.ref) ? source.ref : fallback)
+
+/** A commit as people read it. */
+export const shortCommit = (commit: string | null | undefined): string => commit?.slice(0, 12) || 'HEAD'
+
 export const mapJobToReview = (
   job: DeepTestJob,
   fallback: {
@@ -196,8 +209,8 @@ export const mapJobToReview = (
     tracks: job.selected_tracks,
     scopeKind,
     changedSince: job.partial?.changed_since ?? job.scope?.changed_since ?? null,
-    branch: job.source.ref || fallback.branch,
-    commit: job.source.revision?.slice(0, 12) || fallback.commit || 'HEAD',
+    branch: reviewedBranch(job.source, fallback.branch),
+    commit: shortCommit(job.source.revision || fallback.commit),
     startedAt: job.started_at || job.created_at || fallback.startedAt,
     finishedAt: job.finished_at ?? fallback.finishedAt,
     findings: job.findings_total,
@@ -242,8 +255,8 @@ export const mapInvestigationToReview = (
     id: fallback.jobId || inv.id || fallback.id,
     jobId: fallback.jobId ?? null,
     tracks,
-    branch: inv.source?.ref || inv.source?.metadata?.ref || fallback.branch,
-    commit: inv.source?.revision?.slice(0, 12) || fallback.commit || 'HEAD',
+    branch: reviewedBranch({ ...inv.source, ref: inv.source?.ref || inv.source?.metadata?.ref }, fallback.branch),
+    commit: shortCommit(inv.source?.revision || fallback.commit),
     startedAt: inv.started_at || inv.created_at || fallback.startedAt,
     finishedAt: inv.finished_at ?? inv.completed_at ?? fallback.finishedAt,
     findings: Math.max(findingCount, inv.progress?.findings?.total ?? 0),
@@ -293,42 +306,91 @@ export const mapFindingAnnouncement = (raw: {
   track: raw.track ?? null,
   investigationId: raw.investigation_id,
   findingId: raw.finding_id,
-  title: raw.title,
+  title: findingTitle(raw),
   severity: mapSeverity(raw.severity),
   status: raw.status,
-  where: raw.subjects?.[0]?.key || 'repository',
+  where: findingPlace(raw),
 })
 
-const firstLocation = (finding: DeepTestFindingRow): string => {
-  const ev = finding.evidence?.[0]
-  const path = ev?.artifact_path || ev?.path || ev?.locator?.path || ''
-  const line = ev?.locator?.start_line ?? ev?.locator?.lines?.[0]
-  if (path) return line ? `${path}:${line}` : path
-  const subjectKey = finding.subjects?.[0]?.key?.trim()
-  if (subjectKey) return subjectKey
-  return finding.requirement_key || 'repository'
+type Evidence = NonNullable<DeepTestFindingRow['evidence']>[number]
+
+const evidencePath = (item: Evidence | undefined): string =>
+  item?.artifact_path || item?.path || item?.locator?.path || ''
+
+/** Where the problem is: each quoted place, the proof first, without repeats. */
+export const findingPlaces = (finding: Pick<DeepTestFindingRow, 'evidence'>): string[] => [...new Set(
+  (finding.evidence ?? []).flatMap((item) => {
+    const path = evidencePath(item)
+    const line = item.locator?.start_line ?? item.locator?.lines?.[0]
+    return path ? [line ? `${path}:${line}` : path] : []
+  }),
+)]
+
+/**
+ * The file a finding is about, if it is about one. An architecture finding is about a workflow, which is
+ * named after the line it starts at.
+ */
+const aboutFile = ({ subjects = [] }: Pick<DeepTestFindingRow, 'subjects'>): string | undefined =>
+  (subjects.find((subject) => subject.kind === 'file') ?? subjects.find((subject) => subject.key?.includes('/')))?.key
+
+/**
+ * The one place a finding is known by, empty when it is about no single one. A list of findings carries
+ * what each is about and no evidence, so that is asked first: the list and the finding's own page name the
+ * same place. The evidence adds the line in a file that is named without one.
+ */
+const findingPlace = (finding: Pick<DeepTestFindingRow, 'evidence' | 'subjects'>): string => {
+  const about = aboutFile(finding)
+  const places = findingPlaces(finding)
+  return (about ? places.find((place) => place.startsWith(`${about}:`)) ?? about : places[0]) ?? ''
+}
+
+const AREA_DEPTH = 3
+
+/**
+ * The folder it is in, three levels at most, so that a large part of the code stays one group. The evidence
+ * is left out: a list has none, and an import must put a finding in the epic its list promised.
+ */
+const findingArea = (finding: DeepTestFindingRow): string | null => {
+  const folders = (aboutFile(finding) ?? '').split('/').slice(0, -1)
+  return folders.length > 0 ? folders.slice(0, AREA_DEPTH).join('/') : null
+}
+
+/** A title is plain text everywhere it goes, a ticket's included. */
+export const findingTitle = (finding: Pick<DeepTestFindingRow, 'title'>): string => finding.title.replaceAll('`', '')
+
+export type FindingFrame = {
+  standing: FindingStanding
+  track?: DeepTestReviewTrack
+  /** The rules' own titles, by key. */
+  rules?: ReadonlyMap<string, string>
 }
 
 export const mapFindingSummary = (
   finding: DeepTestFindingRow,
-  ticket: { id: string; key: string; progress: TicketProgress } | null,
-  trackOverride?: DeepTestReviewTrack,
+  { rules, standing, track }: FindingFrame,
 ): FindingSummary => ({
   id: finding.id,
-  title: finding.title,
+  title: findingTitle(finding),
   severity: mapSeverity(finding.severity),
   confidence: mapConfidence(finding),
-  where: firstLocation(finding),
-  ...(trackOverride || finding.track ? { track: (trackOverride ?? finding.track) as DeepTestReviewTrack } : {}),
+  where: findingPlace(finding),
+  ...(track || finding.track ? { track: (track ?? finding.track) as DeepTestReviewTrack } : {}),
   ...(finding.job_id !== undefined ? { jobId: finding.job_id } : {}),
-  ticket,
+  rule: finding.requirement_key
+    ? {
+        key: finding.requirement_key,
+        title: finding.requirement?.title || rules?.get(finding.requirement_key) || finding.requirement_key,
+      }
+    : null,
+  area: findingArea(finding),
+  ...standing,
 })
 
 const mapEvidenceExcerpts = (finding: DeepTestFindingRow): CodeExcerpt[] =>
   (finding.evidence ?? [])
-    .filter((item) => Boolean(item.artifact_path || item.path || item.locator?.path))
+    .filter((item) => Boolean(evidencePath(item)))
     .map((item) => {
-      const path = item.artifact_path || item.path || item.locator?.path || 'unknown'
+      const path = evidencePath(item)
       const startLine = Math.max(1, item.locator?.start_line ?? item.locator?.lines?.[0] ?? 1)
       const endLine = item.locator?.end_line ?? item.locator?.lines?.[1]
       const rawText = item.excerpt || item.content || item.summary || ''
@@ -361,11 +423,7 @@ const secondOpinionOf = (finding: DeepTestFindingRow, severity: Severity): Findi
   return { state: 'none' }
 }
 
-export const mapFindingDetail = (
-  finding: DeepTestFindingRow,
-  ticket: { id: string; key: string; progress: TicketProgress } | null,
-  trackOverride?: DeepTestReviewTrack,
-): FindingDetail => {
+export const mapFindingDetail = (finding: DeepTestFindingRow, frame: FindingFrame): FindingDetail => {
   const severity = mapSeverity(finding.severity)
   const scoreMap: Record<Severity, { exploitability: number; exposure: number; impact: number }> = {
     critical: { exploitability: 5, exposure: 5, impact: 5 },
@@ -375,13 +433,13 @@ export const mapFindingDetail = (
   }
   const foundAt = finding.created_at || new Date().toISOString()
   return {
-    ...mapFindingSummary(finding, ticket, trackOverride),
-    statement: finding.statement?.trim() || finding.title,
-    rule: finding.requirement_key || finding.category || 'security',
+    ...mapFindingSummary(finding, frame),
+    // DeepTest writes one text, which `found` holds; its first words are the title.
+    statement: findingTitle(finding),
     foundAt,
     fixBy: new Date(Date.parse(foundAt) + FIX_WITHIN_DAYS[severity] * 86_400_000).toISOString(),
     scoring: scoreMap[severity],
-    found: splitParagraphs(finding.statement || finding.title),
+    found: splitParagraphs(finding.statement).filter((text) => text !== finding.title.trim()),
     impact: splitParagraphs(finding.impact),
     path: [],
     fix: splitParagraphs(finding.recommendation),
@@ -394,6 +452,8 @@ export const mapFindingDetail = (
 export const mapCoverage = (
   coverage: DeepTestCoverageSummary | null | undefined,
   requirements: DeepTestRequirementRow[],
+  /** Whether it read file by file. An architecture review follows workflows: a count of files says nothing there. */
+  byFile = true,
 ): Coverage | null => {
   if (!coverage && requirements.length === 0) return null
   const artifacts = coverage?.artifacts ?? {}
@@ -440,7 +500,7 @@ export const mapCoverage = (
     ?? (artifacts.in_scope ?? 0) + (artifacts.context ?? 0) + (artifacts.excluded ?? 0)
 
   return {
-    files: {
+    files: !byFile ? null : {
       total: discoveredTotal,
       checked: artifacts.accounted ?? artifacts.in_scope ?? 0,
       context: artifacts.context ?? 0,

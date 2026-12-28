@@ -381,8 +381,8 @@
       "htmlEdit": "Pentru a edita un fișier HTML în Documente, dați-i asistentului o expresie care apare o singură dată în fișier și textul cu care să o înlocuiască.",
       "archiveUpload": "Cere-i asistentului conectat să încarce un fișier ZIP în Documente. Poate păstra arhiva, o poate dezarhiva într-un dosar sau poate importa un <code>.wf.zip</code> ca schiță de interfață editabilă.",
       "rows": {
-        "boardsRead": "Proiecte, panouri, tichete (cu comentarii, fișiere, etichete, tipuri și liste de verificare), starea și semnalele de calitate ale proiectului și corecțiile de inginerie memorate",
-        "boardsWrite": "Creați panouri în proiectele pe care le puteți edita; creați, editați, mutați și ștergeți tichete și liste de verificare Nessie; gestionați verificările de calitate ale proiectului; și înregistrați, verificați, rezolvați sau retrageți corecțiile de inginerie memorate.",
+        "boardsRead": "Proiecte, tablouri, tichete (cu comentarii, fișiere, etichete, tipuri și liste de verificare), pregătirea și semnalele de calitate ale proiectului, revizuirile de cod și constatările lor, și corecțiile tehnice reținute",
+        "boardsWrite": "Crearea de tablouri în proiecte pe care le puteți edita; crearea, editarea, mutarea și ștergerea tichetelor și listelor de verificare Nessie; gestionarea verificărilor de calitate ale proiectului; pornirea revizuirilor de cod și transformarea constatărilor lor în tichete; și înregistrarea, verificarea, rezolvarea sau retragerea corecțiilor tehnice reținute.",
         "documentsRead": "Citește spațiile de cunoștințe accesibile, documentele, foițele de calcul și tabelele.",
         "documentsWrite": "Creează spații de documente pentru echipă și editează documente și foițe de calcul. Modifică tabelele și șterge rânduri, coloane sau tabele. Gestionează politica de partajare și retrage linkurile publice unde este permis.",
         "clientsRead": "Citiți conversațiile, contactele, buletinele informative, rapoartele de livrare și setările de canal la care aveți acces.",
@@ -463,6 +463,10 @@
         "projects": {
           "title": "Proiecte și tichete",
           "covers": "Proiecte, panouri, tichete, liste de verificare, evaluări, etichete, tipuri, dependențe, pregătirea calității și corecturile de inginerie."
+        },
+        "codeReviews": {
+          "title": "Proiecte: Revizuiri de cod",
+          "covers": "Revizuirile DeepTest ale arhitecturii unui proiect sau ale codului unui proiect de securitate: pornire, pauză și oprire; citirea și gruparea constatărilor; ignorarea lor sau transformarea în tichete și epicuri; și obținerea rapoartelor."
         },
         "documents": {
           "title": "Documente",

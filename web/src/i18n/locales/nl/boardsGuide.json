@@ -383,7 +383,7 @@
       "De iPhone- en Android-apps hebben eigen schermen voor projecten en borden."
     ],
     "items": [
-      "Als je in <strong>Projecten</strong> een project kiest, opent het zijn bord op een telefoon, en zijn <strong>Overzicht</strong> op een tablet. De tabbladen bovenaan wisselen tussen de onderdelen van het project, waaronder <strong>Overzicht</strong>, <strong>Borden</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> en <strong>Instellingen</strong>.",
+      "Een project kiezen in <strong>Projecten</strong> opent zijn bord op een telefoon, en zijn <strong>Overzicht</strong> op een tablet. De tabbladen bovenaan schakelen tussen de onderdelen van het project, waaronder <strong>Overzicht</strong>, <strong>Borden</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Architectuur</strong> en <strong>Instellingen</strong>.",
       "Wanneer een project meer dan één bord heeft, staan hun namen boven de tickets. In de kaart- en lijstweergaven kies je <strong>Alles</strong> of de naam van een kolom eronder om de lijst tot die kolom te beperken.",
       "De plusknop voegt een ticket toe. Bovenaan het bord kun je filteren, <strong>Bordinstellingen…</strong> openen, en een menu openen voor het synchroniseren van gekoppelde bronnen, het archiveren van afgeronde tickets, de leden van het project en <strong>Nieuw bord…</strong>. Welke items verschijnen, hangt af van het bord en je toegang.",
       "Een ticket opent als een blad. Kies na het bewerken van de titel of beschrijving <strong>Opslaan</strong>.",

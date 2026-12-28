@@ -2,19 +2,40 @@
   "purpose": {
     "title": "Kam skirtas DeepTest",
     "text": [
-      "DeepTest peržiūri saugyklos kodą ieškodamas saugumo silpnybių ir parodo kiekvienos kodą. Prijungiate saugyklą, DeepTest dirbtinio intelekto modeliai ją skaito, o antras, nepriklausomas dirbtinio intelekto peržiūrėtojas patikrina rimtas išvadas, prieš jums jas parodant. DeepTest niekada nekeičia jūsų kodo."
+      "DeepTest peržiūri saugyklos kodą. Jūs prijungiate saugyklą, DeepTest dirbtinio intelekto modeliai ją nuskaito, o antroji, nepriklausoma DI peržiūrėtoja patikrina rimtas išvadas, kol jomis pasitikėsite. DeepTest niekada nekeičia jūsų kodo.",
+      "Yra dviejų rūšių peržiūros. Architektūros peržiūra randa, kas apsunkina programinės įrangos keitimą arba gali ją sugadinti, ir veikia bet kuriame projekte. Saugumo peržiūra randa silpnas vietas, kurias kas nors galėtų panaudoti prieš jus, ir veikia tik saugumo projekte, kurį gali atverti nedaug žmonių."
     ]
   },
   "where": {
     "title": "Kur tai rasti",
     "items": [
-      "Pasirinkite <strong>Dev</strong>, tada <strong>DeepTest</strong>.",
+      "Architektūros peržiūrai atverkite projektą skiltyje <strong>Projektai</strong> ir pasirinkite <strong>Architektūra</strong>.",
+      "Saugumo peržiūrai pasirinkite <strong>Dev</strong>, tada <strong>DeepTest</strong>.",
       "Saugumo projektai taip pat išvardyti meniu <strong>Projektai</strong>, pažymėti įspėjimo trikampiu. Spynelė reiškia, kad jūsų tapatybė dar nepatvirtinta.",
-      "iPhone ir Android telefonuose DeepTest yra skiltyje <strong>Daugiau</strong>, tada <strong>Dev</strong>."
+      "„iPhone“ ir „Android“ įrenginiuose DeepTest rasite skiltyje <strong>Daugiau</strong>, tada <strong>Dev</strong>. <strong>Architektūra</strong> yra vienas iš viršuje esančių projekto skirtukų."
     ]
   },
+  "architecture": {
+    "title": "Projekto architektūros peržiūra",
+    "text": [
+      "Peržiūrą gali pradėti bet kas, galintis keisti projektą. Tam nereikia tapatybės patikrinimo ir sutikimo, o visi, galintys atverti projektą, mato, ką ji randa."
+    ],
+    "steps": [
+      "Atverkite projektą, pasirinkite <strong>Architektūra</strong>, tada <strong>Pradėti peržiūrą</strong>.",
+      "Pirmą kartą nurodykite, kur yra kodas: <strong>GitHub</strong>, <strong>GitLab</strong> arba <strong>Kitas Git serveris</strong>, <strong>Saugyklos adresas</strong> ir <strong>Šaka</strong>. Privačiai saugyklai dar reikia <strong>Tik skaitymo prieigos raktas</strong>.",
+      "Pažymėkite teiginį, kad jūsų organizacija valdo kodą arba turi jo savininko raštišką leidimą jį peržiūrėti.",
+      "Pasirinkite <strong>Pradėti peržiūrą</strong>. Išvados rodomos puslapyje, kai DeepTest jas patvirtina."
+    ],
+    "after": [
+      "Architektūros peržiūra taip pat gali rasti saugumo silpnybių. Jei jas turėtų matyti tik keli žmonės, vietoj to peržiūrėkite architektūrą saugumo projekte: tarp jo peržiūros trasų pasirinkite <strong>Architektūra</strong>."
+    ],
+    "figure": {
+      "alt": "Projekto Architektūros puslapis: 38 išvados, sąrašas Reikia spręsti su paieška ir rimtumu, bei pirmosios išvados su jų rimtumu, failu ir patikimumu.",
+      "caption": "Architektūros peržiūros išvados, laukiančios sprendimo."
+    }
+  },
   "before": {
-    "title": "Prieš pradedant",
+    "title": "Prieš pirmąją saugumo peržiūrą",
     "text": [
       "Programinės įrangos silpnųjų vietų sąrašas blogose rankose yra pavojingas. Todėl DeepTest tikrina, kas jį naudoja, o jūsų organizacija sutinka, kam jį galima naudoti. Turite būti prisijungę su UnlikeOtherAI Authenticator, o DeepTest turi būti nustatytas jūsų Nessie serveryje.",
       "Kol neturite prieigos, puslapyje siūloma <strong>Atidaryti pavyzdinę ataskaitą</strong>: baigta išgalvotos mokėjimų paslaugos peržiūra su septyniomis išvadomis, kad pamatytumėte, kaip atrodo peržiūros ataskaita."
@@ -50,24 +71,25 @@
   "review": {
     "title": "Sekite peržiūrą",
     "steps": [
-      "Atidarykite projektą. Būsena viršuje rodo, kur yra peržiūra.",
+      "Atverkite projektą ir pasirinkite <strong>Architektūra</strong>, o saugumo projekte – <strong>Sauga</strong>. Viršuje esanti būsena parodo, kur tuo metu yra peržiūra.",
       "Kol peržiūra vyksta, stebėkite <strong>Atlikti patikrinimai</strong>, kad matytumėte, kiek jau nuveikta. Išvados rodomos žemiau, kai DeepTest jas patvirtina.",
       "Galite išeiti iš puslapio. Peržiūra toliau vyksta, o didelės saugyklos peržiūra gali trukti valandas.",
-      "Kai peržiūra baigta, pasirinkite <strong>Peržiūrėti dar kartą</strong>, kad paleistumėte kitą. Pasirinkite <strong>Atsiliepimai</strong>, kad pamatytumėte visas saugyklos peržiūras, kada jos prasidėjo, jų rezultatą ir kiek išvadų turėjo."
+      "<strong>Pristabdyti</strong> sustabdo peržiūrą, kol kas nors pasirinks <strong>Tęsti</strong>. <strong>Stabdyti</strong> ją nutraukia visam laikui: jau rastos išvados lieka, o tęsti reiškia pradėti naują peržiūrą.",
+      "Baigus peržiūrą, pasirinkite <strong>Peržiūrėti dar kartą</strong>, kad paleistumėte kitą. Norėdami patikrinti tik pakeistas dalis, pasirinkite <strong>Dalinė peržiūra</strong> skiltyje <strong>Peržiūros apimtis</strong> ir įveskite commit arba šaką, su kuria lyginti.",
+      "Pasirinkite <strong>Atsiliepimai</strong>, kad pamatytumėte visas peržiūras, kada jos prasidėjo, jų rezultatą ir išvadų skaičių. Pasirinkę vieną, galite perskaityti jos išvadas."
     ],
     "after": [
       "DeepTest pradžios puslapyje yra skirtukas <strong>Projektai</strong>, kuriame išvardytas kiekvienas saugumo projektas su naujausia peržiūra, kiek saugyklos patikrinta ir atviros išvados."
     ]
   },
   "tracks": {
-    "title": "Pasirinkite, kas peržiūrima",
+    "title": "Pasirinkite, ką tikrina saugumo projekto peržiūra",
     "text": [
-      "Peržiūra vienu metu vykdo iki trijų krypčių. Jas pasirenkate kurdami projektą arba pradėdami peržiūrą."
+      "Saugumo projekto peržiūra vienu metu vykdo iki trijų trasų. Bet kurią iš jų pasirinkite kurdami projektą arba pradėdami peržiūrą."
     ],
     "steps": [
       "Pasirinkite <strong>Pradėti peržiūrą</strong> arba <strong>Peržiūrėti dar kartą</strong>, pažymėkite kryptis dalyje <strong>Peržiūros kryptys</strong> ir pradėkite peržiūrą.",
-      "Jei norite tikrinti tik pakeitimus, pasirinkite <strong>Dalinė peržiūra</strong> ir įveskite įrašą (commit) arba šaką, su kuria lyginti.",
-      "Kiekviena kryptis turi savo kortelę su eiga ir išvadomis. <strong>Pristabdyti</strong>, <strong>Tęsti</strong>, <strong>Bandyti dar kartą</strong> ir <strong>Atšaukti</strong> galioja tik jai."
+      "Kiekviena trasa turi savo kortelę su progresu ir išvadomis. <strong>Pristabdyti</strong>, <strong>Tęsti</strong>, <strong>Bandyti dar kartą</strong> ir <strong>Stabdyti</strong> veikia tik tą trasą."
     ],
     "terms": [
       {
@@ -76,24 +98,40 @@
       },
       {
         "term": "Architektūra",
-        "meaning": "Skaito, kaip dera sistemos dalys ir kas nuo ko priklauso."
+        "meaning": "Nagrinėja, kaip sistemos dalys tarpusavyje susijusios ir kas nuo ko priklauso. Tai ta pati peržiūra, kokią gali turėti įprastas projektas."
       },
       {
         "term": "Decepticon",
         "meaning": "Atakuoja veikiančią sistemą, kad pamatytų, kas neatlaiko. Tai veikia tik ten, kur DeepTest tam parengtas, ir tik prieš taikinius, kuriuos apima patvirtintos taisyklės. Kitaip kryptis nepavyksta ir nurodo priežastį."
       }
+    ]
+  },
+  "inference": {
+    "title": "Kur veikia DI",
+    "text": [
+      "Pradėdami peržiūrą, <strong>Kur veikia DI</strong> nurodo, kas nutinka jūsų kodui."
     ],
-    "after": [
-      "Kol puslapyje rodoma <strong>Tiesiogiai</strong>, eiga ir naujos išvados pasirodo iš karto. Kryptys, tiesioginė eiga ir ataskaitos kol kas yra tik žiniatinklio programoje."
+    "terms": [
+      {
+        "term": "Išorinis išvedimas",
+        "meaning": "Jūsų kodas siunčiamas DI teikėjams už Nessie ribų."
+      },
+      {
+        "term": "Nessie išvedimas",
+        "meaning": "Jūsų kodas lieka Nessie savo kompiuteriuose. Šis variantas dar nepasiekiamas, todėl pasirinkti jo negalima."
+      }
     ]
   },
   "findings": {
     "title": "Skaitykite išvadas",
+    "text": [
+      "Toliau nurodyti rimtumo lygiai yra saugumo peržiūros. Architektūros peržiūroje jie parodo, kiek plačiai problema paveikia: Kritinis paveikia visą sistemą, Aukštas – didelę jos dalį, Vidutinis sieja kelias dalis, o Žemas apsunkina vienos dalies keitimą."
+    ],
     "steps": [
-      "Atidarykite projektą ir pasirinkite <strong>Išvados</strong>. Kiekvienoje eilutėje yra sunkumas, išvada, DeepTest pasitikėjimo lygis ir jos užduotis.",
-      "Pasirinkite radinį. Puslapis pradedamas nuo to, kas neteisinga, tada <strong>Kur</strong>, <strong>Taisyti iki</strong>, <strong>Rasta</strong> ir <strong>Pažeista taisyklė</strong>.",
+      "Atverkite peržiūrą ir pasirinkite <strong>Išvados</strong>. Kiekvienoje eilutėje yra rimtumas, išvada, vieta ir DeepTest patikimumas.",
+      "Pasirinkite išvadą. Puslapis pradedamas nuo to, kas netvarkinga, tada rodomos <strong>Kur</strong>, <strong>Rasta</strong> ir <strong>Pažeista taisyklė</strong>. Saugumo išvadai nurodoma ir data, iki kada ją ištaisyti.",
       "Perskaitykite <strong>Ką rado DeepTest</strong> ir <strong>Įrodymus</strong> — kodą, kuriuo grindžiama išvada. Nurodoma, ar kodas atitinka peržiūrėtą revizijos įrašą, ar jo nepavyko palyginti su juo.",
-      "Perskaitykite <strong>Kodėl tai svarbu</strong> ir <strong>Kaip tai ištaisyti</strong>.",
+      "Perskaitykite <strong>Kodėl tai svarbu</strong> ir <strong>Kaip tai ištaisyti</strong>, kai jas yra parašęs DeepTest.",
       "Patikrinkite <strong>Antrą nuomonę</strong>. Išvados, žemesnės nei Aukštas, antram peržiūrėtojui nesiunčiamos."
     ],
     "terms": [
@@ -128,25 +166,35 @@
     ]
   },
   "tickets": {
-    "title": "Paverskite išvadą užduotimi",
+    "title": "Nuspręskite, kurios išvados taps užduotimis",
     "text": [
-      "Išvada netampa užduotimi, kol kas nors jos neprašo."
+      "Nieko nepatenka į lentą, kol jūs to nepasakote. Kiekviena išvada iš pradžių atsiduria skiltyje <strong>Reikia spręsti</strong>. Kitos skiltys yra <strong>Su užduotimi</strong>, <strong>Ignoruojami</strong> ir <strong>Visi</strong>. Galite spręsti ir tada, kai peržiūra dar vyksta."
     ],
     "steps": [
-      "Atidarykite išvadą.",
-      "Antraštėje pasirinkite <strong>Užduotis</strong>. Nessie sukuria užduotį saugumo projekto lentoje ir atidaro lentą ties ta užduotimi.",
-      "Vėliau toje pačioje išvadoje pasirinkite <strong>Atidaryti užduotį</strong>, kad vėl į ją grįžtumėte."
+      "Norėdami susiaurinti ilgą sąrašą, jį ieškokite arba pasirinkite rimtumą. Norėdami dirbti grupėmis, pasirinkite <strong>Grupuoti pagal rimtumą</strong>, <strong>Grupuoti pagal taisyklę</strong> arba <strong>Grupuoti pagal aplanką</strong>.",
+      "Pažymėkite išvadas arba visas grupes, kurios priklauso kartu. Telefone pirmiausia pasirinkite <strong>Pasirinkti</strong>.",
+      "Pasirinkite <strong>Ignoruoti</strong>, kad jas atidėtumėte. Vėlesnės tos pačios kodo peržiūros dėl jų vėl neklaus.",
+      "Pasirinkite <strong>Kurti užduotis</strong>, kad jos atsidurtų lentoje. Jei nieko nepažymėta, mygtukas sukuria užduotį kiekvienai sąrašo išvadai.",
+      "Skiltyje <strong>Epics</strong> pasirinkite, kaip rikiuoti užduotis: epiką kiekvienam rimtumui, kiekvienai taisyklei ar kiekvienam aplankui, vieną visai peržiūrai arba jokio.",
+      "Pasirinkite <strong>Lentą</strong> ir sukurkite užduotis. Kiekvienoje užduotyje nurodoma, kas yra netinkama ir kur kode.",
+      "Norėdami jas pamatyti, pasirinkite <strong>Atverti lentą</strong>."
     ],
     "after": [
-      "Užduočių stulpelyje iki tol rodoma <strong>Dar nėra užduoties</strong>, o vėliau — <strong>Atlikti</strong>, <strong>Vykdoma</strong> arba <strong>Ištaisyta, nepatikrinta</strong>."
-    ]
+      "Norėdami nuspręsti dėl vienos išvados, ją atverkite ir pasirinkite <strong>Kurti užduotį</strong> arba <strong>Ignoruoti</strong>. Kai išvada turi užduotį, mygtukas atveria tą užduotį.",
+      "Norėdami grąžinti ignoruotą išvadą, ją pažymėkite skiltyje <strong>Ignoruojami</strong> ir pasirinkite <strong>Nebeignoruoti</strong>.",
+      "Išvada išlaiko vieną užduotį, kol ta užduotis atvira: vėlesnė peržiūra, randanti tą patį, parodo tą užduotį ir nekuria kitos. Kai užduotis baigta, peržiūra, vis dar randanti problemą, grąžina ją į <strong>Reikia spręsti</strong>. Sąraše matyti, kaip sekasi darbas: <strong>Atlikti</strong>, <strong>Vykdoma</strong> arba <strong>Ištaisyta, nepatikrinta</strong>."
+    ],
+    "figure": {
+      "alt": "Langas „Sukurti 35 užduotis“: septynios Aukštos, 21 Vidutinė ir septynios Žemos išvados, surūšiuotos po vieną epiką kiekvienam rimtumui, ir lenta, į kurią jos eina.",
+      "caption": "Prieš bet kam patenkant į lentą, matote, kiek užduočių bus sukurta ir į kokius epikus jos pateks."
+    }
   },
   "coverage": {
     "title": "Peržiūrėkite, kas patikrinta",
     "steps": [
-      "Atidarykite projektą ir pasirinkite <strong>Kas patikrinta</strong>.",
+      "Atverkite peržiūrą ir pasirinkite <strong>Kas patikrinta</strong>.",
       "Perskaitykite <strong>Failai</strong>. <strong>Patikrinti</strong> failai yra šaltinio failai, kuriems buvo taikytos visos taisyklės; <strong>Skaityta kontekstui</strong> apima konfigūraciją, dokumentaciją ir testus, o <strong>Praleista</strong> apima priklausomybes, generuotą kodą, paveikslėlius ir kitus failus, kuriuose nėra ką peržiūrėti.",
-      "Perskaitykite <strong>Taisykles</strong>. Kiekvienai taisyklei rodomos patikrintos, praėjusios, nepavykusios ir neapibrėžtos vietos.",
+      "Perskaitykite <strong>Taisykles</strong>. Kiekvienai taisyklei rodoma, kur patikrinta, kur ji išlaikyta, kur nepavyko ir kur neaišku.",
       "Prieš laikydami švarų rezultatą įrodymu, perskaitykite <strong>Ko ši peržiūra negali pasakyti</strong>."
     ]
   },
@@ -154,15 +202,15 @@
     "title": "Gaukite ataskaitą",
     "steps": [
       "Atidarykite projektą ir pasirinkite <strong>Ataskaitos</strong>. DeepTest sukuria HTML ir JSON ataskaitą kaskart, kai kryptis baigiama.",
-      "Norėdami sukurti kitą, pasirinkite kryptį ir formatą (HTML, JSON, Markdown arba PDF), tada <strong>Sukurti ataskaitą</strong>.",
-      "Kai rodoma <strong>Paruošta</strong>, pasirinkite <strong>Peržiūrėti</strong>, kad perskaitytumėte, arba <strong>Atsisiųsti</strong>, kad išsaugotumėte. PDF galima tik atsisiųsti."
+      "Pasirinkite formatą (PDF, HTML, Markdown arba JSON), tada <strong>Sukurti ataskaitą</strong>. Saugumo projekte su keliomis trasomis pasirinkite ir trasą.",
+      "Kai ataskaita paruošta, pasirinkite <strong>Atsisiųsti</strong>, kad ją išsaugotumėte. HTML, Markdown arba JSON ataskaitą taip pat galite perskaityti Nessie, pasirinkę <strong>Rodinys</strong>."
     ],
     "after": [
       "Ataskaitoje yra tos pačios silpnos vietos kaip ir išvadose, todėl dalykitės ja taip pat atsargiai."
     ]
   },
   "people": {
-    "title": "Pasirinkite, kas gali atidaryti projektą",
+    "title": "Pasirinkite, kas gali atverti saugumo projektą",
     "steps": [
       "Atidarykite projektą ir paspauskite mygtuką <strong>Nariai</strong>, kuris parodo, kiek jų yra.",
       "Norėdami pridėti žmogų, raskite jį skiltyje <strong>Kas gali tai atidaryti</strong> ir pasirinkite <strong>Pridėti į projektą</strong>.",
@@ -202,7 +250,7 @@
       },
       {
         "term": "Sustabdyta",
-        "meaning": "Peržiūra buvo sustabdyta."
+        "meaning": "Kas nors sustabdė peržiūrą. Jos išvados lieka."
       },
       {
         "term": "Nepavyko",
@@ -213,11 +261,13 @@
   "good": {
     "title": "Verta žinoti",
     "items": [
-      "DeepTest tik skaito saugyklą. Jis niekada nesiunčia pakeitimų, neatidaro pull request ir nekeičia nustatymų. Skaitomas kodas siunčiamas dirbtinio intelekto teikėjams, nurodytiems sutartyje, o į jūsų serverius nieko nesiunčia, nebent jūsų organizacija pasirašo atskirą testavimo leidimą.",
+      "DeepTest tik skaito saugyklą. Jis niekada neįrašo pakeitimų į saugyklą, neatidaro pull request ir nekeičia nustatymų. Jis nesiunčia nieko į jūsų serverius, nebent jūsų organizacija pasirašo atskirą testavimo leidimą.",
       "Nessie prieigos raktą saugo užšifruotą ir naudoja tik kodui peržiūroms gauti.",
       "Saugumo projekto išvadas mato tik to projekto nariai, ir kiekvienas jų turi būti patvirtintas. Komandos ir organizacijos administratoriai, nesantys projekte, jų nemato. Išvados niekada nerodomos paieškoje, skiltyje <strong>Kanalai</strong> ar kituose projektuose.",
+      "Kiekvienas, galintis atverti įprastą projektą, mato jo architektūros peržiūrą. Peržiūros pradėjimui, išvadų sprendimui ir saugyklos keitimui reikia leidimo keisti projektą.",
       "Stripe saugo tapatybės patikros nuotraukas. Nessie pranešama tik rezultatas: jūsų patvirtintas vardas ir data.",
-      "Saugumo projektai priklauso pasirinktai komandai. Jūsų patvirtinta tapatybė ir pasirašyta sutartis galioja visai organizacijai."
+      "Saugumo projektai priklauso pasirinktai komandai. Jūsų patvirtinta tapatybė ir pasirašyta sutartis galioja visai organizacijai.",
+      "Pokalbyje savo asistentą taip pat galite paprašyti pradėti peržiūrą, nurodyti, ką rado peržiūra, arba sukurti užduotis. Programa, prijungta prie Nessie, gali atlikti tą patį per MCP skiltį <strong>code-reviews</strong>."
     ]
   }
 }

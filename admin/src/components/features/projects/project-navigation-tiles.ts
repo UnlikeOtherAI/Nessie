@@ -65,6 +65,7 @@ export type ProjectNavigationTile = {
 }
 
 const SECTION_TONE: Record<ProjectTileSectionId, ProjectTileTone> = {
+  architecture: 'insight',
   backlog: 'plan',
   board: 'work',
   dashboards: 'insight',
@@ -124,7 +125,9 @@ const sectionMeta = (
     case 'dashboards':
       return count(t, input.dashboards.length, 'dashboards')
     // Insights is a view of the counts beside it; Settings has nothing to
-    // count.
+    // count. What a review found is not read here: asking DeepTest on every
+    // visit to a project would slow the page down for one number.
+    case 'architecture':
     case 'insights':
     case 'settings':
       return undefined
@@ -145,6 +148,10 @@ export const projectNavigationTiles = (
       let label: string
       let blurb: string
       switch (id) {
+        case 'architecture':
+          label = t('navigation.tileLabels.architecture')
+          blurb = t('navigation.tileBlurbs.architecture')
+          break
         case 'backlog':
           label = t('navigation.tileLabels.backlog')
           blurb = t('navigation.tileBlurbs.backlog')

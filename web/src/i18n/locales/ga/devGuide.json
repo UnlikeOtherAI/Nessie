@@ -280,8 +280,8 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Oscail <strong>Dev → DeepTest</strong> chun an cód i stór a athbhreithniú le haghaidh laigí slándála. Sula ndéanann tú an chéad athbhreithniú, fíoraíonn tú do aitheantas agus sínítear comhaontú DeepTest ag d’eagraíocht.",
-    "access": "<deepTest>Rith athbhreithniú slándála ar stór</deepTest> míníonn gach céim, conas na torthaí a léamh agus cé a fheiceann iad."
+    "preview": "Oscail <strong>Dev → DeepTest</strong> chun go ndéanfar athbhreithniú ar an gcód i stór le haghaidh laigí slándála. Roimh do chéad athbhreithniú slándála fíoraíonn tú do aitheantas agus sínítear comhaontú DeepTest ag d’eagraíocht. Ní theastaíonn ceachtar acu le haghaidh athbhreithnithe ailtireachta, agus ritheann sé i ngach tionscadal, faoi <strong>Ailtireacht</strong>.",
+    "access": "Mínítear gach céim, conas torthaí a léamh agus cé is féidir leo iad a fheiceáil i <deepTest>Athbhreithnigh stór le DeepTest</deepTest>."
   },
   "dashboard": {
     "title": "Féach ar ualach ríomhaire agus ar chuótaí cuntais",

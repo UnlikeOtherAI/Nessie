@@ -7,7 +7,7 @@ import { ProjectAvatar } from '../../shared/ProjectAvatar'
 import {
   openFindingCount, reviewProgress, SEVERITIES, type SecurityProject,
 } from '../../../lib/deep-test-model'
-import { ReviewStatePill, useDeepTestWords } from './deep-test-words'
+import { ReviewStatePill, SeverityCounts, useDeepTestWords } from './deep-test-words'
 
 type SecurityProjectsTableProps = {
   empty: ReactNode
@@ -18,23 +18,11 @@ type SecurityProjectsTableProps = {
 /** How many findings wait at each severity, worst first; nothing where nothing waits. */
 export const OpenFindings = ({ project }: { project: SecurityProject }) => {
   const { t } = useTranslation('deepTest')
-  const words = useDeepTestWords()
   if (!project.review) return <span className="text-sm text-[color:var(--tx3)]">—</span>
   if (openFindingCount(project) === 0) {
     return <span className="text-sm text-[color:var(--tx2)]">{t('projects.nothingOpen')}</span>
   }
-  return (
-    <span className="flex flex-wrap gap-1.5">
-      {SEVERITIES.filter((severity) => project.open[severity] > 0).map((severity) => {
-        const word = words.severity(severity)
-        return (
-          <Pill height="control" key={severity} tone={word.tone} uppercase={false}>
-            {t('projects.openCount', { count: project.open[severity], severity: word.label })}
-          </Pill>
-        )
-      })}
-    </span>
-  )
+  return <SeverityCounts counts={SEVERITIES.map((severity) => ({ count: project.open[severity], severity }))} />
 }
 
 /**

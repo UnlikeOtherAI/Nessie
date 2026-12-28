@@ -381,8 +381,8 @@
       "htmlEdit": "HTML-faili muutmiseks jaotises Dokumendid anna abilisele fraas, mis esineb failis ainult ühe korra, ja tekst, millega see asendada.",
       "archiveUpload": "Palu ühendatud assistendil laadida ZIP-fail dokumentidesse. Ta saab arhiivi säilitada, selle kausta lahti pakkida või importida <code>.wf.zip</code>-faili muudetava kasutajaliidese visandina.",
       "rows": {
-        "boardsRead": "Projektid, tahvlid ja piletid (koos kommentaaride, failide, siltide, tüüpide ja kontrollnimekirjadega), projekti kvaliteedivalmidus ja signaalid ning meelde jäetud arendusparandused",
-        "boardsWrite": "Loo tahvleid projektides, mida saad muuta; loo, muuda, liiguta ja kustuta Nessie pileteid ja kontrollnimekirju; halda projekti kvaliteedikontrolle; ning salvesta, kinnita, lahenda või saada pensionile meelde jäetud arendusparandusi.",
+        "boardsRead": "Projektid, tahvlid, piletid (koos kommentaaride, failide, siltide, tüüpide ja kontrollnimekirjadega), projektide kvaliteedivalmidus ja signaalid, koodiülevaatused ja nende leiud ning meelde jäetud tarkvaraparandused",
+        "boardsWrite": "Loo tahvleid projektides, mida saad muuta; loo, muuda, teisalda ja kustuta Nessie'i pileteid ja kontrollnimekirju; halda projektide kvaliteedikontrolle; käivita koodiülevaatusi ja muuda nende leiud piletiteks; ning salvesta, kinnita, lahenda või eemalda meelde jäetud tarkvaraparandusi.",
         "documentsRead": "Loeb ligipääsetavad teadmisruumid, dokumendid, arvutitableid ja tabelid.",
         "documentsWrite": "Loo meeskonna dokumendiruumid ning muuda dokumente ja arvutitableid. Muuda tabeleid ning kustuta read, veerud või tabelid. Halda jagamispoliitikat ja tühistada avalikud lingid, kui see on lubatud.",
         "clientsRead": "Loe vestlusi, kontakte, uudiskirju, tarnearuandeid ja kanai seadeid, mida saad kasutada.",
@@ -463,6 +463,10 @@
         "projects": {
           "title": "Projektid ja piletid",
           "covers": "Projektid, tahvlid, piletid, kontrollnimekirjad, hindamised, sildid, tüübid, sõltuvused, kvaliteedivalmiduse ja inseneriparandused."
+        },
+        "codeReviews": {
+          "title": "Projektid: koodiülevaatused",
+          "covers": "DeepTesti ülevaatused projekti arhitektuuri või turvaprojekti koodi kohta: alusta, peata ja lõpeta neid, loe ja grupeeri leide, ignoreeri neid või muuda need piletiteks ja epicuteks ning saa aruandeid."
         },
         "documents": {
           "title": "Dokumendid",

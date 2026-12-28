@@ -53,6 +53,7 @@
   - `test` is cached in CI (`api/prisma/**` + deps + env); worker legs use `legPassKey` (`test-pass-<key>`).
   - **Guards:** Never replay cached DB test passes locally (`pnpm test` / `ci-tests.mjs` set `TURBO_FORCE` outside CI; never rely on bare `turbo run test` for DB verification). Nightly `main` runs bypass all caches (`TURBO_FORCE`).
 - **Builderella snapshots:** Keep `builderella.toml` out of `capture.exclude`; recipes capturing `executor/packages` must include `executor/scripts/compile.mjs` and `executor/tsconfig.base.json`.
+  The `admin-unit-test` recipe records intent-to-add entries in the job checkout so tests can list Admin paths with `git ls-files`. Tests read file contents from the checkout.
 - **Admin bundle budget:** Enforced only in Build's `Check the admin's size` step ([build-and-release.md](build-and-release.md#hosted-admin-delivery-and-the-bundle-budget)).
 
 ## Process count, memory & UI/browser boundaries

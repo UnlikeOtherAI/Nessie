@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Code reviews: shared operations, agent tools and import rules",
+  "changes": [
+    "Security project tables now serve every project with a reviewed repository. Two new tables keep ignored findings and the epic of each group; finding tickets keep the finding’s lineage.",
+    "packages/schemas/src/code-review-tools.ts declares each operation once. The MCP section code-reviews, the agent tools code_reviews_read and code_reviews_change and their Code reviews category are built from it, and one service runs them.",
+    "Imports of a project run one at a time, 40 tickets to a request. They start no agents and no column rules.",
+    "DeepTest names its inference options, without model names, in inference_options. It needs a version with that setting, and its provider must be a Ledger endpoint with a valid key."
+  ]
+}

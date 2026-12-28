@@ -84,6 +84,8 @@ export type McpToolContext = {
   messageMemoryCaptureConfig?: import('../routes/types.js').RouteDeps['messageMemoryCaptureConfig']
   sharedModelClient?: import('../routes/types.js').RouteDeps['sharedModelClient']
   auditRequest?: { ipAddress: string; userAgent?: string | undefined }
+  /** DeepTest's services as the review pages' routes call them. Absent, the code review tools say so. */
+  codeReviews?: import('../services/deeptest-access.js').DeepTestServiceDeps | null
   /** Same admitted gateway as the session routes. Absent until that owner is integrated. */
   codingSessions?: import('@nessie/executor-manage/coding-session-tools').CodingSessionToolGateway
   encryptionKeyRing: EncryptionKeyRingInput

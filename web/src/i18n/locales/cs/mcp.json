@@ -381,8 +381,8 @@
       "htmlEdit": "Chcete-li upravit soubor HTML v Dokumentech, zadejte asistentovi úryvek, který se v souboru vyskytuje jen jednou, a text, který ho má nahradit.",
       "archiveUpload": "Požádejte připojeného asistenta, aby nahrál ZIP do Dokumentů. Může uložit archiv, rozbalit ho do složky nebo importovat <code>.wf.zip</code> jako upravitelný návrh rozhraní.",
       "rows": {
-        "boardsRead": "Projekty, nástěnky a tikety (včetně komentářů, souborů, štítků, typů a kontrolních seznamů), připravenost kvality a signály projektu a zapamatované inženýrské opravy",
-        "boardsWrite": "Vytvářet nástěnky v projektech, které můžete upravovat; vytvářet, upravovat, přesouvat a mazat tikety a kontrolní seznamy v Nessie; spravovat kontroly kvality projektu; a zaznamenávat, ověřovat, řešit nebo vyřazovat zapamatované inženýrské opravy.",
+        "boardsRead": "Projekty, nástěnky, úkoly (s komentáři, soubory, štítky, typy a kontrolními seznamy), připravenost kvality projektu a signály, kontroly kódu a jejich nálezy, a zapamatované inženýrské opravy",
+        "boardsWrite": "Vytváření nástěnek v projektech, které můžete upravovat; vytváření, úprava, přesouvání a mazání úkolů a kontrolních seznamů v Nessie; správa kontrol kvality projektu; spouštění kontrol kódu a převádění jejich nálezů na úkoly; a zapisování, ověřování, řešení nebo vyřazování zapamatovaných inženýrských oprav.",
         "documentsRead": "Číst přístupné znalostní prostory, dokumenty, tabulky a datové tabulky.",
         "documentsWrite": "Vytvářet týmové dokumentové prostory a upravovat dokumenty a tabulky. Změňovat tabulky a mazat řádky, sloupce nebo tabulky. Spravovat sdílicí zásady a odebírat veřejné odkazy tam, kde je to povoleno.",
         "clientsRead": "Číst konverzace, kontakty, zpravodaje, doručovací sestavy a nastavení kanálů, ke kterým máte přístup.",
@@ -463,6 +463,10 @@
         "projects": {
           "title": "Projekty a úkoly",
           "covers": "Projekty, nástěnky, úkoly, kontrolní seznamy, hodnocení, štítky, typy, závislosti, připravenost kvality a opravy inženýrských záznamů."
+        },
+        "codeReviews": {
+          "title": "Projekty: Kontroly kódu",
+          "covers": "Kontroly architektury projektu a kódu bezpečnostního projektu prováděné DeepTestem: spuštění, pozastavení a zastavení, čtení a seskupování nálezů, jejich ignorování nebo převod na úkoly a epicy a získání zpráv."
         },
         "documents": {
           "title": "Dokumenty",

@@ -879,6 +879,10 @@
         "label": "Projekte und Tickets",
         "description": "Projekte erstellen und Tickets auf ihren Boards verwalten."
       },
+      "code-reviews": {
+        "label": "Codeprüfungen",
+        "description": "Prüfen der Architektur oder Sicherheit eines Repositorys und Erstellen von Tickets für die Befunde."
+      },
       "agents": {
         "label": "Agenten und Delegierung",
         "description": "Agenten erstellen, Kanälen zuweisen und Arbeit delegieren."

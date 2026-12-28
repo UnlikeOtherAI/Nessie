@@ -383,7 +383,7 @@
       "iPhone- og Android-appene har egne skærme til projekter og tavler."
     ],
     "items": [
-      "Når du vælger et projekt under <strong>Projekter</strong>, åbnes dets tavle på en telefon og dets <strong>Oversigt</strong> på en tablet. Fanerne øverst skifter mellem projektets afsnit, herunder <strong>Oversigt</strong>, <strong>Tavler</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> og <strong>Indstillinger</strong>.",
+      "Når du vælger et projekt i <strong>Projekter</strong>, åbnes dets tavle på en telefon, og dets <strong>Oversigt</strong> på en tablet. Fanerne øverst skifter mellem projektets sektioner, herunder <strong>Oversigt</strong>, <strong>Tavler</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Arkitektur</strong> og <strong>Indstillinger</strong>.",
       "Når et projekt har mere end én tavle, står deres navne over tickets. I kort- og listevisningerne vælger du <strong>Alle</strong> eller en kolonnes navn under dem for at indsnævre listen til den kolonne.",
       "Plusknappen tilføjer en ticket. Øverst på tavlen kan du filtrere den, åbne <strong>Tavleindstillinger…</strong> og åbne en menu for synkronisering af forbundne kilder, arkivering af færdige tickets, projektets medlemmer og <strong>Ny tavle…</strong>. Hvilke poster der vises, afhænger af tavlen og din adgang.",
       "En ticket åbnes som et ark. Efter at have redigeret dens titel eller beskrivelse vælger du <strong>Gem</strong>.",

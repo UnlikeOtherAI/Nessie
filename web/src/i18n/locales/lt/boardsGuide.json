@@ -383,7 +383,7 @@
       "iPhone ir Android programos turi savo projektų ir lentų ekranus."
     ],
     "items": [
-      "Pasirinkus projektą skiltyje <strong>Projektai</strong>, telefone atidaroma jo lenta, o planšetėje – <strong>Apžvalga</strong>. Viršuje esantys skirtukai perjungia projekto skyrius, įskaitant <strong>Apžvalga</strong>, <strong>Lentos</strong>, <strong>Docs</strong>, <strong>Skydeliai</strong> ir <strong>Nustatymai</strong>.",
+      "Pasirinkus projektą skiltyje <strong>Projektai</strong>, telefone atsidaro jo lenta, o planšetėje – jo <strong>Apžvalga</strong>. Viršuje esantys skirtukai perkelia tarp projekto skyrių, įskaitant <strong>Apžvalga</strong>, <strong>Lentos</strong>, <strong>Docs</strong>, <strong>Skydeliai</strong>, <strong>Architektūra</strong> ir <strong>Nustatymai</strong>.",
       "Kai projekte yra daugiau nei viena lenta, jų pavadinimai rodomi virš užduočių. Kortelių ir eilučių rodiniuose pasirinkite <strong>Visi</strong> arba stulpelio pavadinimą žemiau jų, kad sąrašas būtų susiaurintas iki to stulpelio.",
       "Pliuso mygtukas prideda užduotį. Lentos viršuje galite ją filtruoti, atidaryti <strong>Lentos nustatymai…</strong> ir atidaryti meniu, skirtą sinchronizuoti prijungtus šaltinius, archyvuoti baigtas užduotis, peržiūrėti projekto narius ir <strong>Nauja lenta…</strong>. Kurie įrašai rodomi, priklauso nuo lentos ir jūsų prieigos.",
       "Užduotis atsidaro kaip lapas. Pakeitę jos pavadinimą ar aprašymą, pasirinkite <strong>Išsaugoti</strong>.",

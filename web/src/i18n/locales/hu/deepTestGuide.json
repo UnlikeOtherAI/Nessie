@@ -2,19 +2,40 @@
   "purpose": {
     "title": "Mire való a DeepTest",
     "text": [
-      "A DeepTest egy tárolóban lévő kódot vizsgál biztonsági gyengeségek után, és megmutatja minden egyes gyengeség mögötti kódot. Csatlakoztat egy tárolót, a DeepTest mesterséges intelligencia-modelljei átolvassák, és egy második, független MI-vizsgáló megvizsgálja a komoly megállapításokat, mielőtt Ön látná őket. A DeepTest soha nem módosítja a kódját."
+      "A DeepTest egy tárolóhely kódját vizsgálja át. Ön csatlakoztatja a tárolóhelyet, a DeepTest MI-modelljei beolvassák a kódot, egy második, független MI-átnéző pedig megvizsgálja a súlyos megállapításokat, mielőtt Ön támaszkodna rájuk. A DeepTest soha nem módosítja a kódját.",
+      "Kétféle átnézés van. Az architektúra-átnézés azt keresi, ami nehézzé teszi a szoftver módosítását vagy valószínűvé a hibát, és bármely projektben fut. A biztonsági átnézés azt keresi, amivel valaki visszaélhet Ön ellen, és csak biztonsági projektben fut, amelyet kevesen nyithatnak meg."
     ]
   },
   "where": {
     "title": "Hol találja",
     "items": [
-      "Válassza a <strong>Dev</strong> menüpontot, majd a <strong>DeepTest</strong> menüpontot.",
+      "Az architektúra-átnézéshez nyisson meg egy projektet a <strong>Projektek</strong> alatt, és válassza az <strong>Architektúra</strong> lehetőséget.",
+      "A biztonsági átnézéshez válassza a <strong>Dev</strong> menüpontot, majd a <strong>DeepTest</strong> lehetőséget.",
       "A biztonsági projektek a <strong>Projektek</strong> menüben is szerepelnek, figyelmeztető háromszöggel jelölve. Lakat jelzi, ha az azonosítása még nincs ellenőrizve.",
-      "iPhone-on és Androidon a DeepTest a <strong>Továbbiak</strong>, majd a <strong>Dev</strong> alatt található."
+      "iPhone-on és Androidon a DeepTest a <strong>Továbbiak</strong> alatt található, azon belül a <strong>Dev</strong> alatt. Az <strong>Architektúra</strong> a projekt tetején lévő egyik fül."
     ]
   },
+  "architecture": {
+    "title": "Egy projekt architektúrájának átnézése",
+    "text": [
+      "Bárki, aki módosíthatja a projektet, elindíthatja az átnézést. Nincs hozzá személyazonosság-ellenőrzés és nincs szükség megállapodásra, a projektet megnyitó mindenki pedig látja, mit talált."
+    ],
+    "steps": [
+      "Nyissa meg a projektet, válassza az <strong>Architektúra</strong> lehetőséget, majd az <strong>Átnézés indítása</strong> gombot.",
+      "Első alkalommal adja meg, hol található a kód: a <strong>GitHub</strong>, a <strong>GitLab</strong> vagy a <strong>Másik Git-kiszolgáló</strong>, a <strong>Tárolóhely címe</strong> és az <strong>Ág</strong>. Privát tárolóhelyhez <strong>Csak olvasási hozzáférési token</strong> is kell.",
+      "Jelölje be azt a kijelentést, hogy a szervezete birtokolja a kódot, vagy a tulajdonos írásos engedélyével rendelkezik az átnézéshez.",
+      "Válassza az <strong>Átnézés indítása</strong> lehetőséget. A megállapítások a DeepTest megerősítésével jelennek meg az oldalon."
+    ],
+    "after": [
+      "Az architektúra-átnézés biztonsági gyengeségeket is találhat. Ha csak néhány embernek szabad látnia őket, inkább egy biztonsági projektben nézze át az architektúrát: az átnézési területek közül válassza az <strong>Architektúra</strong> lehetőséget."
+    ],
+    "figure": {
+      "alt": "Egy projekt Architektúra oldala: 38 megállapítás, az „Eldöntendő” lista kereséssel és súlyossággal, valamint az első megállapítások súlyossággal, fájllal és megbízhatósággal.",
+      "caption": "Egy architektúra-átnézés megállapításai, döntésre várva."
+    }
+  },
   "before": {
-    "title": "Mielőtt elkezdené",
+    "title": "Az első biztonsági átnézés előtt",
     "text": [
       "A szoftvere gyengeségeinek listája rossz kezekben veszélyes. Ezért a DeepTest ellenőrzi, ki használja, és a szervezete megállapodik abban, mire használható. Be kell jelentkeznie a UnlikeOtherAI Authenticatorral, és a DeepTestet be kell állítani a Nessie-kiszolgálóján.",
       "Amíg nincs hozzáférése, az oldal megmutatja a <strong>Példajelentés megnyitása</strong> lehetőséget: egy kitalált fizetési szolgáltatás elkészült átnézése hét megállapítással, hogy lássa, hogyan néz ki egy átnézés."
@@ -50,24 +71,25 @@
   "review": {
     "title": "Átnézés követése",
     "steps": [
-      "Nyissa meg a projektet. A tetején lévő állapot megmutatja, hol tart az átnézés.",
+      "Nyissa meg a projektet, és válassza az <strong>Architektúra</strong> lehetőséget, vagy egy biztonsági projektben a <strong>Biztonság</strong> lehetőséget. Az oldal tetején lévő állapot megmutatja, hol tart az átnézés.",
       "Amíg az átnézés fut, kövesse a <strong>Elvégzett ellenőrzések</strong> számlálót, hogy lássa, meddig jutott. A megállapítások lent jelennek meg, ahogy a DeepTest megerősíti őket.",
       "Ha szeretné, elhagyhatja az oldalt. Az átnézés tovább fut, és egy nagy tároló átnézése órákig tarthat.",
-      "Ha az átnézés befejeződött, válassza az <strong>Újra átnézés</strong> lehetőséget egy újabb futtatáshoz. Válassza a <strong>Vélemények</strong> lehetőséget, hogy lássa a tároló összes átnézését, a kezdési idejét, az eredményét és a megállapításai számát."
+      "A <strong>Szüneteltetés</strong> felfüggeszti az átnézést, amíg valaki nem választja a <strong>Folytatás</strong> lehetőséget. A <strong>Leállítás</strong> véglegesen befejezi: ami eddig megvan, az megmarad, a folytatáshoz pedig új átnézés kell.",
+      "Ha egy átnézés befejeződött, az <strong>Újra átnézés</strong> gombbal másikat indíthat. Ha csak a változásokat akarja ellenőrizni, az <strong>Átnézés hatóköre</strong> alatt válassza a <strong>Részleges átnézés</strong> lehetőséget, és adja meg azt a commitot vagy ágat, amellyel össze kell hasonlítani.",
+      "A <strong>Vélemények</strong> lehetőséggel láthatja az összes átnézést, azt, hogy mikor indult, mi lett az eredménye, és hány megállapítása volt. Egyre kattintva elolvashatja a megállapításait."
     ],
     "after": [
       "A DeepTest kezdőlapján van egy <strong>Projektek</strong> fül, amely felsorolja az egyes biztonsági projekteket a legutóbbi átnézésükkel, azzal, hogy a tárolónak mekkora részét ellenőrizték, és a nyitott megállapításokkal."
     ]
   },
   "tracks": {
-    "title": "Válassza ki, mit nézzen át",
+    "title": "Válassza ki, mire terjed ki egy biztonsági projekt átnézése",
     "text": [
-      "Egy átnézés legfeljebb három irányt futtat egymás mellett. Ezeket projekt létrehozásakor vagy átnézés indításakor választja ki."
+      "Egy biztonsági projekt átnézése legfeljebb három területet futtat egymás mellett. Bármelyiket kiválaszthatja a projekt létrehozásakor vagy egy átnézés indításakor."
     ],
     "steps": [
       "Válassza az <strong>Átnézés indítása</strong> vagy az <strong>Újra átnézés</strong> lehetőséget, jelölje be az irányokat az <strong>Átnézési irányok</strong> alatt, és indítsa el az átnézést.",
-      "Ha csak a változásokat szeretné ellenőrizni, válassza a <strong>Részleges átnézés</strong> lehetőséget, és adja meg az összehasonlítás alapjául szolgáló commitot vagy ágat.",
-      "Minden iránynak saját kártyája van az előrehaladással és a megállapításokkal. A <strong>Szünet</strong>, a <strong>Folytatás</strong>, az <strong>Újra</strong> és a <strong>Mégse</strong> csak az adott irányra vonatkozik."
+      "Minden területnek saját kártyája van a haladásával és a megállapításaival. A <strong>Szüneteltetés</strong>, a <strong>Folytatás</strong>, az <strong>Újrapróbálás</strong> és a <strong>Leállítás</strong> csak az adott területre hat."
     ],
     "terms": [
       {
@@ -76,24 +98,40 @@
       },
       {
         "term": "Architektúra",
-        "meaning": "Azt nézi, hogyan illeszkednek össze a rendszer részei, és mi mitől függ."
+        "meaning": "Azt vizsgálja, hogyan illeszkednek össze a rendszer részei, és mi mitől függ. Ugyanez az átnézés egy szokványos projektnek is lehet része."
       },
       {
         "term": "Decepticon",
         "meaning": "Megtámad egy futó rendszert, hogy kiderüljön, mi enged. Csak ott fut, ahol a DeepTestet erre beállították, és csak olyan célpontok ellen, amelyekre a jóváhagyott szabályok vonatkoznak. Máskülönben az irány sikertelen lesz, és megírja, miért."
       }
+    ]
+  },
+  "inference": {
+    "title": "Hol fut a MI",
+    "text": [
+      "Egy átnézés indításakor a <strong>Hol fut a MI</strong> megmondja, mi történik a kódjával."
     ],
-    "after": [
-      "Amíg az oldalon az <strong>Élő</strong> felirat látszik, az előrehaladás és az új megállapítások azonnal megjelennek. Az irányok, az élő előrehaladás és a jelentések egyelőre csak a webalkalmazásban érhetők el."
+    "terms": [
+      {
+        "term": "Külső MI-futtatás",
+        "meaning": "A kódja a Nessie-n kívüli MI-szolgáltatókhoz kerül."
+      },
+      {
+        "term": "Nessie-s MI-futtatás",
+        "meaning": "A kódja a Nessie saját gépein marad. Ez még nem érhető el, ezért nem lehet kiválasztani."
+      }
     ]
   },
   "findings": {
     "title": "Megállapítások olvasása",
+    "text": [
+      "Az alábbi súlyosságok a biztonsági átnézésé. Az architektúra-átnézésben azt jelzik, mennyire terjed ki egy probléma: a Kritikus az egész rendszert érinti, a Magas annak nagy részét, a Közepes több részt köt össze, az Alacsony pedig egy részt nehezebben módosíthatóvá tesz."
+    ],
     "steps": [
-      "Nyissa meg a projektet, és válassza a <strong>Megállapítások</strong> lehetőséget. Minden sorban látható a súlyosság, a megállapítás, az, mennyire biztos benne a DeepTest, és a jegye.",
-      "Válasszon egy találatot. Az oldal azzal kezdődik, mi a hiba, majd a <strong>Hol</strong>, a <strong>Javítás határideje</strong>, a <strong>Találva</strong> és a <strong>Megsértett szabály</strong> következik.",
+      "Nyissa meg az átnézést, és válassza a <strong>Megállapítások</strong> lehetőséget. Minden sorban látszik a súlyosság, a megállapítás, a helye, valamint az, hogy mennyire biztos benne a DeepTest.",
+      "Válasszon ki egy megállapítást. Az oldal azzal kezdődik, mi a hiba, majd a <strong>Hol</strong>, a <strong>Megtalálva</strong> és a <strong>Megszegett szabály</strong> következik. A biztonsági megállapításnál megadják azt a határidőt is, ameddig javítani kell.",
       "Olvassa el a <strong>Amit a DeepTest talált</strong> és a <strong>Bizonyíték</strong> részt, vagyis azt a kódot, amelyre a megállapítás épül. Megmondja, hogy a kód egyezik-e az átnézett commit-tal, vagy nem lehetett összehasonlítani.",
-      "Olvassa el a <strong>Miért számít</strong> és a <strong>Hogyan javítsa</strong> részt.",
+      "Olvassa el a <strong>Miért számít</strong> és a <strong>Hogyan javítsa</strong> részt, ha a DeepTest megírta őket.",
       "Nézze meg a <strong>Második vélemény</strong> részt. A Magas szint alatti megállapításokat nem küldik második vizsgálónak."
     ],
     "terms": [
@@ -128,25 +166,35 @@
     ]
   },
   "tickets": {
-    "title": "Megállapításból jegy készítése",
+    "title": "Döntse el, mely megállapításokból legyen feladat",
     "text": [
-      "Egy megállapításból nem lesz jegy, amíg valaki nem kér egyet."
+      "Semmi nem kerül a táblára, amíg Ön nem mondja. Minden megállapítás először az <strong>Eldöntendő</strong> alatt van. A többi lista a <strong>Feladattal rendelkező</strong>, a <strong>Figyelmen kívül hagyott</strong> és az <strong>Összes</strong>. Az átnézés futása közben is dönthet."
     ],
     "steps": [
-      "Nyissa meg a megállapítást.",
-      "Válassza a fejlécben a <strong>Jegy</strong> lehetőséget. A Nessie jegyet hoz létre a biztonsági projekt tábláján, és megnyitja a táblát az adott jegynél.",
-      "Később ugyanazon a megállapításon válassza az <strong>Jegy megnyitása</strong> lehetőséget, hogy visszatérjen hozzá."
+      "Hosszú lista szűkítéséhez keressen benne, vagy válasszon súlyosságot. Ha csoportosan kezelné, válassza a <strong>Súlyosság szerint csoportosítva</strong>, a <strong>Szabály szerint csoportosítva</strong> vagy a <strong>Mappa szerint csoportosítva</strong> lehetőséget.",
+      "Jelölje be azokat a megállapításokat vagy csoportokat, amelyek egymáshoz tartoznak. Telefonon előbb válassza a <strong>Kijelölés</strong> lehetőséget.",
+      "Válassza a <strong>Figyelmen kívül hagyás</strong> lehetőséget, hogy félretegye őket. A későbbi átnézések ugyanarra a kódra nem kérdeznek rájuk újra.",
+      "A <strong>Feladatok létrehozása</strong> gombbal kerülnek a táblára. Ha nincs semmi bejelölve, a gomb minden listán szereplő megállapításhoz létrehoz egy feladatot.",
+      "Az <strong>epicek</strong> alatt válassza ki, hogyan rendezze a feladatokat: súlyosságonként, szabályonként vagy mappánként egy-egy epic, egy epic az egész átnézéshez, vagy semmi.",
+      "Válassza a <strong>Táblát</strong>, és hozza létre a feladatokat. Minden feladat megmondja, mi a hiba, és hol van a kódban.",
+      "A feladatok megtekintéséhez válassza a <strong>Tábla megnyitása</strong> lehetőséget."
     ],
     "after": [
-      "Addig a jegy oszlopában a <strong>Még nincs jegy</strong> szöveg látszik, utána pedig a <strong>Teendő</strong>, a <strong>Folyamatban</strong> vagy a <strong>Javítva, újraellenőrzés nélkül</strong>."
-    ]
+      "Egy megállapításról úgy dönthet, hogy megnyitja, és a <strong>Feladat létrehozása</strong> vagy a <strong>Figyelmen kívül hagyás</strong> lehetőséget választja. Ha már van hozzá feladat, a gomb azt nyitja meg.",
+      "Egy figyelmen kívül hagyott megállapítást úgy hozhat vissza, hogy az <strong>Figyelmen kívül hagyott</strong> listában bejelöli, és a <strong>Figyelmen kívül hagyás megszüntetése</strong> lehetőséget választja.",
+      "Egy megállapítás egy feladatot tart meg, amíg az a feladat nyitott: ha egy későbbi átnézés ugyanazt találja meg, az a meglévő feladatot mutatja, és nem hoz létre újat. Ha a feladat már befejeződött, és egy későbbi átnézés még mindig megtalálja a problémát, a megállapítás újra az <strong>Eldöntendő</strong> alá kerül. A lista megmutatja a munka állapotát: <strong>Teendő</strong>, <strong>Folyamatban</strong> vagy <strong>Javítva, de nincs újraellenőrizve</strong>."
+    ],
+    "figure": {
+      "alt": "A „35 feladat létrehozása” ablak: hét Magas, 21 Közepes és hét Alacsony súlyosságú megállapítás, súlyosságonként egy-egy epicbe rendezve, és a tábla, ahová kerülnek.",
+      "caption": "Mielőtt bármi a táblára kerülne, látja, hány feladatot hoz létre, és melyik epicbe kerülnek."
+    }
   },
   "coverage": {
     "title": "Lássa, mit vizsgáltak meg",
     "steps": [
-      "Nyissa meg a projektet, és válassza a <strong>Mit vizsgáltak meg</strong> lehetőséget.",
+      "Nyissa meg az átnézést, és válassza a <strong>Mit vizsgáltak meg</strong> lehetőséget.",
       "Olvassa el a <strong>Fájlok</strong> részt. A <strong>Ellenőrzött</strong> fájlok azok a forrásfájlok, amelyekre minden szabályt alkalmaztak, a <strong>Kontextusként olvasva</strong> rész a konfigurációt, a dokumentációt és a teszteket fedi le, a <strong>Kimaradt</strong> rész pedig a függőségeket, a generált kódot, a képeket és az egyéb, átnézni nem valót fájlokat.",
-      "Olvassa el a <strong>Szabályok</strong> részt. Szabályonként megmutatja az ellenőrzött, megfelelt, megbukott és eldöntetlen helyeket.",
+      "Olvassa el a <strong>Szabályok</strong> listát. Minden szabálynál látszik, hány helyet ellenőriztek, hány esetben ment át, hány esetben bukott el, és hány esetben nem egyértelmű.",
       "Olvassa el a <strong>Amit ez az átnézés nem mondhat meg</strong> részt, mielőtt tiszta eredményt bizonyítéknak tekintene."
     ]
   },
@@ -154,15 +202,15 @@
     "title": "Jelentés készítése",
     "steps": [
       "Nyissa meg a projektet, és válassza a <strong>Jelentések</strong> lehetőséget. A DeepTest minden befejezett irány után készít egy HTML- és egy JSON-jelentést.",
-      "Újabb jelentéshez válasszon irányt és formátumot (HTML, JSON, Markdown vagy PDF), majd a <strong>Jelentés készítése</strong> lehetőséget.",
-      "Ha a <strong>Kész</strong> felirat látszik, válassza a <strong>Megtekintés</strong> lehetőséget az olvasáshoz, vagy a <strong>Letöltés</strong> lehetőséget a mentéshez. A PDF csak letölthető."
+      "Válasszon formátumot (PDF, HTML, Markdown vagy JSON), majd a <strong>Jelentés készítése</strong> gombot. Több területet tartalmazó biztonsági projektben a területet is válassza ki.",
+      "Amikor a jelentés elkészül, a <strong>Letöltés</strong> gombbal mentse el. A HTML, Markdown és JSON jelentés a Nessie-n belül is olvasható a <strong>Nézet</strong> gombbal."
     ],
     "after": [
       "A jelentés ugyanazokat a gyenge pontokat sorolja fel, mint a megállapítások, ezért ugyanolyan óvatosan ossza meg."
     ]
   },
   "people": {
-    "title": "Válassza ki, ki nyithat meg egy projektet",
+    "title": "Válassza ki, ki nyithat meg egy biztonsági projektet",
     "steps": [
       "Nyissa meg a projektet, és nyomja meg a <strong>Tagok</strong> gombot, amely megmutatja, hányan vannak.",
       "Valaki hozzáadásához keresse meg a személyt az <strong>Akik megnyithatják</strong> alatt, és válassza az <strong>Hozzáadás a projekthez</strong> lehetőséget.",
@@ -202,7 +250,7 @@
       },
       {
         "term": "Leállítva",
-        "meaning": "Az átnézés le lett állítva."
+        "meaning": "Valaki leállította az átnézést. A megállapításai megmaradnak."
       },
       {
         "term": "Sikertelen",
@@ -213,11 +261,13 @@
   "good": {
     "title": "Jó tudni",
     "items": [
-      "A DeepTest csak olvassa a tárolót. Soha nem tölt fel, nem nyit pull requestet, és nem módosít beállításokat. Az általa olvasott kódot a megállapodásban megnevezett MI-szolgáltatóknak küldi el, és a szervereinek semmit nem küld, hacsak a szervezete nem ír alá külön tesztelési engedélyt.",
+      "A DeepTest csak olvassa a tárolóhelyet. Soha nem tölt fel kódot, nem nyit pull requestet és nem módosít beállításokat. Semmit nem küld az Ön szervereire, hacsak a szervezete külön tesztelési engedélyt nem írt alá.",
       "A Nessie titkosítva tárolja a hozzáférési tokent, és csak arra használja, hogy lekérje a kódot az átnézésekhez.",
       "Egy biztonsági projekt megállapításait csak a projekt tagjai látják, és mindegyiküket ellenőrizni kell. A projekten kívüli csapat- és szervezeti rendszergazdák nem látják. A megállapítások soha nem jelennek meg a keresésben, a <strong>Csatornák</strong> alatt vagy más projektekben.",
+      "Mindenki, aki megnyit egy szokványos projektet, látja annak architektúra-átnézését. Átnézés indításához, a megállapítások eldöntéséhez és a tárolóhely módosításához a projekt módosítási jogosultsága kell.",
       "A Stripe őrzi az azonosító-ellenőrzés fényképeit. A Nessie csak az eredményt kapja meg: az ellenőrzött nevét és a dátumot.",
-      "A biztonsági projektek a kiválasztott csapathoz tartoznak. Az ön ellenőrzött azonosítása és az aláírt megállapodás az egész szervezetre érvényes."
+      "A biztonsági projektek a kiválasztott csapathoz tartoznak. Az ön ellenőrzött azonosítása és az aláírt megállapodás az egész szervezetre érvényes.",
+      "A chatben a saját asszisztenssel is lehet átnézést indítani, megkérni, hogy mondja el, mit talált az átnézés, vagy feladatokat létrehozni. A Nessie-hez kapcsolt program ugyanezt meg tudja tenni az MCP <strong>code-reviews</strong> szakaszán keresztül."
     ]
   }
 }

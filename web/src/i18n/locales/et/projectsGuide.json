@@ -8,7 +8,7 @@
   "where": {
     "title": "Kust neid leida",
     "items": [
-      "<strong>Projektid</strong> põhinavigatsioonis loetleb sinu meeskonna projektid. Laienda üks, et jõuda selle <strong>Ülevaate</strong>, <strong>Tahvlite</strong>, <strong>Dokumentide</strong>, <strong>Armatuurlaudade</strong> ja <strong>Seadeteni</strong>.",
+      "Peamises navigeerimises olevad <strong>Projektid</strong> loetlevad su meeskonna projektid. Laienda üks, et jõuda selle <strong>Ülevaate</strong>, <strong>Tahvlite</strong>, <strong>Dokumentide</strong>, <strong>Töölaudade</strong>, <strong>Arhitektuuri</strong> ja <strong>Seadeteni</strong>.",
       "Loendi all olev <strong>Browse all projects</strong> avab lehe <strong>Kõik projektid</strong>. See näitab praeguse meeskonna avalikke projekte, sealhulgas neid, millega pole liitunud, ja projekte, kus oled. Kaitstud projekte, kus sa ei ole, ei näidata, kui sa ei ole organisatsiooni omanik või administraator.",
       "<strong>Uus projekt</strong>, loendi all, ja <strong>Loo uus</strong> → <strong>Projekt</strong> alustavad mõlemad uut.",
       "Telefonis kasuta projekti laiendatud vaadet jaotises <strong>Projektid</strong>, et valida selle jaotis; vaata <phone>Tahvlid ja projektid telefonis</phone>."
@@ -53,7 +53,7 @@
   "overview": {
     "title": "Ülevaade",
     "text": [
-      "<strong>Overview</strong> on projekti avaleht. Selle paanid avavad <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> ja <strong>Settings</strong>."
+      "<strong>Ülevaade</strong> on projekti esileht. Selle paanid avavad <strong>Tahvlid</strong>, <strong>Dokumendid</strong>, <strong>Töölauad</strong>, <strong>Arhitektuur</strong>, <strong>Kanalid</strong>, <strong>Inimesed</strong> ja <strong>Seaded</strong>."
     ]
   },
   "stalled": {
@@ -116,11 +116,12 @@
     ]
   },
   "docs": {
-    "title": "Dokumendid, vestlused ja armatuurlauad",
+    "title": "Dokumendid, vestlused, töölauad ja arhitektuur",
     "items": [
       "Vali projekti all külgribal või selle <strong>Overview</strong>-i paanilt <strong>Docs</strong>, et sirvida märkmeid, arvutustabeleid, faile ja kaustu. Nendega töötamiseks vaata <documents>Dokumendid</documents>.",
       "<strong>Kanalid</strong> ülevaates avab projekti kõige aktiivsema vestluse. Selle lisamiseks mine põhinavigatsioonis jaotisse <strong>Kanalid</strong>, ava projekti rea menüü ja vali <strong>Lisa kanal projekti</strong>.",
-      "<strong>Armatuurlauad</strong> näitab elavaid numbreid projekti ühendatud teenustest. Alusta tühjast <strong>Tühjast armatuurlaual</strong> või kirjelda, mida tahad, nupuga <strong>Küsi armatuurlaua kujundajalt</strong>; vaata <dashboards>Armatuurlauad</dashboards>."
+      "<strong>Armatuurlauad</strong> näitab elavaid numbreid projekti ühendatud teenustest. Alusta tühjast <strong>Tühjast armatuurlaual</strong> või kirjelda, mida tahad, nupuga <strong>Küsi armatuurlaua kujundajalt</strong>; vaata <dashboards>Armatuurlauad</dashboards>.",
+      "<strong>Arhitektuur</strong> laseb DeepTestil projekti koodi üle vaadata ja see, mida otsustad parandada, muutub piletiteks; vaata <deepTest>Vaata repositooriumi DeepTestiga üle</deepTest>."
     ]
   },
   "general": {

@@ -383,7 +383,7 @@
       "As apps para iPhone e Android têm ecrãs próprios para projetos e quadros."
     ],
     "items": [
-      "Escolher um projeto em <strong>Projetos</strong> abre o seu quadro num telemóvel, e a sua <strong>Visão geral</strong> num tablet. Os separadores no topo passam pelas secções do projeto, incluindo <strong>Visão geral</strong>, <strong>Quadros</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> e <strong>Definições</strong>.",
+      "Escolher um projeto em <strong>Projetos</strong> abre o quadro dele num telemóvel, e a <strong>Visão geral</strong> num tablet. Os separadores no topo passam entre as secções do projeto, incluindo <strong>Visão geral</strong>, <strong>Quadros</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Arquitetura</strong> e <strong>Definições</strong>.",
       "Quando um projeto tem mais de um quadro, os nomes ficam por cima dos tickets. Nas vistas de cartões e de linhas, escolha <strong>Todas</strong> ou o nome de uma coluna por baixo deles para restringir a lista a essa coluna.",
       "O botão de mais adiciona um ticket. No topo do quadro pode filtrá-lo, abrir <strong>Definições do quadro…</strong> e abrir um menu para sincronizar as fontes ligadas, arquivar os tickets concluídos, ver os membros do projeto e <strong>Novo quadro…</strong>. As entradas que aparecem dependem do quadro e do seu acesso.",
       "Um ticket abre como uma folha. Depois de editar o título ou a descrição, escolha <strong>Guardar</strong>.",

@@ -42,7 +42,7 @@
   },
   "welcome": {
     "lead": "DeepTest prüft Ihren Code auf Sicherheitsschwachstellen und zeigt zu jeder Schwachstelle den dazugehörigen Code.",
-    "how": "Sie verbinden ein Repository. Die KI-Modelle von DeepTest lesen es, und ein zweiter, unabhängiger KI-Prüfer hinterfragt die schwerwiegenden Befunde. Jeder Befund zeigt, was falsch ist, den dazugehörigen Code und wie er behoben wird. Sie können ihn in ein Ticket umwandeln. DeepTest verändert nie Ihren Code.",
+    "how": "Sie verbinden ein Repository. Die KI-Modelle von DeepTest lesen es, und ein zweiter, unabhängiger KI-Prüfer hinterfragt die schwerwiegenden Befunde. Jeder Befund zeigt, was falsch ist, und den dazugehörigen Code. Sie können ihn in ein Ticket umwandeln. DeepTest verändert nie Ihren Code.",
     "example": {
       "group": "So sieht eine Prüfung aus",
       "title": "Beispielbericht öffnen",
@@ -239,23 +239,19 @@
     "action": "Anfrage senden"
   },
   "review": {
-    "none": "Für {{repository}} ist noch keine Prüfung gelaufen.",
     "preparing": "{{repository}} wird geholt, und auf {{branch}} wird festgelegt, was geprüft wird.",
     "running": "{{branch}} bei {{commit}} wird seit {{when}} geprüft.",
     "paused": "Die Prüfung von {{branch}} bei {{commit}} ist pausiert. Setzen Sie sie fort, damit sie weiterläuft.",
     "finished": "Prüfung von {{branch}} bei {{commit}} am {{date}} abgeschlossen.",
-    "stillOpen_one": "{{open}} von {{count}} Befund ist noch offen.",
-    "stillOpen_other": "{{open}} von {{count}} Befunden sind noch offen.",
-    "allFixed": "Jeder Befund hat eine geprüfte Behebung.",
     "stuck": "Die Prüfung von {{branch}} bei {{commit}} ist am {{date}} stehen geblieben und braucht Sie.",
     "stopped": "Die Prüfung von {{branch}} bei {{commit}} wurde am {{date}} gestoppt.",
     "failed": "Die Prüfung von {{branch}} bei {{commit}} ist am {{date}} fehlgeschlagen.",
     "start": "Prüfung starten",
     "again": "Erneut prüfen",
     "stuckAccess": "DeepTest kann {{repository}} nicht mehr lesen: Der Zugriff wurde verweigert. Die Prüfung läuft von selbst weiter, sobald der Zugriff aktualisiert ist.",
-    "fixAccess": "Zugriff in den Einstellungen aktualisieren",
+    "fixAccess": "Zugriff aktualisieren",
     "tabs": {
-      "label": "Sicherheitsprüfung",
+      "label": "Prüfung",
       "findings": "Befunde",
       "checked": "Was geprüft wurde",
       "reviews": "Prüfungen",
@@ -263,11 +259,16 @@
     },
     "progress": "Erledigte Prüfungen",
     "progressCount": "{{done}} von {{total}}",
-    "runningNote": "Befunde erscheinen unten, sobald DeepTest sie bestätigt. Sie können diese Seite verlassen; die Prüfung läuft weiter.",
+    "runningNote": "Was DeepTest findet, erscheint fortlaufend unten. Sie können diese Seite verlassen; die Prüfung läuft weiter.",
     "launchTitle": "Prüfung für {{project}} starten",
     "launchAction_one": "1 Spur starten",
     "launchAction_other": "{{count}} Spuren parallel starten",
-    "startFailed": "Die Prüfung konnte nicht gestartet werden."
+    "startFailed": "Die Prüfung konnte nicht gestartet werden.",
+    "first": {
+      "title": "Noch keine Prüfung",
+      "text": "Starten Sie eine Prüfung, und DeepTest liest {{repository}} auf {{branch}}. Was es findet, steht hier."
+    },
+    "takes": "Die Prüfung eines großen Repositorys dauert Stunden. Sie müssen hier nicht warten."
   },
   "findings": {
     "label": "Befunde",
@@ -278,19 +279,19 @@
     "open": "{{title}} öffnen",
     "ticketPending": "Noch kein Ticket",
     "empty": {
-      "noneYet": {
-        "title": "Noch keine Prüfung",
-        "text": "Starten Sie eine Prüfung, und DeepTest liest {{repository}} auf {{branch}}. Was es findet, steht hier."
-      },
       "running": {
         "title": "Bisher nichts gefunden",
-        "text": "Die Prüfung läuft noch. Befunde erscheinen hier, sobald DeepTest sie bestätigt."
+        "text": "Die Prüfung läuft noch. Was DeepTest findet, erscheint hier fortlaufend."
       },
       "clean": {
         "title": "Nichts gefunden",
         "text": "DeepTest hat im geprüften Code keine Schwachstelle gefunden, die es belegen kann. Was geprüft wurde, zeigt, wie weit es gesucht hat und was es ausgelassen hat."
       }
-    }
+    },
+    "decision": "Entscheidung",
+    "ignoredBy": "Ignoriert von {{name}} am {{date}}",
+    "ignoredOn": "Ignoriert am {{date}}",
+    "confidenceValue": "Gewissheit: {{confidence}}"
   },
   "coverage": {
     "files": {
@@ -305,13 +306,13 @@
     },
     "rules": {
       "title": "Regeln",
-      "text": "Jede Regel wird an jeder Stelle geprüft, für die sie gilt. Ein Fehler wird zu einem Befund; mehrere Fehler an einer Stelle zählen als ein Befund.",
+      "text": "Eine Stelle ist ein Teil des Codes, der als Einheit geprüft wird. Jede Regel wird an jeder Stelle geprüft, für die sie gilt. Ein Fehler wird zu einem Befund; mehrere Fehler an einer Stelle zählen als ein Befund.",
       "rule": "Regel",
       "checked": "Geprüfte Stellen",
       "passed": "Bestanden",
       "problems": "Fehlgeschlagen",
-      "undecided": "Unentschieden",
-      "narrow": "{{checked}} Stellen geprüft · {{passed}} bestanden · {{problems}} fehlgeschlagen · {{undecided}} unentschieden"
+      "undecided": "Unklar",
+      "narrow": "{{checked}} Stellen geprüft · {{passed}} bestanden · {{problems}} fehlgeschlagen · {{undecided}} unklar"
     },
     "limits": {
       "title": "Was diese Prüfung nicht sagen kann"
@@ -330,7 +331,11 @@
       "title": "Noch keine Prüfungen",
       "text": "Jede Prüfung dieses Repositorys steht hier."
     },
-    "tracks": "Spuren"
+    "tracks": "Spuren",
+    "older": "Das sind die Befunde der Prüfung, die am {{date}} gestartet wurde, nicht der neuesten.",
+    "showLatest": "Neueste Prüfung anzeigen",
+    "shown": "Jetzt angezeigt",
+    "show": "Prüfung anzeigen, gestartet am {{date}}"
   },
   "finding": {
     "lines": "Zeilen {{from}}–{{to}}",
@@ -379,7 +384,8 @@
       "none": "Befunde unterhalb von Hoch werden nicht an einen zweiten Prüfer geschickt.",
       "agreed": "Ein zweiter Prüfer, der unabhängig arbeitet, kam zum selben Schluss.",
       "lowered": "Ein zweiter Prüfer hat dies von {{from}} auf {{to}} herabgestuft."
-    }
+    },
+    "createTicket": "Ticket erstellen"
   },
   "example": {
     "title": "Beispiel: {{name}}",
@@ -434,24 +440,28 @@
     },
     "progress": {
       "title": "Während eine Prüfung läuft",
-      "body": "Die Prüfung eines großen Repositorys kann Stunden dauern. Befunde erscheinen, sobald sie bestätigt sind. Um einen beheben zu lassen, öffnen Sie ihn und wählen Sie Ticket. Sie müssen die Seite nicht geöffnet lassen."
-    }
-  },
-  "preview": {
-    "notice": "Das ist eine Vorschau mit Beispieldaten. Hier wird keine Identität geprüft, keine Unterschrift gespeichert und kein Repository gelesen.",
-    "show": "Anzeigen",
-    "scenes": {
-      "first": "Erster Besuch",
-      "refused": "Identitätsprüfung abgelehnt",
-      "verified": "Identität bestätigt, Vereinbarung nicht unterzeichnet",
-      "asked": "Jemand wurde um die Unterschrift gebeten",
-      "colleague": "Zu einem Projekt hinzugefügt, Identität nicht bestätigt",
-      "ready": "Zugriff vollständig, noch kein Projekt",
-      "working": "Zugriff vollständig, mit Projekten"
+      "body": "Die Prüfung eines großen Repositorys kann Stunden dauern. Was sie findet, erscheint fortlaufend, und Sie können sofort Tickets erstellen. Sie müssen die Seite nicht geöffnet lassen."
     },
-    "stops": {
-      "title": "Hier endet die Vorschau",
-      "text": "Die Beispielprojekte haben kein Board, keine Mitglieder und keine Einstellungen. Ein echtes Sicherheitsprojekt hat sie wie jedes andere Projekt."
+    "architecture": {
+      "what": {
+        "title": "Was eine Architekturprüfung tut",
+        "body": "Die KI von DeepTest liest das Repository des Projekts bei einem Commit und prüft anhand einer Reihe von Regeln, wie die Software aufgebaut ist. Sie meldet, was den Code schwer änderbar macht oder wahrscheinlich brechen lässt, mit dem Code hinter jedem Befund. Ein zweiter, unabhängiger KI-Prüfer hinterfragt die schwerwiegenden Befunde."
+      },
+      "decide": {
+        "title": "Über Befunde entscheiden",
+        "body": "Jeder Befund beginnt unter Zu entscheiden. Erstellen Sie ein Ticket, dann landet die Arbeit auf dem Board des Projekts. Ignorieren Sie ihn, bleibt er außen vor, auch in späteren Prüfungen, bis Sie Ignorieren beenden wählen."
+      },
+      "who": {
+        "title": "Wer sehen und entscheiden kann",
+        "body": "Alle, die das Projekt öffnen können, sehen seine Prüfungen. Wer das Projekt ändern kann, kann eine Prüfung starten und über ihre Befunde entscheiden. Wenn nur wenige Personen die Befunde sehen sollen, starten Sie unter Dev › DeepTest ein Sicherheitsprojekt und prüfen dort die Architektur."
+      },
+      "severity": {
+        "critical": "Das ganze System kann Daten verlieren oder vermischen, oder es lässt Personen tun, was sie nicht dürfen. Jetzt neu gestalten.",
+        "high": "Es reicht über große Teile des Systems hinaus oder bricht, was seine Teile voneinander trennt. Die Behebung braucht einen Plan.",
+        "medium": "Es verbindet Teile des Codes miteinander, sodass jede Änderung dort mehr kostet.",
+        "low": "Es macht einen Teil des Codes schwerer zu ändern.",
+        "title": "Schweregrad von Architekturbefunden"
+      }
     }
   },
   "tracks": {
@@ -488,7 +498,12 @@
       "pause": "Pausieren",
       "resume": "Fortsetzen",
       "retry": "Wiederholen",
-      "cancel": "Abbrechen"
+      "cancel": "Stoppen"
+    },
+    "stop": {
+      "title": "Diese Prüfung stoppen?",
+      "trackTitle": "{{track}} stoppen?",
+      "text": "Was bisher gefunden wurde, bleibt erhalten. Eine gestoppte Prüfung lässt sich nicht fortsetzen; Sie würden eine neue starten."
     },
     "reason": {
       "noRules": "Decepticon braucht ein Ziel und Einsatzregeln, die in DeepTest genehmigt sind. Versuchen Sie es danach erneut.",
@@ -497,8 +512,6 @@
     }
   },
   "live": {
-    "connected": "Live",
-    "reconnecting": "Verbindet neu",
     "announcementsTitle_one": "1 neuer Befund live gemeldet",
     "announcementsTitle_other": "{{count}} neue Befunde live gemeldet",
     "clear": "Leeren",
@@ -510,15 +523,11 @@
     "allTracks": "Alle Spuren",
     "format": "Format",
     "status": "Status",
-    "size": "Größe",
-    "created": "Erstellt",
-    "actions": "Aktionen",
     "generate": "Bericht erstellen",
     "view": "Ansehen",
     "download": "Herunterladen",
     "close": "Schließen",
     "loading": "Bericht wird geladen…",
-    "pdfInlineNote": "PDF-Berichte können hier nicht direkt angezeigt werden. Nutzen Sie Herunterladen.",
     "generateFailed": "Bericht konnte nicht angefordert werden.",
     "previewFailed": "Bericht konnte nicht geladen werden.",
     "downloadFailed": "Bericht konnte nicht heruntergeladen werden.",
@@ -530,7 +539,141 @@
     },
     "empty": {
       "title": "Noch keine Berichte",
-      "text": "HTML- und JSON-Berichte werden nach Abschluss jeder Spur automatisch erstellt, oder Sie erstellen oben einen."
+      "text": "Wählen Sie ein Format und drücken Sie Bericht erstellen. Die Datei erscheint hier zum Herunterladen."
     }
+  },
+  "architecture": {
+    "title": "Architektur",
+    "launchTitle": "Architektur von {{project}} prüfen",
+    "first": {
+      "title": "Herausfinden, wo der Code dieses Projekts schwach ist",
+      "text": "DeepTest liest das Repository des Projekts und prüft, wie die Software aufgebaut ist: was wovon abhängt, wer die Daten besitzt, was passiert, wenn etwas ausfällt. Sie entscheiden, welche Befunde auf dem Board zu Tickets werden.",
+      "readOnly": "Die Architektur dieses Projekts wurde noch nicht geprüft. Wer das Projekt ändern kann, kann hier eine Prüfung starten."
+    },
+    "seen": "Alle, die dieses Projekt öffnen können, sehen, was die Prüfung findet, und das kann auch Sicherheitsschwächen einschließen.",
+    "private": "Nur für wenige Personen? Sicherheitsprojekt starten"
+  },
+  "triage": {
+    "lists": {
+      "label": "Welche Befunde angezeigt werden",
+      "new": "Zu entscheiden",
+      "ticket": "Mit Ticket",
+      "ignored": "Ignoriert",
+      "all": "Alle"
+    },
+    "search": "Befunde suchen",
+    "allSeverities": "Alle Schweregrade",
+    "groupBy": "Befunde gruppieren",
+    "groupedBy": {
+      "none": "Nicht gruppiert",
+      "severity": "Nach Schweregrad gruppiert",
+      "rule": "Nach Regel gruppiert",
+      "area": "Nach Ordner gruppiert"
+    },
+    "by": {
+      "severity": "Schweregrad",
+      "rule": "Regel",
+      "area": "Ordner",
+      "review": "Prüfung"
+    },
+    "noRule": "Keine Regel",
+    "noArea": "Nicht an einer Stelle",
+    "trackGroup": "{{track}}: {{group}}",
+    "allGroups": "Alle Gruppen",
+    "groupsLabel": "Befundgruppen",
+    "selection": "Auswählen",
+    "select": "{{title}} auswählen",
+    "selectAll_one": "Den {{count}} Befund in dieser Liste auswählen",
+    "selectAll_other": "Alle {{count}} Befunde in dieser Liste auswählen",
+    "selected_one": "{{count}} Befund ausgewählt",
+    "selected_other": "{{count}} Befunde ausgewählt",
+    "undecided_one": "{{count}} Befund zu entscheiden",
+    "undecided_other": "{{count}} Befunde zu entscheiden",
+    "createAll_one": "Dafür ein Ticket erstellen",
+    "createAll_other": "Tickets für alle {{count}} erstellen",
+    "createSelected_one": "{{count}} Ticket erstellen",
+    "createSelected_other": "{{count}} Tickets erstellen",
+    "ignore": "Ignorieren",
+    "restore": "Ignorieren beenden",
+    "clear": "Auswahl aufheben",
+    "noneMatch": "Keine Befunde passen.",
+    "empty": {
+      "new": {
+        "title": "Nichts mehr zu entscheiden",
+        "text": "Jeder Befund hat ein Ticket oder ist ignoriert."
+      },
+      "ticket": {
+        "title": "Noch keine Tickets",
+        "text": "Befunde, für die Sie Tickets erstellen, stehen hier."
+      },
+      "ignored": {
+        "title": "Nichts ignoriert",
+        "text": "Befunde, die Sie ignorieren, stehen hier. Die nächste Prüfung fragt nicht erneut nach ihnen."
+      }
+    },
+    "ignored_one": "{{count}} Befund ignoriert",
+    "ignored_other": "{{count}} Befunde ignoriert",
+    "restored_one": "{{count}} Befund ist wieder unter Zu entscheiden",
+    "restored_other": "{{count}} Befunde sind wieder unter Zu entscheiden",
+    "undo": "Rückgängig",
+    "hint": "Haken Sie Befunde an, um für einige Tickets zu erstellen oder sie zu ignorieren.",
+    "restoreHint": "Haken Sie Befunde an, um das Ignorieren zu beenden."
+  },
+  "import": {
+    "title_one": "{{count}} Ticket erstellen",
+    "title_other": "{{count}} Tickets erstellen",
+    "what": "Was ein Ticket bekommt",
+    "text": "Jeder Befund wird zu einem Ticket, das sagt, was falsch ist und wo im Code.",
+    "epics": "Epics",
+    "by": {
+      "severity": "Eins für jeden Schweregrad",
+      "rule": "Eins für jede Regel",
+      "area": "Eins für jeden Ordner",
+      "review": "Eins für die ganze Prüfung",
+      "none": "Keine Epics"
+    },
+    "epicCount_one": "Die Tickets kommen in {{count}} Epic:",
+    "epicCount_other": "Die Tickets kommen in {{count}} Epics:",
+    "ticketCount_one": "{{count}} Ticket",
+    "ticketCount_other": "{{count}} Tickets",
+    "moreEpics_one": "und {{count}} weiteres",
+    "moreEpics_other": "und {{count}} weitere",
+    "noEpics": "Die Tickets landen direkt auf dem Board.",
+    "board": "Board",
+    "noBoard": "Dieses Projekt hat kein Board, das neue Tickets annimmt. Erstellen Sie eins unter Einstellungen des Projekts, unter Boards.",
+    "progress": "{{done}} von {{total}} Tickets erstellt",
+    "failed": "Die Tickets konnten nicht erstellt werden.",
+    "carryOn": "Den Rest erstellen",
+    "close": "Schließen",
+    "openBoard": "Board öffnen",
+    "doneTitle_one": "{{count}} Ticket erstellt",
+    "doneTitle_other": "{{count}} Tickets erstellt",
+    "doneInEpics_one": "Auf dem Board des Projekts, in {{count}} Epic.",
+    "doneInEpics_other": "Auf dem Board des Projekts, in {{count}} Epics.",
+    "doneText": "Auf dem Board des Projekts.",
+    "reviewEpic": "{{track}}: was die Prüfung gefunden hat"
+  },
+  "inference": {
+    "label": "Wo die KI läuft",
+    "later": "{{what}} Noch nicht verfügbar.",
+    "external": {
+      "label": "Externe KI-Verarbeitung",
+      "text": "Ihr Code wird an KI-Anbieter außerhalb von Nessie gesendet."
+    },
+    "nessie": {
+      "label": "KI-Verarbeitung durch Nessie",
+      "text": "Ihr Code bleibt auf den eigenen Rechnern von Nessie."
+    }
+  },
+  "repository": {
+    "title": "Repository",
+    "change": "Ändern",
+    "tokenKept": "Lassen Sie das Token leer, um das bereits gespeicherte zu behalten.",
+    "tokenOptional": "Ein öffentliches Repository braucht kein Token.",
+    "allowed": "Meine Organisation besitzt diesen Code oder hat die schriftliche Erlaubnis des Eigentümers, ihn zu prüfen.",
+    "editTitle": "Zu prüfendes Repository",
+    "editText": "DeepTest liest das Repository nur. Eine Prüfung, die wegen verweigertem Zugriff angehalten wurde, läuft nach dem Speichern von selbst weiter.",
+    "save": "Speichern",
+    "saveFailed": "Das Repository wurde nicht gespeichert."
   }
 }

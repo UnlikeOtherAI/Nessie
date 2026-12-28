@@ -8,7 +8,7 @@
   "where": {
     "title": "찾는 곳",
     "items": [
-      "기본 탐색의 <strong>프로젝트</strong>에는 팀의 프로젝트가 나열됩니다. 하나를 펼치면 <strong>개요</strong>, <strong>보드</strong>, <strong>문서</strong>, <strong>대시보드</strong>, <strong>설정</strong>으로 갈 수 있습니다.",
+      "주 탐색 메뉴의 <strong>프로젝트</strong>에는 팀의 프로젝트가 나열됩니다. 하나를 펼치면 <strong>개요</strong>, <strong>보드</strong>, <strong>문서</strong>, <strong>대시보드</strong>, <strong>아키텍처</strong>, <strong>설정</strong>으로 갈 수 있습니다.",
       "목록 아래의 <strong>모든 프로젝트 찾아보기</strong>를 누르면 <strong>모든 프로젝트</strong> 페이지가 열립니다. 여러분이 참여하지 않은 것을 포함해, 현재 팀의 공개 프로젝트와 여러분이 속한 프로젝트를 보여 줍니다. 여러분이 속하지 않은 보호된 프로젝트는 조직 소유자나 관리자가 아닌 한 나타나지 않습니다.",
       "목록 아래의 <strong>새 프로젝트</strong>와 <strong>새로 만들기</strong> → <strong>프로젝트</strong> 모두 새 프로젝트를 시작합니다.",
       "휴대폰에서는 <strong>프로젝트</strong>에서 펼친 프로젝트를 써서 섹션을 고르세요. <phone>휴대폰에서 보드와 프로젝트 쓰기</phone>를 참고하세요."
@@ -53,7 +53,7 @@
   "overview": {
     "title": "개요",
     "text": [
-      "<strong>개요</strong>는 프로젝트의 첫 페이지입니다. 타일에서 <strong>보드</strong>, <strong>문서</strong>, <strong>대시보드</strong>, <strong>채널</strong>, <strong>사람</strong> 및 <strong>설정</strong>을 엽니다."
+      "<strong>개요</strong>는 프로젝트의 첫 화면입니다. 그 타일은 <strong>보드</strong>, <strong>문서</strong>, <strong>대시보드</strong>, <strong>아키텍처</strong>, <strong>채널</strong>, <strong>사람</strong>, <strong>설정</strong>을 엽니다."
     ]
   },
   "stalled": {
@@ -116,11 +116,12 @@
     ]
   },
   "docs": {
-    "title": "문서, 대화, 대시보드",
+    "title": "문서, 대화, 대시보드, 아키텍처",
     "items": [
       "사이드바의 프로젝트 아래 또는 <strong>개요</strong> 타일에서 <strong>문서</strong>를 선택해 메모, 스프레드시트, 파일 및 폴더를 찾아보세요. 작업 방법은 <documents>문서</documents>를 참조하세요.",
       "개요의 <strong>채널</strong>은 프로젝트에서 가장 활발한 대화를 엽니다. 채널을 추가하려면 기본 탐색의 <strong>채널</strong>로 가서 프로젝트 행의 메뉴를 열고 <strong>프로젝트에 채널 추가</strong>를 선택하세요.",
-      "<strong>대시보드</strong>에는 프로젝트가 연결한 서비스의 실시간 수치가 표시됩니다. <strong>빈 대시보드</strong>에서 시작하거나, <strong>대시보드 설계자에게 묻기</strong>로 원하는 것을 설명하세요. <dashboards>대시보드</dashboards>를 참고하세요."
+      "<strong>대시보드</strong>에는 프로젝트가 연결한 서비스의 실시간 수치가 표시됩니다. <strong>빈 대시보드</strong>에서 시작하거나, <strong>대시보드 설계자에게 묻기</strong>로 원하는 것을 설명하세요. <dashboards>대시보드</dashboards>를 참고하세요.",
+      "<strong>아키텍처</strong>에서는 DeepTest가 프로젝트의 코드를 검토하고, 여러분이 고치기로 고른 것을 티켓으로 바꿉니다. <deepTest>DeepTest로 저장소 검토하기</deepTest>를 참고하세요."
     ]
   },
   "general": {

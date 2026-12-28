@@ -280,8 +280,8 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Nyissa meg a <strong>Dev → DeepTest</strong> részt, ha egy tárolóban lévő kódot biztonsági hibákra szeretne átnézetni. Az első átvizsgálás előtt igazolnia kell a személyazonosságát, a szervezete pedig el kell fogadja a DeepTest szerződést.",
-    "access": "A <deepTest>Biztonsági átvizsgálás futtatása egy tárolóban</deepTest> című rész leírja minden lépést, megmutatja, hogyan olvassa a megállapításokat, és azt is, ki láthatja őket."
+    "preview": "Nyissa meg a <strong>Dev → DeepTest</strong> menüpontot, és nézesse át egy tárolóhely kódját biztonsági gyengeségek szempontjából. Az első biztonsági átnézés előtt ellenőrizze személyazonosságát, a szervezete pedig írja alá a DeepTest-megállapodást. Az architektúra-átnézéshez egyik sem kell, az bármely projektben fut, az <strong>Architektúra</strong> alatt.",
+    "access": "A <deepTest>Átnézés egy tárolóhellyel a DeepTesttel</deepTest> című oldal elmagyarázza az egyes lépéseket, a megállapítások olvasását és azt, kik láthatják őket."
   },
   "dashboard": {
     "title": "Egy számítógép terhelésének és fiókkvótáinak figyelése",

@@ -424,9 +424,9 @@
       "summary": "Sitzungen, Zugriffsschlüssel und gekoppelte Programme verwalten, das Protokoll prüfen und die Freigabe von Dokumenten per Link steuern."
     },
     "deepTestGuide": {
-      "navLabel": "DeepTest-Sicherheitsprüfungen",
-      "title": "Eine Sicherheitsprüfung eines Repositorys durchführen",
-      "summary": "Ihre Identität bestätigen, die Vereinbarung unterschreiben, DeepTest ein Repository prüfen lassen und lesen, was es findet."
+      "navLabel": "DeepTest-Codeprüfungen",
+      "title": "Ein Repository mit DeepTest prüfen",
+      "summary": "Lassen Sie DeepTest die Architektur oder Sicherheit eines Repositorys prüfen, entscheiden Sie, was behoben werden soll, und machen Sie aus den Befunden Tickets."
     },
     "desktopAppGuide": {
       "navLabel": "Desktop-App",

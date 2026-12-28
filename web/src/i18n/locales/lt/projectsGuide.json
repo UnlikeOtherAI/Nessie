@@ -8,7 +8,7 @@
   "where": {
     "title": "Kur juos rasti",
     "items": [
-      "<strong>Projektai</strong> pagrindinėje navigacijoje išvardija jūsų komandos projektus. Išskleiskite vieną, kad pasiektumėte jo <strong>Apžvalgą</strong>, <strong>Lentas</strong>, <strong>Docs</strong>, <strong>Skydelius</strong> ir <strong>Nustatymus</strong>.",
+      "<strong>Projektai</strong> pagrindinėje navigacijoje išvardija jūsų komandos projektus. Išskleiskite vieną, kad pasiektumėte jo <strong>Apžvalga</strong>, <strong>Lentos</strong>, <strong>Docs</strong>, <strong>Skydeliai</strong>, <strong>Architektūra</strong> ir <strong>Nustatymai</strong>.",
       "<strong>Naršyti visus projektus</strong>, esantis sąrašo apačioje, atveria puslapį <strong>Visi projektai</strong>. Jame rodomi dabartinės komandos vieši projektai, įskaitant tuos, prie kurių neprisijungėte, ir projektai, kuriuose esate. Apsaugoti projektai, kuriuose nesate, nerodomi, nebent esate organizacijos savininkas ar administratorius.",
       "<strong>Naujas projektas</strong>, sąrašo apačioje, ir <strong>Kurti naują</strong> → <strong>Projektas</strong> pradeda naują.",
       "Telefone naudokite išplėstą projektą skiltyje <strong>Projektai</strong>, kad pasirinktumėte jo skyrių. Žr. <phone>Lentos ir projektai telefone</phone>."
@@ -53,7 +53,7 @@
   "overview": {
     "title": "Apžvalga",
     "text": [
-      "<strong>Apžvalga</strong> yra projekto pradinis puslapis. Jo plytelės atidaro <strong>Lentas</strong>, <strong>Docs</strong>, <strong>Skydelius</strong>, <strong>Kanalus</strong>, <strong>Žmones</strong> ir <strong>Nustatymus</strong>."
+      "<strong>Apžvalga</strong> yra projekto pirmasis puslapis. Jo plytelės atveria <strong>Lentos</strong>, <strong>Docs</strong>, <strong>Skydeliai</strong>, <strong>Architektūra</strong>, <strong>Kanalai</strong>, <strong>Žmonės</strong> ir <strong>Nustatymai</strong>."
     ]
   },
   "stalled": {
@@ -116,11 +116,12 @@
     ]
   },
   "docs": {
-    "title": "Dokumentai, pokalbiai ir skydeliai",
+    "title": "Dokumentai, pokalbiai, skydeliai ir architektūra",
     "items": [
       "Šoninėje juostoje arba projekto <strong>Apžvalgos</strong> plytelėje pasirinkite po projektu esančią skiltį <strong>Docs</strong>, kad naršytumėte jo pastabas, spreadsheets, failus ir aplankus. Darbą su jais žr. <documents>Dokumentai</documents>.",
       "<strong>Kanalai</strong> apžvalgoje atveria užimčiausią projekto pokalbį. Norėdami pridėti vieną, eikite į <strong>Kanalai</strong> pagrindinėje navigacijoje, atidarykite meniu projekto eilutėje ir pasirinkite <strong>Pridėti kanalą prie projekto</strong>.",
-      "<strong>Skydeliai</strong> rodo gyvus skaičius iš paslaugų, kurias prijungia projektas. Pradėkite nuo <strong>Tuščio skydelio</strong> arba aprašykite, ko norite, su <strong>Klausti Skydelių kūrėjo</strong>; žr. <dashboards>Skydeliai</dashboards>."
+      "<strong>Skydeliai</strong> rodo gyvus skaičius iš paslaugų, kurias prijungia projektas. Pradėkite nuo <strong>Tuščio skydelio</strong> arba aprašykite, ko norite, su <strong>Klausti Skydelių kūrėjo</strong>; žr. <dashboards>Skydeliai</dashboards>.",
+      "<strong>Architektūra</strong> leidžia DeepTest peržiūrėti projekto kodą, o tai, ką nusprendžiate taisyti, paverčia užduotimis; žr. <deepTest>Saugyklos peržiūra su DeepTest</deepTest>."
     ]
   },
   "general": {

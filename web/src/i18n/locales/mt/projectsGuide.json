@@ -8,7 +8,7 @@
   "where": {
     "title": "Fejn issibhom",
     "items": [
-      "<strong>Proġetti</strong> fin-navigazzjoni ewlenija jelenka l-proġetti tat-tim tiegħek. Espandi wieħed biex tasal għall-<strong>Ħarsa ġenerali</strong>, <strong>Bordijiet</strong>, <strong>Dokumenti</strong>, <strong>Dashboards</strong> u <strong>Impostazzjonijiet</strong> tiegħu.",
+      "<strong>Proġetti</strong> fin-navigazzjoni ewlenija jelenka l-proġetti tat-tim tiegħek. Espandi wieħed biex tasal għall-<strong>Ħarsa ġenerali</strong>, <strong>Bordijiet</strong>, <strong>Dokumenti</strong>, <strong>Dashboards</strong>, <strong>Arkitettura</strong> u <strong>Impostazzjonijiet</strong> tiegħu.",
       "<strong>Ibbrawżja l-proġetti kollha</strong>, taħt il-lista, tiftaħ il-paġna <strong>Il-proġetti kollha</strong>. Turi l-proġetti pubbliċi tat-tim tiegħek attwali, inklużi dawk li ma ngħaqadtx magħhom, u l-proġetti li inti fihom. Proġetti protetti li m’intix fihom ma jidhrux, sakemm ma tkunx sid jew amministratur tal-organizzazzjoni.",
       "<strong>Proġett ġdid</strong>, taħt il-lista, u <strong>Oħloq ġdid</strong> → <strong>Proġett</strong> it-tnejn jibdew wieħed ġdid.",
       "Fuq it-telefon, uża l-proġett espanż f’<strong>Proġetti</strong> biex tagħżel is-sezzjoni tiegħu; ara <phone>Bordijiet u proġetti fuq it-telefon</phone>."
@@ -53,7 +53,7 @@
   "overview": {
     "title": "L-overview",
     "text": [
-      "<strong>Ħarsa ġenerali</strong> hija l-paġna ta’ quddiem tal-proġett. Il-madum tagħha jiftaħ <strong>Bordijiet</strong>, <strong>Dokumenti</strong>, <strong>Dashboards</strong>, <strong>Kanali</strong>, <strong>Nies</strong> u <strong>Settings</strong>."
+      "<strong>Ħarsa ġenerali</strong> hija l-paġna ewlenija tal-proġett. Il-pjastri tagħha jiftħu <strong>Bordijiet</strong>, <strong>Dokumenti</strong>, <strong>Dashboards</strong>, <strong>Arkitettura</strong>, <strong>Kanali</strong>, <strong>Persuni</strong> u <strong>Impostazzjonijiet</strong>."
     ]
   },
   "stalled": {
@@ -116,11 +116,12 @@
     ]
   },
   "docs": {
-    "title": "Dokumenti, konversazzjonijiet u dashboards",
+    "title": "Dokumenti, konverżazzjonijiet, dashboards u arkitettura",
     "items": [
       "Agħżel <strong>Dokumenti</strong> taħt il-proġett fis-sidebar jew mill-madum <strong>Ħarsa ġenerali</strong> tiegħu biex tibbrawżja n-noti, l-ispreadsheets, il-fajls u l-folders tiegħu. Ara <documents>Dokumenti</documents> biex taħdem magħhom.",
       "<strong>Kanali</strong> fuq l-overview jiftaħ l-iktar konversazzjoni attiva tal-proġett. Biex iżid waħda, mur għal <strong>Kanali</strong> fin-navigazzjoni ewlenija, iftaħ il-menu fuq ir-ringiela tal-proġett u agħżel <strong>Żid kanal mal-proġett</strong>.",
-      "<strong>Dashboards</strong> juri numri ħajjin mis-servizzi li l-proġett jikkonnettja. Ibda wieħed minn <strong>Dashboard vojt</strong>, jew iddeskrivi x’tixtieq b’<strong>Staqsi lid-Disinjatur tad-dashboards</strong>; ara <dashboards>Dashboards</dashboards>."
+      "<strong>Dashboards</strong> juri numri ħajjin mis-servizzi li l-proġett jikkonnettja. Ibda wieħed minn <strong>Dashboard vojt</strong>, jew iddeskrivi x’tixtieq b’<strong>Staqsi lid-Disinjatur tad-dashboards</strong>; ara <dashboards>Dashboards</dashboards>.",
+      "<strong>Arkitettura</strong> tgħamel lil DeepTest jirrevedi l-kodiċi tal-proġett u jbiddel dak li tagħżel li jiġi ffissat f’tikketti; ara <deepTest>Irrevedi repożitorju b’DeepTest</deepTest>."
     ]
   },
   "general": {

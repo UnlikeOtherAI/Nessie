@@ -8,7 +8,7 @@
   "where": {
     "title": "Dónde encontrarlos",
     "items": [
-      "<strong>Proyectos</strong> en la navegación principal enumera los proyectos de tu equipo. Despliega uno para llegar a su <strong>Vista general</strong>, <strong>Tableros</strong>, <strong>Documentos</strong>, <strong>Paneles</strong> y <strong>Ajustes</strong>.",
+      "<strong>Proyectos</strong> en la navegación principal muestra los proyectos de tu equipo. Despliega uno para llegar a su <strong>Resumen</strong>, <strong>Tableros</strong>, <strong>Documentos</strong>, <strong>Paneles</strong>, <strong>Arquitectura</strong> y <strong>Ajustes</strong>.",
       "<strong>Explorar todos los proyectos</strong>, debajo de la lista, abre la página <strong>Todos los proyectos</strong>. Muestra los proyectos públicos de tu equipo actual, incluidos los que no te has unido, y los proyectos en los que estás. Los proyectos protegidos en los que no estás no aparecen, salvo que seas propietario o administrador de la organización.",
       "<strong>Nuevo proyecto</strong>, debajo de la lista, y <strong>Crear nuevo</strong> → <strong>Proyecto</strong> inician uno nuevo.",
       "En un teléfono, usa el proyecto desplegado en <strong>Proyectos</strong> para elegir su sección; consulta <phone>Tableros y proyectos en un teléfono</phone>."
@@ -53,7 +53,7 @@
   "overview": {
     "title": "La vista general",
     "text": [
-      "<strong>Descripción general</strong> es la página principal del proyecto. Sus mosaicos abren <strong>Tableros</strong>, <strong>Documentos</strong>, <strong>Paneles</strong>, <strong>Canales</strong>, <strong>Personas</strong> y <strong>Configuración</strong>."
+      "El <strong>Resumen</strong> es la portada del proyecto. Sus mosaicos abren <strong>Tableros</strong>, <strong>Documentos</strong>, <strong>Paneles</strong>, <strong>Arquitectura</strong>, <strong>Canales</strong>, <strong>Personas</strong> y <strong>Ajustes</strong>."
     ]
   },
   "stalled": {
@@ -116,11 +116,12 @@
     ]
   },
   "docs": {
-    "title": "Documentos, conversaciones y paneles",
+    "title": "Documentos, conversaciones, paneles y arquitectura",
     "items": [
       "Elige <strong>Documentos</strong> debajo del proyecto en la barra lateral o en su mosaico de <strong>Descripción general</strong> para explorar sus notas, hojas de cálculo, archivos y carpetas. Consulta <documents>Documentos</documents> para saber cómo trabajar con ellos.",
       "<strong>Canales</strong> en la vista general abre la conversación más activa del proyecto. Para añadir una, ve a <strong>Canales</strong> en la navegación principal, abre el menú de la fila del proyecto y elige <strong>Añadir canal al proyecto</strong>.",
-      "<strong>Paneles</strong> muestra cifras en directo de los servicios que conecta el proyecto. Empieza uno desde un <strong>Panel en blanco</strong>, o describe lo que quieres con <strong>Pedir al Diseñador de paneles</strong>; consulta <dashboards>Paneles</dashboards>."
+      "<strong>Paneles</strong> muestra cifras en directo de los servicios que conecta el proyecto. Empieza uno desde un <strong>Panel en blanco</strong>, o describe lo que quieres con <strong>Pedir al Diseñador de paneles</strong>; consulta <dashboards>Paneles</dashboards>.",
+      "<strong>Arquitectura</strong> hace que DeepTest revise el código del proyecto, y lo que decidas corregir se convierte en tickets; consulta <deepTest>Revisar un repositorio con DeepTest</deepTest>."
     ]
   },
   "general": {

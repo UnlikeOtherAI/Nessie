@@ -28,6 +28,10 @@ export const defaultTrackPickerValue = (
   tracks: tracks.length ? [...tracks] : ['security'],
 })
 
+/** Whether these can be sent: at least one track, and what "changed since" means when only changes are read. */
+export const trackPickerReady = (value: TrackPickerValue): boolean =>
+  value.tracks.length > 0 && (value.scopeMode === 'full' || value.changedSince.trim().length > 0)
+
 export const toReviewLaunchConfig = (value: TrackPickerValue) => {
   const hasDecepticon = value.tracks.includes('decepticon')
   const decepticon = hasDecepticon
@@ -45,6 +49,32 @@ export const toReviewLaunchConfig = (value: TrackPickerValue) => {
       ? { scope: { changedSince: value.changedSince.trim() } }
       : {}),
   }
+}
+
+/** Whether a review reads all of the code or only what changed since a commit or branch. */
+export const ScopePicker = ({ disabled = false, onChange, value }: {
+  disabled?: boolean
+  onChange: (next: TrackPickerValue) => void
+  value: TrackPickerValue
+}) => {
+  const { t } = useTranslation('deepTest')
+  return (
+    <div className="grid gap-3 sm:grid-cols-2" data-testid="deep-test-scope">
+      <FormField label={t('tracks.scopeMode')}>
+        <Select disabled={disabled} onChange={(e) => onChange({ ...value, scopeMode: e.target.value as 'full' | 'partial' })}
+          value={value.scopeMode}>
+          <option value="full">{t('tracks.scopeFull')}</option>
+          <option value="partial">{t('tracks.scopePartial')}</option>
+        </Select>
+      </FormField>
+      {value.scopeMode === 'partial' ? (
+        <FormField label={t('tracks.changedSince')} required>
+          <Input disabled={disabled} mono onChange={(e) => onChange({ ...value, changedSince: e.target.value })}
+            value={value.changedSince} />
+        </FormField>
+      ) : null}
+    </div>
+  )
 }
 
 export const TrackPicker = ({
@@ -146,28 +176,7 @@ export const TrackPicker = ({
         </div>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        <FormField label={t('tracks.scopeMode')}>
-          <Select
-            disabled={disabled}
-            onChange={(e) => onChange({ ...value, scopeMode: e.target.value as 'full' | 'partial' })}
-            value={value.scopeMode}
-          >
-            <option value="full">{t('tracks.scopeFull')}</option>
-            <option value="partial">{t('tracks.scopePartial')}</option>
-          </Select>
-        </FormField>
-        {value.scopeMode === 'partial' ? (
-          <FormField label={t('tracks.changedSince')} required>
-            <Input
-              disabled={disabled}
-              mono
-              onChange={(e) => onChange({ ...value, changedSince: e.target.value })}
-              value={value.changedSince}
-            />
-          </FormField>
-        ) : null}
-      </div>
+      <ScopePicker disabled={disabled} onChange={onChange} value={value} />
     </div>
   )
 }

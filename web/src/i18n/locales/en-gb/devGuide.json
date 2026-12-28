@@ -280,8 +280,8 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Open <strong>Dev → DeepTest</strong> to have the code in a repository reviewed for security weaknesses. Before your first review you verify your identity and your organisation signs the DeepTest agreement.",
-    "access": "<deepTest>Run a security review of a repository</deepTest> explains each step, how to read the findings and who can see them."
+    "preview": "Open <strong>Dev → DeepTest</strong> to have the code in a repository reviewed for security weaknesses. Before your first security review you verify your identity and your organisation signs the DeepTest agreement. An architecture review needs neither and runs in any project, under <strong>Architecture</strong>.",
+    "access": "<deepTest>Review a repository with DeepTest</deepTest> explains each step, how to read the findings and who can see them."
   },
   "dashboard": {
     "title": "Watch a computer’s load and account quotas",

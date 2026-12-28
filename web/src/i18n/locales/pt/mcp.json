@@ -381,8 +381,8 @@
       "htmlEdit": "Para editar um ficheiro HTML em Documentos, indique ao assistente uma frase que apareça apenas uma vez no ficheiro e o texto que deve substituí-la.",
       "archiveUpload": "Peça ao assistente ligado para carregar um ZIP em Documentos. Pode guardar o arquivo, descompactá-lo numa pasta ou importar um <code>.wf.zip</code> como esboço de interface editável.",
       "rows": {
-        "boardsRead": "Projetos, quadros, tickets (com comentários, ficheiros, etiquetas, tipos e listas de verificação), prontidão e sinais de qualidade do projeto e correções de engenharia memorizadas",
-        "boardsWrite": "Criar quadros em projetos que pode editar; criar, editar, mover e eliminar tickets e listas de verificação do Nessie; gerir verificações de qualidade do projeto; e registar, verificar, resolver ou retirar correções de engenharia memorizadas.",
+        "boardsRead": "Projetos, quadros, tarefas (com comentários, ficheiros, etiquetas, tipos e listas de verificação), prontidão e sinais de qualidade dos projetos, revisões de código e as suas conclusões, e correções técnicas memorizadas",
+        "boardsWrite": "Criar quadros em projetos que pode editar; criar, editar, mover e apagar tarefas e listas de verificação da Nessie; gerir verificações de qualidade dos projetos; iniciar revisões de código e transformar as suas conclusões em tarefas; e registar, verificar, resolver ou retirar correções técnicas memorizadas.",
         "documentsRead": "Ler espaços de conhecimento, documentos, planilhas e tabelas acessíveis.",
         "documentsWrite": "Criar espaços de documentos da equipe e editar documentos e planilhas. Alterar tabelas e excluir linhas, colunas ou tabelas. Gerenciar a política de compartilhamento e revogar links públicos quando permitido.",
         "clientsRead": "Ler conversas, contatos, newsletters, relatórios de entrega e configurações de canal aos quais você tem acesso.",
@@ -463,6 +463,10 @@
         "projects": {
           "title": "Projetos e tarefas",
           "covers": "Projetos, quadros, tarefas, listas de verificação, avaliações, etiquetas, tipos, dependências, prontidão de qualidade e correções de engenharia."
+        },
+        "codeReviews": {
+          "title": "Projetos: Revisões de código",
+          "covers": "Revisões do DeepTest à arquitetura de um projeto ou ao código de um projeto de segurança: iniciar, pausar e parar; ler e agrupar conclusões; ignorá-las ou transformá-las em tarefas e épicos; e obter relatórios."
         },
         "documents": {
           "title": "Documentos",

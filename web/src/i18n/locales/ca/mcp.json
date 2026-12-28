@@ -381,8 +381,8 @@
       "htmlEdit": "Per editar un fitxer HTML a Documents, indica a l’assistent una frase que només hi aparegui una vegada i el text de substitució.",
       "archiveUpload": "Demaneu a l’assistent connectat que pugi un ZIP a Documents. Pot conservar l’arxiu, descomprimir-lo en una carpeta o importar un <code>.wf.zip</code> com a esquema d’interfície editable.",
       "rows": {
-        "boardsRead": "Projectes, taulers i tiquets (amb els seus comentaris, fitxers, etiquetes, tipus i llistes de comprovació), estat i senyals de qualitat del projecte i correccions d'enginyeria recordades",
-        "boardsWrite": "Crea taulers als projectes que pots editar; crea, edita, mou i elimina tiquets i llistes de comprovació de Nessie; gestiona les comprovacions de qualitat del projecte; i registra, verifica, resol o retira correccions d'enginyeria recordades.",
+        "boardsRead": "Projectes, taulers, tiquets (amb comentaris, fitxers, etiquetes, tipus i llistes de verificació), la disponibilitat i els senyals de qualitat del projecte, les revisions de codi i les seves troballes, i les correccions d’enginyeria recordades",
+        "boardsWrite": "Crear taulers en projectes que podeu editar; crear, editar, moure i esborrar tiquets i llistes de verificació de Nessie; gestionar les comprovacions de qualitat del projecte; iniciar revisions de codi i convertir-ne les troballes en tiquets; i registrar, verificar, resoldre o retirar correccions d’enginyeria recordades.",
         "documentsRead": "Llegeix espais de coneixement, documents, fulls de càlcul i taules accessibles.",
         "documentsWrite": "Crea espais de documents d'equip i edita documents i fulls de càlcul. Canvia taules i elimina files, columnes o taules. Gestiona la política d'acompartiment i revoca enllaços públics quan sigui permès.",
         "clientsRead": "Llegeix converses, contactes, butlletins informatius, informes d'entrega i configuracions de canal als quals pots accedir.",
@@ -463,6 +463,10 @@
         "projects": {
           "title": "Projectes i tiquets",
           "covers": "Projectes, taulers, tiquets, llistes de verificació, avaluacions, etiquetes, tipus, dependències, preparació de qualitat i correccions d’enginyeria."
+        },
+        "codeReviews": {
+          "title": "Projectes: Revisions de codi",
+          "covers": "Revisions de DeepTest de l’arquitectura d’un projecte o del codi d’un projecte de seguretat: iniciar-les, posar-les en pausa i aturar-les, llegir i agrupar troballes, ignorar-les o convertir-les en tiquets i èpiques, i obtenir informes."
         },
         "documents": {
           "title": "Documents",

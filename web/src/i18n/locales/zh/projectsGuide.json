@@ -8,7 +8,7 @@
   "where": {
     "title": "在哪里找到它们",
     "items": [
-      "主导航中的<strong>项目</strong>列出你团队中的项目。展开某个项目，即可进入其<strong>概览</strong>、<strong>看板</strong>、<strong>文档</strong>、<strong>仪表盘</strong>和<strong>设置</strong>。",
+      "主导航中的<strong>项目</strong>列出你团队中的项目。展开某个项目即可进入其<strong>概览</strong>、<strong>看板</strong>、<strong>文档</strong>、<strong>仪表盘</strong>、<strong>架构</strong>和<strong>设置</strong>。",
       "列表下方的 <strong>Browse all projects</strong> 会打开 <strong>所有项目</strong> 页面。它显示你当前团队的公开项目,包括你尚未加入的项目,以及你所在的项目。你不在其中的受保护项目不会列出,除非你是组织所有者或管理员。",
       "列表下方的<strong>新建项目</strong>，以及<strong>新建</strong> → <strong>项目</strong>，都可以开始一个新项目。",
       "在手机上,使用 <strong>项目</strong> 中展开的项目来选择其分区;见 <phone>在手机上使用看板和项目</phone>。"
@@ -53,7 +53,7 @@
   "overview": {
     "title": "概览",
     "text": [
-      "<strong>Overview</strong> 是项目的首页。其磁贴可以打开 <strong>Boards</strong>、<strong>Docs</strong>、<strong>Dashboards</strong>、<strong>Channels</strong>、<strong>People</strong> 和 <strong>Settings</strong>。"
+      "<strong>概览</strong>是项目的首页。其磁贴可打开<strong>看板</strong>、<strong>文档</strong>、<strong>仪表盘</strong>、<strong>架构</strong>、<strong>频道</strong>、<strong>人员</strong>和<strong>设置</strong>。"
     ]
   },
   "stalled": {
@@ -116,11 +116,12 @@
     ]
   },
   "docs": {
-    "title": "文档、对话与仪表盘",
+    "title": "文档、对话、仪表盘与架构",
     "items": [
       "在侧边栏项目下或其 <strong>Overview</strong> 磁贴中选择 <strong>Docs</strong>，浏览笔记、电子表格、文件和文件夹。有关操作方法，请参阅 <documents>Documents</documents>。",
       "概览中的<strong>渠道</strong>会打开该项目中最活跃的对话。若要添加渠道，请前往主导航中的<strong>渠道</strong>，打开该项目所在行的菜单，然后选择<strong>将渠道添加到项目</strong>。",
-      "<strong>仪表盘</strong>会显示该项目所连接服务的实时数字。可以从<strong>空白仪表盘</strong>开始，也可以使用<strong>询问仪表盘设计师</strong>描述你想要的内容；参阅<dashboards>仪表盘</dashboards>。"
+      "<strong>仪表盘</strong>会显示该项目所连接服务的实时数字。可以从<strong>空白仪表盘</strong>开始，也可以使用<strong>询问仪表盘设计师</strong>描述你想要的内容；参阅<dashboards>仪表盘</dashboards>。",
+      "<strong>架构</strong>由 DeepTest 审阅项目代码，你选择修复的内容会转为工单；参见<deepTest>使用 DeepTest 审阅代码仓库</deepTest>。"
     ]
   },
   "general": {

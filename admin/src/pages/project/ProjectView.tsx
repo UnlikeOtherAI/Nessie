@@ -40,6 +40,7 @@ const ProjectBoardTab = lazyDoorway(() => import('./ProjectBoardTab').then((m) =
 const ProjectDocsTab = lazyDoorway(() => import('./ProjectDocsTab').then((m) => m.ProjectDocsTab))
 const ProjectInsightsTab = lazyDoorway(() => import('./ProjectInsightsTab').then((m) => m.ProjectInsightsTab))
 const ProjectDashboardsTab = lazyDoorway(() => import('./ProjectDashboardsTab').then((m) => m.ProjectDashboardsTab))
+const ProjectArchitecture = lazyDoorway(() => import('./ProjectArchitecture').then((m) => m.ProjectArchitecture))
 const ProjectSettingsPage = lazyDoorway(() => import('./ProjectSettingsPage').then((m) => m.ProjectSettingsPage))
 
 const tabFallback = <Skeleton className="p-6" variant="detail" />
@@ -364,6 +365,18 @@ export const ProjectView = () => {
       priority: 100,
     },
   ]
+
+  // A review draws its own header, because its help stands beside the whole page.
+  if (tab === 'architecture') {
+    return (
+      <section className="flex h-full min-h-0 flex-col">
+        <div className="min-h-0 flex-1">
+          <Suspense fallback={tabFallback}><ProjectArchitecture projectId={projectId} /></Suspense>
+        </div>
+        {project?.archivedAt ? <Notice size="sm" tone="info">{shell('projects.archiveNotice')}</Notice> : null}
+      </section>
+    )
+  }
 
   return (
     // Overview is navigational, so the whole screen — header included — takes

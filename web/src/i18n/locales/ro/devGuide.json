@@ -280,8 +280,8 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Deschideți <strong>Dev → DeepTest</strong> ca să fie verificat pentru slăbiciuni de securitate codul dintr-un depozit. Înainte de prima verificare, vă confirmați identitatea, iar organizația dvs. semnează acordul DeepTest.",
-    "access": "<deepTest>Rularea unei verificări de securitate pentru un depozit</deepTest> explică fiecare pas, cum se citesc constatările și cine le poate vedea."
+    "preview": "Deschideți <strong>Dev → DeepTest</strong> pentru ca un cod dintr-un depozit să fie revizuit pentru slăbiciuni de securitate. Înainte de prima revizuire de securitate vă verificați identitatea, iar organizația semnează acordul DeepTest. O revizuire a arhitecturii nu cere niciuna dintre acestea și rulează în orice proiect, sub <strong>Arhitectură</strong>.",
+    "access": "<deepTest>Revizuiți un depozit cu DeepTest</deepTest> explică fiecare pas, cum se citesc constatările și cine le poate vedea."
   },
   "dashboard": {
     "title": "Urmăriți încărcarea unui computer și cotele de cont",
