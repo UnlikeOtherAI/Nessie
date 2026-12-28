@@ -18,6 +18,17 @@ class AutoTransformSamplesTest {
         assertEquals(12, AutoJMESRun.value(score, context.document).count)
     }
 
+    @Test fun quotedFieldNamesPreservePunctuationAndEscapedQuotes() {
+        val document = autoObject("a.\"b\"" to "Release")
+        val expression = AutoJMESParser("\"a.\\\"b\\\"\"").whole()
+        assertEquals("Release", AutoJMESRun.value(expression, document).text)
+    }
+
+    @Test(expected = AutoJMESRefusal::class)
+    fun unescapedLineBreakInFieldNameIsInvalid() {
+        AutoJMESParser("\"a\nb\"").whole()
+    }
+
     @Test fun explicitOutputSourcesStartAtTheSelectedValue() {
         val source = AutoValue.of("{{ steps.read-feed.output.result.0 }}")
         val context = requireNotNull(AutoJMESPath.samples(outputs, source))

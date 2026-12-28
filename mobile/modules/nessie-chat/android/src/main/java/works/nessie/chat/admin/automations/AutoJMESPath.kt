@@ -173,7 +173,11 @@ private class AutoJMESReader(private val text: String) {
             return Literal(AutoValue.parse(raw) ?: AutoValue(raw))
         }
         if (mark == '"') {
-            val name = AutoValue.parse("\"" + quoted(mark).replace("\"", "\\\"") + "\"")?.raw as? String
+            // quoted() already decodes escaped quotes. Only remaining JSON escapes need the platform reader.
+            val key = quoted(mark)
+            if (key.any { it < ' ' }) throw AutoJMESRefusal()
+            if ('\\' !in key) return Name(key, quoted = true)
+            val name = AutoValue.parse("\"" + key.replace("\"", "\\\"") + "\"")?.raw as? String
             return Name(name ?: throw AutoJMESRefusal(), quoted = true)
         }
         val two = text.substring(index, minOf(index + 2, text.length))
