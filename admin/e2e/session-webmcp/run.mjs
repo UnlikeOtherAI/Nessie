@@ -5,6 +5,7 @@ import { isAbsolute, relative, resolve } from 'node:path'
 import { chromium } from 'playwright-core'
 import { ADMIN_URL, REPO_ROOT, chromiumPath } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { inspectWithTransientRetry } from '../site-agent-clients/inspect.mjs'
 
 const evidence = resolve(process.env.SESSION_WEBMCP_EVIDENCE_DIR ?? '')
 const relation = relative(REPO_ROOT, evidence)
@@ -36,12 +37,8 @@ const open = async (page, query) => {
   if (native) assert.equal(await page.evaluate(() => window.sessionWebMcpFixture.nativeAvailable), true)
   // The mounted composer registers its capabilities after the transcript appears.
   // Wait for a stable first observation here. Never repeat a dispatched operation.
-  await page.waitForFunction(async () => {
-    const snapshot = await window.sessionWebMcpFixture.inspect()
-    if (snapshot.status === 'observed') return true
-    if (snapshot.status === 'failed' && ['stale_page', 'page_changed'].includes(snapshot.error)) return false
-    throw new Error('Initial inspection failed: ' + JSON.stringify(snapshot))
-  }, undefined, { timeout: 5000, polling: 100 })
+  const snapshot = await inspectWithTransientRetry(() => page.evaluate(() => window.sessionWebMcpFixture.inspect()))
+  assert.equal(snapshot.status, 'observed', snapshot.error)
 }
 try {
   browser = await chromium.launch({ executablePath: chromiumPath(), headless: true,
