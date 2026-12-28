@@ -9,17 +9,17 @@ import {
 import { TicketPlacementCatalogueSchema } from '@nessie/schemas'
 import { reconcileWithdrawnWriter } from '../../src/control/dev-ticket-reconcile.js'
 import { followHandedOffSession } from '../../src/run/dev-ticket-handoff.js'
-import { checkDevThreadRequest } from '../../src/control/dev-thread-requests.js'
+import { checkDevThreadRequest, claimDevThreadChecks } from '../../src/control/dev-thread-requests.js'
 import type { TicketWorkSeam } from '../../src/control/ticket-work-seam.js'
 import { runDevMachines } from '../../src/run/dev-machine-tools.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { digest, type TicketWorkspace } from '../../src/run/dev-ticket-workspace.js'
 import { pullRequestMarker, readWriter } from '../../src/run/dev-ticket-writer.js'
 import { createMockHost, type MockThread } from './dev-ticket-migration-host.js'
+import { checkPausedMove, checkRecoveredPulls } from './dev-ticket-recovered-pulls.js'
 import { checkArchivedImports } from './dev-ticket-imports.js'
 import { bindFixtureDevHost } from './dev-verified-host.js'
 import { newTask, ticketWorkToolContext, type seedTicketWork } from './ticket-work-fixture.js'
-
 type Seed = Awaited<ReturnType<typeof seedTicketWork>>
 type Ctx = ReturnType<typeof ticketWorkToolContext>
 async function createGrantedEnv(
@@ -113,7 +113,6 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   const choiceId = (environmentId: string, provider: string) =>
     devT3ChoiceId({ environmentId, organizationId: seed.organizationId, teamId: seed.teamId, encryption }, provider)
 
-  // 1. dev_machines surfaces t3EnvironmentId alongside per-machine model catalogues.
   const catalogue = TicketPlacementCatalogueSchema.parse(
     JSON.parse((await runDevMachines(ctx, connect, routes)).outputPreview!),
   )
@@ -178,9 +177,14 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   threadA.latestRunId = 'sweep-switch-run'
   threadA.items.push({ runId: 'sweep-switch-run', type: 'assistant_message', text: 'Switched back to Codex.' })
   let woke = 0
+  let lastNotice = ''
   const seam: TicketWorkSeam = {
     startTicketWork: async () => { throw new Error('unexpected') },
-    wakeTicketWork: async (_tx, wake) => { woke++; return { outcome: 'woken', workId: wake.workId } },
+    wakeTicketWork: async (_tx, wake) => {
+      woke++
+      lastNotice = wake.event.described?.text ?? ''
+      return { outcome: 'woken', workId: wake.workId }
+    },
   }
   await checkDevThreadRequest(prisma, { id: sessionId, workId: work.id, triggerId: seed.triggerId,
     instanceId: envA.instance.id }, { resolve: async () => null }, seam, connect, routes, { ring: encryption })
@@ -410,9 +414,87 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   assert.equal(handedB.archived, true)
   assert.equal((await readWriter(prisma, sessionId))?.sessionId, 'pre-handed-a')
   assert.equal((await readWriter(prisma, sessionId))?.intent.importWatch, undefined)
-  preHandedA.archived = true
-  hostB.setOffline(true)
+  // T3 moved the session while Nessie was waiting for a send receipt. Its
+  // delivery is unknown. Never replay it or grant visibility to the new turn.
+  await prisma.task.update({ where: { id: task.id }, data: { status: 'review' } })
+  // Make this source turn visible so it is specifically the missing receipt
+  // that prevents the destination from inheriting its audience.
+  const audience = { basis: [{ scopeType: 'project', scopeId: seed.projectId }], privateSources: [], delegationIds: [] }
+  const ready = await prisma.devTicketTurn.updateMany({ where: { writerId: sessionId, runId: 'pre-run' },
+    data: { receipt: { continued: true, audience } } })
+  assert.equal(ready.count, 1)
+  const lostKey = randomUUID()
+  const sendCount = () => [...hostA.calls, ...hostB.calls].filter(c => c.tool === 't3_thread_send').length
+  const beforeLoss = sendCount()
+  await prisma.devTicketWriter.update({ where: { id: sessionId },
+    data: { pendingTurn: lostKey, pendingDigest: 'd'.repeat(64) } })
+  const reconcile = () => reconcileWithdrawnWriter(prisma, sessionId,
+    ctx.mcpSecrets!.resolver, connect, routes, undefined, encryption)
+  await reconcile()
+  assert.equal((await readWriter(prisma, sessionId))?.pendingTurn, lostKey, 'an idle thread alone proves nothing')
+  const destination: MockThread = {
+    threadId: 'after-lost-send', projectId: 'proj-b', branch: writerBeforeMove.branch, worktreePath: '/wt/after-lost-send',
+    providerInstanceId: 'codex', model: 'gpt-5', options: [], status: 'completed', pending: 1,
+    activeRunId: null, latestRunId: 'recovered-run', archived: false, settled: false,
+    items: [{ runId: 'recovered-run', type: 'assistant_message', text: 'private response after move' }],
+  }
+  hostB.threads.set(destination.threadId, destination)
+  preHandedA.movedTo = { environmentId: 't3-env-linux-b', threadId: destination.threadId }
   await linkedThreadLog(prisma, hostA.client, await getLink(), { limit: 10 }, null)
+  await reconcile()
+  assert.equal((await readWriter(prisma, sessionId))?.pendingTurn, lostKey, 'a busy destination keeps the pending send')
+  assert.equal((await readWriter(prisma, sessionId))?.withdrawnAt, null)
+  destination.pending = 0
+  hostB.setOffline(true)
+  await reconcile()
+  assert.equal((await readWriter(prisma, sessionId))?.pendingTurn, lostKey)
+  hostB.setOffline(false)
+  for (const phase of ['armed', 'dispatching']) {
+    await prisma.devTicketWriter.update({ where: { id: sessionId },
+      data: { feedbackState: { outbox: { phase, key: lostKey } }, feedbackClaim: randomUUID() } })
+    await reconcile()
+    const held = (await readWriter(prisma, sessionId))!
+    assert.equal(held.pendingTurn, lostKey)
+    assert.equal(held.sessionId, preHandedA.threadId)
+  }
+  await prisma.devTicketWriter.update({ where: { id: sessionId }, data: { feedbackState: {} } })
+  await prisma.agentTrigger.update({ where: { id: seed.triggerId }, data: { retiredAt: new Date() } })
+  await reconcile()
+  assert.equal((await readWriter(prisma, sessionId))?.pendingTurn, lostKey, 'retired triggers cannot resume a move')
+  await prisma.agentTrigger.update({ where: { id: seed.triggerId }, data: { retiredAt: null } })
+  await checkPausedMove(prisma, work.id, sessionId, reconcile, lostKey)
+  await reconcile()
+  const rebound = (await readWriter(prisma, sessionId))!
+  assert.equal(rebound.pendingTurn, null)
+  assert.equal(rebound.sessionId, destination.threadId)
+  assert.equal(rebound.intent.unconfirmedMoveRun, destination.latestRunId)
+  const previous = await prisma.devTicketSessionHistory.findMany({
+    where: { taskId: task.id, writerId: sessionId }, select: { sessionKey: true, parentKey: true } })
+  assert.ok(previous.length >= 3)
+  assert.ok(previous.some(child => child.parentKey && previous.some(parent =>
+    parent.parentKey && parent.sessionKey === child.parentKey)), 'a second handoff keeps its earlier parent')
+  const lost = await prisma.devTicketTurn.findUniqueOrThrow({
+    where: { writerId_requestKey: { writerId: sessionId, requestKey: lostKey } } })
+  assert.deepEqual(lost.receipt, { supersededByMove: true, delivery: 'unknown' })
+  await reconcile()
+  await assert.rejects(runDevThread('dev_thread_send', { sessionId, requestKey: lostKey,
+    message: 'Do not duplicate.' }, ctx, connect, routes), /Do not replay/)
+  assert.equal(sendCount(), beforeLoss)
+  const [check] = await claimDevThreadChecks(prisma, new Date(), work.id)
+  assert.equal(check?.id, sessionId)
+  const beforeWake = woke
+  await pollMoved()
+  await pollMoved()
+  assert.equal(woke, beforeWake + 1)
+  assert.match(lastNotice, /moved before a send was confirmed.*Do not replay/)
+  assert.doesNotMatch(lastNotice, /private response after move/)
+  const readAfterLoss = await runDevThread('dev_thread_read', { sessionId }, ctx, connect, routes)
+  assert.doesNotMatch(JSON.stringify(readAfterLoss), /private response after move/)
+  destination.archived = true
+  hostA.setOffline(true)
+  await linkedThreadLog(prisma, hostB.client, await getLink(), { limit: 10 }, null)
   await reconcileWithdrawnWriter(prisma, sessionId, ctx.mcpSecrets!.resolver, connect, routes, undefined, encryption)
   assert.ok((await readWriter(prisma, sessionId))?.releasedAt, 'unrelated offline Computer cannot hold a plain archive')
+  hostA.setOffline(false)
+  await checkRecoveredPulls(ctx, seed, hostA, hostB, connect, routes, envA.env.id, choiceId(envA.env.id, 'codex'))
 }

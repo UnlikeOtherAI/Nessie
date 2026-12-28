@@ -142,6 +142,7 @@ const workLine = (facts: TicketWorkKickoffFacts): string => {
 const stateBlock = (facts: TicketWorkKickoffFacts): string[] => {
   const { ticket, board, column } = facts
   const ended = TERMINAL.has(facts.work.status)
+  const parked = facts.work.status === 'parked'
   // A document edit reaches a ticket's work only through the agent's own
   // document trigger on the project, so it is promised only when there is one.
   const followed = facts.followKinds
@@ -161,15 +162,16 @@ const stateBlock = (facts: TicketWorkKickoffFacts): string[] => {
       : 'The ticket is on no board.',
     workLine(facts),
     `Pull request: ${facts.work.pullRequestUrl ?? 'none on record'}.`,
-    ...(!ended && ((facts.work.deliveryPolicy && facts.work.pullRequestUrl) || facts.work.deliveryHold)
+    ...(!ended && !parked && ((facts.work.deliveryPolicy && facts.work.pullRequestUrl) || facts.work.deliveryHold)
       ? [facts.work.deliveryHold
       ? 'Delivery is on hold. Keep the ticket in Review even if another person merges the PR.'
       : 'For a native coding ticket, decide when to move it to Review. Read the PR with coding_session_review. '
         + 'Carry explicit holds with delivery hold. Only authorize the exact independently reviewed head for merge '
         + 'using coding_session_wait, role reviewer, delivery authorize_merge. After the merge, decide Done '
         + 'with delivery done on that same reviewer. Keep both sessions available until delivery.'] : []),
-    ...(ended ? [] : waitingLines(facts)),
-    ended
+    ...(parked ? ['Wait for a person to resume this assignment. Do not steer a writer or set a check-back.']
+      : ended ? [] : waitingLines(facts)),
+    ended || parked
       ? 'This conversation is the ticket\'s work thread.'
       : 'This conversation is the ticket\'s work thread. After this run you are woken again when a person who can '
         + `edit the board ${followed.length > 0 ? followed.join(', ') : 'moves the ticket back into a start-work column'}`
@@ -211,6 +213,9 @@ const waitingLines = (facts: TicketWorkKickoffFacts): string[] => {
         + 'Have the writer update its branch for conflicts and merge its PR when authorized and checks and review pass. '
         + 'After any merge, verify the merged revision even if the session ended. Record evidence, update the checklist '
         + 'and Evals. Keep real holds and unmet criteria open with the specific gap.',
+      'Drive delivery unless the developer opted out for this project. Load the current t3-mcp skill before T3 use. '
+        + 'Check all sessions with dev_thread_read references:true on an hourly discrepancy. '
+        + 'For shared work, reference the related ticket from the owning session. Only the owner steers it.',
       settlementBeforeDone,
       'Use the computers already granted to you. Choose another available computer if one is offline. '
         + 'Active coding sessions wake you automatically when a turn ends, fails, closes, or goes quiet for 15 minutes — '
@@ -225,7 +230,7 @@ const waitingLines = (facts: TicketWorkKickoffFacts): string[] => {
         ? ['On follow-up wakes, read only what changed: pass order="newest" with a small limit on ticket_comment_list '
           + 'and read a short tail on dev_thread_read. Skip re-reading unchanged docs or posting status-only comments when nothing changed.']
         : []),
-      `While the work is live you are woken at least every ${TICKET_WORK_CHECK_BACK_MAX_MINUTES} minutes. Each time, `
+      `While the work is live Nessie checks progress at least every ${TICKET_WORK_CHECK_BACK_MAX_MINUTES} minutes. When woken, `
         + 'check the coding session, the pull request and its checks, and unblock whatever is stuck: restart a session, '
         + 'switch coding agent or computer, or ask on the ticket.',
     ]),
@@ -246,7 +251,7 @@ export const renderTicketWorkKickoff = (
   facts: TicketWorkKickoffFacts,
   events: readonly TicketWorkKickoffEvent[],
 ): string => [
-  ...ticketKickoffReasons(events),
+  ...(facts.work.status === 'parked' ? [] : ticketKickoffReasons(events)),
   '',
   ...stateBlock(facts),
   '',

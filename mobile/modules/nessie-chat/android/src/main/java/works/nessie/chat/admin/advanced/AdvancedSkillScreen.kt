@@ -150,7 +150,11 @@ private fun SkillPublication(session: AdminSession, actions: AdvancedActions, fo
     }
     NessieSection {
         NessieListRow(
-            if (draft) session.adminText("platformSkills.draft") else session.adminText("platformSkills.published"),
+            when {
+                draft -> session.adminText("platformSkills.draft")
+                skill.opt("hasUnpublishedChanges") == true -> session.adminText("agentStore.templates.state.changes")
+                else -> session.adminText("platformSkills.published")
+            },
             subtitle = if (draft) session.adminText("platformSkills.draftHelp")
                 else session.adminText("platformSkills.publishedHelp"),
             meta = AdvancedSkill.classification(session, skill, state == "clean"), subtitleLines = 4,

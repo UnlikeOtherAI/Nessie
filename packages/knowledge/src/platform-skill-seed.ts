@@ -53,7 +53,7 @@ export const ensureInitialPlatformSkills = async (
       await tx.platformSkillPage.create({ data: {
         skillId: skill.id, title: assertDocumentFilename(segments.at(-1)!), path, parentPageId,
         kind: 'document', status: 'draft', versions: { create: {
-          body: document.body, versionNumber: 1, authorId: options.actorId ?? 'nessie-platform',
+          body: document.body, versionNumber: 1, activeDraft: true, authorId: options.actorId ?? 'nessie-platform',
             authorType: options.actorId ? 'user' : 'service',
           changeComment: 'Initial platform guidance',
         } },

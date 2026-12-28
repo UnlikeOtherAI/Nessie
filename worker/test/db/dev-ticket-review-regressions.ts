@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { ticketReferences } from '../../src/run/dev-ticket-references.js'
+import { referenceTests } from './dev-ticket-references.js'
 import { randomUUID } from 'node:crypto'
 import { it } from 'node:test'
 import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
@@ -26,6 +28,7 @@ async function readyWriter(parent: Parent, seed: TicketWorkSeed) {
 }
 
 export function registerTicketRepairTests(fixture: () => { ctx: Parent; seed: TicketWorkSeed }) {
+  referenceTests(fixture)
   it('waits for delegated work and the complete page, then reports one end for the exact run', async () => {
     const { ctx, seed } = fixture()
     const f = await readyWriter(ctx, seed)
@@ -74,7 +77,9 @@ export function registerTicketRepairTests(fixture: () => { ctx: Parent; seed: Ti
     assert.equal(rows.length, 1)
     assert.match(rows[0]!.message.content, /Check the evidence against the ticket/)
     const claim = () => claimDevThreadChecks(f.prisma, new Date(), f.work.id)
-    assert.equal((await claim()).length, 0)
+    const idle = await f.prisma.devThreadLink.findUniqueOrThrow({ where: { id: f.sessionId } })
+    assert.equal(idle.requestHintAt, null)
+    assert.equal((await claim()).length, 0, 'an idle specialist needs a signal or a new turn')
     await f.send('Repair the failing test in the same branch.')
     assert.equal((await claim()).length, 1)
   })
@@ -303,6 +308,12 @@ export function registerTicketRepairTests(fixture: () => { ctx: Parent; seed: Ti
     const replacement = await f.launch()
     assert.ok('sessionId' in replacement && replacement.sessionId !== f.sessionId)
     assert.equal((await readWriter(f.prisma, replacement.sessionId as string))?.generation, initial.generation)
+    const old = await f.prisma.devThreadLink.findUniqueOrThrow({ where: { id: f.sessionId } })
+    assert.ok(old.fencedAt)
+    const owned = (await ticketReferences(f.ctx, { references: true })).sessions
+    assert.ok(owned.some(row => row.sessionId === f.sessionId && row.released))
+    assert.ok(owned.some(row => row.sessionId === replacement.sessionId && !row.released))
+    assert.ok(owned.every(row => !row.statusOnly && row.ownerTicketId === f.task.id))
   })
 
   it('closes a pending reply after a terminal observation and drains advice', async () => {

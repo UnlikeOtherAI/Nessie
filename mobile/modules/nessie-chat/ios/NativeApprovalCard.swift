@@ -127,6 +127,8 @@ struct NativeApprovalCard: View {
         let failed = L("Could not resolve approval")
         if (error as? ChatFailure)?.code == "DOCUMENT_REVIEW_REQUIRED" {
           problem = L("Check the document and request a fresh review.")
+        } else if (error as? ChatFailure)?.code == "PLATFORM_SKILL_CHANGED" {
+          problem = L("This skill changed. Check the current version and request publication again.")
         } else if let words = deepCrmRefusal(error) {
           problem = words
         } else {

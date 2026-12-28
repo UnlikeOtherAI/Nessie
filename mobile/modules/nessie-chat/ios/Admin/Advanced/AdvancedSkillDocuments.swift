@@ -8,9 +8,11 @@ struct AdvancedSkillDraft: ResearchDraftContent, Equatable {
   var comment = ""
   /// The folder it belongs in; empty for the skill itself.
   var parent: String
+  var baseRevision: Int?
+  var recoveredText: String?
 
-  var words: [String] { [title, body, comment] }
-  var isEmpty: Bool { title.isEmpty && body.isEmpty && comment.isEmpty }
+  var words: [String] { [title, body, comment, recoveredText ?? ""] }
+  var isEmpty: Bool { words.allSatisfy { $0.isEmpty } }
 }
 
 /// What the editor is open on: an existing page, or a new document in a folder.
@@ -20,7 +22,7 @@ struct AdvancedSkillEdit {
   var title = "instructions.md"
 }
 
-/// Writes one document, or renames and moves a folder. Every save of a document is a new version.
+/// Writes one document, or renames and moves a folder. A restored edit keeps its original page revision.
 struct AdvancedSkillEditor: View {
   let session: AdminSession
   let skill: ChatValue
@@ -32,7 +34,17 @@ struct AdvancedSkillEditor: View {
   @State private var tried = false
   @State private var restored = false
   @State private var saved = false
-  private let original: AdvancedSkillDraft
+  @State private var conflict = false
+  @State private var refreshed: AdvancedSkillDraft?
+  private var original: AdvancedSkillDraft {
+    refreshed ?? Self.snapshot(edit.page, fallback: edit)
+  }
+
+  private static func snapshot(_ page: ChatValue?, fallback: AdvancedSkillEdit) -> AdvancedSkillDraft {
+    AdvancedSkillDraft(
+      title: page?["title"].text ?? fallback.title, body: page?["latestVersion"]["body"].text ?? "",
+      parent: page?["parentPageId"].text ?? fallback.folder, baseRevision: page.map(AdvancedSkill.revision))
+  }
 
   init(
     session: AdminSession, skill: ChatValue, pages: [ChatValue], edit: AdvancedSkillEdit,
@@ -43,10 +55,7 @@ struct AdvancedSkillEditor: View {
     self.pages = pages
     self.edit = edit
     self.done = done
-    original = AdvancedSkillDraft(
-      title: edit.page?["title"].text ?? edit.title, body: edit.page?["latestVersion"]["body"].text ?? "",
-      parent: edit.page?["parentPageId"].text ?? edit.folder)
-    _draft = State(initialValue: original)
+    _draft = State(initialValue: Self.snapshot(edit.page, fallback: edit))
   }
 
   private var isFolder: Bool { edit.page?["kind"].text == "folder" }
@@ -67,11 +76,30 @@ struct AdvancedSkillEditor: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: NessieSpace.s16) {
-      fields.disabled(busy)
+      if let recovered = draft.recoveredText {
+        AdvancedLongInput(label: adminText("platformSkills.recoveredText"), text: .constant(recovered))
+      }
+      fields.disabled(busy || !restored)
       AdvancedOutcome(actions: actions)
-      AdvancedButton(
-        edit.page == nil ? adminText("knowledgeContent.save") : adminText("knowledgeContent.saveVersion"),
-        variant: .primary, loading: busy, action: save)
+      if conflict || draft.baseRevision != original.baseRevision {
+        AdvancedNotice(adminText("platformSkills.conflict"), tone: .warning)
+        AdvancedButton(adminText("platformSkills.reloadLatest"), disabled: busy) {
+          guard let page = edit.page else { return }
+          actions.run("reload", recover: { AdvancedSkill.refused($0) }) {
+            let latest = try await session.get(AdvancedSkill.path(skill.id, page: page.id))
+            let edits = draft.words.filter { !$0.isEmpty }.joined(separator: "\n\n")
+            let next = Self.snapshot(latest, fallback: edit)
+            refreshed = next
+            draft = next
+            draft.recoveredText = edits
+            conflict = false
+          }
+        }
+      } else {
+        AdvancedButton(
+          edit.page == nil ? adminText("knowledgeContent.save") : adminText("knowledgeContent.saveVersion"),
+          variant: .primary, loading: busy, disabled: !restored, action: save)
+      }
     }
     .task(id: draft) {
       guard restored else {
@@ -125,9 +153,18 @@ struct AdvancedSkillEditor: View {
       input["body"] = draft.body
       if let comment = draft.comment.advancedTrimmed.advancedFilled { input["changeComment"] = comment }
     }
-    if let page = edit.page { input["revision"] = AdvancedSkill.revision(page) } else { input["kind"] = "document" }
+    if edit.page != nil {
+      guard let revision = draft.baseRevision, revision == original.baseRevision else { return }
+      input["revision"] = revision
+    } else { input["kind"] = "document" }
     let body = input
-    actions.run("save", recover: { AdvancedSkill.refused($0) }) {
+    actions.run("save", recover: { error in
+      if edit.page != nil, (error as? ChatFailure)?.status == 409 {
+        conflict = true
+        return ""
+      }
+      return AdvancedSkill.refused(error)
+    }) {
       let written: ChatValue
       if let page = edit.page {
         written = try await session.patch(AdvancedSkill.path(skill.id, page: page.id), body)

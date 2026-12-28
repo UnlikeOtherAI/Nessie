@@ -81,6 +81,7 @@ export function useSkillWorkspace(route: { skillId?: string; pageId?: string }) 
     setNotice('')
     try { return await mutation.mutateAsync(input) } catch (failure) {
       setError(message(failure))
+      if (pageId && failure instanceof ApiClientError && failure.status === 409) void pageQuery.refetch()
       throw failure
     }
   }
@@ -103,6 +104,10 @@ export function useSkillWorkspace(route: { skillId?: string; pageId?: string }) 
   }
   const editorDraftIdentity = `platform-skill:${skillId}:${pageId ?? folder?.id ?? 'new'}`
   const saveDocument = async (input: SavePageInput, _publish?: boolean, attempt?: PageSaveAttempt) => {
+    if (pageId && (!page || attempt?.baseRevision !== page.revision)) {
+      setError(t('conflict'))
+      throw new Error(t('conflict'))
+    }
     const locationKey = location.key
     attempt?.bindEditorOwner(() => locationRef.current.key === locationKey)
     const write = async (values: SavePageInput, target?: PlatformSkillPage) => await run({
@@ -116,11 +121,16 @@ export function useSkillWorkspace(route: { skillId?: string; pageId?: string }) 
     }) as PlatformSkillPage
     let owner = creationOwners.current.get(editorDraftIdentity)
     if (!owner) { owner = {}; creationOwners.current.set(editorDraftIdentity, owner) }
-    const result = pageId && page ? await write(input, page) : await saveCreation.current({
-      editor: owner, values: input, publish: false, create: (values) => write(values),
-      update: (values, previous) => write(values, previous),
-    })
-    if (locationRef.current.key !== locationKey || attempt?.completeDraft() === false) return
+    const result = pageId && page ? await write(input, page)
+      : await saveCreation.current({
+        editor: owner, values: input, publish: false, create: (values) => write(values),
+        update: (values, previous) => write(values, previous),
+      })
+    if (locationRef.current.key !== locationKey) return
+    if (attempt?.completeDraft() === false) {
+      if (pageId && pageId === result.id) attempt.acknowledgeRevision?.(result.revision)
+      return
+    }
     creationOwners.current.delete(editorDraftIdentity)
     setNotice(t('versionSaved'))
     navigate(result.kind === 'folder' ? `${skillHome}?folder=${result.id}` : `${skillHome}/pages/${result.id}`,

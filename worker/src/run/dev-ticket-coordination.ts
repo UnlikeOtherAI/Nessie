@@ -1,6 +1,6 @@
 import { Prisma, type DevThreadLink, type DevTicketCoordination, type PrismaClient } from '@prisma/client'
 import { DelegationReadDenied } from './delegation/records.js'
-import type { DevT3Client } from '@nessie/mcp-manage'
+import { activeTicketTurn, type DevT3Client, type ticketTimeline } from '@nessie/mcp-manage'
 import { APPROVAL_ACTIONS } from '@nessie/schemas'
 import { updateApprovalCardsStatus } from '@nessie/team-admin'
 import {
@@ -123,26 +123,39 @@ export async function endChildNotices(tx: Prisma.TransactionClient, writerId: st
   }
 }
 
+type ObservedPage = Awaited<ReturnType<typeof ticketTimeline>>
+
+// Record structural requests independently of any question classification or answer.
+export function protectedRequests(writer: TicketWriter, session: CoordinationRow, page: ObservedPage,
+  childApproval: boolean) {
+  const rows: Prisma.DevTicketCoordinationCreateManyInput[] = []
+  const base = { ...coordinationScope(writer), coordinatorRunId: session.coordinatorRunId }
+  const runId = writer.lastRunId
+  if (!runId) return rows
+  if (childApproval) rows.push({ ...base, runId, key: childNoticePrefix + digest([writer.sessionId, runId]),
+    kind: 'question', status: 'human', verdict: 'approval' })
+  if (activeTicketTurn(page, runId) && page.thread.pendingRequestCount) {
+    for (const item of page.items) {
+      if (item.runId !== runId || !['pending', 'waiting'].includes(item.status)) continue
+      const verdict = item.type === 'secret_request' ? 'secret' : item.type === 'approval_request' ? 'approval' : null
+      if (verdict) rows.push({ ...base, runId, key: 'protected:' + item.itemId,
+        kind: 'question', status: 'human', verdict })
+    }
+  }
+  return rows
+}
+
 export async function recordCoordinationObservations(tx: Prisma.TransactionClient, writer: TicketWriter,
-  session: CoordinationRow, page: CoordinationPage, pending: string[],
-  terminal?: string, childApproval = false) {
+  session: CoordinationRow, page: ObservedPage, pending: string[], terminal?: string) {
   if (session.status !== 'open') return []
   const scope = coordinationScope(writer)
   const base = { ...scope, coordinatorRunId: session.coordinatorRunId }
   const rows: Prisma.DevTicketCoordinationCreateManyInput[] = []
   const runId = writer.lastRunId
-  // A queued follow-up leaves the active turn in charge of its own reviewers.
-  // Do not reconcile or close any other questions from this partial observation.
-  if (childApproval && runId) rows.push({ ...base, runId, key: childNoticePrefix + digest([writer.sessionId, runId]),
-    kind: 'question', status: 'human', verdict: 'approval' })
-  if (runId && page.thread.latestRunId !== runId) {
-    if (rows.length && page.thread.activeRunId === runId) {
-      await tx.devTicketCoordination.createMany({ data: rows, skipDuplicates: true })
-    }
-    return []
-  }
+  const active = activeTicketTurn(page, runId)
+  if (runId && page.thread.latestRunId !== runId && !active) return []
   const classifiedKeys: string[] = []
-  if (runId && page.thread.activeRunId === runId && pending.length) {
+  if (runId && active && pending.length) {
     const where = { ...scope, runId, kind: 'question', status: 'classified', requestId: { in: pending } }
     const eligible = await tx.devTicketCoordination.updateManyAndReturn({
       where: { ...where, verdict: 'engineering', questionDigest: { not: null } },
@@ -154,15 +167,6 @@ export async function recordCoordinationObservations(tx: Prisma.TransactionClien
     await tx.devTicketCoordination.updateMany({ where: {
       ...where, status: { in: ['classified', 'open'] }, verdict: { in: ['scope', 'spend', 'unknown'] },
     }, data: { status: 'human' } })
-  }
-  if (runId && page.thread.activeRunId === runId && !page.thread.archived && !page.thread.settled
-    && page.thread.pendingRequestCount) {
-    for (const item of page.items) {
-      if (item.runId !== runId || !['pending', 'waiting'].includes(item.status)) continue
-      const verdict = item.type === 'secret_request' ? 'secret' : item.type === 'approval_request' ? 'approval' : null
-      if (verdict) rows.push({ ...base, runId, key: 'protected:' + item.itemId,
-        kind: 'question', status: 'human', verdict })
-    }
   }
   if (terminal && runId) rows.push({ ...base, key: 'turn:' + runId, kind: 'turn', status: terminal, runId })
   if (runId) await tx.devTicketCoordination.updateMany({ where: {

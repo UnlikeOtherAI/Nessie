@@ -204,7 +204,8 @@
       "<strong>… can use this</strong>, with the agent’s name — the agent knows the skill exists and opens it when a task needs it.",
       "<strong>Read it at the start of every task</strong> — the agent gets the skill’s main page at the start of every task. A skill can have more pages. The agent is told their names and reads a page only when the task needs it."
     ],
-    "note": "So a skill read at the start of every task should hold what every task needs on its main page. If a skill set to be read at the start of every task is withdrawn, the agent cannot start a task until it is published again. If the main pages of these skills are together too long to fit beside the task, the agent reads the ones that did not fit before it starts work."
+    "note": "So a skill read at the start of every task should hold what every task needs on its main page. If a skill set to be read at the start of every task is withdrawn, the agent cannot start a task until it is published again. If the main pages of these skills are together too long to fit beside the task, the agent reads the ones that did not fit before it starts work.",
+    "publish": "Saving a skill page updates one draft. Agents keep using the published version. A paired MCP tool can request publication. Sign in, review the checked version and approve it to publish."
   },
   "access": {
     "title": "Choose what it may use",

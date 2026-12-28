@@ -204,7 +204,8 @@
       "<strong>… pode usá-la</strong>, com o nome do agente — o agente sabe que a competência existe e abre-a quando uma tarefa precisa dela.",
       "<strong>Lê-la no início de cada tarefa</strong> — o agente recebe a página principal da competência no início de cada tarefa. Uma competência pode ter mais páginas. O agente é informado dos nomes delas e só lê uma página quando a tarefa precisa."
     ],
-    "note": "Por isso, uma competência lida no início de cada tarefa deve ter na página principal o que cada tarefa precisa. Se uma competência definida para ser lida no início de cada tarefa for retirada, o agente não pode iniciar nenhuma tarefa até voltar a ser publicada. Se as páginas principais dessas competências forem, em conjunto, longas demais para caber ao lado da tarefa, o agente lê as que não couberam antes de começar a trabalhar."
+    "note": "Por isso, uma competência lida no início de cada tarefa deve ter na página principal o que cada tarefa precisa. Se uma competência definida para ser lida no início de cada tarefa for retirada, o agente não pode iniciar nenhuma tarefa até voltar a ser publicada. Se as páginas principais dessas competências forem, em conjunto, longas demais para caber ao lado da tarefa, o agente lê as que não couberam antes de começar a trabalhar.",
+    "publish": "Ao guardar uma página de uma competência, atualiza o mesmo rascunho. Os agentes continuam a usar a versão publicada. Uma ferramenta MCP emparelhada pode solicitar a publicação. Inicie sessão, reveja a versão verificada e aprove-a para a publicar."
   },
   "access": {
     "title": "Escolha o que pode usar",

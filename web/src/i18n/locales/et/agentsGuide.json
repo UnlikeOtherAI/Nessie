@@ -204,7 +204,8 @@
       "<strong>… saab seda kasutada</strong>, agendi nimega — agent teab, et oskus on olemas, ja avab selle, kui ülesanne seda vajab.",
       "<strong>Loe iga ülesande alguses</strong> — agent saab oskuse põhilehe iga ülesande alguses. Oskusel võib olla rohkem lehti. Agendile öeldakse nende nimed ja ta loeb lehe ainult siis, kui ülesanne seda vajab."
     ],
-    "note": "Seega peaks oskus, mida loetakse iga ülesande alguses, hoidma põhilehel seda, mida iga ülesanne vajab. Kui oskus, mis on seatud lugema iga ülesande alguses, võetakse tagasi, ei saa agent ülesannet alustada, kuni see on uuesti avaldatud. Kui nende oskuste põhilehed on kokku liiga pikad, et ülesande kõrvale mahtuda, loeb agent need, mis ei mahtunud, enne töö alustamist läbi."
+    "note": "Seega peaks oskus, mida loetakse iga ülesande alguses, hoidma põhilehel seda, mida iga ülesanne vajab. Kui oskus, mis on seatud lugema iga ülesande alguses, võetakse tagasi, ei saa agent ülesannet alustada, kuni see on uuesti avaldatud. Kui nende oskuste põhilehed on kokku liiga pikad, et ülesande kõrvale mahtuda, loeb agent need, mis ei mahtunud, enne töö alustamist läbi.",
+    "publish": "Oskuse lehe salvestamisel uuendatakse sama mustandit. Agendid kasutavad edasi avaldatud versiooni. Seotud MCP-tööriist saab taotleda avaldamist. Logi sisse, vaata kontrollitud versioon üle ja kinnita see avaldamiseks."
   },
   "access": {
     "title": "Vali, mida ta tohib kasutada",

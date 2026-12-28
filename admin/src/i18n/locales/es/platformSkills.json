@@ -42,7 +42,7 @@
     "authorityTitle": "Gestión de la plataforma",
     "authority": "Solo los superusuarios de la plataforma pueden crear, editar o publicar estas habilidades.",
     "publishTitle": "Publica cuando esté listo",
-    "publish": "Guardar conserva una nueva versión para revisar. Publicar pone todos los documentos y detalles actuales a disposición de los agentes. El historial restaura un documento anterior como una nueva versión."
+    "publish": "Cada documento tiene un único borrador que se actualiza al guardar. Comprueba la habilidad y publica todos sus documentos y detalles a la vez. Al restaurar una versión anterior, la actual se conserva en el historial."
   },
   "author": {
     "user": "una persona",
@@ -116,6 +116,7 @@
   "readAtStartSkill": "Leerla al empezar cada tarea: {{skill}}",
   "addedByNessie": "Añadida por Nessie",
   "agentConflict": "Otra persona cambió estas habilidades. Los interruptores muestran ahora lo guardado.",
+  "recoveredText": "Tus cambios antes de volver a cargar",
   "reloadLatest": "Cargar la última versión",
   "creating": "Creando…",
   "detailRequired": "Una habilidad necesita un nombre y una descripción."

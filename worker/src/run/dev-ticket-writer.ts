@@ -2,14 +2,20 @@ import { currentUnitAuthority } from './workflow-unit-authority.js'
 import type { encryptWithKeyRing } from '@nessie/runtime'
 import type { DevThreadLink, Prisma } from '@prisma/client'
 import { allowsExternalTicketLaunch, lockWriterFence, sameWriterFence, ticketWriterFence, type WriterFence } from '@nessie/executor-manage'
-import { DEV_T3_GRANT, devThreadGrantees, t3RunObservation, t3TurnBusy, type DevT3Client } from '@nessie/mcp-manage'
+import { ticketLaunchGrants, t3RunObservation, t3TurnBusy, type DevT3Client } from '@nessie/mcp-manage'
 import { digest, type Choice, type TicketWorkspace, type WorkspaceReader } from './dev-ticket-workspace.js'
 
 export class WriterWithdrawn extends Error {}
 
 type Db = Prisma.TransactionClient
 export type LaunchIntent = {
+  importBinding?: string
+  importSuccessor?: string
+  recoveredMergeRun?: string
+  approvedMoveSettlement?: string
+  resumedRun?: string
   importWatch?: Record<string, string>
+  unconfirmedMoveRun?: string
   importToken?: string
   importCleanup?: { token: string; sha: string; pulls: string }
   importAttempt?: { token: string; threadId: string; environmentId: string }
@@ -46,38 +52,14 @@ export async function readWriter(db: Db, id: string) {
 export const pullRequestMarker = (writer: Pick<TicketWriter, 'taskId' | 'id' | 'intent'>) =>
   '<!-- nessie-ticket ' + writer.taskId + ' writer ' + (writer.intent.transfer?.marker ?? writer.id) + ' -->'
 
-/** What the trigger lets a session do. Better instructions reach a running session as messages, and a new
- * sign-in of the same person changes no permission, so neither one stops it. */
-const triggerAuthority = ({ config, ...trigger }: { config: Prisma.JsonValue } & Record<string, unknown>) => {
-  const { authorizerOrigin, ...settings } = config as Record<string, unknown>
-  const origin = { ...authorizerOrigin as Record<string, unknown> | undefined }
-  delete settings.instructions
-  delete origin.uoaIdentity
-  return { ...trigger, settings, origin }
-}
-
 export async function launchGrant(tx: Db, scope: WriterFence, instanceId: string) {
   return (await launchGrants(tx, scope, instanceId)).current
 }
 
-/** `revision` is how sessions started before the trigger's authority was compared recorded their grant. */
 async function launchGrants(tx: Db, scope: WriterFence, instanceId: string) {
-  const { organizationId, agentId } = scope
-  const [grant, work, allowed] = await Promise.all([
-    tx.toolGrant.findFirst({ where: { agentId, roleId: null,
-      tool: { mcpInstanceId: instanceId, organizationId, toolId: `mcp:${instanceId}:${DEV_T3_GRANT.name}` } },
-    select: { id: true, updatedAt: true } }),
-    tx.agentTicketWork.findFirst({ where: { id: scope.workId, trigger: { enabled: true, status: 'active', agentId } },
-      select: { trigger: { select: { id: true, launchRevision: true, agentId: true, type: true, config: true,
-        targetChannelId: true, targetThreadId: true, scopeProjectId: true, scopeBoardId: true,
-        personalInferenceAuthorizationRevision: true } } } }),
-    devThreadGrantees(tx, instanceId, organizationId),
-  ])
-  if (!grant || !work?.trigger || !allowed.includes(agentId)) throw new WriterWithdrawn('Ticket launch authority was revoked.')
-  const { launchRevision, ...trigger } = work.trigger
-  const tool = [grant.id, grant.updatedAt.toISOString()]
-  return { current: digest([...tool, triggerAuthority(trigger)]),
-    revision: digest([...tool, trigger.id, launchRevision]) }
+  const grants = await ticketLaunchGrants(tx, scope, instanceId)
+  if (!grants) throw new WriterWithdrawn('Ticket launch authority was revoked.')
+  return grants
 }
 
 export async function currentWriter(db: Db, writer: TicketWriter, link: DevThreadLink, readRoutes: WorkspaceReader,
@@ -159,6 +141,10 @@ export const strayBranch = (row: TicketWriter, { branch }: { branch?: string | n
  * is linked Nessie follows neither the checks nor the comments. */
 export const unlinkedPull = (row: TicketWriter, { pullRequests }: Pick<Page['thread'], 'pullRequests'>) => {
   const open = row.prNumber ? [] : pullRequests?.filter(pull => pull.state === 'open') ?? []
+  if (!row.prNumber && !open.length && pullRequests?.length === 1 && row.intent.unconfirmedMoveRun) {
+    return 'Check the PR linked to this recovered session. If it already merged, use dev_thread_publish with '
+      + 'merged:true, pullRequestUrl and the verified final head. Never repeat the unconfirmed send.'
+  }
   return open.length ? 'The session has an open pull request that is not linked to this ticket: '
     + open.map(pull => pull.url).join(', ') + '. Link it now with dev_thread_publish and the head the session pushed.' : null
 }

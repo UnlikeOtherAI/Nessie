@@ -204,7 +204,8 @@
       "<strong>… lahko to uporablja</strong>, z agentovim imenom — agent ve, da veščina obstaja, in jo odpre, ko jo naloga potrebuje.",
       "<strong>Preberi jo na začetku vsake naloge</strong> — agent na začetku vsake naloge dobi glavno stran veščine. Veščina ima lahko več strani. Agent pozna njihova imena in prebere stran samo, ko jo naloga potrebuje."
     ],
-    "note": "Veščina, ki se prebere na začetku vsake naloge, naj ima zato na glavni strani, kar potrebuje vsaka naloga. Če je veščina, nastavljena za branje na začetku vsake naloge, umaknjena, agent ne more začeti nobene naloge, dokler ni spet objavljena. Če so glavne strani teh veščin skupaj predolge, da bi se vse prilegale ob nalogi, agent tiste, ki se niso, prebere, preden začne delati."
+    "note": "Veščina, ki se prebere na začetku vsake naloge, naj ima zato na glavni strani, kar potrebuje vsaka naloga. Če je veščina, nastavljena za branje na začetku vsake naloge, umaknjena, agent ne more začeti nobene naloge, dokler ni spet objavljena. Če so glavne strani teh veščin skupaj predolge, da bi se vse prilegale ob nalogi, agent tiste, ki se niso, prebere, preden začne delati.",
+    "publish": "Ko shranite stran veščine, posodobite isti osnutek. Agenti še naprej uporabljajo objavljeno različico. Seznanjeno orodje MCP lahko zahteva objavo. Prijavite se, preglejte preverjeno različico in jo odobrite za objavo."
   },
   "access": {
     "title": "Izberite, kaj sme uporabljati",

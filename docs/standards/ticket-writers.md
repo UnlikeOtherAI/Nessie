@@ -53,6 +53,15 @@ Stores opaque ref to encrypted MCP secret sealed by SPKI public key to reviewed 
 
 [Builderella revision bindings](../testing/builderella-builds.md#ticket-revision-bindings-and-trusted-checks): writer, work, assignment, generation, repo, exact published head. Controller proves result+snapshot; operator supplies source binding+check policy (writers cannot add either). Dev Work shows earlier receipts; forge checks/approvals stay independent.
 
+## Recovery of PRs after a move
+
+These recovery modes are agent-only operations on existing ticket tools. They use the same Dev session, ticket and PR surfaces. They never publish code, replay a send or grant access to private turns.
+
+- When a single unrecorded PR merged before the current writer could report it, use `dev_thread_publish({ sessionId, merged: true, pullRequestUrl, head })`. The active ticket run must match the assignment. A personal assignment permits reconciliation of the session that person started on their own ticket. Verify the idle turn, publisher, repository ID, marker, branch, base, final head and merge ancestry. Record evidence only. A withheld turn after a move that overtook a send or a resumed follow-up requires a separate decision, even if the PR was linked before the move. Use the same call with the linked PR and its verified final head, even when the original publication recorded an earlier head. Keep the earlier publication intact. Recheck the final head and merge against the repository before settlement. Later ticket turns follow their own audience and normal settlement rules. Return `settlementRef` without changing the merge record. Bind confirmation to the credential, assignment, grant, moved turn, links, head and merge. The worker verifies the same facts, current open PRs on the branch and outstanding T3 work before settling. A private turn outside this explicit move stays open. Never propagate the transcript audience through this decision.
+- A released writer can be archived but unsettled. The inventory shows its last observed state to the owning ticket. The hourly check flags it if a later writer exists on that assignment. For a retired writer with no publication, use `dev_thread_organize({ sessionId, action: 'settle', retire: true })` only after verifying the replacement and absence of further work. Recheck the grant, turn, queue, branch and linked PRs. Other writers’ PRs can establish that a link closed, never that this writer delivered the change. Confirm settlement by reading T3 again.
+- For a released writer with a settled original and a confirmed T3 move, `dev_thread_read({ sessionId, imports: true })` can report a single open `followUp`. The assigned agent may use `dev_thread_recover({ sessionId, importRef, followUp })` with the observed number and head. Recheck the move, idle destination, grants, exact PR and assignment. Reserve the existing session for that PR and keep the released record as history. No launch, command, review or transfer of transcript access occurs. A stale response requires a new inventory read.
+- A pending question, hold, competing writer, incompatible policy or unverified PR prevents recovery. Never settle an open follow-up or reuse tests, reviews or delivery decisions from an earlier head. A changed repository name is acceptable only when the numeric GitHub identity is unchanged.
+
 ## Settlement of verified copies
 
 For a released writer whose original was settled after a confirmed merge, the assigned ticket agent reads
@@ -72,7 +81,7 @@ for a private follow-up. A changed turn needs a fresh decision.
 - Approval and secret prompts stay in T3. Only the eligible person can act. A private notice links the session. Never replace or interrupt a writer to bypass a prompt.
 - Session logs count as output of the ticket's work channel. A run that reads the log can correct or replace the session when that channel is public within the ticket's project. Other channels cannot use that log to start or message the session.
 
-## One session per ticket
+## One controlling ticket per session
 
 - Each ticket or work unit uses one session through merge. The ticket agent sends work with `dev_thread_send`, has that session start its reviewer, and reads back the result. `dev_thread_review` opens a separate reviewer only when delivery policy or a workflow requests one.
 - A replacement uses the stopped session's worktree and branch on the same Computer and takes over its PR. It is told that the worktree may contain unfinished work. If the worktree was removed, T3 creates a fresh one from the base branch.
@@ -126,3 +135,70 @@ The ticket agent can recheck with `dev_thread_read` (machine-only). A positive o
 `childApprovalPending: true` and a notice. The same visibility check applies on reads and wakes.
 A missing flag cannot confirm resolution because the scan is bounded and Computers can go offline.
 Verify the outcome in T3 before withdrawing the request. Do not repeat the private notice. Respect the scope of the grant on that Computer.
+
+## Session references and input signals
+
+These are machine-only extensions to the CTO’s existing ticket tools, Dev session
+status and private approval delivery. They introduce no separate user controls.
+
+- Every writer has one controlling ticket. The agent can page through `dev_thread_read`
+  with `references: true` and the returned `after`. This includes readable ended writers and concurrent work units. Each unit
+  still requires its own live workflow authority.
+  `dev_thread_organize` with `reference` or `unreference` pairs one owning session
+  with another ticket for status only. Both assignments must be active under the same
+  team agent, project, board, channel, trigger and authorizer. Assignment changes
+  invalidate the reference. No copied turns, grant, duplicate billing or second writer.
+- For released PR sessions the owning inventory returns `checkImports`. Inspect the
+  original with `imports: true`. The sweep also checks sessions created before this
+  feature. It records an opaque association for a uniquely verified outstanding copy,
+  even while that copy is busy. A fresh authorized inspection shows `previouslyLinked`
+  on the same copy. The association survives turn changes but cannot select a copy,
+  prove settlement, reveal a route or substitute for a fresh `importRef`. Ticket
+  links help people find the session. They never prove identity or control.
+- The Computer can monitor up to 64 registered parent threads independently of the
+  personal feed. A new request sends the parent ID on a signed heartbeat. The API
+  verifies the pairing, epoch, endpoint, assignment, grant and repository, advances only a
+  matching status check and signals workers after commit. Claiming a signal starts
+  a lease. A failed parent or reviewer read, a newer signal or a missing private
+  card receipt keeps the check due. The reviewer scan reads up to four activity
+  pages per child. Reaching a configured limit leaves normal polling in place
+  without forcing a rapid retry or closing an existing alert. No scan proves absence.
+- Every check verifies the request and audience again in T3. Only a new eligible
+  question needs classification. Jev receives the permitted question and structural
+  status, never authority to grant a permission. The ticket agent resolves engineering
+  choices. The connection owner retains protected approvals and secrets.
+
+### Backfill an existing ticket inventory
+
+If T3 moves a writer before Nessie receives a send result, the worker keeps the reservation.
+It can follow the exact recorded move once both Computers confirm the handoff, the destination
+is idle, and current access and ticket controls allow it. A branch match alone cannot resolve a send.
+The old request key remains closed with delivery unknown. The new turn inherits no audience.
+The assigned agent checks the ticket, PR and permitted evidence before continuing any missing
+work. Never replay the old instruction.
+
+Before replacing a verified Computer binding, Nessie records the original and destination
+in the same transaction. Later moves keep the earlier parent. The operator import below fills
+older gaps and is machine-only. Read the selected project's active, settled and archived T3 sessions.
+Match the Computer, remote project and thread to the original ticket writer. Follow exact move receipts
+and direct delegation parents, including cross-Computer delegations. Check completed standalone work
+against its original brief or the PRs it actually handled. A shared review can have several references.
+Do not infer a link from a name or branch. Hold out any uncertain match.
+
+Build the workspace packages and set `DATABASE_URL` for the migrated database.
+Feed one JSON object on stdin to `pnpm --filter @nessie/worker exec tsx scripts/backfill-ticket-sessions.ts`
+after the migration. Supply `organizationId`, `teamId`, `projectId`, `boardId` and up to 5,000 `observations`.
+Each observation contains the Nessie `taskId`, the T3 `environmentId`, `projectId` and `threadId`,
+`source` (writer, import, child or historical), `writerId` (nullable Nessie writer UUID), `pr`
+(nullable number), `settled` (boolean) and `parent` (null or the immediate T3 environmentId and threadId).
+Include all ancestors per ticket. A session with no writer must already be settled.
+A verified move records the prior binding and the destination before updating the live link.
+A later inventory can start at that destination, even after another move. Nessie keeps the
+first parent. Only an actual binding can establish such a root or confirm a same-Computer move.
+For writer-backed entries, a changed PR number does not change the session's identity.
+Independent historical links still require their original PR evidence.
+
+Review the dry-run counts, then add `--apply` to record the same input. Repeat the dry run and verify
+zero remaining. Conflicts roll back the batch. Keep the input private. Only scoped fingerprints and
+relationships survive. A freshly authorized import lookup can label a matching prior link. The inventory
+cannot start a writer, release one, certify a settlement or reveal any private turns.

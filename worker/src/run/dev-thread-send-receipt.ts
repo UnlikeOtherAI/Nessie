@@ -41,7 +41,7 @@ export async function settleRefusedSend(db: PrismaClient, client: Pick<DevT3Clie
       // T3 refused the message, so nothing is in flight. The next call reads the session again.
       return undefined
     })
-  const ended = page === null || !!page && (page.thread.archived || page.thread.settled)
+  const ended = page === null || !!page && !page.thread.movedTo && (page.thread.archived || page.thread.settled)
   await db.$transaction(async tx => {
     const cleared = await tx.devTicketWriter.updateMany({
       where: { id: link.id, releasedAt: null, pendingTurn: requestKey },
@@ -50,6 +50,7 @@ export async function settleRefusedSend(db: PrismaClient, client: Pick<DevT3Clie
       data: { state: page?.thread.pendingRequestCount ? 'waiting' : page ? t3State(page.thread.status) : link.state } })
   })
   if (ended) return refusal
+  if (page?.thread.movedTo) return new Error('Nothing was sent. Read the moved session before continuing.')
   return new Error(page?.thread.pendingRequestCount
     ? 'Nothing was sent. The session has asked a question and is still open. Use dev_thread_coordinate status, then question and decide '
       + 'or escalate. Never interrupt or replace a writer to bypass a pending request.'

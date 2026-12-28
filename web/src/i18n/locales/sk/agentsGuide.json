@@ -204,7 +204,8 @@
       "<strong>… môže túto zručnosť používať</strong>, s menom agenta — agent o zručnosti vie a otvorí ju, keď ju úloha potrebuje.",
       "<strong>Prečítať ju na začiatku každej úlohy</strong> — agent dostane hlavnú stránku zručnosti na začiatku každej úlohy. Zručnosť môže mať ďalšie stránky. Agent pozná ich názvy a prečíta stránku, iba keď ju úloha potrebuje."
     ],
-    "note": "Zručnosť čítaná na začiatku každej úlohy má preto mať na hlavnej stránke to, čo potrebuje každá úloha. Ak je zručnosť nastavená na čítanie na začiatku každej úlohy stiahnutá, agent nemôže začať žiadnu úlohu, kým sa znova nezverejní. Ak sa hlavné stránky týchto zručností spolu nezmestia vedľa úlohy, agent si tie, ktoré sa nezmestili, prečíta skôr, než začne pracovať."
+    "note": "Zručnosť čítaná na začiatku každej úlohy má preto mať na hlavnej stránke to, čo potrebuje každá úloha. Ak je zručnosť nastavená na čítanie na začiatku každej úlohy stiahnutá, agent nemôže začať žiadnu úlohu, kým sa znova nezverejní. Ak sa hlavné stránky týchto zručností spolu nezmestia vedľa úlohy, agent si tie, ktoré sa nezmestili, prečíta skôr, než začne pracovať.",
+    "publish": "Pri uložení stránky zručnosti sa aktualizuje rovnaký koncept. Agenti naďalej používajú zverejnenú verziu. Spárovaný nástroj MCP môže požiadať o zverejnenie. Prihláste sa, prezrite si skontrolovanú verziu a schválením ju zverejnite."
   },
   "access": {
     "title": "Vyberte, čo smie používať",

@@ -21,7 +21,8 @@
   "lifecycle": {
     "title": "Ako práca prechádza od nápadu k overenému vydaniu",
     "text": [
-      "CTO agent funguje najlepšie, keď nasleduje jednu jasnú slučku namiesto toho, aby sa hneď vrhol do úprav. Vy držíte smer produktu, rizikové zlúčenia a dlhodobé pravidlá; agent rieši prieskum, implementáciu, kontroly a prípravu revízie."
+      "CTO agent funguje najlepšie, keď nasleduje jednu jasnú slučku namiesto toho, aby sa hneď vrhol do úprav. Vy držíte smer produktu, rizikové zlúčenia a dlhodobé pravidlá; agent rieši prieskum, implementáciu, kontroly a prípravu revízie.",
+      "K jednej úlohe môže patriť viacero relácií T3. Ostatné úlohy môžu sledovať ich stav. Nessie každú hodinu kontroluje, či sa práca nezdržala a či nechýba potvrdenie o ukončení relácií. Žiadosť o povolenie môže spustiť kontrolu skôr. Chránené akcie musí schváliť vlastník pripojenia."
     ],
     "legend": [
       "<strong>Nápad a preverenie</strong>: otestujte hrubú požiadavku krátkymi cielenými otázkami skôr, než ktokoľvek napíše riadok kódu.",

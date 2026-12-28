@@ -204,7 +204,8 @@
       "<strong>… får använda den här</strong>, med agentens namn — agenten vet att skillen finns och öppnar den när en uppgift behöver den.",
       "<strong>Läs den i början av varje uppgift</strong> — agenten får skillens huvudsida i början av varje uppgift. En skill kan ha fler sidor. Agenten får veta deras namn och läser en sida bara när uppgiften behöver den."
     ],
-    "note": "En skill som läses i början av varje uppgift bör alltså ha det som varje uppgift behöver på sin huvudsida. Om en skill som är inställd på att läsas i början av varje uppgift dras tillbaka kan agenten inte starta en uppgift förrän den publiceras igen. Om huvudsidorna för dessa skills tillsammans är för långa för att få plats bredvid uppgiften läser agenten de som inte fick plats innan den börjar arbeta."
+    "note": "En skill som läses i början av varje uppgift bör alltså ha det som varje uppgift behöver på sin huvudsida. Om en skill som är inställd på att läsas i början av varje uppgift dras tillbaka kan agenten inte starta en uppgift förrän den publiceras igen. Om huvudsidorna för dessa skills tillsammans är för långa för att få plats bredvid uppgiften läser agenten de som inte fick plats innan den börjar arbeta.",
+    "publish": "När du sparar en sida i en skill uppdateras samma utkast. Agenterna använder fortfarande den publicerade versionen. Ett parkopplat MCP-verktyg kan begära publicering. Logga in, granska den kontrollerade versionen och godkänn den för publicering."
   },
   "access": {
     "title": "Välj vad den får använda",

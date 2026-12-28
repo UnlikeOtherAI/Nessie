@@ -21,7 +21,8 @@
   "lifecycle": {
     "title": "Hvernig vinna færist frá hugmynd í sannprófaða útgáfu",
     "text": [
-      "CTO-umboðsmaður vinnur best þegar hann fylgir einni skýrri lykkju í stað þess að stökkva beint í breytingar. Þú heldur stjórn á vörustefnu, áhættusömum samrunum og langtímareglum; umboðsmaðurinn sér um könnun, útfærslu, athuganir og undirbúning yfirferðar."
+      "CTO-umboðsmaður vinnur best þegar hann fylgir einni skýrri lykkju í stað þess að stökkva beint í breytingar. Þú heldur stjórn á vörustefnu, áhættusömum samrunum og langtímareglum; umboðsmaðurinn sér um könnun, útfærslu, athuganir og undirbúning yfirferðar.",
+      "Eitt verkspjald getur stýrt mörgum T3-lotum. Önnur verkspjöld geta fylgst með stöðu þeirra. Á klukkustundar fresti kannar Nessie hvort verk í vinnslu hafi tafist eða hvort staðfestingu vanti á lokum lotu. Beiðni um heimild getur flýtt athuguninni. Eigandi tengingarinnar þarf að samþykkja varðar aðgerðir."
     ],
     "legend": [
       "<strong>Hugmynd og yfirheyrsla</strong>: álagsprófaðu grófa beiðni með stuttum, hnitmiðuðum spurningum áður en nokkur skrifar kóða.",

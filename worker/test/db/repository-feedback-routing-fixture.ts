@@ -97,7 +97,7 @@ export async function feedbackRoutingFixture(t: TestContext, provider: 'github' 
   const writer = (await readWriter(db, link.id))!
   const host = feedbackHost(writer)
   const transport = {
-    connected: true, busy: false, stopped: false, settled: false, readOnly: false, snoozed: false, questions: 0,
+    moved: false, connected: true, busy: false, stopped: false, settled: false, readOnly: false, snoozed: false, questions: 0,
     status: 'completed', loss: null as 'accepted' | 'before' | null, textLimit: Number.POSITIVE_INFINITY,
     refused: false, beforeAccept: undefined as (() => Promise<void>) | undefined,
     afterRead: undefined as (() => Promise<void>) | undefined,
@@ -135,6 +135,7 @@ export async function feedbackRoutingFixture(t: TestContext, provider: 'github' 
       return { isError: false, content: [], structuredContent: {
         thread: { threadId: remoteThread, projectId: 'demo', title: 'Writer', status: transport.busy ? 'running' : transport.status,
           branch, worktreePath: '/fixture', latestRunId: latest, activeRunId: transport.busy ? latest : null,
+          ...(transport.moved ? { movedTo: { threadId: 'other-thread', environmentId: 'other-env' } } : {}),
           archived: transport.stopped, settled: transport.settled, pendingRequestCount: transport.questions,
           ...(transport.readOnly ? { readOnly: true } : {}), snoozed: transport.snoozed, runtimeMode: 'approval-required',
           providerInstanceId: 'codex', model: 'fixture', updatedAt: new Date().toISOString() },
