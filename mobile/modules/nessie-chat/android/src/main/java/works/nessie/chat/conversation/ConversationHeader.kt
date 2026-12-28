@@ -5,6 +5,13 @@ import org.json.JSONArray
 import org.json.JSONObject
 import works.nessie.ui.*
 
+/** RenameThreadBodySchema trims before counting UTF-16 units. */
+internal const val CONVERSATION_TITLE_LIMIT = 80
+internal fun conversationRename(input: String, opened: String, current: String): String? =
+    input.trim().takeIf {
+        it.length in 1..CONVERSATION_TITLE_LIMIT && it != opened.trim() && it != current.trim()
+    }
+
 @Composable
 internal fun conversationHeaderActions(
     session: PageSession, route: ConversationRoute, channel: JSONObject?, agent: JSONObject?, record: JSONObject?,
@@ -33,20 +40,32 @@ internal fun conversationHeaderActions(
     }
     val starred = preferences.any(matches) ||
         favorites.value.orEmpty().any { it.text("targetType") == type && it.text("targetId") == target }
-    var rename by remember(route) { mutableStateOf(false) }
-    var title by remember(route) { mutableStateOf("") }
+    var rename by remember(route) { mutableStateOf<String?>(null) }
+    val current = record?.let { conversationTitle(copy, it) }.orEmpty()
     val canRename = record != null && !record.optBoolean("isGeneral") &&
         (record.text("startedByUserId") == session.route.user || channel.optBoolean("viewerCanManage"))
-    NessieSheet(copy("Rename"), rename && canRename, { rename = false },
-        confirm = NessieSheetAction(copy("Save"), enabled = title.isNotBlank(), isLoading = actions.busy != null) {
-            actions.submit("rename", copy("Try again")) {
-                session.exchange("/api/v1/agents/threads/${segment(route.thread)}", "PATCH",
-                    JSONObject().put("title", title.trim()))
-                rename = false
-                actions.refresh()
+    rename?.let { opened ->
+        val editor = rememberActions()
+        var title by remember(route) { mutableStateOf(opened) }
+        val saving = editor.busy != null
+        val submitted = conversationRename(title, opened, current)
+        val error = if (title.trim().length > CONVERSATION_TITLE_LIMIT) {
+            copy("Use 80 characters or fewer.")
+        } else editor.error
+        NessieSheet(copy("Rename"), canRename, { rename = null },
+            confirm = NessieSheetAction(copy("Save"), enabled = submitted != null, isLoading = saving) {
+                if (submitted != null) editor.submit("rename", copy("Try again")) {
+                    session.exchange("/api/v1/agents/threads/${segment(route.thread)}", "PATCH",
+                        JSONObject().put("title", submitted))
+                    rename = null
+                    actions.refresh()
+                }
+            }) {
+            NessieFormField(copy("Title"), error = error) {
+                NessieTextField(title, { title = it; editor.clearError() }, copy("Title"),
+                    enabled = !saving, hasError = error != null)
             }
-        }) {
-        NessieFormField(copy("Title")) { NessieTextField(title, { title = it }, copy("Title")) }
+        }
     }
     return buildList {
         if (type == "agent") add(NessieMenuItem(copy("Open agent page"), onClick = {
@@ -74,9 +93,6 @@ internal fun conversationHeaderActions(
                     actions.refresh()
                 }
             }))
-        if (canRename) add(NessieMenuItem(copy("Rename"), NessieIconName.Pencil, onClick = {
-            title = record?.text("title").orEmpty()
-            rename = true
-        }))
+        if (canRename) add(NessieMenuItem(copy("Rename"), NessieIconName.Pencil, onClick = { rename = current }))
     }
 }

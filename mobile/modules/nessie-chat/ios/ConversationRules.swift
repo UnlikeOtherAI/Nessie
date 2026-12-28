@@ -59,6 +59,16 @@ enum ConversationRules {
     return record["titleIsDefault"].yes ? L("New conversation") : record["title"].text
   }
 
+  /// RenameThreadBodySchema trims before counting UTF-16 units.
+  static func rename(_ input: String, opened: String, current: String) -> String? {
+    let title = input.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard (1...80).contains(title.utf16.count),
+      title != opened.trimmingCharacters(in: .whitespacesAndNewlines),
+      title != current.trimmingCharacters(in: .whitespacesAndNewlines)
+    else { return nil }
+    return title
+  }
+
   static func deleteTicketCard(_ message: ChatValue, room: ChatValue, agentID: String?) -> Bool {
     guard let agentID, !agentID.isEmpty, room["type"].text == "dm", !room["isGroupDm"].yes,
       room["viewerCanPost"] != .flag(false), message["deletedAt"] == .null, !message["restricted"].yes,

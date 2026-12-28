@@ -56,7 +56,7 @@ test('the catalogue of both phones uses the Admin conversation, ticket, move and
       const expected = translated[name]!
       assert.equal(unit?.value, expected.replace('{{value}}', '%lld'), language + ' ' + key)
     }
-    for (const key of ['Running', 'Failed', '%lld unread', 'Set up email triggers',
+    for (const key of ['Running', 'Failed', '%lld unread', 'Set up email triggers', 'Use 80 characters or fewer.',
       'We couldn’t confirm whether the updates moved.', 'The updates were not moved.']) {
       const unit = catalogue.strings[key]?.localizations[language]?.stringUnit
       assert.equal(unit?.state, 'translated', language + ' ' + key)

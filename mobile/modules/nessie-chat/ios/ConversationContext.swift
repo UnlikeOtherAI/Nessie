@@ -61,6 +61,7 @@ struct ConversationExtras: Hashable {
   var call: ConversationCall?
   var callStarting = false
   var moving = false
+  var renaming = false
 }
 
 /// The conversation a page shows, and what its viewer may do with it. Each rule is the web
@@ -168,7 +169,7 @@ extension ConversationContext {
     }
     if canRename(extras) {
       items.append(ConversationBarItem(
-        command: .rename, title: L("Rename"), symbol: "pencil", priority: 85))
+        command: .rename, title: L("Rename"), symbol: "pencil", priority: 85, disabled: extras.renaming))
     }
     if direct(extras)?.offersMove == true {
       items.append(ConversationBarItem(

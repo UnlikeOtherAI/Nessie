@@ -71,6 +71,21 @@ func identityAndTitles() {
   precondition(ConversationRules.title(future) == "New conversation")
 }
 
+func renameTitles() {
+  let displayed = ConversationRules.title(record.setting("titleIsDefault", .flag(true)))
+  func submit(_ value: String) -> String? {
+    ConversationRules.rename(value, opened: displayed, current: "Current")
+  }
+  precondition(submit("  " + displayed + " ") == nil)
+  precondition(submit("Current ") == nil)
+  precondition(submit("  \n") == nil)
+  precondition(submit("  Plán  ") == "Plán")
+  let limit = String(repeating: "📝", count: 40)
+  precondition(submit(" " + limit + " ") == limit)
+  precondition(submit(limit + "x") == nil)
+  precondition(submit(String(repeating: "x", count: 81)) == nil)
+}
+
 func eligibility() {
   precondition(origin.offersTickets && origin.offersMove)
   precondition(direct(record.setting("source", .null))?.offersMove == false)
@@ -403,6 +418,7 @@ func page(_ rows: [ChatValue], next: String? = nil) -> ChatValue {
 }
 
 identityAndTitles()
+renameTitles()
 eligibility()
 ticketCard()
 moving()
