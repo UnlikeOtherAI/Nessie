@@ -126,7 +126,8 @@
     "views": {
       "title": "Shranite pogled",
       "text": [
-        "Ko je filter, razvrščanje ali povzetek vklopljen, se v vrstici prikaže <strong>Shrani kot pogled</strong>. Pogledu dajte ime, na primer „Za preverit“. Prikaže se kot zavihek nad mrežo ob <strong>Vse vrstice</strong>, za vse, ki lahko vidijo tabelo. Meni pogleda ga preimenuje, posodobi s tem, kar se prikazuje, ali ga izbriše. Brisanje pogleda nikoli ne izbriše vrstic. Preklopite na drug zavihek in se vrnite, da obnovite filtre in iskanje, shranjene v pogledu."
+        "Ko je filter, razvrščanje ali povzetek vklopljen, se v vrstici prikaže <strong>Shrani kot pogled</strong>. Pogledu dajte ime, na primer „Za preverit“. Prikaže se kot zavihek nad mrežo ob <strong>Vse vrstice</strong>, za vse, ki lahko vidijo tabelo. Meni pogleda ga preimenuje, posodobi s tem, kar se prikazuje, ali ga izbriše. Brisanje pogleda nikoli ne izbriše vrstic. Preklopite na drug zavihek in se vrnite, da obnovite filtre in iskanje, shranjene v pogledu.",
+        "V spletni različici se iskanje, filtri in razvrstitev ohranijo, ko preimenujete pogled, spremenite širino stolpca ali dodate vsoto."
       ]
     },
     "export": {

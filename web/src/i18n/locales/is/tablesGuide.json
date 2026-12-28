@@ -58,7 +58,7 @@
         "<strong>Raðir.</strong> <strong>Bæta við röð</strong> bætir við röð og setur bendilinn í fyrsta reit hennar. Hakaðu við raðir í vinstri dálkinum til að eyða þeim eða flytja út saman. Ef gátreitur er í fyrsta reitnum helst hann auður þar til þú hakar við hann. Þú getur fyllt út nýja línu jafnvel þótt leitin skili engum niðurstöðum. Nýja röðin er áfram sýnileg á meðan fleiri raðir hlaðast inn.",
         "<strong>Dálkar.</strong> <strong>+</strong> í enda hausins bætir við dálki. Valmynd hvers dálks raðar, síar, felur, setur inn dálk við hliðina á honum, breytir honum eða fjarlægir hann. Dragðu hausinn til að færa dálk, eða jaðarinn til að gera hann breiðari. Smelltu á heiti dálks til að breyta því. Texti sem þú slærð inn eða límir hér breytir ekki völdum reitum.",
         "<strong>Gerðir.</strong> Dálkur er Texti, Langur texti, Tala, Heiltala, Já/Nei, Dagsetning, Dagsetning og tími, Val, Netfang, Tengill eða Sími. <strong>Má ekki vera tómur</strong> og <strong>Engin tvítök</strong> eru tveir rofar í stillingum dálksins.",
-        "<strong>Gildi sem passar ekki</strong> heldur reitnum opnum með ástæðunni fyrir neðan, til dæmis „Þetta er ekki tala.“ Í símanum skaltu leiðrétta gildið í sama reit og pikka svo á annan reit til að vista það. Í vefútgáfunni skaltu leiðrétta gildið eða ýta á Escape áður en þú skiptir um síu eða yfirlit.",
+        "<strong>Gildi sem passar ekki</strong> heldur reitnum opnum með ástæðunni fyrir neðan, til dæmis „Þetta er ekki tala.“ Í símanum skaltu leiðrétta gildið í sama reit og pikka svo á annan reit til að vista það. Í vefútgáfunni skaltu leiðrétta gildið eða ýta á Escape áður en þú skiptir um síu eða sýn.",
         "<strong>Að breyta gerð dálks</strong> segir þér fyrst hvort hvert gildi umbreytist, eða hversu mörg yrðu tæmd, með <strong>Sýna þessar raðir</strong> til að skoða þær.",
         "<strong>Einhver annar breytti röðinni fyrst.</strong> Reiturinn sýnir nýjasta gildið og skilaboð segja hver breytti því. <strong>Nota mitt</strong> setur þitt gildi aftur inn."
       ]
@@ -126,7 +126,8 @@
     "views": {
       "title": "Vista sýn",
       "text": [
-        "Þegar sía, röðun eða samantekt er virk birtist <strong>Vista sem sýn</strong> í stikunni. Gefðu sýninni heiti, til dæmis „Á að rannsaka“. Hún birtist sem flipi fyrir ofan reitanetið, við hliðina á <strong>Allar raðir</strong>, fyrir alla sem geta séð töfluna. Valmynd sýnarinnar endurnefnir hana, uppfærir hana með því sem er sýnilegt, eða eyðir henni. Að eyða sýn eyðir aldrei röðum. Farðu á annan flipa og til baka til að endurheimta vistaðar síur og leit í yfirlitinu."
+        "Þegar sía, röðun eða samantekt er virk birtist <strong>Vista sem sýn</strong> í stikunni. Gefðu sýninni heiti, til dæmis „Á að rannsaka“. Hún birtist sem flipi fyrir ofan reitanetið, við hliðina á <strong>Allar raðir</strong>, fyrir alla sem geta séð töfluna. Valmynd sýnarinnar endurnefnir hana, uppfærir hana með því sem er sýnilegt, eða eyðir henni. Að eyða sýn eyðir aldrei röðum. Farðu á annan flipa og til baka til að endurheimta vistaðar síur og leit í yfirlitinu.",
+        "Í vefútgáfunni haldast leit, síur og röðun óbreytt þegar þú breytir heiti sýnar eða breidd dálks eða bætir við samtölu."
       ]
     },
     "export": {

@@ -78,6 +78,14 @@ Switch to **Hollowmere only** (1,085 rows), then back to **To research**
 a search. No query on the next tab may carry that search. The desktop and
 phone cases in `run-query.mjs` check both round trips and exclude view writes.
 
+For `journey-edit-view`, open **To research** at `?page=table&recover=view`,
+sort and search for “Gull”. **Update with what is showing** fails once.
+Check that **Rename** opens without that error, Cancel discards a new name
+and a successful rename keeps the search and sort. Set a Capacity total
+and retry the update. Check all four PATCH bodies and reopen the tab.
+Simulate a colleague removing it during a delete confirmation. The next
+view must open without a confirmation or a DELETE request.
+
 At `?page=table&history=retry&open=More&then=History`, retry the initial
 read, show earlier entries and retry that page. The first two entries stay
 visible and the same cursor fetches the three remaining entries once.

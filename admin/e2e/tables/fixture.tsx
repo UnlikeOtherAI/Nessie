@@ -43,6 +43,7 @@ import '../../src/providers/notifications.css'
  *   bin=some|empty         what Recently deleted holds
  *   recover=list|bin|both  first read of each selected list fails with HTTP 500
  *   recover=table|row      first table detail or row read fails with HTTP 500
+ *   recover=view           first saved view update fails with HTTP 503
  *   full=1                 with page=table: Venues holds as many rows as a table may
  *   latency=<ms>           every answer waits this long, as a distant server does
  *   rows=ok|error          with page=table: the grid's rows read, or "That took too long"
@@ -101,7 +102,7 @@ const switches: TablesFixtureSwitches = {
   create: pick('create', ['ok', 'preparing', 'unavailable', 'refused'] as const, 'ok'),
   table: pick('table', ['ok', 'deleted', 'missing', 'error'] as const, 'ok'),
   bin: pick('bin', ['some', 'empty'] as const, 'some'),
-  recover: pick('recover', ['none', 'list', 'bin', 'both', 'table', 'row'] as const, 'none'),
+  recover: pick('recover', ['none', 'list', 'bin', 'both', 'table', 'row', 'view'] as const, 'none'),
   full: params.get('full') === '1',
   latency: Math.max(0, Number(params.get('latency') ?? 0) || 0),
   grid: {

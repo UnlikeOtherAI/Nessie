@@ -51,9 +51,9 @@ export type TableQueryState = {
   setOpenPopover: (popover: TableBarPopover | null) => void
 }
 
-const openView = (key: string, view: TableView | null) => {
+const openView = (view: TableView | null) => {
   const parts = partsFromView(view)
-  return { opened: { key, search: parts.search }, parts }
+  return { opened: { id: view?.id, saved: parts }, parts }
 }
 
 /**
@@ -65,22 +65,26 @@ export const useTableQueryState = (
   table: { key: string }, columns: readonly TableColumn[], view: TableView | null,
   finishEdit: () => boolean,
 ): TableQueryState => {
-  const viewKey = view ? `${view.id}:${view.updatedAt}` : 'all'
-  const [{ opened, parts }, setHeld] = useState(() => openView(viewKey, view))
-  // Retire the draft even if the next tab is never edited. Keep the grid mounted through the switch.
-  if (opened.key !== viewKey) setHeld(openView(viewKey, view))
+  const [{ opened, parts }, setHeld] = useState(() => openView(view))
+  const [openPopover, setOpenPopover] = useState<TableBarPopover | null>(null)
+  // A rename, column resize or footer change also updates updatedAt. Only a
+  // different tab or a changed saved query replaces the draft and its panel.
+  const saved = partsFromView(view)
+  if (opened.id !== view?.id || !sameTableQueryParts(opened.saved, saved)) {
+    setHeld(openView(view))
+    setOpenPopover(null)
+  }
   const update = useCallback((change: (current: TableQueryParts) => TableQueryParts) => {
     if (!finishEdit()) return
     setHeld((current) => current.opened === opened ? { opened, parts: change(current.parts) } : current)
   }, [finishEdit, opened])
 
   const [result, setResult] = useState<TableResultSummary | null>(null)
-  const [openPopover, setOpenPopover] = useState<TableBarPopover | null>(null)
   // Debounce typing only. The first query for a newly opened tab always uses its saved search,
   // even on a quick A → B → A while the previous A's search is still settled.
   const input = useMemo(() => ({ opened, text: parts.search }), [opened, parts.search])
   const settled = useDebouncedValue(input, SEARCH_SETTLE_MS)
-  const search = settled.opened === opened ? settled.text : opened.search
+  const search = settled.opened === opened ? settled.text : opened.saved.search
   const liveKeys = useMemo(() => columns.filter((column) => !column.removedAt).map((column) => column.key), [columns])
   const query = useMemo(
     () => buildTableQuery(table.key, { ...parts, search }, liveKeys), [liveKeys, parts, search, table.key],
@@ -96,12 +100,12 @@ export const useTableQueryState = (
     setSearch: (next) => update((current) => ({ ...current, search: next })),
     replaceQuery: (next) => update((current) => ({ ...partsFromQuery(next), hidden: current.hidden })),
     clearFilter: () => update((current) => ({ ...current, where: null })),
-    reset: () => { if (finishEdit()) setHeld(openView(viewKey, view)) },
+    reset: () => { if (finishEdit()) setHeld(openView(view)) },
     conditionCount: countConditions(parts.where),
     refined: hasRefinement(parts),
     savable: offersSaveView(parts, view),
     narrowed: isNarrowed(parts),
-    changedFromView: !sameTableQueryParts(parts, partsFromView(view)),
+    changedFromView: !sameTableQueryParts(parts, saved),
     result,
     setResult,
     openPopover,

@@ -126,7 +126,8 @@
     "views": {
       "title": "Eine Ansicht speichern",
       "text": [
-        "Wenn ein Filter, eine Sortierung oder eine Zusammenfassung aktiv ist, erscheint in der Leiste <strong>Als Ansicht speichern</strong>. Geben Sie der Ansicht einen Namen, zum Beispiel „Zu recherchieren“. Sie erscheint als Reiter über dem Raster neben <strong>Alle Zeilen</strong>, für alle, die die Tabelle sehen können. Das Menü einer Ansicht benennt sie um, aktualisiert sie mit dem, was gerade angezeigt wird, oder löscht sie. Eine Ansicht zu löschen entfernt nie Zeilen. Wenn du zu einem anderen Tab wechselst und zurückkehrst, verwendet die Ansicht wieder die gespeicherten Filter und die gespeicherte Suche."
+        "Wenn ein Filter, eine Sortierung oder eine Zusammenfassung aktiv ist, erscheint in der Leiste <strong>Als Ansicht speichern</strong>. Geben Sie der Ansicht einen Namen, zum Beispiel „Zu recherchieren“. Sie erscheint als Reiter über dem Raster neben <strong>Alle Zeilen</strong>, für alle, die die Tabelle sehen können. Das Menü einer Ansicht benennt sie um, aktualisiert sie mit dem, was gerade angezeigt wird, oder löscht sie. Eine Ansicht zu löschen entfernt nie Zeilen. Wenn du zu einem anderen Tab wechselst und zurückkehrst, verwendet die Ansicht wieder die gespeicherten Filter und die gespeicherte Suche.",
+        "In der Webversion bleiben Suche, Filter und Sortierung erhalten, wenn du die Ansicht umbenennst, die Spaltenbreite änderst oder eine Summe hinzufügst."
       ]
     },
     "export": {
