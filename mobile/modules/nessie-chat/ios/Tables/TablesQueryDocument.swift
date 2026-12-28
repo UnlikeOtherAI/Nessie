@@ -208,8 +208,8 @@ struct TableQueryParts: Hashable {
   /// Fewer rows than the table's are shown: a filter or a search narrows them.
   var isNarrowed: Bool { conditionCount > 0 || !trimmedSearch.isEmpty }
 
-  /// A filter, a sort or a summary is on: Export these rows is offered.
-  var isRefined: Bool { conditionCount > 0 || !order.isEmpty || summary != nil }
+  /// A sort or hidden column changes the file even when every row matches.
+  var offersViewExport: Bool { isNarrowed || !order.isEmpty || summary != nil || !hidden.isEmpty }
 
   /// The search as the document carries it: trimmed, and no longer than the limit.
   var trimmedSearch: String {

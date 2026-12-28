@@ -211,7 +211,7 @@ private fun TablePageScreen(
                     TableViewsStrip(session, model)
                     TableSearchRow(session, search, { search = it }) { sheets.show(TableSheet.ASK, model) }
                     TableBar(session, model) { sheets.show(it, model) }
-                    if (model.parts.isRefined || model.parts.isNarrowed) {
+                    if (model.parts.offersViewExport) {
                         NessiePageMargin {
                             NessieButton(
                                 session.tables("transfer.export.theseRows"), onClick = { transfers.openExport(model) },

@@ -135,7 +135,7 @@
       "title": "Eksportēt",
       "steps": [
         "Atveriet tabulas izvēlni <strong>Vairāk</strong> un izvēlieties <strong>Eksportēt</strong>, vai pēc jautājuma nospiediet <strong>Eksportēt šīs rindas</strong>.",
-        "Izvēlieties redzamās rindas vai visu tabulu un Excel vai CSV.",
+        "Izvēlieties redzamās rindas vai visu tabulu un Excel vai CSV. Izvēlieties parādītās rindas, lai saglabātu kārtošanas secību un izlaistu paslēptās kolonnas.",
         "Nospiediet <strong>Eksportēt</strong>. Fails tiek lejupielādēts; liels fails vispirms rāda <strong>Sagatavojam jūsu failu…</strong>."
       ]
     },

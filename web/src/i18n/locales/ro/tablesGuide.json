@@ -135,7 +135,7 @@
       "title": "Exportați",
       "steps": [
         "Deschideți meniul <strong>Mai multe</strong> al tabelei și alegeți <strong>Exportă</strong>, sau apăsați <strong>Exportă aceste rânduri</strong> după o întrebare.",
-        "Alegeți rândurile afișate sau întreaga tabelă, și Excel sau CSV.",
+        "Alegeți rândurile afișate sau întreaga tabelă, și Excel sau CSV. Alege rândurile afișate pentru a păstra ordinea de sortare și a exclude coloanele ascunse.",
         "Apăsați <strong>Exportă</strong>. Fișierul se descarcă; unul mare arată mai întâi <strong>Vă pregătim fișierul…</strong>."
       ]
     },

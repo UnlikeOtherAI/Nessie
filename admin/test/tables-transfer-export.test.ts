@@ -46,9 +46,9 @@ test('every row a filter matched, and the rows a counted answer counted, export 
   assert.equal(targetCount({ kind: 'query', query: counted, count: null }), null)
 })
 
-test('with nothing narrowed or named, Export offers only the whole table', () => {
-  assert.deepEqual(exportChoices({ target: false, narrowed: false }), ['whole'])
-  assert.deepEqual(exportChoices({ target: false, narrowed: true }), ['showing', 'whole'])
-  assert.deepEqual(exportChoices({ target: true, narrowed: false }), ['chosen', 'whole'])
-  assert.deepEqual(exportChoices({ target: true, narrowed: true }), ['chosen', 'showing', 'whole'])
+test('with the default view and no selection, Export offers only the whole table', () => {
+  assert.deepEqual(exportChoices({ target: false, offersViewExport: false }), ['whole'])
+  assert.deepEqual(exportChoices({ target: false, offersViewExport: true }), ['showing', 'whole'])
+  assert.deepEqual(exportChoices({ target: true, offersViewExport: false }), ['chosen', 'whole'])
+  assert.deepEqual(exportChoices({ target: true, offersViewExport: true }), ['chosen', 'showing', 'whole'])
 })

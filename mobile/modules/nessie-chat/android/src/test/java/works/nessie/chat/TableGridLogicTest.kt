@@ -25,6 +25,15 @@ class TableGridLogicTest {
         row("r1", 3, "name" to text("A"), "spend" to text("1")), row("r2", 5, "name" to text("B")),
     )
 
+    @Test
+    fun viewExportKeepsSortAndHiddenColumnsWithoutFiltering() {
+        assertFalse(TableQueryParts.EMPTY.offersViewExport)
+        val sorted = TableQueryParts(order = listOf(TableOrder("name", "asc")))
+        assertFalse(sorted.isNarrowed)
+        assertTrue(sorted.offersViewExport)
+        assertTrue(TableQueryParts(hidden = listOf("email")).offersViewExport)
+    }
+
     private fun column(
         key: String, type: TableColumnType, unit: String? = null, choices: List<TableChoiceOption> = emptyList(),
     ) = TableColumn(

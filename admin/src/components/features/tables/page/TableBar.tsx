@@ -132,7 +132,7 @@ export const TableBar = ({ detail, onExport, state }: TableBarProps) => {
           data-testid="table-count">
           {count}
         </span>
-        {state.refined || state.narrowed ? (
+        {state.offersViewExport ? (
           <button className="admin-button admin-button-secondary inline-flex items-center gap-1.5" onClick={onExport}
             type="button">
             <Icon name="download" size="sm" />

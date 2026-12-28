@@ -19,19 +19,17 @@ type TableExportDialogProps = {
 }
 
 /**
- * Export: what (the rows showing with their count, the rows a selection or
- * an answer named, or the whole table; with nothing narrowed, just the whole
- * table and its count) and as what (Excel or CSV). The
- * browser downloads the file; the button says "Preparing your file…" until
- * it is ready. docs/plans/2026-11-17-team-databases/interface.md → "7. Export"
+ * Export the visible view, a selection, a question's answer or the whole
+ * table. For an unchanged table only the format needs choosing.
+ * docs/plans/2026-11-17-team-databases/interface.md → "7. Export"
  */
 export const TableExportDialog = ({ detail, onClose, state, target }: TableExportDialogProps) => {
   const { t } = useTranslation('tablesTransfer')
   const { t: common } = useTranslation('common')
   const run = useExportTable(detail.table.id)
   const shown = state.result
-  const narrowed = state.narrowed || state.parts.summary !== null
-  const [what, setWhat] = useState<ExportWhat>(target ? 'chosen' : narrowed ? 'showing' : 'whole')
+  const { offersViewExport } = state
+  const [what, setWhat] = useState<ExportWhat>(target ? 'chosen' : offersViewExport ? 'showing' : 'whole')
   const [format, setFormat] = useState<ExportFormat>('xlsx')
   const chosen = target ? targetCount(target) : null
 
@@ -47,7 +45,7 @@ export const TableExportDialog = ({ detail, onClose, state, target }: TableExpor
   }
   const labels: Record<ExportWhat, () => string> = { chosen: chosenLabel, showing: showingLabel,
     whole: () => t('export.whole') }
-  const choices = exportChoices({ target: target !== null, narrowed })
+  const choices = exportChoices({ target: target !== null, offersViewExport })
   const options = choices.map((value) => ({ label: labels[value](), value }))
   const rows = detail.table.rowCount
   const submit = () => {

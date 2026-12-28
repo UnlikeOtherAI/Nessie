@@ -135,7 +135,7 @@
       "title": "Eksportas",
       "steps": [
         "Atidarykite lentelės meniu <strong>Daugiau</strong> ir pasirinkite <strong>Eksportuoti</strong>, arba po klausimo paspauskite <strong>Eksportuoti šias eilutes</strong>.",
-        "Pasirinkite rodomas eilutes arba visą lentelę ir „Excel“ ar CSV.",
+        "Pasirinkite rodomas eilutes arba visą lentelę ir „Excel“ ar CSV. Pasirinkite rodomas eilutes, kad išlaikytumėte rikiavimo tvarką ir praleistumėte paslėptus stulpelius.",
         "Paspauskite <strong>Eksportuoti</strong>. Failas atsisiunčiamas; didelis failas pirmiausia rodo <strong>Ruošiame jūsų failą…</strong>."
       ]
     },

@@ -21,7 +21,7 @@ internal class TableTransfersState(private val session: PageSession) {
     }
 
     fun openExport(model: TablePageModel, target: TableExportTarget? = null) {
-        export.prepare(model.parts.isNarrowed || model.parts.summary != null, target)
+        export.prepare(model.parts.offersViewExport, target)
         showExport = true
     }
 }
@@ -105,7 +105,7 @@ internal fun TableTransferSheets(
     ) {
         TableExportForm(
             session, export, detail,
-            narrowed = model.parts.isNarrowed || model.parts.summary != null,
+            offersViewExport = model.parts.offersViewExport,
             total = model.total,
             summarised = model.parts.summary != null,
         )

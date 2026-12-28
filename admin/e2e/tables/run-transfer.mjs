@@ -189,6 +189,45 @@ const importChoices = async (page) => {
   await look(page, '3,000 rows were imported before it stopped; they stay in the table.')
 }
 
+/** A sort changes the output even when all 4,340 rows match. Hiding a column does too. */
+const exportViewJourney = async (page, width) => {
+  const rows = page.getByRole('button', { name: 'Export these rows', exact: true })
+  const exportFile = async () => {
+    const download = page.waitForEvent('download')
+    await page.getByRole('button', { name: 'Export', exact: true }).click()
+    await download
+    await page.getByTestId('table-export').waitFor({ state: 'detached' })
+  }
+  await page.goto(`${fixture}?page=table`)
+  await page.getByRole('button', { name: 'Sort', exact: true }).click()
+  await page.getByRole('button', { name: 'Add a sort' }).click()
+  const sort = page.getByTestId('sort-row')
+  await sort.getByLabel('Sort by', { exact: true }).selectOption('town')
+  await sort.getByLabel('Order', { exact: true }).selectOption('desc')
+  await page.keyboard.press('Escape')
+  await rows.click()
+  await look(page, 'The rows showing (4,340)')
+  await exportFile()
+  const query = { version: '0', mode: 'records', from: 'venues', take: 200 }
+  const sorted = { format: 'xlsx', query: { ...query, order: [{ by: 'town', dir: 'desc' }] } }
+  assert.deepEqual((await transfer(page)).exports, [sorted])
+  await rows.click()
+  await page.getByText('The whole table', { exact: true }).click()
+  await exportFile()
+  assert.deepEqual((await transfer(page)).exports, [sorted, { format: 'xlsx' }])
+  if (width === 390) return
+
+  await page.goto(`${fixture}?page=table`)
+  await page.getByRole('button', { name: 'Options for the column Email', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Hide', exact: true }).click()
+  await rows.click()
+  await look(page, 'The rows showing (4,340)')
+  await exportFile()
+  assert.deepEqual((await transfer(page)).exports, [{
+    format: 'xlsx', query: { ...query, select: ['name', 'town', 'category', 'capacity', 'researched'] },
+  }])
+}
+
 /** Export from More, from Export these rows beside the count, and from the grid's Export selected. */
 const exportJourney = async (page, output, width) => {
   await page.goto(`${fixture}?page=table&open=More&then=Export`)
@@ -284,6 +323,7 @@ export const transferJourneys = async (browser, { attempt, fixturePage, output }
     await attempt(`journey-headingless-${width}`, page, () => headinglessJourney(page))
     await attempt(`journey-import-choices-${width}`, page, () => importChoices(page))
     await attempt(`journey-export-${width}`, page, () => exportJourney(page, output, width))
+    await attempt(`journey-export-view-${width}`, page, () => exportViewJourney(page, width))
     await attempt(`journey-history-${width}`, page, () => historyJourney(page, output, width))
     await attempt(`journey-off-${width}`, page, () => offJourney(page))
     await attempt(`page-errors-transfer-${width}`, null, async () => {

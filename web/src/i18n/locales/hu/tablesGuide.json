@@ -135,7 +135,7 @@
       "title": "Exportálás",
       "steps": [
         "Nyissa meg a tábla <strong>Továbbiak</strong> menüjét, és válassza az <strong>Exportálás</strong> lehetőséget, vagy kérdés után nyomja meg az <strong>Ezek a sorok exportálása</strong> gombot.",
-        "Válassza a megjelenő sorokat vagy az egész táblát, valamint az Excelt vagy a CSV-t.",
+        "Válassza a megjelenő sorokat vagy az egész táblát, valamint az Excelt vagy a CSV-t. Válassza a megjelenített sorokat a rendezési sorrend megtartásához és a rejtett oszlopok kihagyásához.",
         "Nyomja meg az <strong>Exportálás</strong> gombot. A fájl letöltődik; nagy fájlnál előbb a <strong>A fájl előkészítése…</strong> üzenet látszik."
       ]
     },

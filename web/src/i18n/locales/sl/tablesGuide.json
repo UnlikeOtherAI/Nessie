@@ -135,7 +135,7 @@
       "title": "Izvoz",
       "steps": [
         "Odprite meni <strong>Več</strong> tabele in izberite <strong>Izvozi</strong>, ali po vprašanju pritisnite <strong>Izvozi te vrstice</strong>.",
-        "Izberite prikazane vrstice ali celotno tabelo ter Excel ali CSV.",
+        "Izberite prikazane vrstice ali celotno tabelo ter Excel ali CSV. Izberite prikazane vrstice, da ohranite vrstni red razvrščanja in izpustite skrite stolpce.",
         "Pritisnite <strong>Izvozi</strong>. Datoteka se prenese; velika datoteka najprej prikaže <strong>Pripravljamo datoteko…</strong>."
       ]
     },

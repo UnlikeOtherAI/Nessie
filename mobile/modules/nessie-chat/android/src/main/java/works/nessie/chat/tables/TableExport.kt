@@ -46,11 +46,11 @@ internal class TableExportModel(private val session: PageSession) {
     var problem by mutableStateOf<String?>(null)
         private set
 
-    fun prepare(narrowed: Boolean, target: TableExportTarget? = null) {
+    fun prepare(offersViewExport: Boolean, target: TableExportTarget? = null) {
         this.target = target
         what = when {
             target != null -> TableExportWhat.CHOSEN
-            narrowed -> TableExportWhat.SHOWING
+            offersViewExport -> TableExportWhat.SHOWING
             else -> TableExportWhat.WHOLE
         }
         format = "xlsx"
@@ -88,8 +88,8 @@ internal fun TableExportForm(
     session: PageSession,
     export: TableExportModel,
     detail: TableDetail,
-    /** A filter, a search or a summary narrows what shows. */
-    narrowed: Boolean,
+    /** Whether the current view changes the file. */
+    offersViewExport: Boolean,
     /** How many rows, or groups while a summary shows. */
     total: Int?,
     summarised: Boolean,
@@ -104,7 +104,7 @@ internal fun TableExportForm(
     TableStack {
         export.problem?.let { NessieNotice(it, tone = NessieTone.Danger) }
         val target = export.target
-        if (narrowed || target != null) {
+        if (offersViewExport || target != null) {
             NessieFormField(session.tables("transfer.export.what")) {
                 if (target != null) {
                     NessieChoiceRow(
@@ -112,7 +112,7 @@ internal fun TableExportForm(
                         { export.what = TableExportWhat.CHOSEN },
                     )
                 }
-                if (narrowed) {
+                if (offersViewExport) {
                     NessieChoiceRow(
                         showingLabel, export.what == TableExportWhat.SHOWING,
                         { export.what = TableExportWhat.SHOWING },
