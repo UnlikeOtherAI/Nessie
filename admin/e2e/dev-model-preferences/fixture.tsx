@@ -108,7 +108,7 @@ const buildFixture = (): DevModelPreferencesFixtureProps => {
     onlineComputers = 1
     const kept = models.filter((m) => m.vendor === 'openai')
     models.length = 0
-    models.push(...kept)
+    models.push(...kept.map((model) => ({ ...model, onlineComputers })))
   }
   if (stateName === 'long-notes') {
     rows[0]!.notes = 'Long-running and complex architecture work across backend services, database migrations, '
