@@ -17,7 +17,7 @@ import { readRepositoryFeedback } from '../../src/run/repository-feedback-read.j
 import type { Request } from '../../src/run/dev-ticket-pull-request.js'
 import { pullRequestMarker, readWriter } from '../../src/run/dev-ticket-writer.js'
 import type { WorkspaceReader } from '../../src/run/dev-ticket-workspace.js'
-import { computerHeartbeat, type createMockHost, type MockThread } from './dev-ticket-migration-host.js'
+import type { createMockHost, MockThread } from './dev-ticket-migration-host.js'
 import { checkIdleMoveEvidence, checkRetiredMove, checkSettledRetirement } from './dev-ticket-move-guards.js'
 import { checkRetiredSessions } from './dev-ticket-legacy-retirement.js'
 import { newTask, ticketWorkToolContext, type seedTicketWork } from './ticket-work-fixture.js'
@@ -26,8 +26,7 @@ type Seed = Awaited<ReturnType<typeof seedTicketWork>>
 type Context = ReturnType<typeof ticketWorkToolContext>
 
 export async function checkRecoveredPulls(base: Context, seed: Seed, a: Host, b: Host, connect: typeof devT3Connection,
-  routes: WorkspaceReader, environmentId: string, choiceId: string, machineIds: [string, string]) {
-  const heartbeat = computerHeartbeat(base.prisma, machineIds)
+  routes: WorkspaceReader, environmentId: string, choiceId: string, heartbeat: () => Promise<void>) {
   for (const scenario of ['pending', 'follow-up', 'retired'] as const) {
     await heartbeat()
     await exerciseMove(base, seed, a, b, connect, routes, environmentId, choiceId, scenario, heartbeat)

@@ -6,6 +6,7 @@ import {
 } from '@nessie/db'
 import { QueueRetryAfterError, type EncryptionKeyRingInput } from '@nessie/runtime'
 import { RunExecuteJobPayloadSchema, TICKET_WORK_PURPOSE, TicketChangedStoredConfigSchema } from '@nessie/schemas'
+import { ticketInWorkFlow } from '@nessie/team-admin'
 import { goalAllowsTicketWake } from '../control/ticket-work-eligibility.js'
 import { WORKER_DRAIN_TIMEOUT_REASON } from '../lifecycle.js'
 import { loadCrashCheckpoint } from './execute/crash-checkpoint.js'
@@ -38,7 +39,9 @@ const eligible = Prisma.sql`
   FROM runs r
   JOIN agent_ticket_work w ON w.id = r.ticket_work_id AND w.agent_id = r.agent_id
     AND w.thread_id = r.thread_id AND w.trigger_id = r.trigger_id
-  JOIN run_checkpoints c ON c.run_id = r.id AND c.crash_executor_token = r.executor_token
+  JOIN run_checkpoints c ON c.run_id = r.id AND c.crash_executor_token IS NOT NULL
+    AND (c.crash_executor_token = r.executor_token
+      OR (r.executor_token IS NULL AND r.executor_heartbeat_at IS NULL))
     AND c.agent_id = r.agent_id AND c.thread_id = r.thread_id AND c.organization_id = w.organization_id
   JOIN LATERAL (
     SELECT j.id, j.status, j.attempt, j.max_attempts, j.error_message, j.completed_at, j.payload
@@ -70,16 +73,21 @@ async function stillAssigned(tx: Prisma.TransactionClient, row: Retained) {
   const work = await tx.agentTicketWork.findFirst({ where: {
     id: row.workId, taskId: row.taskId, projectId: row.projectId, organizationId: row.organizationId,
     agentId: row.agentId, triggerId: row.triggerId, threadId: row.threadId, status: 'active',
-    endedAt: null, awaitingAnswerAt: null, task: { status: { in: ['in_progress', 'review'] } },
+    endedAt: null, awaitingAnswerAt: null,
+    task: { archivedAt: null, projectId: row.projectId, organizationId: row.organizationId },
     trigger: { is: { type: 'ticket_changed', enabled: true, status: 'active', retiredAt: null, agentId: row.agentId } },
   }, select: { id: true, goalMetadata: true, status: true, startedByUserId: true,
-    trigger: { select: { config: true } }, task: { select: { assigneeAgentId: true, assigneeUserId: true } } } })
-  if (!work || !goalAllowsTicketWake(work.id, work.status, work.goalMetadata)) return false
+    trigger: { select: { config: true, scopeBoardId: true } },
+    task: { select: { assigneeAgentId: true, assigneeUserId: true } } } })
+  if (!work?.trigger?.scopeBoardId || !goalAllowsTicketWake(work.id, work.status, work.goalMetadata)) return false
+  const { config, scopeBoardId: boardId } = work.trigger
+  const rule = TicketChangedStoredConfigSchema.safeParse(config)
+  if (!rule.success || !await ticketInWorkFlow(tx, { boardId, config, taskId: row.taskId })) return false
   const { assigneeAgentId, assigneeUserId } = work.task
-  if (assigneeUserId) return !assigneeAgentId && work.startedByUserId === assigneeUserId
-  if (assigneeAgentId) return assigneeAgentId === row.agentId
-  const config = TicketChangedStoredConfigSchema.safeParse(work.trigger?.config)
-  return config.success && config.data.pickup?.assignOnPickup === false
+  if (assigneeAgentId) return !assigneeUserId && assigneeAgentId === row.agentId
+  const { admission, pickup } = rule.data
+  if (admission === 'assignment_and_column' || admission === 'manual' || !pickup) return false
+  return assigneeUserId ? work.startedByUserId === assigneeUserId : !pickup.assignOnPickup
 }
 
 // The timer walks past unreadable rows. Only Postgres decides ownership and

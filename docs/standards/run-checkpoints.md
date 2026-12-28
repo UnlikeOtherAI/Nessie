@@ -125,8 +125,11 @@ they occupy different columns.
   If a ticket job is redelivered before the previous executor heartbeat
   expires, the queue defers it without spending a retry. The progress sweep
   also checks for deliveries older workers acknowledged after a drain timeout.
-  It verifies the original job, ticket assignment, grants, and readable
-  checkpoint. It matches dispatched tools to recorded results by call ID,
+  It verifies the original job, active board rule, assignment, grants and
+  readable checkpoint. A pending hand-back can finish after the retry does.
+  The claim must either match the checkpoint or have both its token and
+  heartbeat cleared. A different token blocks recovery.
+  It matches dispatched tools to recorded results by call ID,
   and leaves unfinished actions and unconfirmed T3 sends alone. A tool log
   can arrive after its result is saved. Its timestamp cannot tell us whether
   to repeat an action. The sweep queues the same run only when no other

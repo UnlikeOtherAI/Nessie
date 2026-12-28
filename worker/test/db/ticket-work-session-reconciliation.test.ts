@@ -10,6 +10,7 @@ import { fixtureAtRestKeyRing as ring } from '../../src/run/at-rest-key-ring.fix
 import { loadCrashCheckpoint, persistCrashCheckpoint } from '../../src/run/execute/crash-checkpoint.js'
 import { claimRunForExecution, withRunExecutorFence } from '../../src/run/execute/lifecycle.js'
 import { admitRunJob } from '../../src/run/execute/run-job-admission.js'
+import { createToolExecutionRecorder } from '../../src/run/loop-resume.js'
 import { guardTicketRedelivery, recoverDrainedTicketRuns } from '../../src/run/ticket-drain-recovery.js'
 import { drainTicketJobs, move, newTask, seedTicketWork } from './ticket-work-fixture.js'
 import { withheldTurn } from '../../src/run/dev-ticket-follow.js'
@@ -81,6 +82,24 @@ for (const assignOnPickup of [true, false]) {
     await db.agentTicketWork.update({ where: { id: work.id }, data: { awaitingAnswerAt: new Date() } })
     assert.equal(await recover(), 0, 'a human decision is pending')
     await db.agentTicketWork.update({ where: { id: work.id }, data: { awaitingAnswerAt: null } })
+    await db.task.update({ where: { id: task.id }, data: { archivedAt: new Date() } })
+    assert.equal(await recover(), 0, 'an archived ticket retains its status but is outside the rule')
+    await db.task.update({ where: { id: task.id }, data: { archivedAt: null } })
+    const rule = { id: s.triggerId }
+    const { config } = await db.agentTrigger.findUniqueOrThrow({ where: rule })
+    assert.ok(config && typeof config === 'object' && !Array.isArray(config))
+    await db.agentTrigger.update({ where: rule, data: { config: {
+      ...config, endOn: [{ id: s.columns.inProgress }],
+    } } })
+    assert.equal(await recover(), 0, 'the ticket is already in an end column')
+    await db.agentTrigger.update({ where: rule, data: { config: {
+      ...config, admission: 'assignment_and_column', combinedColumnIds: [s.columns.inProgress],
+    } } })
+    await db.task.update({ where: { id: task.id }, data: { assigneeAgentId: null, assigneeUserId: null } })
+    assert.equal(await recover(), 0, 'combined admission still requires the assigned agent')
+    await db.task.update({ where: { id: task.id }, data: { assigneeUserId: s.editorId } })
+    assert.equal(await recover(), 0, 'the initiating person cannot replace the required agent')
+    await db.agentTrigger.update({ where: rule, data: { config } })
     await db.task.update({ where: { id: task.id }, data: { assigneeAgentId: null, assigneeUserId: s.outsiderId } })
     assert.equal(await recover(), 0, 'the original assignment no longer owns the ticket')
     await db.task.update({ where: { id: task.id },
@@ -111,6 +130,12 @@ for (const assignOnPickup of [true, false]) {
     await db.runCheckpoint.update({ where: { runId }, data: { crashStateArchive: new Uint8Array([0]) } })
     assert.equal(await recover(), 0, 'never restart from the prompt if the checkpoint cannot be read')
     await db.runCheckpoint.update({ where: { runId }, data: { crashStateArchive: checkpoint.crashStateArchive } })
+    await db.run.update({ where: { id: runId }, data: { executorToken: randomUUID() } })
+    assert.equal(await recover(), 0, 'a different executor has since taken over')
+    // One predecessor timed out. The other handed back its claim just after the duplicate finished.
+    await db.run.update({ where: { id: runId }, data: assignOnPickup
+      ? { executorToken: checkpoint.crashExecutorToken }
+      : { executorToken: null, executorHeartbeatAt: null } })
     assert.deepEqual((await Promise.all([recover(), recover()])).sort(), [0, 1])
     assert.equal(await recover(), 0)
     const again = await db.queueJob.findMany({ where: { runId, topic: 'run.execute', status: 'pending' } })
@@ -122,7 +147,14 @@ for (const assignOnPickup of [true, false]) {
       const takeover = await claimRunForExecution(db, runId)
       assert.ok(takeover.claimed)
       assert.equal(takeover.priorStatus, 'running')
-      assert.deepEqual((await loadCrashCheckpoint(db, runId, ring))?.toolResults, { once: result })
+      const restored = (await loadCrashCheckpoint(db, runId, ring))?.toolResults
+      assert.deepEqual(restored, { once: result })
+      const recorder = createToolExecutionRecorder({
+        restored,
+        executeTool: async () => assert.fail('must not send again'),
+        onRecorded: async () => assert.fail('must not persist a second receipt'),
+      })
+      assert.equal((await recorder.executeTool('dev_thread_send', {}, 'once')).output, result.output)
     })
     assert.equal(await db.run.count({ where: { ticketWorkId: work.id } }), 1)
   })
