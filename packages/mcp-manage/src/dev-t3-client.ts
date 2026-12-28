@@ -66,10 +66,9 @@ const thread = z.object({
   latestRunId: id.nullish(), activeRunId: id.nullish(),
   pullRequests: z.array(z.object({ url: z.string().max(1024), state: z.string().nullish() })).nullish(),
   providerInstanceId: id, model: z.string(), updatedAt: z.string().datetime(), link: z.string().optional(),
-}).transform(({ pendingBackgroundTasks, ...t }) =>
-  ({ ...t, ...backgroundActivity(pendingBackgroundTasks, t.latestRunId) })).and(pullWatchEvidence)
-type ThreadActivity = Pick<z.infer<typeof thread>, 'status' | 'activeRunId' | 'pendingRequestCount' | 'blockedOnThreadWait'
-  | 'pendingBackgroundTasks'>
+}).and(pullWatchEvidence)
+type ThreadActivity = Pick<z.infer<typeof thread>, 'status' | 'activeRunId' | 'pendingRequestCount'
+  | 'blockedOnThreadWait'> & { pendingBackgroundTasks?: boolean | null }
 
 export function t3WorkInFlight(value: ThreadActivity) {
   return Boolean(value.blockedOnThreadWait || value.pendingBackgroundTasks)
@@ -115,7 +114,11 @@ const outputs = {
     providerInstanceId: id, model: id, effort: id.nullish(),
     executedModel: id.nullish().catch(undefined), executedEffort: id.nullish().catch(undefined),
   })).max(50).optional(), items: z.array(timeline).max(100),
-    nextPosition: position.nullable(), hasMore: z.boolean() }),
+    nextPosition: position.nullable(), hasMore: z.boolean() }).transform(({ thread: raw, ...page }) => {
+    const { pendingBackgroundTasks, ...t } = raw
+    const waiting = t.activeRunId === null && t.status === 'waiting' ? page.recentRuns : undefined
+    return { ...page, thread: { ...t, ...backgroundActivity(pendingBackgroundTasks, t.latestRunId, waiting) } }
+  }),
   t3_thread_wait: z.object({ threadId: id, runId: id.nullable(), status: threadStatus, timedOut: z.boolean() }),
   t3_thread_organize: z.object({ sequence: position }),
   t3_thread_group: z.object({ sequence: position }),
