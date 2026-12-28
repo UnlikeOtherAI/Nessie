@@ -137,20 +137,28 @@ try {
       else assert.equal(await checked('models-residency'), 'eu')
     }
 
-    // The rail's button is drawn exactly while the rail is closed, and brings it back.
+    // Both the page header and the help panel can close the panel.
     await open('org=us')
-    const showHelp = tab.getByRole('button', { name: 'Show help' })
+    const showHelp = tab.getByRole('button', { name: 'Show help', exact: true })
+    const hideHelp = tab.getByRole('button', { name: 'Hide help', exact: true })
+    const headerAction = hideHelp.and(tab.locator('[data-page-header-action="site-agent-help"]'))
+    const closePanel = tab.getByTestId('help-rail').getByRole('button', { name: 'Hide help', exact: true })
     const railsShown = () => tab.evaluate(() =>
       Array.from(document.querySelectorAll('[data-testid="help-rail"]'))
         .filter((rail) => rail.closest('[aria-hidden="true"]') === null).length)
     assert.equal(await showHelp.count(), 1)
     assert.equal(await railsShown(), 0)
-    await showHelp.click()
-    await tab.waitForTimeout(400)
-    assert.equal(await railsShown(), 1)
-    await tab.getByRole('button', { name: 'Hide help' }).click()
-    await tab.waitForTimeout(400)
-    assert.equal(await railsShown(), 0)
+    // On phones the drawer covers the page header.
+    for (const dismiss of width === 390 ? [closePanel] : [closePanel, headerAction]) {
+      await showHelp.click()
+      await closePanel.waitFor()
+      if (width !== 390) await headerAction.waitFor()
+      assert.equal(await railsShown(), 1)
+      await dismiss.click()
+      await showHelp.waitFor()
+      await closePanel.waitFor({ state: 'hidden' })
+      assert.equal(await railsShown(), 0)
+    }
 
     // Three places, in one order, with their price tags; the team adds Follow the organisation.
     assert.deepEqual(await radios('models-residency'), ['global', 'us', 'eu'])
