@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { addWorkPage, deferredWork, expandWork, prependPage, receivedT3Messages, refreshTimeline } from '../src/components/features/dev/t3-local-history'
+import { addWorkPage, deferredWork, expandWork, prependPage, receivedT3Messages, refreshTimeline, type HistoryGap } from '../src/components/features/dev/t3-local-history'
 
 const row = (ordinal: number, sourceThreadId = 'local') => ({
   position: ordinal % 2, sourceThreadId, sourceItemId: String(ordinal), item: { ordinal },
@@ -56,4 +56,24 @@ test('a local send disappears on either form of its server echo, without hiding 
   assert.equal(received.has('nessie-1'), true)
   assert.equal(received.has('nessie-2'), true)
   assert.equal(received.has('nessie-3'), false)
+})
+
+test('disjoint live refresh preserves earlier rows and fills the gap before paging older history', () => {
+  const previous = { environmentId: 'e', bridgeReady: true, items: [row(2), row(3)],
+    historyCursor: 'oldest', hasMoreHistory: true, historyGaps: [] as HistoryGap[] }
+  const moved = { ...previous, items: [row(7), row(8)], historyCursor: 'gap-start' }
+  const split = refreshTimeline(previous, moved)
+  assert.deepEqual(split.items.map(item => item.item.ordinal), [2, 3, 7, 8])
+
+  const partial = prependPage(split, 'gap-start', {
+    items: [row(5), row(6)], nextCursor: 'gap-end', hasMoreHistory: true,
+  })
+  assert.deepEqual(partial.items.map(item => item.item.ordinal), [2, 3, 5, 6, 7, 8])
+
+  const complete = prependPage(partial, 'gap-end', {
+    items: [row(2), row(3), row(4)], nextCursor: 'unused', hasMoreHistory: true,
+  })
+  assert.deepEqual(complete.items.map(item => item.item.ordinal), [2, 3, 4, 5, 6, 7, 8])
+  assert.deepEqual(complete.historyGaps, [])
+  assert.equal(complete.historyCursor, 'oldest')
 })

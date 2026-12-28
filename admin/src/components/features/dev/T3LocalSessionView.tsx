@@ -1,5 +1,5 @@
-import { devSnapshot } from '../../../lib/dev-snapshots'
-import { useMemo, useRef, useState } from 'react'
+import { devSnapshot, forgetDevSnapshot } from '../../../lib/dev-snapshots'
+import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
@@ -113,12 +113,21 @@ const RpcResultSchema = z.object({ result: z.unknown() })
 
 // Expanded work and full item bodies belong to the same environment and thread as the timeline.
 const LoadedSession = LocalT3DetailSchema.extend({
+  historyGaps: z.array(z.object({ after: z.string(), cursor: z.string() })).optional(),
   workPages: z.record(z.string(), z.object({
     initial: z.string(), next: z.string().nullable(), rows: z.array(ProjectedItemSchema),
   })).optional(),
   hydratedItems: z.record(z.string(), z.record(z.string(), z.unknown())).optional(),
 })
 type LocalDetail = z.infer<typeof LoadedSession>
+type SendPayload = {
+  message: string
+  provider?: string
+  model?: string
+  targetRunId?: string
+  clientActionId: string
+  mode: 'start' | 'steer' | 'queue'
+}
 
 const T3LocalSessionViewInner = ({
   executorId,
@@ -140,7 +149,7 @@ const T3LocalSessionViewInner = ({
   const [sendError, setSendError] = useState<string | null>(null)
   const [loadingEarlier, setLoadingEarlier] = useState(false)
   const [historyError, setHistoryError] = useState<string | null>(null)
-  const pendingActionRef = useRef<{ text: string; id: string } | null>(null)
+  const [pendingAction, setPendingAction] = useState<SendPayload | null>(null)
 
   const basePath = `/api/v1/executors/${encodeURIComponent(executorId)}/t3-sessions/${encodeURIComponent(sessionId)}`
   const queryKey = executorKeys.localT3SessionDetail(context.generation, executorId, sessionId)
@@ -161,12 +170,12 @@ const T3LocalSessionViewInner = ({
       const hydratedItems = Object.fromEntries(
         Object.entries(previous.hydratedItems ?? {}).filter(([key]) => keys.has(key)),
       )
-      return { ...refreshed, workPages, hydratedItems }
+      return { ...refreshed, session: current.session, workPages, hydratedItems }
     },
     refetchInterval: q => {
       const runs = q.state.data?.runs ?? []
       const active = runs.some(run => ['preparing', 'running', 'starting', 'queued', 'waiting'].includes(run.status))
-      return active ? 3_500 : 8_000
+      return active || q.state.data?.session?.running ? 3_500 : 30_000
     },
     refetchIntervalInBackground: false,
   })
@@ -182,21 +191,15 @@ const T3LocalSessionViewInner = ({
   }, [data?.runs])
 
   const send = useMutation({
-    mutationFn: (payload: {
-      message: string
-      provider?: string
-      model?: string
-      targetRunId?: string
-      clientActionId: string
-    }) =>
-      api.post(`${basePath}/send`, { ...payload, steer: Boolean(payload.targetRunId) }, undefined, SendResultSchema),
+    mutationFn: (payload: SendPayload) =>
+      api.post(`${basePath}/send`, payload, undefined, SendResultSchema),
     onSuccess: (result, variables) => {
       if (!result.delivered) {
         setSendError(dev('t3Session.errors.sendUndelivered'))
         return
       }
       setSendError(null)
-      pendingActionRef.current = null
+      setPendingAction(current => current?.clientActionId === variables.clientActionId ? null : current)
       setLocalSteers(prev => [
         ...prev,
         {
@@ -234,10 +237,24 @@ const T3LocalSessionViewInner = ({
     onSuccess: () => { void client.invalidateQueries({ queryKey }) },
   })
 
-  const hasMoreHistory = Boolean(data?.hasMoreHistory && data.historyCursor)
+  const historyCursor = data?.historyGaps?.at(-1)?.cursor ?? data?.historyCursor
+  const hasMoreHistory = Boolean(historyCursor && (data?.historyGaps?.length || data?.hasMoreHistory))
+
+  const purgeDeniedTranscript = (error: unknown) => {
+    const status = (error as { status?: number } | null)?.status
+    if (status !== 401 && status !== 403 && status !== 410) return
+    forgetDevSnapshot(context, queryKey)
+    const detail = client.getQueryCache().find({ queryKey, exact: true })
+    if (detail) {
+      void detail.cancel({ silent: true })
+      detail.setState({ data: undefined, dataUpdatedAt: 0, status: 'error' })
+    }
+    setLocalSteers([])
+    setPendingAction(null)
+  }
 
   const loadHistoryPage = async (anchor?: T3ProjectedTurnItemRow) => {
-    const cursor = anchor ? deferredWork(anchor)?.cursor : data?.historyCursor
+    const cursor = anchor ? deferredWork(anchor)?.cursor : historyCursor
     if (!cursor || loadingEarlier) return
     const original = anchor && data?.items.find(row => rowKey(row) === rowKey(anchor))
     if (anchor && !original) return
@@ -258,7 +275,8 @@ const T3LocalSessionViewInner = ({
         client.setQueryData<LocalDetail>(queryKey, current => current?.environmentId === data?.environmentId
           && current ? prependPage(current, cursor, page) : current)
       }
-    } catch {
+    } catch (error) {
+      purgeDeniedTranscript(error)
       setHistoryError(dev('detail.historyFailed'))
     } finally {
       setLoadingEarlier(false)
@@ -267,7 +285,10 @@ const T3LocalSessionViewInner = ({
 
   const loadItem = async (sourceThreadId: string, itemId: string) => {
     const qs = new URLSearchParams({ itemId })
-    const { item } = await api.get(`${basePath}/items?${qs.toString()}`, ItemResponseSchema)
+    const { item } = await api.get(`${basePath}/items?${qs.toString()}`, ItemResponseSchema).catch(error => {
+      purgeDeniedTranscript(error)
+      throw error
+    })
     if (!item || item.id !== itemId) throw new Error(dev('detail.historyFailed'))
     client.setQueryData<LocalDetail>(queryKey, current =>
       current && current.environmentId === data?.environmentId ? {
@@ -282,7 +303,7 @@ const T3LocalSessionViewInner = ({
 
   const { query: lists } = useLocalT3Sessions(undefined, Boolean(data?.session?.canOrganize))
   const rows = collectT3Sessions(lists.data ?? [])
-  const session = rows.find(row => row.executorId === executorId && row.id === sessionId) ?? data?.session
+  const session = data?.session
   const groups = knownT3ThreadGroups(rows, i18n.language)
   const section = session && resolveSection(session, Date.now())
   const statusLabel = section === 'archived' ? dev('t3Organize.archived') : section === 'settled'
@@ -310,8 +331,25 @@ const T3LocalSessionViewInner = ({
     at: item.at,
   }))
   const received = receivedT3Messages(mergedItems, serverMessages)
-  const pendingSteers = localSteers.filter(item => !received.has(item.id)
-    && (data?.bridgeReady || !serverMessages.some(message => message.kind === 'user' && message.text === item.text)))
+  const pendingSteers = data ? localSteers.filter(item => !received.has(item.id)
+    && (data.bridgeReady || !serverMessages.some(message => message.kind === 'user' && message.text === item.text))) : []
+
+  const submitDraft = (mode: SendPayload['mode']) => {
+    const message = draft.trim()
+    if (!live || !message || !data?.canSend || send.isPending) return
+    let payload = pendingAction
+    if (payload?.message !== message) {
+      const clientActionId = typeof crypto !== 'undefined' && 'randomUUID' in crypto
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2)}`
+      payload = {
+        message, ...chosenProvider, clientActionId, mode,
+        ...(mode === 'steer' && activeRunId ? { targetRunId: activeRunId } : {}),
+      }
+    }
+    setPendingAction(payload)
+    send.mutate(payload)
+  }
 
   const handleOpenExternal = openExternalHref
     ? () => {
@@ -343,7 +381,7 @@ const T3LocalSessionViewInner = ({
       items={mergedItems}
       hydratedItems={data?.hydratedItems ?? {}}
       runtimeRequests={data?.runtimeRequests ?? []}
-      historyCursor={data?.historyCursor}
+      historyCursor={historyCursor}
       hasMoreHistory={hasMoreHistory}
       loadingEarlier={loadingEarlier}
       historyError={historyError}
@@ -374,22 +412,8 @@ const T3LocalSessionViewInner = ({
       onBack={onBack}
       onOpenExternal={handleOpenExternal}
       onOpenComputer={() => void openRoute(`/dev/computers/${encodeURIComponent(executorId)}`)}
-      onSend={() => {
-        const text = draft.trim()
-        if (!live || !text || !data?.canSend) return
-        if (!pendingActionRef.current || pendingActionRef.current.text !== text) {
-          const id = typeof crypto !== 'undefined' && 'randomUUID' in crypto
-            ? crypto.randomUUID()
-            : `${Date.now()}-${Math.random().toString(36).slice(2)}`
-          pendingActionRef.current = { text, id }
-        }
-        send.mutate({
-          message: text,
-          ...chosenProvider,
-          clientActionId: pendingActionRef.current.id,
-          ...(activeRunId ? { targetRunId: activeRunId } : {}),
-        })
-      }}
+      onQueue={canControl && activeRunId && pendingAction?.message !== draft.trim() ? () => submitDraft('queue') : undefined}
+      onSend={() => submitDraft(activeRunId ? 'steer' : 'start')}
     />
   )
 }

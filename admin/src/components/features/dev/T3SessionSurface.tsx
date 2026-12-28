@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Button } from '../../primitives/Button'
 import { useTranslation } from 'react-i18next'
 import { ScreenHeader, type ScreenHeaderProps } from '../../shared/ScreenHeader'
 import { T3ProviderIcon } from './T3ProviderIcons'
@@ -72,6 +73,7 @@ export type T3SessionSurfaceProps = {
   draft: string
   onDraftChange: (value: string) => void
   onSend: () => void
+  onQueue?: () => void
   sending?: boolean
   onBack: () => void
   onOpenExternal?: () => void
@@ -120,6 +122,7 @@ export const T3SessionSurface = ({
   draft,
   onDraftChange,
   onSend,
+  onQueue,
   sending = false,
   onBack,
   onOpenExternal,
@@ -339,6 +342,11 @@ export const T3SessionSurface = ({
               <path d="m4 6 4 4 4-4" />
             </svg>
           </button>
+          {onQueue && draft.trim() ? (
+            <Button type="button" compact disabled={!canSend || sending} onClick={onQueue}>
+              {t('t3Session.queue')}
+            </Button>
+          ) : null}
           {activeRunId && onInterrupt && !draft.trim() ? (
             <button
               type="button"
