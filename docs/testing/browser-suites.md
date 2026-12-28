@@ -547,7 +547,9 @@ They run locally on request, never in GitHub Actions; the rules are in
 - **Workflow designer coverage:** run
   `pnpm --filter @nessie/admin test:e2e:workflow-designer`. A pure fixture
   suite (`NESSIE_WORKFLOW_DESIGNER_E2E_FIXTURE`) over the real designer page
-  and a stubbed API, at 1280, 768 and 390 px — a phone draws no designer, only
+  and a stubbed API, at 1280, 768 and 390 px. Its signed-in session and English
+  locale stay in memory. Only the empty scenario resets the mock team's new
+  workflow draft. Add `&resume=1` to reopen it. A phone draws no designer, only
   the sentence saying it needs a larger screen, and no doorway points at it
   there: a saved workflow opening fitted with
   every step on screen, an agent-written sequence opening as a left-to-right
