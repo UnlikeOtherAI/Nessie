@@ -4,6 +4,7 @@ import { isAbsolute, relative, resolve, sep } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { hostname } from 'node:os'
 import { chromium } from 'playwright-core'
+import { prepareLogoPreview } from './logo-preview.mjs'
 
 // Local-only. Parent owns the flagged Vite process and its dependency closure; this runner never starts a server.
 const repo = resolve(import.meta.dirname, '../../..')
@@ -38,6 +39,7 @@ try {
       }
     }
     try {
+      const checkLogo = state === 'viewOnly' ? await prepareLogoPreview(page) : null
       await page.goto(base + '/e2e/finance-native-issuer/index.html?state=' + state)
       if (state === 'denied') { await page.getByText(/do not have current access/).waitFor(); await take('denied'); continue }
       const legal = page.getByRole('textbox', { name: 'Legal business name', exact: true }); await legal.waitFor()
@@ -48,7 +50,16 @@ try {
       await selectTab('Numbering'); await take('series')
       if (state === 'viewOnly') {
         assert.equal(await page.getByRole('button', { name: 'Create numbering series', exact: true }).count(), 0)
+        await selectTab('Tax and rules')
+        await page.getByText('Country, currency and rules', { exact: true }).waitFor()
+        await selectTab('Appearance & logo')
+        await checkLogo(take)
+        assert.deepEqual(errors, [])
         continue
+      }
+      if (state === 'first') {
+        await selectTab('Appearance & logo')
+        await page.getByText('No logo uploaded', { exact: true }).waitFor()
       }
       await selectTab('Business details')
       if (state === 'first') assert.equal(await legal.inputValue(), '')

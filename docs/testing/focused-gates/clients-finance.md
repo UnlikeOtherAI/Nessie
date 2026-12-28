@@ -95,6 +95,13 @@ In issuer history, check both a first save with no legal name and a named update
 recovering a lost response. Each request shows its outcome once. A missing business
 name must not appear as a second outcome. Check the same rows on iOS and Android.
 
+In Appearance & logo, the issuer browser journey intercepts a view-only logo read,
+holds it, returns a failure, then returns unreadable bytes and finally a valid PNG.
+Check that the saved dimensions remain visible and Retry restores both previews.
+Only a new issuer without a logo should show “No logo uploaded” in these cases.
+Repeat on iOS and Android with a mock logo response. Each retry should read the
+same attachment with no file picker, upload or issuer change.
+
 Run `test:ui:finance-page-read --filter=@nessie/admin` to check concurrent Finance readers and retirement on team, access, layer and visibility changes.
 
 The core gate also selects finance-native-core-setup-db.test.ts and the case-variant UUID
