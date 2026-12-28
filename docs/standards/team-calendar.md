@@ -88,8 +88,10 @@ row requires signing in again. It never reads token values, calls providers or u
 the rows on screen, sharing choices, calendar read status or calendars kept
 in Nessie. An extra read-only account is fine. A failed check offers Retry
 with the original time and guests. The access check returns `no_provider`
-when the organiser has no connection and this installation offers neither
-Google nor Microsoft. In that case the dialog explains why setup is unavailable
+when no connection can be used or repaired and neither provider can offer
+meeting creation. If Google lacks approval for `calendar.write`, an existing
+Microsoft account keeps its own remedy. Otherwise, only available Outlook
+sign-in can help. With no such option, the dialog explains why setup is unavailable
 and omits the link to Connected accounts. Creating still checks access again.
 
 The organiser can enter the title and times while teammate addresses load.

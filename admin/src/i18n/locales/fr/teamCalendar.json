@@ -150,6 +150,7 @@
     "createdInvited_many": "La réunion est dans votre calendrier et {{count}} invités ont été conviés.",
     "createdInvited_other": "La réunion est dans votre calendrier et {{count}} invités ont été conviés.",
     "openAccounts": "Ouvrir les comptes connectés",
+    "noProvider": "Aucun service de calendrier n’est configuré ici pour créer des réunions.",
     "refusal": {
       "not_connected": "Pour planifier une réunion, connectez Google Agenda ou Outlook et autorisez les modifications.",
       "needs_permission": "Pour planifier une réunion, Nessie a besoin de votre autorisation pour modifier votre calendrier Google ou Outlook.",
@@ -172,7 +173,7 @@
       "step1": "Ouvrez <strong>Clients</strong> et appuyez sur <strong>Équipe</strong> sous <strong>Calendriers</strong>. Pour afficher aussi votre temps, appuyez sur <strong>Configuration</strong>, puis sur <strong>Connecter Google Agenda</strong> ou <strong>Connecter Outlook</strong>. Votre compte apparaît alors sous <strong>Calendriers</strong> : appuyez dessus pour ouvrir votre propre semaine. Vous pouvez connecter un compte même si vous tenez déjà un calendrier dans Nessie. Si les options ne se chargent pas, réessayez ici. Seuls les fournisseurs pour lesquels l’accès au calendrier est autorisé s’affichent ici.",
       "step2": "Choisissez <strong>Jour</strong>, <strong>Semaine</strong> ou <strong>Mois</strong>. Le mois indique le niveau de remplissage de chaque jour et les absences : appuyez sur un jour pour voir ses horaires. Appuyez sur <strong>Tout le monde</strong> pour choisir les personnes à afficher, ou sur un nom pour voir la semaine de cette personne.",
       "step3": "Sous <strong>Configuration</strong>, vérifiez <strong>Vos horaires de travail</strong>. Ils sont d’abord réglés du lundi au vendredi, de 9 h à 17 h : modifiez les heures, ou décochez un jour que vous ne travaillez pas. Ajoutez vos congés sous <strong>Absences</strong>. Les horaires de travail sont exprimés dans votre fuseau horaire. Si l’enregistrement échoue, réessayez d’enregistrer le réglage indiqué dans l’alerte.",
-      "step4": "Choisissez la durée de la réunion, <strong>30 min</strong>, <strong>1 h</strong> ou <strong>2 h</strong>, puis appuyez sur un bloc vert de <strong>Libre pour tous</strong> ou sur <strong>Planifier une réunion</strong>. Si aucun fournisseur de calendrier n’est disponible, Nessie vous prévient avant de commencer.",
+      "step4": "Choisissez la durée de la réunion, <strong>30 min</strong>, <strong>1 h</strong> ou <strong>2 h</strong>, puis appuyez sur un bloc vert de <strong>Libre pour tous</strong> ou sur <strong>Planifier une réunion</strong>. Si aucun fournisseur de calendrier n’est disponible, Nessie vous prévient avant de commencer. Un calendrier en lecture seule peut indiquer vos disponibilités, mais vous ne pouvez pas y créer de réunions.",
       "step5": "Pour planifier une réunion, autorisez les modifications sur un seul calendrier Google ou Outlook dans cette équipe. Si un réglage est nécessaire, Nessie vous indique quoi faire avant la saisie des détails. Donnez un titre à la réunion, vérifiez les invités et appuyez sur <strong>Créer et inviter</strong>. La réunion est ajoutée à votre propre calendrier, et c’est votre calendrier qui envoie les invitations."
     },
     "unknown": {

@@ -18,23 +18,21 @@ import type { RouteDeps } from './types.js'
 export const registerTeamCalendarMeetingRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
-  options: { fetch?: TeamCalendarWeekDeps['fetch']; canConnectCalendar?: () => boolean } = {},
+  options: { fetch?: TeamCalendarWeekDeps['fetch']; canConnectCalendar?: (provider: 'google' | 'microsoft') => boolean } = {},
 ): void => {
-  const canConnectCalendar = options.canConnectCalendar ?? (() =>
-    isCommsProviderConnectable('google') || isCommsProviderConnectable('microsoft'))
+  const canConnectCalendar = options.canConnectCalendar ?? isCommsProviderConnectable
 
   app.get('/api/v1/comms/calendar/meetings/access', async (request, reply) => {
     const actorContext = deps.requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!deps.requireUserActor(actorContext, reply)) return reply
     reply.header('cache-control', 'private, no-store')
-    const access = await readMeetingAccess(deps.prisma, actorContext)
+    const access = await readMeetingAccess(deps.prisma, actorContext, canConnectCalendar)
     if (!access) {
       sendApiError(reply, 409, 'TEAM_REQUIRED', 'Choose a team to schedule a meeting.')
       return reply
     }
-    const refusal = access.refusal === 'not_connected' && !canConnectCalendar() ? 'no_provider' : access.refusal
-    return createApiResponse(parseOutput(MeetingAccessSchema, { refusal }))
+    return createApiResponse(parseOutput(MeetingAccessSchema, access))
   })
 
   app.post('/api/v1/comms/calendar/meetings', async (request, reply) => {

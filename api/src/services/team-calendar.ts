@@ -135,6 +135,7 @@ const meetingAccount = (actorContext: AuthorizedActionContext) => ({
 export const readMeetingAccess = async (
   prisma: TeamCalendarServiceDeps['prisma'],
   actorContext: AuthorizedActionContext,
+  canConnect: (provider: 'google' | 'microsoft') => boolean,
 ): Promise<MeetingAccess | null> => {
   if (!isSelectedTeam(actorContext.tenant.teamId)) return null
   try {
@@ -143,8 +144,16 @@ export const readMeetingAccess = async (
     const present = await prisma.commsConnectionCredential.count({ where: { connectionId: selected.id } })
     return { refusal: present ? null : 'needs_reauthorization' }
   } catch (error) {
+    // The selector gives any existing Microsoft account's remedy precedence.
+    // If Google cannot request calendar.write, only a new Outlook connection can help.
+    if (error instanceof CommsCredentialCoordinatorError && error.code === 'CAPABILITY_NOT_APPROVED') {
+      return { refusal: canConnect('microsoft') ? 'not_connected' : 'no_provider' }
+    }
     const refusal = refusalOf(error)
     if (!refusal) throw error
+    if (refusal === 'not_connected' && !canConnect('google') && !canConnect('microsoft')) {
+      return { refusal: 'no_provider' }
+    }
     return { refusal }
   }
 }
