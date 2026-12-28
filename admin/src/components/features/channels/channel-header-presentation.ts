@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next'
 import type { ExternalAgentIdentity } from '../../../facades/integrations/hooks'
 import {
+  isDirectAgentDm,
   isGlobalAgentChannel,
   isUserDmChannel,
 } from '../../../facades/personal-assistant/channel-kinds'
@@ -36,8 +37,7 @@ const directAgentName = (
   channel: ChannelRecord | null,
   agent?: AgentNameSource | null,
 ): string | null => {
-  if (channel?.type !== 'dm' || channel.isGroupDm || channel.dmUserId || channel.systemChannelType
-    || channel.dashboardId || channel.viewerIsMember === false) return null
+  if (!isDirectAgentDm(channel)) return null
   return agent?.name.trim() || null
 }
 

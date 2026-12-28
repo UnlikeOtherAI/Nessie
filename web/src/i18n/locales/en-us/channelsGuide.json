@@ -205,7 +205,7 @@
       "To take it out again, press <strong>Remove from Starred</strong>."
     ],
     "after": [
-      "Stars belong to you and to the team you are in. You can remove a star from the conversation header even if you added it from the menu. If the change fails on iPhone or iPad, dismiss the alert and try again in the same conversation."
+      "Stars belong to you and to the team you are in. You can remove a star from the conversation header even if you added it from the menu or on another device. A group chat has its own star. If the change fails on iPhone or iPad, dismiss the alert and try again in the same conversation."
     ]
   },
   "reminders": {

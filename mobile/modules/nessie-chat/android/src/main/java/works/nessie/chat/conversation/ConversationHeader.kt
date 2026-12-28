@@ -1,7 +1,6 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.*
-import org.json.JSONArray
 import org.json.JSONObject
 import works.nessie.ui.*
 
@@ -22,24 +21,12 @@ internal fun conversationHeaderActions(
         session.page("/api/v1/messaging/favorites").rows("data")
     }
     if (channel == null) return emptyList()
-    val person = channel.text("dmUserId")
     val direct = channel.text("type") == "dm" && !channel.optBoolean("isGroupDm")
-    val type = when {
-        direct && person.isNotEmpty() && channel.text("systemChannelType").isEmpty() -> "user"
-        direct && agent != null -> "agent"
-        else -> "channel"
-    }
-    val target = when (type) {
-        "user" -> person
-        "agent" -> agent?.id.orEmpty()
-        else -> route.channel
-    }
+    val target = conversationStar(channel, agent)
     val preferences = viewer?.obj("user")?.obj("preferences")?.rows("starred").orEmpty()
-    val matches: (JSONObject) -> Boolean = {
-        (it.text("type") == type && it.id == target) || it.id == route.channel
-    }
-    val starred = preferences.any(matches) ||
-        favorites.value.orEmpty().any { it.text("targetType") == type && it.text("targetId") == target }
+    val saved = favorites.value.orEmpty().map { Star(it.text("targetType"), it.text("targetId")) }.toSet()
+    val starred = preferences.any { target.matchesPreference(it, route.channel) } ||
+        target.savedIn(saved, route.channel).isNotEmpty()
     var rename by remember(route) { mutableStateOf<String?>(null) }
     val current = record?.let { conversationTitle(copy, it) }.orEmpty()
     val canRename = record != null && !record.optBoolean("isGeneral") &&
@@ -68,8 +55,8 @@ internal fun conversationHeaderActions(
         }
     }
     return buildList {
-        if (type == "agent") add(NessieMenuItem(copy("Open agent page"), onClick = {
-            session.open("/admin/agents/${segment(target)}")
+        if (direct && agent != null && agent.id.isNotEmpty()) add(NessieMenuItem(copy("Open agent page"), onClick = {
+            session.open("/admin/agents/${segment(agent.id)}")
         }))
         if (!channel.optBoolean("viewerIsMember", true) && channel.text("visibility") == "public") {
             add(NessieMenuItem(copy("conversation.joinChannel"), enabled = actions.busy == null, onClick = {
@@ -79,17 +66,10 @@ internal fun conversationHeaderActions(
                 }
             }))
         }
-        if (target.isNotEmpty()) add(NessieMenuItem(copy(if (starred) "Remove from Starred" else "Add to Starred"),
-            enabled = actions.busy == null, onClick = {
+        if (target.id.isNotEmpty()) add(NessieMenuItem(copy(if (starred) "Remove from Starred" else "Add to Starred"),
+            enabled = actions.busy == null && !favorites.initialLoading, onClick = {
                 actions.submit("favorite", copy("Try again")) {
-                    if (starred && preferences.any(matches)) {
-                        val remaining = preferences.filterNot(matches).map {
-                            JSONObject().put("type", it.text("type")).put("id", it.id)
-                        }
-                        session.exchange("/api/auth/me/preferences", "PATCH", JSONObject().put("starred", JSONArray(remaining)))
-                    }
-                    session.exchange("/api/v1/messaging/favorites/$type/${segment(target)}",
-                        if (starred) "DELETE" else "PUT", if (starred) null else JSONObject())
+                    session.setConversationStar(target, route.channel, !starred, preferences, saved)
                     actions.refresh()
                 }
             }))

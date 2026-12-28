@@ -11,15 +11,23 @@ extension ChannelsHomeStore {
       if type == "project" {
         data?.me = try await ProjectStars.set(id, on: add, me: held.me, api: api)
       } else {
-        let starred = held.me["user"]["preferences"]["starred"].items
-        let same: (ChatValue) -> Bool = {
-          ($0["type"].text == type && $0.id == id) || (room != nil && $0.id == room)
+        let direct = held.channels.first {
+          $0.id == room && $0["type"].text == "dm" && !$0["isGroupDm"].yes
         }
-        if !add, starred.contains(where: same) {
-          let kept = starred.filter { !same($0) }.map { ["type": $0["type"].text, "id": $0.id] }
+        let target: ConversationStar
+        if add, type == "agent", let channel = direct,
+          let agent = held.agents.first(where: { $0.id == id }) {
+          target = ConversationStar(channel: channel, agent: agent)
+        } else {
+          target = ConversationStar(type: type, id: id, roomID: direct?.id)
+        }
+        if !add, let kept = target.removingPreference(from: held.me) {
           data?.me = try await api.get("/api/auth/me/preferences", "PATCH", ["starred": kept])
         }
-        _ = try await api.page("/api/v1/messaging/favorites/" + type + "/" + id, add ? "PUT" : "DELETE")
+        for endpoint in target.paths(adding: add, favorites: held.favorites) {
+          guard api.isActive, !Task.isCancelled else { return }
+          _ = try await api.page(endpoint, add ? "PUT" : "DELETE")
+        }
       }
       guard api.isActive, !Task.isCancelled else { return }
       if let current = data { api.cachedHome = current }

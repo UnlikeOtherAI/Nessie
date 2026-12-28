@@ -230,7 +230,10 @@ struct NativeChatPage: View {
           guard conversation.current(api, path) else { return }
           updatedMe = updated
         }
-        _ = try await api.page(target.path, on ? "PUT" : "DELETE")
+        for endpoint in target.paths(adding: on, favorites: favorites) {
+          guard conversation.current(api, path) else { return }
+          _ = try await api.page(endpoint, on ? "PUT" : "DELETE")
+        }
         guard conversation.current(api, path) else { return }
         favorites = target.applying(on, to: favorites)
         ChatSeeds.shared.remember(favorites: favorites, generation: api.generation)
