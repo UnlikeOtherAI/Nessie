@@ -168,42 +168,38 @@ describe('saving a renamed conversation', () => {
 
   it('commits a trimmed title that actually changed', () => {
     assert.equal(
-      canSaveConversationTitle({ current, next: 'Quarterly report v2', pending: false }),
+      canSaveConversationTitle({ current, next: 'Quarterly report v2' }),
       true,
     )
     assert.equal(
-      canSaveConversationTitle({ current, next: '  Quarterly report v2  ', pending: false }),
+      canSaveConversationTitle({ current, next: '  Quarterly report v2  ' }),
       true,
     )
   })
 
   it('refuses an unchanged, empty or whitespace-only title', () => {
-    assert.equal(canSaveConversationTitle({ current, next: current, pending: false }), false)
+    assert.equal(canSaveConversationTitle({ current, next: current }), false)
     assert.equal(
-      canSaveConversationTitle({ current, next: `  ${current}  `, pending: false }),
+      canSaveConversationTitle({ current, next: `  ${current}  ` }),
       false,
       'adding a space is not a rename',
     )
-    assert.equal(canSaveConversationTitle({ current, next: '', pending: false }), false)
-    assert.equal(canSaveConversationTitle({ current, next: '   ', pending: false }), false)
+    assert.equal(canSaveConversationTitle({ current, next: '' }), false)
+    assert.equal(canSaveConversationTitle({ current, next: '   ' }), false)
   })
 
-  it('refuses a title past the server\'s bound, and refuses while one is in flight', () => {
+  it('refuses a title past the server\'s bound', () => {
     const atLimit = 'a'.repeat(CONVERSATION_TITLE_MAX_CHARS)
-    assert.equal(canSaveConversationTitle({ current, next: atLimit, pending: false }), true)
+    assert.equal(canSaveConversationTitle({ current, next: atLimit }), true)
     assert.equal(
-      canSaveConversationTitle({ current, next: `${atLimit}a`, pending: false }),
+      canSaveConversationTitle({ current, next: `${atLimit}a` }),
       false,
     )
     // Trimming happens before the bound, exactly as `RenameThreadBodySchema`
     // does it: a title that only overflows in whitespace is still savable.
     assert.equal(
-      canSaveConversationTitle({ current, next: `  ${atLimit}  `, pending: false }),
+      canSaveConversationTitle({ current, next: `  ${atLimit}  ` }),
       true,
-    )
-    assert.equal(
-      canSaveConversationTitle({ current, next: 'Quarterly report v2', pending: true }),
-      false,
     )
   })
 
