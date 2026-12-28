@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Run affected worker tests when shared files change",
+  "changes": [
+    "Eight worker test groups now run when a shared source file or test fixture they import changes. This includes the tests for ticket sessions and pull request feedback."
+  ]
+}

@@ -396,6 +396,10 @@ export const WORKER_COMPONENTS = [
       'worker/test/db/remember-fixture.ts',
     ],
     sharedTriggerPaths: [
+      'worker/src/run/dev-ticket-merged-evidence.ts',
+      'worker/src/run/dev-ticket-pull-request.ts',
+      'worker/src/run/dev-ticket-workspace.ts',
+      'worker/src/run/dev-ticket-writer.ts',
       'admin/src/i18n/locales/en-GB/channels.json',
       'api/prisma/historical-test-fixtures/20260911110002_message_embedding_projection/migration.sql',
       'api/prisma/historical-test-fixtures/20260923090000_task_embedding_projection/migration.sql',
@@ -513,6 +517,8 @@ export const WORKER_COMPONENTS = [
       'worker/test/spreadsheet-namespace-fixture.ts',
     ],
     sharedTriggerPaths: [
+      'worker/src/control/finance-register-sync.ts',
+      'worker/src/run/execute/finance-docs.ts',
       'executor/src/',
       'executor/test/',
       'worker/src/control/arrival-watch-expiry.ts',
@@ -760,6 +766,8 @@ export const WORKER_COMPONENTS = [
       'worker/test/db/specialist-fixture.ts',
     ],
     sharedTriggerPaths: [
+      'worker/src/run/outcome-jobs/open.ts',
+      'worker/src/run/outcome-jobs/tools.ts',
       'worker/src/control/trigger-events.ts',
       'worker/src/control/trigger-scheduler.ts',
       'worker/src/control/trigger-webhook.ts',
@@ -921,6 +929,7 @@ export const WORKER_COMPONENTS = [
       'worker/test/fixtures/contact-judge-names.json',
     ],
     sharedTriggerPaths: [
+      'worker/src/run/message-redaction.ts',
       'api/src/services/agent-mail-folders.ts',
       'worker/src/control/agent-dm-report-conversation.ts',
       'worker/src/control/arrival-watch-expiry.ts',
@@ -1072,6 +1081,7 @@ export const WORKER_COMPONENTS = [
       'worker/test/spreadsheet-namespace-fixture.ts',
     ],
     sharedTriggerPaths: [
+      'worker/src/run/pa-tools/retro-traces.ts',
       'worker/src/control/mailbox-arrivals.ts',
       'worker/src/control/ticket-thread-message-dispatch.ts',
       'worker/src/control/ticket-trigger-dispatch.ts',
@@ -1167,6 +1177,12 @@ export const WORKER_COMPONENTS = [
       'worker/test/db/ticket-work-setup-fixture.ts',
     ],
     sharedTriggerPaths: [
+      'worker/src/run/delegation/dispatch.ts',
+      'worker/src/run/execute/project-lead-facts.ts',
+      'worker/src/run/generic-worker-assignment.ts',
+      'worker/src/run/platform-skill-tools.ts',
+      'worker/test/db/platform-skill-behavior-loop.fixture.ts',
+      'worker/test/db/platform-skill-behavior.fixture.ts',
       'api/src/services/approvals.ts',
       'api/src/services/run-continuation.ts',
       'api/src/services/runs.ts',
@@ -1302,6 +1318,9 @@ export const WORKER_COMPONENTS = [
       'worker/test/db/workflow-local-fixture.ts',
     ],
     sharedTriggerPaths: [
+      'worker/src/run/delegation/chat-requester.ts',
+      'worker/src/run/pa-tools/own-chat-turn.ts',
+      'worker/src/run/work-receipts.ts',
       'api/src/services/workflow-run-controls.ts',
       'worker/src/control/untrusted-input.ts',
       'worker/src/run/channel-scope.test-support.ts',
@@ -1453,6 +1472,10 @@ export const WORKER_COMPONENTS = [
       'worker/test/fixtures/dev-thread-discovery.ts',
     ],
     sharedTriggerPaths: [
+      'worker/src/run/execute/session-corrections.ts',
+      'worker/src/run/message-redaction.ts',
+      'worker/src/run/pa-tools/ticket-evals.ts',
+      'worker/test/db/ticket-work-setup-fixture.ts',
       'admin/e2e/secure-entry/',
       'api/src/routes/board-sources/connection-persist.ts',
       'api/src/services/agent-local-memories.ts',
