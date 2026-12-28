@@ -330,23 +330,39 @@ export const restoredToolChoices = async (harness) => {
   const restored = new URL(page.url())
   restored.searchParams.set('tools-error', 'once')
   await page.goto(restored.href)
-  await page.getByText('Tools could not be loaded.').waitFor()
+  // ScreenHeader uses the blocking reason as the disabled action's accessible name.
+  const blocked = page.getByRole('button', { name: 'Tools could not be loaded.', exact: true })
   const createButton = page.getByRole('button', { name: 'Create agent', exact: true })
-  assert.equal(await createButton.first().isDisabled(), true)
+  const assertBlocked = async () => {
+    await blocked.waitFor()
+    assert.equal(await blocked.getAttribute('data-page-header-action'), 'create-agent')
+    assert.equal(await blocked.isDisabled(), true)
+    assert.equal(await createButton.count(), 0)
+    assert.deepEqual(await writesTo(page, '/api/v1/agents', 'POST'), [])
+  }
+  await assertBlocked()
   assert.equal(await page.locator('#agent-name').inputValue(), 'Timetable reader')
-  assert.deepEqual(await writesTo(page, '/api/v1/agents', 'POST'), [])
   await chooseCreationMode(page, 'create')
+  await assertBlocked()
   const retry = page.getByRole('button', { name: 'Retry', exact: true })
   await retry.click()
-  await retry.waitFor({ state: 'hidden' })
+  await createButton.waitFor()
+  assert.equal(await createButton.isEnabled(), true)
+  assert.equal(await retry.count(), 0)
   await chooseCreationMode(page, 'configure')
   await webSwitch(page).waitFor()
   assert.equal(await webSwitch(page).getAttribute('aria-checked'), 'false')
   assert.deepEqual((await fixtureState(page)).toolReads, { builtins: 2, registry: 1 })
+  assert.deepEqual(await writesTo(page, '/api/v1/agents', 'POST'), [], 'Retry only reads the missing tools')
   await pressHeaderAction(page, 'Create agent')
-  const [created] = await waitForWrites(page, '/api/v1/agents', 1)
-  assert.equal(created.body.modelTier, 'high')
-  assert.deepEqual(created.body.toolPolicy, WEB_TOOLS_OFF)
+  assert.deepEqual(await waitForWrites(page, '/api/v1/agents', 1), [{
+    method: 'POST', path: '/api/v1/agents',
+    body: {
+      contextStrategy: 'standard', effort: 'medium', modelTier: 'high', name: 'Timetable reader',
+      role: 'assistant', speakingStyle: null, thinking: null, todosEnabled: false,
+      toolPolicy: WEB_TOOLS_OFF, visibility: 'team', voiceName: null,
+    },
+  }])
   await harness.close(page)
 }
 
