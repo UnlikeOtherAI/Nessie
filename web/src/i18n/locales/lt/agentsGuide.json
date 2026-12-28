@@ -53,7 +53,7 @@
       "Skiltyje <strong>Prieiga</strong> įjunkite <strong>Bendrinti su komanda</strong>, jei agentą gali naudoti jūsų komanda kanaluose, arba palikite išjungta, kad jį galėtumėte naudoti tik jūs.",
       "Skiltyje <strong>Įrankiai ir programėlės</strong> išjunkite viską, ko agentas neturėtų naudoti, tada paspauskite <strong>Sukurti agentą</strong>. Atsidaro jūsų pokalbis su nauju agentu."
     ],
-    "note": "Įmontuoti įrankiai įjungti, nebent jų išjungiate; prijungtos programėlės ir apsaugoti įrankiai išjungti."
+    "note": "Įmontuoti įrankiai įjungti, nebent jų išjungiate; prijungtos programėlės ir apsaugoti įrankiai išjungti. Jei iš naujo atidarius juodraštį įrankiai neįkeliami, bandykite dar kartą, kad išsaugotumėte savo pasirinkimus."
   },
   "hire": {
     "advertising": "<strong>Reklamos agentas</strong> tvarko kampanijas klientų, kuriuos turite AdGoes.live. Jis skaito jūsų duomenis naudodamas jūsų UnlikeOtherAI prisijungimą, todėl jums nereikia duoti jokio rakto ar paslaugos teikėjo slaptažodžio, ir prieš kiekvieną pakeitimą jis prašo jūsų patvirtinimo.",

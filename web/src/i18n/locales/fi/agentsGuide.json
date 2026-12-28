@@ -53,7 +53,7 @@
       "Kohdassa <strong>Käyttöoikeudet</strong> kytke <strong>Jaettu tiimin kanssa</strong> päälle agentille, jota tiimisi voi käyttää kanavilla, tai jätä se pois, jolloin vain sinä voit käyttää sitä.",
       "Kohdassa <strong>Työkalut ja sovellukset</strong> kytke pois kaikki, mitä sen ei pidä käyttää, ja paina sitten <strong>Luo agentti</strong>. Keskustelusi uuden agentin kanssa avautuu."
     ],
-    "note": "Sisäänrakennetut työkalut ovat päällä, ellet kytke niitä pois; yhdistetyt sovellukset ja suojatut työkalut ovat pois päältä."
+    "note": "Sisäänrakennetut työkalut ovat päällä, ellet kytke niitä pois; yhdistetyt sovellukset ja suojatut työkalut ovat pois päältä. Jos työkalut eivät lataudu, kun avaat luonnoksen uudelleen, yritä uudelleen, jotta valintasi säilyvät."
   },
   "hire": {
     "advertising": "<strong>Advertising Agent</strong> hallinnoi niiden asiakkaiden kampanjoita, jotka sinulla on AdGoes.livessä. Se lukee tietosi UnlikeOtherAI-kirjautumisellasi, joten sinun ei tarvitse antaa sille tunnusta tai toimittajan salasanaa. Se pyytää hyväksyntääsi ennen jokaista muutosta.",

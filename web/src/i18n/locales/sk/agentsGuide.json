@@ -53,7 +53,7 @@
       "V časti <strong>Prístup</strong> zapnite <strong>Zdieľané s tímom</strong>, ak ho má tím používať v kanáloch, alebo ho nechajte vypnutý, aby ho mohli používať iba vy.",
       "V časti <strong>Nástroje a aplikácie</strong> vypnite všetko, čo nemá používať, a potom stlačte <strong>Vytvoriť agenta</strong>. Otvorí sa vaša konverzácia s novým agentom."
     ],
-    "note": "Vstavané nástroje sú zapnuté, kým ich nevypnete; pripojené aplikácie a chránené nástroje sú vypnuté."
+    "note": "Vstavané nástroje sú zapnuté, kým ich nevypnete; pripojené aplikácie a chránené nástroje sú vypnuté. Ak sa po opätovnom otvorení konceptu nástroje nenačítajú, skúste to znova, aby sa vaše voľby zachovali."
   },
   "hire": {
     "advertising": "<strong>Advertising Agent</strong> spravuje kampane klientov, ktorých máte v AdGoes.live. Údaje číta pomocou vášho prihlásenia UnlikeOtherAI, takže nedávate žiadny token ani heslo dodávateľa, a pred každou zmenou si vyžiada váš súhlas.",

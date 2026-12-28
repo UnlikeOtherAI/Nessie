@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep tool choices when reopening an agent draft",
+  "changes": [
+    "If the tool list fails to load, you can retry from either setup tab. Create agent waits for your saved choices, including web access you switched off."
+  ]
+}

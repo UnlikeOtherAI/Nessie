@@ -6,6 +6,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AdminAgentToolPolicyTest {
+    @Test fun restoredChoicesWaitForTheToolCatalogue() {
+        val noWeb = mapOf("web" to false)
+        val catalog = AdminAgentToolCatalog(listOf(AdminAgentTool("web", "Web", "")), emptyList())
+        assertEquals(emptyMap<String, Boolean>(), AdminAgentToolPolicy.forCreation(null, emptyMap()))
+        assertEquals(null, AdminAgentToolPolicy.forCreation(null, noWeb))
+        assertEquals(noWeb, AdminAgentToolPolicy.forCreation(catalog, noWeb))
+    }
+
     @Test fun completeReviewPreservesProtectedGrantsAndAcceptsLaterToggles() {
         val web = AdminAgentTool("web", "Web", "")
         val read = web.copy(key = "read", defaultEnabled = false)

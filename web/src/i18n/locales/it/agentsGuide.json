@@ -53,7 +53,7 @@
       "In <strong>Accesso</strong>, attiva <strong>Condiviso con il team</strong> per un agente che il tuo team può usare nei canali, oppure lascialo disattivato così solo tu puoi usarlo.",
       "In <strong>Strumenti e app</strong>, disattiva ciò che non deve usare, poi premi <strong>Crea agente</strong>. Si apre la tua conversazione con il nuovo agente."
     ],
-    "note": "Gli strumenti integrati sono attivi finché non li disattivi; le app collegate e gli strumenti protetti partono disattivati."
+    "note": "Gli strumenti integrati sono attivi finché non li disattivi; le app collegate e gli strumenti protetti partono disattivati. Se gli strumenti non si caricano quando riapri la bozza, riprova per mantenere le tue scelte."
   },
   "hire": {
     "advertising": "L’<strong>Agente pubblicitario</strong> gestisce le campagne dei clienti che hai in AdGoes.live. Legge i tuoi dati con il tuo accesso UnlikeOtherAI, quindi non gli dai alcun token o password del fornitore, e chiede la tua approvazione prima di ogni modifica.",

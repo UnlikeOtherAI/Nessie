@@ -53,7 +53,7 @@
       "A <strong>Accés</strong>, activa <strong>Compartit amb l'equip</strong> si és un agent que el teu equip pot fer servir als canals, o deixa'l desactivat perquè només el puguis fer servir tu.",
       "A <strong>Eines i aplicacions</strong>, desactiva tot el que no hauria d’usar i després prem <strong>Crea l’agent</strong>. S’obre la teva conversa amb el nou agent."
     ],
-    "note": "Les eines integrades estan activades tret que les desactivis; les aplicacions connectades i les eines protegides estan desactivades."
+    "note": "Les eines integrades estan activades tret que les desactivis; les aplicacions connectades i les eines protegides estan desactivades. Si les eines no es carreguen quan tornes a obrir l’esborrany, torna-ho a provar per conservar la selecció."
   },
   "hire": {
     "advertising": "El <strong>Advertising Agent</strong> gestiona les campanyes dels clients que tens a AdGoes.live. Llegeix les teves dades amb el teu inici de sessió d’UnlikeOtherAI, de manera que no cal que li donis cap token ni contrasenya del proveïdor, i demana la teva aprovació abans de cada canvi.",

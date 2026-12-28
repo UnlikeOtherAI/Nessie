@@ -53,7 +53,7 @@
       "<strong>Erişim</strong> altında, ekibinizin kanallarda kullanabileceği bir ajan için <strong>Ekiple paylaş</strong> seçeneğini açın ya da yalnızca sizin kullanmanız için kapalı bırakın.",
       "<strong>Araçlar ve uygulamalar</strong> altında kullanmaması gereken her şeyi kapatın, ardından <strong>Ajan oluştur</strong>’a basın. Yeni ajanla sohbetiniz açılır."
     ],
-    "note": "Yerleşik araçlar siz kapatmadıkça açık başlar; bağlı uygulamalar ve korumalı araçlar ise kapalı başlar."
+    "note": "Yerleşik araçlar siz kapatmadıkça açık başlar; bağlı uygulamalar ve korumalı araçlar ise kapalı başlar. Taslağı yeniden açtığınızda araçlar yüklenmezse seçimlerinizi korumak için tekrar deneyin."
   },
   "hire": {
     "advertising": "<strong>Advertising Agent</strong>, AdGoes.live’da sahip olduğunuz müşterilerin kampanyalarını yönetir. Verilerinizi UnlikeOtherAI girişinizle okur; bu yüzden bir belirteç ya da satıcı parolası vermezsiniz. Her değişiklikten önce onayınızı ister.",

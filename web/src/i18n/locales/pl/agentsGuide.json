@@ -53,7 +53,7 @@
       "W sekcji <strong>Dostęp</strong> włącz <strong>Udostępniony zespołowi</strong>, jeśli agent ma być dostępny dla zespołu na kanałach, albo zostaw wyłączone, by korzystać z niego mógł tylko ty.",
       "W sekcji <strong>Narzędzia i aplikacje</strong> wyłącz wszystko, czego nie powinien używać, a następnie naciśnij <strong>Utwórz agenta</strong>. Otworzy się twoja rozmowa z nowym agentem."
     ],
-    "note": "Wbudowane narzędzia są włączone, dopóki ich nie wyłączysz; podłączone aplikacje i chronione narzędzia są wyłączone."
+    "note": "Wbudowane narzędzia są włączone, dopóki ich nie wyłączysz; podłączone aplikacje i chronione narzędzia są wyłączone. Jeśli po ponownym otwarciu wersji roboczej narzędzia się nie wczytają, spróbuj ponownie, aby zachować swoje ustawienia."
   },
   "hire": {
     "advertising": "<strong>Agent reklamowy</strong> zarządza kampaniami klientów, których masz w AdGoes.live. Czyta twoje dane twoim logowaniem UnlikeOtherAI, więc nie podajesz mu żadnego tokenu ani hasła do dostawcy, a przed każdą zmianą prosi cię o zatwierdzenie.",

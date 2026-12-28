@@ -53,7 +53,7 @@
       "Under <strong>Tilgang</strong> slår du på <strong>Delt med teamet</strong> for en agent teamet kan bruke i kanaler, eller lar den være av slik at bare du kan bruke den.",
       "Slå av under <strong>Verktøy og apper</strong> det den ikke skal bruke, og trykk deretter på <strong>Opprett agent</strong>. Samtalen din med den nye agenten åpnes."
     ],
-    "note": "Innebygde verktøy er på til du slår dem av; tilkoblede apper og beskyttede verktøy er av fra start."
+    "note": "Innebygde verktøy er på til du slår dem av; tilkoblede apper og beskyttede verktøy er av fra start. Hvis verktøyene ikke lastes inn når du åpner et utkast på nytt, kan du prøve igjen for å beholde valgene dine."
   },
   "hire": {
     "advertising": "<strong>Reklameagenten</strong> styrer kampanjene til kundene du har i AdGoes.live. Den leser dataene dine med din UnlikeOtherAI-innlogging, så du gir den ingen token eller leverandørpassord, og den ber om godkjenning før hver endring.",

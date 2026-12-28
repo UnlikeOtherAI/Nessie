@@ -105,10 +105,14 @@ private fun Creating(
     form: AdminAgentForm, actions: AdminAgentActions, picture: String, created: (JSONObject) -> Unit,
 ) {
     val session = form.session
+    val scope = rememberCoroutineScope()
     val blocker = form.blocker
     val creating = actions.busy == "create"
     AdminAgentProblem(actions, only = "create")
-    if (blocker != null) AdminAgentLine(blocker)
+    val problem = form.toolProblem
+    if (form.waitingForTools && problem != null) {
+        NessieErrorState(problem, layout = NessieStateLayout.Inline, onRetry = { scope.launch { form.loadTools() } })
+    } else if (blocker != null) AdminAgentLine(blocker)
     AdminAgentButton(
         if (creating) session.adminText("agentPage.create.creating")
         else session.adminText("agentPage.create.createAgent"),

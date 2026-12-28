@@ -53,7 +53,7 @@
       "A <strong>Hozzáférés</strong> alatt kapcsolja be a <strong>Megosztás a csapattal</strong> lehetőséget, ha a csapata csatornákban is használhatja, vagy hagyja kikapcsolva, hogy csak Ön használhassa.",
       "A <strong>Eszközök és alkalmazások</strong> alatt kapcsoljon ki mindent, amit nem használhat, majd nyomja meg az <strong>Ügynök létrehozása</strong> gombot. Megnyílik a beszélgetése az új ügynökkel."
     ],
-    "note": "A beépített eszközök bekapcsolva indulnak, hacsak ki nem kapcsolja őket; a csatlakoztatott alkalmazások és a védett eszközök kikapcsolva indulnak."
+    "note": "A beépített eszközök bekapcsolva indulnak, hacsak ki nem kapcsolja őket; a csatlakoztatott alkalmazások és a védett eszközök kikapcsolva indulnak. Ha a piszkozat újbóli megnyitásakor nem töltődnek be az eszközök, próbáld újra, hogy megmaradjanak a beállításaid."
   },
   "hire": {
     "advertising": "Az <strong>Advertising Agent</strong> azoknak az ügyfeleknek a hirdetéseit kezeli, akik az AdGoes.live-on szerepelnek Önnél. Az Ön UnlikeOtherAI-bejelentkezésével olvassa az adatait, ezért nem kell neki token vagy szolgáltatói jelszó, és minden változtatás előtt kér jóváhagyást.",

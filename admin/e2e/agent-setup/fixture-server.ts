@@ -66,6 +66,7 @@ const state = {
   telephoneVoice: { enabled: false, provider: null as string | null,
     model: null as string | null, voice: null as string | null },
   telephoneReads: { choice: 0, models: 0 },
+  toolReads: { builtins: 0, registry: 0 },
   listReads: [] as string[],
   designerRequests: [] as unknown[],
   preferences: (params.get('pref') === 'advanced' ? { agentSetupMode: 'advanced' } : {}) as Record<string, unknown>,
@@ -153,8 +154,15 @@ const get = async (path: string): Promise<unknown> => {
       }
       return tierOffers(levels)
     case '/api/v1/workflows/settings/scoped': return { settings: [] }
-    case '/api/v1/integrations/tools': return tools
-    case '/api/v1/integrations/mcp/tools': return []
+    case '/api/v1/integrations/tools':
+      state.toolReads.builtins++
+      if (params.get('tools-error') === 'once' && state.toolReads.builtins === 1) {
+        throw new Error('Fixture tools unavailable')
+      }
+      return tools
+    case '/api/v1/integrations/mcp/tools':
+      state.toolReads.registry++
+      return []
     case '/api/auth/me': return me()
     case '/api/v1/identity/organizations/current': return {
       administration: { status: 'allowed' },

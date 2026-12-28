@@ -6,7 +6,7 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { SCREENSHOTS, createHarness } from './harness.mjs'
 import { deletionCases } from './deletion.mjs'
 import { listCases } from './list.mjs'
-import { createdConversationCases, designerCreditCases, newAgentCases } from './new-agent.mjs'
+import { createdConversationCases, designerCreditCases, newAgentCases, restoredToolChoices } from './new-agent.mjs'
 import { savedComputerCase, settingsCases, telephoneVoice } from './settings.mjs'
 import { contextStrategyCases } from './context-strategy.mjs'
 import { personalCreationCases } from './personal-creation.mjs'
@@ -62,6 +62,8 @@ try {
         await telephoneVoice(harness)
       } else if (process.argv.includes('--personal-only')) {
         await personalCreationCases(harness)
+      } else if (process.argv.includes('--draft-tools-only')) {
+        await restoredToolChoices(harness)
       } else if (process.argv.includes('--settings-only')) {
         await settingsCases(harness)
       } else {

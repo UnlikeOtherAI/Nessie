@@ -186,7 +186,11 @@ struct AdminAgentNew: View {
 
   @ViewBuilder private var footer: some View {
     AdminAgentProblem(actions: actions, only: "create")
-    if let blocker = form.blocker { AdminAgentLine(blocker) }
+    if form.waitingForTools, let problem = form.toolProblem {
+      NessieErrorState(problem, layout: .inline) { Task { await form.loadTools() } }
+    } else if let blocker = form.blocker {
+      AdminAgentLine(blocker)
+    }
     let creating = actions.busy == "create"
     AdminAgentButton(
       creating ? adminText("agentPage.create.creating") : adminText("agentPage.create.createAgent"),

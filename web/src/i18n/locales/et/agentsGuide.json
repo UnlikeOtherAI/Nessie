@@ -53,7 +53,7 @@
       "Jaotises <strong>Ligipääs</strong> lülita <strong>Jagatud meeskonnaga</strong> sisse agendi puhul, keda sinu meeskond saab kanalites kasutada, või jäta välja, et ainult sina saaksid teda kasutada.",
       "Jaotises <strong>Tööriistad ja rakendused</strong> lülita välja kõik, mida ta ei tohiks kasutada, ja vajuta seejärel <strong>Loo agent</strong>. Sinu vestlus uue agendiga avaneb."
     ],
-    "note": "Sisseehitatud tööriistad on sisse lülitatud, kui sa neid välja ei lülita; ühendatud rakendused ja kaitstud tööriistad on välja lülitatud."
+    "note": "Sisseehitatud tööriistad on sisse lülitatud, kui sa neid välja ei lülita; ühendatud rakendused ja kaitstud tööriistad on välja lülitatud. Kui tööriistad mustandi taasavamisel ei laadi, proovi uuesti, et valikud säiliksid."
   },
   "hire": {
     "advertising": "<strong>Advertising Agent</strong> haldab kampaaniaid klientidele, keda sul on AdGoes.live’is. Ta loeb sinu andmeid sinu UnlikeOtherAI sisselogimisega, nii et sa ei anna talle ühtegi tõket ega teenuse parooli, ja ta küsib sinu kinnitust enne iga muudatust.",

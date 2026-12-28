@@ -53,7 +53,7 @@
       "Sadaļā <strong>Piekļuve</strong> ieslēdziet <strong>Koplietots ar komandu</strong> aģentam, ko jūsu komanda var izmantot kanālos, vai atstājiet izslēgtu, lai to varat izmantot tikai jūs.",
       "Sadaļā <strong>Rīki un lietotnes</strong> izslēdziet visu, ko aģents nedrīkst izmantot, un pēc tam nospiediet <strong>Izveidot aģentu</strong>. Atveras jūsu saruna ar jauno aģentu."
     ],
-    "note": "Iebūvētie rīki ir ieslēgti, ja vien tos neizslēdzat; savienotās lietotnes un aizsargātie rīki sākumā ir izslēgti."
+    "note": "Iebūvētie rīki ir ieslēgti, ja vien tos neizslēdzat; savienotās lietotnes un aizsargātie rīki sākumā ir izslēgti. Ja, atkārtoti atverot melnrakstu, rīki netiek ielādēti, mēģiniet vēlreiz, lai saglabātu izvēlētos iestatījumus."
   },
   "hire": {
     "advertising": "<strong>Advertising Agent</strong> pārvalda to klientu kampaņas, kurus jums ir AdGoes.live. Tas lasa jūsu datus ar jūsu UnlikeOtherAI pieteikšanos, tāpēc jums nav jādod ne žetons, ne piegādātāja parole, un tas pirms katras izmaiņas prasa jūsu apstiprinājumu.",

@@ -60,7 +60,7 @@ const scenario = params.get('scenario') ?? 'new'
 
 const navigationJourney = params.get('navigation') === '1'
 const basename = params.get('basename') ?? '/'
-installSession({ preserveStorage: navigationJourney })
+installSession({ preserveStorage: navigationJourney || params.get('tools-error') === 'once' })
 
 const SettingsForm = ({ agent, funding }: { agent: AgentRecord;
   funding?: ReturnType<typeof useAgentModelFunding>['data'] }) => {

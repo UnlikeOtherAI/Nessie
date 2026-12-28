@@ -53,7 +53,7 @@
       "Undir <strong>Aðgangur</strong> kveikirðu á <strong>Deilt með teyminu</strong> fyrir umboðsmann sem teymið þitt getur notað í rásum, eða slekkur á því svo aðeins þú getir notað hann.",
       "Undir <strong>Verkfæri og forrit</strong> slekkurðu á öllu sem hann á ekki að nota og ýtir síðan á <strong>Búa til umboðsmann</strong>. Samtal þitt við nýja umboðsmanninn opnast."
     ],
-    "note": "Innbyggð verkfæri eru kveikt nema þú slökkvir á þeim; tengd forrit og varin verkfæri eru slökkt í upphafi."
+    "note": "Innbyggð verkfæri eru kveikt nema þú slökkvir á þeim; tengd forrit og varin verkfæri eru slökkt í upphafi. Ef verkfærin hlaðast ekki inn þegar þú opnar drögin aftur skaltu reyna aftur til að halda stillingunum þínum."
   },
   "hire": {
     "advertising": "<strong>Auglýsingaumboðsmaðurinn</strong> stýrir herferðum þeirra viðskiptavina sem þú hefur í AdGoes.live. Hann les gögnin þín með UnlikeOtherAI-innskráningunni þinni, þannig að þú lætur hann ekki hafa neinn lykil eða lykilorð seljanda, og hann biður þig um samþykki fyrir hverja breytingu.",

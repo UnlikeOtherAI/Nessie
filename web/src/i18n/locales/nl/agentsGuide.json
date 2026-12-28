@@ -53,7 +53,7 @@
       "Zet onder <strong>Toegang</strong> <strong>Gedeeld met het team</strong> aan voor een agent die je team in kanalen kan gebruiken, of laat het uit zodat alleen jij hem kunt gebruiken.",
       "Schakel onder <strong>Tools en apps</strong> alles uit wat hij niet mag gebruiken en klik daarna op <strong>Agent maken</strong>. Je gesprek met de nieuwe agent opent."
     ],
-    "note": "Ingebouwde tools staan aan tenzij je ze uitzet; gekoppelde apps en beschermde tools staan uit."
+    "note": "Ingebouwde tools staan aan tenzij je ze uitzet; gekoppelde apps en beschermde tools staan uit. Als de tools niet laden wanneer je een concept opnieuw opent, probeer het dan nog eens om je keuzes te behouden."
   },
   "hire": {
     "advertising": "De <strong>Advertising Agent</strong> beheert de campagnes van de klanten die je in AdGoes.live hebt. Hij leest je gegevens met je UnlikeOtherAI-inlog, dus je geeft hem geen token of wachtwoord van een leverancier. Vóór elke wijziging vraagt hij om jouw goedkeuring.",
