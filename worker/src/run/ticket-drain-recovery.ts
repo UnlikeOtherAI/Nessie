@@ -36,14 +36,14 @@ const eligible = Prisma.sql`
   JOIN run_checkpoints c ON c.run_id = r.id AND c.crash_executor_token = r.executor_token
     AND c.agent_id = r.agent_id AND c.thread_id = r.thread_id AND c.organization_id = w.organization_id
   JOIN LATERAL (
-    SELECT j.id, j.status, j.attempt, j.error_message, j.completed_at, j.payload
+    SELECT j.id, j.status, j.attempt, j.max_attempts, j.error_message, j.completed_at, j.payload
     FROM queue_jobs j WHERE j.run_id = r.id AND j.topic = 'run.execute'
     ORDER BY j.enqueued_at DESC, j.id DESC LIMIT 1
   ) q ON TRUE
   WHERE r.status = 'running' AND w.status = 'active' AND w.ended_at IS NULL
     AND r.cancel_requested_at IS NULL AND r.pause_requested_at IS NULL AND r.decided_at IS NULL
     AND r.delegation_root_run_id IS NULL AND r.continuation_of_run_id IS NULL
-    AND w.awaiting_answer_at IS NULL AND q.status = 'done' AND q.attempt > 1
+    AND w.awaiting_answer_at IS NULL AND q.status = 'done' AND q.attempt BETWEEN 2 AND q.max_attempts
     AND q.error_message = ${WORKER_DRAIN_TIMEOUT_REASON}
     AND c.reason = 'crash' AND c.crash_updated_at BETWEEN r.started_at AND q.completed_at
     AND NOT EXISTS (SELECT 1 FROM tool_calls t WHERE t.run_id = r.id
@@ -53,20 +53,20 @@ const eligible = Prisma.sql`
     AND NOT EXISTS (SELECT 1 FROM queue_jobs prior WHERE prior.idempotency_key = ${prefix} || q.id::text)`
 
 type Retained = {
-  jobId: string; payload: unknown; taskId: string; agentId: string; projectId: string; organizationId: string
+  jobId: string; remaining: number; payload: unknown; taskId: string; agentId: string; projectId: string; organizationId: string
   workId: string; triggerId: string; threadId: string; messageId: string; checkpointTask: string | null
 }
 
-// A stale grant or an unreadable checkpoint must not starve the next page.
-const cursors = new WeakMap<PrismaClient, string>()
-
-export async function recoverDrainedTicketRuns(db: PrismaClient, ring?: EncryptionKeyRingInput, limit = 20) {
-  const after = cursors.get(db)
+// The timer walks past unreadable rows. Only Postgres decides ownership and
+// deduplicates repairs, so another worker can start from the beginning.
+export async function recoverDrainedTicketRuns(db: PrismaClient, ring: EncryptionKeyRingInput,
+  page: { after?: string } = {}, limit = 20) {
+  const { after } = page
   const candidates = await db.$queryRaw<{ id: string }[]>`
     SELECT r.id ${eligible} ${after ? Prisma.sql`AND r.id > ${after}::uuid` : Prisma.empty}
     ORDER BY r.id LIMIT ${limit}`
-  if (candidates.length === limit && candidates.length) cursors.set(db, candidates.at(-1)!.id)
-  else cursors.delete(db)
+  if (candidates.length === limit && candidates.length) page.after = candidates.at(-1)!.id
+  else delete page.after
   let count = 0
   for (const { id } of candidates) {
     const admitted = await db.$transaction(async tx => {
@@ -75,7 +75,7 @@ export async function recoverDrainedTicketRuns(db: PrismaClient, ring?: Encrypti
       const locked = await tx.$queryRaw`SELECT id FROM runs WHERE id = ${id}::uuid FOR NO KEY UPDATE SKIP LOCKED`
       if (!Array.isArray(locked) || !locked.length) return false
       const [row] = await tx.$queryRaw<Retained[]>`
-        SELECT q.id AS "jobId", q.payload, c.task_id AS "checkpointTask",
+        SELECT q.id AS "jobId", q.max_attempts - q.attempt + 1 AS remaining, q.payload, c.task_id AS "checkpointTask",
           w.id AS "workId", w.task_id AS "taskId", w.project_id AS "projectId",
           w.organization_id AS "organizationId", r.agent_id AS "agentId", r.thread_id AS "threadId",
           r.trigger_id AS "triggerId", r.trigger_message_id AS "messageId"
@@ -94,7 +94,8 @@ export async function recoverDrainedTicketRuns(db: PrismaClient, ring?: Encrypti
         const actorContext = await validateRunExecutionOrigin(tx, id, p.actorContext, p)
         const payload = { ...p, actorContext }
         await assertRunAdmission(tx, payload)
-        return enqueueQueueJob(tx, { topic: 'run.execute', payload, idempotencyKey: prefix + row.jobId })
+        return enqueueQueueJob(tx, { topic: 'run.execute', payload, maxAttempts: row.remaining,
+          idempotencyKey: prefix + row.jobId })
       } catch (error) {
         if (error instanceof RunAuthorityOriginError || error instanceof IndependentRunAdmissionError) return false
         throw error

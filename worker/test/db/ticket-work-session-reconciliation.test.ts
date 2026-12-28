@@ -60,6 +60,15 @@ test('a ticket keeps its queue delivery across a drain and resumes a lost delive
   await db.agentTicketWork.update({ where: { id: work.id }, data: { awaitingAnswerAt: new Date() } })
   assert.equal(await recover(), 0, 'a human decision is pending')
   await db.agentTicketWork.update({ where: { id: work.id }, data: { awaitingAnswerAt: null } })
+  await db.task.update({ where: { id: task.id }, data: { assigneeAgentId: null } })
+  assert.equal(await recover(), 0, 'the original assignment no longer owns the ticket')
+  await db.task.update({ where: { id: task.id }, data: { assigneeAgentId: s.agentId } })
+  const later = await db.toolCall.create({ data: { runId, agentId: s.agentId, toolName: 'dev_thread_send',
+    inputSummary: 'unconfirmed', startedAt: new Date() } })
+  assert.equal(await recover(), 0, 'an unfinished tool call cannot be replayed')
+  await db.toolCall.update({ where: { id: later.id }, data: { endedAt: new Date(Date.now() + 1000) } })
+  assert.equal(await recover(), 0, 'a tool call after the saved checkpoint needs different evidence')
+  await db.toolCall.delete({ where: { id: later.id } })
   const bind = (message: string) => db.$executeRaw`UPDATE queue_jobs
     SET payload = jsonb_set(payload, '{messageId}', to_jsonb(${message}::text)) WHERE id = ${job.id}::uuid`
   await bind(randomUUID())

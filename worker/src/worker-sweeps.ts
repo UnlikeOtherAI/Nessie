@@ -1,5 +1,4 @@
 import { sweepExpiredPracticeReviews } from './run/team-practice-lease.js'
-import { recoverClosedLocalRuns } from './run/local-inference-run-recovery.js'
 import { startMailArrivalEvents } from './control/mail-arrival-events.js'
 import { dispatchMailboxArrival } from './control/mailbox-arrivals.js'
 import { startBuildSampling } from './control/build-sampling.js'
@@ -44,7 +43,7 @@ import {
   renewExecutionLeases,
 } from './control/execution.js'
 import { startDeadQueueJobSweep } from './lifecycle.js'
-import { sweepPendingThreadMessages } from './run/thread-serialization.js'
+import { startThreadProgressSweep } from './run/thread-serialization.js'
 import { enqueueBoardSourceSync, enqueueQueueJob } from './queue.js'
 import { maybeSyncRegistry } from './control/registry-sync-sweep.js'
 import { captureWorkerFault } from './instrument.js'
@@ -399,25 +398,7 @@ const deadQueueSweepInterval = startDeadQueueJobSweep(async () => {
   await sweepExpiredPracticeReviews(prisma)
 })
 
-// Re-poll for pended thread messages whose in-flight run vanished without
-// draining (worker crash between terminal update and drain, or an API-side
-// cancel of a queued run): enqueue their batched follow-up run.
-let pendingBatchSweepInFlight = false
-const pendingBatchSweepInterval = setInterval(async () => {
-  if (pendingBatchSweepInFlight || abortSignal.aborted) {
-    return
-  }
-
-  pendingBatchSweepInFlight = true
-  try {
-    await recoverClosedLocalRuns(prisma, encryptionKeyRing)
-    await sweepPendingThreadMessages(prisma, { limit: 20 }, encryptionKeyRing)
-  } catch (error) {
-    console.error('[worker.pending-batch-sweep] failed', error)
-  } finally {
-    pendingBatchSweepInFlight = false
-  }
-}, 10_000)
+const pendingBatchSweepInterval = startThreadProgressSweep(prisma, encryptionKeyRing, abortSignal)
 
 // Public catalog: six hours since the last complete application, retrying failed attempts each tick.
 // A startup attempt fills an empty install. The shared importer locks the projection transaction;
