@@ -87,6 +87,17 @@ test('every rate is a share of delivered emails; bounces are a share of what the
   assert.equal(openRate(counts()), 0, 'nothing delivered is no rate, not a division by zero')
 })
 
+test('performance gives each campaign with deliveries equal weight, regardless of list size', () => {
+  const small = counts({ recipients: 10, sent: 10, opened: 8, clicked: 2, unsubscribedList: 1 })
+  assert.ok(small.opened < october.opened && openRate(small) > openRate(october))
+  const averages = averageRates([small, october].map(row => campaign({ counts: row, status: 'sent' })))
+  assert.deepEqual(averages, {
+    open: (8 / 10 + 800 / 1780) / 2,
+    click: (2 / 10 + 100 / 1780) / 2,
+    unsubscribe: (1 / 10 + 5 / 1780) / 2,
+  })
+})
+
 test('a campaign still going out has no numbers to judge', () => {
   assert.equal(settledCounts(campaign({ counts: october, status: 'sending' })), null)
   assert.equal(settledCounts(campaign({ counts: october, status: 'sent' })), october)

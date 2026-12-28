@@ -158,7 +158,7 @@
     "title": "See how a campaign did",
     "text": [
       "Open a sent campaign. <strong>Overview</strong> shows how many opened, clicked, unsubscribed and bounced, each against your average, the first 24 hours, which links were clicked and why people left. <strong>Recipients</strong> lists each person and what they did, and <strong>Show</strong> narrows it to, say, everyone who did not open.",
-      "<strong>Resend…</strong> sends the campaign again to people who joined the list since, or to people who did not open it. <strong>Newsletter</strong> › <strong>Performance</strong> compares all your campaigns over a period you choose.",
+      "<strong>Resend…</strong> sends the campaign again to people who joined the list since, or to people who did not open it. <strong>Newsletter</strong> › <strong>Performance</strong> compares all your campaigns over a period you choose. Campaigns with the highest percentage of delivered emails opened appear first. Each campaign with deliveries counts equally towards the average rates.",
       "Expand a recipient to check delivery details or open their contact record. On the web, the previous results disappear as soon as you start a new search or change a filter.",
       "Open a scheduled campaign to check the audience and send yourself a test. From the original report, open any resend to see who follows up."
     ],

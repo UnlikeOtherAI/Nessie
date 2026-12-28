@@ -158,7 +158,7 @@
     "title": "Se hvordan en kampanje gikk",
     "text": [
       "Åpne en sendt kampanje. <strong>Oversikt</strong> viser hvor mange som åpnet, klikket, meldte seg av og fikk e-posten returnert, hver målt mot gjennomsnittet ditt, de første 24 timene, hvilke lenker som ble klikket, og hvorfor folk dro. <strong>Mottakere</strong> lister hver person og hva de gjorde, og <strong>Vis</strong> begrenser listen til for eksempel alle som ikke åpnet.",
-      "<strong>Send på nytt…</strong> sender kampanjen igjen til personer som ble med på listen siden, eller til personer som ikke åpnet den. <strong>Nyhetsbrev</strong> › <strong>Resultater</strong> sammenligner alle kampanjene dine over en periode du velger.",
+      "<strong>Send på nytt…</strong> sender kampanjen igjen til personer som ble med på listen siden, eller til personer som ikke åpnet den. <strong>Nyhetsbrev</strong> › <strong>Resultater</strong> sammenligner alle kampanjene dine over en periode du velger. Kampanjer der den største andelen av leverte e-poster ble åpnet, vises først. Alle kampanjer med leverte e-poster teller like mye i gjennomsnittet.",
       "Utvid en mottaker for å se leveringsdetaljene eller åpne kontaktkortet. På nettet forsvinner de forrige resultatene så snart du starter et nytt søk eller endrer et filter.",
       "Åpne en planlagt kampanje for å sjekke mottakerne og sende deg selv en testmelding. Åpne en ny utsending fra den opprinnelige rapporten for å se hvem som følger opp."
     ],

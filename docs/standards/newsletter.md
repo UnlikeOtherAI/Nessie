@@ -11,6 +11,11 @@
 |Recipient|Delivery record per person per campaign (not a contact).|
 |Resend|New campaign (`resendOfId`) targeting missed recipients: joined since, unopened, or both.|
 |Follow-up agent|Effective agent: campaign → list → team default (`newsletterEffectiveAgent`).|
+|Open rate|Unique opens divided by deliveries (sent minus bounced). Performance ranks campaigns by this percentage, highest first.|
+
+Performance averages each campaign’s rate with equal weight. Campaigns with no
+deliveries do not contribute to the average. Delivery and unsubscribe counts are
+totals for the selected period.
 
 ## The people are the CRM's
 
