@@ -263,7 +263,7 @@
   },
   "modelPreferences": {
     "title": "Choisir les modèles et niveaux d’effort préférés",
-    "intro": "Ouvrez <strong>Dev → Préférences de modèles</strong> — ou cliquez sur <strong>Préférences de modèles</strong> en haut de <strong>Travail</strong> ou <strong>Machines</strong> — pour définir le modèle et l’effort utilisés par les agents de code de votre équipe. Les modifications sont enregistrées automatiquement. Si les préférences ne se chargent pas, choisissez Réessayer pour les redemander.",
+    "intro": "Ouvrez <strong>Dev → Préférences de modèles</strong> — ou cliquez sur <strong>Préférences de modèles</strong> en haut de <strong>Travail</strong> ou <strong>Machines</strong> — pour définir le modèle et l’effort utilisés par les agents de code de votre équipe. Les modifications sont enregistrées automatiquement. Si les préférences ne se chargent pas, choisissez Réessayer pour les redemander. Sur le web, vous pouvez annuler la suppression d’une ligne pendant l’enregistrement. En cas d’échec, Réessayer envoie vos dernières modifications.",
     "steps": [
       "Consultez <strong>Modèles disponibles</strong> en haut pour voir les modèles signalés par vos ordinateurs connectés et hôtes d’inférence locaux, avec leurs niveaux d’effort exacts.",
       "Ordonnez le tableau <strong>Priorité</strong> par glisser-déposer ou via les boutons monter/descendre. À pertinence égale, la ligne supérieure l’emporte.",

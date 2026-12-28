@@ -263,7 +263,7 @@
   },
   "modelPreferences": {
     "title": "Bevorzugte Modelle und Aufwand für Agenten festlegen",
-    "intro": "Öffnen Sie <strong>Dev → Modellpräferenzen</strong> — oder drücken Sie oben auf <strong>Arbeit</strong> oder <strong>Maschinen</strong> auf <strong>Modellpräferenzen</strong> — um festzulegen, welches Modell die Entwicklungsagenten Ihres Teams für welche Aufgabe nutzen und mit welchem Aufwand. Änderungen werden automatisch gespeichert. Wenn die Einstellungen nicht geladen werden, wählen Sie „Erneut versuchen“, um sie noch einmal abzurufen.",
+    "intro": "Öffnen Sie <strong>Dev → Modellpräferenzen</strong> — oder drücken Sie oben auf <strong>Arbeit</strong> oder <strong>Maschinen</strong> auf <strong>Modellpräferenzen</strong> — um festzulegen, welches Modell die Entwicklungsagenten Ihres Teams für welche Aufgabe nutzen und mit welchem Aufwand. Änderungen werden automatisch gespeichert. Wenn die Einstellungen nicht geladen werden, wählen Sie „Erneut versuchen“, um sie noch einmal abzurufen. Im Web können Sie das Löschen einer Zeile schon während des Speicherns rückgängig machen. Schlägt das Speichern fehl, sendet „Erneut versuchen“ Ihre letzten Änderungen.",
     "steps": [
       "Prüfen Sie oben unter <strong>Verfügbare Modelle</strong>, welche Modelle verbundene Computer und lokale Inferenz-Hosts aktuell melden, inklusive der exakten Aufwandsstufen.",
       "Sortieren Sie die Tabelle <strong>Priorität</strong> per Ziehen oder mit den Auf-/Ab-Schaltflächen. Passen zwei Zeilen gleich gut, gewinnt die obere.",

@@ -263,7 +263,7 @@
   },
   "modelPreferences": {
     "title": "Välj föredragna modeller och ansträngningsnivåer för agenter",
-    "intro": "Öppna <strong>Dev → Modellinställningar</strong> — eller klicka på <strong>Modellinställningar</strong> högst upp på <strong>Arbete</strong> eller <strong>Maskiner</strong> — för att välja vilken modell och ansträngning teamets kodagenter använder. Ändringar sparas automatiskt. Om inställningarna inte laddas väljer du Försök igen för att hämta dem på nytt.",
+    "intro": "Öppna <strong>Dev → Modellinställningar</strong> — eller klicka på <strong>Modellinställningar</strong> högst upp på <strong>Arbete</strong> eller <strong>Maskiner</strong> — för att välja vilken modell och ansträngning teamets kodagenter använder. Ändringar sparas automatiskt. Om inställningarna inte laddas väljer du Försök igen för att hämta dem på nytt. På webben kan du ångra borttagningen av en rad medan ändringen sparas. Om det inte går att spara skickar Försök igen dina senaste ändringar.",
     "steps": [
       "Kontrollera <strong>Tillgängliga modeller</strong> högst upp för att se modeller och exakta ansträngningsnivåer från anslutna datorer och lokala värdar.",
       "Ordna tabellen <strong>Prioritet</strong> genom att dra rader eller använda upp/ned-knapparna. Vid lika bra träff vinner den övre raden.",

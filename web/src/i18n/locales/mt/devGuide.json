@@ -263,7 +263,7 @@
   },
   "modelPreferences": {
     "title": "Agħżel il-mudelli u l-livelli ta’ sforz preferuti għall-aġenti",
-    "intro": "Iftaħ <strong>Dev → Preferenzi tal-mudelli</strong> — jew agħfas <strong>Preferenzi tal-mudelli</strong> fin-naħa ta’ fuq ta’ <strong>Xogħol</strong> jew <strong>Magni</strong> — biex tistabbilixxi liema mudell u sforz jagħżlu l-aġenti tal-iżvilupp tat-tim tiegħek. Il-bidliet jiġu ssejvjati awtomatikament. Jekk il-preferenzi ma jitilgħux, agħżel Erġa’ pprova biex titlobhom mill-ġdid.",
+    "intro": "Iftaħ <strong>Dev → Preferenzi tal-mudelli</strong> — jew agħfas <strong>Preferenzi tal-mudelli</strong> fin-naħa ta’ fuq ta’ <strong>Xogħol</strong> jew <strong>Magni</strong> — biex tistabbilixxi liema mudell u sforz jagħżlu l-aġenti tal-iżvilupp tat-tim tiegħek. Il-bidliet jiġu ssejvjati awtomatikament. Jekk il-preferenzi ma jitilgħux, agħżel Erġa’ pprova biex titlobhom mill-ġdid. Fuq il-web tista’ treġġa’ lura t-tħassir ta’ ringiela waqt li tkun qed tiġi ssejvjata l-bidla. Jekk il-bidla ma tiġix issejvjata, agħżel Erġa’ pprova biex tibgħat l-aħħar tibdiliet tiegħek.",
     "steps": [
       "Iċċekkja <strong>Mudelli disponibbli</strong> fuq nett biex tara l-mudelli u l-livelli eżatti ta’ sforz irrappurtati mill-kompjuters konnessi u l-hosts lokali.",
       "Irranġa t-tabella <strong>Prijorità</strong> billi tkaxkar ir-ringieli jew tuża l-buttuni ’l fuq u ’l isfel. Meta żewġ ringieli jaqblu l-istess, tirbaħ dik ta’ fuq.",

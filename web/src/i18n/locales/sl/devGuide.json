@@ -263,7 +263,7 @@
   },
   "modelPreferences": {
     "title": "Izberite prednostne modele in ravni truda za agente",
-    "intro": "Odprite <strong>Dev → Nastavitve modelov</strong> — ali pritisnite <strong>Nastavitve modelov</strong> na vrhu strani <strong>Delo</strong> ali <strong>Stroji</strong> — da določite, kateri model in raven truda izberejo razvojni agenti vaše ekipe. Spremembe se shranjujejo samodejno. Če se nastavitve ne naložijo, izberite »Poskusi znova«, da jih ponovno pridobite.",
+    "intro": "Odprite <strong>Dev → Nastavitve modelov</strong> — ali pritisnite <strong>Nastavitve modelov</strong> na vrhu strani <strong>Delo</strong> ali <strong>Stroji</strong> — da določite, kateri model in raven truda izberejo razvojni agenti vaše ekipe. Spremembe se shranjujejo samodejno. Če se nastavitve ne naložijo, izberite »Poskusi znova«, da jih ponovno pridobite. V spletni različici lahko brisanje vrstice razveljavite že med shranjevanjem. Če shranjevanje ne uspe, z možnostjo »Poskusi znova« pošljete najnovejše spremembe.",
     "steps": [
       "Zgoraj pod <strong>Razpoložljivi modeli</strong> preverite modele in natančne ravni truda, ki jih poročajo povezani računalniki in lokalni gostitelji.",
       "Razvrstite tabelo <strong>Prioriteta</strong> z vlečenjem vrstic ali gumboma gor/dol. Pri enakem ujemanju zmaga višja vrstica.",
