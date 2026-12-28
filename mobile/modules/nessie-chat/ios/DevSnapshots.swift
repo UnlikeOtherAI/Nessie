@@ -365,20 +365,24 @@ actor DevSnapshots {
     } catch {
       if tickets[url.path] == ticket, api.isActive, let failure = error as? ChatFailure,
         let status = failure.status, [401, 403, 404, 410].contains(status) {
-        if status == 401 { clear() } else {
-          if let separator = path.range(of: "/view?conversation=") {
-            let siblingPath = String(path[..<separator.lowerBound]) + "/transcript"
-            let sibling = file(api, siblingPath)
-            try? manager.removeItem(at: sibling)
-            memory.remove(Self.key(api, siblingPath))
-            tickets[sibling.path] = nil
-          }
-          try? manager.removeItem(at: url)
-          memory.remove(cacheKey)
-          tickets[url.path] = nil
-        }
+        withdraw(api, path: path, status: status)
       }
       throw error
+    }
+  }
+
+  func withdraw(_ api: ChatAPI, path: String, status: Int) {
+    guard api.isActive else { return }
+    if status == 401 { clear(); return }
+    var paths = [path]
+    if let separator = path.range(of: "/view?conversation=") {
+      paths.append(String(path[..<separator.lowerBound]) + "/transcript")
+    }
+    for address in paths {
+      let url = file(api, address)
+      try? manager.removeItem(at: url)
+      memory.remove(Self.key(api, address))
+      tickets[url.path] = nil
     }
   }
 

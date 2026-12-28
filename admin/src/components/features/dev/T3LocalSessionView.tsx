@@ -240,9 +240,9 @@ const T3LocalSessionViewInner = ({
   const historyCursor = data?.historyGaps?.at(-1)?.cursor ?? data?.historyCursor
   const hasMoreHistory = Boolean(historyCursor && (data?.historyGaps?.length || data?.hasMoreHistory))
 
-  const purgeDeniedTranscript = (error: unknown) => {
+  const purgeDeniedTranscript = (error: unknown, history = false) => {
     const status = (error as { status?: number } | null)?.status
-    if (status !== 401 && status !== 403 && status !== 410) return
+    if (status !== 401 && status !== 403 && status !== 410 && !(history && status === 404)) return
     forgetDevSnapshot(context, queryKey)
     const detail = client.getQueryCache().find({ queryKey, exact: true })
     if (detail) {
@@ -276,7 +276,7 @@ const T3LocalSessionViewInner = ({
           && current ? prependPage(current, cursor, page) : current)
       }
     } catch (error) {
-      purgeDeniedTranscript(error)
+      purgeDeniedTranscript(error, true)
       setHistoryError(dev('detail.historyFailed'))
     } finally {
       setLoadingEarlier(false)

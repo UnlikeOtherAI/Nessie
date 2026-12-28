@@ -26,7 +26,12 @@ private fun DevSession(
     session: PageSession, machine: String, thread: String, path: String, store: ClientDraftStore,
 ) {
     val actions = rememberActions()
-    val read = devSnapshotRead(session, path, actions.version) { session.get(path) }
+    val snapshot = devSnapshotRead(session, path, actions.version) { session.get(path) }
+    var withdrawn by remember(session.route.owner, path) { mutableStateOf<JSONObject?>(null) }
+    LaunchedEffect(snapshot) {
+        if (!snapshot.loading && !snapshot.failed && snapshot.value !== withdrawn) withdrawn = null
+    }
+    val read = if (withdrawn != null) Read<JSONObject>(loading = snapshot.loading, failed = true, accessLost = true) else snapshot
     val live = read.value
     val interval = when {
         read.failed -> 5_000L
@@ -43,6 +48,11 @@ private fun DevSession(
         it.text("status") in setOf("preparing", "starting", "running", "waiting")
     }?.id?.takeIf { it.isNotBlank() }
     val context = androidx.compose.ui.platform.LocalContext.current
+    fun withdraw(failure: PageFailure) {
+        withdrawn = snapshot.value
+        DevSnapshots.withdraw(context, session, path, failure)
+        actions.refresh()
+    }
     val title = detail?.obj("thread")?.text("title")?.ifBlank { null }
         ?: current?.text("title")?.ifBlank { null } ?: session.dev("t3Session.defaultTitle")
     val ownerLocal = live?.optBoolean("bridgeReady") == true
@@ -167,7 +177,7 @@ private fun DevSession(
                         val updated = DevSnapshots.earlier(context, session, path, cursor, environment)
                         if (updated != null) earlierDetail = updated else actions.refresh()
                     } catch (failure: PageFailure) {
-                        if (failure.accessLost) actions.refresh()
+                        if (failure.accessLost) withdraw(failure)
                         throw failure
                     }
                 }
@@ -191,8 +201,15 @@ private fun DevSession(
                     if (items.isNotEmpty()) items(items.asReversed(), key = ::devItemKey) { row ->
                         DevT3Item(session, path, row, requests, actions, extras.obj(devItemKey(row))) { cursor ->
                             actions.submit("expand", session.dev("detail.historyFailed")) {
-                                val result = DevSnapshots.expand(context, session, path, environment, row, cursor)
-                                extras = devExpand(extras, row, cursor, result)
+                                try {
+                                    val result = DevSnapshots.expand(context, session, path, environment, row, cursor)
+                                    extras = devExpand(extras, row, cursor, result)
+                                } catch (failure: PageFailure) {
+                                    if (failure.accessLost && (failure.code != "HTTP_404" || cursor.isNotEmpty())) {
+                                        withdraw(failure)
+                                    }
+                                    throw failure
+                                }
                             }
                         }
                     }

@@ -103,9 +103,11 @@ struct DevT3SessionDetailPage: View {
       }
       var idleInterval = 8
       while api.isActive && !Task.isCancelled {
+        let epoch = accessEpoch
         do {
           let data = try await DevSnapshots.shared.fetch(api, path)
           try Task.checkCancellation()
+          guard epoch == accessEpoch else { continue }
           idleInterval = !failed && data == detail ? min(30, idleInterval * 2) : 8
           if data["environmentId"] != detail["environmentId"] {
             accessEpoch += 1
@@ -119,14 +121,7 @@ struct DevT3SessionDetailPage: View {
         } catch {
           guard !Task.isCancelled else { return }
           if let status = (error as? ChatFailure)?.status, [401, 403, 404, 410].contains(status) {
-            accessEpoch += 1
-            detail = .null
-            sent = []
-            drawer = ""
-            selection = nil
-            groups = nil
-            errorKey = nil
-            historyAnchor = DevHistoryAnchor()
+            withdraw()
           } else { detail = detail.devDisplay.devReplacing(["bridgeReady": .flag(false), "runs": .array([])]) }
           failed = true
         }
@@ -274,8 +269,21 @@ struct DevT3SessionDetailPage: View {
     }.disabled(!canSend)
   }
 
+  private func withdraw() {
+    accessEpoch += 1
+    detail = .null
+    sent = []
+    drawer = ""
+    selection = nil
+    groups = nil
+    errorKey = nil
+    historyAnchor = DevHistoryAnchor()
+    failed = true
+  }
+
   private func perform(
-    _ key: String, onFailure: @escaping () -> Void = {}, action: @escaping () async throws -> Void
+    _ key: String, readStatuses: Set<Int> = [], onFailure: @escaping () -> Void = {},
+    action: @escaping () async throws -> Void
   ) {
     guard !busy, api.isActive else { return }
     busy = true
@@ -287,6 +295,11 @@ struct DevT3SessionDetailPage: View {
         try await action()
         if accessEpoch == epoch { revision += 1 }
       } catch where accessEpoch == epoch {
+        if let status = (error as? ChatFailure)?.status, readStatuses.contains(status) {
+          withdraw()
+          await DevSnapshots.shared.withdraw(api, path: path, status: status)
+          return
+        }
         errorKey = key
         onFailure()
       } catch {}
@@ -296,7 +309,7 @@ struct DevT3SessionDetailPage: View {
   private func expand(_ row: ChatValue, cursor: String) {
     let environment = detail["environmentId"]
     let epoch = accessEpoch
-    perform("detail.historyFailed") {
+    perform("detail.historyFailed", readStatuses: cursor.isEmpty ? [401, 403, 410] : [401, 403, 404, 410]) {
       let response = try await DevSnapshots.shared.expand(api, path: path, environment: environment,
                                                            row: row, cursor: cursor)
       if accessEpoch == epoch && detail != .null && detail["environmentId"] == environment {
@@ -310,7 +323,7 @@ struct DevT3SessionDetailPage: View {
     let epoch = accessEpoch
     let environment = detail["environmentId"]
     guard !cursor.isEmpty, !failed, !detail["restored"].yes else { return }
-    perform("log.loadError", onFailure: { historyRetry += 1 }) {
+    perform("log.loadError", readStatuses: [401, 403, 404, 410], onFailure: { historyRetry += 1 }) {
       let page = try await DevSnapshots.shared.earlier(api, path: path, cursor: cursor, current: detail)
       if accessEpoch == epoch, detail["environmentId"] == environment, detail["historyCursor"].text == cursor {
         historyAnchor.capture()

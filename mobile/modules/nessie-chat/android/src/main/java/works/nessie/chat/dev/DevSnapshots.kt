@@ -270,39 +270,7 @@ internal object DevSnapshots {
             ownDeferred?.complete(combined)
             combined
         } catch (failure: PageFailure) {
-            var deleteFiles: Pair<File, File?>? = null
-            var clearAll = false
-            synchronized(memoryLock) {
-                if ((failure.accessLost || failure.code == "HTTP_410") && session.active()) {
-                    epoch++
-                    if (failure.code == "HTTP_401") {
-                        clearAll = true
-                    } else {
-                        memory.remove(key)
-                        savedDigests.remove(key)
-                        etags.remove(key)
-                        val transcriptFile = if (path.contains("/view?conversation=")) {
-                            val tPath = path.substringBefore("/view?") + "/transcript"
-                            val tKey = memoryKey(session, tPath)
-                            memory.remove(tKey)
-                            savedDigests.remove(tKey)
-                            etags.remove(tKey)
-                            file(context, session.route, tPath).also { requests.remove(it.name) }
-                        } else null
-                        deleteFiles = target to transcriptFile
-                    }
-                    requests.remove(target.name)
-                }
-            }
-            if (clearAll) clear(context)
-            deleteFiles?.let { (main, sibling) ->
-                diskExecutor.execute {
-                    synchronized(diskLock) {
-                        AtomicFile(main).delete()
-                        sibling?.let { AtomicFile(it).delete() }
-                    }
-                }
-            }
+            if (failure.accessLost) withdraw(context, session, path, failure)
             ownDeferred?.completeExceptionally(failure)
             throw failure
         } catch (error: Throwable) {
@@ -313,6 +281,31 @@ internal object DevSnapshots {
                 if (requests[target.name] === ticket) requests.remove(target.name)
                 if (ownDeferred != null && inFlight[key] === ownDeferred) inFlight.remove(key)
             }
+        }
+    }
+
+    fun withdraw(context: Context, session: PageSession, path: String, failure: PageFailure) {
+        if (!session.active()) return
+        if (failure.code == "HTTP_401") {
+            clear(context)
+            return
+        }
+        val paths = if (path.contains("/view?conversation=")) {
+            listOf(path, path.substringBefore("/view?") + "/transcript")
+        } else listOf(path)
+        val files = synchronized(memoryLock) {
+            epoch++
+            paths.map { address ->
+                val key = memoryKey(session, address)
+                memory.remove(key)
+                savedDigests.remove(key)
+                etags.remove(key)
+                inFlight.remove(key)
+                file(context, session.route, address).also { requests.remove(it.name) }
+            }
+        }
+        diskExecutor.execute {
+            synchronized(diskLock) { files.forEach { AtomicFile(it).delete() } }
         }
     }
 
