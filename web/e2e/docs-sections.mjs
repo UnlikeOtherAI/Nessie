@@ -35,6 +35,9 @@ const pages = [
     paths: { cs: '/cs/dokumentace/vase-nastaveni', en: '/docs/your-settings' },
   },
   { ids: ['hire', 'hire-access', 'memories'], paths: { cs: '/cs/dokumentace/agenti', en: '/docs/agents' } },
+  { ids: ['hire-the-sales-director', 'review'], paths: {
+    cs: '/cs/dokumentace/obchodni-agent', en: '/docs/sales-agent',
+  } },
   { ids: ['where', 'types', 'manage'], paths: {
     cs: '/cs/dokumentace/spoustece-a-automatizace', en: '/docs/agent-automations',
   } },
@@ -73,6 +76,9 @@ try {
         }
         if (ids.includes('memories')) {
           await page.getByText(language === 'cs' ? 'Jev před sdílením' : 'Jev checks each version').waitFor()
+        }
+        if (ids.includes('hire-the-sales-director')) {
+          await page.getByText(language === 'cs' ? 'správnému účtu HubSpot' : 'correct HubSpot account').waitFor()
         }
         if (ids.includes('where-to-find-it')) {
           await page.getByText(language === 'cs' ? 'Na iOS a Androidu vyberte tým' : 'On iOS and Android, choose your team').waitFor()

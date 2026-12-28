@@ -16,11 +16,11 @@ that five lines will follow each review.
 
 ## What the review reads
 
-- What went out and what came back since the last review. Read it
-  yourself; these tools work in a scheduled run. `clients_outbox_read` with
-  the `sent` view shows each message, whether it was delivered and whether
-  a reply came after it. `clients_list` with `since` lists the
-  conversations, and `clients_read` opens one. `clients_outreach_read`
+- For email, [reconcile sales email](reconcile-sales-email.md) before
+  counting results. Carry forward outstanding research, contact holds and
+  missing CRM activity. Report any gaps in mailbox coverage.
+  For other channels, check the Outbox and conversations since the last
+  review. `clients_outreach_read`
   reads a batch and its recipients. `clients_outcomes_read` counts how
   customer conversations ended, by channel and by week.
 - The client records, with `clients_crm_read` when it is granted. In a

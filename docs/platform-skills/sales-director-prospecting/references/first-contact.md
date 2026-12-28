@@ -169,15 +169,14 @@ the pool.
 ## After the first message
 
 Decide the sequence before the first send: how many follow-ups, how far
-apart, what new thing each one adds, and when you stop. A follow-up that only
-repeats the first message is noise. Agree who answers replies and how fast;
-a reply left for two days is a lost prospect.
+apart, what each adds, and when you stop. For email, agree who checks
+responses and how soon. Before the next batch, read Reconcile sales email
+(`references/reconcile-sales-email.md` in `sales-director-ongoing`) and
+check outstanding holds.
 
 ## Learn from it
 
 For each batch record in the test log: sent, delivered, replied, positive,
-next step taken, split by channel and wording. Read the numbers yourself.
-`clients_outbox_read` with the `sent` view shows each message, whether it
-was delivered and whether a reply came after it, and `clients_read` opens
-the conversation. Twenty messages prove little;
+next step taken, split by channel and wording. Count only verified outcomes.
+Twenty messages prove little;
 say that, and say what you will try next.

@@ -168,7 +168,8 @@
       "Wysyłka zostaje wstrzymana, jeśli w Nessie odnotowano, że któryś z odbiorców zrezygnował ze wszystkich newsletterów zespołu lub jego adres jest trwale nieprawidłowy.",
       "Słowa nie są w porządku? <strong>Odeślij do agenta…</strong> z notatką. Agent czyta ją za pomocą <strong>Read The Outbox</strong> i zwraca przepisaną wersję oznaczoną jako <strong>Przepisana</strong>.",
       "Dowód jest błędny, np. zła wiersz lub zła firma? Przeredagowanie zmienia temat, tekst i powód. Aby zastąpić dowód, naciśnij <strong>Nie wysyłaj</strong> i poproś agenta o zastąpienie w nowym żądaniu. Poproś go, aby w swoim powodzie podał nazwę starej wiadomości. Stare żądanie już zawiera ten adres, a stary szkic pozostaje pod <strong>Nie zostaną wysłane</strong>.",
-      "Gdy klient odpowie, otwórz jego rozmowę w <strong>Clients</strong>, aby <followUp>przygotować follow-up w Outbox</followUp>."
+      "Gdy klient odpowie, otwórz jego rozmowę w <strong>Clients</strong>, aby <followUp>przygotować follow-up w Outbox</followUp>.",
+      "Poproś agenta o powiązanie wysłanych e-maili z odpowiedziami i powiadomieniami o niedostarczeniu. Jeśli adres jest nieprawidłowy, niech sprawdzi, czy firma nadal działa, i znajdzie aktualne dane kontaktowe. Aby zapisać każdy e-mail w HubSpot tylko raz, agent potrzebuje osobnego dostępu do skrzynki i właściwego konta HubSpot."
     ],
     "figure": {
       "alt": "Skrzynka wychodząca: przygotowane e-maile do sprawdzenia po lewej, jeden otwarty po prawej, z e-mailem najpierw, potem dlaczego agent wybrał tę osobę, co znalazł i jego dowody.",

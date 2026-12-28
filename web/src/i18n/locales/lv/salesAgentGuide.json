@@ -168,7 +168,8 @@
       "Sūtīšana tiek apturēta, ja Nessie datos norādīts, ka kāds saņēmējs atteicies no visiem komandas jaunumiem vai viņa adrese ir neatgriezeniski nederīga.",
       "Vārdi nepareizi? <strong>Nosūtīt aģentam atpakaļ…</strong> ar piezīmi. Aģents to izlasa ar <strong>Read The Outbox</strong> un atgriež pārrakstījumu, atzīmētu kā <strong>Pārrakstīts</strong>.",
       "Nepareizi pierādījumi, piemēram, nepareiza rinda vai uzņēmums? Pārrakstīšana maina tematu, tekstu un iemeslu. Lai aizstātu pierādījumus, nospiediet <strong>Nesūtiet</strong> un lūdziet aģentam jaunu pieprasījumu. Lūdziet tam iemeslā nosaukt veco ziņu. Vecais pieprasījums jau glabā šo adresi, un vecais melnraksts paliek sadaļā <strong>Netiks nosūtīts</strong>.",
-      "Kad klients atbild, atveriet viņa sarunu sadaļā <strong>Clients</strong>, lai <followUp>sagatavotu turpmāko atbildi Outbox</followUp>."
+      "Kad klients atbild, atveriet viņa sarunu sadaļā <strong>Clients</strong>, lai <followUp>sagatavotu turpmāko atbildi Outbox</followUp>.",
+      "Lūdziet aģentam sasaistīt nosūtītos e-pastus ar atbildēm un paziņojumiem par nepiegādātiem e-pastiem. Ja adrese nav derīga, lūdziet pārbaudīt, vai uzņēmums joprojām darbojas, un atrast aktuālo kontaktinformāciju. Lai katru e-pastu HubSpot reģistrētu tikai vienu reizi, aģentam vajadzīga atsevišķa piekļuve pastkastei un pareizajam HubSpot kontam."
     ],
     "figure": {
       "alt": "Izejošās ziņas: sagatavoti e-pasti pārskatīšanai pa kreisi, viens atvērts pa labi ar e-pastu pirmajā vietā, pēc tam, kāpēc aģents izvēlējās šo personu, ko tas atrada un tā pierādījumu.",
