@@ -113,7 +113,8 @@ struct T3Composer: View {
       }
       .buttonStyle(.nessieFade).disabled(model.busy || !model.canSend).opacity(model.canSend ? 1 : 0.45)
       .accessibilityLabel(devText("t3Session.chooseProvider"))
-      .accessibilityValue([button.name, button.summary].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", "))
+      .accessibilityValue(
+        [button.name, button.summary].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", "))
       .accessibilityIdentifier("nessie.t3.model")
     }
   }
