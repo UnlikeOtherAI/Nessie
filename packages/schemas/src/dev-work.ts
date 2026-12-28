@@ -62,11 +62,18 @@ export const DevWriterLineageSchema = z.object({
 export const DevSessionOrganizeStateSchema = T3ThreadOrganizeStateSchema
 
 /** What Nessie last learned about the group of a ticket session. T3 Code leaves the group out of a read while
- * Thread groups is off, so a missing group proves nothing without a capability check on that Computer. */
+ * Thread groups is off, so a missing group proves nothing without a capability check on that Computer.
+ * `project` marks the group new sessions of the same team and project join by default. `checkedAt` is when this
+ * Computer last had groups off, or closed to Nessie, with something left to do. */
+const placedInGroup = { group: T3ThreadGroupSchema, project: z.literal(true).optional(),
+  checkedAt: z.string().datetime().optional() }
 export const DevT3GroupStateSchema = z.discriminatedUnion('choice', [
-  // `project` marks the group new sessions of the same team and project join by default.
-  z.object({ choice: z.literal('grouped'), threadId: z.string(), group: T3ThreadGroupSchema,
-    project: z.literal(true).optional() }),
+  // Seen in this group. `wake`: joining it snoozed the session, and Nessie could not undo that yet.
+  z.object({ choice: z.literal('grouped'), ...placedInGroup, wake: z.literal(true).optional() }),
+  // To be put in this group: the one from before a move, or one Nessie `asked` for without an answer while the
+  // session was awake.
+  z.object({ choice: z.literal('wanted'), ...placedInGroup, asked: z.literal(true).optional() }),
+  // Taken out of its group, or started without one.
   z.object({ choice: z.literal('none') }),
   z.object({ choice: z.literal('unavailable'), checkedAt: z.string().datetime() }),
 ])

@@ -170,12 +170,15 @@ export class DevT3Client {
   constructor(private readonly call: Call, private readonly onRejected: () => Promise<void>,
     private readonly listsTools?: () => Promise<readonly { name: string }[]>) {}
 
+  /** Whether this Computer offers groups now, without asking why not. */
+  offersGroups = async () => Boolean((await this.listsTools?.())?.some(tool => tool.name === 't3_thread_group'))
+
   async organizeCapabilities() {
     try {
       const tools = await this.listsTools?.()
       const organize = Boolean(tools?.some(tool => tool.name === 't3_thread_organize'))
       const groups = Boolean(tools?.some(tool => tool.name === 't3_thread_group'))
-      const version = tools && !groups ? (await this.environment()).serverVersion : ''
+      const version = tools && !groups ? (await this.environment(5_000)).serverVersion : ''
       const [major = 0, minor = 0, patch = 0] = version.replace(/^v/u, '').split(/[.+-]/u).map(Number)
       const hasGroups = major > 0 || minor > 1 || (minor === 1 && patch >= 16)
       return { organize, groups, groupsAvailability: groups ? 'enabled' as const
@@ -227,7 +230,8 @@ export class DevT3Client {
     return parsed.data
   }
 
-  environment() { return this.request('t3_environment_read', {}, outputs.t3_environment_read) }
+  environment = (timeoutMs?: number) =>
+    this.request('t3_environment_read', {}, outputs.t3_environment_read, timeoutMs)
 
   capabilities() { return this.request('orchestrator_capabilities', {}, outputs.orchestrator_capabilities) }
 

@@ -2,7 +2,7 @@ import type { DevThreadLink, Prisma, PrismaClient } from '@prisma/client'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import { allowsExternalTicketLaunch, devThreadAdmission, physicalT3OrganizePolicy,
   verifiedDevEnvironmentMachine } from '@nessie/executor-manage'
-import { DEV_T3_CATALOG_ID, t3TurnBusy, type devT3Connection, type SecretResolver } from '@nessie/mcp-manage'
+import { DEV_T3_CATALOG_ID, t3TurnBusy, type DevT3Client, type devT3Connection, type SecretResolver } from '@nessie/mcp-manage'
 import { canAdoptThreadModel } from './dev-ticket-config.js'
 import { coordinationSession } from './dev-ticket-coordination.js'
 import { identity, idlePage, importProof, pendingRun, pullLinks, type Page } from './dev-ticket-import-proof.js'
@@ -21,6 +21,7 @@ export type Discovery = {
 type Env = { id: string; instanceId: string; machineId: string; remoteEnvironmentId: string }
 export type Candidate = {
   env: Env; page: Page; route: TicketWorkspace; token: string; grant: string; source: Page['thread']
+  sourceClient: DevT3Client
   proof: NonNullable<Awaited<ReturnType<typeof importProof>>>
 } & Awaited<ReturnType<typeof devT3Connection>>
 
@@ -130,7 +131,8 @@ export async function discoverImports(deps: Discovery, pendingMove?: { environme
           }
           const token = digest([writer.id, writer.generation, identity(source), id, remoteEnvironmentId, instanceId,
             machineId, remote.credentialDigest, grant, digest(project), identity(t)])
-          candidates.push({ ...remote, env, route: project, source, page, proof, grant, token })
+          candidates.push({ ...remote, env, route: project, source, sourceClient: old.client, page, proof, grant,
+            token })
         }
       }
     } catch { incomplete = true }
