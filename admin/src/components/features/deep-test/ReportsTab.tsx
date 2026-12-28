@@ -78,8 +78,8 @@ export const ReportsTab = ({
 
   const openPreview = async (report: DeepTestReport) => {
     if (!onLoadReportContent) return
-    const trackLabel = report.track ? words.track(report.track).label : t('reports.allTracks')
-    const label = `${trackLabel} · ${formatName(report.format)}`
+    const about = availableTracks.length > 1 && report.track ? words.track(report.track).label : null
+    const label = [formatName(report.format), about].filter(Boolean).join(' · ')
     setPreview({ contentType: '', label, loading: true, reportId: report.id, text: '' })
     try {
       const res = await onLoadReportContent(report.id)

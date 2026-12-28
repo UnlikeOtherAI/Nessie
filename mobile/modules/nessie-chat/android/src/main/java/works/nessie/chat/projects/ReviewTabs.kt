@@ -93,12 +93,11 @@ internal fun ReviewList(
     }
 }
 
+/** Its format, and the one kind of review it is about when it is not about all of them. */
 internal fun PageSession.reportTitle(report: JSONObject): String {
     val track = report.text("track")
     val format = report.text("format")
-    return projDetails(
-        deep(if (track.isEmpty()) "reports.allTracks" else "tracks.$track.label"), REPORT_FORMATS[format] ?: format,
-    )
+    return projDetails(REPORT_FORMATS[format] ?: format, if (track.isEmpty()) "" else deep("tracks.$track.label"))
 }
 
 /** The review's reports, and the way to ask for another. A ready one opens. */
