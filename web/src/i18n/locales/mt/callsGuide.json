@@ -72,9 +72,9 @@
       "Meta t-tim tiegħek juża Google Meet jew Microsoft Teams, il-persuna li tibda s-sejħa teħtieġ il-kont tagħha konness, għax il-laqgħa tinħoloq f'dak il-kont. In-nies li huma mistiedna biss jeħtieġu l-link."
     ],
     "items": [
-      "<strong>Google Meet.</strong> Jekk Nessie jistaqsi, agħfas <strong>Ikkonnetti Google</strong> u ippermetti li joħloq links ta' Google Meet. Ara <accounts>kontijiet konnessi</accounts>. Jekk ikkonnettjajt aktar minn kont wieħed ta’ Google, skonnettja dak li ma tridx tuża.",
+      "<strong>Google Meet.</strong> Jekk Nessie jistaqsi, agħfas <strong>Ikkonnetti Google</strong> u ippermetti li joħloq links ta' Google Meet. Ara <accounts>kontijiet konnessi</accounts>.",
       "<strong>Microsoft Teams.</strong> Agħfas <strong>Ikkonnetti Microsoft</strong>. Laqgħat ta' Teams jeħtieġu kont tax-xogħol jew tal-iskola. Kull laqgħa tiġi bookjata għal siegħa, u tista' tingħaqad wara dak iż-żmien.",
-      "Jekk tkun konnettejt aktar minn kont Microsoft wieħed, iskonnettja dak li ma tridx jintuża."
+      "Jekk ikkonnettjajt aktar minn kont wieħed għall-istess servizz, iftaħ <strong>Kontijiet konnessi</strong> għal Google jew <strong>Immaniġġja Microsoft 365</strong> għal Microsoft. Skonnettja l-kont li ma tridx tuża."
     ]
   },
   "meetings": {

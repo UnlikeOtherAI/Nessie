@@ -1,5 +1,21 @@
 import Foundation
 
+func L(_ key: String) -> String { key }
+
+let meeting = URL(string: "https://meet.example/call")
+for (code, title, path) in [
+  ("GOOGLE_ACCOUNT_AMBIGUOUS", "Connected accounts", "/settings/accounts"),
+  ("MICROSOFT_ACCOUNT_AMBIGUOUS", "Manage Microsoft 365", "/admin/apps/integrations/microsoft-365"),
+  ("GOOGLE_NOT_CONNECTED", "Connect Google", "/settings/accounts"),
+  ("MICROSOFT_NOT_CONNECTED", "Connect Microsoft", "/admin/apps/integrations/microsoft-365")
+] {
+  let refusal = CallStartFailure(code: code, running: meeting)
+  precondition(refusal.running == nil)
+  precondition(refusal.connection?.title == title && refusal.connection?.path == path)
+}
+precondition(CallStartFailure(code: "ACTIVE_CALL_EXISTS", running: meeting).running == meeting)
+precondition(CallStartFailure(code: "CALL_START_FAILED").connection == nil)
+
 // The decisions behind a ringing phone, without UIKit: what the event stream may say, when a call record
 // is still ringing for this person, and which ring survives which frame.
 

@@ -34,6 +34,10 @@ test('call start refusals open the appropriate account settings only for account
   const offline = startCallFailureCode(new TypeError('offline'))
   assert.ok(offline)
   assert.equal(presentStartCallFailure(offline).connection, null)
+  assert.equal(presentStartCallFailure('GOOGLE_ACCOUNT_AMBIGUOUS').settingsLabel, 'page.title')
+  assert.equal(presentStartCallFailure('MICROSOFT_ACCOUNT_AMBIGUOUS').settingsLabel, 'microsoftPage.manage')
+  assert.equal(presentStartCallFailure('GOOGLE_NOT_CONNECTED').settingsLabel, undefined)
+  assert.equal(presentStartCallFailure('MICROSOFT_NOT_CONNECTED').settingsLabel, undefined)
 })
 
 const call = { id: signal.callId, channelId: signal.channelId, channelName: 'Design', roomId: null,

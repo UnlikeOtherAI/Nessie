@@ -72,9 +72,9 @@
       "Jika tim Anda memakai Google Meet atau Microsoft Teams, orang yang memulai panggilan memerlukan akunnya sendiri yang terhubung, karena rapat dibuat di akun itu. Orang yang hanya diundang cukup memiliki tautannya."
     ],
     "items": [
-      "<strong>Google Meet.</strong> Jika Nessie meminta, tekan <strong>Hubungkan Google</strong> dan izinkan untuk membuat tautan Google Meet. Lihat <accounts>akun terhubung</accounts>. Jika Anda menghubungkan lebih dari satu akun Google, putuskan koneksi akun yang tidak ingin Anda gunakan.",
+      "<strong>Google Meet.</strong> Jika Nessie meminta, tekan <strong>Hubungkan Google</strong> dan izinkan untuk membuat tautan Google Meet. Lihat <accounts>akun terhubung</accounts>.",
       "<strong>Microsoft Teams.</strong> Tekan <strong>Hubungkan Microsoft</strong>. Rapat Teams memerlukan akun kerja atau sekolah. Setiap rapat dipesan selama satu jam dan dapat dimasuki setelah itu.",
-      "Jika Anda telah menghubungkan lebih dari satu akun Microsoft, putuskan yang tidak ingin digunakan."
+      "Jika Anda menghubungkan beberapa akun untuk layanan yang sama, buka <strong>Akun terhubung</strong> untuk Google atau <strong>Kelola Microsoft 365</strong> untuk Microsoft. Putuskan koneksi akun yang tidak ingin Anda gunakan."
     ]
   },
   "meetings": {

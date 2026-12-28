@@ -72,9 +72,9 @@
       "Když váš tým používá Google Meet nebo Microsoft Teams, člověk, který hovor zahájí, musí mít připojený vlastní účet, protože schůzka se vytváří v tomto účtu. Pozvaní lidé potřebují jen odkaz."
     ],
     "items": [
-      "<strong>Google Meet.</strong> Pokud o to Nessie požádá, stiskněte <strong>Připojit Google</strong> a povolte vytváření odkazů Google Meet. Viz <accounts>připojené účty</accounts>. Pokud máte připojených více účtů Google, odpojte ten, který nechcete používat.",
+      "<strong>Google Meet.</strong> Pokud o to Nessie požádá, stiskněte <strong>Připojit Google</strong> a povolte vytváření odkazů Google Meet. Viz <accounts>připojené účty</accounts>.",
       "<strong>Microsoft Teams.</strong> Stiskněte <strong>Připojit Microsoft</strong>. Schůzky Teams vyžadují pracovní nebo školní účet. Každá schůzka je rezervována na jednu hodinu a po jejím uplynutí se k ní lze připojit.",
-      "Pokud jste připojili více účtů Microsoft, odpojte ten, který nechcete používat."
+      "Pokud jste ke stejné službě připojili více účtů, otevřete u Googlu <strong>Propojené účty</strong> nebo u Microsoftu <strong>Spravovat Microsoft 365</strong>. Odpojte účet, který nechcete používat."
     ]
   },
   "meetings": {

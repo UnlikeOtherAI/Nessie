@@ -72,9 +72,9 @@
       "Kui sinu meeskond kasutab Google Meet'i või Microsoft Teams'i, peab kõne alustajal olema oma konto ühendatud, sest koosolek luuakse selles kontos. Kutsutud inimestel on vaja ainult linki."
     ],
     "items": [
-      "<strong>Google Meet.</strong> Kui Nessie küsib, vajuta <strong>Ühenda Google</strong> ja luba luua Google Meet'i lingid. Vaata <accounts>ühendatud kontosid</accounts>. Kui oled ühendanud mitu Google’i kontot, katkesta ühendus kontoga, mida sa kasutada ei soovi.",
+      "<strong>Google Meet.</strong> Kui Nessie küsib, vajuta <strong>Ühenda Google</strong> ja luba luua Google Meet'i lingid. Vaata <accounts>ühendatud kontosid</accounts>.",
       "<strong>Microsoft Teams.</strong> Vajuta <strong>Ühenda Microsoft</strong>. Teams'i koosolekud vajavad töö- või koolikontot. Iga koosolek broneeritakse üheks tunniks ja pärast seda saab sellega veel liituda.",
-      "Kui oled ühendanud rohkem kui ühe Microsofti konto, ühenda lahti see, mida ei soovi kasutada."
+      "Kui oled ühendanud sama teenuse mitu kontot, ava Google’i puhul <strong>Ühendatud kontod</strong> või Microsofti puhul <strong>Halda Microsoft 365 kontosid</strong>. Katkesta ühendus kontoga, mida sa kasutada ei soovi."
     ]
   },
   "meetings": {

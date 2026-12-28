@@ -72,9 +72,9 @@
       "Ha csapata Google Meet vagy Microsoft Teams szolgáltatást használ, a hívást indító személynek a saját fiókját kell csatlakoztatnia, mert az értekezletet abban a fiókban hozzák létre. Akiket csak meghívtak, azoknak elég a hivatkozás."
     ],
     "items": [
-      "<strong>Google Meet.</strong> Ha a Nessie kéri, nyomja meg a <strong>Google csatlakoztatása</strong> gombot, és engedélyezze a Google Meet-hivatkozások létrehozását. Lásd: <accounts>csatlakoztatott fiókok</accounts>. Ha több Google-fiókot is csatlakoztattál, válaszd le azt, amelyiket nem szeretnéd használni.",
+      "<strong>Google Meet.</strong> Ha a Nessie kéri, nyomja meg a <strong>Google csatlakoztatása</strong> gombot, és engedélyezze a Google Meet-hivatkozások létrehozását. Lásd: <accounts>csatlakoztatott fiókok</accounts>.",
       "<strong>Microsoft Teams.</strong> Nyomja meg a <strong>Microsoft csatlakoztatása</strong> gombot. A Teams-értekezletekhez munkahelyi vagy iskolai fiók kell. Minden értekezlet egy órára foglalt, és ezután is csatlakozni lehet hozzá.",
-      "Ha egynél több Microsoft-fiókot csatlakoztatott, válassza le azt, amelyet nem szeretné használni."
+      "Ha ugyanahhoz a szolgáltatáshoz több fiókot csatlakoztattál, a Google esetében nyisd meg a <strong>Csatlakoztatott fiókok</strong>, a Microsoft esetében pedig a <strong>Microsoft 365 kezelése</strong> oldalt. Válaszd le a használni nem kívánt fiókot."
     ]
   },
   "meetings": {

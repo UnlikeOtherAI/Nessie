@@ -72,9 +72,9 @@
       "When your team uses Google Meet or Microsoft Teams, the person who starts the call needs their own account connected, because the meeting is made in that account. People who are invited only need the link."
     ],
     "items": [
-      "<strong>Google Meet.</strong> If Nessie asks, press <strong>Connect Google</strong> and allow it to create Google Meet links. See <accounts>connected accounts</accounts>. If you have connected more than one Google account, disconnect the one you don’t want to use.",
+      "<strong>Google Meet.</strong> If Nessie asks, press <strong>Connect Google</strong> and allow it to create Google Meet links. See <accounts>connected accounts</accounts>.",
       "<strong>Microsoft Teams.</strong> Press <strong>Connect Microsoft</strong>. Teams meetings need a work or school account. Each meeting is booked for one hour and can be joined after that.",
-      "If you have connected more than one Microsoft account, disconnect the one you do not want used."
+      "If you’ve connected several accounts for the same service, open <strong>Connected accounts</strong> for Google or <strong>Manage Microsoft 365</strong> for Microsoft. Disconnect the account you don’t want to use."
     ]
   },
   "meetings": {

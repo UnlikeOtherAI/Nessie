@@ -72,9 +72,9 @@
       "Als je team Google Meet of Microsoft Teams gebruikt, heeft de persoon die het gesprek start een eigen gekoppeld account nodig, omdat de vergadering in dat account wordt gemaakt. Mensen die alleen zijn uitgenodigd, hebben alleen de link nodig."
     ],
     "items": [
-      "<strong>Google Meet.</strong> Als Nessie erom vraagt, druk je op <strong>Google koppelen</strong> en sta je toe dat Google Meet-links worden gemaakt. Zie <accounts>gekoppelde accounts</accounts>. Als je meerdere Google-accounts hebt gekoppeld, ontkoppel dan het account dat je niet wilt gebruiken.",
+      "<strong>Google Meet.</strong> Als Nessie erom vraagt, druk je op <strong>Google koppelen</strong> en sta je toe dat Google Meet-links worden gemaakt. Zie <accounts>gekoppelde accounts</accounts>.",
       "<strong>Microsoft Teams.</strong> Druk op <strong>Microsoft koppelen</strong>. Teams-vergaderingen hebben een zakelijk of schoolaccount nodig. Elke vergadering wordt voor één uur gepland en kan daarna nog worden bijgewoond.",
-      "Als je meer dan één Microsoft-account hebt gekoppeld, koppel dan het account los dat je niet wilt gebruiken."
+      "Als je meerdere accounts voor dezelfde dienst hebt gekoppeld, open je <strong>Gekoppelde accounts</strong> voor Google of <strong>Microsoft 365 beheren</strong> voor Microsoft. Ontkoppel het account dat je niet wilt gebruiken."
     ]
   },
   "meetings": {

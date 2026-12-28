@@ -90,6 +90,9 @@ const startClient = {
     }
     if (scenario === 'start-teams') throw new ApiClientError('Refused', 'TEAMS_LINK_FAILED', 502)
     if (scenario === 'start-google') throw new ApiClientError('Refused', 'GOOGLE_ACCOUNT_AMBIGUOUS', 409)
+    if (scenario === 'start-microsoft') throw new ApiClientError('Refused', 'MICROSOFT_ACCOUNT_AMBIGUOUS', 409)
+    if (scenario === 'start-google-missing') throw new ApiClientError('Refused', 'GOOGLE_NOT_CONNECTED', 409)
+    if (scenario === 'start-microsoft-missing') throw new ApiClientError('Refused', 'MICROSOFT_NOT_CONNECTED', 409)
     throw new TypeError('Offline')
   },
 } as unknown as ApiClient

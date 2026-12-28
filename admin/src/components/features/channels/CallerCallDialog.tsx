@@ -217,10 +217,12 @@ export const StartCallFailureDialog = ({
   onClose,
   open,
 }: StartCallFailureDialogProps) => {
-  const { t } = useTranslation('channels')
+  const { t } = useTranslation(['channels', 'settingsConnections'])
   const failure = presentStartCallFailure(code)
   const isExistingCall = code === 'ACTIVE_CALL_EXISTS'
-  const connectLabel = t(failure.connection === 'microsoft' ? 'child.call.connectMicrosoft' : 'child.call.connectGoogle')
+  const accountLabel = failure.settingsLabel
+    ? t(failure.settingsLabel, { ns: 'settingsConnections' })
+    : t(failure.connection === 'microsoft' ? 'child.call.connectMicrosoft' : 'child.call.connectGoogle')
 
   return (
     <Dialog
@@ -244,7 +246,7 @@ export const StartCallFailureDialog = ({
         ) : failure.connection ? (
           <Link className="admin-button admin-button-primary justify-self-start"
             to={failure.connection === 'microsoft' ? integrationPath('microsoft-365') : '/settings/accounts'}>
-            {connectLabel}
+            {accountLabel}
           </Link>
         ) : null}
         <div className="flex justify-end">

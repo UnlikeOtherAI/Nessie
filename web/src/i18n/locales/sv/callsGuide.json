@@ -72,9 +72,9 @@
       "När ditt team använder Google Meet eller Microsoft Teams behöver personen som startar samtalet ett eget anslutet konto, eftersom mötet skapas i det kontot. Personer som bara är inbjudna behöver bara länken."
     ],
     "items": [
-      "<strong>Google Meet.</strong> Om Nessie frågar, tryck på <strong>Anslut Google</strong> och tillåt att den skapar Google Meet-länkar. Se <accounts>anslutna konton</accounts>. Om du har anslutit flera Google-konton kopplar du från det du inte vill använda.",
+      "<strong>Google Meet.</strong> Om Nessie frågar, tryck på <strong>Anslut Google</strong> och tillåt att den skapar Google Meet-länkar. Se <accounts>anslutna konton</accounts>.",
       "<strong>Microsoft Teams.</strong> Tryck på <strong>Anslut Microsoft</strong>. Teams-möten kräver ett arbets- eller skolkonto. Varje möte bokas för en timme och kan gås med i efter det.",
-      "Om du har anslutit fler än ett Microsoft-konto, koppla från det du inte vill ska användas."
+      "Om du har anslutit flera konton för samma tjänst öppnar du <strong>Anslutna konton</strong> för Google eller <strong>Hantera Microsoft 365</strong> för Microsoft. Koppla från det konto du inte vill använda."
     ]
   },
   "meetings": {
