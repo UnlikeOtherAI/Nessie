@@ -18,7 +18,10 @@ import type { RouteDeps } from './types.js'
 export const registerTeamCalendarMeetingRoutes = (
   app: FastifyInstance,
   deps: RouteDeps,
-  options: { fetch?: TeamCalendarWeekDeps['fetch']; canConnectCalendar?: (provider: 'google' | 'microsoft') => boolean } = {},
+  options: {
+    fetch?: TeamCalendarWeekDeps['fetch']
+    canConnectCalendar?: (provider: 'google' | 'microsoft') => boolean
+  } = {},
 ): void => {
   const canConnectCalendar = options.canConnectCalendar ?? isCommsProviderConnectable
 
