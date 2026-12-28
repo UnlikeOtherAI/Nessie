@@ -13,12 +13,15 @@ import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavi
 import { ShellStateProvider } from '../../src/providers/ShellStateContext'
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import { initializeLocalization } from '../../src/i18n/i18n'
+import { installCommunicationSample } from './standalone'
 import '../../src/styles.css'
 
 const agent = {
   id: '00000000-0000-4000-8000-000000000001', name: 'Coordinator', role: 'Coordinator',
 } as AgentRecord
 const session = { token: null, me: null } as AuthSessionContextValue
+const sample = new URLSearchParams(location.search).get('sample')
+if (sample) installCommunicationSample(sample, agent.id)
 const client = createApiClient({ baseUrl: '', token: 'communication-fixture' })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const browser = <div className="h-screen overflow-y-auto bg-[var(--main)] text-[var(--tx)]">
