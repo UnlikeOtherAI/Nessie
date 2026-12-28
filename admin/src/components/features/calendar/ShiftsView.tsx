@@ -20,14 +20,14 @@ import { CalendarDates, DayStrip } from './CalendarDates'
 import { CalendarProblem } from './CalendarProblem'
 import { CopyWeekDialog } from './CopyWeekDialog'
 import { DayList } from './DayList'
-import { shiftSpan, type EventStart } from './event-form'
+import { newPlanSpan, shiftSpan, type EventStart } from './event-form'
 import { MonthGrid } from './MonthGrid'
 import { PlanBar } from './PlanBar'
 import { canMove, changeableCalendars, entryOfEvent, type PlanEntry } from './plan-entries'
 import { ShiftBoard, type BoardShared } from './ShiftBoard'
 import { ShiftDay, ShiftDayCards } from './ShiftDay'
 import {
-  cellStart, checksOf, checksWithBusy, draftsIn, eventOnDay, hoursOf, isShiftWork, scheduledEvents, shiftRows,
+  cellStart, checksOf, checksWithBusy, draftsIn, eventOnDay, hoursOf, isShiftWork, OPEN_ROW, scheduledEvents, shiftRows,
   type ShiftRow,
 } from './shift-rows'
 import type { CalendarPlan } from './useCalendarPlan'
@@ -78,9 +78,9 @@ export const ShiftsView = ({ onNew, plan }: { onNew: (start: EventStart) => void
   const open = (event: NessieCalendarEvent) => { void openRoute(calendarEventPath(event.id)) }
   const save = (event: Pick<NessieCalendarEvent, 'id' | 'title' | 'leg'>, patch: Partial<NessieEventPatch>) =>
     change.mutate({ eventId: event.id, patch }, { onError: refused(words.titleOf(event)) })
-  const add = (row: string, day: Date) => onNew({
+  const add = (row: string, day?: Date) => onNew({
     kind: 'shift', calendarId: data?.scheduleCalendarId ?? 'schedule', ...cellStart(row, by),
-    ...shiftSpan(day),
+    ...(day ? shiftSpan(day) : newPlanSpan('shift', plan, new Date())),
   })
   const openRow = (row: ShiftRow) => {
     // A person opens as their whole week: shifts beside everything else they show the team.
@@ -145,7 +145,7 @@ export const ShiftsView = ({ onNew, plan }: { onNew: (start: EventStart) => void
         ) : null}
         {data && work.length === 0 ? (
           <EmptyState title={t('shifts.none')}
-            action={canPlan ? <button className="admin-button admin-button-primary" onClick={() => add('open', days[0]! > plan.today ? days[0]! : plan.today)} type="button">
+            action={canPlan ? <button className="admin-button admin-button-primary" onClick={() => add(OPEN_ROW)} type="button">
               {t('new.shift')}</button> : undefined}>
             {t(canPlan ? 'shifts.noneHelp' : 'shifts.noneYet')}
           </EmptyState>
