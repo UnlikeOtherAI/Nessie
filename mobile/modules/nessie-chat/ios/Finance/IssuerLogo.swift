@@ -34,7 +34,6 @@ struct IssuerLogo: View {
   @EnvironmentObject private var files: FinanceFiles
   @State private var uploading = false
   @State private var problem = ""
-  @State private var image: ReceiptSource?
   private var logo: ChatValue { journal.form["logo"] }
   private var path: String { "/api/v1/finance/native/issuer/logo" }
 
@@ -42,7 +41,10 @@ struct IssuerLogo: View {
     NessieSection(issuerCopy("appearance.logoTitle")) {
       NessieNotice(issuerCopy("appearance.logoHint"))
       if logo == .null { NessieNotice(issuerCopy("appearance.noLogo")) } else {
-        if let image { FinanceOriginalPreview(file: image).id(logo) }
+        if read.view {
+          IssuerLogoPreview(read: read, metadata: logo, path: path, current: current)
+            .id(logo).id(read.target)
+        }
         NessieNotice(issuerCopy("appearance.logoMeta", [
           "width": String(logo["width"].count), "height": String(logo["height"].count),
           "kb": String((logo["byteLength"].count + 1023) / 1024)
@@ -52,7 +54,7 @@ struct IssuerLogo: View {
       if uploading { NessieSpinner(issuerCopy("loading")) }
       if files.failed { NessieNotice(issuerCopy("appearance.logoErrors.unsupported_format")) }
       if !problem.isEmpty { NessieNotice(issuerCopy("appearance.logoErrors." + problem)) }
-    }.task(id: logo) { await load(logo) }
+    }
   }
 
   @ViewBuilder private var controls: some View {
@@ -76,18 +78,6 @@ struct IssuerLogo: View {
     }
   }
 
-  private func load(_ metadata: ChatValue) async {
-    image = nil
-    let attachment = metadata["attachmentId"].text
-    guard read.view, UUID(uuidString: attachment) != nil, current() else { return }
-    do {
-      let bytes = try await read.session.api.bytes(read.books.entities.path(path + "/" + attachment))
-      let file = try ReceiptSource(name: issuerCopy("appearance.logoAlt"), data: bytes)
-      try checkLogo(file, metadata)
-      if current(), metadata == logo, !Task.isCancelled { image = file }
-    } catch { if !Task.isCancelled { problem = logoFailure(error) } }
-  }
-
   private func upload(_ file: ReceiptSource) {
     guard !uploading, current(), read.admin, journal.editable, read.target == files.logoTarget else { return }
     uploading = true
@@ -105,6 +95,47 @@ struct IssuerLogo: View {
         journal.change(read, fields: ["logo": result])
         files.selection = nil
       } catch { problem = logoFailure(error) }
+    }
+  }
+}
+
+/// A preview can fail independently of choosing or uploading a replacement.
+private struct IssuerLogoPreview: View {
+  let read: IssuerRead
+  let metadata: ChatValue
+  let path: String
+  let current: () -> Bool
+  @State private var image: ReceiptSource?
+  @State private var attempt = 0
+  @State private var failed = false
+
+  var body: some View {
+    VStack(spacing: NessieSpace.s0) {
+      if let image {
+        FinanceOriginalPreview(file: image)
+      } else if failed {
+        NessieErrorState(issuerCopy("appearance.logoUnavailable"), layout: .inline, retry: {
+          failed = false
+          attempt += 1
+        })
+      } else {
+        NessieSpinner(issuerCopy("appearance.logoLoading"))
+      }
+    }
+    .task(id: attempt) { await load() }
+  }
+
+  private func load() async {
+    guard image == nil, !failed else { return }
+    let attachment = metadata["attachmentId"].text
+    guard UUID(uuidString: attachment) != nil, current() else { failed = true; return }
+    do {
+      let bytes = try await read.session.api.bytes(read.books.entities.path(path + "/" + attachment))
+      let file = try ReceiptSource(name: issuerCopy("appearance.logoAlt"), data: bytes)
+      try checkLogo(file, metadata)
+      if current(), !Task.isCancelled { image = file }
+    } catch {
+      if current(), !Task.isCancelled { failed = true }
     }
   }
 }

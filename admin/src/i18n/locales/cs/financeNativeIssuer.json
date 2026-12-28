@@ -230,6 +230,8 @@
     "uploadLogo": "Nahrát logo",
     "replaceLogo": "Nahradit logo",
     "removeLogo": "Odebrat logo",
+    "logoLoading": "Načítání loga…",
+    "logoUnavailable": "Nessie se nepodařilo načíst náhled loga.",
     "logoMeta": "{{width}} × {{height}} px · {{kb}} KB",
     "logoPlacement": "Zarovnání loga",
     "logoSize": "Velikost loga",

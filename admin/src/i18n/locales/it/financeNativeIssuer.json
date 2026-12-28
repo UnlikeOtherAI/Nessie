@@ -230,6 +230,8 @@
     "uploadLogo": "Carica logo",
     "replaceLogo": "Sostituisci logo",
     "removeLogo": "Rimuovi logo",
+    "logoLoading": "Caricamento del logo…",
+    "logoUnavailable": "Nessie non è riuscita a caricare l’anteprima del logo.",
     "logoMeta": "{{width}} × {{height}} px · {{kb}} KB",
     "logoPlacement": "Posizione logo",
     "logoSize": "Dimensione logo",

@@ -230,6 +230,8 @@
     "uploadLogo": "Subir logotipo",
     "replaceLogo": "Reemplazar logotipo",
     "removeLogo": "Eliminar logotipo",
+    "logoLoading": "Cargando el logotipo…",
+    "logoUnavailable": "Nessie no ha podido cargar la vista previa del logotipo.",
     "logoMeta": "{{width}} × {{height}} px · {{kb}} KB",
     "logoPlacement": "Posición del logotipo",
     "logoSize": "Tamaño del logotipo",
