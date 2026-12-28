@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { CrmCatalog, CrmObject, CrmRecord } from '@nessie/schemas'
 import { useCrmCatalog } from '../../../../facades/comms-crm/profiles'
-import { useCrmDirectory, useCrmIdentity, type CrmScope } from '../../../../facades/comms-crm/records'
+import { useCrmPickerDirectory, useCrmIdentity, type CrmScope } from '../../../../facades/comms-crm/records'
 import { CrmRecordPickerControl, type CrmRecordPickerControlProps } from './CrmRecordPickerControl'
 import { QueryState } from '../../../shared/QueryState'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
@@ -52,12 +52,9 @@ const CrmRecordPickerBody = ({
     : options.length === 1
       ? options[0]!.id
       : ''
-  const list = useCrmDirectory('objects', scope.teamId, search, objectId, {
-    prefix: 'reference_',
-    enabled: open && Boolean(objectId),
-    scope: JSON.stringify([scope.provider, scope.teamId, source?.authorityId,
-      source?.authorityVersion, source?.schemaVersion, pickerId, objectId, search]),
-  })
+  const list = useCrmPickerDirectory(scope.teamId, objectId, search, open,
+    JSON.stringify([scope.provider, scope.teamId, source?.authorityId,
+      source?.authorityVersion, source?.schemaVersion, pickerId, objectId, search]))
   // Directory reads are selected-team reads; never reinterpret a cached row under a new namespace.
   const records = list.items.filter((record) => record.teamId === scope.teamId
     && record.provider === scope.provider && record.objectId === objectId
@@ -74,8 +71,8 @@ const CrmRecordPickerBody = ({
       {() => (
         <CrmRecordPickerControl disabled={disabled} objectId={objectId} objects={options}
           onObjectChange={setObject} search={search} onSearchChange={setSearch}
-          status={list.query.isLoading || list.query.isError ? <QueryState
-            errorLabel={t('fields.loadFailed')} loadingLabel={t('loading')} query={list.query}>
+          status={list.status.isLoading || list.status.isError ? <QueryState
+            errorLabel={t('assignment.searchFailed')} loadingLabel={t('loading')} query={list.status}>
             {() => null}</QueryState> : undefined}
           rows={records.map(record => ({ id: record.id, title: record.displayName, onSelect: () => {
             const object = options.find(option => option.id === record.objectId)

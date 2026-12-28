@@ -189,6 +189,39 @@ test('closed pickers do not fetch records; catalog failure offers Retry without 
   } finally { await ui.close() }
 })
 
+test('both pickers retry missing or failed scopes in place without offering a stale record or a cursor', async () => {
+  for (const reference of [false, true]) {
+    let attempts = 0
+    const ui = await mount(url => {
+      if (!url.searchParams.has('query')) return directory([])
+      attempts += 1
+      if (attempts === 1) return { ...directory([]), scopes: [] }
+      if (attempts === 2) return { ...directory([record('stale')], 'stale-cursor'),
+        scopes: [{ teamId: scope.teamId, status: 'CRM_UNAVAILABLE', nextCursor: null }] }
+      return directory([record('fresh')])
+    })
+    const fail = () => assert.fail('Retry is not a selection')
+    try {
+      await ui.render(reference ? h(CrmReferenceInput, {
+        scope, targets: [company.id], pickerId: 'field', open: true, onOpen: fail, value: null, onChange: fail,
+      }) : ui.picker(fail))
+      await ui.waitFor(() => ui.dom.window.document.body.textContent?.includes('No records found.') === true)
+      await ui.search('Harbour')
+      for (const attempt of [1, 2]) {
+        await ui.waitFor(() => attempts === attempt && ui.buttons('Retry').length === 1 && !ui.client.isFetching())
+        assert.ok(ui.dom.window.document.body.textContent?.includes('Could not search the CRM.'))
+        assert.equal(ui.dom.window.document.body.textContent?.includes('No records found.'), false)
+        assert.equal(ui.buttons('Harbour Studio').length, 0)
+        assert.equal(ui.buttons('Next page').length, 0)
+        await ui.click('Retry')
+      }
+      await ui.waitFor(() => ui.buttons('Harbour Studio').length === 1)
+      assert.equal(ui.buttons('Retry').length, 0)
+      assert.deepEqual(ui.requests.slice(-3).map(url => url.searchParams.get('query')), Array(3).fill('Harbour'))
+    } finally { await ui.close() }
+  }
+})
+
 test('legacy hosts keep link, clear, toggle and reference payload; toggle=false leaves closing to the host', async () => {
   const ui = await mount()
   const changes: unknown[] = []

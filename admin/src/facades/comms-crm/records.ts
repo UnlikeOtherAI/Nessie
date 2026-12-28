@@ -170,6 +170,21 @@ export const useCrmDirectory = (
   })
 }
 
+/** A reference searches a single team's object. HTTP success alone cannot confirm an empty result. */
+export const useCrmPickerDirectory = (
+  teamId: string, objectId: string, query: string, open: boolean, scope: string,
+) => {
+  const list = useCrmDirectory('objects', teamId, query, objectId, {
+    prefix: 'reference_', enabled: open && Boolean(objectId), scope,
+  })
+  const read = list.query
+  const scopes = read.data?.data.scopes
+  const isError = read.isError || scopes?.length === 0 || Boolean(scopes?.some(item => item.status !== 'ready'))
+  return { ...list, status: {
+    isError, isLoading: read.isLoading || (isError && read.isFetching), refetch: read.refetch,
+  } }
+}
+
 /** Challenges never count as saved and mutations never retry themselves. */
 export const useCrmAction = (
   scope: CrmScope,

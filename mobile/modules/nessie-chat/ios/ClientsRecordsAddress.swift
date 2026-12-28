@@ -19,6 +19,11 @@ struct RecordsAddress {
   subscript(_ n: Int) -> String { parts.indices.contains(n) ? parts[n] : "" }
   subscript(_ key: String) -> String { query.first { $0.name == key }?.value ?? "" }
 
+  /// A reference picker reads one team. Only a ready scope can confirm no matches.
+  static func pickerReady(_ statuses: [String]) -> Bool {
+    !statuses.isEmpty && statuses.allSatisfy { $0 == "ready" }
+  }
+
   /// A directory can return HTTP 200 with a failed CRM scope and no rows.
   func directoryMessages(
     statuses: [String], canConfigure: Bool, hasRecords: Bool, emptyKey: String

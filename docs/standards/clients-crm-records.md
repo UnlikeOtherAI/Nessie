@@ -25,6 +25,7 @@
 | `/api/v1/comms/crm-records/:kind/:provider/:localTeamId` | Sub-routes: `schema`, `records`, `fields`, `continue`, `revisions`, `records/bulk-upsert`, `records/bulk-upsert/:taskId`, `/delete`, `/restore`. Schemas: `packages/schemas/src/comms-crm-records.ts`; services: `api/src/services/comms/crm-records`. |
 
 - **Relationships UI:** Bounded labelled picker; canonical `source → relationship → target`; URL keeps relation ID + direction (self-links mark this end; colliding labels add cardinality + field/inverse labels). Association denial hides mutations; unlink keeps record.
+- A record picker reads one team's directory. A failed or absent scope in a successful HTTP response offers Retry with the same search and hides rows and paging. Retry does not choose a record or write a link. A ready scope with no results shows the empty state.
 - **Profile roles:** Map person, business, location, affiliation, address, financial observation, social profile to upstream IDs (refs only). Without profile mapping, link picker uses team's configured customer object.
 
 ## The person page

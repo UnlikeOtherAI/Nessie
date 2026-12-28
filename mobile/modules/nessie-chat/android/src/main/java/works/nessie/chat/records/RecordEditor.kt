@@ -276,6 +276,9 @@ internal fun RecordLifecycleActions(
 
 
 
+/** A reference picker reads one team. Only a ready scope can confirm no matches. */
+internal fun recordPickerReady(statuses: List<String>) = statuses.isNotEmpty() && statuses.all { it == "ready" }
+
 @Composable
 internal fun RecordReferenceField(
     session: PageSession, actions: PageActions, scope: ClientsRecordScope,
@@ -317,9 +320,19 @@ internal fun RecordReferenceField(
         }
         ClientsField(session.records("profiles.searchRecords"), draft) { draft = it }
         PageButton(session.records("profiles.searchRecords"), draft.trim() != query) { query = draft.trim() }
-        ClientsRead(session, read, actions, session.records("fields.loadFailed")) { (objects, page) ->
+        val failure = session.records("assignment.searchFailed")
+        ClientsRead(session, read, actions, failure) { (objects, page) ->
+            if (read.failed) return@ClientsRead
             if (objects.size > 1) ClientsPicker(session.records("profiles.object"), chosen,
                 objects.map { it.id to it.clientsLabel() }) { chosen = it }
+            if (read.loading) {
+                NessieSpinner(label = session.copy("Loading…"))
+                return@ClientsRead
+            }
+            if (!recordPickerReady(page.rows("scopes").map { it.text("status") })) {
+                NessieErrorState(failure, layout = NessieStateLayout.Inline, onRetry = actions::refresh)
+                return@ClientsRead
+            }
             val rows = page.rows("records").filter {
                 it.text("teamId") == scope.team && it.text("provider") == scope.provider &&
                     it.text("objectId") == chosen && segment(it.id).isNotEmpty()
