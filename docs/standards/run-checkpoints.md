@@ -126,8 +126,11 @@ they occupy different columns.
   expires, the queue defers it without spending a retry. The progress sweep
   also checks for deliveries older workers acknowledged after a drain timeout.
   It verifies the original job, ticket assignment, grants, and readable
-  checkpoint, and checks for later or unfinished tool calls. It queues the
-  same run once only when no other recovery path exists. The new worker
+  checkpoint. It matches dispatched tools to recorded results by call ID,
+  and leaves unfinished actions and unconfirmed T3 sends alone. A tool log
+  can arrive after its result is saved. Its timestamp cannot tell us whether
+  to repeat an action. The sweep queues the same run only when no other
+  recovery path exists. Review rules and holds remain in force. The new worker
   still needs the usual executor claim. No new ticket turn or T3 send is
   created by this check.
 

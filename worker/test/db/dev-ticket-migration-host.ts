@@ -1,4 +1,20 @@
 import { DevT3Client } from '@nessie/mcp-manage'
+import { EXECUTOR_HEARTBEAT_FRESHNESS_MS } from '@nessie/db'
+import type { PrismaClient } from '@prisma/client'
+
+// The simulated Computers have no daemon. A slow runner may outlive the
+// lease during one scenario. Refresh only the two observed timestamps at
+// operation boundaries. Pauses, membership and disconnects still apply.
+export function computerHeartbeat(db: Pick<PrismaClient, 'executor'>, ids: [string, string]) {
+  let last = 0
+  return async () => {
+    const now = new Date()
+    if (+now - last < EXECUTOR_HEARTBEAT_FRESHNESS_MS / 3) return
+    await db.executor.updateMany({ where: { id: { in: ids } },
+      data: { lastSeenAt: now, t3ConnectObservedAt: now } })
+    last = +now
+  }
+}
 
 type ProviderSpec = { instanceId: string; driver: string; models: { id: string; efforts?: string[] }[] }
 export type MockThread = {

@@ -45,6 +45,7 @@ export const claimAndStartRunJob = async (
   context: RunContext,
   state: RunJobState,
   input: { handoffLocator: DeepWaterHandoffRunLocator | null; message: RunJobTriggerMessage
+    onBusyTicket?: (() => void) | undefined
     subscriptionBinding?: import('./subscription-binding.js').RunSubscriptionBinding | null },
 ): Promise<HeldRunClaim | null> => {
   // Decided once, over the revalidated payload, and stored by the claim: the
@@ -70,8 +71,9 @@ export const claimAndStartRunJob = async (
   }
   if (!claim.claimed) {
     // Only the winner can decide whether a DeepWater handoff needs recovery.
-    // Ack, never nack: the run is terminal, or a live executor holds it and
-    // is doing the work. Re-delivering the job would only race that executor.
+    // Keep a ticket retry available if the predecessor still owns the run
+    // but its job has already been returned to the queue during a drain.
+    if (context.run.ticketWorkId && claim.priorStatus === 'running') input.onBusyTicket?.()
     console.log(
       `[worker] run ${context.run.id} is terminal or held by a live executor; skipping`,
     )

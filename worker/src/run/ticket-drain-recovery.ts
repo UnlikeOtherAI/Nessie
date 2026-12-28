@@ -1,11 +1,12 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
-  assertRunAdmission, enqueueQueueJob, EXECUTOR_TAKEOVER_MS, executorLiveSql, IndependentRunAdmissionError,
+  assertRunAdmission, enqueueQueueJob, EXECUTOR_TAKEOVER_MS, executorLiveSql,
+  IndependentRunAdmissionError, queueJobLiveSql,
   runOrphanedSql, RunAuthorityOriginError, validateRunExecutionOrigin,
 } from '@nessie/db'
 import { QueueRetryAfterError, type EncryptionKeyRingInput } from '@nessie/runtime'
-import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
-import { reconciliationWork } from '../control/ticket-work-eligibility.js'
+import { RunExecuteJobPayloadSchema, TICKET_WORK_PURPOSE, TicketChangedStoredConfigSchema } from '@nessie/schemas'
+import { goalAllowsTicketWake } from '../control/ticket-work-eligibility.js'
 import { WORKER_DRAIN_TIMEOUT_REASON } from '../lifecycle.js'
 import { loadCrashCheckpoint } from './execute/crash-checkpoint.js'
 
@@ -20,7 +21,11 @@ export async function guardTicketRedelivery(db: PrismaClient, job: { id: string;
     WHERE r.id = ${runId}::uuid AND r.ticket_work_id IS NOT NULL AND r.status = 'running'
       AND q.id = ${job.id}::uuid AND q.topic = 'run.execute' AND q.status = 'processing'
       AND q.attempt = ${job.attempt}
-      AND (${executorLiveSql('r')} OR q.error_message = ${WORKER_DRAIN_TIMEOUT_REASON})`
+      AND NOT EXISTS (
+        SELECT 1 FROM queue_jobs other WHERE other.run_id = r.id AND other.topic = q.topic AND other.id <> q.id
+          AND ${queueJobLiveSql('other')}
+          AND (other.status <> 'processing' OR (other.enqueued_at, other.id) > (q.enqueued_at, q.id))
+      )`
   if (row) throw new QueueRetryAfterError('Ticket run still owns its executor claim',
     row.live ? EXECUTOR_TAKEOVER_MS + 1_000 : 1_000)
 }
@@ -42,19 +47,39 @@ const eligible = Prisma.sql`
   ) q ON TRUE
   WHERE r.status = 'running' AND w.status = 'active' AND w.ended_at IS NULL
     AND r.cancel_requested_at IS NULL AND r.pause_requested_at IS NULL AND r.decided_at IS NULL
-    AND r.delegation_root_run_id IS NULL AND r.continuation_of_run_id IS NULL
+    AND r.principal_user_id IS NULL AND r.delegation_root_run_id IS NULL AND r.continuation_of_run_id IS NULL
     AND w.awaiting_answer_at IS NULL AND q.status = 'done' AND q.attempt BETWEEN 2 AND q.max_attempts
     AND q.error_message = ${WORKER_DRAIN_TIMEOUT_REASON}
-    AND c.reason = 'crash' AND c.crash_updated_at BETWEEN r.started_at AND q.completed_at
-    AND NOT EXISTS (SELECT 1 FROM tool_calls t WHERE t.run_id = r.id
-      AND (t.ended_at IS NULL OR t.ended_at > c.crash_updated_at))
+    AND c.reason = 'crash' AND c.crash_updated_at IS NOT NULL
+    AND NOT EXISTS (SELECT 1 FROM tool_calls t WHERE t.run_id = r.id AND t.ended_at IS NULL)
+    AND NOT EXISTS (SELECT 1 FROM dev_ticket_writers d WHERE d.work_id = w.id
+      AND d.released_at IS NULL AND d.pending_turn IS NOT NULL)
     AND (c.crash_state_archive IS NOT NULL OR c.crash_state IS NOT NULL)
     AND ${runOrphanedSql('r')}
     AND NOT EXISTS (SELECT 1 FROM queue_jobs prior WHERE prior.idempotency_key = ${prefix} || q.id::text)`
 
 type Retained = {
-  jobId: string; remaining: number; payload: unknown; taskId: string; agentId: string; projectId: string; organizationId: string
+  jobId: string; remaining: number; payload: unknown; taskId: string; agentId: string
+  projectId: string; organizationId: string
   workId: string; triggerId: string; threadId: string; messageId: string; checkpointTask: string | null
+}
+
+// Resuming an admitted turn grants no new delivery authority. A recorded
+// merge, review or delivery policy still applies when the agent resumes.
+async function stillAssigned(tx: Prisma.TransactionClient, row: Retained) {
+  const work = await tx.agentTicketWork.findFirst({ where: {
+    id: row.workId, taskId: row.taskId, projectId: row.projectId, organizationId: row.organizationId,
+    agentId: row.agentId, triggerId: row.triggerId, threadId: row.threadId, status: 'active',
+    endedAt: null, awaitingAnswerAt: null, task: { status: { in: ['in_progress', 'review'] } },
+    trigger: { is: { type: 'ticket_changed', enabled: true, status: 'active', retiredAt: null, agentId: row.agentId } },
+  }, select: { id: true, goalMetadata: true, status: true, startedByUserId: true,
+    trigger: { select: { config: true } }, task: { select: { assigneeAgentId: true, assigneeUserId: true } } } })
+  if (!work || !goalAllowsTicketWake(work.id, work.status, work.goalMetadata)) return false
+  const { assigneeAgentId, assigneeUserId } = work.task
+  if (assigneeUserId) return !assigneeAgentId && work.startedByUserId === assigneeUserId
+  if (assigneeAgentId) return assigneeAgentId === row.agentId
+  const config = TicketChangedStoredConfigSchema.safeParse(work.trigger?.config)
+  return config.success && config.data.pickup?.assignOnPickup === false
 }
 
 // The timer walks past unreadable rows. Only Postgres decides ownership and
@@ -86,10 +111,18 @@ export async function recoverDrainedTicketRuns(db: PrismaClient, ring: Encryptio
       const p = parsed.data
       if (p.runId !== id || p.messageId !== row.messageId || p.threadId !== row.threadId
         || p.agentId !== row.agentId || p.taskId !== row.checkpointTask) return false
-      const work = await reconciliationWork(tx, row)
-      if (!work || work.triggerId !== row.triggerId || work.awaitingAnswerAt) return false
+      const { actor, actionContext } = p.actorContext
+      if (p.principalUserId || actor.actorType !== 'agent' || actor.actorId !== row.agentId
+        || actionContext.effectiveUserId || actionContext.purpose !== TICKET_WORK_PURPOSE
+        || actionContext.ticketWorkId !== row.workId || !await stillAssigned(tx, row)) return false
       const state = await loadCrashCheckpoint(tx, id, ring).catch(() => null)
       if (!state?.toolResults || !Array.isArray(state.invocations) || !state.messages.length) return false
+      // Tool telemetry is recorded *after* the checkpoint and on another
+      // clock. Use the dispatch ledger and the recorder's shared call IDs.
+      const effects = await tx.runToolEffect.findMany({ where: { runId: id },
+        select: { state: true, toolName: true, toolCallId: true } })
+      if (effects.some(effect => !['completed', 'failed'].includes(effect.state)
+        || state.toolResults[effect.toolCallId]?.toolName !== effect.toolName)) return false
       try {
         const actorContext = await validateRunExecutionOrigin(tx, id, p.actorContext, p)
         const payload = { ...p, actorContext }
