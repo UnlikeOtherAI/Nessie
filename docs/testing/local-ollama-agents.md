@@ -46,7 +46,10 @@ The `?context=manual` scene holds the mock save until **Refuse context save**
 or **Finish context save**. Retry after a refusal, then switch between Mystery
 and Studio, which offer the same model on different computers. Check that the
 field keeps the rejected value on its computer and starts empty on the other.
-`admin/test/agent-model-context.test.tsx` exercises the real editor autosave.
+Expect one inline error after a refusal. Start another save on Mystery, choose
+Studio before the response, then finish the pending save. Studio must stay
+selected with an empty field. `admin/test/agent-model-context.test.tsx` covers
+the mutation and editor autosave independently of browser keyboard support.
 On web, iOS and Android, choose an unreported model on an existing agent,
 change its name and save the window. Expect one name update, then a single
 binding preparation for the selected computer. Repeat on a new private agent.

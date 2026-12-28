@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { act } from 'react'
 import { useAgentConfigForm } from '../src/components/features/agents/page/useAgentConfigForm'
+import { useLocalModelContext } from '../src/components/features/local-inference/LocalModelContextField'
 import type { AgentModelOption, AgentRecord } from '../src/lib/api-client'
+import { errorClaimed } from '../src/lib/claimed-errors'
 import { mountAgentModelEditor } from './support/agent-model-editor'
 
 const local: AgentModelOption = {
@@ -63,4 +65,44 @@ test('a new private agent cannot be created until the selected computer has a co
   assert.equal(sent.length, 0)
   await change(() => form.onModelSelect(reported))
   assert.equal(form.blocker, null)
+})
+
+test('context refuses invalid counts, owns one error and ignores a late reply after changing computer', async t => {
+  const other = { ...local, localInferenceHostId: '22222222-2222-4222-8222-222222222222' }
+  const { render, refuseNext, holdNext, sent } = mountAgentModelEditor(t, [local, other])
+  const applied: AgentModelOption[] = []
+  let field!: ReturnType<typeof useLocalModelContext>
+  const mutation = () => field.enter
+  const Probe = ({ option }: { option: AgentModelOption }) => {
+    field = useLocalModelContext(option, choice => applied.push(choice))
+    return null
+  }
+  await render(<Probe key={local.localInferenceHostId} option={local} />)
+  for (const value of ['0', '3.5', '1000001']) {
+    await change(() => field.edit(value))
+    await change(() => field.save())
+  }
+  assert.equal(sent.length, 0)
+  refuseNext()
+  await change(() => field.edit('8192'))
+  await change(() => field.save())
+  assert.equal(field.value, '8192')
+  assert.ok(mutation().isError)
+  assert.ok(errorClaimed(mutation().error), 'the inline error supersedes the global toast')
+  await change(() => field.edit('16384'))
+  assert.equal(mutation().isError, false)
+  const finish = holdNext()
+  await change(() => field.save())
+  assert.equal(mutation().isPending, true)
+  await change(() => field.save())
+  assert.equal(sent.length, 2, 'a pending save cannot submit twice')
+  await render(<Probe key={other.localInferenceHostId} option={other} />)
+  assert.equal(field.value, '')
+  await change(finish)
+  assert.deepEqual(applied, [], 'the old save must not switch the editor back')
+  await change(() => field.edit('32768'))
+  await change(() => field.save())
+  assert.deepEqual(applied, [{ ...other, contextWindowTokens: 32_768, localContextSource: 'entered' }])
+  assert.equal(sent[2]!.path, `/api/v1/inference/local/hosts/${other.localInferenceHostId}/model-context`)
+  assert.deepEqual(sent[2]!.body, { contextTokens: 32_768, modelName: other.model })
 })
