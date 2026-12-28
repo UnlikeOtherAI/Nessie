@@ -62,9 +62,8 @@ struct ChatAlertList {
     if request.mode == .live, paged {
       // The new first page replaces the whole prefix, including alerts
       // read elsewhere. Only an overlapping boundary proves continuity.
-      if let boundary = first.last, let index = rows.firstIndex(where: { $0.id == boundary.id }),
-        index + 1 < rows.count {
-        rows.removeFirst(index + 1)
+      if let older = InboxPageOrder.alert.olderRows(after: first, in: rows) {
+        rows = older
       } else {
         paged = false
         if failedRead == .more { failedRead = nil }

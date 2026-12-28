@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "ios",
+  "title": "Keep the Threads inbox current after loading more replies",
+  "changes": [
+    "Threads keeps refreshing after you load more cards. If a read fails, you can try again without losing your place or undoing another read."
+  ]
+}
