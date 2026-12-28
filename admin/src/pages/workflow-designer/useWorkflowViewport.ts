@@ -204,7 +204,9 @@ export const useWorkflowViewport = ({
     const handleKeyDown = (event: KeyboardEvent) => {
       if (isEditable(event.target) || event.ctrlKey || event.metaKey || event.altKey) return
       if (event.key === ' ') {
-        if (event.target instanceof Element && event.target.closest('button')) return
+        // Space activates a focused connector. After fitting or zooming the
+        // canvas, holding Space must still pan from the last toolbar control.
+        if (event.target instanceof Element && event.target.closest('[data-workflow-handle-kind]')) return
         if (!event.repeat) setSpaceHeld(true)
         event.preventDefault()
         return
