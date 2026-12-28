@@ -269,6 +269,9 @@ internal class TablePageModel(private val session: PageSession, val tableId: Str
         return null
     }
 
+    fun exportTotal(view: TableExportView): Int? =
+        total?.takeIf { shownParts == view.parts && !rowsLoading && rowsFailure == null }
+
     fun canSelectRows(search: String): Boolean =
         parts.summary == null && search == parts.search && shownParts == parts &&
             !rowsLoading && rowsFailure == null && rows.isNotEmpty()

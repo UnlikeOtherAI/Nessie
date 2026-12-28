@@ -135,7 +135,7 @@
     "export": {
       "title": "Eksporto",
       "steps": [
-        "Hapni menunë <strong>Më shumë</strong> të tabelës dhe zgjidhni <strong>Eksporto</strong>, ose shtypni <strong>Eksporto këto rreshta</strong> pas një pyetjeje.",
+        "Hapni menunë <strong>Më shumë</strong> të tabelës dhe zgjidhni <strong>Eksporto</strong>, ose shtypni <strong>Eksporto këto rreshta</strong> pas një pyetjeje. Për eksportin e rreshtave të shfaqur, Nessie përdor kërkimin dhe filtrat që ishin aktivë kur hapët dritaren e eksportit.",
         "Zgjidhni rreshtat që shfaqen ose të gjithë tabelën, dhe Excel ose CSV. Zgjidhni rreshtat e shfaqur për të ruajtur renditjen dhe për të përjashtuar kolonat e fshehura.",
         "Shtypni <strong>Eksporto</strong>. Skedari shkarkohet; një skedar i madh shfaq së pari <strong>Po e përgatis skedarin…</strong>."
       ]

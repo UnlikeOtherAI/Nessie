@@ -74,10 +74,7 @@ extension TablePage {
             filterDraft.prepare(filter: plan.filter, fields: model.fields, pickable: pickable)
             askingFilter = true
           },
-          exportRows: { target in
-            export.prepare(offersViewExport: model.parts.offersViewExport, target: target)
-            askingExport = true
-          },
+          exportRows: { target in askingExport = prepareExport(target) },
           onClose: { sheet = nil })
       }
     }

@@ -135,7 +135,7 @@
     "export": {
       "title": "Dışa aktarın",
       "steps": [
-        "Tablonun <strong>Daha fazla</strong> menüsünü açın ve <strong>Dışa aktar</strong>’ı seçin ya da bir sorudan sonra <strong>Bu satırları dışa aktar</strong>’a basın.",
+        "Tablonun <strong>Daha fazla</strong> menüsünü açın ve <strong>Dışa aktar</strong>’ı seçin ya da bir sorudan sonra <strong>Bu satırları dışa aktar</strong>’a basın. Nessie, gösterilen satırları dışa aktarırken dışa aktarma penceresini açtığınız anda geçerli olan aramayı ve filtreleri kullanır.",
         "Görünen satırları ya da tüm tabloyu, ve Excel ya da CSV’yi seçin. Sıralamayı korumak ve gizli sütunları dışarıda bırakmak için gösterilen satırları seçin.",
         "<strong>Dışa aktar</strong>’a basın. Dosya indirilir; büyük bir dosya önce <strong>Dosyanız hazırlanıyor…</strong> gösterir."
       ]

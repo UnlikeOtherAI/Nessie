@@ -135,7 +135,7 @@
     "export": {
       "title": "Izvoz",
       "steps": [
-        "Otvorite meni <strong>Više</strong> tabele i izaberite <strong>Izvoz</strong>, ili pritisnite <strong>Izvezi ove redove</strong> posle pitanja.",
+        "Otvorite meni <strong>Više</strong> tabele i izaberite <strong>Izvoz</strong>, ili pritisnite <strong>Izvezi ove redove</strong> posle pitanja. Pri izvozu prikazanih redova Nessie koristi pretragu i filtere koji su bili aktivni kada ste otvorili prozor za izvoz.",
         "Izaberite redove koji se prikazuju ili celu tabelu, i Excel ili CSV. Izaberite prikazane redove da biste zadržali redosled sortiranja i izostavili skrivene kolone.",
         "Pritisnite <strong>Izvezi</strong>. Datoteka se preuzima; velika datoteka prvo prikazuje <strong>Pripremam vašu datoteku…</strong>."
       ]

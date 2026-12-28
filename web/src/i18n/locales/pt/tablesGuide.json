@@ -135,7 +135,7 @@
     "export": {
       "title": "Exportar",
       "steps": [
-        "Abra o menu <strong>Mais</strong> da tabela e escolha <strong>Exportar</strong>, ou carregue em <strong>Exportar estas linhas</strong> depois de uma pergunta.",
+        "Abra o menu <strong>Mais</strong> da tabela e escolha <strong>Exportar</strong>, ou carregue em <strong>Exportar estas linhas</strong> depois de uma pergunta. Ao exportar as linhas apresentadas, o Nessie usa a pesquisa e os filtros ativos quando abriu a janela de exportação.",
         "Escolha as linhas que estão a ser mostradas ou a tabela inteira, e Excel ou CSV. Escolha as linhas apresentadas para manter a ordenação e excluir as colunas ocultas.",
         "Carregue em <strong>Exportar</strong>. O ficheiro é transferido; um ficheiro grande mostra primeiro <strong>A preparar o seu ficheiro…</strong>."
       ]

@@ -135,7 +135,7 @@
     "export": {
       "title": "Export",
       "steps": [
-        "Open the table's <strong>More</strong> menu and choose <strong>Export</strong>, or press <strong>Export these rows</strong> after a question.",
+        "Open the table's <strong>More</strong> menu and choose <strong>Export</strong>, or press <strong>Export these rows</strong> after a question. For the rows showing, Nessie uses the search and filters in place when you open the export dialog.",
         "Choose the rows showing or the whole table, and Excel or CSV. Choose the rows showing to keep the sort order and leave out hidden columns.",
         "Press <strong>Export</strong>. The file downloads; a large one shows <strong>Preparing your file…</strong> first."
       ]

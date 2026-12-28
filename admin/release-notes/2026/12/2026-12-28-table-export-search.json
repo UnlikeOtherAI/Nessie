@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep the search you entered when exporting rows",
+  "changes": [
+    "Export uses the search and filters in place when you open it, even if results are still loading or someone changes the saved view."
+  ]
+}

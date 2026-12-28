@@ -6,6 +6,12 @@ import org.json.JSONArray
 import org.json.JSONObject
 import works.nessie.ui.*
 
+/** Export keeps the search as typed and the columns and order at the time the sheet opened. */
+internal class TableExportView(tableKey: String, current: TableQueryParts, search: String, liveKeys: List<String>) {
+    val parts = current.copy(search = search)
+    val query = tableQueryDocument(tableKey, parts, liveKeys)
+}
+
 /** The rows a selection or an answer names, for Export to send (`TableExportRowsTarget` on the web). */
 internal sealed class TableExportTarget {
     /** Ticked rows, by id. */

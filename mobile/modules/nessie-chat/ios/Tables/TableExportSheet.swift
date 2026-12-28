@@ -12,29 +12,33 @@ final class TableExportModel: ObservableObject {
   @Published var what: TableExportWhat = .whole
   /// The rows a selection or an answer named; nil from the menu.
   @Published var target: TableExportTarget?
+  @Published private(set) var view: TableExportView?
   @Published var format = "xlsx"
   @Published var busy = false
   @Published var problem: String?
   @Published var file: CompanionFile?
 
-  func prepare(offersViewExport: Bool, target: TableExportTarget? = nil) {
+  func prepare(_ view: TableExportView, target: TableExportTarget?) {
+    self.view = view
     self.target = target
-    what = target != nil ? .chosen : offersViewExport ? .showing : .whole
+    what = target != nil ? .chosen : view.parts.offersViewExport ? .showing : .whole
     format = "xlsx"
     problem = nil
   }
 
   /// Fetches the file. True when it is ready to share.
-  func run(_ client: TablesClient, detail: TableDetail, showing: TableQueryDocument?) async -> Bool {
-    guard !busy else { return false }
+  func run(_ client: TablesClient, detail: TableDetail) async -> Bool {
+    guard !busy, let view else { return false }
     busy = true
     problem = nil
     defer { busy = false }
     let query: TableQueryDocument?
     switch what {
     case .whole: query = nil
-    case .showing: query = showing
-    case .chosen: query = target?.document(tableKey: detail.table.key, showing: showing)
+    case .showing: query = view.query
+    case .chosen:
+      guard let target else { return false }
+      query = target.document(tableKey: detail.table.key, showing: view.query)
     }
     do {
       let data = try await client.export(detail.table.id, format: format, query: query)

@@ -27,8 +27,13 @@ export const TableExportDialog = ({ detail, onClose, state, target }: TableExpor
   const { t } = useTranslation('tablesTransfer')
   const { t: common } = useTranslation('common')
   const run = useExportTable(detail.table.id)
-  const shown = state.result
-  const { offersViewExport } = state
+  // Capture what was typed, even during the grid's debounce. Refreshing or
+  // removing a saved view under this dialog must not widen the export.
+  const [{ offersViewExport, showing }] = useState(() => ({
+    offersViewExport: state.offersViewExport,
+    showing: state.requestedQuery,
+  }))
+  const shown = JSON.stringify(showing) === JSON.stringify(state.query) ? state.result : null
   const [what, setWhat] = useState<ExportWhat>(target ? 'chosen' : offersViewExport ? 'showing' : 'whole')
   const [format, setFormat] = useState<ExportFormat>('xlsx')
   const chosen = target ? targetCount(target) : null
@@ -49,7 +54,7 @@ export const TableExportDialog = ({ detail, onClose, state, target }: TableExpor
   const options = choices.map((value) => ({ label: labels[value](), value }))
   const rows = detail.table.rowCount
   const submit = () => {
-    run.mutate({ name: detail.table.name, request: exportRequest({ format, showing: state.query, target,
+    run.mutate({ name: detail.table.name, request: exportRequest({ format, showing, target,
       tableKey: detail.table.key, what }) }, { onError: claimError, onSuccess: onClose })
   }
 

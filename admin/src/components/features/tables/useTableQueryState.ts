@@ -23,6 +23,8 @@ export type TableQueryState = {
   parts: TableQueryParts
   /** The query document the grid runs: the parts, with the search once typing pauses. */
   query: TableQuery
+  /** An action on the bar includes the text already entered, even before the next read. */
+  requestedQuery: TableQuery
   setWhere: (where: TablePredicate | null) => void
   setOrder: (order: TableOrder[]) => void
   setHidden: (hidden: string[]) => void
@@ -79,7 +81,7 @@ export const useTableQueryState = (
     setHeld((current) => current.opened === opened ? { opened, parts: change(current.parts) } : current)
   }, [finishEdit, opened])
 
-  const [result, setResult] = useState<TableResultSummary | null>(null)
+  const [reported, setReported] = useState<{ key: string; result: TableResultSummary } | null>(null)
   // Debounce typing only. The first query for a newly opened tab always uses its saved search,
   // even on a quick A → B → A while the previous A's search is still settled.
   const input = useMemo(() => ({ opened, text: parts.search }), [opened, parts.search])
@@ -89,10 +91,19 @@ export const useTableQueryState = (
   const query = useMemo(
     () => buildTableQuery(table.key, { ...parts, search }, liveKeys), [liveKeys, parts, search, table.key],
   )
+  const requestedQuery = search === parts.search ? query : buildTableQuery(table.key, parts, liveKeys)
+  // A previous page can stay on screen through the next read. Its count
+  // belongs only to the query that returned it, including its settled search.
+  const key = JSON.stringify(query)
+  const setResult = useCallback((value: TableResultSummary | null) => {
+    setReported(value ? { key, result: value } : null)
+  }, [key])
+  const result = reported?.key === key && query.search === requestedQuery.search ? reported.result : null
 
   return {
     parts,
     query,
+    requestedQuery,
     setWhere: (where) => update((current) => ({ ...current, where })),
     setOrder: (order) => update((current) => ({ ...current, order })),
     setHidden: (hidden) => update((current) => ({ ...current, hidden })),

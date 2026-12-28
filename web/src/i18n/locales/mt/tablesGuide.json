@@ -135,7 +135,7 @@
     "export": {
       "title": "Esporta",
       "steps": [
-        "Iftaħ il-menu <strong>Aktar</strong> tat-tabella u agħżel <strong>Esporta</strong>, jew agħfas <strong>Esporta dawn ir-ringieli</strong> wara mistoqsija.",
+        "Iftaħ il-menu <strong>Aktar</strong> tat-tabella u agħżel <strong>Esporta</strong>, jew agħfas <strong>Esporta dawn ir-ringieli</strong> wara mistoqsija. Meta tesporta r-ringieli li jidhru, Nessie tuża t-tfittxija u l-filtri li kienu attivi meta ftaħt it-tieqa tal-esportazzjoni.",
         "Agħżel ir-ringieli li qed jidhru jew it-tabella kollha, u Excel jew CSV. Agħżel ir-ringieli li jidhru biex iżżomm l-ordni u tħalli barra l-kolonni moħbija.",
         "Agħfas <strong>Esporta</strong>. Il-fajl jitniżżel; fajl kbir juri l-ewwel <strong>Qed nħejji l-fajl tiegħek…</strong>."
       ]
