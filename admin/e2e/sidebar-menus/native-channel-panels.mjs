@@ -4,6 +4,7 @@ import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { channels, createSidebarMenuFixtures, ids } from './fixtures.mjs'
 import { verifyMessageSearch } from './message-search.mjs'
+import { verifyConversationStars } from './conversation-stars.mjs'
 
 const server = await startAdmin()
 const browser = await launchBrowser()
@@ -114,6 +115,7 @@ try {
   await page.waitForURL(url => url.pathname === conversation)
   await search.waitFor({ state: 'hidden' })
   await verifyMessageSearch(browser)
+  await verifyConversationStars(browser)
 } finally {
   await browser.close()
   await stopProcess(server)
