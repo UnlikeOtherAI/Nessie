@@ -259,7 +259,7 @@
     "versions": {
       "title": "Palaa aiempaan versioon",
       "steps": [
-        "Avaa dokumentin valikko ja valitse <strong>Versiohistoria</strong>, tai paina avoimen dokumentin alareunan kellopainiketta. Jos historia ei lataudu, voit yrittää uudelleen samassa paneelissa.",
+        "Avaa dokumentin valikko ja valitse <strong>Versiohistoria</strong>, tai paina avoimen dokumentin alareunan kellopainiketta. Jos historia ei lataudu, voit yrittää uudelleen samassa paneelissa. Dokumenttipuussa voit tarkastella toisen dokumentin historiaa sulkematta avoinna olevaa dokumenttia.",
         "Valitse versio. Kaksi saraketta näyttävät, mitä se sanoi ja mitä dokumentti sanoo nyt, erot merkittyinä.",
         "Paina <strong>Palauta uutena versiona</strong> tuodaksesi sen takaisin. Nykyinen teksti säilyy myös historiassa, joten mitään ei katoa."
       ],

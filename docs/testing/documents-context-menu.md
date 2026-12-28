@@ -24,6 +24,12 @@ in the synthetic fixture only. Check the recipient ID and refreshed count.
 In **Latest**, fail the first access lookup, check no grants were requested,
 retry and check the named item. **Show in folder** must open its actual parent.
 
+In Tree at 1280 px, open Markdown notes and right-click Rich text notes.
+Choose **Version history**. Refuse the current page read and check for Retry
+without a comparison or Restore action. Retry must show the rich text draft.
+Keep Markdown notes open at its original address throughout, with no linked
+ticket request for Rich text notes. Escape returns to the same table.
+
 Keep a personal folder open. In the tree, right-click a different space and
 choose **Sharing & settings…**. Check its name, description and access
 controls against that space's permissions. The desktop fixture allows writes

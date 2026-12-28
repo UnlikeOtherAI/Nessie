@@ -259,7 +259,7 @@
     "versions": {
       "title": "Voltar a uma versão anterior",
       "steps": [
-        "Abra o menu do documento e escolha <strong>Histórico de versões</strong>, ou carregue no botão do relógio na parte inferior de um documento aberto. Se o histórico não carregar, tente novamente no mesmo painel.",
+        "Abra o menu do documento e escolha <strong>Histórico de versões</strong>, ou carregue no botão do relógio na parte inferior de um documento aberto. Se o histórico não carregar, tente novamente no mesmo painel. Na árvore, pode consultar o histórico de outro documento sem fechar o que está a ler.",
         "Escolha uma versão. As duas colunas mostram o que dizia e o que o documento diz agora, com as diferenças assinaladas.",
         "Carregue em <strong>Restaurar como nova versão</strong> para a repor. O texto atual também fica no histórico, por isso nada se perde."
       ],

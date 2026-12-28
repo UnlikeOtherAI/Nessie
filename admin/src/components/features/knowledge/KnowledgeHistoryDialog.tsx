@@ -20,14 +20,14 @@ export const KnowledgeHistoryDialog = () => {
   const siteAgent = useSiteAgentDrawer()
   const { token } = useAuthSession()
   const {
-    closeHistory, editor, historyPageId, pageById, restorePending, restoreVersion, selectedSpace,
+    closeHistory, editor, historyPageId, restorePending, restoreVersion, selectedSpace,
   } = useKnowledge()
   const fullPage = useKnowledgePage(historyPageId)
   if (!historyPageId || (editor && selectedSpace?.canWrite)) return null
-  const listed = pageById(historyPageId)
-  const page = fullPage.data?.id === historyPageId && !fullPage.isError ? fullPage.data : listed
-  // Latest and Shared with me don't populate the open folder's page map.
-  if (!page) return (
+  // A directory summary omits the body. Comparing against it shows every
+  // word as removed and can offer Restore before the current version loads.
+  const page = fullPage.data
+  if (fullPage.isError || !page || page.id !== historyPageId) return (
     <Dialog onClose={closeHistory} open title={tKnowledge('versionHistory')}>
       <QueryState errorLabel={tKnowledge('versionHistoryFailed')} loadingLabel={tCommon('loading')}
         query={{ isLoading: fullPage.isPending, isError: !fullPage.isPending, refetch: fullPage.refetch }}>
