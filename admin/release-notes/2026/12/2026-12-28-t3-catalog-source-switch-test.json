@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Verify T3 catalog tools after a source change",
+  "changes": [
+    "The browser test waits for the previous catalog to close before checking that T3 tools are gone. It repeats interrupted page inspections without repeating a tool call."
+  ]
+}
