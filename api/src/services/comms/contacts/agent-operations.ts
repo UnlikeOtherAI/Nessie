@@ -62,6 +62,7 @@ const AffiliationConfirmation = z.object({
 const toolsFor = (operation: CommsContactAgentRequest['action']['operation']): readonly string[] => {
   switch (operation) {
     case 'client_management': throw new Error('Clients management uses its own live-run admission.')
+    case 'code_reviews': throw new Error('Code reviews use their own live-run admission.')
     case 'client_task_search':
     case 'client_task_read':
     case 'client_task_people':
