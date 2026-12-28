@@ -27,7 +27,9 @@ internal data class TreeHalf(
 
     fun afterFailure(error: Exception, appending: Boolean): TreeHalf =
         if (error.refusalStatus in listOf(401, 403, 404)) TreeHalf(failed = true)
-        else copy(loading = false, failed = true, retryMore = appending)
+        else copy(loading = false, failed = true, retryMore = appending || retryMore)
+
+    val retryRefresh get() = failed && !retryMore
 }
 
 private const val TWO_DAYS = 2L * 24 * 60 * 60 * 1000
@@ -94,7 +96,8 @@ private suspend fun PageSession.reread(half: TreeHalf, host: TreeHost, bound: St
         cursor = next
         depth++
     } while (cursor != null && depth < half.depth)
-    TreeHalf(rows, cursor, depth)
+    val olderFailed = half.retryMore && cursor != null && cursor == half.cursor
+    TreeHalf(rows, cursor, depth, failed = olderFailed, retryMore = olderFailed)
 } catch (cancel: CancellationException) { throw cancel }
 catch (error: Exception) { half.afterFailure(error, appending = false) }
 
@@ -151,7 +154,7 @@ internal fun ChannelTree(session: PageSession, branch: TreeBranch, version: Int,
         }
         branch.standing = session.standing(branch, thread)
         // A failed list stays open and is asked for again without a press.
-        if (branch.chats.failed || branch.ongoing.failed) {
+        if (branch.chats.retryRefresh || branch.ongoing.retryRefresh) {
             delay(30_000)
             retry++
         }

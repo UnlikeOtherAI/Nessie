@@ -143,6 +143,8 @@ extension ChannelsHomeStore {
         cursor = following
       } while cursor != nil && next.depth < half.depth
       next.cursor = cursor
+      next.retryMore = half.retryMore && cursor != nil && cursor == half.cursor
+      next.failed = next.retryMore
       return next
     } catch {
       return half.afterFailure(error, appending: false)
@@ -160,14 +162,14 @@ extension ChannelsHomeStore {
     if tree.branches[agent]?.ongoing == branch.ongoing { tree.branches[agent]?.ongoing = answers.1 }
     await readStanding(agent)
     compose()
-    if answers.0.failed || answers.1.failed { retryBranch(agent) }
+    if answers.0.retryRefresh || answers.1.retryRefresh { retryBranch(agent) }
   }
 
   /// A failed list stays open and is asked for again without a press.
   private func retryBranch(_ agent: String) {
     Task { [weak self] in
       try? await Task.sleep(for: .seconds(30))
-      guard let self, let branch = self.tree.branches[agent], branch.chats.failed || branch.ongoing.failed
+      guard let self, let branch = self.tree.branches[agent], branch.chats.retryRefresh || branch.ongoing.retryRefresh
       else { return }
       await self.readBranch(agent)
     }

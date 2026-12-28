@@ -30,13 +30,17 @@ writes. Use `/e2e/agent-communications/index.html` on the central UI.
 
 - With `?sample=retry`, choose Show more below October timetable. Expect
   one Try again, October still visible and the exchange still readable.
-  Try again loads September once.
+  Leave it through a 20-second refresh. Try again stays available and
+  loads September once.
 - With `?sample=withheld`, the first page has a cursor but no visible row.
   Show more and Try again must still reach September.
 - With `?sample=refused`, the older read returns 403. Hide October, keep
   the exchange, then recheck the first page before requesting older rows.
+  With `?sample=refused-refresh` the next refresh fails too. October must
+  stay hidden through that failure until a successful first-page read.
 - With `?activity&sample=detail`, open Compare the timetables. Retry the
-  failed detail and read both attributed messages. No send control appears.
+  failed detail or let the 15-second refresh load the two messages.
+  No send control appears.
 
 ## Helpers in Activity
 

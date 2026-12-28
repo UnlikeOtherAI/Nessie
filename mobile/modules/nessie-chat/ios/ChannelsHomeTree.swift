@@ -27,9 +27,11 @@ struct ChannelsTreeHalf: Equatable {
     var retained = self
     retained.failed = true
     retained.loading = false
-    retained.retryMore = appending
+    retained.retryMore = appending || retryMore
     return retained
   }
+
+  var retryRefresh: Bool { failed && !retryMore }
 }
 
 struct ChannelsTreeBranch {

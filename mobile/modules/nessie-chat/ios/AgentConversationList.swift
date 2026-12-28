@@ -58,7 +58,7 @@ struct ConversationPages {
     let next = meta["nextCursor"].text
     // A server predating "bound" returns the same plain chats in both reads. Do not follow
     // its cursor when the whole Ongoing page had no sources.
-    let unsupported = part == .ongoing && eligible.isEmpty
+    let unsupported = part == .ongoing && !items.isEmpty && eligible.isEmpty
     cursor = !unsupported && meta["hasMore"].yes && !next.isEmpty && next != cursor ? next : nil
   }
 
@@ -111,7 +111,7 @@ final class AgentConversationList: ObservableObject {
   var running: Bool { sections.values.contains { $0.rows.contains { $0["activeRun"] != .null } } }
   var empty: Bool {
     chats.settled && chats.cursor == nil && chats.rows.isEmpty
-      && (query?.split != true || ongoing.settled && ongoing.rows.isEmpty)
+      && (query?.split != true || ongoing.settled && ongoing.rows.isEmpty && ongoing.cursor == nil)
       && (query?.split != false || ConversationListPart.folds.allSatisfy { fold($0).settled && fold($0).rows.isEmpty })
   }
 
@@ -192,15 +192,16 @@ final class AgentConversationList: ObservableObject {
         try next.append(page, part: part, agent: query.agent)
         if next.cursor == nil { break }
       }
-      next.failed = false
-      next.retryAppend = false
+      // A poll refreshes the known pages only. The next one can still be missing.
+      next.retryAppend = !append && before.retryAppend && next.cursor != nil && next.cursor == before.cursor
+      next.failed = next.retryAppend
       sections[part] = next
     } catch {
       guard request == revision else { return }
       var retained = before
       if !Task.isCancelled {
         retained.failed = true
-        retained.retryAppend = append
+        retained.retryAppend = append || before.retryAppend
         if let failure = error as? ChatFailure, failure.refusedDefinitively {
           retained.rows = []
           retained.cursor = nil

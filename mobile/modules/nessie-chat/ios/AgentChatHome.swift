@@ -266,7 +266,8 @@ struct AgentChatHome: View {
     let rows = bound ? pages.window(expanded: list.expanded, active: active) : list.chatRows
     let mixes = part != .ongoing && readsExchanges
     let shown = listed(rows, with: mixes ? exchanges.rows : [])
-    let header = shown.isEmpty || list.ongoing.rows.isEmpty ? nil : L(bound ? "Ongoing" : "Chats")
+    let hasUpdates = !list.ongoing.rows.isEmpty || list.ongoing.cursor != nil
+    let header = hasUpdates && (bound || !shown.isEmpty) ? L(bound ? "Ongoing" : "Chats") : nil
     let hidden = bound && pages.rows.count > rows.count
     let loading = pages.loading || (mixes && exchanges.loading && (exchanges.rows.isEmpty || exchanges.hasMore))
     let failed = pages.failed || (mixes && exchanges.failed)
