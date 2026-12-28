@@ -253,6 +253,43 @@ try {
         await page.getByTestId('agent-advanced-back').waitFor()
       }
 
+      // Losing the names of categories does not remove the server's filter.
+      const writing = '73000000-0000-4000-8000-000000000010'
+      const skillLink = `${profile}?tab=skills&skillCategory=${writing}&skillQuery=Delivery`
+      await open(skillLink, 'state=skill-categories-retry')
+      const category = page.getByLabel('Category', { exact: true })
+      const searchSkills = page.getByLabel('Search skills', { exact: true })
+      const failedCategories = page.getByText('Could not load skill categories.')
+      const delivery = page.getByText('Delivery replies', { exact: true })
+      const otherSkill = page.getByText('Unslop', { exact: true })
+      await failedCategories.waitFor()
+      await delivery.waitFor()
+      assert.equal(await category.inputValue(), writing)
+      assert.equal(await category.locator('option:checked').textContent(), 'Writing')
+      assert.equal(await otherSkill.count(), 0)
+      await shot('skills-category-retry')
+      await failedCategories.getByRole('button', { name: 'Retry' }).click()
+      await category.locator('option:checked:enabled').waitFor({ state: 'attached' })
+      assert.equal(await failedCategories.count(), 0)
+      assert.equal(await category.inputValue(), writing)
+      assert.equal(await searchSkills.inputValue(), 'Delivery')
+      assert.equal(await delivery.isVisible(), true)
+      assert.equal(await otherSkill.count(), 0)
+
+      // Even without matching rows to supply the category name, the filter can be cleared.
+      await open(`${profile}?tab=skills&skillCategory=${AGENT}&skillQuery=Delivery`, 'state=skill-categories-retry')
+      await failedCategories.waitFor()
+      await page.getByText('No skills match this search.').waitFor()
+      assert.equal(await category.locator('option:checked').textContent(), 'Unavailable category')
+      await category.selectOption({ label: 'All categories' })
+      await delivery.waitFor()
+      assert.equal(await searchSkills.inputValue(), 'Delivery')
+      assert.equal(await otherSkill.count(), 0)
+      await searchSkills.clear()
+      await otherSkill.waitFor()
+      assert.equal(await category.inputValue(), '')
+      assert.deepEqual(await agentWrites(page), [])
+
       // Opening a technical log must distinguish a slow or failed read from a successful empty one.
       const log = page.getByTestId('agent-tool-log')
       const noCalls = log.getByText('No tool calls recorded for this agent yet.')

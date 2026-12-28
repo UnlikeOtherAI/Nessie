@@ -203,7 +203,7 @@
   },
   "skills": {
     "title": "Dona-li habilitats",
-    "intro": "Una habilitat és un conjunt d'instruccions publicat per a un tipus de feina, com el mètode de vendes de Nessie. La pestanya <strong>Habilitats</strong> de l'agent llista les habilitats que pot fer servir, cadascuna amb dos interruptors. Esborra la cerca i la selecció de categoria per veure totes les habilitats disponibles.",
+    "intro": "Una habilitat és un conjunt d'instruccions publicat per a un tipus de feina, com el mètode de vendes de Nessie. La pestanya <strong>Habilitats</strong> de l'agent llista les habilitats que pot fer servir, cadascuna amb dos interruptors. Esborra la cerca i la selecció de categoria per veure totes les habilitats disponibles. Si les categories no es carreguen, pots tornar-ho a provar sense perdre la cerca ni la categoria seleccionada.",
     "items": [
       "<strong>… pot fer-la servir</strong>, amb el nom de l'agent — l'agent sap que l'habilitat existeix i l'obre quan una tasca la necessita.",
       "<strong>Llegeix-la a l'inici de cada tasca</strong> — l'agent rep la pàgina principal de l'habilitat a l'inici de cada tasca. Una habilitat pot tenir més pàgines. Se li diuen els noms i només en llegeix una quan la tasca ho necessita."

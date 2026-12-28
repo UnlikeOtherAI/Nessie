@@ -203,7 +203,7 @@
   },
   "skills": {
     "title": "Ihm Skills geben",
-    "intro": "Ein Skill ist ein veröffentlichter Satz von Anweisungen für eine Art von Aufgabe, zum Beispiel die Vertriebsmethode von Nessie. Der Tab <strong>Skills</strong> des Agenten listet die Skills auf, die er verwenden darf, jeweils mit zwei Schaltern. Lösche den Suchbegriff und hebe die Kategorieauswahl auf, um alle verfügbaren Skills zu sehen.",
+    "intro": "Ein Skill ist ein veröffentlichter Satz von Anweisungen für eine Art von Aufgabe, zum Beispiel die Vertriebsmethode von Nessie. Der Tab <strong>Skills</strong> des Agenten listet die Skills auf, die er verwenden darf, jeweils mit zwei Schaltern. Lösche den Suchbegriff und hebe die Kategorieauswahl auf, um alle verfügbaren Skills zu sehen. Wenn die Kategorien nicht geladen werden, kannst du es erneut versuchen. Deine Suche und die gewählte Kategorie bleiben erhalten.",
     "items": [
       "<strong>… darf sie verwenden</strong>, mit dem Namen des Agenten – der Agent weiß, dass der Skill existiert, und öffnet ihn, wenn eine Aufgabe ihn braucht.",
       "<strong>Zu Beginn jeder Aufgabe lesen</strong> – der Agent erhält die Hauptseite des Skills zu Beginn jeder Aufgabe. Ein Skill kann weitere Seiten haben. Der Agent kennt deren Namen und liest eine Seite nur, wenn die Aufgabe es verlangt."

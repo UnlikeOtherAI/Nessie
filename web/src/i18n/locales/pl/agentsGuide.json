@@ -203,7 +203,7 @@
   },
   "skills": {
     "title": "Daj mu umiejętności",
-    "intro": "Umiejętność to opublikowany zestaw instrukcji do jednego rodzaju pracy, na przykład metoda sprzedaży Nessie. Karta agenta <strong>Umiejętności</strong> wymienia umiejętności, z których może korzystać, każdą z dwoma przełącznikami. Wyczyść pole wyszukiwania i filtr kategorii, aby zobaczyć wszystkie dostępne umiejętności.",
+    "intro": "Umiejętność to opublikowany zestaw instrukcji do jednego rodzaju pracy, na przykład metoda sprzedaży Nessie. Karta agenta <strong>Umiejętności</strong> wymienia umiejętności, z których może korzystać, każdą z dwoma przełącznikami. Wyczyść pole wyszukiwania i filtr kategorii, aby zobaczyć wszystkie dostępne umiejętności. Jeśli kategorie się nie załadują, spróbuj ponownie. Wyszukiwany tekst i wybrana kategoria pozostaną bez zmian.",
     "items": [
       "<strong>… może z tego korzystać</strong>, z nazwą agenta — agent wie, że umiejętność istnieje, i otwiera ją, gdy zadanie jej potrzebuje.",
       "<strong>Czytaj ją na początku każdego zadania</strong> — agent dostaje główną stronę umiejętności na początku każdego zadania. Umiejętność może mieć kolejne strony. Agent zna ich nazwy i czyta stronę tylko wtedy, gdy zadanie jej potrzebuje."

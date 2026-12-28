@@ -203,7 +203,7 @@
   },
   "skills": {
     "title": "Ona beceriler verin",
-    "intro": "Beceri, bir tür iş için yayımlanmış bir talimat kümesidir; örneğin Nessie’nin satış yöntemi. Ajanın <strong>Beceriler</strong> sekmesi kullanabileceği becerileri listeler; her birinin iki anahtarı vardır. Kullanılabilir tüm becerileri görmek için aramayı ve kategori filtresini temizleyin.",
+    "intro": "Beceri, bir tür iş için yayımlanmış bir talimat kümesidir; örneğin Nessie’nin satış yöntemi. Ajanın <strong>Beceriler</strong> sekmesi kullanabileceği becerileri listeler; her birinin iki anahtarı vardır. Kullanılabilir tüm becerileri görmek için aramayı ve kategori filtresini temizleyin. Kategoriler yüklenmezse aramanızı ve seçtiğiniz kategoriyi kaybetmeden yeniden deneyebilirsiniz.",
     "items": [
       "<strong>… can use this</strong>, ajanın adıyla — ajan becerinin var olduğunu bilir ve bir görev gerektirdiğinde açar.",
       "<strong>Read it at the start of every task</strong> — ajan, her görevin başında becerinin ana sayfasını alır. Bir becerinin başka sayfaları da olabilir. Ajana adları söylenir ve bir sayfayı yalnızca görev gerektirdiğinde okur."

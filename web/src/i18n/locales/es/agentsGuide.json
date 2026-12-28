@@ -203,7 +203,7 @@
   },
   "skills": {
     "title": "Dale habilidades",
-    "intro": "Una habilidad es un conjunto de instrucciones publicado para un tipo de trabajo, como el método de ventas de Nessie. La pestaña <strong>Habilidades</strong> del agente lista las habilidades que puede usar, cada una con dos interruptores. Borra la búsqueda y el filtro de categoría para ver todas las habilidades disponibles.",
+    "intro": "Una habilidad es un conjunto de instrucciones publicado para un tipo de trabajo, como el método de ventas de Nessie. La pestaña <strong>Habilidades</strong> del agente lista las habilidades que puede usar, cada una con dos interruptores. Borra la búsqueda y el filtro de categoría para ver todas las habilidades disponibles. Si no se cargan las categorías, puedes volver a intentarlo sin perder la búsqueda ni la categoría seleccionada.",
     "items": [
       "<strong>… puede usarla</strong>, con el nombre del agente — el agente sabe que la habilidad existe y la abre cuando una tarea la necesita.",
       "<strong>Leerla al empezar cada tarea</strong> — el agente recibe la página principal de la habilidad al empezar cada tarea. Una habilidad puede tener más páginas. Se le dicen sus nombres y solo lee una página cuando la tarea la necesita."

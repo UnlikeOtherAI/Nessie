@@ -10,6 +10,8 @@
   "saving": "Guardando…",
   "writeInstructions": "Escribir instrucciones",
   "saveError": "No se pudo guardar la habilidad.",
+  "categoriesLoadFailed": "No se pudieron cargar las categorías de habilidades.",
+  "categoryUnavailable": "Categoría no disponible",
   "loadError": "No se pudieron cargar las habilidades.",
   "loading": "Cargando…",
   "deniedTitle": "Se requiere acceso de superusuario de la plataforma",

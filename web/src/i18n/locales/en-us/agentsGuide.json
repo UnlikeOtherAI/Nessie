@@ -203,7 +203,7 @@
   },
   "skills": {
     "title": "Give it skills",
-    "intro": "A skill is a published set of instructions for one kind of job, such as Nessie’s sales method. The agent’s <strong>Skills</strong> tab lists the skills it may use, each with two switches. Clear the search and category filters to see all available skills.",
+    "intro": "A skill is a published set of instructions for one kind of job, such as Nessie’s sales method. The agent’s <strong>Skills</strong> tab lists the skills it may use, each with two switches. Clear the search and category filters to see all available skills. If categories fail to load, you can retry without losing your search or selected category.",
     "items": [
       "<strong>… can use this</strong>, with the agent’s name — the agent knows the skill exists and opens it when a task needs it.",
       "<strong>Read it at the start of every task</strong> — the agent gets the skill’s main page at the start of every task. A skill can have more pages. The agent is told their names and reads a page only when the task needs it."

@@ -10,6 +10,8 @@
   "saving": "Wird gespeichert…",
   "writeInstructions": "Anleitung schreiben",
   "saveError": "Die Fähigkeit konnte nicht gespeichert werden.",
+  "categoriesLoadFailed": "Die Skill-Kategorien konnten nicht geladen werden.",
+  "categoryUnavailable": "Kategorie nicht verfügbar",
   "loadError": "Fähigkeiten konnten nicht geladen werden.",
   "loading": "Wird geladen…",
   "deniedTitle": "Zugriff als Plattform-Superuser erforderlich",
