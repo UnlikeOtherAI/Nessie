@@ -411,7 +411,7 @@
   "t3Permissions": {
     "title": "Autorizzare T3 a funzionare su un computer e importare la cronologia di T3",
     "text": [
-      "Questi passaggi valgono per i computer Windows, dalla scheda <strong>Sessioni</strong> di un computer. Le richieste arrivano da Nessie Computer su quella macchina, quindi non compare nulla finché non ne propone una."
+      "Questi passaggi valgono per i computer Windows, dalla scheda <strong>Sessioni</strong> di un computer. Le richieste arrivano da Nessie Computer su quella macchina, quindi non compare nulla finché non ne propone una. Hai cinque minuti per confermare e approvare la richiesta. L’autorizzazione termina al momento della revoca, anche se la scadenza originaria è successiva."
     ],
     "steps": [
       "Apri il computer, scegli <strong>Sessioni</strong> e scegli <strong>Autorizzazione di esecuzione T3</strong>.",

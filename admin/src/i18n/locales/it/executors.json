@@ -311,6 +311,8 @@
     "doorway": "Autorizzazione di esecuzione T3",
     "title": "Consenti T3 su questo computer",
     "explanation": "Autorizza il servizio protetto di questo computer a eseguire attività T3 per te nel team selezionato per un massimo di 24 ore. L’accesso continua a essere verificato per ogni attività.",
+    "approvalDeadline": "Termine per l’approvazione",
+    "originalExpiry": "Scadenza originaria dell’autorizzazione",
     "statusTitle": "Stato dell’autorizzazione T3",
     "scope": "Per eseguire attività T3 per te in questo team, il servizio protetto di questo computer richiede un’autorizzazione attiva. L’autorizzazione dura fino a 24 ore. L’accesso viene verificato separatamente per ogni attività.",
     "candidates": "Richieste disponibili",

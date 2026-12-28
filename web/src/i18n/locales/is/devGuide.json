@@ -411,7 +411,7 @@
   "t3Permissions": {
     "title": "Samþykktu að T3 keyri á tölvu og fluttu inn T3 sögu",
     "text": [
-      "Þessi skref eru fyrir Windows tölvur, úr flipanum <strong>Sessions</strong> á tölvunni. Beiðnirnar koma frá Nessie Computer á þeirri vél, svo ekkert er skráð fyrr en hún býður eina."
+      "Þessi skref eru fyrir Windows tölvur, úr flipanum <strong>Sessions</strong> á tölvunni. Beiðnirnar koma frá Nessie Computer á þeirri vél, svo ekkert er skráð fyrr en hún býður eina. Þú hefur fimm mínútur til að staðfesta og samþykkja beiðnina. Leyfið fellur úr gildi um leið og þú afturkallar það, jafnvel þótt upphaflegur gildistími renni út síðar."
     ],
     "steps": [
       "Opnaðu tölvuna, veldu <strong>Sessions</strong> og veldu <strong>T3 execution permission</strong>.",

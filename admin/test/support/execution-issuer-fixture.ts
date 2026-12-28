@@ -7,7 +7,7 @@ export const offerId = 'b'.repeat(64)
 export const requestId = '22222222-2222-4222-8222-222222222222'
 const generation = { pid: 123, startedAt: 'fixture-process', bootId: 'fixture-boot' }
 export const review = T3ExecutionIssuerReviewSchema.parse({
-  enrollmentId, keyId: 'c'.repeat(64), expiresAt: '2099-11-08T12:00:00.000Z', status: 'pending-local',
+  enrollmentId, keyId: 'c'.repeat(64), expiresAt: '2099-11-09T11:00:00.000Z', status: 'pending-local',
   descriptor: { version: 1, executorId, pairedOrigin: 'https://api.example', keyId: 'c'.repeat(64),
     publicKey: 'fixture-not-a-real-key', custody: { service: generation, controller: generation,
       supervisor: generation, runtime: generation, jobName: `Global\\NessieCustody-${'d'.repeat(64)}`,

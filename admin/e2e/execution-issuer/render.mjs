@@ -27,17 +27,25 @@ try {
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
     for (const state of ['pending-local', 'pending-human', 'pending-human&code=1', 'active', 'expired', 'revoked',
-      'active&revoke=1', 'pending-human&error=1', 'pending-human&pending=1']) {
+      'active&revoke=1', 'pending-human&error=1', 'pending-human&pending=1',
+      'pending-human&clock=deadline', 'pending-local&clock=deadline', 'active&clock=expiry', 'revoked&clock=expiry']) {
       await page.goto(`${target}?status=${state}`, { waitUntil: 'domcontentloaded' })
       const dialog = page.getByRole('dialog')
       const review = dialog.getByTestId('execution-issuer-review')
       await review.waitFor()
-      assert.equal(await review.getAttribute('data-execution-issuer-status'), state.split('&')[0])
+      const raw = state.split('&')[0]
+      const effective = state.includes('clock=') && raw !== 'revoked' ? 'expired' : raw
+      assert.equal(await review.getAttribute('data-execution-issuer-status'), effective)
+      const labels = await review.locator('dl').first().locator('dt').allTextContents()
+      assert.deepEqual(labels.slice(2), [
+        ...(raw.startsWith('pending-') ? ['Approval deadline'] : []),
+        effective === 'active' ? 'Permission expires' : 'Original permission expiry',
+      ])
       const headerClose = dialog.locator('button[aria-label="Close"]')
       const busy = state.includes('pending=1')
       assert.equal(await headerClose.isDisabled(), busy)
       if (!busy) await headerClose.click({ trial: true })
-      const statusOnly = Object.hasOwn(statuses, state)
+      const statusOnly = Object.hasOwn(statuses, effective) && !state.includes('revoke=1')
       const title = statusOnly ? 'T3 permission status' : state.includes('revoke=1')
         ? 'Revoke T3 execution permission' : 'Allow T3 to run on this computer'
       await dialog.getByRole('heading', { name: title, exact: true }).waitFor()
@@ -45,16 +53,17 @@ try {
       const dismiss = actions.getByRole('button', { name: statusOnly ? 'Close' : 'Cancel', exact: true })
       assert.equal(await dismiss.isDisabled(), busy)
       if (statusOnly) {
-        assert.equal(await review.getByRole('status').innerText(), statuses[state])
+        assert.equal(await review.getByRole('status').innerText(), statuses[effective])
         assert.doesNotMatch(await review.innerText(), /Give this protected computer service permission/)
         assert.match(await review.innerText(), /run T3 tasks for you in this team/)
         assert.deepEqual((await review.locator('dd').allTextContents()).slice(0, 2), ['Studio PC', 'Design'])
         assert.equal(await actions.getByRole('button', { name: 'Cancel', exact: true }).count(), 0)
-        assert.equal(await actions.getByRole('button', { name: 'Revoke permission' }).count(), state === 'revoked' ? 0 : 1)
+        assert.equal(await actions.getByRole('button', { name: 'Revoke permission' }).count(),
+          effective === 'revoked' ? 0 : 1)
       }
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no horizontal overflow')
       assert.equal(await dialog.locator('input:not([disabled])').count(), state.includes('code=1') ? 2 : 0)
-      if (!state.startsWith('pending-human')) {
+      if (effective !== 'pending-human') {
         assert.equal(await dialog.getByRole('button', { name: 'Approve for this team', exact: true }).count(), 0)
       }
       if (state.includes('code=1')) assert.equal(await dialog.getByRole('button', { name: 'Approve for this team' }).isDisabled(), true)

@@ -411,7 +411,7 @@
   "t3Permissions": {
     "title": "Aprobar que T3 se ejecute en un ordenador e importar el historial de T3",
     "text": [
-      "Estos pasos son para ordenadores con Windows, desde la pestaña <strong>Sesiones</strong> de un ordenador. Las solicitudes llegan desde Nessie Computer en esa máquina, así que no aparece nada hasta que ofrezca una."
+      "Estos pasos son para ordenadores con Windows, desde la pestaña <strong>Sesiones</strong> de un ordenador. Las solicitudes llegan desde Nessie Computer en esa máquina, así que no aparece nada hasta que ofrezca una. Tienes cinco minutos para confirmar y aprobar la solicitud. El permiso deja de ser válido en cuanto lo revocas, aunque la fecha de vencimiento original sea posterior."
     ],
     "steps": [
       "Abre el ordenador, elige <strong>Sesiones</strong> y elige <strong>Permiso de ejecución de T3</strong>.",

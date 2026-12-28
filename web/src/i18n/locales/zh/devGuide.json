@@ -411,7 +411,7 @@
   "t3Permissions": {
     "title": "批准 T3 在电脑上运行，并导入 T3 历史记录",
     "text": [
-      "这些步骤适用于 Windows 电脑，在电脑的<strong>Sessions</strong>标签页中进行。请求来自该机器上的 Nessie Computer，因此在它提供请求之前，不会列出任何内容。"
+      "这些步骤适用于 Windows 电脑，在电脑的<strong>Sessions</strong>标签页中进行。请求来自该机器上的 Nessie Computer，因此在它提供请求之前，不会列出任何内容。 请在五分钟内确认并批准请求。即使还没到原定的过期时间，权限一经撤销便立即失效。"
     ],
     "steps": [
       "打开该电脑，选择<strong>Sessions</strong>，然后选择<strong>T3 execution permission</strong>。",

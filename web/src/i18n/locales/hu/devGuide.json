@@ -411,7 +411,7 @@
   "t3Permissions": {
     "title": "T3 futtatásának engedélyezése egy számítógépen, és a T3 előzmények importálása",
     "text": [
-      "Ezek a lépések Windows-számítógépekre vonatkoznak, a számítógép <strong>Sessions</strong> lapjáról. A kérések a gépen futó Nessie Computertől érkeznek, ezért addig nincs lista, amíg az nem kínál kérést."
+      "Ezek a lépések Windows-számítógépekre vonatkoznak, a számítógép <strong>Sessions</strong> lapjáról. A kérések a gépen futó Nessie Computertől érkeznek, ezért addig nincs lista, amíg az nem kínál kérést. Öt perce van a kérés megerősítésére és jóváhagyására. A visszavonás azonnal érvényteleníti az engedélyt, még akkor is, ha az eredeti lejárat későbbi."
     ],
     "steps": [
       "Nyissa meg a számítógépet, válassza a <strong>Sessions</strong> lehetőséget, majd a <strong>T3 execution permission</strong> lehetőséget.",

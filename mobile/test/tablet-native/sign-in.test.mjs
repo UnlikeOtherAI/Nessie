@@ -127,7 +127,7 @@ test('a reused computer keeps its admin while the pending person is retried', as
   assert.deepEqual((await (await read()).json()).data.people.map(p => p.role), ['admin', 'use'])
 })
 
-test('the native T3 status fixture lists only completed permissions for the selected computer', async t => {
+test('the native T3 fixture includes a timed-out request before the original permission expiry', async t => {
   const origin = await startFixture(t, {
     CLIENTS_NATIVE_FIXTURE: '0', ADMIN_NATIVE_FIXTURE: '1', ADMIN_NATIVE_COMPUTER_RECOVERY: 'execution',
   })
@@ -139,8 +139,14 @@ test('the native T3 status fixture lists only completed permissions for the sele
   assert.deepEqual((await (await get('/t3/execution/issuer-offers' + query)).json()).data, [])
   const path = '/t3/execution/issuer-enrollments'
   const reviews = (await (await get(path + query)).json()).data
-  assert.deepEqual(reviews.map(item => item.status), ['active', 'expired', 'revoked'])
-  assert.ok(reviews.every(item => item.descriptor.executorId === row.id && !item.challenge))
+  assert.deepEqual(reviews.map(item => item.status), ['active', 'expired', 'revoked', 'pending-human'])
+  assert.ok(reviews.every(item => item.descriptor.executorId === row.id))
+  for (const item of [reviews[0], reviews[2], reviews[3]]) {
+    assert.deepEqual(Object.keys(item.challenge), ['expiresAtMs'])
+    assert.ok(item.challenge.expiresAtMs < Date.now())
+    assert.ok(Date.parse(item.expiresAt) > Date.now())
+    assert.equal(Date.parse(item.expiresAt) - item.challenge.expiresAtMs, 86_400_000 - 300_000)
+  }
   assert.equal((await get(path + '?executorId=other')).status, 404)
 })
 

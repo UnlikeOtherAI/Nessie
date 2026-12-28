@@ -15,6 +15,9 @@ import '../../src/styles.css'
 const params = new URLSearchParams(location.search)
 const status = params.get('status') ?? 'pending-local'
 const row = T3ExecutionIssuerReviewSchema.parse({ ...review, status })
+const now = params.get('clock') === 'expiry' || status === 'expired' ? Date.parse(row.expiresAt)
+  : params.get('clock') === 'deadline' || status === 'active' || status === 'revoked'
+    ? row.challenge.expiresAtMs : row.challenge.issuedAtMs
 const Fixture = () => {
   const [open, setOpen] = useState(true)
   const [revoking, setRevoking] = useState(params.has('revoke'))
@@ -24,7 +27,7 @@ const Fixture = () => {
   return <main className="min-h-screen bg-[color:var(--bg)] p-4 text-[color:var(--tx)]">
     <h1>Computer · Sessions · Synthetic fixture</h1><p data-testid="fixture-outcome">{outcome}</p>
     {open ? <ExecutionIssuerReview review={row} computer="Studio PC" team="Design"
-      now={review.challenge.issuedAtMs} pending={params.has('pending')} error={params.has('error')
+      now={now} pending={params.has('pending')} error={params.has('error')
         ? 'The request could not be confirmed. Refresh its status or retry the same request.' : null}
       verifying={Boolean(verification)} codeReady={false} revoking={revoking}
       onClose={() => setOpen(false)} onRefresh={() => setOutcome('fixture-refresh')}

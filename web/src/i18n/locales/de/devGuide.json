@@ -411,7 +411,7 @@
   "t3Permissions": {
     "title": "T3 auf einem Computer ausführen lassen und T3-Verlauf importieren",
     "text": [
-      "Diese Schritte gelten für Windows-Computer und beginnen im Reiter <strong>Sitzungen</strong> eines Computers. Die Anfragen kommen von Nessie Computer auf diesem Rechner. Daher wird nichts angezeigt, bis er eine Anfrage anbietet."
+      "Diese Schritte gelten für Windows-Computer und beginnen im Reiter <strong>Sitzungen</strong> eines Computers. Die Anfragen kommen von Nessie Computer auf diesem Rechner. Daher wird nichts angezeigt, bis er eine Anfrage anbietet. Sie haben fünf Minuten Zeit, die Anfrage zu bestätigen und zu genehmigen. Ein Widerruf beendet die Berechtigung sofort, auch wenn das ursprüngliche Ablaufdatum später liegt."
     ],
     "steps": [
       "Öffnen Sie den Computer, wählen Sie <strong>Sitzungen</strong> und dann <strong>T3-Ausführungsberechtigung</strong>.",

@@ -413,10 +413,12 @@ function computerRecovery(id, ownerUserId, agent, accessOwner, recovery) {
     record.label = 'Studio PC'
     record.platformFacts.platform.os = 'windows'
   }
-  // Display data only. No offers, proof, challenge or writable enrollment.
-  const permissions = execution ? ['active', 'expired', 'revoked'].map((status, index) => ({
+  // Only a deadline, no proof or writable enrollment. The pending row has already timed out.
+  const issued = Date.now() - 3_600_000
+  const permissions = execution ? ['active', 'expired', 'revoked', 'pending-human'].map((status, index) => ({
     status, enrollmentId: String(index + 1).repeat(64),
-    expiresAt: new Date(Date.now() + (status === 'expired' ? -1 : 1) * 3_600_000).toISOString(),
+    expiresAt: new Date(status === 'expired' ? issued : issued + 86_400_000).toISOString(),
+    ...(status === 'expired' ? {} : { challenge: { expiresAtMs: issued + 300_000 } }),
     descriptor: { executorId: id, keyId: 'a'.repeat(64), pairedOrigin: 'https://fixture.example',
       custody: { releaseDigest: 'b'.repeat(64), serviceImageDigest: 'c'.repeat(64) } },
   })) : []

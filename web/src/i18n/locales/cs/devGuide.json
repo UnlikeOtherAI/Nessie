@@ -411,7 +411,7 @@
   "t3Permissions": {
     "title": "Schválení spouštění T3 na počítači a import historie T3",
     "text": [
-      "Tyto kroky platí pro počítače s Windows, z karty <strong>Relace</strong> počítače. Žádosti přicházejí z Nessie Computer na tom stroji, takže se nic nezobrazí, dokud je nenabídne."
+      "Tyto kroky platí pro počítače s Windows, z karty <strong>Relace</strong> počítače. Žádosti přicházejí z Nessie Computer na tom stroji, takže se nic nezobrazí, dokud je nenabídne. Na potvrzení a schválení žádosti máte pět minut. Odvoláním oprávnění jeho platnost ihned končí, i když původní termín vyprší později."
     ],
     "steps": [
       "Otevřete počítač, zvolte <strong>Relace</strong> a zvolte <strong>Oprávnění ke spouštění T3</strong>.",

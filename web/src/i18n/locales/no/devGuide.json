@@ -411,7 +411,7 @@
   "t3Permissions": {
     "title": "Godkjenn at T3 kjører på en datamaskin, og importer T3-historikk",
     "text": [
-      "Disse trinnene gjelder Windows-datamaskiner, fra datamaskinens fane <strong>Økter</strong>. Forespørslene kommer fra Nessie Computer på den maskinen, så ingenting vises før den tilbyr en."
+      "Disse trinnene gjelder Windows-datamaskiner, fra datamaskinens fane <strong>Økter</strong>. Forespørslene kommer fra Nessie Computer på den maskinen, så ingenting vises før den tilbyr en. Du har fem minutter på deg til å bekrefte og godkjenne forespørselen. Tillatelsen opphører straks du trekker den tilbake, selv om den opprinnelige utløpsdatoen er senere."
     ],
     "steps": [
       "Åpne datamaskinen, velg <strong>Økter</strong> og velg <strong>T3-kjøretillatelse</strong>.",

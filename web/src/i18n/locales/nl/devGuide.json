@@ -411,7 +411,7 @@
   "t3Permissions": {
     "title": "T3 toestemming geven om op een computer te draaien, en T3-geschiedenis importeren",
     "text": [
-      "Deze stappen gelden voor Windows-computers, vanaf het tabblad <strong>Sessions</strong> van een computer. De verzoeken komen van Nessie Computer op die machine, dus er staat niets in de lijst totdat die er een aanbiedt."
+      "Deze stappen gelden voor Windows-computers, vanaf het tabblad <strong>Sessions</strong> van een computer. De verzoeken komen van Nessie Computer op die machine, dus er staat niets in de lijst totdat die er een aanbiedt. Je hebt vijf minuten om het verzoek te bevestigen en goed te keuren. De toestemming eindigt zodra je die intrekt, ook als de oorspronkelijke vervaldatum later ligt."
     ],
     "steps": [
       "Open de computer, kies <strong>Sessions</strong> en kies <strong>Toestemming voor T3-uitvoering</strong>.",

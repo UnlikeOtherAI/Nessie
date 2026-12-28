@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Check when a T3 request needs approval",
+  "changes": [
+    "In Computers, open Sessions and choose T3 execution permission to see the five-minute approval deadline separately from the original permission expiry.",
+    "The list marks requests as expired when approval times out. Revoked permissions show their original expiry even when that date is still ahead."
+  ]
+}

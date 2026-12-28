@@ -411,7 +411,7 @@
   "t3Permissions": {
     "title": "Odobrite T3, da teče na računalniku, in uvozite zgodovino T3",
     "text": [
-      "Ti koraki veljajo za računalnike z Windows, z zavihka <strong>Seje</strong> računalnika. Zahteve prihajajo od Nessie Computer na tistem stroju, zato ni ničesar na seznamu, dokler ta ne ponudi zahteve."
+      "Ti koraki veljajo za računalnike z Windows, z zavihka <strong>Seje</strong> računalnika. Zahteve prihajajo od Nessie Computer na tistem stroju, zato ni ničesar na seznamu, dokler ta ne ponudi zahteve. Za potrditev in odobritev zahteve imate pet minut. Dovoljenje preneha veljati takoj, ko ga prekličete, tudi če se prvotni rok izteče pozneje."
     ],
     "steps": [
       "Odprite računalnik, izberite <strong>Seje</strong> in izberite <strong>Dovoljenje za izvajanje T3</strong>.",

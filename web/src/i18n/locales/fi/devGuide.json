@@ -411,7 +411,7 @@
   "t3Permissions": {
     "title": "Hyväksy T3:n suorittaminen tietokoneella ja tuo T3-historia",
     "text": [
-      "Nämä vaiheet koskevat Windows-tietokoneita, ja ne tehdään tietokoneen <strong>Istunnot</strong>-välilehdeltä. Pyynnöt tulevat kyseisellä koneella olevalta Nessie Computerilta, joten mitään ei näy ennen kuin se tarjoaa pyynnön."
+      "Nämä vaiheet koskevat Windows-tietokoneita, ja ne tehdään tietokoneen <strong>Istunnot</strong>-välilehdeltä. Pyynnöt tulevat kyseisellä koneella olevalta Nessie Computerilta, joten mitään ei näy ennen kuin se tarjoaa pyynnön. Sinulla on viisi minuuttia aikaa vahvistaa ja hyväksyä pyyntö. Lupa lakkaa olemasta voimassa heti, kun perut sen, vaikka alkuperäinen päättymisaika olisi myöhemmin."
     ],
     "steps": [
       "Avaa tietokone, valitse <strong>Istunnot</strong> ja valitse <strong>T3-suoritusoikeus</strong>.",

@@ -411,7 +411,7 @@
   "t3Permissions": {
     "title": "Luba T3 arvutil käivituda ja impordi T3 ajalugu",
     "text": [
-      "Need sammud on Windowsi arvutite jaoks ja tehakse arvuti vahekaardil <strong>Sessions</strong>. Taotlused tulevad sellel masinas töötavalt Nessie Computerilt, seega ei ole midagi loetletud enne, kui see taotluse pakub."
+      "Need sammud on Windowsi arvutite jaoks ja tehakse arvuti vahekaardil <strong>Sessions</strong>. Taotlused tulevad sellel masinas töötavalt Nessie Computerilt, seega ei ole midagi loetletud enne, kui see taotluse pakub. Taotluse kinnitamiseks ja heakskiitmiseks on teil viis minutit. Luba kaotab kehtivuse kohe, kui selle tühistate, isegi kui algne aegumisaeg on hilisem."
     ],
     "steps": [
       "Ava arvuti, vali <strong>Sessions</strong> ja vali <strong>T3 execution permission</strong>.",

@@ -411,7 +411,7 @@
   "t3Permissions": {
     "title": "T3'ün bir bilgisayarda çalışmasını onaylayın ve T3 geçmişini aktarın",
     "text": [
-      "Bu adımlar Windows bilgisayarlar içindir ve bilgisayarın <strong>Sessions</strong> sekmesinden yapılır. İstekler o makinedeki Nessie Computer'dan gelir; bu yüzden o bir istek sunmadıkça hiçbir şey listelenmez."
+      "Bu adımlar Windows bilgisayarlar içindir ve bilgisayarın <strong>Sessions</strong> sekmesinden yapılır. İstekler o makinedeki Nessie Computer'dan gelir; bu yüzden o bir istek sunmadıkça hiçbir şey listelenmez. İsteği doğrulamak ve onaylamak için beş dakikanız var. İlk geçerlilik süresi henüz dolmamış olsa bile izni iptal ettiğiniz anda izin sona erer."
     ],
     "steps": [
       "Bilgisayarı açın, <strong>Sessions</strong> sekmesini seçin ve <strong>T3 çalıştırma izni</strong> seçeneğini seçin.",

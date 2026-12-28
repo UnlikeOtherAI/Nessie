@@ -65,6 +65,10 @@ struct AdminComputerExecutionKeys: View {
     return status
   }
 
+  private func expiryLabel(_ state: String) -> String {
+    adminText(state == "active" ? "executors.retainedImport.expires" : "executors.executionIssuer.originalExpiry")
+  }
+
   @ViewBuilder private func list(_ data: AdminComputerExecutionData) -> some View {
     if data.offers.isEmpty { AdminComputerNote(adminText("executors.executionIssuer.empty")) }
     ForEach(data.offers, id: \.self) { offer in
@@ -84,10 +88,12 @@ struct AdminComputerExecutionKeys: View {
         NessieListRow(adminText("executors.executionIssuer.noPermissions"), titleLines: 6)
       }
       ForEach(data.enrollments, id: \.self) { enrollment in
+        let state = status(enrollment)
+        let expiry = AdminComputerWords.dateTime(enrollment["expiresAt"].text)
         NessieListRow(
-          adminText("executors.executionIssuer.status.\(status(enrollment))"),
-          meta: AdminComputerWords.dateTime(enrollment["expiresAt"].text), accessory: .chevron,
-          titleLines: 8
+          adminText("executors.executionIssuer.status.\(state)"),
+          subtitle: "\(expiryLabel(state))\n\(expiry)", accessory: .chevron,
+          titleLines: 8, subtitleLines: 4
         ) {
           challenge = AdminComputerChallenge()
           revoking = false
@@ -122,8 +128,15 @@ struct AdminComputerExecutionKeys: View {
     NessieSection {
       NessieValueRow(adminText("executors.retainedImport.computer"), value: computer["label"].text)
       NessieValueRow(adminText("executors.retainedImport.team"), value: session.viewer.teamName)
+      if ["pending-local", "pending-human"].contains(enrollment["status"].text),
+        case .number(let millis) = enrollment["challenge"]["expiresAtMs"] {
+        let deadline = Date(timeIntervalSince1970: millis / 1_000)
+        NessieValueRow(
+          adminText("executors.executionIssuer.approvalDeadline"),
+          value: AdminComputerWords.dateTime(deadline.ISO8601Format()))
+      }
       NessieValueRow(
-        adminText("executors.retainedImport.expires"),
+        expiryLabel(state),
         value: AdminComputerWords.dateTime(enrollment["expiresAt"].text))
       NessieValueRow(adminText("executors.retainedImport.enrollmentId"), value: id, isMonospaced: true)
       descriptor(enrollment["descriptor"])

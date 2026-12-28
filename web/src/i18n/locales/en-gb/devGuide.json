@@ -411,7 +411,7 @@
   "t3Permissions": {
     "title": "Approve T3 to run on a computer, and import T3 history",
     "text": [
-      "These steps are for Windows computers, from a computer’s <strong>Sessions</strong> tab. The requests come from Nessie Computer on that machine, so nothing is listed until it offers one."
+      "These steps are for Windows computers, from a computer’s <strong>Sessions</strong> tab. The requests come from Nessie Computer on that machine, so nothing is listed until it offers one. You have five minutes to confirm and approve the request. Revocation ends the permission immediately, even if its original expiry is later."
     ],
     "steps": [
       "Open the computer, choose <strong>Sessions</strong> and choose <strong>T3 execution permission</strong>.",
