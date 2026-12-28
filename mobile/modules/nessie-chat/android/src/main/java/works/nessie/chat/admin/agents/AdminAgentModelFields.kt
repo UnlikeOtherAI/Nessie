@@ -8,7 +8,7 @@ import works.nessie.ui.*
 /** Whether the model an agent was given is gone. */
 internal fun agentModelIsMissing(form: AdminAgentForm): Boolean =
     !form.loadingModels && form.selected == null && !form.draft.model.isEmpty
-        && (form.draft.model.tier == null || form.tiers != null)
+        && (if (form.draft.model.tier == null) !form.privateModelsUnread else form.tiers != null)
 
 /** The model is there, but the agent's runs fail because it cannot answer. */
 private fun agentModelIsFailing(form: AdminAgentForm): Boolean =
@@ -144,6 +144,14 @@ private fun ModelNotices(form: AdminAgentForm) {
             session.adminText("agentPage.errors.levelsLoadFailed"), layout = NessieStateLayout.Inline,
             onRetry = { scope.launch { form.retryLevels() } },
         )
+    }
+    if (form.privateModelsFailed) {
+        NessieErrorState(
+            session.adminText("agentPage.errors.privateModelsLoadFailed"), layout = NessieStateLayout.Inline,
+            onRetry = { form.privateModelRetry++ },
+        )
+    } else if (form.privateModelsUnread) {
+        NessieSpinner(label = session.adminText("agentSetup.capability.loading"))
     }
     val refusal = form.modelRefusal
     if (refusal != null && !form.personalPlan) AdminAgentNote(refusal, tone = NessieTone.Danger)

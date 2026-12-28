@@ -214,13 +214,13 @@ export const useAgentConfigForm = ({
     actions, agent, coreDocuments, pendingFiles, funding, localNeedsReselect, modelOnly, selectedModel,
     state, instructionsReadable,
   })
-  const catalogueError = privateCreate ? privateModelsQuery.isError && modelOptionsQuery.isError
-    : modelOptionsQuery.isError
+  // The ordinary catalogue cannot supply a new private agent's ChatGPT choice.
+  // Its success says nothing about whether the owner's choices could be read.
+  const unreadPrivate = privateCreate && privateModelsQuery.data === undefined
   const modelOptionsError = modelOnly && !funding
     ? i18n.t('funding.failed', { ns: 'settingsConnections' })
-    : catalogueError && modelOptions.length === 0 ? modelCatalogErrorWords(
-      privateCreate ? privateModelsQuery.error : modelOptionsQuery.error,
-    ) : undefined
+    : !privateCreate && modelOptionsQuery.isError && modelOptions.length === 0
+      ? modelCatalogErrorWords(modelOptionsQuery.error) : undefined
 
   // The level the selection runs on here, which decides what Thinking offers.
   const selectedTier = tierOfOption(selectedModel)
@@ -309,11 +309,11 @@ export const useAgentConfigForm = ({
     modelOptions,
     modelOnly,
     modelOptionsError,
-    // An unread ladder cannot establish that the agent's saved level is gone.
-    unreadLevels: offers === undefined ? {
-      isError: offersQuery.isError, isLoading: offersQuery.isLoading, refetch: offersQuery.refetch,
-      selected: tierOfOption(state) !== null,
-    } : undefined,
+    // Only the source of the saved selection can establish that it is gone.
+    unconfirmedModel: tierOfOption(state) !== null ? offers === undefined : unreadPrivate,
+    unreadLevels: offers === undefined ? offersQuery : undefined,
+    unreadPrivateModels: unreadPrivate && (modelOptions.length > 0 || privateModelsQuery.isError)
+      ? privateModelsQuery : undefined,
     modelsLoading: modelOptions.length === 0 && (privateCreate
       ? privateModelsQuery.isLoading : modelOptionsQuery.isLoading),
     /** This Nessie has no model for where the team's models run, so no tier can be chosen. */

@@ -61,6 +61,9 @@ internal class AdminAgentForm(
     private var modelProblem by mutableStateOf<String?>(null)
     private var catalogue by mutableStateOf<List<AdminAgentOption>>(emptyList())
     private var owned by mutableStateOf<List<AdminAgentOption>>(emptyList())
+    private enum class PrivateRead { Loading, Ready, Failed }
+    private var privateRead by mutableStateOf(PrivateRead.Loading)
+    var privateModelRetry by mutableIntStateOf(0)
 
     // What saving needs to remember between two writes.
     /** Outlives the page, so leaving it still sends what was typed last. */
@@ -90,7 +93,13 @@ internal class AdminAgentForm(
     val storedTier: AdminAgentTier?
         get() = agent?.takeIf { it.provider.isEmpty() }?.let { AdminAgentTier.of(it.value.text("modelTier")) }
     val personalPlan: Boolean get() = draft.model.provider == "executor/chatgpt"
-    val loadingModels: Boolean get() = !tiersSettled || !catalogueSettled && options.isEmpty()
+    val privateModelsFailed: Boolean get() = privateCreate && privateRead == PrivateRead.Failed
+    val privateModelsUnread: Boolean get() = privateCreate && privateRead != PrivateRead.Ready
+    val loadingModels: Boolean
+        get() {
+            val waiting = if (privateCreate) privateRead == PrivateRead.Loading else !catalogueSettled
+            return !tiersSettled || waiting && options.isEmpty()
+        }
     val noTierOffered: Boolean get() = tiersSettled && tiers?.offers?.isEmpty() == true
     val selected: AdminAgentOption? get() = option(draft.model)
 
@@ -170,7 +179,7 @@ internal class AdminAgentForm(
     val modelRefusal: String?
         get() = when {
             modelOnly && funding == null -> session.adminText("settingsConnections.funding.failed")
-            options.isEmpty() -> modelProblem
+            !privateCreate && options.isEmpty() -> modelProblem
             else -> null
         }
 
@@ -233,8 +242,14 @@ internal class AdminAgentForm(
     /** The models only their owner may use, for an agent only its owner will see. */
     suspend fun loadOwned() {
         if (!privateCreate || owned.isNotEmpty()) return
+        privateRead = PrivateRead.Loading
         val answer = attempt { session.envelope("/api/v1/agents/models?scope=private_create") }
-        owned = answer?.let(::models).orEmpty()
+        if (answer == null) {
+            privateRead = PrivateRead.Failed
+            return
+        }
+        owned = models(answer)
+        privateRead = PrivateRead.Ready
     }
 
     private fun models(answer: JSONObject): List<AdminAgentOption> =

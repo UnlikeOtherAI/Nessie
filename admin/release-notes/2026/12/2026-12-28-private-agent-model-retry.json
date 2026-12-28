@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry loading personal models for a private agent",
+  "changes": [
+    "If your personal models fail to load while you create a private agent, you can try again without losing the draft or changing the level you chose."
+  ]
+}

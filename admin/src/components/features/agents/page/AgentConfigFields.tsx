@@ -178,6 +178,7 @@ export const AgentModelFields = ({
       selected={form.selectedModel}
       streaming={form.state.streamingField === 'model'}
       teamAgent={form.teamAgent}
+      unconfirmed={form.unconfirmedModel}
       unreadLevels={form.unreadLevels}
     /> : null}
     {includeOptions ? <>

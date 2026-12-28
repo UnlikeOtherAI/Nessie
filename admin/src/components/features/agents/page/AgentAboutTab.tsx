@@ -72,7 +72,7 @@ const AttentionItems = ({
   const failures = useAgentRunFailures(builtIn ? undefined : agent.id).data?.failures.length ?? 0
   const stopped = (triggers.data ?? []).filter((trigger) =>
     trigger.status === 'error' || trigger.status === 'needs_reauthorization')
-  const modelGone = !form.modelsLoading && !form.unreadLevels?.selected
+  const modelGone = !form.modelsLoading && !form.unconfirmedModel
     && Boolean(form.state.model || form.state.provider) && !form.selectedModel
   const items: Array<{ id: string; node: ReactNode }> = []
   if (modelGone || agent.modelFailing) {

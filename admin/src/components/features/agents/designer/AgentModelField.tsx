@@ -40,6 +40,7 @@ type AgentModelFieldProps = {
   streaming: boolean
   /** A team agent, which teammates can use on its owner's computer once that is shared. */
   teamAgent: boolean
+  unconfirmed?: boolean
   /** Personal choices can still be used while this independent read is retried. */
   unreadLevels?: AgentConfigForm['unreadLevels']
 }
@@ -78,13 +79,13 @@ const SelectionDetail = ({ residency, selected }: { residency: ModelResidency | 
 /** The one model chooser used by the Model section for every agent surface. */
 export const AgentModelField = ({
   agentId, disabled, error, id = 'agent-model', loading, model, needsReselect = false, onSelect, options,
-  provider, residency = null, selected, streaming, teamAgent, unreadLevels,
+  provider, residency = null, selected, streaming, teamAgent, unconfirmed, unreadLevels,
 }: AgentModelFieldProps) => {
   const { t } = useTranslation('agents')
   const { t: pageT } = useTranslation('agentPage')
   const navigate = useOpenRoute()
   const [lending, setLending] = useState<AgentModelOption | null>(null)
-  const unavailable = Boolean((model || provider) && !selected && !unreadLevels?.selected)
+  const unavailable = Boolean((model || provider) && !selected && !unconfirmed)
   const personalPlan = provider === 'executor/chatgpt'
   const visibleError = personalPlan ? undefined : error
   const errorAria = fieldErrorAria(id, visibleError)
