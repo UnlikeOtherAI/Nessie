@@ -74,6 +74,10 @@ ChatGPT then sends you to Nessie to allow it, and scans the tools. Reading
 tools are marked read-only; ChatGPT asks before running anything that changes
 a ticket or a document.
 
+When a connected app opens a T3 Code session, your Nessie Computer loads the
+first page of messages. An up-to-date Nessie Computer gives that read up to
+30 seconds, with additional time for the request and reply to travel.
+
 ### The Nessie app in ChatGPT
 
 The ChatGPT app connects to `https://api.nessie.works/mcp/chatgpt`. Its 401
