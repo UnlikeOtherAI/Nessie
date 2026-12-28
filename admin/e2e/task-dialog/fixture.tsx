@@ -188,7 +188,7 @@ const projects = [
 ]
 
 const checklistFixture = createChecklistFixture(TASK, params.get('checklist'))
-const evalsFixture = createEvalsFixture(TASK)
+const evalsFixture = createEvalsFixture(TASK, params)
 const documentsFixture = createTaskDocumentsFixture(TASK, calls, params.get('overflow') === '1',
   params.has('emptyDocs'), params.has('legacyTicketFolder'), task.title ?? 'Ticket documents')
 const documentLinksFixture = createDocumentLinksFixture(TASK, params, documentsFixture.copied)

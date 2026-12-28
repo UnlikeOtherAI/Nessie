@@ -160,7 +160,8 @@
     ],
     "after": [
       "Provere nikada ne pomeraju zadatak: možete ga pomeriti u Završeno sa neštikliranim proverama. Izbor veze ka dokumentu otvara dokument u Dokumentima, gde se fajl može preuzeti; veza nikome ne daje pristup dokumentu koji nije mogao da otvori ranije.",
-      "Tok rada je strožiji. Ne može da pomeri zadatak u Done dok je neka provera nepotvrđena, osim ako je to dozvoljeno u toku rada uz razlog, koji se objavljuje na zadatku. Provere koje proveravaju objavljeni sajt drže zadatak van Done za sve dok ne prođu. <live>Provera uživo</live> objašnjava kako ih podesiti."
+      "Tok rada je strožiji. Ne može da pomeri zadatak u Done dok je neka provera nepotvrđena, osim ako je to dozvoljeno u toku rada uz razlog, koji se objavljuje na zadatku. Provere koje proveravaju objavljeni sajt drže zadatak van Done za sve dok ne prođu. <live>Provera uživo</live> objašnjava kako ih podesiti.",
+      "Ako se provere ne učitaju, izaberite Pokušaj ponovo. Ako dodavanje provere na vebu ne uspe, pre sledećeg pokušaja možete promeniti naslov ili metod."
     ]
   },
   "finish": {

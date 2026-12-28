@@ -160,7 +160,8 @@
     ],
     "after": [
       "Staðfestingar færa aldrei verkmiða: þú getur fært hann í Lokið með óhakaðar staðfestingar. Þegar valinn er skjalatengill opnast skjalið í Skjölum, þar sem hægt er að sækja skrána; tengill veitir engum aðgang að skjali sem viðkomandi gat ekki opnað áður.",
-      "Vinnuflæði er strangara. Það getur ekki fært verkmiða í Done á meðan Eval er ekki hakað, nema það hafi verið leyft í vinnuflæðinu með ástæðu, sem birtist á verkmiðanum. Evals sem athuga lifandi vefsíðuna halda verkmiðanum úti af Done fyrir alla þar til þær standast. <live>Staðfesting í beinni</live> útskýrir hvernig á að setja þær upp."
+      "Vinnuflæði er strangara. Það getur ekki fært verkmiða í Done á meðan Eval er ekki hakað, nema það hafi verið leyft í vinnuflæðinu með ástæðu, sem birtist á verkmiðanum. Evals sem athuga lifandi vefsíðuna halda verkmiðanum úti af Done fyrir alla þar til þær standast. <live>Staðfesting í beinni</live> útskýrir hvernig á að setja þær upp.",
+      "Ef staðfestingarnar hlaðast ekki skaltu velja Reyna aftur. Ef ekki tekst að bæta við staðfestingu á vefnum geturðu breytt heitinu eða aðferðinni áður en þú reynir aftur."
     ]
   },
   "finish": {

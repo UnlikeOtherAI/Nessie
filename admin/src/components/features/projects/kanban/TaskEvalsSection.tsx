@@ -1,16 +1,15 @@
-import { LiveEvalDeclaration } from './LiveEvalDeclaration'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { TASK_EVAL_LIMIT, taskEvalPercent, type EditTaskEvalsBody, type LiveVerificationEval, type TaskEvalsRecord } from '@nessie/schemas'
+import { TASK_EVAL_LIMIT, taskEvalPercent, type EditTaskEvalsBody, type TaskEvalsRecord } from '@nessie/schemas'
 import { useEditTaskEvals, useTaskEvals } from '../../../../facades/tasks/evals'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { useAutosave } from '../../../../hooks/useAutosave'
 import { draftKey, useDraft } from '../../../../hooks/useDraft'
-import { Notice } from '../../../primitives/Notice'
 import { SectionLabel } from '../../../primitives/SectionLabel'
-import { Skeleton } from '../../../primitives/Skeleton'
 import { Input } from '../../../shared/FormControls'
+import { QueryState } from '../../../shared/QueryState'
 import { SaveStatus } from '../../../shared/SaveStatus'
+import { LiveEvalDeclaration, liveEvalFor, type EvalDeclarationDraft } from './LiveEvalDeclaration'
 import { evalLinksReady, type EvalLinkDraft } from './TaskEvalLinks'
 import { TaskEvalRow, type EvalText } from './TaskEvalRow'
 import { useTaskEvalsSiteAgent } from './useTaskEvalsSiteAgent'
@@ -21,7 +20,7 @@ type Props = { canEdit: boolean; projectId: string | null; taskId: string }
 export const TaskEvalsSection = (props: Props) => <EvalsEditor key={props.taskId} {...props} />
 
 /** One write, named so a later write of the same thing replaces it in the queue. */
-type EvalWrite = () => Promise<unknown>
+type EvalWrite = 'add' | (() => Promise<unknown>)
 
 /** The stored text a typed field stands for: `<evalId>:<field>`. */
 const storedText = (data: TaskEvalsRecord | undefined, key: string): string | undefined => {
@@ -42,7 +41,28 @@ const EvalsEditor = ({ canEdit, projectId, taskId }: Props) => {
   const root = useRef<HTMLElement>(null)
   const query = useTaskEvals(taskId)
   const update = useEditTaskEvals()
+  const data = query.data
+  const edit = (change: EditTaskEvalsBody) => update.mutateAsync({ taskId, projectId, change })
   const creation = useDraft<{ title?: string }>(draftKey('task-evals', taskId), { initial: {} })
+  const [declaration, setDeclaration] = useState<EvalDeclarationDraft>({ method: '' })
+  const [adding, setAdding] = useState(false)
+  const [refusedAdd, setRefusedAdd] = useState(false)
+  const newTitle = creation.draft.title ?? ''
+  const liveEval = liveEvalFor(declaration)
+  const canAdd = canEdit && liveEval !== null && Boolean(newTitle.trim()) && !!data && data.evals.length < TASK_EVAL_LIMIT
+  // Retry reads the current form, including corrections made after a refusal.
+  const submitNew = async () => {
+    if (!canAdd) return false
+    setAdding(true)
+    try {
+      await edit({ action: 'add', title: newTitle.trim(), liveVerification: liveEval ?? undefined })
+      creation.setDraft({})
+      setDeclaration({ method: '' })
+      return true
+    } finally {
+      setAdding(false)
+    }
+  }
   const [typed, setTyped] = useState<Record<string, string>>({})
   // A tick shows at once and holds until the stored eval says the same.
   const [ticks, setTicks] = useState<Record<string, boolean>>({})
@@ -56,16 +76,16 @@ const EvalsEditor = ({ canEdit, projectId, taskId }: Props) => {
   const writes = useAutosave<Record<string, EvalWrite>>(async (patch, saved) => {
     let sent = false
     for (const [key, write] of Object.entries(patch)) {
-      if (await write() !== false) sent = true
+      if (await (write === 'add' ? submitNew() : write()) !== false) sent = true
       saved(key)
     }
     return sent ? undefined : false
-  }, (_patch, cause) => {
+  }, (patch, cause) => {
+    setRefusedAdd(patch.add === 'add')
     setTicks({})
     setError(formErrorMessage(cause, t('evals.saveError')))
   })
   const { flush, save, saveAfterRest } = writes
-  const data = query.data
 
   useEffect(() => {
     setTyped((current) => {
@@ -87,18 +107,10 @@ const EvalsEditor = ({ canEdit, projectId, taskId }: Props) => {
     })
   }, [data])
 
-  const edit = (change: EditTaskEvalsBody) => update.mutateAsync({ taskId, projectId, change })
   const act = (key: string, write: EvalWrite) => {
     setError(null)
     save({ [key]: write })
   }
-  const newTitle = creation.draft.title ?? ''
-  const [liveEval, setLiveEval] = useState<LiveVerificationEval | null | undefined>(undefined)
-  const add = (title: string, liveVerification?: LiveVerificationEval) => act(`add:${title}`, async () => {
-    await edit({ action: 'add', title, liveVerification })
-    setLiveEval(undefined)
-    creation.setDraft((draft) => draft.title?.trim() === title ? {} : draft)
-  })
   const check = (evalId: string, checked: boolean) => {
     setTicks((current) => ({ ...current, [evalId]: checked }))
     act(`check:${evalId}`, () => edit({ action: 'update', evalId, checked }))
@@ -106,16 +118,16 @@ const EvalsEditor = ({ canEdit, projectId, taskId }: Props) => {
 
   useTaskEvalsSiteAgent(root, {
     canEdit, evals: data?.evals ?? [],
-    check, add: (title) => add(title),
+    check, add: (title) => act(`add:${title}`, () => edit({ action: 'add', title })),
   })
 
-  if (query.isLoading) return <Skeleton label={t('evals.loading')} variant="list" />
-  if (query.isError) return <Notice tone="danger">{t('evals.loadError')}</Notice>
+  if (query.isLoading || query.isError) return <QueryState className="py-2" query={query}
+    loadingLabel={t('evals.loading')} errorLabel={t('evals.loadError')}>{() => null}</QueryState>
   if (!data) return null
   // A reader of a ticket with no evals has nothing to learn here.
   if (!canEdit && data.evals.length === 0) return null
   const busy = writes.state === 'saving'
-  const canAdd = liveEval !== null && Boolean(newTitle.trim()) && data.evals.length < TASK_EVAL_LIMIT
+  const submit = () => { if (canAdd && !busy) act('add', 'add') }
   const shown = data.evals.map((entry) => ({ ...entry, checked: ticks[entry.id] ?? entry.checked }))
   const progress = shown.length
     ? { total: shown.length, checked: shown.filter((entry) => entry.checked).length } : null
@@ -184,8 +196,8 @@ const EvalsEditor = ({ canEdit, projectId, taskId }: Props) => {
           ))}
         </ul>
       )}
-      {canEdit ? (
-        // Inside the ticket's own form, so Enter is caught here rather than submitting it.
+      {canEdit ? <fieldset className="grid min-w-0 gap-2" disabled={adding}>
+        {/* Enter adds an eval without submitting the surrounding ticket form. */}
         <div className="flex min-w-0 gap-2">
           <Input
             aria-label={t('evals.newEval')}
@@ -196,19 +208,20 @@ const EvalsEditor = ({ canEdit, projectId, taskId }: Props) => {
             onKeyDown={(event) => {
               if (event.key !== 'Enter') return
               event.preventDefault()
-              if (canAdd) add(newTitle.trim(), liveEval ?? undefined)
+              submit()
             }}
             placeholder={t('evals.newEvalPlaceholder')}
             value={newTitle}
           />
           <button className="admin-button admin-button-secondary admin-button-compact shrink-0"
-            data-task-eval-add disabled={!canAdd} onClick={() => add(newTitle.trim(), liveEval ?? undefined)} type="button">
+            data-task-eval-add disabled={!canAdd || busy} onClick={submit} type="button">
             {t('evals.add')}
           </button>
         </div>
-      ) : null}
-      {canEdit ? <LiveEvalDeclaration key={data.evals.length} onChange={setLiveEval} /> : null}
-      {canEdit ? <SaveStatus error={error} onRetry={writes.retry} state={writes.state} /> : null}
+        <LiveEvalDeclaration draft={declaration} onChange={setDeclaration} />
+      </fieldset> : null}
+      {canEdit ? <SaveStatus error={error} onRetry={refusedAdd && !canAdd ? undefined : writes.retry}
+        state={writes.state} /> : null}
     </section>
   )
 }

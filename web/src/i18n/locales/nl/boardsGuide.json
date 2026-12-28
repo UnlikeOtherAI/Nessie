@@ -160,7 +160,8 @@
     ],
     "after": [
       "Controles verplaatsen nooit een ticket: je kunt een ticket naar Klaar verplaatsen terwijl de controles nog niet zijn afgevinkt. Een documentlink kiezen opent het document in Documenten, waar een bestand kan worden gedownload; een link geeft niemand toegang tot een document dat hij of zij daarvoor niet kon openen.",
-      "Een workflow is strenger. Hij kan een ticket niet naar Klaar verplaatsen zolang een Eval niet is aangevinkt, tenzij dat in de workflow met een reden is toegestaan; die reden wordt op het ticket geplaatst. Evals die de live site controleren, houden het ticket voor iedereen uit Klaar totdat ze slagen. <live>Live verificatie</live> legt uit hoe je ze instelt."
+      "Een workflow is strenger. Hij kan een ticket niet naar Klaar verplaatsen zolang een Eval niet is aangevinkt, tenzij dat in de workflow met een reden is toegestaan; die reden wordt op het ticket geplaatst. Evals die de live site controleren, houden het ticket voor iedereen uit Klaar totdat ze slagen. <live>Live verificatie</live> legt uit hoe je ze instelt.",
+      "Als de controles niet laden, kies je Opnieuw proberen. Als het toevoegen van een controle op het web mislukt, kun je de titel of methode wijzigen voordat je het opnieuw probeert."
     ]
   },
   "finish": {

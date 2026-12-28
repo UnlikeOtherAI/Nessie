@@ -160,7 +160,8 @@
     ],
     "after": [
       "Az ellenőrzések soha nem mozgatnak jegyet: a jegy áthelyezhető a Kész oszlopba úgy is, hogy az ellenőrzések még nincsenek kipipálva. A dokumentumlinkre kattintva a dokumentum a Dokumentumokban nyílik meg, ahol a fájl letölthető; a link nem ad hozzáférést olyan dokumentumhoz, amelyet korábban sem nyithatott meg.",
-      "A munkafolyamat szigorúbb. Nem mozgathat jegyet a Kész oszlopba, amíg valamelyik Értékelés nincs bejelölve, kivéve ha ezt a munkafolyamatban indokkal engedélyezték, és az indok a jegyen megjelenik. Az élő oldalt ellenőrző értékelések mindenki számára kizárják a jegyet a Kész oszlopból, amíg meg nem felelnek. Az <live>Élő ellenőrzés</live> leírja, hogyan állítsa be őket."
+      "A munkafolyamat szigorúbb. Nem mozgathat jegyet a Kész oszlopba, amíg valamelyik Értékelés nincs bejelölve, kivéve ha ezt a munkafolyamatban indokkal engedélyezték, és az indok a jegyen megjelenik. Az élő oldalt ellenőrző értékelések mindenki számára kizárják a jegyet a Kész oszlopból, amíg meg nem felelnek. Az <live>Élő ellenőrzés</live> leírja, hogyan állítsa be őket.",
+      "Ha az ellenőrzések nem töltődnek be, válassza az Újra lehetőséget. Ha a webes felületen nem sikerül hozzáadni egy ellenőrzést, újrapróbálkozás előtt módosíthatja a címét vagy a módszerét."
     ]
   },
   "finish": {

@@ -160,7 +160,8 @@
     ],
     "after": [
       "As verificações nunca movem um ticket: pode mover um ticket para Concluído com verificações ainda por assinalar. Escolher uma ligação a um documento abre-o em Documentos, onde um ficheiro pode ser transferido; uma ligação não dá acesso a um documento que a pessoa não podia abrir antes.",
-      "Um fluxo de trabalho é mais rigoroso. Não pode mover um ticket para Concluído enquanto uma avaliação estiver desmarcada, a não ser que isso tenha sido permitido no fluxo de trabalho com um motivo, que é publicado no ticket. As avaliações que verificam o site em produção impedem o ticket de ficar em Concluído, para todos, até passarem. <live>A verificação em produção</live> explica como as configurar."
+      "Um fluxo de trabalho é mais rigoroso. Não pode mover um ticket para Concluído enquanto uma avaliação estiver desmarcada, a não ser que isso tenha sido permitido no fluxo de trabalho com um motivo, que é publicado no ticket. As avaliações que verificam o site em produção impedem o ticket de ficar em Concluído, para todos, até passarem. <live>A verificação em produção</live> explica como as configurar.",
+      "Se as verificações não carregarem, escolha Tentar novamente. Na Web, se não conseguir adicionar uma verificação, pode alterar o título ou o método antes de tentar novamente."
     ]
   },
   "finish": {

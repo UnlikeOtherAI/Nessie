@@ -160,7 +160,8 @@
     ],
     "after": [
       "Kontroly nikdy nepresúvajú tiket: môžete ho presunúť do Hotovo, aj keď kontroly nie sú odškrtnuté. Výber odkazu na dokument ho otvorí v Dokumentoch, kde sa dá súbor stiahnuť; odkaz nedá nikomu prístup k dokumentu, ktorý predtým neotvoril.",
-      "Pracovný postup je prísnejší. Nemôže presunúť tiket do Hotovo, kým je hodnotenie nezaškrtnuté, pokiaľ to pracovný postup nepovoľuje s dôvodom, ktorý sa zverejní na tikete. Hodnotenia, ktoré kontrolujú živú stránku, držia tiket mimo Hotovo pre všetkých, kým neprejdú. <live>Overenie v nasadenom prostredí</live> vysvetľuje, ako ich nastaviť."
+      "Pracovný postup je prísnejší. Nemôže presunúť tiket do Hotovo, kým je hodnotenie nezaškrtnuté, pokiaľ to pracovný postup nepovoľuje s dôvodom, ktorý sa zverejní na tikete. Hodnotenia, ktoré kontrolujú živú stránku, držia tiket mimo Hotovo pre všetkých, kým neprejdú. <live>Overenie v nasadenom prostredí</live> vysvetľuje, ako ich nastaviť.",
+      "Ak sa kontroly nenačítajú, vyberte možnosť Skúsiť znova. Ak sa na webe nepodarí pridať kontrolu, pred ďalším pokusom môžete zmeniť jej názov alebo metódu."
     ]
   },
   "finish": {
