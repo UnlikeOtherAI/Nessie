@@ -182,7 +182,7 @@
     "after": [
       "To decide about one finding, open it and choose <strong>Create ticket</strong> or <strong>Ignore</strong>. Once it has a ticket, the button opens that ticket.",
       "To bring back an ignored finding, tick it under <strong>Ignored</strong> and choose <strong>Stop ignoring</strong>.",
-      "A finding keeps one ticket. When a later review finds the same thing again, it shows that ticket and does not make another. The list shows how the work stands: <strong>To do</strong>, <strong>In progress</strong> or <strong>Fixed, not rechecked</strong>."
+      "A finding keeps one ticket while that ticket is open: a later review that finds the same thing shows it and does not make another. Once the ticket is closed, a review that still finds the problem puts it back under <strong>To decide</strong>. The list shows how the work stands: <strong>To do</strong>, <strong>In progress</strong> or <strong>Fixed, not rechecked</strong>."
     ],
     "figure": {
       "alt": "The Create 35 tickets window: seven High, 21 Medium and seven Low findings, sorted into one epic for each severity, and the board they go to.",
@@ -267,7 +267,7 @@
       "Everybody who can open an ordinary project sees its architecture review. Starting one, deciding about findings and changing the repository need permission to change the project.",
       "Stripe keeps the photos from the identity check. Nessie is told only the result: your verified name and the date.",
       "Security projects belong to the selected team. Your verified identity and the signed agreement apply to the whole organization.",
-      "A program connected to Nessie can do the same work: the MCP section <strong>code-reviews</strong> starts reviews, reads and groups findings, ignores them and creates the tickets."
+      "You can also ask your assistant in chat to start a review, tell you what the review found or create the tickets. A program connected to Nessie can do the same through the MCP section <strong>code-reviews</strong>."
     ]
   }
 }

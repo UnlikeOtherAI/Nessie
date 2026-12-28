@@ -182,7 +182,7 @@
     "after": [
       "Za odluku o jednom nalazu otvorite ga i odaberite <strong>Stvori tiket</strong> ili <strong>Zanemari</strong>. Kad ima tiket, gumb otvara taj tiket.",
       "Da vratite zanemareni nalaz, označite ga pod <strong>Zanemareni</strong> i odaberite <strong>Prestani zanemarivati</strong>.",
-      "Nalaz zadržava jedan tiket. Kad kasniji pregled ponovno pronađe isto, prikazuje taj tiket i ne stvara novi. Popis pokazuje stanje posla: <strong>Za napraviti</strong>, <strong>U tijeku</strong> ili <strong>Popravljeno, nije ponovno provjereno</strong>."
+      "Nalaz zadržava jedan tiket dok je taj tiket otvoren: kasniji pregled koji pronađe isto prikazuje taj tiket i ne stvara novi. Kad je tiket završen, pregled koji i dalje pronalazi problem vraća ga pod <strong>Za odluku</strong>. Popis pokazuje stanje posla: <strong>Za napraviti</strong>, <strong>U tijeku</strong> ili <strong>Popravljeno, nije ponovno provjereno</strong>."
     ],
     "figure": {
       "alt": "Prozor Stvori 35 tiketa: sedam Visokih, 21 Srednji i sedam Niskih nalaza, razvrstanih u jedan epic za svaku ozbiljnost, te ploča na koju idu.",
@@ -267,7 +267,7 @@
       "Svatko tko može otvoriti običan projekt vidi njegov pregled arhitekture. Pokretanje pregleda, odlučivanje o nalazima i mijenjanje repozitorija zahtijevaju dopuštenje za izmjenu projekta.",
       "Stripe čuva fotografije iz provjere identiteta. Nessie dobiva samo rezultat: vaše potvrđeno ime i datum.",
       "Sigurnosni projekti pripadaju odabranom timu. Vaš potvrđeni identitet i potpisani ugovor vrijede za cijelu organizaciju.",
-      "Program povezan s Nessiejem može obaviti isti posao: odjeljak MCP <strong>code-reviews</strong> pokreće preglede, čita i grupira nalaze, zanemaruje ih i stvara tikete."
+      "U razgovoru možete i asistenta zamoliti da pokrene pregled, kaže što je pronašao ili napravi tikete. Program povezan s Nessiejem može obaviti isto preko odjeljka MCP <strong>code-reviews</strong>."
     ]
   }
 }

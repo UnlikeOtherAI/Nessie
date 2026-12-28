@@ -182,7 +182,7 @@
     "after": [
       "Para decidir sobre uma conclusão, abra-a e escolha <strong>Criar tarefa</strong> ou <strong>Ignorar</strong>. Quando tiver uma tarefa, o botão abre essa tarefa.",
       "Para recuperar uma conclusão ignorada, marque-a em <strong>Ignoradas</strong> e escolha <strong>Deixar de ignorar</strong>.",
-      "Uma conclusão mantém uma tarefa. Quando uma revisão posterior encontra o mesmo problema, mostra essa tarefa e não cria outra. A lista mostra o estado do trabalho: <strong>A fazer</strong>, <strong>Em curso</strong> ou <strong>Corrigido, sem nova verificação</strong>."
+      "Uma conclusão mantém uma tarefa enquanto esta estiver aberta: uma revisão posterior que encontre o mesmo mostra essa tarefa e não cria outra. Quando a tarefa estiver terminada, uma revisão que ainda encontre o problema volta a pôr a conclusão em <strong>Por decidir</strong>. A lista mostra o estado do trabalho: <strong>A fazer</strong>, <strong>Em curso</strong> ou <strong>Corrigido, sem nova verificação</strong>."
     ],
     "figure": {
       "alt": "A janela Criar 35 tarefas: sete conclusões Altas, 21 Médias e sete Baixas, ordenadas num épico por gravidade, e o quadro para onde vão.",
@@ -267,7 +267,7 @@
       "Qualquer pessoa que possa abrir um projeto comum vê a revisão de arquitetura dele. Iniciar uma, decidir sobre conclusões e alterar o repositório exigem permissão para alterar o projeto.",
       "A Stripe guarda as fotografias da verificação de identidade. Ao Nessie é comunicado apenas o resultado: o seu nome verificado e a data.",
       "Os projetos de segurança pertencem à equipa selecionada. A sua identidade verificada e o acordo assinado aplicam-se a toda a organização.",
-      "Um programa ligado à Nessie pode fazer o mesmo trabalho: a secção MCP <strong>code-reviews</strong> inicia revisões, lê e agrupa conclusões, ignora-as e cria as tarefas."
+      "Também pode pedir ao seu assistente, no chat, para iniciar uma revisão, dizer o que encontrou ou criar as tarefas. Um programa ligado à Nessie pode fazer o mesmo através da secção MCP <strong>code-reviews</strong>."
     ]
   }
 }

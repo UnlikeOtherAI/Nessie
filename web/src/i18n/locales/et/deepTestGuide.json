@@ -182,7 +182,7 @@
     "after": [
       "Ühe leiu üle otsustamiseks ava see ja vali <strong>Loo pilet</strong> või <strong>Ignoreeri</strong>. Kui sellel on pilet, avab nupp selle pileti.",
       "Ignoreeritud leiu tagasitoomiseks märgi see jaotises <strong>Ignoreeritud</strong> ja vali <strong>Lõpeta ignoreerimine</strong>.",
-      "Leiul on üks pilet. Kui hilisem ülevaatus leiab sama asja uuesti, näitab see sama piletit ega loo uut. Nimekiri näitab töö seisu: <strong>Teha</strong>, <strong>Töös</strong> või <strong>Parandatud, pole uuesti kontrollitud</strong>."
+      "Leiul on üks pilet seni, kuni see on lahti: kui hilisem ülevaatus leiab sama asja uuesti, näitab see sama piletit ega loo uut. Kui pilet on lõpetatud ja ülevaatus leiab probleemi endiselt, paneb see leiu tagasi jaotisse <strong>Otsustada</strong>. Nimekiri näitab töö seisu: <strong>Teha</strong>, <strong>Töös</strong> või <strong>Parandatud, pole uuesti kontrollitud</strong>."
     ],
     "figure": {
       "alt": "Aken Loo 35 piletit: seitse kõrget, 21 keskmist ja seitse madalat leidu, mis on tähtsuse järgi sorteeritud ühte epici kaupa, ning tahvel, kuhu need lähevad.",
@@ -267,7 +267,7 @@
       "Igaüks, kes saab tavalise projekti avada, näeb selle arhitektuuri ülevaatust. Selle alustamine, leidude üle otsustamine ja repositooriumi muutmine nõuavad luba projekti muuta.",
       "Stripe hoiab isikukontrolli fotosid. Nessie saab teada ainult tulemuse: sinu kinnitatud nime ja kuupäeva.",
       "Turvaprojektid kuuluvad valitud meeskonnale. Sinu kinnitatud isik ja allkirjastatud leping kehtivad kogu organisatsioonile.",
-      "Nessiega ühendatud programm saab teha sama töö: MCP jaotis <strong>code-reviews</strong> alustab ülevaatusi, loeb ja grupeerib leide, ignoreerib neid ja loob piletid."
+      "Võid ka vestluses paluda oma assistendilt alustada ülevaatust, öelda, mida ta leidis, või luua piletid. Nessiega ühendatud programm saab sama teha MCP jaotise <strong>code-reviews</strong> kaudu."
     ]
   }
 }

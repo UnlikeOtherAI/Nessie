@@ -182,7 +182,7 @@
     "after": [
       "Chun cinneadh a dhéanamh faoi thoradh amháin, oscail é agus roghnaigh <strong>Cruthaigh ticéad</strong> nó <strong>Déan neamhaird de</strong>. Nuair a bhíonn ticéad aige, osclaíonn an cnaipe an ticéad sin.",
       "Chun toradh a ndearnadh neamhaird de a thabhairt ar ais, cuir tic leis faoi <strong>Neamhaird déanta</strong> agus roghnaigh <strong>Stop neamhaird a dhéanamh de</strong>.",
-      "Coinníonn toradh ticéad amháin. Nuair a aimsíonn athbhreithniú níos déanaí an rud céanna arís, taispeánann sé an ticéad sin agus ní dhéanann sé ceann eile. Taispeánann an liosta cén chaoi a bhfuil an obair: <strong>Le déanamh</strong>, <strong>Ar siúl</strong> nó <strong>Socraithe, gan athseiceáil</strong>."
+      "Coinníonn toradh ticéad amháin fad a bhíonn an ticéad sin oscailte: nuair a aimsíonn athbhreithniú níos déanaí an rud céanna, taispeánann sé an ticéad sin agus ní dhéanann sé ceann eile. Nuair a bhíonn an ticéad críochnaithe, cuireann athbhreithniú a fhaigheann an fhadhb fós ar ais faoi <strong>Le cinneadh</strong>. Taispeánann an liosta cén chaoi a bhfuil an obair: <strong>Le déanamh</strong>, <strong>Ar siúl</strong> nó <strong>Socraithe, gan athseiceáil</strong>."
     ],
     "figure": {
       "alt": "An fhuinneog Cruthaigh 35 ticéad: seacht dtoradh Ard, 21 Meánach agus seacht Íseal, sórtáilte i ngach tromchúise ina heipic amháin, agus an clár a dtéann siad chuige.",
@@ -267,7 +267,7 @@
       "Feiceann gach duine a bhfuil cead aige tionscadal coitianta a oscailt a athbhreithniú ailtireachta. Athbhreithniú a thosú, cinneadh a dhéanamh faoi thorthaí agus an stór a athrú teastaíonn cead an tionscadal a athrú.",
       "Coinníonn Stripe na grianghraif ón seiceáil aitheantais. Insítear do Nessie an toradh amháin: d’ainm fíoraithe agus an dáta.",
       "Baineann tionscadail slándála leis an bhfoireann roghnaithe. Baineann d’aitheantas fíoraithe agus an comhaontú sínithe leis an eagraíocht ar fad.",
-      "Is féidir le clár atá nasctha le Nessie an obair chéanna a dhéanamh: tosaíonn an rannán MCP <strong>code-reviews</strong> athbhreithnithe, léann sé agus grúpálann torthaí, cuireann neamhaird orthu agus cruthaíonn na ticéid."
+      "Is féidir leat freisin do chúntóir sa chomhrá a iarraidh athbhreithniú a thosú, a rá cad a fuair sé, nó na ticéid a chruthú. Is féidir le clár atá nasctha le Nessie an obair chéanna a dhéanamh tríd an rannán MCP <strong>code-reviews</strong>."
     ]
   }
 }

@@ -182,7 +182,7 @@
     "after": [
       "Norėdami nuspręsti dėl vienos išvados, ją atverkite ir pasirinkite <strong>Kurti užduotį</strong> arba <strong>Ignoruoti</strong>. Kai išvada turi užduotį, mygtukas atveria tą užduotį.",
       "Norėdami grąžinti ignoruotą išvadą, ją pažymėkite skiltyje <strong>Ignoruojami</strong> ir pasirinkite <strong>Nebeignoruoti</strong>.",
-      "Išvada išlaiko vieną užduotį. Kai vėlesnė peržiūra randa tą patį dalyką, ji parodo tą užduotį ir nekuria kitos. Sąraše matyti, kaip sekasi darbas: <strong>Atlikti</strong>, <strong>Vykdoma</strong> arba <strong>Ištaisyta, nepatikrinta</strong>."
+      "Išvada išlaiko vieną užduotį, kol ta užduotis atvira: vėlesnė peržiūra, randanti tą patį, parodo tą užduotį ir nekuria kitos. Kai užduotis baigta, peržiūra, vis dar randanti problemą, grąžina ją į <strong>Reikia spręsti</strong>. Sąraše matyti, kaip sekasi darbas: <strong>Atlikti</strong>, <strong>Vykdoma</strong> arba <strong>Ištaisyta, nepatikrinta</strong>."
     ],
     "figure": {
       "alt": "Langas „Sukurti 35 užduotis“: septynios Aukštos, 21 Vidutinė ir septynios Žemos išvados, surūšiuotos po vieną epiką kiekvienam rimtumui, ir lenta, į kurią jos eina.",
@@ -267,7 +267,7 @@
       "Kiekvienas, galintis atverti įprastą projektą, mato jo architektūros peržiūrą. Peržiūros pradėjimui, išvadų sprendimui ir saugyklos keitimui reikia leidimo keisti projektą.",
       "Stripe saugo tapatybės patikros nuotraukas. Nessie pranešama tik rezultatas: jūsų patvirtintas vardas ir data.",
       "Saugumo projektai priklauso pasirinktai komandai. Jūsų patvirtinta tapatybė ir pasirašyta sutartis galioja visai organizacijai.",
-      "Programa, prijungta prie Nessie, gali atlikti tą patį darbą: MCP skiltis <strong>code-reviews</strong> pradeda peržiūras, skaito ir grupuoja išvadas, jas ignoruoja ir kuria užduotis."
+      "Pokalbyje savo asistentą taip pat galite paprašyti pradėti peržiūrą, nurodyti, ką rado peržiūra, arba sukurti užduotis. Programa, prijungta prie Nessie, gali atlikti tą patį per MCP skiltį <strong>code-reviews</strong>."
     ]
   }
 }

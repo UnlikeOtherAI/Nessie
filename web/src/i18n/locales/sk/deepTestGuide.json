@@ -182,7 +182,7 @@
     "after": [
       "Pri rozhodnutí o jednom náleze ho otvorte a vyberte <strong>Vytvoriť úlohu</strong> alebo <strong>Ignorovať</strong>. Keď už má úlohu, tlačidlo otvára túto úlohu.",
       "Ak chcete vrátiť ignorovaný nález, označte ho v časti <strong>Ignorované</strong> a vyberte <strong>Prestať ignorovať</strong>.",
-      "Nález si zachová jednu úlohu. Keď ďalšia kontrola nájde to isté, ukáže túto úlohu a nevytvorí ďalšiu. Zoznam ukazuje stav práce: <strong>Treba urobiť</strong>, <strong>Prebieha</strong> alebo <strong>Opravené, neoverené</strong>."
+      "Nález si zachová jednu úlohu, kým je táto úloha otvorená: ak ďalšia kontrola nájde to isté, ukáže túto úlohu a nevytvorí ďalšiu. Keď je úloha ukončená, kontrola, ktorá problém stále nájde, vráti nález pod <strong>Na rozhodnutie</strong>. Zoznam ukazuje stav práce: <strong>Treba urobiť</strong>, <strong>Prebieha</strong> alebo <strong>Opravené, neoverené</strong>."
     ],
     "figure": {
       "alt": "Okno Vytvoriť 35 úloh: sedem nálezov High, 21 Medium a sedem Low, zoradených do jedného epiku pre každú závažnosť, a nástenka, kam smerujú.",
@@ -267,7 +267,7 @@
       "Každý, kto môže otvoriť bežný projekt, vidí jeho kontrolu architektúry. Spustenie kontroly, rozhodovanie o nálezoch a zmena repozitára vyžadujú oprávnenie meniť projekt.",
       "Stripe si ponecháva fotografie z overenia totožnosti. Nessie dostane len výsledok: vaše overené meno a dátum.",
       "Bezpečnostné projekty patria k vybranému tímu. Vaša overená totožnosť a podpísaná dohoda platia pre celú organizáciu.",
-      "Program pripojený k Nessie dokáže robiť to isté: sekcia MCP <strong>code-reviews</strong> spúšťa kontroly, číta a zoskupuje nálezy, ignoruje ich a vytvára úlohy."
+      "Svojmu asistentovi v chate môžete tiež zadať, aby spustil kontrolu, povedal, čo kontrola našla, alebo vytvoril úlohy. Program pripojený k Nessie môže urobiť to isté cez sekciu MCP <strong>code-reviews</strong>."
     ]
   }
 }

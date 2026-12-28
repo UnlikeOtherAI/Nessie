@@ -182,7 +182,7 @@
     "after": [
       "Lai izlemtu par vienu atradumu, atveriet to un izvēlieties <strong>Izveidot uzdevumu</strong> vai <strong>Ignorēt</strong>. Kad tam ir uzdevums, poga atver šo uzdevumu.",
       "Lai atgrieztu ignorētu atradumu, atzīmējiet to sadaļā <strong>Ignorētie</strong> un izvēlieties <strong>Pārtraukt ignorēšanu</strong>.",
-      "Atradumam paliek viens uzdevums. Kad vēlāks pārskats atrod to pašu, tas rāda šo uzdevumu un neveido citu. Sarakstā redzams darba stāvoklis: <strong>Jādara</strong>, <strong>Procesā</strong> vai <strong>Labots, nav pārbaudīts</strong>."
+      "Atradumam paliek viens uzdevums, kamēr uzdevums ir atvērts: vēlāks pārskats, kas atrod to pašu, rāda šo uzdevumu un neveido citu. Kad uzdevums ir pabeigts, pārskats, kas joprojām atrod problēmu, atgriež to sadaļā <strong>Lemjami</strong>. Sarakstā redzams darba stāvoklis: <strong>Jādara</strong>, <strong>Procesā</strong> vai <strong>Labots, nav pārbaudīts</strong>."
     ],
     "figure": {
       "alt": "Logs “Izveidot 35 uzdevumus”: septiņi augsta, 21 vidēja un septiņi zema līmeņa atradumi, sakārtoti pa vienam epikam katrai nopietnības pakāpei, un dēlis, uz kuru tie nonāk.",
@@ -267,7 +267,7 @@
       "Ikviens, kas var atvērt parastu projektu, redz tā arhitektūras pārskatu. Pārskata sākšanai, atradumu lemšanai un repozitorija maiņai vajadzīga atļauja mainīt projektu.",
       "Stripe glabā fotogrāfijas no identitātes pārbaudes. Nessie tiek paziņots tikai rezultāts: jūsu pārbaudītais vārds un datums.",
       "Drošības projekti pieder izvēlētajai komandai. Jūsu pārbaudītā identitāte un parakstītais līgums attiecas uz visu organizāciju.",
-      "Programma, kas pieslēgta Nessie, var veikt to pašu darbu: MCP sadaļa <strong>code-reviews</strong> sāk pārskatus, nolasa un grupē atradumus, tos ignorē un izveido uzdevumus."
+      "Sarunā savam asistentam varat arī likt sākt pārskatu, pateikt, ko tas atradis, vai izveidot uzdevumus. Programma, kas pieslēgta Nessie, var veikt to pašu darbu MCP sadaļā <strong>code-reviews</strong>."
     ]
   }
 }

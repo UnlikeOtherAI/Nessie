@@ -182,7 +182,7 @@
     "after": [
       "Pentru a decide despre o constatare, deschideți-o și alegeți <strong>Creați tichet</strong> sau <strong>Ignoră</strong>. Odată ce are un tichet, butonul deschide acel tichet.",
       "Pentru a aduce înapoi o constatare ignorată, bifați-o sub <strong>Ignorate</strong> și alegeți <strong>Nu mai ignora</strong>.",
-      "O constatare păstrează un singur tichet. Când o revizuire ulterioară găsește din nou același lucru, arată acel tichet și nu creează altul. Lista arată cum stă lucrul: <strong>De făcut</strong>, <strong>În lucru</strong> sau <strong>Remediată, nerevizuită încă</strong>."
+      "O constatare păstrează un singur tichet cât timp acesta este deschis: o revizuire ulterioară care găsește același lucru arată acel tichet și nu creează altul. Odată ce tichetul este finalizat, o revizuire care mai găsește problema o pune din nou sub <strong>De decis</strong>. Lista arată cum stă lucrul: <strong>De făcut</strong>, <strong>În lucru</strong> sau <strong>Remediată, nerevizuită încă</strong>."
     ],
     "figure": {
       "alt": "Fereastra Creați 35 de tichete: șapte constatări Ridicate, 21 Medii și șapte Scăzute, sortate într-un epic pentru fiecare severitate, și tabla la care merg.",
@@ -267,7 +267,7 @@
       "Oricine poate deschide un proiect obișnuit îi vede revizuirea arhitecturii. Pornirea uneia, decizia asupra constatărilor și modificarea depozitului cer permisiunea de a modifica proiectul.",
       "Stripe păstrează fotografiile din verificarea identității. Nessie primește doar rezultatul: numele dvs. verificat și data.",
       "Proiectele de securitate aparțin echipei selectate. Identitatea dvs. verificată și acordul semnat se aplică întregii organizații.",
-      "Un program conectat la Nessie poate face aceeași muncă: secțiunea MCP <strong>code-reviews</strong> pornește revizuiri, citește și grupează constatările, le ignoră și creează tichetele."
+      "Poți, de asemenea, să îi ceri asistentului tău din chat să pornească o revizuire, să spună ce a găsit sau să creeze tichetele. Un program conectat la Nessie poate face același lucru prin secțiunea MCP <strong>code-reviews</strong>."
     ]
   }
 }

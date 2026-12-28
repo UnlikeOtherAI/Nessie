@@ -182,7 +182,7 @@
     "after": [
       "Aby zdecydować o jednym ustaleniu, otwórz je i wybierz <strong>Utwórz zadanie</strong> lub <strong>Ignoruj</strong>. Gdy ma już zadanie, przycisk otwiera to zadanie.",
       "Aby przywrócić ignorowane ustalenie, zaznacz je pod <strong>Ignorowane</strong> i wybierz <strong>Przestań ignorować</strong>.",
-      "Ustalenie ma jedno zadanie. Gdy późniejszy przegląd znowu znajdzie to samo, pokazuje to zadanie i nie tworzy nowego. Lista pokazuje, jak wygląda praca: <strong>Do zrobienia</strong>, <strong>W toku</strong> albo <strong>Naprawione, nieponownie sprawdzone</strong>."
+      "Ustalenie ma jedno zadanie, dopóki to zadanie jest otwarte: gdy późniejszy przegląd znajdzie to samo, pokazuje to zadanie i nie tworzy nowego. Gdy zadanie zostanie zakończone, przegląd, który nadal znajduje problem, przywraca ustalenie pod <strong>Do decyzji</strong>. Lista pokazuje, jak wygląda praca: <strong>Do zrobienia</strong>, <strong>W toku</strong> albo <strong>Naprawione, nieponownie sprawdzone</strong>."
     ],
     "figure": {
       "alt": "Okno Utwórz 35 zadań: siedem ustaleń Wysokich, 21 Średnich i siedem Niskich, uporządkowanych w jeden epik dla każdej ważności, oraz tablica, na którą trafią.",
@@ -267,7 +267,7 @@
       "Każdy, kto może otworzyć zwykły projekt, widzi jego przegląd architektury. Rozpoczęcie przeglądu, decydowanie o ustaleniach i zmiana repozytorium wymagają uprawnienia do zmiany projektu.",
       "Stripe przechowuje zdjęcia z weryfikacji tożsamości. Nessie dostaje tylko wynik: Twoje zweryfikowane imię i nazwisko oraz datę.",
       "Projekty bezpieczeństwa należą do wybranego zespołu. Twoja zweryfikowana tożsamość i podpisana umowa obowiązują w całej organizacji.",
-      "Program podłączony do Nessie może wykonywać tę samą pracę: sekcja MCP <strong>code-reviews</strong> uruchamia przeglądy, czyta i grupuje ustalenia, ignoruje je i tworzy zadania."
+      "Możesz też poprosić asystenta w czacie, aby uruchomił przegląd, powiedział, co znalazł, albo utworzył zadania. Program podłączony do Nessie może zrobić to samo przez sekcję MCP <strong>code-reviews</strong>."
     ]
   }
 }

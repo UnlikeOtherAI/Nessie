@@ -182,7 +182,7 @@
     "after": [
       "Pour décider d’un seul constat, ouvrez-le et choisissez <strong>Créer un ticket</strong> ou <strong>Ignorer</strong>. Une fois qu’il a un ticket, le bouton ouvre ce ticket.",
       "Pour réintégrer un constat ignoré, cochez-le sous <strong>Ignorés</strong> et choisissez <strong>Ne plus ignorer</strong>.",
-      "Un constat garde un seul ticket. Quand un examen ultérieur retrouve la même chose, il affiche ce ticket et n’en crée pas un autre. La liste indique l’avancement : <strong>À faire</strong>, <strong>En cours</strong> ou <strong>Corrigé, non revérifié</strong>."
+      "Un constat conserve un seul ticket tant que celui-ci est ouvert : un examen ultérieur qui retrouve la même chose affiche ce ticket et n’en crée pas un autre. Une fois le ticket terminé, un examen qui retrouve encore le problème le remet sous <strong>À décider</strong>. La liste indique l’avancement : <strong>À faire</strong>, <strong>En cours</strong> ou <strong>Corrigé, non revérifié</strong>."
     ],
     "figure": {
       "alt": "La fenêtre Créer 35 tickets : sept constats Élevée, 21 Moyenne et sept Faible, classés en un epic par gravité, et le tableau de destination.",
@@ -267,7 +267,7 @@
       "Toute personne qui peut ouvrir un projet ordinaire voit son examen d’architecture. Lancer un examen, décider des constats et modifier le dépôt exigent l’autorisation de modifier le projet.",
       "Stripe conserve les photos de la vérification d’identité. Nessie n’est informée que du résultat : votre nom vérifié et la date.",
       "Les projets de sécurité appartiennent à l’équipe sélectionnée. Votre identité vérifiée et l’accord signé valent pour toute l’organisation.",
-      "Un programme connecté à Nessie peut faire le même travail : la section MCP <strong>code-reviews</strong> lance des examens, lit et regroupe les constats, les ignore et crée les tickets."
+      "Vous pouvez aussi demander à votre assistant, dans le chat, de lancer un examen, de dire ce qu’il a trouvé ou de créer les tickets. Un programme connecté à Nessie peut faire la même chose via la section MCP <strong>code-reviews</strong>."
     ]
   }
 }

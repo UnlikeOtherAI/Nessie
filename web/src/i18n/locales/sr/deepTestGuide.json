@@ -182,7 +182,7 @@
     "after": [
       "Da odlučite o jednom nalazu, otvorite ga i izaberite <strong>Napravi karticu</strong> ili <strong>Ignoriši</strong>. Kada ima karticu, dugme otvara tu karticu.",
       "Da vratite ignorisan nalaz, označite ga pod <strong>Ignorisano</strong> i izaberite <strong>Prestani da ignorišeš</strong>.",
-      "Nalaz zadržava jednu karticu. Kada kasniji pregled ponovo pronađe istu stvar, prikazuje tu karticu i ne pravi novu. Lista pokazuje stanje posla: <strong>Za uraditi</strong>, <strong>U toku</strong> ili <strong>Popravljeno, nije ponovo proveravano</strong>."
+      "Nalaz zadržava jednu karticu dok je ta kartica otvorena: kada kasniji pregled ponovo pronađe istu stvar, prikazuje tu karticu i ne pravi novu. Kada je kartica završena, pregled koji i dalje pronalazi problem vraća nalaz pod <strong>Za odluku</strong>. Lista pokazuje stanje posla: <strong>Za uraditi</strong>, <strong>U toku</strong> ili <strong>Popravljeno, nije ponovo proveravano</strong>."
     ],
     "figure": {
       "alt": "Prozor Napravi 35 kartica: sedam nalaza High, 21 Medium i sedam Low, razvrstanih u po jedan epik za svaku ozbiljnost, i tabla na koju idu.",
@@ -267,7 +267,7 @@
       "Svako ko može da otvori običan projekat vidi njegov pregled arhitekture. Pokretanje pregleda, odlučivanje o nalazima i menjanje repozitorijuma traže dozvolu za izmenu projekta.",
       "Stripe čuva fotografije iz provere identiteta. Nessie dobija samo rezultat: vaše potvrđeno ime i datum.",
       "Bezbednosni projekti pripadaju izabranom timu. Vaš potvrđeni identitet i potpisani sporazum važe za celu organizaciju.",
-      "Program povezan s Nessie može da radi isto: odeljak MCP <strong>code-reviews</strong> pokreće preglede, čita i grupiše nalaze, ignoriše ih i pravi kartice."
+      "Možete i da zamolite svog asistenta u čatu da pokrene pregled, kaže šta je našao ili napravi kartice. Program povezan s Nessie može to isto da uradi preko MCP odeljka <strong>code-reviews</strong>."
     ]
   }
 }

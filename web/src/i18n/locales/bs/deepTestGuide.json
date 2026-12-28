@@ -182,7 +182,7 @@
     "after": [
       "Da odlučite o jednom nalazu, otvorite ga i izaberite <strong>Kreiraj zadatak</strong> ili <strong>Zanemari</strong>. Kada ima zadatak, dugme otvara taj zadatak.",
       "Da vratite zanemareni nalaz, označite ga pod <strong>Zanemareno</strong> i izaberite <strong>Prestani zanemarivati</strong>.",
-      "Nalaz zadržava jedan zadatak. Kada kasniji pregled ponovo pronađe istu stvar, pokazuje taj zadatak i ne pravi drugi. Lista pokazuje stanje posla: <strong>Za uraditi</strong>, <strong>U toku</strong> ili <strong>Popravljeno, nije ponovo provjereno</strong>."
+      "Nalaz zadržava isti zadatak dok je otvoren: kasniji pregled koji pronađe istu stvar prikazuje taj zadatak i ne pravi drugi. Kada je zadatak završen, pregled koji i dalje pronalazi problem vraća ga pod <strong>Za odluku</strong>. Lista pokazuje stanje posla: <strong>Za uraditi</strong>, <strong>U toku</strong> ili <strong>Popravljeno, nije ponovo provjereno</strong>."
     ],
     "figure": {
       "alt": "Prozor Kreiraj 35 zadataka: sedam nalaza visoke, 21 srednje i sedam niske ozbiljnosti, razvrstani u po jedan epic za svaku ozbiljnost, i tabla na koju idu.",
@@ -267,7 +267,7 @@
       "Svako ko može otvoriti običan projekat vidi njegov pregled arhitekture. Pokretanje pregleda, odluke o nalazima i izmjena repozitorija traže dozvolu za izmjenu projekta.",
       "Stripe čuva fotografije iz provjere identiteta. Nessie dobija samo rezultat: vaše potvrđeno ime i datum.",
       "Sigurnosni projekti pripadaju izabranom timu. Vaš potvrđeni identitet i potpisani ugovor važe za cijelu organizaciju.",
-      "Program povezan s Nessieom može obavljati isti posao: MCP sekcija <strong>code-reviews</strong> pokreće preglede, čita i grupiše nalaze, zanemaruje ih i kreira zadatke."
+      "Možete i u chatu zamoliti svog asistenta da pokrene pregled, kaže šta je pronašao ili kreira zadatke. Program povezan s Nessieom može to isto uraditi preko MCP sekcije <strong>code-reviews</strong>."
     ]
   }
 }

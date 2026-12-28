@@ -182,7 +182,7 @@
     "after": [
       "Për të vendosur për një gjetje, hape dhe zgjidh <strong>Krijo kartelë</strong> ose <strong>Injoro</strong>. Kur ka një kartelë, butoni hap atë kartelë.",
       "Për të rikthyer një gjetje të injoruar, shëno nën <strong>Të injoruara</strong> dhe zgjidh <strong>Ndalo injorimin</strong>.",
-      "Një gjetje mban një kartelë. Kur një shqyrtim i mëvonshëm gjen përsëri të njëjtën gjë, shfaq atë kartelë dhe nuk krijon një tjetër. Lista tregon gjendjen e punës: <strong>Për t'u bërë</strong>, <strong>Në punë</strong> ose <strong>E rregulluar, pa u rishqyrtuar</strong>."
+      "Një gjetje mban një kartelë, për aq kohë sa kartela është e hapur: kur një shqyrtim i mëvonshëm gjen të njëjtën gjë, shfaq atë kartelë dhe nuk krijon një tjetër. Pasi kartela të jetë e përfunduar, një shqyrtim që ende e gjen problemin e kthen gjetjen nën <strong>Për t'u vendosur</strong>. Lista tregon gjendjen e punës: <strong>Për t'u bërë</strong>, <strong>Në punë</strong> ose <strong>E rregulluar, pa u rishqyrtuar</strong>."
     ],
     "figure": {
       "alt": "Dritarja Krijo 35 kartela: shtatë gjetje High, 21 Medium dhe shtatë Low, të renditura në një epikë për çdo ashpërsi, dhe tabela ku shkojnë.",
@@ -267,7 +267,7 @@
       "Çdokush që mund të hapë një projekt të zakonshëm sheh shqyrtimin e tij të arkitekturës. Nisja e një shqyrtimi, vendosja për gjetjet dhe ndryshimi i depos kërkojnë leje për të ndryshuar projektin.",
       "Stripe i mban fotot nga kontrolli i identitetit. Nessie njoftohet vetëm për rezultatin: emrin tënd të verifikuar dhe datën.",
       "Projektet e sigurisë i përkasin ekipit të zgjedhur. Identiteti yt i verifikuar dhe marrëveshja e nënshkruar vlejnë për gjithë organizatën.",
-      "Një program i lidhur me Nessie mund të bëjë të njëjtën punë: seksioni MCP <strong>code-reviews</strong> nis shqyrtimet, lexon dhe grupon gjetjet, i injoron ato dhe krijon kartelat."
+      "Mund t'i kërkoni edhe asistentit tuaj në bisedë të nisë një shqyrtim, të thotë çfarë gjeti ose të krijojë kartelat. Një program i lidhur me Nessie mund ta bëjë të njëjtën gjë përmes seksionit MCP <strong>code-reviews</strong>."
     ]
   }
 }

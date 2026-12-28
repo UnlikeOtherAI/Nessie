@@ -182,7 +182,7 @@
     "after": [
       "Tek bir bulgu hakkında karar vermek için onu açın ve <strong>Ticket oluştur</strong> ya da <strong>Yoksay</strong>’ı seçin. Bir ticket’ı olduğunda düğme o ticket’ı açar.",
       "Yoksayılan bir bulguyu geri getirmek için onu <strong>Yoksayılanlar</strong> altında işaretleyin ve <strong>Yoksaymayı durdur</strong>’u seçin.",
-      "Bir bulgu tek bir ticket’ı korur. Daha sonraki bir inceleme aynı şeyi yeniden bulursa, o ticket’ı gösterir ve yenisini oluşturmaz. Liste işin durumunu gösterir: <strong>Yapılacak</strong>, <strong>Devam ediyor</strong> ya da <strong>Düzeltildi, yeniden kontrol edilmedi</strong>."
+      "Bir bulgu, ticket açık olduğu sürece tek bir ticket’ı korur: daha sonraki bir inceleme aynı şeyi bulursa o ticket’ı gösterir ve yenisini oluşturmaz. Ticket tamamlandıktan sonra, sorunu hâlâ bulan bir inceleme bulguyu yeniden <strong>Karar verilecekler</strong> başlığı altına koyar. Liste işin durumunu gösterir: <strong>Yapılacak</strong>, <strong>Devam ediyor</strong> ya da <strong>Düzeltildi, yeniden kontrol edilmedi</strong>."
     ],
     "figure": {
       "alt": "35 ticket oluştur penceresi: her önem derecesi için bir epik halinde sıralanmış yedi Yüksek, 21 Orta ve yedi Düşük bulgu ile bunların gideceği pano.",
@@ -267,7 +267,7 @@
       "Sıradan bir projeyi açabilen herkes o projenin mimari incelemesini görür. Bir inceleme başlatmak, bulgular hakkında karar vermek ve depoyu değiştirmek projeyi değiştirme iznini gerektirir.",
       "Stripe, kimlik kontrolündeki fotoğrafları saklar. Nessie’ye yalnızca sonuç bildirilir: doğrulanmış adınız ve tarih.",
       "Güvenlik projeleri seçili ekibe aittir. Doğrulanmış kimliğiniz ve imzalanmış sözleşme tüm kuruluş için geçerlidir.",
-      "Nessie’ye bağlı bir program aynı işi yapabilir: <strong>code-reviews</strong> MCP bölümü incelemeleri başlatır, bulguları okuyup gruplar, yoksayar ve ticket’ları oluşturur."
+      "Sohbette asistanınızdan bir inceleme başlatmasını, ne bulduğunu söylemesini veya ticket’ları oluşturmasını da isteyebilirsiniz. Nessie’ye bağlı bir program aynı işi <strong>code-reviews</strong> MCP bölümü üzerinden yapabilir."
     ]
   }
 }

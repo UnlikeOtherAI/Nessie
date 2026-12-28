@@ -182,7 +182,7 @@
     "after": [
       "För att besluta om ett enskilt fynd öppnar du det och väljer <strong>Skapa ärende</strong> eller <strong>Ignorera</strong>. När fyndet har ett ärende öppnar knappen i stället det ärendet.",
       "För att återföra ett ignorerat fynd markerar du det under <strong>Ignorerade</strong> och väljer <strong>Sluta ignorera</strong>.",
-      "Ett fynd behåller ett ärende. När en senare granskning hittar samma sak igen visar den det ärendet och skapar inget nytt. Listan visar hur arbetet står: <strong>Att göra</strong>, <strong>Pågår</strong> eller <strong>Åtgärdat, ej kontrollerat igen</strong>."
+      "Ett fynd behåller ett ärende så länge ärendet är öppet: en senare granskning som hittar samma sak visar det ärendet och skapar inget nytt. När ärendet är avslutat sätter en granskning som fortfarande hittar problemet tillbaka fyndet under <strong>Att besluta om</strong>. Listan visar hur arbetet står: <strong>Att göra</strong>, <strong>Pågår</strong> eller <strong>Åtgärdat, ej kontrollerat igen</strong>."
     ],
     "figure": {
       "alt": "Fönstret Skapa 35 ärenden: sju Höga, 21 Medel och sju Låga fynd, sorterade i ett epic för varje allvarlighetsgrad, och tavlan de går till.",
@@ -267,7 +267,7 @@
       "Alla som kan öppna ett vanligt projekt ser dess arkitekturgranskning. Att starta en, besluta om fynd och ändra förrådet kräver behörighet att ändra projektet.",
       "Stripe behåller fotona från identitetskontrollen. Nessie får bara resultatet: ditt verifierade namn och datumet.",
       "Säkerhetsprojekt hör till det valda teamet. Din verifierade identitet och det signerade avtalet gäller för hela organisationen.",
-      "Ett program kopplat till Nessie kan göra samma arbete: MCP-avsnittet <strong>code-reviews</strong> startar granskningar, läser och grupperar fynd, ignorerar dem och skapar ärendena."
+      "Du kan också be din assistent i chatten att starta en granskning, säga vad den hittade eller skapa ärendena. Ett program kopplat till Nessie kan göra samma sak via MCP-avsnittet <strong>code-reviews</strong>."
     ]
   }
 }

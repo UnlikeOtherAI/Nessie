@@ -182,7 +182,7 @@
     "after": [
       "Biex tiddeċiedi dwar sejba waħda, iftaħha u agħżel <strong>Oħloq tikketta</strong> jew <strong>Injora</strong>. Ladarba jkollha tikketta, il-buttuna tiftaħ dik it-tikketta.",
       "Biex tgħid lura sejba injorata, immarkaha taħt <strong>Injorati</strong> u agħżel <strong>Ieqaf tinjora</strong>.",
-      "Sejba żżomm tikketta waħda. Meta reviżjoni sussegwenti ssib l-istess ħaġa mill-ġdid, turi dik it-tikketta u ma toħloqx oħra. Il-lista turi x’qiegħed f’liema stadju: <strong>X’għandu jsir</strong>, <strong>Għaddej</strong> jew <strong>Iffissata, għadha mhux ikkontrollata</strong>."
+      "Sejba żżomm tikketta waħda sakemm dik it-tikketta tibqa’ miftuħa: reviżjoni sussegwenti li ssib l-istess ħaġa turi dik it-tikketta u ma toħloqx oħra. Meta t-tikketta tkun spiċċat, reviżjoni li għadha ssib il-problema terġa’ tpoġġiha taħt <strong>Biex tiddeċiedi</strong>. Il-lista turi x’qiegħed f’liema stadju: <strong>X’għandu jsir</strong>, <strong>Għaddej</strong> jew <strong>Iffissata, għadha mhux ikkontrollata</strong>."
     ],
     "figure": {
       "alt": "It-tieqa Oħloq 35 tikketti: sebgħa Għoljin, 21 Medju u sebgħa Baxxi, imqassma f’epic wieħed għal kull gravità, u l-bord li jmorru għalih.",
@@ -267,7 +267,7 @@
       "Kulħadd li jista’ jiftaħ proġett ordinarju jara r-reviżjoni tal-arkitettura tiegħu. Biex tibda waħda, tiddeċiedi dwar is-sejbiet u tbiddel ir-repożitorju, teħtieġ permess biex tbiddel il-proġett.",
       "Stripe iżomm ir-ritratti mill-iċċekkjar tal-identità. Nessie jiġi infurmat biss bir-riżultat: l-isem il-verifikat tiegħek u d-data.",
       "Proġetti tas-sigurtà jappartjenu lit-tim magħżul. L-identità verifikata tiegħek u l-ftehim iffirmat japplikaw għall-organizzazzjoni kollha.",
-      "Programm konness ma’ Nessie jista’ jagħmel l-istess xogħol: is-sezzjoni MCP <strong>code-reviews</strong> tibda reviżjonijiet, taqra u tiggruppa sejbiet, tinjorahom u toħloq it-tikketti."
+      "Fil-chat tista’ wkoll titlob lill-assistent tiegħek biex jibda reviżjoni, jgħidlek x’sab, jew joħloq it-tikketti. Programm konness ma’ Nessie jista’ jagħmel l-istess permezz tas-sezzjoni MCP <strong>code-reviews</strong>."
     ]
   }
 }

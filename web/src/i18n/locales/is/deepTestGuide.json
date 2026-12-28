@@ -182,7 +182,7 @@
     "after": [
       "Til að ákveða eina niðurstöðu skaltu opna hana og velja <strong>Búa til miða</strong> eða <strong>Hunsa</strong>. Þegar hún er komin með miða opnar hnappurinn þann miða.",
       "Til að fá aftur niðurstöðu sem var hunsuð skaltu haka við hana undir <strong>Hunsað</strong> og velja <strong>Hætta að hunsa</strong>.",
-      "Hver niðurstaða heldur einum miða. Þegar síðari yfirferð finnur sama atriði aftur sýnir hún miðann sem fyrir er og býr ekki til nýjan. Listinn sýnir stöðu vinnunnar: <strong>Á að gera</strong>, <strong>Í vinnslu</strong> eða <strong>Lagað, ekki yfirfarið aftur</strong>."
+      "Hver niðurstaða heldur einum miða meðan miðinn er opinn: ef síðari yfirferð finnur það sama sýnir hún miðann og býr ekki til annan. Þegar miðanum er lokið og yfirferð finnur vandamálið enn, fer hann aftur undir <strong>Á að ákveða</strong>. Listinn sýnir stöðu vinnunnar: <strong>Á að gera</strong>, <strong>Í vinnslu</strong> eða <strong>Lagað, ekki yfirfarið aftur</strong>."
     ],
     "figure": {
       "alt": "Glugginn Búa til 35 miða: sjö Há, 21 Miðlungs og sjö Lág niðurstöður, raðaðar í einn verkhluta fyrir hvern alvarleika, og borðið sem þær fara á.",
@@ -267,7 +267,7 @@
       "Allir sem geta opnað venjulegt verkefni sjá arkitektúryfirferð þess. Að hefja yfirferð, ákveða niðurstöður og breyta geymslunni krefst heimildar til að breyta verkefninu.",
       "Stripe geymir myndirnar úr auðkenningarathuguninni. Nessie fær aðeins niðurstöðuna: staðfest nafn þitt og dagsetninguna.",
       "Öryggisverkefni tilheyra völdu teymi. Staðfest auðkenni þitt og undirritað samkomulag gilda fyrir allt fyrirtækið.",
-      "Forrit tengt Nessie getur unnið sama verk: MCP-hlutinn <strong>code-reviews</strong> hefur yfirferðir, les og flokkar niðurstöður, hunsar þær og býr til miða úr þeim."
+      "Þú getur líka beðið aðstoðarmanninn þinn í spjallinu um að hefja yfirferð, segja hvað yfirferðin fann eða búa til miða. Forrit tengt Nessie getur unnið sama verk í gegnum MCP-hlutann <strong>code-reviews</strong>."
     ]
   }
 }

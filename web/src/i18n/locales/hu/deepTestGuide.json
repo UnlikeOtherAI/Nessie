@@ -182,7 +182,7 @@
     "after": [
       "Egy megállapításról úgy dönthet, hogy megnyitja, és a <strong>Feladat létrehozása</strong> vagy a <strong>Figyelmen kívül hagyás</strong> lehetőséget választja. Ha már van hozzá feladat, a gomb azt nyitja meg.",
       "Egy figyelmen kívül hagyott megállapítást úgy hozhat vissza, hogy az <strong>Figyelmen kívül hagyott</strong> listában bejelöli, és a <strong>Figyelmen kívül hagyás megszüntetése</strong> lehetőséget választja.",
-      "Egy megállapításhoz egy feladat tartozik. Ha egy későbbi átnézés ugyanazt találja meg, az a meglévő feladatot mutatja, és nem hoz létre újat. A lista megmutatja a munka állapotát: <strong>Teendő</strong>, <strong>Folyamatban</strong> vagy <strong>Javítva, de nincs újraellenőrizve</strong>."
+      "Egy megállapítás egy feladatot tart meg, amíg az a feladat nyitott: ha egy későbbi átnézés ugyanazt találja meg, az a meglévő feladatot mutatja, és nem hoz létre újat. Ha a feladat már befejeződött, és egy későbbi átnézés még mindig megtalálja a problémát, a megállapítás újra az <strong>Eldöntendő</strong> alá kerül. A lista megmutatja a munka állapotát: <strong>Teendő</strong>, <strong>Folyamatban</strong> vagy <strong>Javítva, de nincs újraellenőrizve</strong>."
     ],
     "figure": {
       "alt": "A „35 feladat létrehozása” ablak: hét Magas, 21 Közepes és hét Alacsony súlyosságú megállapítás, súlyosságonként egy-egy epicbe rendezve, és a tábla, ahová kerülnek.",
@@ -267,7 +267,7 @@
       "Mindenki, aki megnyit egy szokványos projektet, látja annak architektúra-átnézését. Átnézés indításához, a megállapítások eldöntéséhez és a tárolóhely módosításához a projekt módosítási jogosultsága kell.",
       "A Stripe őrzi az azonosító-ellenőrzés fényképeit. A Nessie csak az eredményt kapja meg: az ellenőrzött nevét és a dátumot.",
       "A biztonsági projektek a kiválasztott csapathoz tartoznak. Az ön ellenőrzött azonosítása és az aláírt megállapodás az egész szervezetre érvényes.",
-      "A Nessie-hez kapcsolt program ugyanezt meg tudja tenni: az MCP <strong>code-reviews</strong> szakasza átnézéseket indít, olvassa és csoportosítja a megállapításokat, figyelmen kívül hagyja őket, és feladatokat hoz létre belőlük."
+      "A chatben a saját asszisztenssel is lehet átnézést indítani, megkérni, hogy mondja el, mit talált az átnézés, vagy feladatokat létrehozni. A Nessie-hez kapcsolt program ugyanezt meg tudja tenni az MCP <strong>code-reviews</strong> szakaszán keresztül."
     ]
   }
 }

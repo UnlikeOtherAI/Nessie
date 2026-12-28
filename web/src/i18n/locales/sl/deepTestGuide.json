@@ -182,7 +182,7 @@
     "after": [
       "Da odločite o eni ugotovitvi, jo odprite in izberite <strong>Ustvari nalogo</strong> ali <strong>Prezri</strong>. Ko ima nalogo, gumb odpre to nalogo.",
       "Da vrnete prezrto ugotovitev, jo označite pod <strong>Prezrte</strong> in izberite <strong>Nehaj prezirati</strong>.",
-      "Ugotovitev obdrži eno nalogo. Ko poznejši pregled najde isto stvar, pokaže to nalogo in ne ustvari nove. Seznam kaže, kako delo napreduje: <strong>Za narediti</strong>, <strong>V teku</strong> ali <strong>Popravljeno, še ni znova preverjeno</strong>."
+      "Ugotovitev obdrži eno nalogo, dokler je ta naloga odprta: poznejši pregled, ki najde isto stvar, pokaže to nalogo in ne ustvari nove. Ko je naloga zaključena, pregled, ki še vedno najde težavo, ugotovitev vrne pod <strong>Za odločitev</strong>. Seznam kaže, kako delo napreduje: <strong>Za narediti</strong>, <strong>V teku</strong> ali <strong>Popravljeno, še ni znova preverjeno</strong>."
     ],
     "figure": {
       "alt": "Okno Ustvari 35 nalog: sedem ugotovitev High, 21 Medium in sedem Low, razvrščenih v po en epik za vsako resnost, ter tabla, na katero gredo.",
@@ -267,7 +267,7 @@
       "Vsakdo, ki lahko odpre običajen projekt, vidi njegov pregled arhitekture. Zagon pregleda, odločanje o ugotovitvah in spreminjanje repozitorija zahtevajo pravico do spreminjanja projekta.",
       "Stripe hrani fotografije iz preverjanja identitete. Nessie prejme samo rezultat: vaše preverjeno ime in datum.",
       "Varnostni projekti pripadajo izbrani ekipi. Vaša preverjena identiteta in podpisani sporazum veljata za celotno organizacijo.",
-      "Program, povezan z Nessie, lahko opravi isto delo: razdelek MCP <strong>code-reviews</strong> zažene preglede, bere in razvršča ugotovitve, jih prezre in ustvari naloge."
+      "Pomočnika v klepetu lahko tudi prosite, naj zažene pregled, pove, kaj je našel, ali ustvari naloge. Program, povezan z Nessie, lahko isto stori prek razdelka MCP <strong>code-reviews</strong>."
     ]
   }
 }

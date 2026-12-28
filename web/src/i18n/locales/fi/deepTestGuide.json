@@ -182,7 +182,7 @@
     "after": [
       "Päättääksesi yhdestä löydöksestä avaa se ja valitse <strong>Luo tiketti</strong> tai <strong>Jätä huomiotta</strong>. Kun löydöksellä on tiketti, painike avaa sen tiketin.",
       "Tuodaksesi takaisin huomiotta jätetyn löydöksen valitse se kohdasta <strong>Huomiotta jätetyt</strong> ja valitse <strong>Lopeta huomiotta jättäminen</strong>.",
-      "Löydöksellä on aina yksi tiketti. Kun myöhempi arvio löytää saman asian uudelleen, se näyttää olemassa olevan tiketin eikä tee uutta. Listassa näkyy työn tila: <strong>Tehtävänä</strong>, <strong>Työn alla</strong> tai <strong>Korjattu, ei vielä tarkistettu</strong>."
+      "Löydöksellä on yksi tiketti niin kauan kuin se on avoinna: kun myöhempi arvio löytää saman asian, se näyttää tämän tiketin eikä tee uutta. Kun tiketti on merkitty valmiiksi, arvio, joka löytää ongelman yhä, palauttaa löydöksen kohtaan <strong>Päätettävänä</strong>. Listassa näkyy työn tila: <strong>Tehtävänä</strong>, <strong>Työn alla</strong> tai <strong>Korjattu, ei vielä tarkistettu</strong>."
     ],
     "figure": {
       "alt": "Ikkuna Luo 35 tikettiä: seitsemän Korkea-, 21 Keskitaso- ja seitsemän Matala-löydöstä, lajiteltuina yhteen epiciin vakavuutta kohden, sekä taulu, johon ne menevät.",
@@ -267,7 +267,7 @@
       "Jokainen, joka voi avata tavallisen projektin, näkee sen arkkitehtuuriarvion. Arvion käynnistäminen, löydösten päättäminen ja repositorion muuttaminen vaatii oikeuden muokata projektia.",
       "Stripe säilyttää henkilöllisyystarkistuksen kuvat. Nessie saa vain tuloksen: vahvistetun nimesi ja päivämäärän.",
       "Tietoturvaprojektit kuuluvat valittuun tiimiin. Vahvistettu henkilöllisyytesi ja allekirjoitettu sopimus koskevat koko organisaatiota.",
-      "Nessieen yhdistetty ohjelma voi tehdä saman työn: MCP-osio <strong>code-reviews</strong> käynnistää arvioita, lukee ja ryhmittelee löydöksiä, jättää ne huomiotta ja luo tiketit."
+      "Voit myös pyytää avustajaasi chatissa aloittamaan arvion, kertomaan, mitä se löysi, tai luomaan tiketit. Nessieen yhdistetty ohjelma voi tehdä saman MCP-osion <strong>code-reviews</strong> kautta."
     ]
   }
 }

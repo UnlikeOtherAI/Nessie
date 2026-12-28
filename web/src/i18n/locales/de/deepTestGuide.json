@@ -182,7 +182,7 @@
     "after": [
       "Um über einen Befund zu entscheiden, öffnen Sie ihn und wählen <strong>Ticket erstellen</strong> oder <strong>Ignorieren</strong>. Hat er ein Ticket, öffnet die Schaltfläche dieses Ticket.",
       "Um einen ignorierten Befund zurückzuholen, setzen Sie unter <strong>Ignoriert</strong> einen Haken und wählen <strong>Ignorieren beenden</strong>.",
-      "Ein Befund behält ein Ticket. Findet eine spätere Prüfung dasselbe erneut, zeigt sie dieses Ticket und erstellt kein weiteres. Die Liste zeigt den Stand der Arbeit: <strong>Zu erledigen</strong>, <strong>In Arbeit</strong> oder <strong>Behoben, nicht erneut geprüft</strong>."
+      "Ein Befund behält ein Ticket, solange es offen ist: Findet eine spätere Prüfung dasselbe, zeigt sie dieses Ticket und erstellt kein weiteres. Ist das Ticket erledigt, bringt eine Prüfung, die das Problem noch findet, es zurück unter <strong>Zu entscheiden</strong>. Die Liste zeigt den Stand der Arbeit: <strong>Zu erledigen</strong>, <strong>In Arbeit</strong> oder <strong>Behoben, nicht erneut geprüft</strong>."
     ],
     "figure": {
       "alt": "Das Fenster Tickets erstellen: sieben Befunde mit Schweregrad Hoch, 21 Mittel und sieben Niedrig, sortiert in ein Epic für jeden Schweregrad, und das Board, auf das sie gehen.",
@@ -267,7 +267,7 @@
       "Alle, die ein gewöhnliches Projekt öffnen können, sehen dessen Architekturprüfung. Eine Prüfung zu starten, über Befunde zu entscheiden und das Repository zu ändern, braucht die Berechtigung, das Projekt zu ändern.",
       "Stripe behält die Fotos aus der Identitätsprüfung. Nessie erfährt nur das Ergebnis: Ihren geprüften Namen und das Datum.",
       "Sicherheitsprojekte gehören zum ausgewählten Team. Ihre bestätigte Identität und die unterzeichnete Vereinbarung gelten für die ganze Organisation.",
-      "Ein mit Nessie verbundenes Programm kann dieselbe Arbeit erledigen: Der MCP-Bereich <strong>code-reviews</strong> startet Prüfungen, liest und gruppiert Befunde, ignoriert sie und erstellt die Tickets."
+      "Sie können Ihren KI-Assistenten im Chat auch bitten, eine Prüfung zu starten, zu nennen, was die Prüfung gefunden hat, oder die Tickets zu erstellen. Ein mit Nessie verbundenes Programm kann dasselbe über den MCP-Bereich <strong>code-reviews</strong> tun."
     ]
   }
 }

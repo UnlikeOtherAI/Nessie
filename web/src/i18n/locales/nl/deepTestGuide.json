@@ -182,7 +182,7 @@
     "after": [
       "Om over één bevinding te beslissen, open je haar en kies je <strong>Ticket maken</strong> of <strong>Negeren</strong>. Zodra ze een ticket heeft, opent de knop dat ticket.",
       "Om een genegeerde bevinding terug te halen, vink je haar aan onder <strong>Genegeerd</strong> en kies je <strong>Stoppen met negeren</strong>.",
-      "Een bevinding houdt één ticket. Als een latere beoordeling hetzelfde opnieuw vindt, toont die dat ticket en maakt ze er geen nieuw. De lijst laat zien hoe het werk ervoor staat: <strong>Te doen</strong>, <strong>Bezig</strong> of <strong>Opgelost, nog niet opnieuw gecontroleerd</strong>."
+      "Een bevinding houdt één ticket zolang dat ticket open is: een latere beoordeling die hetzelfde vindt, toont dat ticket en maakt er geen nieuw. Als het ticket is afgerond en een beoordeling het probleem nog steeds vindt, komt de bevinding weer onder <strong>Te beslissen</strong>. De lijst laat zien hoe het werk ervoor staat: <strong>Te doen</strong>, <strong>Bezig</strong> of <strong>Opgelost, nog niet opnieuw gecontroleerd</strong>."
     ],
     "figure": {
       "alt": "Het venster Maak 35 tickets: zeven Hoog-, 21 Gemiddeld- en zeven Laag-bevindingen, gesorteerd in één epic per ernstniveau, en het bord waarnaar ze gaan.",
@@ -267,7 +267,7 @@
       "Iedereen die een gewoon project kan openen, ziet de architectuurbeoordeling ervan. Een beoordeling starten, beslissen over bevindingen en de repository wijzigen vragen toestemming om het project te wijzigen.",
       "Stripe bewaart de foto's van de identiteitscontrole. Nessie krijgt alleen het resultaat te horen: je geverifieerde naam en de datum.",
       "Beveiligingsprojecten horen bij het geselecteerde team. Je geverifieerde identiteit en de getekende overeenkomst gelden voor de hele organisatie.",
-      "Een programma dat met Nessie is verbonden, kan hetzelfde werk doen: de MCP-sectie <strong>code-reviews</strong> start beoordelingen, leest en groepeert bevindingen, negeert ze en maakt de tickets."
+      "In de chat kun je je assistent ook vragen een beoordeling te starten, te zeggen wat die vond, of de tickets aan te maken. Een programma dat met Nessie is verbonden, kan hetzelfde doen via de MCP-sectie <strong>code-reviews</strong>."
     ]
   }
 }

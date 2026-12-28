@@ -182,7 +182,7 @@
     "after": [
       "For å avgjøre ett funn, åpne det og velg <strong>Opprett oppgave</strong> eller <strong>Ignorer</strong>. Når det har en oppgave, åpner knappen den oppgaven.",
       "For å hente tilbake et ignorert funn, kryss av under <strong>Ignorert</strong> og velg <strong>Stopp å ignorere</strong>.",
-      "Et funn beholder én oppgave. Når en senere gjennomgang finner det samme igjen, viser den den oppgaven og lager ikke en ny. Listen viser hvordan arbeidet står: <strong>Å gjøre</strong>, <strong>Pågår</strong> eller <strong>Fikset, ikke kontrollert igjen</strong>."
+      "Et funn beholder én oppgave så lenge oppgaven er åpen: en senere gjennomgang som finner det samme, viser den oppgaven og lager ikke en ny. Når oppgaven er avsluttet, setter en gjennomgang som fortsatt finner problemet, funnet tilbake under <strong>Å avgjøre</strong>. Listen viser hvordan arbeidet står: <strong>Å gjøre</strong>, <strong>Pågår</strong> eller <strong>Fikset, ikke kontrollert igjen</strong>."
     ],
     "figure": {
       "alt": "Vinduet Opprett 35 oppgaver: sju Høy-, 21 Medium- og sju Lav-funn, sortert i én epic for hver alvorlighetsgrad, og tavlen de går til.",
@@ -267,7 +267,7 @@
       "Alle som kan åpne et vanlig prosjekt, ser arkitekturgjennomgangen. Å starte en, avgjøre funn og endre repositoryet krever tillatelse til å endre prosjektet.",
       "Stripe beholder bildene fra identitetskontrollen. Nessie får bare resultatet: ditt bekreftede navn og datoen.",
       "Sikkerhetsprosjekter hører til det valgte teamet. Din bekreftede identitet og den signerte avtalen gjelder for hele organisasjonen.",
-      "Et program koblet til Nessie kan gjøre det samme arbeidet: MCP-seksjonen <strong>code-reviews</strong> starter gjennomganger, leser og grupperer funn, ignorerer dem og oppretter oppgavene."
+      "Du kan også be assistenten din i chatten om å starte en gjennomgang, fortelle hva den fant eller opprette oppgavene. Et program koblet til Nessie kan gjøre det samme via MCP-seksjonen <strong>code-reviews</strong>."
     ]
   }
 }

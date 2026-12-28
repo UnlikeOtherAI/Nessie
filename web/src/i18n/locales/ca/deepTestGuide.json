@@ -182,7 +182,7 @@
     "after": [
       "Per decidir sobre una troballa, obriu-la i trieu <strong>Crea tiquet</strong> o <strong>Ignora</strong>. Quan ja té un tiquet, el botó obre aquest tiquet.",
       "Per recuperar una troballa ignorada, marqueu-la sota <strong>Ignorades</strong> i trieu <strong>Deixa d’ignorar</strong>.",
-      "Una troballa conserva un tiquet. Quan una revisió posterior torna a trobar el mateix, mostra aquell tiquet i no n’hi crea un altre. La llista mostra com va el treball: <strong>Per fer</strong>, <strong>En curs</strong> o <strong>Arreglada, sense revisar</strong>."
+      "Una troballa conserva un tiquet mentre aquest estigui obert: una revisió posterior que torni a trobar el mateix mostra aquest tiquet i no n’hi crea un altre. Quan el tiquet ja s’ha donat per acabat, una revisió que encara troba el problema el torna a posar a <strong>Per decidir</strong>. La llista mostra com va el treball: <strong>Per fer</strong>, <strong>En curs</strong> o <strong>Arreglada, sense revisar</strong>."
     ],
     "figure": {
       "alt": "La finestra Crea 35 tiquets: set troballes Altes, 21 Mitjanes i set Baixes, ordenades en una èpica per a cada gravetat, i el tauler on van.",
@@ -267,7 +267,7 @@
       "Tothom que pot obrir un projecte ordinari veu la seva revisió d’arquitectura. Iniciar-ne una, decidir sobre les troballes i canviar el repositori requereixen permís per canviar el projecte.",
       "Stripe guarda les fotos de la comprovació d’identitat. A Nessie només se li comunica el resultat: el teu nom verificat i la data.",
       "Els projectes de seguretat pertanyen a l’equip seleccionat. La teva identitat verificada i l’acord signat s’apliquen a tota l’organització.",
-      "Un programa connectat a Nessie pot fer la mateixa feina: la secció MCP <strong>code-reviews</strong> inicia revisions, llegeix i agrupa troballes, les ignora i crea els tiquets."
+      "També pots demanar al teu assistent, en el xat, que iniciï una revisió, que digui què ha trobat o que creï els tiquets. Un programa connectat a Nessie pot fer el mateix a través de la secció MCP <strong>code-reviews</strong>."
     ]
   }
 }

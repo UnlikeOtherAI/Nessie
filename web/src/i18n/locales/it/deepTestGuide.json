@@ -182,7 +182,7 @@
     "after": [
       "Per decidere su un solo rilievo, aprilo e scegli <strong>Crea ticket</strong> oppure <strong>Ignora</strong>. Una volta che ha un ticket, il pulsante apre quel ticket.",
       "Per riportare un rilievo ignorato, spuntalo in <strong>Ignorati</strong> e scegli <strong>Smetti di ignorare</strong>.",
-      "Un rilievo mantiene un solo ticket. Quando una revisione successiva trova di nuovo la stessa cosa, mostra quel ticket e non ne crea un altro. L’elenco mostra a che punto è il lavoro: <strong>Da fare</strong>, <strong>In corso</strong> oppure <strong>Corretto, non ancora ricontrollato</strong>."
+      "Un rilievo mantiene lo stesso ticket finché questo è aperto: una revisione successiva che trova la stessa cosa mostra quel ticket e non ne crea un altro. Quando il ticket è concluso, una revisione che trova ancora il problema lo riporta sotto <strong>Da decidere</strong>. L’elenco mostra a che punto è il lavoro: <strong>Da fare</strong>, <strong>In corso</strong> oppure <strong>Corretto, non ancora ricontrollato</strong>."
     ],
     "figure": {
       "alt": "La finestra Crea 35 ticket: sette rilievi Alti, 21 Medi e sette Bassi, ordinati in un epic per ogni gravità, e la bacheca dove finiscono.",
@@ -267,7 +267,7 @@
       "Chiunque possa aprire un progetto normale vede la sua revisione dell’architettura. Avviare una revisione, decidere sui rilievi e modificare il repository richiedono il permesso di modificare il progetto.",
       "Stripe conserva le foto del controllo d’identità. A Nessie viene comunicato solo il risultato: il tuo nome verificato e la data.",
       "I progetti di sicurezza appartengono al team selezionato. La tua identità verificata e l’accordo firmato valgono per tutta l’organizzazione.",
-      "Un programma collegato a Nessie può fare lo stesso lavoro: la sezione MCP <strong>code-reviews</strong> avvia le revisioni, legge e raggruppa i rilievi, li ignora e crea i ticket."
+      "Puoi anche chiedere al tuo assistente in chat di avviare una revisione, dirti cosa ha trovato o creare i ticket. Un programma collegato a Nessie può fare lo stesso tramite la sezione MCP <strong>code-reviews</strong>."
     ]
   }
 }

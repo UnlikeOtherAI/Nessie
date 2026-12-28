@@ -182,7 +182,7 @@
     "after": [
       "Untuk memutuskan satu temuan, buka temuan itu dan pilih <strong>Buat tiket</strong> atau <strong>Abaikan</strong>. Setelah punya tiket, tombolnya membuka tiket tersebut.",
       "Untuk mengembalikan temuan yang diabaikan, centang temuan itu di bawah <strong>Diabaikan</strong> dan pilih <strong>Berhenti mengabaikan</strong>.",
-      "Satu temuan hanya punya satu tiket. Saat tinjauan berikutnya menemukan hal yang sama, tinjauan itu menampilkan tiket yang sudah ada dan tidak membuat yang baru. Daftar menunjukkan kemajuan kerja: <strong>Akan dikerjakan</strong>, <strong>Sedang dikerjakan</strong> atau <strong>Sudah diperbaiki, belum diperiksa ulang</strong>."
+      "Satu temuan tetap memiliki satu tiket selama tiket itu masih terbuka: tinjauan berikutnya yang menemukan hal yang sama menampilkan tiket itu dan tidak membuat yang baru. Setelah tiket selesai, tinjauan yang masih menemukan masalah itu akan mengembalikannya ke <strong>Akan diputuskan</strong>. Daftar menunjukkan kemajuan kerja: <strong>Akan dikerjakan</strong>, <strong>Sedang dikerjakan</strong> atau <strong>Sudah diperbaiki, belum diperiksa ulang</strong>."
     ],
     "figure": {
       "alt": "Jendela Buat 35 tiket: tujuh temuan Tinggi, 21 Sedang dan tujuh Rendah, dikelompokkan menjadi satu epik untuk setiap tingkat keparahan, serta papan tujuannya.",
@@ -267,7 +267,7 @@
       "Semua orang yang bisa membuka proyek biasa melihat tinjauan arsitekturnya. Memulai tinjauan, memutuskan temuan dan mengubah repositori memerlukan izin untuk mengubah proyek.",
       "Stripe menyimpan foto dari pemeriksaan identitas. Nessie hanya diberi tahu hasilnya: nama Anda yang terverifikasi dan tanggalnya.",
       "Proyek keamanan milik tim yang dipilih. Identitas Anda yang terverifikasi dan perjanjian yang ditandatangani berlaku untuk seluruh organisasi.",
-      "Program yang terhubung ke Nessie bisa melakukan pekerjaan yang sama: bagian MCP <strong>code-reviews</strong> memulai tinjauan, membaca dan mengelompokkan temuan, mengabaikannya, dan membuat tiketnya."
+      "Asisten Anda di chat juga bisa diminta memulai tinjauan, menyebutkan apa yang ditemukannya, atau membuat tiket. Program yang terhubung ke Nessie bisa melakukan hal yang sama melalui bagian MCP <strong>code-reviews</strong>."
     ]
   }
 }
