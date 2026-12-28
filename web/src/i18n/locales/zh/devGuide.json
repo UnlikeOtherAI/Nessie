@@ -8,8 +8,8 @@
     "items": [
       "在 Dev 中打开“工作”，选择“工作流”。从模板或空白画布开始，点按步骤进行编辑。保存草稿后发布版本。要修改工单计划，请打开工单的依赖关系。",
       "在主侧边栏中打开 <strong>Projects</strong>（项目）下方的 <strong>Dev</strong>。它默认打开 <strong>Work</strong>（工作）。",
-      "Dev 的菜单有六个页面：<strong>Work</strong>、<strong>Machines</strong>、<strong>Builderella</strong>、<strong>Failing CI</strong>、<strong>DeepTest</strong>和<strong>模型偏好</strong>，之后是<strong>需要你处理</strong>和<strong>进行中的工单</strong>（每个工单占一行）。你的 T3 Code 会话位于其后的<strong>T3 Sessions</strong>下；按下它可以打开或关闭列表。",
-      "在 iOS 和 Android 上打开 Dev。T3 会话显示在菜单顶部。如果有 T3 会话，可在 <strong>Work and tools</strong> 中找到 Work。你可以搜索会话，也可以按电脑或项目筛选。在会话中，轻点向下箭头即可返回最新消息。轻点消息旁的图标即可选择模型。智能体运行时，输入消息并轻点时钟图标，即可将消息排入下一轮的队列。项目缩写的颜色与 T3 Code 中一致。",
+      "Dev 的菜单有七个页面：<strong>Work</strong>、<strong>Machines</strong>、<strong>Sessions</strong>、<strong>Builderella</strong>、<strong>Failing CI</strong>、<strong>DeepTest</strong>和<strong>模型偏好</strong>，之后是<strong>需要你处理</strong>和<strong>进行中的工单</strong>（每个工单占一行）。你的 T3 Code 会话位于其后的<strong>T3 Sessions</strong>下；按下它可以打开或关闭列表。",
+      "在 iOS 和 Android 上打开 Dev，轻点 <strong>Machines</strong> 下方的 <strong>Sessions</strong>。列表和每个会话的外观都与 T3 Code 一致。你可以搜索，也可以按电脑或项目筛选；滑动或长按某一行即可整理。在会话中，已完成的工作会折叠成一行，工具调用在你轻点之前保持隐藏。轻点消息下方的模型，可以更换模型、标记收藏或设置选项。收藏和选项需要最新版 Nessie Computer。智能体运行时，发送会引导当前轮次。长按发送可将消息排入下一轮。",
       "机器自己的页面从 <strong>Machines</strong> 中它所在的行打开。页面上有 <strong>Monitor</strong>（监控）、<strong>Computer sessions</strong>（电脑会话）和 <strong>Availability</strong>（可用时间）标签页，顶部有 <strong>Pause all work</strong>（暂停全部工作）。<strong>Monitor</strong> 以图表显示过去 60 秒的处理器和显卡使用率；在手机和平板应用中，触摸图表即可查看某一时刻的数值。"
     ]
   },
@@ -157,7 +157,7 @@
   },
   "apps": {
     "title": "手机应用中的 Dev",
-    "intro": "iPhone、iPad 和 Android 应用尚未推出：只有获得测试版本的人才能使用。在这些应用中，打开<strong>更多</strong>并选择<strong>Dev</strong>。它会打开其菜单（<strong>Work</strong>、<strong>Machines</strong>、<strong>Builderella</strong>、<strong>Failing CI</strong>、<strong>DeepTest</strong>和<strong>模型偏好</strong>，然后是需要你处理的工单和进行中的工单）。你可以在任意屏幕上下拉，再次查看它。",
+    "intro": "iPhone、iPad 和 Android 应用尚未推出：只有获得测试版本的人才能使用。在这些应用中，打开<strong>更多</strong>并选择<strong>Dev</strong>。它会打开其菜单（<strong>Work</strong>、<strong>Machines</strong>、<strong>Sessions</strong>、<strong>Builderella</strong>、<strong>Failing CI</strong>、<strong>DeepTest</strong>和<strong>模型偏好</strong>，然后是需要你处理的工单和进行中的工单）。你可以在任意屏幕上下拉，再次查看它。",
     "items": [
       "<strong>Work</strong>：在 <strong>In progress</strong>（进行中）和 <strong>Done</strong>（已完成）之间切换，并打开工单。",
       "工单：查看它的阶段、编程会话和 <strong>What happened</strong>（发生了什么），并在 <strong>Where it runs</strong>（在哪里运行）下选择平台或机器。会话在等你时，按 <strong>Answer in T3 Code</strong>（在 T3 Code 中回复）。",
