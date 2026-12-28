@@ -155,8 +155,7 @@ export const prepareRunExecution = async (
   // Stays after every toolset: which turns add a restriction is judged against
   // what the sink already holds, and the toolsets and reach facts write to it.
   // The same reader reads what arrives while the run works (`run-arrivals.ts`).
-  // Integrated rooms use their resource-specific access reader. The history
-  // tool can expand cards only in ordinary viewer-readable conversations.
+  // Only ordinary rooms can expand cards. Integrated rooms use their own access reader.
   const compactSettledCards = resolvedToolIds.has('message_history') && viewer.kind === 'user'
     && !context.channel.dashboardId && context.channel.systemChannelType !== 'client_channel'
   const reader: ConversationReader = {
@@ -164,7 +163,8 @@ export const prepareRunExecution = async (
     triggerMessageId: payload.messageId,
     ...(projectWriteRecall && liveRequester && !admission.ticketWorkRun && context.agent.agentKind === 'shared'
       && context.channel.projectId && context.channel.type === 'standard' && context.channel.visibility === 'public'
-      && !context.channel.dmKey && !context.channel.systemChannelType && context.replyRootMessageId
+      && !context.channel.dmKey && !context.channel.dashboardId && !context.channel.systemChannelType
+      && context.replyRootMessageId
       ? { devHistoryRootId: context.replyRootMessageId } : {}),
     sourceActor: payload.actorContext,
     readPeople: createWorkerPersonReader(deps.prisma, { actorContext: payload.actorContext,
