@@ -5,6 +5,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class AlertRefreshTest {
+    private fun Feed.withLatestAlerts(latest: Feed, paged: Boolean) =
+        withLatestPage(latest, paged, InboxFeedKind.Alerts)
     private fun row(id: String) = JSONObject().put("id", id)
     private val paged = Feed(listOf(row("one"), row("two"), row("three")), "fourth", 7)
 

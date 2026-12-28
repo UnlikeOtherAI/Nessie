@@ -15,16 +15,6 @@ import works.nessie.ui.*
 private const val alerts = "/api/v1/messaging/alerts"
 private const val inbox = "/api/v1/messaging/channels/inbox"
 
-/** Only rows beyond the refreshed boundary can still belong to the loaded tail. */
-internal fun Feed.withLatestAlerts(latest: Feed, paged: Boolean): Feed {
-    if (!paged || latest.next == null) return latest
-    val boundary = latest.items.lastOrNull()?.id ?: return latest
-    val index = items.indexOfFirst { it.id == boundary }
-    // Without an overlap, continuing at the old cursor would skip the intervening page.
-    if (index < 0 || index == items.lastIndex) return latest
-    return copy(items = (latest.items + items.drop(index + 1)).distinctBy { it.id }, count = latest.count)
-}
-
 @Composable
 internal fun AlertsPage(session: PageSession) {
     val t = session.copy
@@ -42,23 +32,7 @@ internal fun AlertsPage(session: PageSession) {
         Feed(result.rows("data"), meta.text("nextCursor").takeIf { it.isNotEmpty() && meta.optBoolean("hasMore") },
             summary.await() ?: -1)
     }
-    val (read, state) = pagedFeed(unread, actions) { load(it) }
-    var live by remember(state) { mutableIntStateOf(0) }
-    var newest by remember(state) { mutableStateOf<Feed?>(null) }
-    InboxLive(session, "alerts:$unread", 15_000L, actions.busy != null || read.loading) { live++ }
-    LaunchedEffect(live, state) {
-        if (live == 0) return@LaunchedEffect
-        try {
-            val cursor = state.cursor
-            val fresh = load(null)
-            if (cursor != state.cursor) return@LaunchedEffect
-            newest = (newest ?: state.page).withLatestAlerts(fresh, cursor != null)
-            if (fresh.next == null) state.cursor = null
-        }
-        catch (cancelled: CancellationException) { throw cancelled }
-        catch (_: Exception) { }
-    }
-    val feed = newest ?: state.page
+    val (read, feed, loadMore) = liveInboxFeed(session, InboxFeedKind.Alerts, unread, actions, ::load)
     val rows = feed.items
     val unreadCount = feed.count
     val reminder = billingReminder(session)
@@ -111,14 +85,7 @@ internal fun AlertsPage(session: PageSession) {
             }
             NessieDivider()
         }
-        feed.next?.let { next -> item {
-            PageButton(t("Load more"), !read.loading) {
-                // Append to what is visible, including any earlier live refreshes.
-                state.page = feed
-                newest = null
-                state.cursor = next
-            }
-        } }
+        loadMore?.let { more -> item { PageButton(t("Load more"), !read.loading, onClick = more) } }
     }
 }
 
@@ -147,22 +114,9 @@ internal fun ThreadsPage(session: PageSession) {
             value.text("nextCursor").takeIf { it.isNotEmpty() && value.optBoolean("hasMore") },
             value.optInt("unreadTotal"))
     }
-    val (read, state) = pagedFeed(unread, actions) { load(it) }
-    // The first page is read again on a change; reloading the whole feed would drop every card's reply box.
-    var newest by remember(unread, actions.version) { mutableStateOf<Feed?>(null) }
-    var live by remember { mutableIntStateOf(0) }
-    InboxLive(session, "inbox-threads:$unread", 15_000L, actions.busy != null) { live++ }
-    LaunchedEffect(live, unread, actions.version) {
-        if (live == 0) return@LaunchedEffect
-        try { newest = load(null) }
-        catch (cancelled: CancellationException) { throw cancelled }
-        catch (_: Exception) { }
-    }
-    val feed = state.page
-    val rows = newest?.let { fresh ->
-        if (state.cursor == null) fresh.items else (fresh.items + feed.items).distinctBy { it.text("rootMessageId") }
-    } ?: feed.items
-    val unreadTotal = newest?.count ?: feed.count
+    val (read, feed, loadMore) = liveInboxFeed(session, InboxFeedKind.Threads, unread, actions, ::load)
+    val rows = feed.items
+    val unreadTotal = feed.count
     val directory = rememberThreadInboxDirectory(session, actions.version)
     PageList(session, t("Threads"), actions, read, t("Unread messages could not load"), controls = {
         NessieChipStrip {
@@ -193,7 +147,7 @@ internal fun ThreadsPage(session: PageSession) {
                 }
             }
         }
-        feed.next?.let { next -> item { PageButton(t("Load more"), !read.loading) { state.cursor = next } } }
+        loadMore?.let { more -> item { PageButton(t("Load more"), !read.loading, onClick = more) } }
     }
 }
 
