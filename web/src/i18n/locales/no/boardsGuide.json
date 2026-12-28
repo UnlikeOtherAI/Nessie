@@ -137,7 +137,8 @@
     "title": "Sjekklister",
     "text": [
       "En sjekkliste deler en sak opp i steg, med plass til det som ble funnet i hvert. Personer og agenter som jobber med saken, krysser av steg etter hvert som de gjør dem.",
-      "Hvis du bare har lesetilgang til saken, kan du ikke endre sjekklisten. Hvis listen ikke lastes inn, kan du prøve på nytt her. Hvis du ikke får opprettet listen, blir tittelen stående i feltet."
+      "Hvis du bare har lesetilgang til saken, kan du ikke endre sjekklisten. Hvis listen ikke lastes inn, kan du prøve på nytt her. Hvis du ikke får opprettet listen, blir tittelen stående i feltet.",
+      "Hvis tekst i en sjekkliste eller kontroll ikke blir lagret på nettet, kan du prøve igjen selv etter at du har krysset av i en boks. Du kan rette tittelen på et nytt trinn før du prøver igjen."
     ],
     "steps": [
       "Åpne saken og velg fanen <strong>Sjekkliste</strong>.",

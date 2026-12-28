@@ -137,7 +137,8 @@
     "title": "Checklists",
     "text": [
       "Een checklist splitst een ticket op in stappen, elk met ruimte voor wat er is gevonden. Personen en agents die aan het ticket werken, vinken stappen af terwijl ze verder gaan.",
-      "Als je het ticket alleen mag lezen, kun je de checklist niet bewerken. Als de lijst niet laadt, probeer het dan hier opnieuw. Als het maken van de lijst mislukt, blijft de titel in het veld staan."
+      "Als je het ticket alleen mag lezen, kun je de checklist niet bewerken. Als de lijst niet laadt, probeer het dan hier opnieuw. Als het maken van de lijst mislukt, blijft de titel in het veld staan.",
+      "Als tekst in een checklist of controle op het web niet wordt opgeslagen, kun je het ook na het aanvinken van een vakje opnieuw proberen. Je kunt eerst de titel van een nieuwe stap corrigeren."
     ],
     "steps": [
       "Open het ticket en kies het tabblad <strong>Checklist</strong>.",

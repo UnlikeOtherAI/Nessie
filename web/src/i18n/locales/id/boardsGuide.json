@@ -137,7 +137,8 @@
     "title": "Daftar periksa",
     "text": [
       "Daftar periksa memecah sebuah tiket menjadi langkah-langkah, masing-masing dengan ruang untuk apa yang ditemukan. Orang dan agen yang mengerjakan tiket itu memberi tanda pada langkah yang sudah mereka selesaikan.",
-      "Jika tiket hanya bisa dibaca, Anda tidak bisa mengubah daftar periksa. Jika daftar gagal dimuat, coba lagi di sini. Jika daftar gagal dibuat, judul tetap ada di kolomnya."
+      "Jika tiket hanya bisa dibaca, Anda tidak bisa mengubah daftar periksa. Jika daftar gagal dimuat, coba lagi di sini. Jika daftar gagal dibuat, judul tetap ada di kolomnya.",
+      "Di web, jika teks daftar periksa atau pemeriksaan gagal disimpan, Anda bisa mencoba lagi meski sudah mencentang kotak. Anda bisa memperbaiki judul langkah baru sebelum mencoba lagi."
     ],
     "steps": [
       "Buka tiket dan pilih tab <strong>Daftar periksa</strong>.",

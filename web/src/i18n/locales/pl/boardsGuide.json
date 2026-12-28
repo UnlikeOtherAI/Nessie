@@ -137,7 +137,8 @@
     "title": "Listy kontrolne",
     "text": [
       "Lista kontrolna dzieli zgłoszenie na kroki, z miejscem na to, co ustalono przy każdym z nich. Osoby i agenci pracujący nad zgłoszeniem odhaczają kroki w miarę postępów.",
-      "Jeśli zgłoszenie jest tylko do odczytu, nie możesz edytować listy kontrolnej. Jeśli lista się nie wczyta, spróbuj ponownie tutaj. Jeśli nie uda się jej utworzyć, tytuł pozostanie w polu."
+      "Jeśli zgłoszenie jest tylko do odczytu, nie możesz edytować listy kontrolnej. Jeśli lista się nie wczyta, spróbuj ponownie tutaj. Jeśli nie uda się jej utworzyć, tytuł pozostanie w polu.",
+      "Jeśli w wersji internetowej nie uda się zapisać tekstu listy kontrolnej lub sprawdzenia, możesz spróbować ponownie nawet po zaznaczeniu pola. Przed kolejną próbą możesz poprawić tytuł nowego kroku."
     ],
     "steps": [
       "Otwórz zgłoszenie i wybierz kartę <strong>Lista kontrolna</strong>.",

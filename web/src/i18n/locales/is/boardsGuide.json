@@ -137,7 +137,8 @@
     "title": "Gátlistar",
     "text": [
       "Gátlisti brýtur verkmiða niður í skref, og hvert hefur pláss fyrir það sem fannst. Manneskjur og umboðsmenn sem vinna að verkmiðanum merkja skref af eftir því sem þau fara.",
-      "Ef þú hefur aðeins lesaðgang að verkmiðanum geturðu ekki breytt gátlistanum. Ef listinn hleðst ekki skaltu reyna aftur hér. Ef ekki tekst að búa hann til helst titillinn í reitnum."
+      "Ef þú hefur aðeins lesaðgang að verkmiðanum geturðu ekki breytt gátlistanum. Ef listinn hleðst ekki skaltu reyna aftur hér. Ef ekki tekst að búa hann til helst titillinn í reitnum.",
+      "Ef texti gátlista eða staðfestingar vistast ekki á vefnum geturðu reynt aftur, jafnvel eftir að hafa merkt við reit. Þú getur leiðrétt heiti nýs skrefs áður en þú reynir aftur."
     ],
     "steps": [
       "Opnaðu verkmiðann og veldu flipann <strong>Gátlisti</strong>.",

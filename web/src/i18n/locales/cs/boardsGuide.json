@@ -137,7 +137,8 @@
     "title": "Kontrolní seznamy",
     "text": [
       "Kontrolní seznam rozdělí úkol na kroky, každý s místem pro to, co se zjistilo. Lidé i agenti pracující na úkolu odškrtávají kroky, jak postupují.",
-      "U úkolu jen pro čtení nelze upravovat kontrolní seznam. Pokud se seznam nenačte, zkuste to znovu přímo zde. Když se seznam nepodaří vytvořit, název zůstane v poli."
+      "U úkolu jen pro čtení nelze upravovat kontrolní seznam. Pokud se seznam nenačte, zkuste to znovu přímo zde. Když se seznam nepodaří vytvořit, název zůstane v poli.",
+      "Pokud se na webu neuloží text kontrolního seznamu nebo ověření, můžete uložení zopakovat i po zaškrtnutí políčka. Před dalším pokusem můžete opravit název nového kroku."
     ],
     "steps": [
       "Otevřete úkol a zvolte záložku <strong>Kontrolní seznam</strong>.",

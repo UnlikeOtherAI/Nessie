@@ -137,7 +137,8 @@
     "title": "Llistes de comprovació",
     "text": [
       "Una llista de comprovació divideix un tiquet en passos, cadascun amb espai per al que s'ha trobat. Les persones i els agents que treballen el tiquet marquen els passos a mesura que avancen.",
-      "Si el tiquet és de només lectura, no pots editar la llista de comprovació. Si la llista no es carrega, torna-ho a provar aquí. Si no es pot crear, el títol es conserva al camp."
+      "Si el tiquet és de només lectura, no pots editar la llista de comprovació. Si la llista no es carrega, torna-ho a provar aquí. Si no es pot crear, el títol es conserva al camp.",
+      "Al web, si no es desa el text d’una llista de control o d’una comprovació, podeu tornar-ho a provar fins i tot després de marcar una casella. Abans de tornar-ho a provar, podeu corregir el títol d’un pas nou."
     ],
     "steps": [
       "Obre el tiquet i tria la pestanya <strong>Llista de comprovació</strong>.",

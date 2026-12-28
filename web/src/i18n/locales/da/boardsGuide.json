@@ -137,7 +137,8 @@
     "title": "Tjeklister",
     "text": [
       "En tjekliste deler et ticket op i trin, hver med plads til det, der blev fundet. Personer og agenter, der arbejder på ticketet, sætter kryds ved trin, efterhånden som de går.",
-      "Hvis du kun har læseadgang til ticketet, kan du ikke ændre tjeklisten. Hvis listen ikke indlæses, kan du prøve igen her. Hvis listen ikke kan oprettes, bliver titlen stående i feltet."
+      "Hvis du kun har læseadgang til ticketet, kan du ikke ændre tjeklisten. Hvis listen ikke indlæses, kan du prøve igen her. Hvis listen ikke kan oprettes, bliver titlen stående i feltet.",
+      "Hvis tekst i en tjekliste eller et tjek ikke bliver gemt på nettet, kan du prøve igen, selv efter du har sat et flueben. Du kan rette titlen på et nyt trin, før du prøver igen."
     ],
     "steps": [
       "Åbn ticketet, og vælg fanen <strong>Tjekliste</strong>.",

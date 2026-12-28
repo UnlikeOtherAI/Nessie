@@ -137,7 +137,8 @@
     "title": "Listas de verificação",
     "text": [
       "Uma lista de verificação divide um ticket em passos, cada um com espaço para o que foi encontrado. As pessoas e os agentes que trabalham no ticket assinalam os passos à medida que avançam.",
-      "Se o ticket for só de leitura, não pode editar a lista de verificação. Se a lista não carregar, tente novamente aqui. Se não conseguir criá-la, o título fica no campo."
+      "Se o ticket for só de leitura, não pode editar a lista de verificação. Se a lista não carregar, tente novamente aqui. Se não conseguir criá-la, o título fica no campo.",
+      "Na Web, se o texto de uma lista de controlo ou de uma verificação não for guardado, pode tentar novamente mesmo depois de marcar uma caixa. Pode corrigir o título de um novo passo antes de tentar novamente."
     ],
     "steps": [
       "Abra o ticket e escolha o separador <strong>Lista de verificação</strong>.",

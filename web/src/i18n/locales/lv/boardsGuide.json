@@ -137,7 +137,8 @@
     "title": "Kontrolsaraksti",
     "text": [
       "Kontrolsaraksts sadala uzdevumu soļos, katram ar vietu tam, kas atrasts. Personas un aģenti, kas strādā pie uzdevuma, atzīmē soļus, kad tos izdara.",
-      "Ja uzdevums ir tikai lasāms, kontrolsarakstu nevar rediģēt. Ja sarakstu neizdodas ielādēt, mēģiniet vēlreiz šeit. Ja sarakstu neizdodas izveidot, nosaukums paliek laukā."
+      "Ja uzdevums ir tikai lasāms, kontrolsarakstu nevar rediģēt. Ja sarakstu neizdodas ielādēt, mēģiniet vēlreiz šeit. Ja sarakstu neizdodas izveidot, nosaukums paliek laukā.",
+      "Ja tīmeklī neizdodas saglabāt kontrolsaraksta vai pārbaudes tekstu, varat mēģināt vēlreiz arī pēc izvēles rūtiņas atzīmēšanas. Pirms nākamā mēģinājuma varat izlabot jaunā soļa nosaukumu."
     ],
     "steps": [
       "Atveriet uzdevumu un izvēlieties cilni <strong>Kontrolsaraksts</strong>.",

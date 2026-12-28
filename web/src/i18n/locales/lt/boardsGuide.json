@@ -137,7 +137,8 @@
     "title": "Kontroliniai sąrašai",
     "text": [
       "Kontrolinis sąrašas suskaido užduotį į žingsnius, kiekvienas su vieta tam, ką rasta. Žmonės ir agentai, dirbantys su užduotimi, žymi žingsnius atlikus.",
-      "Jei užduotį galite tik skaityti, kontrolinio sąrašo keisti negalite. Jei sąrašo nepavyksta įkelti, bandykite dar kartą čia. Jei sąrašo sukurti nepavyksta, pavadinimas lieka lauke."
+      "Jei užduotį galite tik skaityti, kontrolinio sąrašo keisti negalite. Jei sąrašo nepavyksta įkelti, bandykite dar kartą čia. Jei sąrašo sukurti nepavyksta, pavadinimas lieka lauke.",
+      "Jei žiniatinklyje nepavyko išsaugoti kontrolinio sąrašo ar patikros teksto, galite bandyti dar kartą net pažymėję langelį. Prieš kitą bandymą galite pataisyti naujo veiksmo pavadinimą."
     ],
     "steps": [
       "Atidarykite užduotį ir pasirinkite skirtuką <strong>Kontrolinis sąrašas</strong>.",

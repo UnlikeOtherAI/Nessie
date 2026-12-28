@@ -1,5 +1,27 @@
 import assert from 'node:assert/strict'
 
+async function checkEvalEditRecovery(page, base) {
+  await page.goto(`${base}?scenario=details&evals=edits`)
+  const section = page.getByTestId('task-evals')
+  const retry = section.getByRole('button', { name: 'Retry', exact: true })
+  await section.getByRole('button', { name: 'Earlier check', exact: true }).click()
+  await section.getByRole('button', { name: 'Edit', exact: true }).click()
+  const description = section.getByLabel('Description', { exact: true })
+  await description.fill('Ask the reviewer')
+  await description.blur()
+  await retry.waitFor()
+  await section.getByRole('checkbox', { name: 'Earlier check', exact: true }).check()
+  await section.getByText('Evals · 1 of 1 ticked · 100%').waitFor()
+  await retry.waitFor()
+  assert.equal(await description.inputValue(), 'Ask the reviewer')
+  await retry.click()
+  await section.getByText('Saved', { exact: true }).waitFor()
+  const actions = await page.evaluate(() => window.taskDialogCalls
+    .filter(call => call.path.endsWith('/evals') && call.method === 'PATCH')
+    .map(({ body }) => [body.action, body.description ?? body.checked]))
+  assert.deepEqual(actions, [['update', 'Ask the reviewer'], ['update', true], ['update', 'Ask the reviewer']])
+}
+
 async function checkEvalRecovery(page, base) {
   await page.goto(`${base}?scenario=details&evals=recovery&holdEval`)
   await page.getByText('The evals could not be loaded.').waitFor()
@@ -51,6 +73,7 @@ export const runEvalProofs = async ({ page, base, shot }) => {
   for (const [name, viewport] of [['desktop', { width: 1440, height: 980 }], ['phone', { width: 390, height: 844 }]]) {
     await page.setViewportSize(viewport)
     await checkEvalRecovery(page, base)
+    await checkEvalEditRecovery(page, base)
     await page.goto(`${base}?scenario=details`)
     const section = page.getByTestId('task-evals')
     await section.getByText('No evals yet. Add the checks that tell you this ticket is done.').waitFor()

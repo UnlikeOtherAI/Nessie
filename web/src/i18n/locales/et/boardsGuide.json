@@ -137,7 +137,8 @@
     "title": "Kontrollnimekirjad",
     "text": [
       "Kontrollnimekiri jagab pileti sammudeks, igaühel koht leitu jaoks. Inimesed ja agendid, kes pileti kallal töötavad, märgivad samme ära, kui edasi liiguvad.",
-      "Kui pilet on kirjutuskaitstud, ei saa sa kontrollnimekirja muuta. Kui nimekirja ei õnnestu laadida, proovi siin uuesti. Kui loomine nurjub, jääb pealkiri väljale alles."
+      "Kui pilet on kirjutuskaitstud, ei saa sa kontrollnimekirja muuta. Kui nimekirja ei õnnestu laadida, proovi siin uuesti. Kui loomine nurjub, jääb pealkiri väljale alles.",
+      "Kui kontrollnimekirja või kontrolli tekst jääb veebis salvestamata, saad ka pärast ruudu märkimist uuesti proovida. Enne uut katset saad parandada uue sammu pealkirja."
     ],
     "steps": [
       "Ava pilet ja vali vahekaart <strong>Kontrollnimekiri</strong>.",

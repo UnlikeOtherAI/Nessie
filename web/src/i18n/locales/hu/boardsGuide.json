@@ -137,7 +137,8 @@
     "title": "Ellenőrzőlisták",
     "text": [
       "Az ellenőrzőlista a jegyet lépésekre bontja, mindegyik lépéshez van hely annak, amit találtak. A jegyen dolgozó emberek és ügynökök haladás közben pipálják ki a lépéseket.",
-      "Ha a jegy csak olvasható, az ellenőrzőlistát sem módosíthatja. Ha a lista nem töltődik be, itt újra próbálkozhat. Ha nem sikerül létrehozni a listát, a cím a mezőben marad."
+      "Ha a jegy csak olvasható, az ellenőrzőlistát sem módosíthatja. Ha a lista nem töltődik be, itt újra próbálkozhat. Ha nem sikerül létrehozni a listát, a cím a mezőben marad.",
+      "Ha a webes felületen nem sikerül menteni egy ellenőrzőlista vagy ellenőrzés szövegét, a jelölőnégyzet bejelölése után is újrapróbálkozhat. Az új lépés címét a következő próbálkozás előtt javíthatja."
     ],
     "steps": [
       "Nyissa meg a jegyet, és válassza az <strong>Ellenőrzőlista</strong> lapot.",

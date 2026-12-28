@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { TASK_EVAL_LIMIT, taskEvalPercent, type EditTaskEvalsBody, type TaskEvalsRecord } from '@nessie/schemas'
 import { useEditTaskEvals, useTaskEvals } from '../../../../facades/tasks/evals'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
-import { useAutosave } from '../../../../hooks/useAutosave'
 import { draftKey, useDraft } from '../../../../hooks/useDraft'
 import { SectionLabel } from '../../../primitives/SectionLabel'
 import { Input } from '../../../shared/FormControls'
@@ -13,14 +12,12 @@ import { LiveEvalDeclaration, liveEvalFor, type EvalDeclarationDraft } from './L
 import { evalLinksReady, type EvalLinkDraft } from './TaskEvalLinks'
 import { TaskEvalRow, type EvalText } from './TaskEvalRow'
 import { useTaskEvalsSiteAgent } from './useTaskEvalsSiteAgent'
+import { useTicketItemWrites } from './useTicketItemWrites'
 
 type Props = { canEdit: boolean; projectId: string | null; taskId: string }
 
 // Key the editor by ticket so pending saves and open rows never leak into the next dialog.
 export const TaskEvalsSection = (props: Props) => <EvalsEditor key={props.taskId} {...props} />
-
-/** One write, named so a later write of the same thing replaces it in the queue. */
-type EvalWrite = 'add' | (() => Promise<unknown>)
 
 /** The stored text a typed field stands for: `<evalId>:<field>`. */
 const storedText = (data: TaskEvalsRecord | undefined, key: string): string | undefined => {
@@ -46,7 +43,6 @@ const EvalsEditor = ({ canEdit, projectId, taskId }: Props) => {
   const creation = useDraft<{ title?: string }>(draftKey('task-evals', taskId), { initial: {} })
   const [declaration, setDeclaration] = useState<EvalDeclarationDraft>({ method: '' })
   const [adding, setAdding] = useState(false)
-  const [refusedAdd, setRefusedAdd] = useState(false)
   const newTitle = creation.draft.title ?? ''
   const liveEval = liveEvalFor(declaration)
   const canAdd = canEdit && liveEval !== null && Boolean(newTitle.trim())
@@ -70,27 +66,15 @@ const EvalsEditor = ({ canEdit, projectId, taskId }: Props) => {
   const [linkDrafts, setLinkDrafts] = useState<Record<string, EvalLinkDraft[]>>({})
   const [openId, setOpenId] = useState<string | null>(null)
   const [editingId, setEditingId] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  // Each write is acknowledged as it lands, so a retry after a later failure resends only what did not.
-  // A write held back (an emptied title, an address that is not one) answers false: nothing was sent,
-  // and the line must not say Saved.
-  const writes = useAutosave<Record<string, EvalWrite>>(async (patch, saved) => {
-    let sent = false
-    for (const [key, write] of Object.entries(patch)) {
-      if (await (write === 'add' ? submitNew() : write()) !== false) sent = true
-      saved(key)
-    }
-    return sent ? undefined : false
-  }, (patch, cause) => {
-    setRefusedAdd(patch.add === 'add')
-    setTicks({})
-    setError(formErrorMessage(cause, t('evals.saveError')))
-  })
-  const { flush, save, saveAfterRest } = writes
+  const writes = useTicketItemWrites({ typed, canAdd, add: submitNew, onFailed: () => setTicks({}) })
+  const { act, flush, saveAfterRest } = writes
 
   useEffect(() => {
     setTyped((current) => {
-      const caughtUp = Object.keys(current).filter((key) => storedText(data, key) === current[key])
+      const caughtUp = Object.keys(current).filter((key) => {
+        const stored = storedText(data, key)
+        return stored === undefined || stored === current[key]
+      })
       if (caughtUp.length === 0) return current
       const next = { ...current }
       for (const key of caughtUp) delete next[key]
@@ -108,10 +92,6 @@ const EvalsEditor = ({ canEdit, projectId, taskId }: Props) => {
     })
   }, [data])
 
-  const act = (key: string, write: EvalWrite) => {
-    setError(null)
-    save({ [key]: write })
-  }
   const check = (evalId: string, checked: boolean) => {
     setTicks((current) => ({ ...current, [evalId]: checked }))
     act(`check:${evalId}`, () => edit({ action: 'update', evalId, checked }))
@@ -128,6 +108,7 @@ const EvalsEditor = ({ canEdit, projectId, taskId }: Props) => {
   // A reader of a ticket with no evals has nothing to learn here.
   if (!canEdit && data.evals.length === 0) return null
   const busy = writes.state === 'saving'
+  const heldTitle = data.evals.some(entry => typed[`${entry.id}:title`]?.trim() === '')
   const submit = () => { if (canAdd && !busy) act('add', 'add') }
   const shown = data.evals.map((entry) => ({ ...entry, checked: ticks[entry.id] ?? entry.checked }))
   const progress = shown.length
@@ -185,9 +166,9 @@ const EvalsEditor = ({ canEdit, projectId, taskId }: Props) => {
                 const key = `${entry.id}:${field}`
                 setTyped((current) => ({ ...current, [key]: value }))
                 // An emptied title is held: never sent, and the field says why.
-                saveAfterRest({ [key]: field === 'title' && !value.trim() ? async () => false as const
+                writes.editText(key, value, field === 'title' && !value.trim() ? null
                   : () => edit({ action: 'update', evalId: entry.id,
-                    ...(field === 'title' ? { title: value } : { description: value }) }) })
+                    ...(field === 'title' ? { title: value } : { description: value }) }))
               }}
               open={openId === entry.id}
               pending={busy}
@@ -221,8 +202,9 @@ const EvalsEditor = ({ canEdit, projectId, taskId }: Props) => {
         </div>
         <LiveEvalDeclaration draft={declaration} onChange={setDeclaration} />
       </fieldset> : null}
-      {canEdit ? <SaveStatus error={error} onRetry={refusedAdd && !canAdd ? undefined : writes.retry}
-        state={writes.state} /> : null}
+      {canEdit ? <SaveStatus onRetry={writes.retry}
+        error={writes.error ? formErrorMessage(writes.error, t('evals.saveError')) : null}
+        state={heldTitle && writes.state === 'saved' ? 'idle' : writes.state} /> : null}
     </section>
   )
 }

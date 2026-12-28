@@ -5,6 +5,38 @@ const openChecklist = async (page, url) => {
   await page.getByRole('tab', { name: 'Checklist', exact: true }).click()
 }
 
+const assertChecklistEditRecovery = async (page, base) => {
+  await openChecklist(page, `${base}?scenario=details&checklist=edits`)
+  const panel = page.getByTestId('task-checklist')
+  const title = panel.getByLabel('Checklist title', { exact: true })
+  const retry = panel.getByRole('button', { name: 'Retry', exact: true })
+  await title.fill('Review the release')
+  await title.press('Enter')
+  await retry.waitFor()
+  const completed = panel.getByRole('checkbox', { name: 'Complete Read the draft' })
+  await completed.uncheck()
+  await retry.waitFor()
+  assert.equal(await title.inputValue(), 'Review the release')
+  await retry.click()
+  await panel.getByText('Saved', { exact: true }).waitFor()
+  assert.equal(await completed.isChecked(), false)
+  const next = panel.getByLabel('New step', { exact: true })
+  await next.fill('Check the notes')
+  await panel.getByRole('button', { name: 'Add step', exact: true }).click()
+  await retry.waitFor()
+  await next.fill('')
+  assert.equal(await retry.count(), 0, 'a blank draft cannot submit the old step')
+  await next.fill('Check the release notes')
+  await retry.click()
+  await panel.getByText('Check the release notes', { exact: true }).waitFor()
+  assert.equal(await next.inputValue(), '')
+  const actions = await page.evaluate(() => window.taskDialogCalls
+    .filter(call => call.path.endsWith('/checklist') && call.method === 'PATCH')
+    .map(({ body }) => [body.action, body.title ?? body.completed]))
+  assert.deepEqual(actions, [['rename', 'Review the release'], ['update', false], ['rename', 'Review the release'],
+    ['add', 'Check the notes'], ['add', 'Check the release notes']])
+}
+
 const assertChecklistRecovery = async (page, base) => {
   await openChecklist(page, `${base}?scenario=details&checklist=recovery`)
   const failure = page.getByRole('alert').filter({ hasText: 'The checklist could not be loaded.' })
@@ -54,6 +86,7 @@ export const runChecklistProofs = async ({ page, base, shot }) => {
     await page.setViewportSize(viewport)
     await assertChecklistViewer(page, base)
     await assertChecklistRecovery(page, base)
+    await assertChecklistEditRecovery(page, base)
     await openChecklist(page, `${base}?scenario=details`)
     await page.getByText('This task has no checklist yet.').waitFor()
     await page.getByLabel('Checklist title', { exact: true }).fill('Launch checks')

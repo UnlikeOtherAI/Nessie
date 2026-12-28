@@ -137,7 +137,8 @@
     "title": "Checklists",
     "text": [
       "A checklist breaks a ticket into steps, each with room for what was found. People and agents working on the ticket tick steps off as they go.",
-      "You can’t edit the checklist on a read-only ticket. If the list fails to load, retry here. If you can’t create it, the title stays in the field."
+      "You can’t edit the checklist on a read-only ticket. If the list fails to load, retry here. If you can’t create it, the title stays in the field.",
+      "On the web, if checklist or eval text fails to save, you can retry even after ticking a box. You can correct a new step’s title before trying again."
     ],
     "steps": [
       "Open the ticket and choose the <strong>Checklist</strong> tab.",
