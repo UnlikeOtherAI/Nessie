@@ -39313,58 +39313,6 @@
         }
       }
     },
-    "agentStore.review.alreadyDecided": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Somebody else has already decided this submission."
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O této žádosti už rozhodl někdo jiný."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Über diese Einreichung hat bereits jemand anderes entschieden."
-          }
-        },
-        "en-GB": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Somebody else has already decided this submission."
-          }
-        },
-        "en-US": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Somebody else has already decided this submission."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Otra persona ya ha decidido sobre este envío."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Quelqu’un d’autre a déjà statué sur cette soumission."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Qualcun altro ha già deciso su questo invio."
-          }
-        }
-      }
-    },
     "agentStore.review.approve": {
       "localizations": {
         "en": {

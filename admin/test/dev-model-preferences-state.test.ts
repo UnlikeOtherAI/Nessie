@@ -48,8 +48,10 @@ test('a queued reset and the table that undoes it cannot both reach the API', ()
   const reset = { resetToDefaults: { removeCustomRows: true } }
   const table = { rows: createDefaultDevModelRows().slice(0, 2) }
   const notice = { dismissUpgradeNotice: true }
-  assert.deepEqual(mergeAutosavePatches<DevModelPreferencesPatch>({ ...reset, ...notice }, table), { ...table, ...notice })
-  assert.deepEqual(mergeAutosavePatches<DevModelPreferencesPatch>({ ...table, ...notice }, reset), { ...reset, ...notice })
+  assert.deepEqual(mergeAutosavePatches<DevModelPreferencesPatch>({ ...reset, ...notice }, table),
+    { ...table, ...notice })
+  assert.deepEqual(mergeAutosavePatches<DevModelPreferencesPatch>({ ...table, ...notice }, reset),
+    { ...reset, ...notice })
 })
 
 test('extractConflictView reads current preferences from standard ApiClientError details envelope (409)', () => {
