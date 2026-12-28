@@ -17,7 +17,8 @@ test('receipt scans never attach a different currency’s amounts to a manual en
   }
   assert.deepEqual(receiptScanUpdates({ currency: 'EUR' }, new Set(['currency', 'merchant']), scanned),
     { amount: '24.00', vatAmount: '4.00' })
-  assert.deepEqual(receiptScanUpdates(preferred, new Set(), { currency: '', merchant: 'Station' }), { merchant: 'Station' })
+  assert.deepEqual(receiptScanUpdates(preferred, new Set(), { currency: '', merchant: 'Station' }),
+    { merchant: 'Station' })
 })
 
 const id = (end: string) => '00000000-0000-4000-8000-0000000000' + end
