@@ -80,7 +80,8 @@
     ],
     "after": [
       "For at sende et resultat fra ét trin til det næste, brug <strong>Brug output fra tidligere trin</strong>, eller indsæt et token som <code>steps.STEP.output.result</code> med dobbelte krølleparenteser i et felt. Nessie udfylder det, når kørslen udføres.",
-      "Importerede arbejdsgange kan også indeholde et trin <strong>Start miljø</strong>."
+      "Importerede arbejdsgange kan også indeholde et trin <strong>Start miljø</strong>.",
+      "Vælg et felt i eksemplet i transformationstrinnet for at se værdien. Er kilden tom, indsættes hele stien. Angiver du et tidligere trins output som kilde, starter stien der."
     ]
   },
   "classify": {

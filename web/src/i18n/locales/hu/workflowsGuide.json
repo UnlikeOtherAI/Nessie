@@ -80,7 +80,8 @@
     ],
     "after": [
       "Egy eredmény egyik lépésből a következőbe való átadásához használja a <strong>Korábbi lépés kimenetének használata</strong> lehetőséget, vagy illesszen be egy mezőbe egy jelölőt, például <code>steps.STEP.output.result</code>, dupla kapcsos zárójelben. A Nessie a futtatáskor tölti ki.",
-      "Az importált munkafolyamatok tartalmazhatnak <strong>Környezet indítása</strong> lépést is."
+      "Az importált munkafolyamatok tartalmazhatnak <strong>Környezet indítása</strong> lépést is.",
+      "Az átalakítási lépésben válasszon ki egy mezőt a mintából az érték megtekintéséhez. A teljes elérési út beszúrásához hagyja üresen a forrást. Ha forrásként egy korábbi lépés kimenetét adja meg, az útvonal onnan indul."
     ]
   },
   "classify": {

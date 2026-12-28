@@ -80,7 +80,8 @@
     ],
     "after": [
       "Um ein Ergebnis von einem Schritt an den nächsten weiterzugeben, verwenden Sie <strong>Ausgabe eines vorherigen Schritts verwenden</strong> oder fügen Sie in ein Feld ein Merkmal wie <code>steps.STEP.output.result</code> in doppelten geschweiften Klammern ein. Nessie trägt es ein, wenn der Lauf ausgeführt wird.",
-      "Importierte Workflows können auch einen Schritt <strong>Umgebung starten</strong> enthalten."
+      "Importierte Workflows können auch einen Schritt <strong>Umgebung starten</strong> enthalten.",
+      "Wählen Sie im Transformationsschritt ein Feld aus den Beispieldaten aus, um seinen Wert zu sehen. Bleibt Quelle leer, wird der vollständige Pfad eingefügt. Geben Sie die Ausgabe eines früheren Schritts als Quelle an, beginnt der Pfad dort."
     ]
   },
   "classify": {

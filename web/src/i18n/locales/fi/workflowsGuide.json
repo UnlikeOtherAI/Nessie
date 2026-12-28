@@ -80,7 +80,8 @@
     ],
     "after": [
       "Välittääksesi tuloksen yhdeltä vaiheelta seuraavalle käytä <strong>Käytä aiemman vaiheen tulosta</strong> -toimintoa tai liitä kenttään merkkijono kuten <code>steps.STEP.output.result</code> kaksinkertaisissa aaltosulkeissa. Nessie täyttää sen, kun ajo suoritetaan.",
-      "Tuodut työnkulut voivat sisältää myös vaiheen <strong>Käynnistysympäristö</strong>."
+      "Tuodut työnkulut voivat sisältää myös vaiheen <strong>Käynnistysympäristö</strong>.",
+      "Valitse muunnosvaiheessa kenttä esimerkkitiedoista, niin näet sen arvon. Jätä lähde tyhjäksi, jos haluat lisätä koko polun. Jos valitset lähteeksi aiemman vaiheen tuloksen, polku alkaa siitä."
     ]
   },
   "classify": {

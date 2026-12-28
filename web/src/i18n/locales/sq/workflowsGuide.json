@@ -80,7 +80,8 @@
     ],
     "after": [
       "Për të kaluar një rezultat nga një hap te tjetri, përdorni <strong>Përdor daljen e hapit të mëparshëm</strong> ose ngjisni një shenjë si <code>steps.STEP.output.result</code> me dy kllapa kaçurrelë te një fushë. Nessie e plotëson kur ekzekutohet rrjedha.",
-      "Rrjedhat e punës të importuara mund të përmbajnë gjithashtu një hap <strong>Nis mjedisin</strong>."
+      "Rrjedhat e punës të importuara mund të përmbajnë gjithashtu një hap <strong>Nis mjedisin</strong>.",
+      "Në hapin e transformimit, zgjidhni një fushë nga shembulli për të parë vlerën e saj. Lëreni burimin bosh për të futur shtegun e plotë. Nëse si burim caktoni rezultatin e një hapi të mëparshëm, shtegu fillon atje."
     ]
   },
   "classify": {

@@ -80,7 +80,8 @@
     ],
     "after": [
       "Chun toradh a phasáil ó chéim amháin go dtí an chéad chéim eile, úsáid <strong>Úsáid aschur céime roimhe</strong> nó greamaigh comhartha cosúil le <code>steps.STEP.output.result</code> idir lúibíní cuasacha dúbailte i réimse. Líonann Nessie isteach é nuair a ritheann an rith.",
-      "Is féidir le sreabhaidh oibre allmhairithe céim <strong>Timpeallacht seolta</strong> a bheith iontu freisin."
+      "Is féidir le sreabhaidh oibre allmhairithe céim <strong>Timpeallacht seolta</strong> a bheith iontu freisin.",
+      "I gcéim chlaochlaithe, roghnaigh réimse ón sampla chun a luach a fheiceáil. Fág an fhoinse bán chun an chonair iomlán a chur isteach. Má shocraíonn tú aschur céime roimhe seo mar fhoinse, tosaíonn an chonair ansin."
     ]
   },
   "classify": {

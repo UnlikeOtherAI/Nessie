@@ -80,7 +80,8 @@
     ],
     "after": [
       "Za prenos rezultata iz enega koraka v naslednjega uporabite <strong>Uporabi izhod prejšnjega koraka</strong> ali v polje prilepite oznako, na primer <code>steps.STEP.output.result</code>, v dvojnih zavitih oklepajih. Nessie jo izpolni, ko se zagon izvede.",
-      "Uvoženi delovni tokovi lahko vsebujejo tudi korak <strong>Zaženi okolje</strong>."
+      "Uvoženi delovni tokovi lahko vsebujejo tudi korak <strong>Zaženi okolje</strong>.",
+      "V koraku pretvorbe izberite polje iz vzorca, da si ogledate njegovo vrednost. Če pustite vir prazen, se vstavi celotna pot. Če za vir določite izhod prejšnjega koraka, se pot začne pri njem."
     ]
   },
   "classify": {

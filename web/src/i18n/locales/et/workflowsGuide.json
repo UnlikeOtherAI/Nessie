@@ -80,7 +80,8 @@
     ],
     "after": [
       "Et anda tulemus ühelt sammult järgmisele, kasuta <strong>Kasuta varasema sammu väljundit</strong> või kleebi väljale kahekordsetes looksulgudes märk, näiteks <code>steps.STEP.output.result</code>. Nessie täidab selle, kui käivitus töötab.",
-      "Imporditud töövoos võib olla ka samm <strong>Käivita keskkond</strong>."
+      "Imporditud töövoos võib olla ka samm <strong>Käivita keskkond</strong>.",
+      "Vali teisendusetapis näidisandmetest väli, et näha selle väärtust. Täieliku tee lisamiseks jäta allikas tühjaks. Kui määrad allikaks varasema etapi väljundi, algab tee sealt."
     ]
   },
   "classify": {

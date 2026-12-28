@@ -3,6 +3,7 @@ import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { checkEditor, checkInspector } from './visual-checks.mjs'
 import { checkWorkflowPublication } from './publication.mjs'
 import { checkRunCancellation } from './run-cancellation.mjs'
+import { checkSamplePicker } from './sample-picker.mjs'
 import { checkLinkedWorkflowLoad, checkWorkflowLoad, checkWorkflowSaveRetry } from './load-recovery.mjs'
 
 async function checkGateConditions(page, tap) {
@@ -66,6 +67,7 @@ export async function exerciseTouchAndV2(browser, open, shoot) {
     assert.deepEqual(errors, [])
     await page.close()
   }
+  await checkSamplePicker(tablet, open, true)
   await tablet.close()
 
   const phone = await browser.newContext({ hasTouch: true, isMobile: true, viewport: { height: 844, width: 390 } })

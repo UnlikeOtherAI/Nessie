@@ -80,7 +80,8 @@
     ],
     "after": [
       "Bir sonucu bir adımdan diğerine aktarmak için <strong>Önceki adımın çıktısını kullan</strong> seçeneğini kullanın ya da bir alana <code>steps.STEP.output.result</code> gibi bir belirteci çift süslü parantez içinde yapıştırın. Çalıştırma yürütüldüğünde Nessie bunu doldurur.",
-      "İçe aktarılan iş akışları ayrıca bir <strong>Ortam başlat</strong> adımı da içerebilir."
+      "İçe aktarılan iş akışları ayrıca bir <strong>Ortam başlat</strong> adımı da içerebilir.",
+      "Dönüştürme adımında bir alanın değerini görmek için örnekten o alanı seçin. Tam yolu eklemek için kaynak alanını boş bırakın. Önceki bir adımın çıktısını kaynak olarak belirtirseniz yol o çıktıdan başlar."
     ]
   },
   "classify": {

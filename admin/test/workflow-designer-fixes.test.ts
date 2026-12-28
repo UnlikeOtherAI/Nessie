@@ -13,7 +13,10 @@ import { WorkflowNodeConfigFields } from '../src/components/features/workflow-de
 import { WorkflowTemplateDetail } from '../src/components/features/workflows/WorkflowTemplateDetail.js'
 import { extractWorkflowSaveError, retryableWorkflowSave } from '../src/facades/workflows/save-error.js'
 import { workflowKeys } from '../src/facades/workflows/keys.js'
-import { WorkflowCanvasStructureError } from '../src/lib/workflow-designer/graph-serialization.js'
+import { buildWorkflowGraph, WorkflowCanvasStructureError } from '../src/lib/workflow-designer/graph-serialization.js'
+import {
+  buildWorkflowSampleTree, previewWorkflowJmespath, workflowSampleContext,
+} from '../src/lib/workflow-designer/jmespath-preview.js'
 import {
   buildValidatedWorkflowPayload,
   validateWorkflowCanvasNodes,
@@ -147,6 +150,42 @@ const sampleNode = (
   x: 0,
   y: 0,
   ...extra,
+})
+
+test('a picked transform field resolves against recorded outputs in the same scope as a run', () => {
+  const outputs = { 'read-feed': { result: [{ title: 'Release' }] }, score: 12 }
+  const context = workflowSampleContext(outputs)
+  assert.ok(context)
+  const root = buildWorkflowSampleTree('read-feed', outputs['read-feed'], context.relative)
+  const title = root.children?.[0]?.children?.[0]?.children?.[0]
+  assert.ok(title)
+  assert.equal(title.expression, 'steps."read-feed".output.result[0].title')
+  assert.deepEqual(previewWorkflowJmespath(title.expression, context.document), { kind: 'value', value: 'Release' })
+  assert.deepEqual(previewWorkflowJmespath('steps.score.output', context.document), { kind: 'value', value: 12 })
+
+  const narrowed = workflowSampleContext(outputs, '{{ steps.read-feed.output.result.0 }}')
+  assert.ok(narrowed)
+  assert.deepEqual(Object.keys(narrowed.outputs), ['read-feed'])
+  const branch = buildWorkflowSampleTree('read-feed', narrowed.outputs['read-feed'], narrowed.relative)
+  assert.equal(branch.expression, '@')
+  assert.equal(branch.children?.[0]?.expression, 'title')
+  assert.deepEqual(previewWorkflowJmespath('title', narrowed.document), { kind: 'value', value: 'Release' })
+  for (const source of ['{{steps.unknown.output}}', '{{workflow.input}}', '{{steps.read-feed.output.missing}}']) {
+    assert.equal(workflowSampleContext(outputs, source), null)
+  }
+})
+
+test('clearing Source on a loaded transform keeps unrelated input and removes the old binding', () => {
+  const source = '{{steps.fetch.output}}'
+  const rawStepInput = { source, custom: true }
+  const transform = (config: Record<string, unknown>): Record<string, unknown> | undefined => buildWorkflowGraph([
+    sampleNode('pick', 'transform', { rawStepInput, config: { expression: 'result', ...config } }),
+  ], []).steps[0]!.input
+  assert.equal(transform({ source })?.source, source)
+  const cleared = transform({})
+  assert.equal(cleared?.custom, true)
+  assert.ok(cleared && !Object.hasOwn(cleared, 'source'))
+  assert.equal(rawStepInput.source, source)
 })
 
 test('workflow designer validation surfaces missing transform expression and disconnected steps with owning nodeId', async () => {

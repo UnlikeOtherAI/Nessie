@@ -80,7 +80,8 @@
     ],
     "after": [
       "Ca să treacă un rezultat de la un pas la următorul, folosiți <strong>Folosiți rezultatul pasului anterior</strong> sau lipiți într-un câmp un token precum <code>steps.STEP.output.result</code>, între acolade duble. Nessie îl completează când rularea se execută.",
-      "Fluxurile importate pot conține și un pas <strong>Lansează mediul</strong>."
+      "Fluxurile importate pot conține și un pas <strong>Lansează mediul</strong>.",
+      "Într-un pas de transformare, alege un câmp din eșantion pentru a-i vedea valoarea. Lasă sursa necompletată pentru a insera calea completă. Dacă alegi ca sursă rezultatul unui pas anterior, calea va începe de acolo."
     ]
   },
   "classify": {

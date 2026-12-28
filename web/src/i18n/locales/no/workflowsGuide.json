@@ -80,7 +80,8 @@
     ],
     "after": [
       "For å sende et resultat fra ett steg til neste, bruk <strong>Bruk utdata fra tidligere steg</strong>, eller lim inn et symbol som <code>steps.STEP.output.result</code> med doble klammeparenteser i et felt. Nessie fyller det inn når kjøringen utføres.",
-      "Importerte arbeidsflyter kan også inneholde et steg <strong>Start miljø</strong>."
+      "Importerte arbeidsflyter kan også inneholde et steg <strong>Start miljø</strong>.",
+      "Velg et felt i eksemplet i transformasjonstrinnet for å se verdien. La kilden stå tom for å sette inn hele stien. Hvis du angir utdata fra et tidligere trinn som kilde, starter stien der."
     ]
   },
   "classify": {

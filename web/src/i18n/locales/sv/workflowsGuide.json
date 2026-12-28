@@ -80,7 +80,8 @@
     ],
     "after": [
       "För att skicka ett resultat från ett steg till nästa, använd <strong>Använd utdata från tidigare steg</strong> eller klistra in en token som <code>steps.STEP.output.result</code> inom dubbla klammerparenteser i ett fält. Nessie fyller i den när körningen går.",
-      "Importerade arbetsflöden kan också innehålla ett steg <strong>Starta miljö</strong>."
+      "Importerade arbetsflöden kan också innehålla ett steg <strong>Starta miljö</strong>.",
+      "Välj ett fält i exemplet i omvandlingssteget för att se värdet. Lämna källan tom för att infoga hela sökvägen. Om du anger utdata från ett tidigare steg som källa börjar sökvägen där."
     ]
   },
   "classify": {

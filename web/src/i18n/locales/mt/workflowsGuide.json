@@ -80,7 +80,8 @@
     ],
     "after": [
       "Biex tgħaddi riżultat minn pass għall-ieħor, uża <strong>Uża l-output tal-pass ta’ qabel</strong> jew ippejst token bħal <code>steps.STEP.output.result</code> bejn żewġ parentesi graffi doppji f’qasam. Nessie timlih meta jmur il-run.",
-      "Workflows importati jistgħu wkoll fihom pass ta’ <strong>Ibda l-ambjent</strong>."
+      "Workflows importati jistgħu wkoll fihom pass ta’ <strong>Ibda l-ambjent</strong>.",
+      "Fil-pass tat-trasformazzjoni, agħżel qasam mill-kampjun biex tara l-valur tiegħu. Ħalli s-sors vojt biex iddaħħal il-mogħdija sħiħa. Jekk tagħżel ir-riżultat ta’ pass preċedenti bħala sors, il-mogħdija tibda minn hemm."
     ]
   },
   "classify": {

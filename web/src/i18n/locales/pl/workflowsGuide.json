@@ -80,7 +80,8 @@
     ],
     "after": [
       "Aby przekazać wynik z jednego kroku do następnego, użyj <strong>Użyj wyniku wcześniejszego kroku</strong> albo wklej w pole znacznik, na przykład <code>steps.STEP.output.result</code>, w podwójnych nawiasach klamrowych. Nessie uzupełni go, gdy przebieg się wykona.",
-      "Zaimportowane przepływy mogą też zawierać krok <strong>Uruchom środowisko</strong>."
+      "Zaimportowane przepływy mogą też zawierać krok <strong>Uruchom środowisko</strong>.",
+      "W kroku przekształcenia wybierz pole z próbki, aby podejrzeć jego wartość. Pozostaw źródło puste, aby wstawić pełną ścieżkę. Jeśli jako źródło wskażesz wynik wcześniejszego kroku, ścieżka zacznie się od tego wyniku."
     ]
   },
   "classify": {

@@ -80,7 +80,8 @@
     ],
     "after": [
       "Da biste rezultat prosledili iz jednog koraka u sledeći, koristite <strong>Koristi izlaz ranijeg koraka</strong> ili u polje nalepite oznaku kao što je <code>steps.STEP.output.result</code> u dvostrukim vitičastim zagradama. Nessie je popunjava kada se izvršavanje pokrene.",
-      "Uvezeni tokovi rada mogu da sadrže i korak <strong>Pokreni okruženje</strong>."
+      "Uvezeni tokovi rada mogu da sadrže i korak <strong>Pokreni okruženje</strong>.",
+      "U koraku transformacije izaberite polje iz uzorka da biste videli njegovu vrednost. Ostavite izvor prazan da biste umetnuli celu putanju. Ako kao izvor zadate izlaz prethodnog koraka, putanja počinje od njega."
     ]
   },
   "classify": {

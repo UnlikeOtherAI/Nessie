@@ -80,7 +80,8 @@
     ],
     "after": [
       "Lai nodotu rezultātu no viena soļa uz nākamo, izmantojiet <strong>Izmantot iepriekšējā soļa izvadi</strong> vai ielīmējiet marķieri, piemēram, <code>steps.STEP.output.result</code>, divās figūriekavās laukā. Nessie to aizpilda, kad palaišana tiek izpildīta.",
-      "Importētās darbplūsmās var būt arī solis <strong>Palaist vidi</strong>."
+      "Importētās darbplūsmās var būt arī solis <strong>Palaist vidi</strong>.",
+      "Pārveidošanas solī izvēlieties parauga lauku, lai redzētu tā vērtību. Lai ievietotu pilnu ceļu, atstājiet avotu tukšu. Ja kā avotu norādīsiet kāda iepriekšējā soļa izvadi, ceļš sāksies no tās."
     ]
   },
   "classify": {

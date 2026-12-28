@@ -80,7 +80,8 @@
     ],
     "after": [
       "Per passar un resultat d’un pas al següent, fes servir <strong>Usa la sortida d’un pas anterior</strong> o enganxa en un camp un testimoni com <code>steps.STEP.output.result</code> entre dobles claus. Nessie l’omple quan s’executa el flux.",
-      "Els fluxos de treball importats també poden contenir un pas <strong>Llança l’entorn</strong>."
+      "Els fluxos de treball importats també poden contenir un pas <strong>Llança l’entorn</strong>.",
+      "Al pas de transformació, trieu un camp de la mostra per veure’n el valor. Si deixeu l’origen en blanc, s’insereix el camí complet. Si indiqueu la sortida d’un pas anterior, el camí comença en aquesta sortida."
     ]
   },
   "classify": {

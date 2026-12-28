@@ -80,7 +80,8 @@
     ],
     "after": [
       "To pass a result from one step to the next, use <strong>Use earlier step output</strong> or paste a token such as <code>steps.STEP.output.result</code> in double curly brackets into a field. Nessie fills it in when the run executes.",
-      "Imported workflows can also contain a <strong>Launch environment</strong> step."
+      "Imported workflows can also contain a <strong>Launch environment</strong> step.",
+      "In a Transform step, pick a sample field to preview its value. Leave Source empty to insert the full path. If you set Source to an earlier step’s output, the path starts there."
     ]
   },
   "classify": {

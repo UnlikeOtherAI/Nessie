@@ -191,16 +191,18 @@ private class AutoInspectorLines(
         setting("expression", adminText("workflows.expression"), area = true,
             warning = adminText("workflows.expressionRequired"))
         setting("source", adminText("workflows.sourceContext"))
-        val known = samples.fields
-        val available = upstream.filter { it.id in known }
-        val from = available.firstOrNull { it.id == state.sample } ?: available.firstOrNull()
-            ?: return@with notice("samples", adminText("workflows.noSamples"))
-        val value = known[from.id] ?: AutoValue.NULL
+        val ids = upstream.map { it.id }.toSet()
+        val known = samples.fields.filterKeys { it in ids }
+        if (known.isEmpty()) return@with notice("samples", adminText("workflows.noSamples"))
+        val context = AutoJMESPath.samples(known, step.config.fields["source"]) ?: return@with
+        val available = upstream.filter { it.id in context.outputs }
+        val from = available.firstOrNull { it.id == state.sample } ?: available.firstOrNull() ?: return@with
+        val value = context.outputs[from.id] ?: return@with
         select("samples", adminText("workflows.sampleData"), from.id, available.map { it.id to it.label }) {
             state.sample = it
         }
-        branch(AutoJMESPath.tree(from.id, value))
-        val answer = AutoJMESPath.preview(session, step.config["expression"].text, value) ?: return@with
+        branch(AutoJMESPath.tree(from.id, value, context.relative))
+        val answer = AutoJMESPath.preview(session, step.config["expression"].text, context.document) ?: return@with
         answer.refusal?.let { notice("preview", it, NessieTone.Danger) }
         answer.value?.let { code("preview", adminText("workflows.preview"), it.pretty()) }
     }

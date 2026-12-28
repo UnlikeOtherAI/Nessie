@@ -80,7 +80,8 @@
     ],
     "after": [
       "Norėdami perduoti rezultatą iš vieno žingsnio į kitą, naudokite <strong>Naudoti ankstesnio žingsnio rezultatą</strong> arba į lauką įklijuokite žetoną, pavyzdžiui <code>steps.STEP.output.result</code>, dvigubuose riestiniuose skliaustuose. Nessie jį įrašo, kai vykdymas paleidžiamas.",
-      "Importuotose darbo eigose taip pat gali būti žingsnis <strong>Paleisti aplinką</strong>."
+      "Importuotose darbo eigose taip pat gali būti žingsnis <strong>Paleisti aplinką</strong>.",
+      "Transformavimo veiksme pasirinkite pavyzdžio lauką, kad pamatytumėte jo reikšmę. Jei šaltinį paliksite tuščią, bus įterptas visas kelias. Jei šaltiniu nurodysite ankstesnio veiksmo išvestį, kelias prasidės nuo jos."
     ]
   },
   "classify": {

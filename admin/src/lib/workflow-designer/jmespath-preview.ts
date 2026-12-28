@@ -60,6 +60,41 @@ export type WorkflowSampleTreeNode = {
   value: unknown
 }
 
+type WorkflowSampleContext = {
+  document: unknown
+  outputs: Record<string, unknown>
+  relative: boolean
+}
+
+/** Samples store only completed outputs. Rebuild the worker's steps document
+ * from the current path, or narrow it to an exact upstream output binding.
+ * A run input or a computed source cannot be inferred from step samples. */
+export const workflowSampleContext = (
+  outputs: Record<string, unknown>,
+  source?: unknown,
+): WorkflowSampleContext | null => {
+  if (source === undefined || source === '') {
+    const steps = Object.fromEntries(Object.entries(outputs).map(([id, output]) => [id, { output }]))
+    return { document: { steps }, outputs, relative: false }
+  }
+  if (typeof source !== 'string') return null
+  const token = source.trim()
+  if (!token.startsWith('{{') || !token.endsWith('}}')) return null
+  const [root, id, scope, ...path] = token.slice(2, -2).trim().split('.')
+  if (root !== 'steps' || !id || scope !== 'output' || !Object.hasOwn(outputs, id)) return null
+  let value = outputs[id]
+  for (const key of path) {
+    if (Array.isArray(value)) {
+      if (!/^\d+$/.test(key) || Number(key) >= value.length) return null
+      value = value[Number(key)]
+    } else {
+      if (!value || typeof value !== 'object' || !Object.hasOwn(value, key)) return null
+      value = (value as Record<string, unknown>)[key]
+    }
+  }
+  return { document: value, outputs: { [id]: value }, relative: true }
+}
+
 const IDENTIFIER_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*$/
 
 /** One tree path segment → JMESPath: bare identifier, quoted key, or index. */
@@ -103,7 +138,7 @@ const buildTree = (
   depth: number,
 ): WorkflowSampleTreeNode => {
   const node: WorkflowSampleTreeNode = {
-    expression: treePathToJmespath(path),
+    expression: treePathToJmespath(path) || '@',
     key,
     preview: previewOf(value),
     value,
@@ -129,4 +164,5 @@ const buildTree = (
 export const buildWorkflowSampleTree = (
   rootKey: string,
   sample: unknown,
-): WorkflowSampleTreeNode => buildTree(sample, rootKey, [rootKey], 0)
+  relative = false,
+): WorkflowSampleTreeNode => buildTree(sample, rootKey, relative ? [] : ['steps', rootKey, 'output'], 0)
