@@ -57,8 +57,8 @@ try {
         if (draftOnly) continue
       }
       if (!publicationAccessOnly) {
-        await open('/admin/advanced/tools')
-        await visible(page.getByRole('link', { name: 'Skills', exact: true })).click()
+        await open('/admin/advanced/super-users')
+        await visible(page.locator('.admin-section-links').getByRole('link', { name: 'Skills', exact: true })).click()
         await row('Browser automation').waitFor()
         assert.equal(new URL(page.url()).pathname, home)
         await shoot('library')
