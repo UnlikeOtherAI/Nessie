@@ -129,6 +129,51 @@ try {
   await acceptancePrompt.waitFor({ state: 'detached' })
   assert.equal(accepted.messageRequests.length, 1, 'inviting does not send a duplicate message')
 
+  // Two prompts must share one pending action, and read the room's current permission.
+  await resetScenario(fixtureUrl + '?pair=1')
+  await enterMentionedMessage(' @Review')
+  await page.getByRole('button').filter({ hasText: 'Review Helper' }).click()
+  await editor().press('End')
+  await editor().pressSequentially(' Please check both drafts')
+  await editor().press('Enter')
+  const salesActions = page.getByRole('button', { name: /Add to #sales/ })
+  await salesActions.nth(1).waitFor()
+  await page.evaluate(() => window.__agentMentionsFixture.setCanManageAgents(false))
+  await page.getByText(/Ask an organisation admin to add Review Helper/).waitFor()
+  assert.equal(await salesActions.count(), 0)
+  await page.evaluate(() => {
+    window.__agentMentionsFixture.setCanManageAgents(true)
+    window.__agentMentionsFixture.setNextBindingRefusal({ code: 'POLICY_DENIED', status: 403 })
+  })
+  await salesActions.first().click()
+  const inviting = page.getByRole('button', { name: 'Inviting…', exact: true })
+  await inviting.waitFor()
+  assert.equal(await salesActions.isDisabled(), true, 'the second invitation waits for the first')
+  assert.equal((await fixtureState()).agentBindingRequests.length, 1)
+
+  // The old room's refusal must not fail or unlock a later invitation to the same agent.
+  await page.evaluate(() => window.__agentMentionsFixture.openOtherChannel())
+  await page.getByRole('heading', { name: 'Review channel' }).waitFor()
+  await inviting.waitFor({ state: 'detached' })
+  await enterMentionedMessage(' Check this one too')
+  await editor().press('Enter')
+  await page.getByRole('button', { name: /Add to #review/ }).click()
+  await inviting.waitFor()
+  await page.waitForFunction(() => window.__agentMentionsFixture.readState().agentBindingRequests.length === 2)
+  await page.evaluate(() => window.__agentMentionsFixture.releaseBinding())
+  await page.waitForFunction(() => window.__agentMentionsFixture.pendingWrites() === 1)
+  assert.equal(await inviting.isDisabled(), true)
+  assert.equal(await page.getByRole('alert').count(), 0)
+  await page.evaluate(() => window.__agentMentionsFixture.releaseBinding())
+  await inviting.waitFor({ state: 'detached' })
+  await page.getByText(/@Project Manager isn’t in #review/).waitFor({ state: 'detached' })
+  const switched = await fixtureState()
+  assert.equal(switched.messageRequests.length, 2)
+  assert.deepEqual(switched.agentBindingRequests.map(request => request.body), [
+    { channelId, triggerMessageId },
+    { channelId: '50000000-0000-4000-8000-000000000010', triggerMessageId: '50000000-0000-4000-8000-000000000013' },
+  ])
+
   // A definitive API refusal shows the specific mention guidance and keeps
   // the structured draft editable for a correction and retry.
   await resetScenario()

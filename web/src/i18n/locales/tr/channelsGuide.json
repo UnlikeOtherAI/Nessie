@@ -66,7 +66,7 @@
       "<strong>Tepki verin.</strong> Bir mesajda <strong>Emoji tepkisi ekle</strong>’ye basın. Mesajın altındaki bir tepkiye basarak kendi tepkinizi ekleyin ya da geri alın. Salt okunur bir sohbette tepki sayılarını görebilirsiniz ancak kendi tepkinizi ekleyemez veya kaldıramazsınız."
     ],
     "after": [
-      "Etiketlediğiniz bir ajan kanalda değilse, kanala eklenene kadar yanıt vermez. Nessie onu eklemeyi ve yanıt vermeyi önerir. Web’de bir taslağı tamamlamak veya bir mesajı göndermeyi yeniden denemek için aynı konuşmada aynı ajanın panelini tekrar açın. Nessie ajanın adını eklediğinde aynı adı taşıyan kişilere bildirim gitmez."
+      "Etiketlediğiniz bir ajan kanalda değilse, kanala eklenene kadar yanıt vermez. Nessie onu eklemeyi ve yanıt vermeyi önerir. Web’de bir taslağı tamamlamak veya bir mesajı göndermeyi yeniden denemek için aynı konuşmada aynı ajanın panelini tekrar açın. Nessie ajanın adını eklediğinde aynı adı taşıyan kişilere bildirim gitmez. Birden fazla ajanı etiketlediyseniz onları tek tek ekleyin."
     ]
   },
   "change": {
