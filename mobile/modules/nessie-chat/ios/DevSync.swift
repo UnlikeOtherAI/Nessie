@@ -55,11 +55,38 @@ enum DevSync {
   }
 
   static func prepend(_ page: ChatValue, to current: ChatValue) -> ChatValue {
-    current.devReplacing([
-      "messages": join(page["messages"].items, current["messages"].items),
-      "items": join(page["items"].items, current["items"].items),
+    var changes: [String: ChatValue] = [
       "historyCursor": page["nextCursor"], "hasMoreHistory": page["hasMoreHistory"]
-    ])
+    ]
+    let gaps = current["historyGaps"].items
+    guard let gap = gaps.last else {
+      for field in ["messages", "items"] {
+        changes[field] = join(page[field].items, current[field].items)
+      }
+      return current.devReplacing(changes)
+    }
+
+    let field = current["items"].items.isEmpty ? "messages" : "items"
+    let prefix = current[field].items.prefix { key($0) != gap[field].text }
+    let olderKeys = Set(prefix.map(key))
+    let connected = page[field].items.contains { olderKeys.contains(key($0)) }
+    let reachedStart = !page["hasMoreHistory"].yes
+    var boundary: [String: ChatValue] = [:]
+    for name in ["messages", "items"] {
+      let rows = current[name].items
+      let split = rows.firstIndex { key($0) == gap[name].text } ?? rows.count
+      let earlier = page[name].items
+      changes[name] = join(Array(rows[..<split]), join(earlier, Array(rows[split...])).items)
+      boundary[name] = earlier.first.map { .string(key($0)) } ?? gap[name]
+    }
+    if connected || reachedStart {
+      changes["historyGaps"] = .array(Array(gaps.dropLast()))
+      changes["historyCursor"] = gap["historyCursor"]
+      changes["hasMoreHistory"] = gap["hasMoreHistory"]
+    } else {
+      changes["historyGaps"] = .array(Array(gaps.dropLast()) + [gap.devReplacing(boundary)])
+    }
+    return current.devReplacing(changes)
   }
 
   /// A late answer must not replace a newer list. A restarted feed counts from one again, so the
@@ -127,17 +154,31 @@ enum DevSync {
       prior["environmentId"] == next["environmentId"], prior["threadId"] == next["threadId"] else { return next }
     let next = next.devReplacing(["expandedItems": prior["expandedItems"]])
     if !next["bridgeReady"].yes, !next["bridgeError"].text.isEmpty, next["messages"].items.isEmpty {
-      return prior.devDisplay.devReplacing(["bridgeError": next["bridgeError"],
+      return prior.devDisplay.devReplacing(["bridgeReady": .flag(false), "runs": .array([]),
+                                             "bridgeError": next["bridgeError"],
                                             "bridgeErrorCode": next["bridgeErrorCode"]])
     }
     if next["snapshotSequence"] != .null, prior["snapshotSequence"].count > next["snapshotSequence"].count {
       return prior.devDisplay
     }
     let field = next["items"].items.isEmpty ? "messages" : "items"
-    guard next["hasMoreHistory"].yes, let first = next[field].items.first,
-      prior[field].items.contains(where: { key($0) == key(first) }) else { return next }
+    guard next["hasMoreHistory"].yes, let first = next[field].items.first else { return next }
+    if !prior[field].items.isEmpty, !prior[field].items.contains(where: { key($0) == key(first) }) {
+      var gap: [String: ChatValue] = [
+        "historyCursor": prior["historyCursor"], "hasMoreHistory": prior["hasMoreHistory"]
+      ]
+      var merged: [String: ChatValue] = [:]
+      for name in ["messages", "items"] {
+        gap[name] = next[name].items.first.map { .string(key($0)) } ?? .null
+        merged[name] = join(prior[name].items, next[name].items)
+      }
+      merged["historyGaps"] = .array(prior["historyGaps"].items + [.object(gap)])
+      return next.devReplacing(merged)
+    }
+    guard !prior[field].items.isEmpty else { return next }
     var merged: [String: ChatValue] = [
-      "historyCursor": prior["historyCursor"], "hasMoreHistory": prior["hasMoreHistory"]
+      "historyCursor": prior["historyCursor"], "hasMoreHistory": prior["hasMoreHistory"],
+      "historyGaps": prior["historyGaps"]
     ]
     for name in ["messages", "items"] {
       let latest = next[name].items

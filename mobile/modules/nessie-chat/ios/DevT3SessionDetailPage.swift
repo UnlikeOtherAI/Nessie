@@ -20,6 +20,8 @@ struct DevT3SessionDetailPage: View {
   @State private var selection: Choice?
   @State private var sent: [ChatValue] = []
   @State private var historyAnchor = DevHistoryAnchor()
+  @State private var historyRetry = 0
+  @State private var accessEpoch = 0
 
   init(api: ChatAPI, executorID: String, threadID: String, navigate: @escaping (String) -> Void) {
     self.api = api
@@ -28,7 +30,7 @@ struct DevT3SessionDetailPage: View {
     self.navigate = navigate
     let initialPath = "/api/v1/executors/" + ClientsLink.segment(executorID)
       + "/t3-sessions/" + ClientsLink.segment(threadID)
-    _detail = State(initialValue: DevSnapshots.shared.cachedSync(api, initialPath) ?? .null)
+    _detail = State(initialValue: DevSnapshots.shared.cachedSync(api, initialPath)?.devDisplay ?? .null)
   }
 
   private struct Choice: Hashable {
@@ -45,7 +47,10 @@ struct DevT3SessionDetailPage: View {
     [detail["thread"]["title"].text, session["title"].text].first { !$0.isEmpty } ?? devText("t3Session.defaultTitle")
   }
   private var run: String? {
-    detail["runs"].items.last { ["preparing", "starting", "running", "waiting"].contains($0["status"].text) }?.id
+    guard !detail["restored"].yes else { return nil }
+    return detail["runs"].items.last {
+      ["preparing", "starting", "running", "waiting"].contains($0["status"].text)
+    }?.id
   }
   private var choices: [Choice] {
     detail["providers"].items.flatMap { row -> [Choice] in
@@ -78,6 +83,7 @@ struct DevT3SessionDetailPage: View {
                       kind: drawer, navigate: navigate).id(drawer).disabled(detail["restored"].yes)
         }
         timeline
+        if failed || !detail["bridgeError"].text.isEmpty { NessieNotice(emptyMessage) }
         if let errorKey { NessieNotice(devText(errorKey), tone: .danger) }
         composer
       } else if failed {
@@ -90,27 +96,40 @@ struct DevT3SessionDetailPage: View {
     .task(id: visible && phase == .active ? revision : -1) {
       guard visible, phase == .active else { return }
       if detail == .null, let saved = DevSnapshots.shared.cachedSync(api, path) {
-        detail = saved
+        detail = saved.devDisplay
       } else if detail == .null, let saved = await DevSnapshots.shared.read(api, path), !Task.isCancelled {
-        detail = saved
+        detail = saved.devDisplay
       }
-      var forceNetwork = revision > 0
+      var idleInterval = 8
       while api.isActive && !Task.isCancelled {
         do {
-          let data = try await DevSnapshots.shared.fetch(api, path, forceNetwork: forceNetwork)
+          let data = try await DevSnapshots.shared.fetch(api, path)
           try Task.checkCancellation()
+          idleInterval = !failed && data == detail ? min(30, idleInterval * 2) : 8
+          if data["environmentId"] != detail["environmentId"] {
+            accessEpoch += 1
+            sent = []
+            historyAnchor = DevHistoryAnchor()
+          } else if data["historyGaps"].items.count > detail["historyGaps"].items.count {
+            historyAnchor.capture()
+          }
           detail = data
           failed = false
         } catch {
-          guard api.isActive, !Task.isCancelled else { return }
+          guard !Task.isCancelled else { return }
           if let status = (error as? ChatFailure)?.status, [401, 403, 404, 410].contains(status) {
+            accessEpoch += 1
             detail = .null
             sent = []
-          } else { detail = detail.devDisplay }
+            drawer = ""
+            selection = nil
+            groups = nil
+            errorKey = nil
+            historyAnchor = DevHistoryAnchor()
+          } else { detail = detail.devDisplay.devReplacing(["bridgeReady": .flag(false), "runs": .array([])]) }
           failed = true
         }
-        forceNetwork = true
-        try? await Task.sleep(for: .seconds(run == nil ? 8 : 3))
+        try? await Task.sleep(for: .seconds(run == nil ? idleInterval : 3))
       }
     }
     .onDisappear { draft.flush() }
@@ -152,7 +171,12 @@ struct DevT3SessionDetailPage: View {
       Spacer()
       Menu(devText("t3Session.drawers.workspaceAndFiles")) {
         ForEach(["terminal", "branches", "workspace"], id: \.self) { name in
-          Button(devWord("t3Session.drawers", name)) { drawer = drawer == name ? "" : name }
+          Button {
+            drawer = drawer == name ? "" : name
+          } label: {
+            if drawer == name { Label(devWord("t3Session.drawers", name), systemImage: "checkmark") }
+            else { Text(devWord("t3Session.drawers", name)) }
+          }
         }
       }.disabled(busy)
       if session["canOrganize"].yes && !failed {
@@ -171,10 +195,12 @@ struct DevT3SessionDetailPage: View {
     let known = Set(messages.map(\.id) + items.map { $0["item"]["messageId"].text })
     let pending = Set(detail["runtimeRequests"].items.filter { $0["status"].text == "pending" }.map(\.id))
     let before = detail["hasMoreHistory"].yes ? detail["historyCursor"].text : ""
-    DevT3History(cursor: before, anchor: historyAnchor, enabled: !busy && !failed && errorKey == nil,
+    DevT3History(cursor: before, anchor: historyAnchor, enabled: !busy && !failed && !detail["restored"].yes,
+                 retry: historyRetry,
                  earlier: earlier) {
       if !before.isEmpty {
         NessieLoadMore(busy ? .loading : .more, title: L("Earlier messages")) { earlier() }
+          .disabled(failed || detail["restored"].yes)
       }
       if items.isEmpty {
         ForEach(messages, id: \.id) { message in bubble(message).devHistoryRow(message.id) }
@@ -197,7 +223,9 @@ struct DevT3SessionDetailPage: View {
         }
       }
       ForEach(sent.filter { !known.contains($0.id) }, id: \.id) { message in bubble(message) }
-      if failed || (messages.isEmpty && items.isEmpty && sent.isEmpty) { NessieNotice(emptyMessage) }
+      if !failed && detail["bridgeError"].text.isEmpty && messages.isEmpty && items.isEmpty && sent.isEmpty {
+        NessieNotice(emptyMessage)
+      }
     }.id(detail["environmentId"].text)
   }
 
@@ -221,6 +249,11 @@ struct DevT3SessionDetailPage: View {
         ).disabled(!canSend || busy)
       }
       if let run, canSend {
+        if detail["bridgeReady"].yes {
+          NessieButton(devText("t3Session.queue"), size: .compact) { send(queue: true) }
+            .disabled(busy || draft.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                      || draft.text.count > 32_000)
+        }
         NessieButton(L("Stop"), size: .compact, destructive: true) {
           perform("t3Session.errors.interruptFailed") {
             let result = try await api.get(path + "/interrupt", "POST", ["runId": run])
@@ -236,22 +269,32 @@ struct DevT3SessionDetailPage: View {
     }
   }
 
-  private func perform(_ key: String, action: @escaping () async throws -> Void) {
+  private func perform(
+    _ key: String, onFailure: @escaping () -> Void = {}, action: @escaping () async throws -> Void
+  ) {
     guard !busy, api.isActive else { return }
     busy = true
     errorKey = nil
+    let epoch = accessEpoch
     Task { @MainActor in
       defer { busy = false }
-      do { try await action(); revision += 1 } catch { errorKey = key }
+      do {
+        try await action()
+        if accessEpoch == epoch { revision += 1 }
+      } catch where accessEpoch == epoch {
+        errorKey = key
+        onFailure()
+      } catch {}
     }
   }
 
   private func expand(_ row: ChatValue, cursor: String) {
     let environment = detail["environmentId"]
+    let epoch = accessEpoch
     perform("detail.historyFailed") {
       let response = try await DevSnapshots.shared.expand(api, path: path, environment: environment,
                                                            row: row, cursor: cursor)
-      if detail != .null && detail["environmentId"] == environment {
+      if accessEpoch == epoch && detail != .null && detail["environmentId"] == environment {
         detail = DevExpanded.apply(response, row: row, cursor: cursor, to: detail)
       }
     }
@@ -259,29 +302,36 @@ struct DevT3SessionDetailPage: View {
 
   private func earlier() {
     let cursor = detail["historyCursor"].text
-    perform("log.loadError") {
+    let epoch = accessEpoch
+    let environment = detail["environmentId"]
+    guard !cursor.isEmpty, !failed, !detail["restored"].yes else { return }
+    perform("log.loadError", onFailure: { historyRetry += 1 }) {
       let page = try await DevSnapshots.shared.earlier(api, path: path, cursor: cursor, current: detail)
-      if detail["environmentId"] == page["environmentId"], detail["historyCursor"].text == cursor {
+      if accessEpoch == epoch, detail["environmentId"] == environment, detail["historyCursor"].text == cursor {
         historyAnchor.capture()
-        detail = DevSync.refresh(page, detail, path: path)
+        detail = DevSync.prepend(page, to: detail)
       }
     }
   }
 
-  private func send() {
+  private func send(queue: Bool = false) {
     let text = draft.text.trimmingCharacters(in: .whitespacesAndNewlines)
     guard canSend && !text.isEmpty && text.count <= 32_000 else { return }
+    guard !queue || (detail["bridgeReady"].yes && run != nil) else { return }
+    let epoch = accessEpoch
     perform("t3Session.errors.sendFailed") {
-      let steering = run != nil
+      let steering = !queue && run != nil
       let id = try draft.beginSubmission().uuidString.lowercased()
-      var body: [String: Any] = ["message": text, "clientActionId": id, "steer": run != nil]
-      if let run { body["targetRunId"] = run }
+      var body: [String: Any] = ["message": text, "clientActionId": id, "steer": steering]
+      if queue { body["mode"] = "queue" }
+      if steering, let run { body["targetRunId"] = run }
       if let selection, selection == current {
         body["provider"] = selection.provider
         if !selection.model.isEmpty { body["model"] = selection.model }
       }
       let result = try await api.get(path + "/send", "POST", body)
       guard result["delivered"].yes else { throw URLError(.badServerResponse) }
+      guard accessEpoch == epoch else { return }
       let messageID = "nessie-" + id
       if !sent.contains(where: { $0.id == messageID }) {
         let agent = detail["launchingAgent"]["name"].text

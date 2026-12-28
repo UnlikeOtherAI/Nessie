@@ -75,6 +75,7 @@ struct DevT3History<Content: View>: View {
   let cursor: String
   let anchor: DevHistoryAnchor
   let enabled: Bool
+  let retry: Int
   let earlier: () -> Void
   @ViewBuilder let content: () -> Content
   @State private var motion = DevHistoryMotion()
@@ -97,6 +98,11 @@ struct DevT3History<Content: View>: View {
             anchor.pending = nil
             proxy.scrollTo(target.id, anchor: target.point)
           }
+        }
+        .onChange(of: retry) {
+          motion.requested = ""
+          motion.consecutive = 0
+          motion.tracking = false
         }
       }
       .simultaneousGesture(DragGesture().onChanged { drag in
