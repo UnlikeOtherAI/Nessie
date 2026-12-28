@@ -17,8 +17,11 @@ export const socialPageWrites = (initial: PageRow[]) => {
       if ('replace' in edit) next = edit.replace
       else if ('remove' in edit) next = saved.filter(row => row.id !== edit.remove)
       else next = [...saved.filter(row => row.id !== edit.set.id), edit.set].sort((a, b) => a.id - b.id)
-      const unchanged = next.length === saved.length && next.every(({ id, link }, i) =>
-        id === saved[i].id && link.network === saved[i].link.network && link.url === saved[i].link.url)
+      const unchanged = next.length === saved.length && next.every(({ id, link }, i) => {
+        const previous = saved[i]
+        return previous !== undefined && id === previous.id &&
+          link.network === previous.link.network && link.url === previous.link.url
+      })
       if (unchanged) return true
       if (!await write(next.map(row => row.link))) return false
       saved = next
