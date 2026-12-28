@@ -210,9 +210,11 @@ the parent. Only a recorded project-visible turn can establish the link. This pa
 request cursor, approval queue and settlement receipts alone. The verified links and next directory
 position commit together. A worker restart resumes at that position. A different parent starts
 at the first page. A completed pass becomes eligible again after an hour.
-If a later turn lacks a project audience, wait for the session to go idle before
-checking earlier reviews. Each review still needs its own visible delegation.
-The later turn and any reviews it started stay private.
+If a later turn lacks a project audience, check earlier reviews once the session
+is idle or the turn has completed with only background monitors left. A pending
+request, thread wait or other background work blocks this exception. Monitors
+still prevent a completion wake or settlement. Each review needs its own
+visible delegation. The later turn and any reviews it started stay private.
 
 An early writer may have recorded the launch rule's revision before a wording change.
 For a released, archived writer without a PR, the owning ticket can verify its original

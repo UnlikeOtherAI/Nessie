@@ -437,9 +437,9 @@ export const drainPendingThreadMessages = async (
 export const drainPendingThreadMessagesBestEffort = async (
   prisma: PrismaClient,
   input: { agentId: string; principalUserId?: string; threadId: string },
-): Promise<void> => {
+): Promise<string | null> => {
   try {
-    await drainPendingThreadMessages(prisma, input)
+    return await drainPendingThreadMessages(prisma, input)
   } catch (error) {
     console.error(
       '[worker] failed to drain pending thread messages',
@@ -447,6 +447,7 @@ export const drainPendingThreadMessagesBestEffort = async (
       input.threadId,
       error,
     )
+    return null
   }
 }
 
@@ -484,14 +485,14 @@ export const sweepPendingThreadMessages = async (
 
   let drained = 0
   for (const pair of pairs) {
-    const runId = await drainPendingThreadMessages(prisma, {
+    // Each slot has its own transaction. A failed one stays pending for the
+    // next sweep and must not prevent the other slots from being checked.
+    const runId = await drainPendingThreadMessagesBestEffort(prisma, {
       agentId: pair.agentId,
       ...(pair.principalUserId ? { principalUserId: pair.principalUserId } : {}),
       threadId: pair.threadId,
     })
-    if (runId) {
-      drained += 1
-    }
+    if (runId) drained += 1
   }
   return drained
 }

@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Resume queued ticket work sooner",
+  "changes": [
+    "Nessie checks the permissions for a queued update without scanning unrelated runs.",
+    "If one conversation fails to resume, Nessie retries it later and continues with the other conversations.",
+    "Tickets can recover earlier review links while a background monitor is still running. The session stays open."
+  ]
+}

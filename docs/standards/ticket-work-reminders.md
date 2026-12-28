@@ -23,6 +23,13 @@ continues the existing thread and includes the note. Historical wake counts are
 observations only; they do not stop this continuation. A delivery that throws is
 retryable through the existing delivery retry path.
 
+When a ticket run is busy, a reminder or session update can wait in its thread.
+Delivery records the arrival. Check for a subsequent run before counting pickup.
+The worker checks the queued message's own parent and current permissions when
+the slot opens. Each thread drains in a separate transaction. A failed attempt
+leaves its work queued for the next sweep while other threads continue. Do not
+replay the notification or clear the queue to recover it.
+
 Ending work cancels its reminder. Historical parked records reject reminders
 until resumed; entering Review no longer parks new work. A board editor can
 cancel a pending reminder from the ticket through

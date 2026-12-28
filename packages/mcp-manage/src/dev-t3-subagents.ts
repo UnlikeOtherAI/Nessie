@@ -2,12 +2,13 @@ import { createHash } from 'node:crypto'
 import { z } from 'zod'
 
 const task = z.object({ kind: z.literal('subagent'), childThreadId: z.string().min(1), runId: z.unknown().optional() })
+const monitor = z.object({ kind: z.literal('monitor'), taskId: z.string().min(1) })
 const fingerprint = (parts: unknown[]) => createHash('sha256').update(JSON.stringify(parts)).digest('hex')
 
 // The task belongs to the run that started it, which can precede the visible turn.
 // Discard descriptions and identifiers. Absent or conflicting origins prove nothing.
 export function backgroundActivity(tasks: unknown[] | null | undefined, latestRunId?: string | null):
-  { pendingBackgroundTasks?: boolean | null; childOrigins?: Set<string> } {
+  { pendingBackgroundTasks?: boolean | null; childOrigins?: Set<string>; monitorsOnly?: true } {
   const children = new Map<string, boolean>()
   for (const value of tasks ?? []) {
     const parsed = task.safeParse(value)
@@ -17,6 +18,7 @@ export function backgroundActivity(tasks: unknown[] | null | undefined, latestRu
   }
   const proofs = [...children].flatMap(([child, current]) => current ? [fingerprint([child, latestRunId])] : [])
   return { pendingBackgroundTasks: tasks == null ? tasks : tasks.length > 0,
+    ...(tasks?.length && tasks.every(value => monitor.safeParse(value).success) ? { monitorsOnly: true as const } : {}),
     ...(proofs.length ? { childOrigins: new Set(proofs) } : {}) }
 }
 
