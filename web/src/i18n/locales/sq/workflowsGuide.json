@@ -147,7 +147,8 @@
       "<strong>Kalo</strong> anashkalon një hap në pritje ose të bllokuar."
     ],
     "after": [
-      "Këto kontrolle janë për pronarët dhe administratorët e organizatës. Një ekzekutim që dështon me <strong>Kjo rrjedhë pune ekzekutohet si shërbim. Një person duhet ta nisë rrjedhën e punës për të ekzekutuar këtë hap agjenti.</strong> u nis automatikisht: zgjidhni <strong>Fillo ekzekutimin</strong> për ta ekzekutuar me lejet tuaja."
+      "Këto kontrolle janë për pronarët dhe administratorët e organizatës. Një ekzekutim që dështon me <strong>Kjo rrjedhë pune ekzekutohet si shërbim. Një person duhet ta nisë rrjedhën e punës për të ekzekutuar këtë hap agjenti.</strong> u nis automatikisht: zgjidhni <strong>Fillo ekzekutimin</strong> për ta ekzekutuar me lejet tuaja.",
+      "Kur e pezulloni ose e anuloni një ekzekutim, butonat e miratimit zhduken. Zgjidhni <strong>Rifresko ekzekutimin</strong> për të kontrolluar gjendjen."
     ]
   },
   "transfer": {

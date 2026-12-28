@@ -147,7 +147,8 @@
       "<strong>Preskoči</strong> prelazi preko koraka koji čeka ili je blokiran."
     ],
     "after": [
-      "Ove kontrole su namenjene vlasnicima i administratorima organizacije. Izvršavanje koje ne uspe sa porukom <strong>Ovaj tok rada radi kao usluga. Osoba mora da pokrene tok rada da bi se izvršio ovaj korak agenta.</strong> pokrenuto je automatski: izaberite <strong>Pokreni izvršavanje</strong> da ga izvršite sa vašim sopstvenim dozvolama."
+      "Ove kontrole su namenjene vlasnicima i administratorima organizacije. Izvršavanje koje ne uspe sa porukom <strong>Ovaj tok rada radi kao usluga. Osoba mora da pokrene tok rada da bi se izvršio ovaj korak agenta.</strong> pokrenuto je automatski: izaberite <strong>Pokreni izvršavanje</strong> da ga izvršite sa vašim sopstvenim dozvolama.",
+      "Kada pauzirate ili otkažete izvršavanje, dugmad za odobrenje nestaju. Izaberite <strong>Osveži izvršavanje</strong> da biste proverili status."
     ]
   },
   "transfer": {

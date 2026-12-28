@@ -147,7 +147,8 @@
       "<strong>Omet</strong> salta un pas pendent o bloquejat."
     ],
     "after": [
-      "Aquests controls són per als propietaris i administradors de l’organització. Una execució que falla amb <strong>Aquest flux de treball s’executa com a servei. Una persona ha d’iniciar el flux de treball per executar aquest pas d’agent.</strong> s’ha iniciat automàticament: tria <strong>Inicia l’execució</strong> per executar-la amb els teus propis permisos."
+      "Aquests controls són per als propietaris i administradors de l’organització. Una execució que falla amb <strong>Aquest flux de treball s’executa com a servei. Una persona ha d’iniciar el flux de treball per executar aquest pas d’agent.</strong> s’ha iniciat automàticament: tria <strong>Inicia l’execució</strong> per executar-la amb els teus propis permisos.",
+      "Quan poseu en pausa o cancel·leu una execució, els botons d’aprovació desapareixen. Trieu <strong>Actualitza l’execució</strong> per comprovar-ne l’estat."
     ]
   },
   "transfer": {

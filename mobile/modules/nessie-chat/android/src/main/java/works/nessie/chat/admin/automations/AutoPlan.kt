@@ -165,6 +165,7 @@ private fun AutoLines.planControls(model: AutoPlanModel, run: AutoValue) {
             model.control(command)
         }
     }
+    if (!run.acceptsWorkflowDecisions) return
     for ((id, result) in run["results"].fields.toSortedMap()) {
         val question = run["questions"][id].text
         val outcome = result["outcome"].text

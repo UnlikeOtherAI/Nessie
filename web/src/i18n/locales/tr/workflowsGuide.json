@@ -147,7 +147,8 @@
       "<strong>Atla</strong> bekleyen veya engellenmiş bir adımı geçer."
     ],
     "after": [
-      "Bu denetimler kuruluş sahipleri ve yöneticileri içindir. <strong>Bu iş akışı bir hizmet olarak çalışır. Bu ajan adımını çalıştırmak için bir kişinin iş akışını başlatması gerekir.</strong> yazısıyla başarısız olan bir çalıştırma otomatik başlatılmıştır: onu kendi izinlerinizle çalıştırmak için <strong>Çalıştırmayı başlat</strong> seçeneğini seçin."
+      "Bu denetimler kuruluş sahipleri ve yöneticileri içindir. <strong>Bu iş akışı bir hizmet olarak çalışır. Bu ajan adımını çalıştırmak için bir kişinin iş akışını başlatması gerekir.</strong> yazısıyla başarısız olan bir çalıştırma otomatik başlatılmıştır: onu kendi izinlerinizle çalıştırmak için <strong>Çalıştırmayı başlat</strong> seçeneğini seçin.",
+      "Çalıştırmayı duraklattığınızda veya iptal ettiğinizde onay düğmeleri kaybolur. Durumu kontrol etmek için <strong>Çalıştırmayı yenile</strong> seçeneğini seçin."
     ]
   },
   "transfer": {

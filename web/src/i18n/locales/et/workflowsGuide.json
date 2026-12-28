@@ -147,7 +147,8 @@
       "<strong>Jäta vahele</strong> möödub ootel või blokeeritud sammust."
     ],
     "after": [
-      "Need juhtnupud on organisatsiooni omanikele ja administraatoritele. Käitus, mis ebaõnnestus teatega <strong>See töövoog töötab teenusena. Töövoo käivitamiseks peab inimene selle agendi sammu käivitama.</strong>, käivitati automaatselt: vali <strong>Alusta käitust</strong>, et see käivitada oma õigustega."
+      "Need juhtnupud on organisatsiooni omanikele ja administraatoritele. Käitus, mis ebaõnnestus teatega <strong>See töövoog töötab teenusena. Töövoo käivitamiseks peab inimene selle agendi sammu käivitama.</strong>, käivitati automaatselt: vali <strong>Alusta käitust</strong>, et see käivitada oma õigustega.",
+      "Kui peatad või tühistad käivituse, kaovad kinnitamisnupud. Oleku kontrollimiseks vali <strong>Värskenda käivitust</strong>."
     ]
   },
   "transfer": {

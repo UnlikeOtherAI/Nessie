@@ -5,6 +5,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CancellationException
 
+/** A paused or cancelled run can still have a waiting step in its saved cursor. */
+internal val AutoValue.acceptsWorkflowDecisions: Boolean get() = this["status"].text == "waiting"
+
+internal fun AutoValue.withWorkflowControlReceipt(receipt: AutoValue): AutoValue =
+    patched(mapOf("status" to receipt["status"], "version" to receipt["version"]))
+
 /**
  * The version 2 designer: a team's workflows with their versions, installations and runs, and one ticket's own plan
  * (`useWorkflowV2`). Everything is one command at a time.
@@ -306,13 +312,15 @@ internal class AutoPlanModel(val session: AdminSession) {
     fun control(command: String) = perform {
         val run = pinned
         if (canManage != true || run == null) return@perform
-        call(command, "runId" to run.id, "expectedVersion" to run["version"].count, "idempotencyKey" to Auto.uuid())
+        val receipt = call(command, "runId" to run.id, "expectedVersion" to run["version"].count,
+            "idempotencyKey" to Auto.uuid())
+        execution = run.withWorkflowControlReceipt(receipt)
         execution = call("workflow_run_get", "runId" to run.id)
     }
 
     fun decide(node: String, outcome: String) = perform {
         val run = pinned
-        if (canManage != true || run == null) return@perform
+        if (canManage != true || run == null || !run.acceptsWorkflowDecisions) return@perform
         call("approvals/decision", "runId" to run.id, "nodeId" to node, "outcome" to outcome,
             "expectedVersion" to run["version"].count)
         execution = call("workflow_run_get", "runId" to run.id)

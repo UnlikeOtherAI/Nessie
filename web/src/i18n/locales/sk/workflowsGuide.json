@@ -147,7 +147,8 @@
       "<strong>Preskočiť</strong> obíde čakajúci alebo zablokovaný krok."
     ],
     "after": [
-      "Tieto ovládacie prvky sú pre vlastníkov a správcov organizácie. Beh, ktorý zlyhá s hláškou <strong>Tento pracovný postup beží ako služba. Na spustenie tohto kroku agenta ho musí spustiť človek.</strong>, sa spustil automaticky: ak ho chcete spustiť s vlastnými oprávneniami, vyberte <strong>Spustiť beh</strong>."
+      "Tieto ovládacie prvky sú pre vlastníkov a správcov organizácie. Beh, ktorý zlyhá s hláškou <strong>Tento pracovný postup beží ako služba. Na spustenie tohto kroku agenta ho musí spustiť človek.</strong>, sa spustil automaticky: ak ho chcete spustiť s vlastnými oprávneniami, vyberte <strong>Spustiť beh</strong>.",
+      "Keď beh pozastavíte alebo zrušíte, tlačidlá na schválenie zmiznú. Stav overíte výberom možnosti <strong>Obnoviť beh</strong>."
     ]
   },
   "transfer": {

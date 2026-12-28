@@ -147,7 +147,8 @@
       "<strong>Hopp over</strong> hopper over et ventende eller blokkert steg."
     ],
     "after": [
-      "Disse kontrollene er for eiere og administratorer i organisasjonen. En kjøring som mislykkes med <strong>Denne arbeidsflyten kjører som en tjeneste. En person må starte arbeidsflyten for å kjøre dette agentsteget.</strong> ble startet automatisk: velg <strong>Start kjøring</strong> for å kjøre den med dine egne tillatelser."
+      "Disse kontrollene er for eiere og administratorer i organisasjonen. En kjøring som mislykkes med <strong>Denne arbeidsflyten kjører som en tjeneste. En person må starte arbeidsflyten for å kjøre dette agentsteget.</strong> ble startet automatisk: velg <strong>Start kjøring</strong> for å kjøre den med dine egne tillatelser.",
+      "Når du setter en kjøring på pause eller avbryter den, forsvinner godkjenningsknappene. Velg <strong>Oppdater kjøring</strong> for å se status."
     ]
   },
   "transfer": {

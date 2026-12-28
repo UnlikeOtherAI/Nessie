@@ -147,7 +147,8 @@
       "<strong>Ignorer</strong> passe au-dessus d’une étape en attente ou bloquée."
     ],
     "after": [
-      "Ces commandes sont réservées aux propriétaires et administrateurs de l’organisation. Une exécution qui échoue avec <strong>Ce processus s’exécute en tant que service. Une personne doit lancer le processus pour que cette étape de l’agent puisse s’exécuter.</strong> a été lancée automatiquement : choisissez <strong>Lancer</strong> pour l’exécuter avec vos propres droits."
+      "Ces commandes sont réservées aux propriétaires et administrateurs de l’organisation. Une exécution qui échoue avec <strong>Ce processus s’exécute en tant que service. Une personne doit lancer le processus pour que cette étape de l’agent puisse s’exécuter.</strong> a été lancée automatiquement : choisissez <strong>Lancer</strong> pour l’exécuter avec vos propres droits.",
+      "Quand vous suspendez ou annulez une exécution, les boutons d’approbation disparaissent. Choisissez <strong>Actualiser l’exécution</strong> pour vérifier son état."
     ]
   },
   "transfer": {

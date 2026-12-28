@@ -147,7 +147,8 @@
       "<strong>Sleppa</strong> sleppir skrefi sem bíður eða er stöðvað."
     ],
     "after": [
-      "Þessar stýringar eru fyrir eigendur og stjórnendur stofnunar. Keyrsla sem mistekst með <strong>Þetta vinnuflæði keyrir sem þjónusta. Einhver manneskja verður að ræsa vinnuflæðið til að keyra þetta umboðsmannsskref.</strong> var ræst sjálfkrafa: veldu <strong>Ræsa keyrslu</strong> til að keyra hana með þínum eigin heimildum."
+      "Þessar stýringar eru fyrir eigendur og stjórnendur stofnunar. Keyrsla sem mistekst með <strong>Þetta vinnuflæði keyrir sem þjónusta. Einhver manneskja verður að ræsa vinnuflæðið til að keyra þetta umboðsmannsskref.</strong> var ræst sjálfkrafa: veldu <strong>Ræsa keyrslu</strong> til að keyra hana með þínum eigin heimildum.",
+      "Þegar þú gerir hlé á keyrslu eða hættir við hana hverfa samþykkishnapparnir. Veldu <strong>Endurnýja keyrslu</strong> til að sjá stöðuna."
     ]
   },
   "transfer": {

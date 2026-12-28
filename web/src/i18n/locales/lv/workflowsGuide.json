@@ -147,7 +147,8 @@
       "<strong>Izlaist</strong> pāriet pāri gaidošam vai bloķētam solim."
     ],
     "after": [
-      "Šīs vadīklas paredzētas organizācijas īpašniekiem un administratoriem. Palaišana, kas neizdodas ar <strong>Šī darbplūsma darbojas kā pakalpojums. Lai palaistu šo aģenta soli, darbplūsmu jāsāk cilvēkam.</strong>, tika sākta automātiski: izvēlieties <strong>Sākt palaišanu</strong>, lai to palaistu ar savām atļaujām."
+      "Šīs vadīklas paredzētas organizācijas īpašniekiem un administratoriem. Palaišana, kas neizdodas ar <strong>Šī darbplūsma darbojas kā pakalpojums. Lai palaistu šo aģenta soli, darbplūsmu jāsāk cilvēkam.</strong>, tika sākta automātiski: izvēlieties <strong>Sākt palaišanu</strong>, lai to palaistu ar savām atļaujām.",
+      "Apturot vai atceļot izpildi, apstiprināšanas pogas pazūd. Lai pārbaudītu statusu, izvēlieties <strong>Atsvaidzināt izpildi</strong>."
     ]
   },
   "transfer": {

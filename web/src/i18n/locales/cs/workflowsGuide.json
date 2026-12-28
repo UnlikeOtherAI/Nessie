@@ -147,7 +147,8 @@
       "<strong>Přeskočit</strong> přeskočí čekající nebo zablokovaný krok."
     ],
     "after": [
-      "Tyto ovládací prvky jsou určeny pro vlastníky a správce organizace. Běh, který selže hlášením <strong>Tento pracovní postup běží jako služba. Aby se tento krok agenta mohl provést, musí pracovní postup spustit člověk.</strong>, se spustil automaticky: zvolte <strong>Spustit běh</strong>, aby běžel s vašimi vlastními oprávněními."
+      "Tyto ovládací prvky jsou určeny pro vlastníky a správce organizace. Běh, který selže hlášením <strong>Tento pracovní postup běží jako služba. Aby se tento krok agenta mohl provést, musí pracovní postup spustit člověk.</strong>, se spustil automaticky: zvolte <strong>Spustit běh</strong>, aby běžel s vašimi vlastními oprávněními.",
+      "Když běh pozastavíte nebo zrušíte, tlačítka pro schválení zmizí. Stav ověříte volbou <strong>Aktualizovat běh</strong>."
     ]
   },
   "transfer": {

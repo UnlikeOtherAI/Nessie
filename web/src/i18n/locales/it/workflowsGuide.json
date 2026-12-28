@@ -147,7 +147,8 @@
       "<strong>Salta</strong> scavalca un passaggio in attesa o bloccato."
     ],
     "after": [
-      "Questi comandi sono per i proprietari e gli amministratori dell’organizzazione. Un’esecuzione che fallisce con <strong>Questo flusso di lavoro viene eseguito come servizio. Per eseguire questo passaggio dell’agente, una persona deve avviare il flusso di lavoro.</strong> è stata avviata automaticamente: scegli <strong>Avvia esecuzione</strong> per eseguirla con i tuoi permessi."
+      "Questi comandi sono per i proprietari e gli amministratori dell’organizzazione. Un’esecuzione che fallisce con <strong>Questo flusso di lavoro viene eseguito come servizio. Per eseguire questo passaggio dell’agente, una persona deve avviare il flusso di lavoro.</strong> è stata avviata automaticamente: scegli <strong>Avvia esecuzione</strong> per eseguirla con i tuoi permessi.",
+      "Quando metti in pausa o annulli un’esecuzione, i pulsanti di approvazione scompaiono. Scegli <strong>Aggiorna esecuzione</strong> per verificarne lo stato."
     ]
   },
   "transfer": {

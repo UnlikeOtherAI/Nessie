@@ -147,7 +147,8 @@
       "<strong>Omitir</strong> salta un paso pendiente o bloqueado."
     ],
     "after": [
-      "Estos controles son para propietarios y administradores de la organización. Una ejecución que falla con <strong>Este flujo de trabajo se ejecuta como servicio. Para ejecutar este paso del agente, una persona debe iniciar el flujo de trabajo.</strong> se inició automáticamente: elige <strong>Iniciar ejecución</strong> para ejecutarla con tus propios permisos."
+      "Estos controles son para propietarios y administradores de la organización. Una ejecución que falla con <strong>Este flujo de trabajo se ejecuta como servicio. Para ejecutar este paso del agente, una persona debe iniciar el flujo de trabajo.</strong> se inició automáticamente: elige <strong>Iniciar ejecución</strong> para ejecutarla con tus propios permisos.",
+      "Cuando pausas o cancelas una ejecución, desaparecen los botones de aprobación. Elige <strong>Actualizar ejecución</strong> para comprobar su estado."
     ]
   },
   "transfer": {

@@ -147,7 +147,8 @@
       "<strong>Ohita</strong> ohittaa odottavan tai estetyn vaiheen."
     ],
     "after": [
-      "Nämä säätimet ovat organisaation omistajille ja ylläpitäjille. Ajo, joka epäonnistuu viestillä <strong>Tämä työnkulku toimii palveluna. Henkilön on käynnistettävä työnkulku, jotta tämä agenttivaihe voi ajaa.</strong>, käynnistyi automaattisesti: valitse <strong>Aloita ajo</strong> ajaaksesi sen omilla oikeuksillasi."
+      "Nämä säätimet ovat organisaation omistajille ja ylläpitäjille. Ajo, joka epäonnistuu viestillä <strong>Tämä työnkulku toimii palveluna. Henkilön on käynnistettävä työnkulku, jotta tämä agenttivaihe voi ajaa.</strong>, käynnistyi automaattisesti: valitse <strong>Aloita ajo</strong> ajaaksesi sen omilla oikeuksillasi.",
+      "Kun keskeytät tai peruutat suorituksen, hyväksymispainikkeet katoavat. Tarkista tila valitsemalla <strong>Päivitä suoritus</strong>."
     ]
   },
   "transfer": {

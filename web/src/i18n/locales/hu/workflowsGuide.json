@@ -147,7 +147,8 @@
       "A <strong>Kihagyás</strong> átugrik egy függőben lévő vagy zárolt lépést."
     ],
     "after": [
-      "Ezek a vezérlők a szervezeti tulajdonosoknak és rendszergazdáknak szólnak. Az a futás, amely ezzel hibázik: <strong>Ez a munkafolyamat szolgáltatásként fut. Egy személynek kell elindítania a munkafolyamatot, hogy lefusson ez az ügynöklépés.</strong>, automatikusan indult: válassza a <strong>Futtatás indítása</strong> lehetőséget, hogy a saját jogosultságaival fusson."
+      "Ezek a vezérlők a szervezeti tulajdonosoknak és rendszergazdáknak szólnak. Az a futás, amely ezzel hibázik: <strong>Ez a munkafolyamat szolgáltatásként fut. Egy személynek kell elindítania a munkafolyamatot, hogy lefusson ez az ügynöklépés.</strong>, automatikusan indult: válassza a <strong>Futtatás indítása</strong> lehetőséget, hogy a saját jogosultságaival fusson.",
+      "Ha szünetelteti vagy megszakítja a futást, a jóváhagyó gombok eltűnnek. Az állapot ellenőrzéséhez válassza a <strong>Futás frissítése</strong> lehetőséget."
     ]
   },
   "transfer": {

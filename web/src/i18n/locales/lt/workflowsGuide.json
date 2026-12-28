@@ -147,7 +147,8 @@
       "<strong>Praleisti</strong> peršoka laukiantį ar užblokuotą žingsnį."
     ],
     "after": [
-      "Šie valdikliai skirti organizacijos savininkams ir administratoriams. Vykdymas, kuris nepavyksta su <strong>Ši darbo eiga vykdoma kaip paslauga. Kad šis agento žingsnis vyktų, darbo eigą turi paleisti žmogus.</strong>, buvo paleistas automatiškai: pasirinkite <strong>Pradėti vykdymą</strong>, kad jis vyktų pagal jūsų pačių leidimus."
+      "Šie valdikliai skirti organizacijos savininkams ir administratoriams. Vykdymas, kuris nepavyksta su <strong>Ši darbo eiga vykdoma kaip paslauga. Kad šis agento žingsnis vyktų, darbo eigą turi paleisti žmogus.</strong>, buvo paleistas automatiškai: pasirinkite <strong>Pradėti vykdymą</strong>, kad jis vyktų pagal jūsų pačių leidimus.",
+      "Pristabdžius arba atšaukus vykdymą, patvirtinimo mygtukai dingsta. Būseną patikrinsite pasirinkę <strong>Atnaujinti vykdymą</strong>."
     ]
   },
   "transfer": {
