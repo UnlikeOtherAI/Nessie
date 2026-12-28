@@ -1,5 +1,72 @@
 import Foundation
 
+/// A saved preference can name the DM itself or the person it opens.
+struct ConversationStar {
+  let type: String
+  let id: String
+  let roomID: String
+
+  init(channel: ChatValue, agent: ChatValue?) {
+    roomID = channel.id
+    let person = channel["dmUserId"].text
+    let direct = channel["type"].text == "dm" && !channel["isGroupDm"].yes
+    if direct, !person.isEmpty, channel["systemChannelType"].text.isEmpty {
+      type = "user"
+      id = person
+    } else if direct, let agent, !agent.id.isEmpty {
+      type = "agent"
+      id = agent.id
+    } else {
+      type = "channel"
+      id = channel.id
+    }
+  }
+
+  var path: String { "/api/v1/messaging/favorites/" + type + "/" + id }
+
+  func preference(_ value: ChatValue) -> Bool {
+    (value["type"].text == type && value.id == id) || (value["type"].text == "channel" && value.id == roomID)
+  }
+
+  func favorite(_ value: ChatValue) -> Bool {
+    value["targetType"].text == type && value["targetId"].text == id
+  }
+
+  func isStarred(me: ChatValue, favorites: [ChatValue]) -> Bool {
+    me["user"]["preferences"]["starred"].items.contains(where: preference) || favorites.contains(where: favorite)
+  }
+
+  func applying(_ on: Bool, to favorites: [ChatValue]) -> [ChatValue] {
+    let others = favorites.filter { !favorite($0) }
+    return on ? others + [.object(["targetType": .string(type), "targetId": .string(id)])] : others
+  }
+
+  func removingPreference(from me: ChatValue) -> [[String: String]]? {
+    let starred = me["user"]["preferences"]["starred"].items
+    guard starred.contains(where: preference) else { return nil }
+    return starred.filter { !preference($0) }.map { ["type": $0["type"].text, "id": $0.id] }
+  }
+}
+
+/// A directory or favorites read crossing a write cannot undo its receipt.
+struct ConversationStarWrite {
+  private(set) var revision = 0
+  private(set) var saving = false
+
+  mutating func begin() -> Bool {
+    guard !saving else { return false }
+    saving = true
+    return true
+  }
+
+  mutating func finish() {
+    revision += 1
+    saving = false
+  }
+
+  func acceptsRead(_ start: Int) -> Bool { !saving && start == revision }
+}
+
 /// Only the already admitted directory may identify the person’s DM. In particular, the PA and
 /// global homes can have a hidden system team in channel.teamId. The selected team owns their project.
 enum ConversationRules {

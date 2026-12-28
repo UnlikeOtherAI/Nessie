@@ -76,24 +76,7 @@ struct ChatPageIdentity {
     return directory.roomLabel(for: channel)
   }
 
-  /// What starring this conversation stars, as the Channels menu lists it: the person of a DM,
-  /// the agent of an agent's room, otherwise the room itself.
-  var starTarget: (type: String, id: String)? {
-    guard let channel else { return nil }
-    let person = channel["dmUserId"].text
-    if channel["type"].text == "dm", !person.isEmpty, channel["systemChannelType"].text.isEmpty {
-      return ("user", person)
-    }
-    if let agent = roomAgent, !agent.id.isEmpty, channel["type"].text == "dm" { return ("agent", agent.id) }
-    return ("channel", channel.id)
-  }
-
-  func isStarred(_ target: (type: String, id: String), me: ChatValue, favorites: [ChatValue]) -> Bool {
-    let starred = me["user"]["preferences"]["starred"].items
-    return starred.contains { $0["type"].text == target.type && $0.id == target.id }
-      || favorites.contains { $0["targetType"].text == target.type && $0["targetId"].text == target.id }
-      || (target.type != "channel" && channel.map { room in starred.contains { $0.id == room.id } } == true)
-  }
+  var starTarget: ConversationStar? { channel.map { ConversationStar(channel: $0, agent: roomAgent) } }
 
   var searchPath: String? { channel.map { "/channels/" + $0.id + "/search" } }
 
@@ -143,6 +126,7 @@ struct NativeChatPage: View {
   @State private var problem: String?
   @State private var loadedOwner: String?
   @State private var favorites: [ChatValue]
+  @State private var starWrite = ConversationStarWrite()
   @State private var announcement = false
   @State private var composeTarget: ChatPath.MailComposeRouteTarget?
   @StateObject private var conversation: ConversationController
@@ -175,6 +159,7 @@ struct NativeChatPage: View {
   private var root: String? { identity.root }
   private func go(_ path: String) { action("navigate", path) }
   @MainActor private func load(revalidate: Bool = false) async {
+    let revision = starWrite.revision
     do {
       // A page drawn from what was already known has its conversation loading its own messages.
       let fresh: ChatDirectory
@@ -183,12 +168,12 @@ struct NativeChatPage: View {
       guard !Task.isCancelled, api.isActive, api.path == path else { return }
       directory = fresh
       ChatSeeds.shared.remember(fresh, generation: api.generation)
-      updatedMe = nil
+      if starWrite.acceptsRead(revision) { updatedMe = nil }
       loadedOwner = api.owner
       loadedRevision = directoryRevision
       problem = nil
       if let latest = (try? await api.get("/api/v1/messaging/favorites"))?.items {
-        guard !Task.isCancelled, api.isActive, api.path == path else { return }
+        guard !Task.isCancelled, api.isActive, api.path == path, starWrite.acceptsRead(revision) else { return }
         favorites = latest
         ChatSeeds.shared.remember(favorites: latest, generation: api.generation)
       }
@@ -199,9 +184,10 @@ struct NativeChatPage: View {
       }
     } catch {}
   }
-  private var starred: [ChatValue] { me["user"]["preferences"]["starred"].items }
   private var barState: ChatPageBarState {
-    identity.bar(me: me, favorites: favorites, extras: conversation.extras)
+    var extras = conversation.extras
+    extras.savingStar = starWrite.saving
+    return identity.bar(me: me, favorites: favorites, extras: extras)
   }
   private func updateChannel(_ fresh: ChatValue) {
     guard let current = directory else { return }
@@ -233,23 +219,31 @@ struct NativeChatPage: View {
   }
   /// Favourites, as the web stars them; an older preference entry for the same item is cleared on unstar.
   private func toggleStar() {
-    guard let target = identity.starTarget else { return }
-    let on = !identity.isStarred(target, me: me, favorites: favorites)
+    guard let target = identity.starTarget, starWrite.begin() else { return }
+    let on = !target.isStarred(me: me, favorites: favorites)
+    let kept = target.removingPreference(from: me)
     Task {
+      defer { starWrite.finish() }
       do {
-        let roomID = channel?.id ?? ""
-        let inPreferences = starred.contains { ($0["type"].text == target.type && $0.id == target.id) || $0.id == roomID }
-        if !on && inPreferences {
-          let kept = starred.filter { !(($0["type"].text == target.type && $0.id == target.id) || $0.id == roomID) }
-            .map { ["type": $0["type"].text, "id": $0.id] }
-          updatedMe = try await api.get("/api/auth/me/preferences", "PATCH", ["starred": kept])
+        if let kept {
+          let updated = try await api.get("/api/auth/me/preferences", "PATCH", ["starred": kept])
+          guard conversation.current(api, path) else { return }
+          updatedMe = updated
         }
-        _ = try? await api.page("/api/v1/messaging/favorites/" + target.type + "/" + target.id, on ? "PUT" : "DELETE")
-        favorites = (try? await api.get("/api/v1/messaging/favorites"))?.items ?? favorites
+        _ = try await api.page(target.path, on ? "PUT" : "DELETE")
+        guard conversation.current(api, path) else { return }
+        favorites = target.applying(on, to: favorites)
         ChatSeeds.shared.remember(favorites: favorites, generation: api.generation)
-      } catch { problem = error.localizedDescription }
+        NotificationCenter.default.post(name: Notification.Name("NessieChannelsShouldReload"), object: nil)
+      } catch {
+        guard conversation.current(api, path), conversation.prompt == nil else { return }
+        conversation.prompt = .failure(error.localizedDescription)
+      }
     }
   }
+}
+
+extension NativeChatPage {
   @ViewBuilder private var content: some View {
     if let inboxRoute = ChatPath.inboxRoute(path) {
       switch inboxRoute {

@@ -86,6 +86,34 @@ func renameTitles() {
   precondition(submit(String(repeating: "x", count: 81)) == nil)
 }
 
+func conversationStars() {
+  let person = ConversationStar(channel: room.setting("dmUserId", .string("reader")), agent: nil)
+  precondition(person.path == "/api/v1/messaging/favorites/user/reader")
+  precondition(ConversationStar(channel: room, agent: agent).id == agentID)
+  precondition(ConversationStar(channel: group, agent: agent).type == "channel")
+  let project: ChatValue = .object(["type": .string("project"), "id": .string(channel)])
+  let legacy: ChatValue = .object(["type": .string("channel"), "id": .string(channel)])
+  let preferences: ChatValue = .object(["starred": .array([project, legacy])])
+  let me: ChatValue = .object(["user": .object(["preferences": preferences])])
+  precondition(person.isStarred(me: me, favorites: []))
+  precondition(person.removingPreference(from: me) == [["type": "project", "id": channel]])
+  let other: ChatValue = .object(["targetType": .string("agent"), "targetId": .string(agentID)])
+  let added = person.applying(true, to: [other])
+  precondition(person.isStarred(me: .null, favorites: added))
+  precondition(person.applying(true, to: added) == added)
+  precondition(person.applying(false, to: added) == [other])
+
+  var write = ConversationStarWrite()
+  let previous = write.revision
+  precondition(write.begin())
+  precondition(!write.begin())
+  precondition(!write.acceptsRead(previous))
+  write.finish()
+  precondition(!write.acceptsRead(previous))
+  precondition(write.acceptsRead(write.revision))
+  precondition(write.begin())
+}
+
 func eligibility() {
   precondition(origin.offersTickets && origin.offersMove)
   precondition(direct(record.setting("source", .null))?.offersMove == false)
@@ -419,6 +447,7 @@ func page(_ rows: [ChatValue], next: String? = nil) -> ChatValue {
 
 identityAndTitles()
 renameTitles()
+conversationStars()
 eligibility()
 ticketCard()
 moving()
