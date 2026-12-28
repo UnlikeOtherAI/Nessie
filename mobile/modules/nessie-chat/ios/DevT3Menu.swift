@@ -116,6 +116,8 @@ struct DevT3MenuRow: View {
 }
 
 struct DevT3Filters: View {
+  @Environment(\.nessiePalette) private var palette
+  @Environment(\.nessieLook) private var look
   let entry: MenuEntry
   let choose: (String, String) -> Void
   @State private var query: String?
@@ -133,10 +135,20 @@ struct DevT3Filters: View {
           NessieMenu(items: (command.items ?? []).map { item in
             NessieMenuItem(id: item.id, item.label, selected: item.icon == "check") { choose(item.id, "") }
           }) {
+            let ink: NessieColorRole = look.isOpen ? .ink : .inkMuted
             HStack(spacing: NessieSpace.s4) {
-              NessieChip(command.label, icon: command.icon == "folder" ? .folder : .computer)
-              NessieIcon(.chevronDown, size: .sm, role: .inkMuted)
-            }.frame(minHeight: NessieSize.touchTarget)
+              NessieIcon(command.icon == "folder" ? .folder : .computer, size: .sm, role: ink)
+              Text(command.label).nessieText(.label, ink).lineLimit(1)
+              NessieIcon(.chevronDown, size: .sm, role: ink)
+            }
+            .padding(.horizontal, NessieSpace.s12)
+            .frame(minHeight: NessieSize.controlCompact)
+            .background(look.isOpen ? .clear : palette.surfaceRaised, in: Capsule())
+            .overlay {
+              if look.isOpen { Capsule().strokeBorder(palette.border, lineWidth: NessieSize.borderWidth) }
+            }
+            .frame(minHeight: NessieSize.touchTarget)
+            .contentShape(Rectangle())
           }
         }
       }

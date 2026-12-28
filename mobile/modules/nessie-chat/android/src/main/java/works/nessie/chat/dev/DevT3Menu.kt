@@ -1,6 +1,7 @@
 package works.nessie.chat
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.*
@@ -98,6 +99,7 @@ internal fun DevT3MenuRow(
             else Spacer(Modifier.width(NessieSize.touchTarget))
         }
     }
+    NessieDivider(Modifier.padding(horizontal = NessieSpace.s12))
 }
 
 @Composable
@@ -116,11 +118,22 @@ internal fun DevT3Filters(entry: JSONObject, choose: (String, String) -> Unit) {
                     }
                 }
                 NessieMenu(listOf(choices), command.text("label"), Modifier.weight(1f, fill = false)) {
-                    Row(Modifier.heightIn(min = NessieSize.touchTarget), verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(NessieSpace.s4)) {
-                        NessieChip(command.text("label"), Modifier.weight(1f, fill = false),
-                            icon = menuIcon(command.text("icon")))
-                        NessieIcon(NessieIconName.ChevronDown, size = NessieIconSize.Sm, color = NessieColorRole.InkMuted)
+                    val open = NessieTheme.look.isOpen
+                    val ink = if (open) NessieColorRole.Ink else NessieColorRole.InkMuted
+                    val shape = RoundedCornerShape(NessieRadius.full)
+                    val fill = if (open) Modifier.border(NessieSize.borderWidth, NessieTheme.palette.border, shape)
+                        else Modifier.background(NessieTheme.palette.surfaceRaised, shape)
+                    Box(Modifier.heightIn(min = NessieSize.touchTarget), contentAlignment = Alignment.Center) {
+                        Row(fill.heightIn(min = NessieSize.controlCompact).padding(horizontal = NessieSpace.s12),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(NessieSpace.s4)) {
+                            menuIcon(command.text("icon"))?.let {
+                                NessieIcon(it, size = NessieIconSize.Sm, color = ink)
+                            }
+                            NessieText(command.text("label"), Modifier.weight(1f, fill = false),
+                                role = NessieTextRole.Label, color = ink, maxLines = 1)
+                            NessieIcon(NessieIconName.ChevronDown, size = NessieIconSize.Sm, color = ink)
+                        }
                     }
                 }
             }
