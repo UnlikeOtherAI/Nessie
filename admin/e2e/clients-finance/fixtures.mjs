@@ -1,4 +1,7 @@
-import { FINANCE_TERMS_DOCUMENTS, FinanceTermsStatusSchema, resolveFinanceTermsLanguage } from '@nessie/schemas/finance-terms'
+import { createHash } from 'node:crypto'
+import {
+  FINANCE_TERMS_CANONICAL_PAYLOADS, FINANCE_TERMS_DOCUMENTS, FinanceTermsStatusSchema, resolveFinanceTermsLanguage,
+} from '@nessie/schemas/finance-terms'
 import { createWatchFixture } from '../crm-record-watch/fixtures.mjs'
 
 const json = (route, data) => route.fulfill({ status: 200, contentType: 'application/json',
@@ -92,11 +95,13 @@ export const createClientsFinanceFixture = () => {
       // These journeys start after the synthetic viewer has accepted the current terms.
       // The real gate and the business selector run before a cash or client read.
       if (pathname === '/api/v1/finance/terms/status' && request.method() === 'GET') {
-        const document = FINANCE_TERMS_DOCUMENTS[resolveFinanceTermsLanguage(url.searchParams.get('locale'))]
+        const language = resolveFinanceTermsLanguage(url.searchParams.get('locale'))
+        const contentSha256 = createHash('sha256').update(FINANCE_TERMS_CANONICAL_PAYLOADS[language]).digest('hex')
+        const document = { ...FINANCE_TERMS_DOCUMENTS[language], contentSha256 }
         return json(route, FinanceTermsStatusSchema.parse({
           accepted: true, currentVersion: document.version, acceptedVersion: document.version, document,
           acceptedAt: '2026-12-27T08:00:00Z', acceptanceId: 'de5f48db-c77f-43ea-8004-cda45ce0c89e',
-          termsContentSha256: '1'.repeat(64), acceptanceDigestSha256: '2'.repeat(64),
+          termsContentSha256: contentSha256, acceptanceDigestSha256: '2'.repeat(64),
         }))
       }
       if (pathname === '/api/v1/finance/entities' && request.method() === 'GET')
