@@ -1,4 +1,3 @@
-import { ApiClientError } from '@nessie/client-core'
 import { AgentPackageImportReportSchema, agentPackageLead } from '@nessie/schemas/agent-packages'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -9,6 +8,7 @@ import { TemplateChangesTab, TemplateCheckTab } from '../../components/features/
 import { TemplateProblems, UploadPackageDialog } from '../../components/features/agent-templates/TemplateDialogs'
 import { TemplateListingTab } from '../../components/features/agent-templates/TemplateListingTab'
 import { TemplateNotesTab } from '../../components/features/agent-templates/TemplateNotesTab'
+import { TemplateReadState } from '../../components/features/agent-templates/TemplateReadState'
 import { TemplateTeamTab } from '../../components/features/agent-templates/TemplateTeamTab'
 import { TemplatesHelp } from '../../components/features/agent-templates/TemplatesHelp'
 import {
@@ -19,7 +19,6 @@ import {
 } from '../../components/features/agent-templates/agent-template-view'
 import { Notice } from '../../components/primitives/Notice'
 import { Pill } from '../../components/primitives/Pill'
-import { Skeleton } from '../../components/primitives/Skeleton'
 import { TabBar } from '../../components/primitives/TabBar'
 import { ConfirmDialog } from '../../components/shared/ConfirmDialog'
 import { HelpRailLayout, useHelpRail } from '../../components/shared/HelpRail'
@@ -86,7 +85,7 @@ export const AgentTemplatePage = () => {
     }
     void navigate(AGENT_TEMPLATES_PATH)
   }
-  const detail = template.data
+  const detail = isSuperAdmin ? template.data : undefined
   const name = detail ? agentPackageLead(detail.draft).name : t('templates.title')
   const block = detail ? agentTemplatePublishBlock(detail) : 'nothing_to_publish'
   const stored = Boolean(detail && detail.revision > 0)
@@ -130,11 +129,7 @@ export const AgentTemplatePage = () => {
   )
 
   if (!isSuperAdmin) return message(t('templates.notSuperUser'), 'templates-not-superuser')
-  if (!detail) {
-    if (template.isPending) return shell(<Skeleton variant="detail" />)
-    const missing = template.error instanceof ApiClientError && template.error.status === 404
-    return message(t(missing ? 'templates.notFound' : 'templates.loadError'), 'template-missing')
-  }
+  if (!detail) return shell(<TemplateReadState query={template} />)
 
   const state = agentTemplateState(detail)
   const changes = agentTemplateChanges(detail.livePackage, detail.draft)

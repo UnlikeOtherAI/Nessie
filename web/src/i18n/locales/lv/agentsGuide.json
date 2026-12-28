@@ -83,7 +83,7 @@
       "Nessie nodrošinātajam aģentam var būt savi apakšaģenti. Viņa kartītē ir norādīts, cik to ir, un, pieņemot aģentu darbā, tiek izveidoti visi, jau savienoti ar viņu. Tos atradīsiet aģenta cilnē <strong>Apakšaģenti</strong>.",
       "Aģentam var būt pirmie norādījumi. Ja ir, saruna ar to atveras, tiklīdz to pieņemat darbā, un tas tos kopā ar jums izskata: ko savienot un kādus grafikus iestatīt. Grafiku tas iestata tikai pēc jūsu piekrišanas. Abas piezīmes paliek tā dokumentos kā <strong>INSTALL.md</strong> un <strong>IMPORT.md</strong>.",
       "Veidnē var ierobežot iebūvētos rīkus pēc kategorijas. Ierobežojumi ir spēkā arī tad, ja veidnē norādīti arī lietotņu rīki.",
-      "Rediģējot aģenta veidni, saglabājiet izmaiņas, pirms pārslēdzaties uz citu cilni. Tiek publicētas tikai saglabātās izmaiņas. Pirms turpināt rediģēšanu, sagaidiet apstiprinājumu, ka abas piezīmes ir saglabātas."
+      "Rediģējot aģenta veidni, saglabājiet izmaiņas, pirms pārslēdzaties uz citu cilni. Tiek publicētas tikai saglabātās izmaiņas. Pirms turpināt rediģēšanu, sagaidiet apstiprinājumu, ka abas piezīmes ir saglabātas. Ja veidni neizdodas ielādēt, mēģiniet vēlreiz tajā pašā lapā."
     ],
     "access": {
       "title": "Ko pieprasa darbā pieņemts aģents",

@@ -567,7 +567,7 @@
     "upload": "Carica pacchetto",
     "new": "Nuovo modello",
     "notSuperUser": "Solo un superutente della piattaforma può lavorare sui modelli di agente.",
-    "loadError": "Impossibile caricare i modelli di agente. Riprova.",
+    "loadError": "Impossibile caricare i modelli di agente.",
     "notFound": "Questo modello non esiste.",
     "empty": "Nessun modello.",
     "open": "Apri",

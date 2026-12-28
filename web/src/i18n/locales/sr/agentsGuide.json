@@ -83,7 +83,7 @@
       "Agent koga obezbeđuje Nessie može doći sa sopstvenim podagentima. Njegova kartica kaže koliko ih je, a angažovanjem se svi kreiraju, već povezani s njim. Naći ćete ih na kartici <strong>Podagenti</strong> agenta.",
       "Agent može doći sa beleškama za početak rada. Kada ih ima, vaš razgovor s njim se otvara čim ga angažujete, a on prolazi kroz njih s vama: šta da povežete i koje rasporede da postavite. Raspored postavlja tek kada se složite. Obe beleške ostaju u njegovim dokumentima kao <strong>INSTALL.md</strong> i <strong>IMPORT.md</strong>.",
       "Šablon može da ograniči ugrađene alate po kategorijama. Ograničenja važe i kada su u šablonu navedeni alati iz aplikacija.",
-      "Када уређујете шаблон агента, сачувајте измене пре преласка на другу картицу. Објављују се само сачуване измене. Пре него што наставите са уређивањем, сачекајте потврду да су обе белешке сачуване."
+      "Када уређујете шаблон агента, сачувајте измене пре преласка на другу картицу. Објављују се само сачуване измене. Пре него што наставите са уређивањем, сачекајте потврду да су обе белешке сачуване. Ako se šablon ne učita, pokušajte ponovo na istoj stranici."
     ],
     "access": {
       "title": "Šta angažovani agent traži",

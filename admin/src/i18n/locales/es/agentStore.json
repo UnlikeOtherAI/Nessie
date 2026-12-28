@@ -567,7 +567,7 @@
     "upload": "Subir paquete",
     "new": "Nueva plantilla",
     "notSuperUser": "Solo un superusuario de la plataforma puede trabajar con las plantillas de agentes.",
-    "loadError": "No se pudieron cargar las plantillas de agentes. Inténtalo de nuevo.",
+    "loadError": "No se pudieron cargar las plantillas de agentes.",
     "notFound": "Esa plantilla no existe.",
     "empty": "No hay plantillas.",
     "open": "Abrir",

@@ -598,7 +598,7 @@
     "upload": "Nahrát balíček",
     "new": "Nová šablona",
     "notSuperUser": "Se šablonami agentů může pracovat jen superuživatel platformy.",
-    "loadError": "Šablony agentů se nepodařilo načíst. Zkuste to znovu.",
+    "loadError": "Šablony agentů se nepodařilo načíst.",
     "notFound": "Taková šablona neexistuje.",
     "empty": "Žádné šablony.",
     "open": "Otevřít",

@@ -567,7 +567,7 @@
     "upload": "Upload package",
     "new": "New template",
     "notSuperUser": "Only a platform super user can work on agent templates.",
-    "loadError": "Agent templates could not be loaded. Try again.",
+    "loadError": "Agent templates could not be loaded.",
     "notFound": "There is no such template.",
     "empty": "No templates.",
     "open": "Open",
