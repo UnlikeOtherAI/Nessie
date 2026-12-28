@@ -9,7 +9,7 @@
       "Em Dev, abra Trabalho e escolha Fluxos de trabalho. Comece com um modelo ou uma tela vazia. Toque numa etapa para a editar. Guarde o rascunho e publique uma versão. Edite o plano do pedido nas respetivas dependências.",
       "Abra <strong>Dev</strong> na barra lateral principal, abaixo de <strong>Projects</strong> (Projetos). Abre em <strong>Work</strong> (Trabalho).",
       "O menu do Dev tem seis páginas, <strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> e <strong>Preferências de modelos</strong>, depois <strong>Precisa de si</strong> e <strong>Tickets em curso</strong>, com uma linha por ticket. As suas sessões do T3 Code estão em <strong>T3 Sessions</strong> a seguir; prima para abrir ou fechar a lista.",
-      "No telemóvel, o Dev abre no seu menu. Escolha aí <strong>Work</strong> ou um ticket.",
+      "No iOS e no Android, abra Dev. As sessões do T3 aparecem no topo do menu. Se tiver sessões do T3, encontra Work em <strong>Work and tools</strong>. Procure uma sessão ou filtre por computador ou projeto. Numa sessão, toque na seta para baixo para voltar à mensagem mais recente. Toque no ícone junto à mensagem para escolher um modelo.",
       "A página de uma máquina abre a partir da sua linha em <strong>Machines</strong>. Tem os separadores <strong>Monitor</strong> (Monitorização), <strong>Computer sessions</strong> (Sessões de computadores) e <strong>Availability</strong> (Disponibilidade), e <strong>Pause all work</strong> (Pausar todo o trabalho) no topo. <strong>Monitor</strong> mostra num gráfico a utilização do processador e da placa gráfica nos últimos 60 segundos; nas apps para telemóvel e tablet, toque no gráfico para ler um momento específico."
     ]
   },
@@ -32,7 +32,8 @@
       "Em Dev, abra a sua sessão local do T3 Code para ler mensagens anteriores, enviar instruções ou parar uma execução. Não precisa de voltar a iniciar sessão. Ao deslocar-se para cima numa sessão do T3 Code, as mensagens anteriores são carregadas automaticamente.",
       "<strong>Uma thread que o Nessie inicia para um ticket é uma thread normal do T3 Code.</strong> Aparece nas aplicações do T3 Code ao lado das outras threads do programador, com o nome do projeto e do trabalho, por exemplo <strong>Site: Corrigir o formulário de início de sessão</strong>. Uma só thread faz todo o ticket: o código, os testes e a revisão da alteração. O pedido mostra o ramo de trabalho e o modelo usado na última execução. Se a ligação cair, retome a mesma sessão. Cada envio de alterações invalida a revisão anterior. O proprietário do computador aprova cada pedido de configuração separadamente. Em Dev, as conversas dos pedidos são só de leitura."
     ],
-    "native": "O Dev lista as sessões do T3 Code. As sessões de programação que o próprio Nessie Computer executa funcionam como antes: abra-as a partir do respetivo ticket ou da conversa que as iniciou."
+    "native": "O Dev lista as sessões do T3 Code. As sessões de programação que o próprio Nessie Computer executa funcionam como antes: abra-as a partir do respetivo ticket ou da conversa que as iniciou.",
+    "personal": "Abra a sua sessão pessoal em Dev → Trabalho → Sessões T3. Durante a execução, coloque a mensagem em fila para o turno seguinte ou oriente o turno atual. Se o arranque for interrompido, volte a tentar o pedido original. Sem ligação, pode ler o histórico guardado. Atualize a lista quando voltar a ligar-se."
   },
   "work": {
     "title": "Ver que tickets estão em desenvolvimento",

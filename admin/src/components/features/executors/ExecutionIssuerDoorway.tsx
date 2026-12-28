@@ -32,16 +32,27 @@ export const useExecutionPanel = ({ executorId, enrollmentId, signal, onSelect }
     enabled: context.key !== null, retry: false, gcTime: 0, placeholderData: undefined,
     queryFn: () => runInAdmittedTeamContent(context, () =>
       api.get(`/api/v1/executors/${encodeURIComponent(executorId)}`, ExecutorRecordResponseSchema)) })
-  const attempts = useRef(new Map<string, T3ExecutionIssuerEnrollmentInput>())
+  const attempts = useRef(new Map<string, { input: T3ExecutionIssuerEnrollmentInput; expiresAt: number }>())
+  const requestInFlight = useRef(false)
   const [error, setError] = useState<string | null>(null)
   const request = (offerId: string) => {
-    if (facade.request.isPending || facade.offers.isError) return
-    const input = attempts.current.get(offerId) ?? { offerId, requestId: crypto.randomUUID() }
-    // Bounded by the canonical discovery's 64 offers. Preserve on uncertain delivery.
-    if (attempts.current.size >= 64 && !attempts.current.has(offerId)) return
-    attempts.current.set(offerId, input); setError(null)
+    if (requestInFlight.current || facade.offers.isError) return
+    const offer = facade.offers.data?.find(row => row.offerId === offerId)
+    const requestedAt = Date.now()
+    if (!offer) return
+    const expiresAt = Date.parse(offer.expiresAt)
+    if (expiresAt <= requestedAt) return
+    // A live offer can disappear from discovery after an uncertain response.
+    for (const [id, attempt] of attempts.current) {
+      if (attempt.expiresAt <= requestedAt) attempts.current.delete(id)
+    }
+    const input = attempts.current.get(offerId)?.input ?? { offerId, requestId: crypto.randomUUID() }
+    attempts.current.set(offerId, { input, expiresAt })
+    requestInFlight.current = true
+    setError(null)
     facade.request.mutate(input, { onSuccess: row => onSelect(row.enrollmentId),
-      onError: () => setError(t('retainedImport.requestFailed')) })
+      onError: () => setError(t('retainedImport.requestFailed')),
+      onSettled: () => { requestInFlight.current = false } })
   }
   const team = (!teams.isError && teams.data?.find(team => team.id === me?.context.teamId)?.name)
     || t('retainedImport.currentTeam')

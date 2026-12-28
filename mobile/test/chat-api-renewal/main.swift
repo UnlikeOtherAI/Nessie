@@ -32,6 +32,17 @@ struct ChatAPIRenewalCheck {
     precondition(read["proof"].text == "renewed-read")
     precondition(readRenewals == 1 && api.credentialRevision == 1)
 
+    var appGrant = grant
+    appGrant["adminOrigin"] = "https://app.example.test/"
+    appGrant["token"] = "mail-reader"
+    guard let app = ChatAPI(appGrant, origin, drafts: nil), let thread = app.childPage("/mail") else {
+      preconditionFailure("A mail page inherits its app's origin")
+    }
+    let marked = try await thread.get(mailbox + "/threads/t1/read", "POST", ["messageIds": ["m1"]])
+    precondition(marked["proof"].text == "marked-read")
+    thread.retire()
+    app.retire()
+
     let (writeRenewals, writeRenewal) = AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingNewest(1))
     api.authorizationFailed = {
       api.renew(grant.merging(["token": "renewed-write"]) { _, next in next }, origin)

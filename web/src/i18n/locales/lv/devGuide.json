@@ -9,7 +9,7 @@
       "Sadaļā Dev atveriet darbu un izvēlieties darbplūsmas. Sāciet ar veidni vai tukšu audeklu. Pieskarieties solim, lai to rediģētu. Saglabājiet melnrakstu un publicējiet versiju. Pieteikuma plānu rediģējiet tā atkarību sadaļā.",
       "Galvenajā sānjoslā zem <strong>Projects</strong> (Projekti) atveriet <strong>Dev</strong>. Tas atveras lapā <strong>Work</strong> (Darbs).",
       "Dev izvēlnē ir sešas lapas: <strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> un <strong>Model preferences</strong>, tad <strong>Nepieciešama jūsu rīcība</strong> un <strong>Tickets in progress</strong> ar vienu rindu katram ticket. Jūsu T3 Code sesijas atrodas zem tām, sadaļā <strong>T3 Sessions</strong>. Nospiediet to, lai atvērtu vai aizvērtu sarakstu.",
-      "Tālrunī Dev atveras ar izvēlni. Tur izvēlieties <strong>Work</strong> vai uzdevumu.",
+      "iOS un Android ierīcēs atveriet Dev. T3 sesijas ir redzamas izvēlnes augšdaļā. Ja jums ir T3 sesijas, sadaļu Work atradīsiet izvēlnē <strong>Work and tools</strong>. Meklējiet sesijas vai filtrējiet tās pēc datora vai projekta. Sesijā pieskarieties lejupvērstajai bultiņai, lai atgrieztos pie jaunākā ziņojuma. Lai izvēlētos modeli, pieskarieties ikonai blakus ziņojumam.",
       "Mašīnas lapa atveras no tās rindas lapā <strong>Machines</strong>. Tajā ir cilnes <strong>Monitor</strong> (Uzraudzība), <strong>Computer sessions</strong> (Datoru sesijas) un <strong>Availability</strong> (Pieejamība), bet augšā — <strong>Pause all work</strong> (Pauzēt visu darbu). <strong>Monitor</strong> grafikā rāda procesora un grafikas kartes noslodzi pēdējās 60 sekundēs; tālruņa un planšetdatora lietotnēs pieskarieties grafikam, lai nolasītu konkrētu brīdi."
     ]
   },
@@ -32,7 +32,8 @@
       "Sadaļā Dev atveriet vietējo T3 Code sesiju, lai lasītu agrākos ziņojumus, sūtītu norādījumus vai apturētu izpildi. Atkārtoti pierakstīties nav nepieciešams. Ritinot uz augšu T3 Code sesijā, vecākie ziņojumi tiek ielādēti automātiski.",
       "<strong>Pavediens, ko Nessie sāk uzdevumam, ir parasts T3 Code pavediens.</strong> Tas redzams T3 Code lietotnēs blakus citiem izstrādātāja pavedieniem, un tā nosaukumā ir projekts un darbs, piemēram, <strong>Vietne: Salabot pierakstīšanās veidlapu</strong>. Visu uzdevumu paveic viens pavediens: kodu, testus un izmaiņu pārskatīšanu. Pieteikumā redzams darba zars un pēdējā izpildē izmantotais modelis. Ja savienojums pārtrūkst, turpiniet to pašu sesiju. Pēc katras izmaiņu nosūtīšanas ir nepieciešama jauna pārskatīšana. Datora īpašnieks katru iestatīšanas pieprasījumu apstiprina atsevišķi. Sadaļā Dev pieteikumu sarakstes var tikai lasīt."
     ],
-    "native": "Dev uzskaita T3 Code sesijas. Kodēšanas sesijas, ko darbina pats Nessie Computer, strādā kā iepriekš: atveriet tās no uzdevuma vai no sarunas, kas tās sāka."
+    "native": "Dev uzskaita T3 Code sesijas. Kodēšanas sesijas, ko darbina pats Nessie Computer, strādā kā iepriekš: atveriet tās no uzdevuma vai no sarunas, kas tās sāka.",
+    "personal": "Atveriet personīgo sesiju sadaļā Dev → Darbs → T3 sesijas. Kamēr tā darbojas, pievienojiet ziņu nākamā soļa rindai vai virziet pašreizējo soli. Ja palaišana tiek pārtraukta, atkārtojiet sākotnējo pieprasījumu. Bez savienojuma var lasīt saglabāto vēsturi. Pēc savienojuma atjaunošanas atsvaidziniet sarakstu."
   },
   "work": {
     "title": "Skatiet, kuri uzdevumi tiek izstrādāti",

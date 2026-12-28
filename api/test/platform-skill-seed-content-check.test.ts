@@ -20,6 +20,27 @@ import { INITIAL_PLATFORM_SKILLS } from '../src/services/platform-skill-seed-dat
 /** Too large today. Whoever owns one splits or shortens it and removes it here; the test says when. */
 const KNOWN_OVERSIZED = new Set(['app-release-takeover'])
 
+test('a new Sales Director can reach the same mail review from a request, first contact and weekly review', () => {
+  const page = (slug: string, path: string) => {
+    const document = INITIAL_PLATFORM_SKILLS.find(skill => skill.slug === slug)
+      ?.documents.find(entry => entry.path === path)
+    assert.ok(document, `${slug}/${path}`)
+    return document.body
+  }
+  const slug = 'sales-director-ongoing'
+  const path = 'references/reconcile-sales-email.md'
+  const method = page(slug, path)
+  assert.ok(method.includes('clients_outbox_read'))
+  assert.ok(method.includes('deliveryReport'))
+  for (const source of [
+    page('sales-director', 'SKILL.md'),
+    page('sales-director-prospecting', 'references/first-contact.md'),
+    page('sales-director-sources', 'references/tools-and-connections.md'),
+  ]) assert.ok(source.includes(`\`${path}\` in \`${slug}\``))
+  assert.ok(page(slug, 'SKILL.md').includes(`](${path})`))
+  assert.ok(page(slug, 'references/review-every-week.md').includes('](reconcile-sales-email.md)'))
+})
+
 const usage = { organizationId: 'org', teamId: 'team', userId: 'user', actorId: 'user', requestId: 'seed-check',
   systemComponent: 'catalog-content-review' }
 

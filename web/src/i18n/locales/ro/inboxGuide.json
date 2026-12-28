@@ -40,6 +40,7 @@
     "title": "Citirea și organizarea e-mailului",
     "items": [
       "Cu două sau mai multe căsuțe, <strong>Toate căsuțele</strong> afișează mesajele împreună, cele mai noi primele. Când deschideți o conversație, cel mai nou mesaj apare sus.",
+      "Când deschideți un e-mail, Nessie îl marchează ca citit. Dacă marcarea nu reușește, puteți citi în continuare mesajul.",
       "Săgeata unei căsuțe arată dosarele: <strong>Primite</strong>, <strong>Marcate</strong>, <strong>Ciorne</strong>, <strong>Trimise</strong>, <strong>Arhivă</strong>, <strong>Spam</strong>, <strong>Coș</strong> și dosarele sau etichetele dvs. Mesajele trimise fără răspuns rămân în Trimise până când cineva răspunde.",
       "Afișați <strong>Toate</strong>, <strong>Necitite</strong>, <strong>Marcate</strong> sau <strong>Fișiere</strong>. În căutare, restrângeți cu <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> sau <code>since:2026-01-31</code>.",
       "Selectați mai multe conversații pentru a le marca drept citite, semnala, arhiva, muta sau arunca împreună."

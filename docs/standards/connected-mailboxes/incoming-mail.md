@@ -168,6 +168,9 @@ current mailbox entitlement checks. Messages arriving after the displayed
 selection remain unread. Explicitly opening a conversation preview marks its
 displayed selection too; automatic preview offers and background reads remain PEEK. Failed writes restore the list and refetch provider
 truth; unread-only views optimistically remove the opened row.
+Native pages send writes to the API with the app origin from the page grant,
+as at sign-in. A refusal of the automatic mark-read request leaves the opened
+messages visible and identifies the read-state change that failed.
 The unread indicator clears on the first human open. Idempotent mark-read writes and
 mailbox reads retry temporary provider failures at most twice; confirmed reads
 update the list without immediately refetching stale

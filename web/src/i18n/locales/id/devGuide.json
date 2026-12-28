@@ -9,7 +9,7 @@
       "Di Dev, buka Pekerjaan lalu pilih Alur kerja. Mulai dari templat atau kanvas kosong. Ketuk langkah untuk mengeditnya. Simpan draf lalu terbitkan versi. Edit rencana tiket di bagian dependensinya.",
       "Buka <strong>Dev</strong> di bilah samping utama, di bawah <strong>Proyek</strong>. Halaman yang terbuka adalah <strong>Pekerjaan</strong>.",
       "Menu Dev memiliki enam halaman, <strong>Pekerjaan</strong>, <strong>Mesin</strong>, <strong>Builderella</strong>, <strong>CI gagal</strong>, <strong>DeepTest</strong> dan <strong>Preferensi model</strong>, lalu <strong>Perlu Anda</strong> dan <strong>Tiket yang sedang dikerjakan</strong> dengan satu baris untuk setiap tiket. Sesi T3 Code Anda ada di bawah <strong>T3 Sessions</strong> setelahnya; tekan untuk membuka atau menutup daftar.",
-      "Di ponsel, Dev terbuka pada menunya. Pilih <strong>Pekerjaan</strong> atau sebuah tiket dari sana.",
+      "Di iOS dan Android, buka Dev. Sesi T3 muncul di bagian atas menu. Jika ada sesi T3, Anda akan menemukan Pekerjaan di bagian <strong>Pekerjaan dan alat</strong>. Cari sesi atau filter berdasarkan komputer atau proyek. Di dalam sesi, ketuk panah bawah untuk kembali ke pesan terbaru. Ketuk ikon di samping pesan Anda untuk memilih model.",
       "Halaman sebuah mesin dibuka dari barisnya di <strong>Mesin</strong>. Di dalamnya ada tab <strong>Monitor</strong>, <strong>Sesi komputer</strong>, dan <strong>Ketersediaan</strong>, serta <strong>Jeda semua pekerjaan</strong> di bagian atas. <strong>Monitor</strong> menampilkan grafik pemakaian prosesor dan grafis selama 60 detik terakhir; di aplikasi ponsel dan tablet, sentuh grafik untuk membaca satu saat tertentu."
     ]
   },
@@ -32,7 +32,8 @@
       "Di Dev, buka sesi T3 Code lokal Anda untuk membaca pesan terdahulu, mengirim instruksi, atau menghentikan proses. Anda tidak perlu masuk lagi. Gulir ke atas dalam sesi T3 Code untuk memuat pesan lama secara otomatis.",
       "<strong>Thread yang dimulai Nessie untuk sebuah tiket adalah thread T3 Code biasa.</strong> Thread itu muncul di aplikasi T3 Code sendiri di samping thread lain milik pengembang, dengan nama proyek dan pekerjaannya, misalnya <strong>Situs web: Perbaiki formulir masuk</strong>. Satu thread mengerjakan seluruh tiket: kode, pengujian, dan peninjauan perubahannya. Tiket menampilkan cabang kerja dan model yang digunakan pada proses terakhir. Jika koneksi terputus, lanjutkan sesi yang sama. Setiap kali perubahan dikirim, tinjauan sebelumnya tidak berlaku lagi. Pemilik komputer menyetujui setiap permintaan penyiapan secara terpisah. Di Dev, percakapan tiket hanya dapat dibaca."
     ],
-    "native": "Dev mencantumkan sesi T3 Code. Sesi coding yang dijalankan Nessie Computer sendiri tetap bekerja seperti sebelumnya: buka dari tiketnya atau dari percakapan yang memulainya."
+    "native": "Dev mencantumkan sesi T3 Code. Sesi coding yang dijalankan Nessie Computer sendiri tetap bekerja seperti sebelumnya: buka dari tiketnya atau dari percakapan yang memulainya.",
+    "personal": "Buka sesi pribadi di Dev → Pekerjaan → Sesi T3. Saat sesi berjalan, antrekan pesan untuk giliran berikutnya atau arahkan giliran yang sedang berlangsung. Jika peluncuran terputus, coba lagi permintaan yang sama. Saat luring, Anda dapat membaca riwayat tersimpan. Segarkan daftar setelah tersambung kembali."
   },
   "work": {
     "title": "Lihat tiket mana yang sedang dikembangkan",

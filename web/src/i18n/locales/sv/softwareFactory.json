@@ -22,7 +22,7 @@
       },
       {
         "title": "Godkännande",
-        "text": "Du svarar på dess frågor i T3 Code eller Dev."
+        "text": "Om en session väntar på dig står det i ett meddelande överst. För en T3 Code-session trycker du på Svara i T3 Code och svarar där. För en Nessie Computer-session trycker du på Svara på den för att svara på dess sida i Dev."
       },
       {
         "title": "Granskning",
@@ -151,7 +151,7 @@
       "<strong>Modeller.</strong> Ditt team ordnar sina modeller efter typ av arbete, till exempel en stark för arkitektur, en snabb för små jobb och en annan för granskning, var och en med egen ansträngningsnivå. Agenter väljer bland det som dina anslutna datorer faktiskt erbjuder."
     ],
     "after": [
-      "Kodsessioner körs i T3 Code, den öppna källkodsappen som många utvecklare redan använder, eller i Nessie Computer själv. De använder de kodkonton som är inloggade på den maskinen. Du kan följa varje session i Dev och svara på den från skrivbordet eller din telefon."
+      "Om en session väntar på dig står det i ett meddelande överst. För en T3 Code-session trycker du på <strong>Svara i T3 Code</strong> och svarar där. För en Nessie Computer-session trycker du på <strong>Svara på den</strong> för att svara på dess sida i Dev."
     ]
   },
   "example": {

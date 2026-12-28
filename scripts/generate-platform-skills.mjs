@@ -16,7 +16,7 @@ const groups = { browser: 'Browser', 'navigate-nessie': 'Product guidance', clie
   'setup-clients': 'Product guidance', 'author-skills': 'Authoring', 'wireframe-authoring': 'Authoring',
   'app-release-takeover': 'Product guidance', 'app-release-setup': 'Product guidance',
   // The Sales Director is one index and ten skills of pages: a bundle must fit one content check
-  // (docs/standards/platform-skills.md), so its 38 pages cannot sit in one skill.
+  // (docs/standards/platform-skills.md), so its pages cannot sit in one skill.
   'sales-director': 'Product guidance', 'sales-director-start': 'Product guidance',
   'sales-director-sources': 'Product guidance', 'sales-director-strategy': 'Product guidance',
   'sales-director-prospecting': 'Product guidance', 'sales-director-tenders': 'Product guidance',

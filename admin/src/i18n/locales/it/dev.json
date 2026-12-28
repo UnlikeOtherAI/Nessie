@@ -1047,6 +1047,7 @@
     "copyMessage": "Copia messaggio",
     "copyThreadId": "Copia ID thread",
     "idCopied": "ID copiato",
+    "queue": "Metti in coda",
     "send": "Invia",
     "chooseProvider": "Scegli provider",
     "availableProviders": "Provider disponibili",

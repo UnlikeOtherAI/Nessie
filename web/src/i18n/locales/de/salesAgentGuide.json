@@ -168,7 +168,8 @@
       "Der Versand stoppt, wenn Nessie eine Abmeldung von allen Newslettern des Teams oder eine dauerhaft ungültige Empfängeradresse verzeichnet hat.",
       "Der Wortlaut ist falsch? <strong>An Agenten zurücksenden…</strong> mit einer Notiz. Der Agent liest sie mit <strong>Read The Outbox</strong> und liefert eine Neufassung, die als <strong>Umgeschrieben</strong> markiert ist.",
       "Sind die Belege falsch, etwa die falsche Zeile oder das falsche Unternehmen? Beim Umschreiben werden Betreff, Text und Begründung geändert. Um die Belege zu ersetzen, wählen Sie <strong>Nicht senden</strong> und bitten Sie den Agent in einer neuen Anfrage um einen Ersatz. Bitten Sie ihn, die alte Nachricht in der Begründung zu nennen. Die alte Anfrage enthält diese Adresse bereits; der alte Entwurf bleibt unter <strong>Werden nicht gesendet</strong>.",
-      "Wenn der Kunde antwortet, öffnen Sie seine Unterhaltung unter <strong>Kunden</strong>, um <followUp>Ihre Nachfassaktion im Outbox vorzubereiten</followUp>."
+      "Wenn der Kunde antwortet, öffnen Sie seine Unterhaltung unter <strong>Kunden</strong>, um <followUp>Ihre Nachfassaktion im Outbox vorzubereiten</followUp>.",
+      "Bitten Sie den Agenten, gesendete E-Mails mit Antworten und Unzustellbarkeitsmeldungen abzugleichen. Bei ungültigen Adressen soll er prüfen, ob der Betrieb noch besteht, und einen aktuellen Kontakt suchen. Um jede E-Mail nur einmal in HubSpot zu erfassen, braucht er getrennte Zugriffsrechte für das Postfach und das richtige HubSpot-Konto."
     ],
     "figure": {
       "alt": "Die Outbox: vorbereitete E-Mails zur Prüfung links, eine geöffnet rechts mit der E-Mail zuerst, dann warum der Agent diese Person gewählt hat, was er gefunden hat und seine Belege.",

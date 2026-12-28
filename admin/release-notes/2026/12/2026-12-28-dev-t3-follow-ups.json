@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Queue a follow-up in a running T3 session",
+  "changes": [
+    "In a live T3 session on your computer, choose Queue to send your next message after the current turn. Send still steers the current turn.",
+    "Keep reading earlier messages while the session updates. If the computer disconnects, saved history stays available to read.",
+    "Dev shows which computers have yet to report their sessions. You can search loaded threads and change their order on a computer’s Sessions tab."
+  ]
+}

@@ -1,6 +1,9 @@
 package works.nessie.chat
 
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
@@ -153,6 +156,7 @@ private fun DevCode(text: String) {
 @Composable
 internal fun DevT3Message(
     session: PageSession, text: String, at: String, user: Boolean, meta: String, heading: String = "",
+    channel: Boolean = false,
 ) {
     val author = session.dev(if (user) "chat.role.user" else "chat.role.assistant")
     val clipboard = LocalClipboardManager.current
@@ -163,18 +167,36 @@ internal fun DevT3Message(
             copied = false
         }
     }
-    NessieMessageRow(author, session.copy.date(at), avatar = { NessieAvatar(author) },
-        note = meta.ifBlank { null }, content = {
-            if (heading.isNotEmpty()) NessieText(heading, role = NessieTextRole.Caption)
+    val copy = {
+        clipboard.setText(AnnotatedString(text))
+        copied = true
+    }
+    if (channel) {
+        NessieMessageRow(author, session.copy.date(at), avatar = { NessieAvatar(author) }, content = {
             if (user) SelectionContainer { NessieText(text) } else CardProse(session, text)
-            if (text.isNotEmpty()) NessieButton(
-                session.dev(if (copied) "t3Session.copied" else "t3Session.copy"),
-                variant = NessieButtonVariant.Plain, size = NessieButtonSize.Compact,
-                onClick = {
-                    clipboard.setText(AnnotatedString(text))
-                    copied = true
-                })
+            if (text.isNotEmpty()) NessieButton(session.dev(if (copied) "t3Session.copied" else "t3Session.copy"),
+                variant = NessieButtonVariant.Plain, size = NessieButtonSize.Compact, onClick = copy)
         })
+        return
+    }
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = if (user) Alignment.End else Alignment.Start) {
+        if (heading.isNotEmpty()) NessieText(heading, role = NessieTextRole.CaptionStrong)
+        if (user) NessieBubble(isMine = true) {
+            SelectionContainer { NessieText(text) }
+        } else CardProse(session, text)
+        Row(verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(NessieSpace.s4)) {
+            val caption = devDetails(session.copy.clock(at), meta)
+            if (caption.isNotEmpty()) NessieText(caption, Modifier.weight(1f, fill = false),
+                role = NessieTextRole.Caption, color = NessieColorRole.InkMuted)
+            if (text.isNotEmpty()) NessiePressable(copy, Modifier.size(NessieSize.touchTarget),
+                feedback = NessieFeedback.Fade, contentAlignment = Alignment.Center,
+                label = session.dev(if (copied) "t3Session.copied" else "t3Session.copyMessage")) {
+                NessieIcon(if (copied) NessieIconName.Check else NessieIconName.Copy,
+                    size = NessieIconSize.Sm, color = NessieColorRole.InkMuted)
+            }
+        }
+    }
 }
 
 @Composable
@@ -183,8 +205,10 @@ private fun DevT3Prompt(session: PageSession, item: JSONObject, request: String,
     var feedback by remember { mutableStateOf("") }
     fun response() = cardJson("kind" to "respond", "requestId" to request)
     NessieCard {
+        val approval = item.text("type") == "approval_request"
+        NessieCardHeader(session.dev(if (approval) "t3Session.requests.approvalTitle" else "t3Session.requests.questionTitle"))
         CardText(devDetails(item.text("prompt"), item.text("reason")))
-        if (item.text("type") == "approval_request") {
+        if (approval) {
             val labels = mapOf("accept" to "approve", "acceptForSession" to "approveSession", "decline" to "decline")
             val options = item.rows("options").ifEmpty { labels.keys.map { cardJson("decision" to it) } }
             NessieTextField(feedback, { feedback = it }, session.dev("t3Session.requests.feedbackPlaceholder"))
@@ -205,9 +229,20 @@ private fun DevT3Prompt(session: PageSession, item: JSONObject, request: String,
                 val multi = question.optBoolean("multiSelect")
                 question.rows("options").forEach { option ->
                     val value = option.text("value").ifBlank { option.text("label") }
-                    NessieChoiceRow(option.text("label"), isSelected = value in current, onClick = {
-                        answers[question.id] = if (!multi) listOf(value) else if (value in current) current - value else current + value
-                    })
+                    NessieChoiceRow(
+                        option.text("label"),
+                        isSelected = value in current,
+                        detail = option.text("description"),
+                        kind = if (multi) NessieChoiceKind.Multiple else NessieChoiceKind.Single,
+                        enabled = enabled,
+                        onClick = {
+                            answers[question.id] = when {
+                                !multi -> listOf(value)
+                                value in current -> current - value
+                                else -> current + value
+                            }
+                        },
+                    )
                 }
                 if (!multi || question.rows("options").isEmpty()) {
                     NessieTextField(current.firstOrNull().orEmpty(), { answers[question.id] = listOf(it) },

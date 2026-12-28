@@ -30,7 +30,7 @@ for (const key of ['description', 'email', 'add', 'remove', 'error', 'loading', 
 }
 FOREIGN.push(['workflows', 'v2.ticket'], ['executors', 'catalog.source'], ['executors', 'localT3.untitled'],
   ...['waiting', 'paused', 'empty', 'serviceOnly'].map(key => ['executors', 'localT3.' + key]),
-  ['executors', 'catalog.more'],
+  ['executors', 'catalog.more'], ['executors', 'catalog.emptyReported'],
   ...['more', 'show'].map(key => ['executors', 'localT3.' + key]),
   ['executors', 'retainedImport.discover'], ['executors', 'sessions.shared'], ['executors', 'sessions.yours'],
   ...['closed', 'failed', 'interrupted', 'starting', 'unknown', 'waiting_for_input', 'working']

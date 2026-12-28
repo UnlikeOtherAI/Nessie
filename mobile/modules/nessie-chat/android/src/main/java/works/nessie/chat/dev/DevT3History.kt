@@ -1,6 +1,7 @@
 package works.nessie.chat
 
 import android.os.SystemClock
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,17 +11,20 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
-import works.nessie.ui.NessieSpace
+import androidx.compose.ui.Alignment
+import kotlinx.coroutines.launch
+import works.nessie.ui.*
 
 /** Newest first in a reversed list. Stable keys keep the same row and pixel offset when
  * older rows arrive. Observe user scrolls and flings, never a layout or a snapshot refresh. */
 @Composable
 internal fun DevT3History(
-    cursor: String, actions: PageActions, load: () -> Unit,
+    copy: PageCopy, cursor: String, actions: PageActions, load: () -> Unit,
     content: LazyListScope.() -> Unit,
 ) {
     val state = rememberLazyListState()
@@ -36,7 +40,7 @@ internal fun DevT3History(
 
             fun check(continuing: Boolean) {
                 val token = currentCursor
-                if (token.isBlank() || token == requested || actions.busy != null || actions.error != null) return
+                if (token.isBlank() || token == requested || actions.busy != null) return
                 val info = state.layoutInfo
                 val visible = info.visibleItemsInfo
                 val top = visible.lastOrNull() ?: return
@@ -63,9 +67,17 @@ internal fun DevT3History(
                 val delta = available.y / density
                 speed = if (elapsed in 1..400) speed * 0.6f +
                     (delta * 1000 / maxOf(elapsed, 8L)).coerceIn(-8000f, 8000f) * 0.4f else 0f
-                if (delta < -1f) consecutive = 0
+                if (delta < -1f) {
+                    consecutive = 0
+                    if (actions.tried == "history" && actions.error != null) requested = ""
+                }
                 if (delta > 0f) check(false)
                 return Offset.Zero
+            }
+
+            override suspend fun onPreFling(available: Velocity): Velocity {
+                if (actions.tried == "history" && actions.error != null) requested = ""
+                return Velocity.Zero
             }
         }
     }
@@ -75,11 +87,24 @@ internal fun DevT3History(
             connection.check(true)
         }
     }
-    LazyColumn(
-        state = state, reverseLayout = true,
-        modifier = Modifier.fillMaxSize().nestedScroll(connection),
-        contentPadding = PaddingValues(vertical = NessieSpace.s16),
-        verticalArrangement = Arrangement.spacedBy(NessieSpace.s16, androidx.compose.ui.Alignment.Bottom),
-        content = content,
-    )
+    val scope = rememberCoroutineScope()
+    val aboveLatest by remember(state) {
+        derivedStateOf {
+            state.firstVisibleItemIndex > 0 ||
+                state.firstVisibleItemScrollOffset > state.layoutInfo.viewportSize.height / 2
+        }
+    }
+    Box(Modifier.fillMaxSize()) {
+        LazyColumn(
+            state = state, reverseLayout = true,
+            modifier = Modifier.fillMaxSize().nestedScroll(connection),
+            contentPadding = PaddingValues(horizontal = NessieSpace.s16, vertical = NessieSpace.s12),
+            verticalArrangement = Arrangement.spacedBy(NessieSpace.s8, Alignment.Bottom),
+            content = content,
+        )
+        if (aboveLatest) NessieIconButton(
+            NessieIconName.ArrowDown, copy.assistant("siteAgent.latestMessages"),
+            { scope.launch { state.animateScrollToItem(0) } }, Modifier.align(Alignment.BottomCenter),
+            variant = NessieIconButtonVariant.Tinted)
+    }
 }

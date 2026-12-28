@@ -9,7 +9,7 @@
       "V časti Vývoj otvorte Prácu a vyberte Pracovné postupy. Začnite šablónou alebo prázdnym plátnom. Ťuknutím upravte krok. Uložte koncept a publikujte verziu. Plán tiketu upravíte v jeho závislostiach.",
       "Otvorte <strong>Dev</strong> v hlavnom bočnom paneli pod položkou <strong>Projekty</strong>. Otvorí sa na stránke <strong>Práca</strong>.",
       "Ponuka Dev má šesť stránok: <strong>Práca</strong>, <strong>Stroje</strong>, <strong>Builderella</strong>, <strong>Zlyhávajúce CI</strong>, <strong>DeepTest</strong> a <strong>Predvoľby modelov</strong>. Potom nasleduje <strong>Potrebuje vás</strong> a <strong>Úlohy v riešení</strong> s jedným riadkom na úlohu. Vaše sedenia T3 Code sú za nimi pod <strong>T3 Sessions</strong>. Stlačením zoznam otvoríte alebo zatvoríte.",
-      "Na telefóne sa Dev otvorí na svojej ponuke. Vyberte v nej <strong>Prácu</strong> alebo tiket.",
+      "V systémoch iOS a Android otvorte Dev. Relácie T3 sú navrchu ponuky. Ak máte relácie T3, položku Práca nájdete v časti <strong>Práca a nástroje</strong>. Vyhľadajte reláciu alebo filtrujte podľa počítača či projektu. V relácii sa ťuknutím na šípku nadol vrátite k najnovšej správe. Ťuknutím na ikonu vedľa správy vyberiete model.",
       "Stránka stroja sa otvára z jeho riadka na stránke <strong>Stroje</strong>. Má karty <strong>Monitor</strong>, <strong>Relácie počítača</strong> a <strong>Dostupnosť</strong> a hore tlačidlo <strong>Pozastaviť všetku prácu</strong>. <strong>Monitor</strong> ukazuje v grafe vyťaženie procesora a grafiky za posledných 60 sekúnd; v aplikáciách pre telefón a tablet sa grafu dotknite a odčítate hodnotu v danom okamihu."
     ]
   },
@@ -32,7 +32,8 @@
       "V časti Dev otvorte miestnu reláciu T3 Code. Bez ďalšieho prihlásenia si môžete prečítať staršie správy, poslať pokyny alebo zastaviť beh. Pri posúvaní nahor v relácii T3 Code sa automaticky načítajú staršie správy.",
       "<strong>Vlákno, ktoré Nessie spustí pre tiket, je bežné vlákno T3 Code.</strong> Zobrazí sa v aplikáciách T3 Code vedľa ostatných vlákien vývojára a volá sa podľa projektu a práce, napríklad <strong>Web: Oprava prihlasovacieho formulára</strong>. Celý tiket zvládne jedno vlákno: kód, testy aj kontrolu zmeny. Na karte úlohy vidíte pracovnú vetvu a model použitý pri poslednom spustení. Po výpadku spojenia pokračujte v rovnakej relácii. Po každom odoslaní zmien je potrebná nová kontrola. Vlastník počítača schvaľuje každú žiadosť o nastavenie osobitne. V časti Dev môžete vlákna úloh iba čítať."
     ],
-    "native": "Dev zobrazuje relácie T3 Code. Programátorské relácie, ktoré spúšťa sám Nessie Computer, fungujú ako doteraz: otvoríte ich z ich tiketu alebo z konverzácie, ktorá ich začala."
+    "native": "Dev zobrazuje relácie T3 Code. Programátorské relácie, ktoré spúšťa sám Nessie Computer, fungujú ako doteraz: otvoríte ich z ich tiketu alebo z konverzácie, ktorá ich začala.",
+    "personal": "Osobnú reláciu otvorte cez Dev → Práca → Relácie T3. Počas behu zaraďte správu do frontu na ďalší ťah alebo usmernite aktuálny. Ak sa spustenie preruší, skúste znova pôvodnú požiadavku. Offline si môžete prečítať uloženú históriu. Po opätovnom pripojení obnovte zoznam."
   },
   "work": {
     "title": "Zistite, ktoré tikety sa vyvíjajú",

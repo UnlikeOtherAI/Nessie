@@ -1,4 +1,4 @@
-import { DeepTestApiError } from '@nessie/runtime'
+import { DeepTestApiError, UoaOrgRequestRejectedError, UoaOrgRequestUnavailableError } from '@nessie/runtime'
 import { CODE_REVIEW_INPUTS, type AuthorizedActionContext, type CodeReviewInput, type CodeReviewOperation } from '@nessie/schemas'
 import { z } from 'zod'
 
@@ -51,10 +51,34 @@ const evidenceForProgram = (excerpts: Excerpts) => {
 const reviewPath = (project: { id: string; security: boolean }): string =>
   project.security ? `/projects/security/${project.id}` : `/projects/${project.id}/architecture`
 
+/** The Authenticator would not say, or could not, whether this person may see security projects. */
+const identityRefusal = (error: unknown) => {
+  if (error instanceof UoaOrgRequestRejectedError) {
+    return {
+      code: 'SECURITY_IDENTITY_UNCONFIRMED', retryable: false,
+      error: 'UnlikeOtherAI Authenticator did not confirm this person’s identity check for this connection, so security '
+        + 'projects cannot be opened through it. The person can open them in Nessie. Ordinary projects are not affected.',
+    }
+  }
+  if (error instanceof UoaOrgRequestUnavailableError) {
+    return {
+      code: 'SECURITY_IDENTITY_UNAVAILABLE', retryable: true,
+      error: 'UnlikeOtherAI Authenticator is not answering, so security projects cannot be opened right now. '
+        + 'Ordinary projects are not affected.',
+    }
+  }
+  return null
+}
+
 const OPERATIONS: Operations = {
   project_list: async ({ actor, requestId, service }) => {
+    const securityProjects = listSecurityProjects(service, actor, requestId).catch((error: unknown) => {
+      const securityUnavailable = identityRefusal(error)
+      if (!securityUnavailable) throw error
+      return { projects: [], securityUnavailable }
+    })
     const [ordinary, { projects, ...security }] = await Promise.all([
-      listOrdinaryReviewedProjects(service, actor), listSecurityProjects(service, actor, requestId),
+      listOrdinaryReviewedProjects(service, actor), securityProjects,
     ])
     return { ordinary, security: projects, ...security }
   },
@@ -176,6 +200,8 @@ export const runCodeReviewOperation = async <Operation extends CodeReviewOperati
     if (error instanceof DeepTestApiError) {
       return { code: `DEEPTEST_${error.upstreamCode.toUpperCase()}`, error: error.message, retryable: error.statusCode >= 500 }
     }
+    const refusal = identityRefusal(error)
+    if (refusal) return refusal
     throw error
   }
 }

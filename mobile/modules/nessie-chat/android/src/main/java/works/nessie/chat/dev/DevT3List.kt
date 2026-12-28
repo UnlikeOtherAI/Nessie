@@ -2,6 +2,7 @@ package works.nessie.chat
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,10 +45,12 @@ internal data class DevLocalThread(val machine: JSONObject, val thread: JSONObje
 }
 
 /** Pinned first, then active, then working; then the order the person set, then the newest activity. */
+private val devOpenRanks = mapOf("pinned" to 0, "active" to 1, "working" to 2)
 private val devOpenOrder = Comparator<DevLocalThread> { left, right ->
-    val ranks = mapOf("pinned" to 0, "active" to 1, "working" to 2)
-    val rank = (ranks[left.section] ?: 3).compareTo(ranks[right.section] ?: 3)
-    val pinned = if (left.section == "pinned" && right.section == "pinned") {
+    val leftSection = left.section
+    val rightSection = right.section
+    val rank = (devOpenRanks[leftSection] ?: 3).compareTo(devOpenRanks[rightSection] ?: 3)
+    val pinned = if (leftSection == "pinned" && rightSection == "pinned") {
         right.thread.text("pinnedAt").compareTo(left.thread.text("pinnedAt"))
     } else 0
     val first = left.thread.text("activeOrderKey")
@@ -76,7 +79,7 @@ internal fun devT3Lists(session: PageSession, machine: String?, actions: PageAct
     }
     // The Work feed already refreshes these rows. Poll faster only until the first snapshot arrives.
     val waiting = read.value?.rows("data").orEmpty().any {
-        it.optBoolean("enabled") && it.optBoolean("available") &&
+        it.optBoolean("enabled") && !it.optBoolean("serviceOnly") && it.optBoolean("available") &&
             (it.isNull("snapshot") || it.optBoolean("refreshing"))
     }
     if (waiting) RefreshVisiblePage(session, read.loading, 3_000L) { revision++ }
@@ -105,7 +108,7 @@ private fun devT3Empty(lists: List<JSONObject>): String {
 
 private class DevShelf(
     val id: String, val title: String?, val rows: List<DevLocalThread>, val startsOpen: Boolean = true,
-    val paged: Boolean = false, val slim: Boolean = false, val inGroup: Boolean = false,
+    val slim: Boolean = false, val inGroup: Boolean = false,
 )
 
 private fun devShelves(session: PageSession, threads: List<DevLocalThread>): List<DevShelf> {
@@ -130,11 +133,11 @@ private fun devShelves(session: PageSession, threads: List<DevLocalThread>): Lis
     result.add(DevShelf("settled", session.dev("sections.settled"),
         threads.filter { it.section == "settled" }
             .sortedByDescending { it.thread.text("settledAt").ifEmpty { it.activity } },
-        startsOpen = open.isEmpty() && snoozed.isEmpty(), paged = true, slim = true))
+        startsOpen = open.isEmpty() && snoozed.isEmpty(), slim = true))
     result.add(DevShelf("archived", session.dev("t3Organize.archived"),
         threads.filter { it.section == "archived" }
             .sortedByDescending { it.thread.text("archivedAt").ifEmpty { it.thread.text("updatedAt") } },
-        startsOpen = false, paged = true, slim = true))
+        startsOpen = false, slim = true))
     return result.filter { it.rows.isNotEmpty() }
 }
 
@@ -170,14 +173,18 @@ internal fun DevT3Rows(
             color = NessieColorRole.InkMuted)
     }
     read.value?.let { DevT3Doorway(session, it.rows("data"), machine, threads.isEmpty()) }
-    val groups = devKnownGroups(read.value?.rows("data").orEmpty())
+    val groups = remember(read.value) { devKnownGroups(read.value?.rows("data").orEmpty()) }
     devShelves(session, threads).forEach { shelf ->
         key(shelf.id) {
             var expanded by remember { mutableStateOf<Boolean?>(null) }
             var limit by remember { mutableIntStateOf(15) }
             val list: @Composable () -> Unit = {
-                val shown = if (shelf.paged) shelf.rows.take(limit) else shelf.rows
-                NessieSection { shown.forEach { DevT3Row(session, it, shelf, groups, actions) } }
+                val shown = shelf.rows.take(limit)
+                NessieSection {
+                    shown.forEach { thread ->
+                        key(thread.target) { DevT3Row(session, thread, shelf, groups, actions) }
+                    }
+                }
                 if (shown.size < shelf.rows.size) NessieButton(
                     session.dev("t3Session.shelves.showMore", "count" to minOf(15, shelf.rows.size - limit)),
                     onClick = { limit += 15 })
@@ -207,7 +214,7 @@ private fun devWorking(started: Instant?): String {
     }
 }
 
-private fun devStatusTone(status: String) = when (status) {
+internal fun devStatusTone(status: String) = when (status) {
     "approval", "request", "limited" -> NessieTone.Warning
     "input", "action" -> NessieTone.Accent
     "preparing", "working", "woke" -> NessieTone.Info
@@ -237,23 +244,24 @@ private fun DevT3Row(
         session.dev("t3Organize.pinned")
     } else ""
     val pulls = thread.optInt("pullRequestCount")
-    val subtitle = if (shelf.slim) devDetails(computer, group, pinned) else devDetails(
-        computer, thread.text("projectTitle"), group, thread.text("branch"), if (pulls > 0) "PR +$pulls" else "",
-        thread.text("model"), pinned)
+    val icon = thread.obj("projectIcon")
+    val glyph = icon.text("emoji").ifEmpty { icon.text("text") }.ifEmpty { thread.text("projectMonogram") }
     val wake = item.snoozedUntil
     val tone = devStatusTone(item.status).takeIf { !shelf.slim && wake == null }
     val status = if (tone == null) "" else listOf(
         session.dev("t3Session.status.${item.status}"),
         if (item.status == "working") devWorking(devInstant(thread.text("workingStartedAt"))) else "",
     ).filter(String::isNotEmpty).joinToString(" ")
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        NessieListRow(
-            title, Modifier.weight(1f), subtitle = subtitle, subtitleLines = Int.MAX_VALUE,
-            leading = t3ProviderMark(thread.text("provider"))?.let { NessieRowLeading.Mark(it) },
-            meta = if (tone != null) null
-            else wake?.let { devWake(session, it) } ?: session.copy.date(item.activity),
-            accessory = tone?.let { NessieRowAccessory.Pill(status, it) } ?: NessieRowAccessory.Chevron,
-            isEmphasized = item.needsYou, onClick = { session.open(item.target) })
+    Row(Modifier.fillMaxWidth().padding(horizontal = NessieSpace.s12), verticalAlignment = Alignment.CenterVertically) {
+        NessiePressable({ session.open(item.target) }, Modifier.weight(1f)) {
+            DevT3ThreadLabel(title, thread.text("projectTitle"), glyph, devDetails(computer, group),
+                thread.text("provider"), wake?.let { devWake(session, it) } ?: devInstant(item.activity)?.let {
+                    android.text.format.DateUtils.getRelativeTimeSpanString(it.toEpochMilli(), System.currentTimeMillis(),
+                        android.text.format.DateUtils.MINUTE_IN_MILLIS,
+                        android.text.format.DateUtils.FORMAT_ABBREV_RELATIVE).toString()
+                }.orEmpty(),
+                status, item.status, if (pulls > 0) pulls.toString() else "", pinned, item.needsYou)
+        }
         if (thread.optBoolean("canOrganize")) DevOrganizeMenu(
             session, DevOrganizeSubject.thread(item.machine.text("executorId"), thread, computer, title),
             actions, groups, moved = actions::refresh)

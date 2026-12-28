@@ -9,7 +9,7 @@
       "F’Dev, iftaħ Xogħol u agħżel Flussi tax-xogħol. Ibda b’mudell jew b’kanvas vojt. Mess pass biex teditjah. Issejvja l-abbozz u ppubblika verżjoni. Editja l-pjan tal-biljett fit-taqsima tad-dipendenzi tiegħu.",
       "Iftaħ <strong>Dev</strong> fil-sidebar prinċipali, taħt <strong>Proġetti</strong>. Jinfetaħ fuq <strong>Xogħol</strong>.",
       "Il-menu ta’ Dev għandu sitt paġni, <strong>Xogħol</strong>, <strong>Magni</strong>, <strong>Builderella</strong>, <strong>CI li qed tfalli</strong>, <strong>DeepTest</strong> u <strong>Preferenzi tal-mudelli</strong>, imbagħad <strong>Qed jistenna lilek</strong> u <strong>Tickets li qed issir</strong> b’ringiela waħda għal kull ticket. Is-sessjonijiet tiegħek tat-T3 Code jinsabu taħt <strong>T3 Sessions</strong> warajhom; ikklikkja fuqu biex tiftaħ jew tagħlaq il-lista.",
-      "Fuq telefon, Dev jinfetaħ fuq il-menu tiegħu. Agħżel <strong>Xogħol</strong> jew biljett minn hemm.",
+      "Fuq iOS u Android, iftaħ Dev. Is-sessjonijiet ta’ T3 jidhru fil-quċċata tal-menu. Jekk għandek sessjonijiet T3, issib Xogħol taħt <strong>Xogħol u għodod</strong>. Fittex sessjoni jew iffiltra skont il-kompjuter jew il-proġett. F’sessjoni, agħfas il-vleġġa ’l isfel biex terġa’ lura għall-aħħar messaġġ. Tektek l-ikona ħdejn il-messaġġ tiegħek biex tagħżel mudell.",
       "Il-paġna ta’ magna tinfetaħ mir-ringiela tagħha f’<strong>Magni</strong>. Għandha t-tabs <strong>Monitoraġġ</strong>, <strong>Sessjonijiet tal-kompjuters</strong> u <strong>Disponibbiltà</strong>, u <strong>Ippawża x-xogħol kollu</strong> fuq nett. <strong>Monitoraġġ</strong> juri fi grafika l-użu tal-proċessur u tal-grafika matul l-aħħar 60 sekonda; fl-apps tal-mowbajl u t-tablet, miss il-grafika biex taqra mument partikolari."
     ]
   },
@@ -32,7 +32,8 @@
       "F’Dev, iftaħ is-sessjoni lokali tiegħek ta’ T3 Code biex taqra messaġġi preċedenti, tibgħat istruzzjonijiet jew twaqqaf l-eżekuzzjoni. M’għandekx bżonn terġa’ tidħol. Skrollja ’l fuq f’sessjoni ta’ T3 Code biex il-messaġġi l-antiki jitgħabbew awtomatikament.",
       "<strong>Thread li Nessie jibda għal biljett huwa thread normali ta’ T3 Code.</strong> Jidher fl-apps ta’ T3 Code stess ħdejn it-threads l-oħra tal-iżviluppatur, u jissemma għall-proġett u x-xogħol, pereżempju <strong>Sit web: Irranġa l-formola tad-dħul</strong>. Thread wieħed jagħmel il-biljett kollu: il-kodiċi, it-testijiet u r-reviżjoni tal-bidla. Il-biljett juri l-fergħa tax-xogħol u l-mudell li ntuża fl-aħħar eżekuzzjoni. Jekk tinqata’ l-konnessjoni, kompli bl-istess sessjoni. Kull darba li jintbagħtu bidliet tkun meħtieġa reviżjoni ġdida. Sid il-kompjuter japprova kull talba għall-konfigurazzjoni separatament. F’Dev, il-konversazzjonijiet tal-biljetti jistgħu jinqraw biss."
     ],
-    "native": "Dev jelenka s-sessjonijiet T3 Code. Is-sessjonijiet ta’ kodifikazzjoni li Nessie Computer iħaddem hu stess għadhom jaħdmu bħal qabel: iftaħ waħda minnhom mill-biljett tagħha jew mill-konversazzjoni li bdietha."
+    "native": "Dev jelenka s-sessjonijiet T3 Code. Is-sessjonijiet ta’ kodifikazzjoni li Nessie Computer iħaddem hu stess għadhom jaħdmu bħal qabel: iftaħ waħda minnhom mill-biljett tagħha jew mill-konversazzjoni li bdietha.",
+    "personal": "Iftaħ is-sessjoni personali minn Dev → Xogħol → Sessjonijiet T3. Waqt li tkun għaddejja, poġġi messaġġ fil-kju għad-dawra li jmiss jew idderieġi d-dawra attwali. Jekk il-bidu jinqata’, erġa’ pprova l-istess talba. Offline tista’ taqra l-istorja ssejvjata. Aġġorna l-lista meta terġa’ taqbad il-konnessjoni."
   },
   "work": {
     "title": "Ara liema biljetti qed jiġu żviluppati",

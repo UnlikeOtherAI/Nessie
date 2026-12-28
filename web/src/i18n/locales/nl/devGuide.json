@@ -9,7 +9,7 @@
       "Open in Dev de pagina Werk en kies Werkstromen. Begin met een sjabloon of een leeg canvas. Tik op een stap om die te bewerken. Sla het concept op en publiceer een versie. Bewerk het ticketplan bij de afhankelijkheden van het ticket.",
       "Open <strong>Dev</strong> in de hoofdzijbalk, onder <strong>Projects</strong> (Projecten). Het opent op <strong>Work</strong> (Werk).",
       "Het menu van Dev heeft zes pagina’s, <strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> en <strong>Modelvoorkeuren</strong>, daarna <strong>Heeft jou nodig</strong> en <strong>Tickets in uitvoering</strong> met één rij per ticket. Je T3 Code-sessies staan daarna onder <strong>T3 Sessions</strong>; druk erop om de lijst te openen of te sluiten.",
-      "Op een telefoon opent Dev op het menu. Kies daar <strong>Work</strong> of een ticket.",
+      "Open Dev op iOS of Android. T3-sessies staan bovenaan het menu. Als je T3-sessies hebt, vind je Work onder <strong>Work and tools</strong>. Zoek een sessie of filter op computer of project. Tik in een sessie op de pijl omlaag om terug te gaan naar het nieuwste bericht. Tik op het pictogram naast je bericht om een model te kiezen.",
       "De pagina van een machine open je via de rij onder <strong>Machines</strong>. Die heeft de tabbladen <strong>Monitor</strong> (Monitoring), <strong>Computer sessions</strong> (Computersessies) en <strong>Availability</strong> (Beschikbaarheid), met bovenaan <strong>Pause all work</strong> (Al het werk pauzeren). <strong>Monitor</strong> toont in een grafiek het gebruik van de processor en de grafische kaart in de afgelopen 60 seconden; raak in de telefoon- en tabletapps de grafiek aan om een moment af te lezen."
     ]
   },
@@ -32,7 +32,8 @@
       "Open in Dev je lokale T3 Code-sessie om eerdere berichten te lezen, instructies te sturen of een uitvoering te stoppen. Je hoeft niet opnieuw in te loggen. Scrol omhoog in een T3 Code-sessie om oudere berichten automatisch te laden.",
       "<strong>Een thread die Nessie voor een ticket start, is een gewone T3 Code-thread.</strong> Hij staat in de apps van T3 Code naast de andere threads van de ontwikkelaar en is genoemd naar het project en het werk, bijvoorbeeld <strong>Website: Inlogformulier repareren</strong>. Eén thread doet het hele ticket: de code, de tests en de beoordeling van de wijziging. Het ticket toont de werkbranch en het model van de laatste uitvoering. Ga na een verbindingsonderbreking verder in dezelfde sessie. Na elke push vervalt de vorige beoordeling. De eigenaar van de computer keurt elk configuratieverzoek afzonderlijk goed. In Dev kun je gesprekken over tickets alleen lezen."
     ],
-    "native": "Dev toont T3 Code-sessies. Codesessies die Nessie Computer zelf uitvoert, werken zoals voorheen: open ze vanuit hun ticket of het gesprek waarmee ze zijn begonnen."
+    "native": "Dev toont T3 Code-sessies. Codesessies die Nessie Computer zelf uitvoert, werken zoals voorheen: open ze vanuit hun ticket of het gesprek waarmee ze zijn begonnen.",
+    "personal": "Open je persoonlijke sessie via Dev → Werk → T3-sessies. Zet tijdens het uitvoeren een bericht in de wachtrij voor de volgende beurt of stuur de huidige beurt bij. Wordt het starten onderbroken, probeer dan hetzelfde verzoek opnieuw. Offline kun je de opgeslagen geschiedenis lezen. Vernieuw de lijst zodra de verbinding terug is."
   },
   "work": {
     "title": "Zien welke tickets worden ontwikkeld",

@@ -175,6 +175,13 @@
     "t3Sessions": "T3-Sitzungen",
     "untitled": "Unbenannte Sitzung",
     "t3": {
+      "tools": "Arbeit und Werkzeuge",
+      "search": "Sitzungen durchsuchen",
+      "computers": "Alle Computer",
+      "projects": "Alle Projekte",
+      "noMatches": "Keine passenden Sitzungen",
+      "showMore": "Mehr anzeigen",
+      "archived": "Archiviert",
       "working": "In Arbeit",
       "settled": "Abgeschlossen",
       "snoozed": "Zurückgestellt",

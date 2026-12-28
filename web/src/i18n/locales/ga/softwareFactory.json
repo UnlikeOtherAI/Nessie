@@ -22,7 +22,7 @@
       },
       {
         "title": "Ceadú",
-        "text": "Freagraíonn tú a cheisteanna i T3 Code nó in Dev."
+        "text": "Má tá seisiún ag fanacht leat, deir fógra ag an mbarr é sin. I gcás seisiún T3 Code, brúigh Answer in T3 Code (Freagair i T3 Code) agus freagair ansin é. I gcás seisiún Nessie Computer, brúigh Answer it (Freagair é) chun freagairt ar a leathanach i Dev."
       },
       {
         "title": "Athbhreithniú",
@@ -151,7 +151,7 @@
       "<strong>Múnlaí.</strong> Cuireann d’fhoireann a múnlaí in ord de réir cineál oibre, mar shampla ceann láidir le haghaidh ailtireachta, ceann tapa le haghaidh poist bheaga agus ceann eile le haghaidh athbhreithnithe, agus leibhéal iarrachta ag gach ceann. Roghnaíonn gníomhairí as an méid a chuireann do ríomhairí ceangailte ar fáil go deimhin."
     ],
     "after": [
-      "Ritheann seisiúin códaithe i T3 Code, an aip foinse oscailte a úsáideann go leor forbróirí cheana féin, nó i Nessie Computer féin. Úsáideann siad na cuntais códaithe a bhfuil sínithe isteach orthu ar an meaisín sin. Is féidir leat gach seisiún a leanúint i Dev, agus freagra a thabhairt air ó do dheasc nó ó do ghuthán."
+      "Má tá seisiún ag fanacht leat, deir fógra ag an mbarr é sin. I gcás seisiún T3 Code, brúigh <strong>Answer in T3 Code</strong> (Freagair i T3 Code) agus freagair ansin é. I gcás seisiún Nessie Computer, brúigh <strong>Answer it</strong> (Freagair é) chun freagairt ar a leathanach i Dev."
     ]
   },
   "example": {

@@ -21,7 +21,14 @@ const browser = await chromium.launch({ executablePath: chromiumPath(), headless
 const flows = []
 const invoke = (page, operation, override) => page.evaluate(async ({ operation, override }) => {
   const bridge = window.sessionWebMcpFixture
-  const observation = await bridge.inspect()
+  // Switching sources can invalidate an inspection while React commits the
+  // new directory. Only repeat the observation, never the dispatched read.
+  let observation = await bridge.inspect()
+  const transitions = ['page_transition_pending', 'page_changed', 'stale_page', 'stale_capabilities']
+  for (let i = 0; i < 5 && observation.status === 'failed' && transitions.includes(observation.error); i++) {
+    await new Promise(resolve => requestAnimationFrame(resolve))
+    observation = await bridge.inspect()
+  }
   if (observation.status !== 'observed') return observation
   const tool = observation.value.capabilities.find(item => item.name === operation.name)
   if (!tool) return { state: 'not_registered' }
@@ -38,9 +45,11 @@ const open = async page => {
   if (native) assert.equal(await page.evaluate(() => window.sessionWebMcpFixture.nativeAvailable), true,
     'Native conformance requires the real installed document.modelContext; no substitute is installed')
   const tab = page.getByRole('tab', { name: 'Computer sessions', exact: true })
+  const picker = page.getByRole('button', { name: 'Computer view', exact: true })
+  await tab.or(picker).first().waitFor()
   if (await tab.isVisible()) await tab.click()
   else {
-    await page.getByRole('button', { name: 'Computer view', exact: true }).click()
+    await picker.click()
     await page.getByRole('option', { name: 'Computer sessions', exact: true }).click()
   }
   await page.locator('main [data-t3-catalog-state="available"]').waitFor()
@@ -58,6 +67,7 @@ const source = async (page, name) => {
 try {
   for (const width of [1280, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 900 } })
+    page.on('pageerror', error => console.error('Catalog fixture', width, error.message))
     const operations = await open(page)
     for (const operation of operations) {
       const result = await invoke(page, operation)
@@ -83,7 +93,9 @@ try {
     assert.equal((await invoke(page, first)).reason, 'tool_result_too_large')
     // Main and sidebar source state is route-backed; source change retires the registration.
     await source(page, 'Codex')
-    assert.equal((await invoke(page, first)).state, 'not_registered')
+    await page.locator('main [data-t3-environment]').waitFor({ state: 'detached' })
+    const switched = await invoke(page, first)
+    assert.equal(switched.state, 'not_registered', JSON.stringify(switched))
     await source(page, 'T3')
     await page.locator('main [data-t3-environment]').waitFor()
     await page.evaluate(() => window.sessionWebMcpFixture.retireTeam())

@@ -3,8 +3,9 @@ import { z } from 'zod'
 import * as DateTime from 'effect/DateTime'
 import type { AuthorizedActionContext, T3SessionList, T3ThreadOrganizeState } from '@nessie/schemas'
 import { encodeExecutorT3LaneReply } from '@nessie/schemas/t3-session'
-import { T3CatalogQuerySchema, decodeT3CatalogReply, t3CatalogThreads, t3CatalogSequence,
-  type T3CatalogQuery, type T3CatalogResult } from '@nessie/schemas/t3-session/catalog'
+import { T3_CATALOG_PAGE_BRIDGE_MAX_BYTES, T3CatalogQuerySchema, decodeT3CatalogReply,
+  t3CatalogThreads, t3CatalogSequence,
+  type T3CatalogPage, type T3CatalogQuery, type T3CatalogResult } from '@nessie/schemas/t3-session/catalog'
 import { consumeT3ActorReference } from './authorization/actor-operation-authority.js'
 import { readT3CatalogPageInTransaction } from './source-index/publication-read.js'
 import { openT3CatalogReader, type T3CatalogRead } from './broker/catalog-reader.js'
@@ -16,17 +17,21 @@ import { readT3SessionLists } from '../t3-local-sessions.js'
 const CursorSchema = z.object({
   scope: z.string(), publicationId: z.string().uuid(), captureGeneration: z.string(),
   fence: z.string().length(64), snapshotSequence: z.number().int().nonnegative(),
-  before: z.object({ settledAt: z.string(), threadId: z.string().optional() }).strict(),
+  before: z.object({ settledAt: z.string(), threadId: z.string().optional() }).strict().optional(),
+  offset: z.number().int().positive().safe().optional(),
 }).strict()
 const cursorScope = (actor: AuthorizedActionContext, query: T3CatalogQuery) => JSON.stringify([
   actor.actor.actorType, actor.actor.actorId, actor.tenant.organizationId, actor.tenant.teamId,
   actor.actionContext.agentCredentialId ?? null, query.executorId, query.environmentId, query.view,
+  ...(query.view === 'family' ? [query.threadId] : []),
 ])
 const readCursor = (actor: AuthorizedActionContext, query: T3CatalogQuery) => {
   if (!query.cursor) return undefined
   try {
     const cursor = CursorSchema.parse(JSON.parse(Buffer.from(query.cursor, 'base64url').toString('utf8')))
     requireT3(cursor.scope === cursorScope(actor, query), 'T3_CATALOG_STALE')
+    requireT3(query.view === 'active' ? cursor.before !== undefined && cursor.offset === undefined
+      : cursor.offset !== undefined && cursor.before === undefined, 'T3_CATALOG_STALE')
     return cursor
   } catch { requireT3(false, 'T3_CATALOG_STALE') }
 }
@@ -87,7 +92,8 @@ async function readCatalog(deps: T3CodingSessionToolGatewayServices, actor: Auth
       method: query.view === 'archive' ? 'orchestration.getArchivedShellSnapshot'
         : query.view === 'family' ? 'orchestration.getThreadFamily'
         : cursor ? 'orchestration.getOlderSettledThreads' : 'orchestration.shellSnapshot',
-      input: query.view === 'family' ? { threadId: query.threadId } : cursor ? { before: cursor.before, limit: 50 } : {} }
+      input: query.view === 'family' ? { threadId: query.threadId }
+        : cursor?.before ? { before: cursor.before, limit: 50 } : {} }
     const reader = await openT3CatalogReader(deps, actor, operation, signal, entrypoint)
     try {
       const initial = reader.origin.source.admissions[0]!
@@ -113,7 +119,11 @@ async function readCatalog(deps: T3CodingSessionToolGatewayServices, actor: Auth
         initial.authorizationRevision, initial.connectionEpoch, reply.runtimeGeneration,
         before.publicationId, before.sourceHighWater, before.selectionKey])).digest('hex')
       if (cursor) requireT3(cursor.fence === fence && cursor.snapshotSequence === sequence, 'T3_CATALOG_STALE')
-      const threads = t3CatalogThreads(reply)
+      const originalThreads = t3CatalogThreads(reply)
+      const offset = cursor?.offset ?? 0
+      const paged = reply.kind === 'result' && reply.method !== 'orchestration.getOlderSettledThreads'
+      requireT3(offset === 0 || offset < originalThreads.length, 'T3_CATALOG_STALE')
+      const threads = paged ? originalThreads.slice(offset, offset + 50) : originalThreads
       const [live] = await readT3SessionLists(deps.prisma, deps.encryptionKeyRing, actor, query.executorId)
       const organization = t3CatalogOrganizeState(threads, query.environmentId, live?.snapshot)
       const ids = [...organization.keys()]
@@ -152,13 +162,40 @@ async function readCatalog(deps: T3CodingSessionToolGatewayServices, actor: Auth
         next = { settledAt: DateTime.formatIso(last.settledAt), threadId: last.id }
       }
       signal.throwIfAborted()
-      return { state: 'available', executorId: query.executorId, environmentId: query.environmentId,
-        publicationId: before.publicationId, captureGeneration: before.captureGeneration,
-        selectionKey: before.selectionKey, fence, snapshotSequence: sequence,
-        identities, reply: encodeExecutorT3LaneReply(reply), nextCursor: next ? Buffer.from(JSON.stringify({
+      const encodeCursor = (position: Pick<z.infer<typeof CursorSchema>, 'before' | 'offset'>) =>
+        Buffer.from(JSON.stringify({
           scope: cursorScope(actor, query), publicationId: before.publicationId,
-          captureGeneration: before.captureGeneration, fence, snapshotSequence: sequence, before: next,
-        })).toString('base64url') : null }
+          captureGeneration: before.captureGeneration, fence, snapshotSequence: sequence, ...position,
+        })).toString('base64url')
+      const page: Omit<T3CatalogPage, 'reply'> = { state: 'available', executorId: query.executorId,
+        environmentId: query.environmentId, publicationId: before.publicationId,
+        captureGeneration: before.captureGeneration, selectionKey: before.selectionKey,
+        fence, snapshotSequence: sequence, identities,
+        nextCursor: next ? encodeCursor({ before: next }) : null }
+      if (reply.kind !== 'result' || reply.method === 'orchestration.getOlderSettledThreads') {
+        return { ...page, reply: encodeExecutorT3LaneReply(reply) }
+      }
+
+      // Size pages for the smaller WebMCP bridge as well as the server tool.
+      // Retain the exact source ordering and project metadata for rows on each page.
+      const mapped = new Map(identities.map(identity => [identity.threadId, identity]))
+      const projects = reply.method === 'orchestration.getArchivedShellSnapshot'
+        ? new Map(reply.result.projects.map(project => [project.id, project])) : undefined
+      for (let count = threads.length; ; count = Math.ceil(count / 2)) {
+        const rows = threads.slice(0, count)
+        const boundedReply = reply.method === 'orchestration.getArchivedShellSnapshot'
+          ? { ...reply, result: { ...reply.result, threads: rows,
+            projects: [...new Set(rows.map(row => row.projectId))].flatMap(id => {
+              const project = projects?.get(id)
+              return project ? [project] : []
+            }) } }
+          : { ...reply, result: { ...reply.result, threads: rows } }
+        const bounded: T3CatalogPage = { ...page, reply: encodeExecutorT3LaneReply(boundedReply),
+          identities: rows.map(row => mapped.get(row.id)!),
+          nextCursor: offset + count < originalThreads.length ? encodeCursor({ offset: offset + count }) : null }
+        if (Buffer.byteLength(JSON.stringify(bounded), 'utf8') <= T3_CATALOG_PAGE_BRIDGE_MAX_BYTES) return bounded
+        if (count <= 1) return { state: 'unavailable' }
+      }
     } finally { await reader.close() }
   } catch (error) { caller.throwIfAborted(); return status(error) }
 }

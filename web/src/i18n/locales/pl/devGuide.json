@@ -9,7 +9,7 @@
       "W sekcji Dev otwórz Pracę i wybierz Przepływy pracy. Zacznij od szablonu lub pustego obszaru roboczego. Dotknij kroku, aby go edytować. Zapisz szkic i opublikuj wersję. Plan zgłoszenia zmienisz w jego zależnościach.",
       "Otwórz <strong>Dev</strong> w głównym pasku bocznym, pod <strong>Projects</strong> (Projekty). Otwiera się na <strong>Work</strong> (Praca).",
       "Menu Dev ma sześć stron: <strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> i <strong>Preferencje modeli</strong>, a potem <strong>Wymaga ciebie</strong> i <strong>Zgłoszenia w toku</strong>, z jednym wierszem na zgłoszenie. Twoje sesje T3 Code są pod <strong>T3 Sessions</strong> za nimi; naciśnij, aby otworzyć lub zwinąć listę.",
-      "Na telefonie Dev otwiera się na swoim menu. Wybierz w nim <strong>Work</strong> albo zgłoszenie.",
+      "W iOS i Androidzie otwórz Dev. Sesje T3 znajdują się na górze menu. Jeśli masz sesje T3, pozycję Work znajdziesz w sekcji <strong>Work and tools</strong>. Wyszukaj sesję lub filtruj według komputera albo projektu. W sesji stuknij strzałkę w dół, aby wrócić do najnowszej wiadomości. Dotknij ikony obok wiadomości, aby wybrać model.",
       "Stronę maszyny otworzysz z jej wiersza w <strong>Machines</strong>. Ma karty <strong>Monitor</strong> (Monitorowanie), <strong>Computer sessions</strong> (Sesje komputerów) i <strong>Availability</strong> (Dostępność), a u góry <strong>Pause all work</strong> (Wstrzymaj całą pracę). <strong>Monitor</strong> pokazuje na wykresie użycie procesora i karty graficznej z ostatnich 60 sekund; w aplikacjach na telefon i tablet dotknij wykresu, aby odczytać wybrany moment."
     ]
   },
@@ -32,7 +32,8 @@
       "W sekcji Dev otwórz lokalną sesję T3 Code, aby przeczytać wcześniejsze wiadomości, wysłać instrukcje lub zatrzymać wykonywanie zadania. Nie musisz logować się ponownie. Gdy przewijasz sesję T3 Code w górę, starsze wiadomości wczytują się automatycznie.",
       "<strong>Wątek, który Nessie uruchamia dla zgłoszenia, to zwykły wątek T3 Code.</strong> Widać go w aplikacjach T3 Code obok innych wątków programisty, a jego nazwa pochodzi od projektu i zadania, na przykład <strong>Strona internetowa: Naprawa formularza logowania</strong>. Jeden wątek wykonuje całe zgłoszenie: kod, testy i ocenę zmiany. W zgłoszeniu widać gałąź roboczą i model użyty przy ostatnim uruchomieniu. Po utracie połączenia wznów tę samą sesję. Po każdym wysłaniu zmian poprzednia ocena traci ważność. Właściciel komputera zatwierdza każdy wniosek o konfigurację osobno. W sekcji Dev wątki zgłoszeń są tylko do odczytu."
     ],
-    "native": "Dev pokazuje sesje T3 Code. Sesje programistyczne uruchamiane przez sam Nessie Computer działają jak dotąd: otwórz je ze zgłoszenia albo z rozmowy, która je uruchomiła."
+    "native": "Dev pokazuje sesje T3 Code. Sesje programistyczne uruchamiane przez sam Nessie Computer działają jak dotąd: otwórz je ze zgłoszenia albo z rozmowy, która je uruchomiła.",
+    "personal": "Otwórz sesję osobistą w Dev → Praca → Sesje T3. W trakcie działania dodaj wiadomość do kolejki na następną turę lub pokieruj trwającą turą. Jeśli uruchomienie zostanie przerwane, ponów pierwotne żądanie. Bez połączenia możesz czytać zapisaną historię. Odśwież listę po ponownym połączeniu."
   },
   "work": {
     "title": "Zobacz, które zgłoszenia są rozwijane",

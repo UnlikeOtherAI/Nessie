@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Keep the empty session message in the native Dev catalogue",
+  "changes": [
+    "Regenerating the mobile strings now keeps the translated message shown when a source has reported no sessions."
+  ]
+}

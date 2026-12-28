@@ -168,7 +168,8 @@
       "Pengiriman berhenti jika Nessie mencatat bahwa penerima berhenti berlangganan semua buletin tim atau alamatnya tidak valid secara permanen.",
       "Kata-katanya salah? <strong>Kirim kembali ke agen…</strong> dengan catatan. Agen membacanya dengan <strong>Read The Outbox</strong> dan mengembalikan tulisan ulang yang ditandai <strong>Ditulis ulang</strong>.",
       "Bukti salah, seperti baris atau perusahaan yang salah? Penulisan ulang mengubah subjek, teks, dan alasan. Untuk mengganti bukti, tekan <strong>Jangan kirim</strong> lalu minta agen pengganti dalam permintaan baru. Minta agen menyebutkan pesan lama dalam alasannya. Permintaan lama sudah menyimpan alamat tersebut, dan draf lama tetap berada di bawah <strong>Tidak akan dikirim</strong>.",
-      "Saat pelanggan membalas, buka percakapan mereka di <strong>Klien</strong> untuk <followUp>menyiapkan tindak lanjut di Kotak keluar</followUp>."
+      "Saat pelanggan membalas, buka percakapan mereka di <strong>Klien</strong> untuk <followUp>menyiapkan tindak lanjut di Kotak keluar</followUp>.",
+      "Minta agen mencocokkan email terkirim dengan balasan dan pemberitahuan gagal kirim. Jika alamat tidak valid, minta agen memeriksa apakah usaha tersebut masih beroperasi dan mencari kontak terkini. Untuk mencatat setiap email sekali saja di HubSpot, agen memerlukan akses terpisah ke kotak surat dan akun HubSpot yang tepat."
     ],
     "figure": {
       "alt": "Kotak Keluar: email yang disiapkan untuk ditinjau di sebelah kiri, satu terbuka di sebelah kanan dengan emailnya lebih dulu, lalu alasan agen memilih orang itu, apa yang ditemukannya, dan buktinya.",

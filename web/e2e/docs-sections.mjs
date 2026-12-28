@@ -24,6 +24,14 @@ server.stderr.on('data', (chunk) => { log += chunk })
 
 const pages = [
   {
+    ids: ['where-to-find-it', 'what-t3-code-is', 'organize-t3-sessions', 'connect-t3-code'],
+    paths: { cs: '/cs/dokumentace/dev', en: '/docs/dev' },
+  },
+  {
+    ids: ['where-you-stay-in-control', 'start'],
+    paths: { cs: '/cs/softwarova-dilna', en: '/software-factory' },
+  },
+  {
     ids: ['plan-your-days', 'plan-shifts', 'team-calendar', 'calendars-kept-in-nessie', 'supervised-members', 'mark-a-member-supervised', 'invite-a-supervised-member', 'read-their-conversations',
       'what-a-supervised-member-cannot-do', 'guidance-hours-and-agents', 'guidance', 'hours', 'agents-they-may-use',
       'alerts-about-a-supervised-member', 'safeguarding'],
@@ -35,8 +43,14 @@ const pages = [
     paths: { cs: '/cs/dokumentace/vase-nastaveni', en: '/docs/your-settings' },
   },
   { ids: ['hire', 'hire-access', 'memories'], paths: { cs: '/cs/dokumentace/agenti', en: '/docs/agents' } },
+  { ids: ['hire-the-sales-director', 'review'], paths: {
+    cs: '/cs/dokumentace/obchodni-agent', en: '/docs/sales-agent',
+  } },
   { ids: ['where', 'types', 'manage'], paths: {
     cs: '/cs/dokumentace/spoustece-a-automatizace', en: '/docs/agent-automations',
+  } },
+  { ids: ['draw-a-workflow', 'export-and-import'], paths: {
+    cs: '/cs/dokumentace/pracovni-postupy', en: '/docs/workflows',
   } },
 ]
 
@@ -71,16 +85,28 @@ try {
         for (const id of ids) {
           assert.equal(await page.locator(`h2#${id}, h3#${id}`).count(), 1, `${path} (${language}) has #${id}`)
         }
+        if (ids.includes('where-you-stay-in-control')) {
+          await page.getByText(language === 'cs' ? 'Odpovědět v T3 Code' : 'Answer in T3 Code', { exact: true }).first().waitFor()
+        }
         if (ids.includes('memories')) {
           await page.getByText(language === 'cs' ? 'Jev před sdílením' : 'Jev checks each version').waitFor()
         }
-        if (ids.includes('where-to-find-it')) {
+        if (ids.includes('hire-the-sales-director')) {
+          await page.getByText(language === 'cs' ? 'správnému účtu HubSpot' : 'correct HubSpot account').waitFor()
+        }
+        if (ids.includes('what-t3-code-is')) {
+          await page.getByText(language === 'cs' ? 'zařadit do fronty na další tah' : 'queue a message for the next turn').waitFor()
+          const menu = language === 'cs' ? 'Práce a nástroje' : 'Work and tools'
+          await page.getByText(menu, { exact: true }).first().waitFor()
+          await page.getByText(language === 'cs' ? 'šipku dolů' : 'tap the down arrow').first().waitFor()
+        }
+        if (ids.includes('how-you-appear')) {
           await page.getByText(language === 'cs' ? 'Na iOS a Androidu vyberte tým' : 'On iOS and Android, choose your team').waitFor()
         }
-        if (ids.includes('where')) {
-          const file = language === 'cs' ? 'Vyberte soubor s příponou .workflow.json' : 'Choose a .workflow.json file'
-          await page.getByText(file).waitFor()
-          await page.getByText(language === 'cs' ? 'klepněte na výstup prvního' : 'tap the output of the first step').waitFor()
+        if (ids.includes('export-and-import')) {
+          await page.getByText('.workflow.json', { exact: true }).first().waitFor()
+          await page.getByText(language === 'cs' ? 'a vyberte soubor. Přijde jako návrh.' : 'pick the file. It arrives as a draft.').waitFor()
+          await page.getByText(language === 'cs' ? 'klepněte na výstup prvního' : 'tap the output of the first').waitFor()
         }
         // A section's picture is there and loads (the Calendar's, in the People guide).
         const broken = await page.evaluate(() => [...document.images].filter((image) => image.complete && image.naturalWidth === 0).map((image) => image.src))

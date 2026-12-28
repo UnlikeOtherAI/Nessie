@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Button } from '../../primitives/Button'
 import { useTranslation } from 'react-i18next'
 import { ScreenHeader, type ScreenHeaderProps } from '../../shared/ScreenHeader'
 import { T3ProviderIcon } from './T3ProviderIcons'
@@ -72,6 +73,8 @@ export type T3SessionSurfaceProps = {
   draft: string
   onDraftChange: (value: string) => void
   onSend: () => void
+  onQueue?: () => void
+  retrying?: boolean
   sending?: boolean
   onBack: () => void
   onOpenExternal?: () => void
@@ -120,6 +123,8 @@ export const T3SessionSurface = ({
   draft,
   onDraftChange,
   onSend,
+  onQueue,
+  retrying = false,
   sending = false,
   onBack,
   onOpenExternal,
@@ -216,6 +221,10 @@ export const T3SessionSurface = ({
         </div>
       ) : null}
 
+      {bridgeError && (items.length > 0 || messages.length > 0) ? (
+        <div role="status" className="shrink-0 px-4 py-2 text-sm text-[color:var(--tx2)]">{bridgeError}</div>
+      ) : null}
+
       <T3SessionTimeline
         key={threadId}
         items={items}
@@ -244,7 +253,7 @@ export const T3SessionSurface = ({
           </div>
         ) : null}
 
-        {pickerOpen ? (
+        {pickerOpen && canSend && !sending && !retrying ? (
           <div
             role="menu"
             className="absolute bottom-[74px] right-4 z-[var(--layer-popover)] max-h-[280px] min-w-[240px] overflow-y-auto rounded-2xl border border-[color:var(--sep)] bg-[var(--panel)] p-1.5 shadow-2xl"
@@ -312,6 +321,7 @@ export const T3SessionSurface = ({
           />
           <button
             type="button"
+            disabled={!canSend || sending || retrying || !providers.length}
             onClick={() => {
               setDrawer(null)
               setPickerOpen(v => !v)
@@ -339,7 +349,16 @@ export const T3SessionSurface = ({
               <path d="m4 6 4 4 4-4" />
             </svg>
           </button>
-          {activeRunId && onInterrupt && !draft.trim() ? (
+          {onQueue && draft.trim() ? (
+            <Button type="button" compact disabled={!canSend || sending} onClick={onQueue}>
+              {t('t3Session.queue')}
+            </Button>
+          ) : null}
+          {retrying ? (
+            <Button type="submit" compact disabled={!canSend || sending}>
+              {t('newSession.retry')}
+            </Button>
+          ) : activeRunId && onInterrupt && !draft.trim() ? (
             <button
               type="button"
               disabled={interrupting}

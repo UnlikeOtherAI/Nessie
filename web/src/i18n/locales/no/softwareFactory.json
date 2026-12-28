@@ -22,7 +22,7 @@
       },
       {
         "title": "Godkjenning",
-        "text": "Du svarer på spørsmålene dens i T3 Code eller Dev."
+        "text": "Hvis en økt venter på deg, står det i et varsel øverst. For en T3 Code-økt trykker du på Svar i T3 Code og svarer der. For en Nessie Computer-økt trykker du på Svar på den for å svare på siden i Dev."
       },
       {
         "title": "Gjennomgang",
@@ -151,7 +151,7 @@
       "<strong>Modeller.</strong> Teamet ditt ordner modellene etter type arbeid, for eksempel en sterk for arkitektur, en rask for små jobber og en annen for gjennomgang, hver med sitt eget innsatsnivå. Agentene velger blant det de tilkoblede datamaskinene faktisk tilbyr."
     ],
     "after": [
-      "Kodeøktene kjører i T3 Code, åpen kildekode-appen mange utviklere allerede bruker, eller i Nessie Computer selv. De bruker kodekontoene som er logget inn på den maskinen. Du kan følge hver økt i Dev, og svare på den fra skrivebordet eller telefonen."
+      "Hvis en økt venter på deg, står det i et varsel øverst. For en T3 Code-økt trykker du på <strong>Svar i T3 Code</strong> og svarer der. For en Nessie Computer-økt trykker du på <strong>Svar på den</strong> for å svare på siden i Dev."
     ]
   },
   "example": {

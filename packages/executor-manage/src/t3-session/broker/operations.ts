@@ -41,6 +41,8 @@ async function* exchange(deps: T3BrokerDeps, context: T3BrokerContext,
   const row = await enqueueT3Operation(deps, context.credential, context.readerId, request,
     new Date(), context.initiation, signal)
   const assembly = createT3FiniteAssembly()
+  const retainFinalLaunch = context.credential.kind === 'actor'
+    && request.kind === 'request' && request.method === 'orchestration.launchThread'
   try {
     for (;;) {
       await current(context, request, signal)
@@ -62,10 +64,10 @@ async function* exchange(deps: T3BrokerDeps, context: T3BrokerContext,
       requireT3(!assembly.active, 'T3_FRAGMENT_KIND_CHANGED')
       if (frame.reply?.kind === 'transport-error') throw new T3BrokerError(`T3_TRANSPORT_${frame.reply.code.toUpperCase()}`)
       if (frame.reply) yield frame.reply
-      await acknowledgeT3RelayFrame(deps, row, frame.ordinal)
+      await acknowledgeT3RelayFrame(deps, row, frame.ordinal, retainFinalLaunch)
       if (frame.final) return
     }
-  } finally { assembly.dispose(); await cancelT3Relay(deps, row) }
+  } finally { assembly.dispose(); await cancelT3Relay(deps, row, retainFinalLaunch) }
 }
 
 export async function executeT3Operation(deps: T3BrokerDeps, context: T3BrokerContext,

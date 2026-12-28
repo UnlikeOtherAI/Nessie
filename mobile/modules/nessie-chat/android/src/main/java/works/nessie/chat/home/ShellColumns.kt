@@ -40,7 +40,9 @@ internal fun ShellColumn(
                             min = minimum, max = 40)
                     }
                 }
-                itemsIndexed(entries, key = { index, entry -> index.toString() + "/" + entry.id }) { _, entry ->
+                itemsIndexed(entries, key = { index, entry ->
+                    if (model.id == "dev") entry.id else index.toString() + "/" + entry.id
+                }) { _, entry ->
                     ShellMenuRow(entry, copy, focus, choose)
                 }
             }
@@ -84,6 +86,13 @@ private fun ShellMenuRow(entry: JSONObject, copy: PageCopy, focus: Boolean, choo
         entry.rows("context")).distinctBy { it.id }, choose) + entry.obj("reorder").rows("actions").map {
             NessieMenuItem(it.text("label")) { choose(entry.id, it.text("target")) }
         }
+    if (entry.text("kind") == "filters") return DevT3Filters(entry, choose)
+    if (entry.text("kind") == "row" && entry.id.startsWith("dev-t3-")) {
+        return DevT3MenuRow(entry, options, choose)
+    }
+    val more = commands.firstOrNull { it.text("role") == "more" }
+    if (more != null) return NessieLoadMore(
+        NessiePagingState.More, { choose(more.id, entry.text("count")) }, title = title)
     val details = (listOf(entry.text("hint"), entry.text("countLabel").ifEmpty { entry.text("count") },
         entry.text("badgeLabel").ifEmpty { entry.text("badge") }) +
         entry.rows("accessories").map { it.text("label") }).filter(String::isNotEmpty)

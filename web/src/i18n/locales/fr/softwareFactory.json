@@ -22,7 +22,7 @@
       },
       {
         "title": "Approbation",
-        "text": "Vous répondez à ses questions dans T3 Code ou Dev."
+        "text": "Si une session vous attend, un avis en haut le signale. Pour une session T3 Code, appuyez sur Répondre dans T3 Code et répondez-y là-bas. Pour une session Nessie Computer, appuyez sur Répondre pour répondre sur sa page dans Dev."
       },
       {
         "title": "Revue",
@@ -151,7 +151,7 @@
       "<strong>Modèles.</strong> Votre équipe classe ses modèles par type de travail, par exemple un modèle puissant pour l’architecture, un modèle rapide pour les petites tâches et un autre pour la relecture, chacun avec son propre niveau d’effort. Les agents choisissent parmi ce que vos ordinateurs connectés proposent réellement."
     ],
     "after": [
-      "Les sessions de programmation s’exécutent dans T3 Code, l’application open source que beaucoup de développeurs utilisent déjà, ou dans Nessie Computer lui-même. Elles utilisent les comptes de programmation connectés sur cette machine. Vous pouvez suivre chaque session dans Dev, et y répondre depuis votre bureau ou votre téléphone."
+      "Si une session vous attend, un avis en haut le signale. Pour une session T3 Code, appuyez sur <strong>Répondre dans T3 Code</strong> et répondez-y là-bas. Pour une session Nessie Computer, appuyez sur <strong>Répondre</strong> pour répondre sur sa page dans Dev."
     ]
   },
   "example": {

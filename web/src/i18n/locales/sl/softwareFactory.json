@@ -22,7 +22,7 @@
       },
       {
         "title": "Odobritev",
-        "text": "Na njegova vprašanja odgovorite v T3 Code ali Dev."
+        "text": "Če seja čaka na vas, to pove obvestilo na vrhu. Pri seji T3 Code pritisnite Odgovori v T3 Code in odgovorite tam. Pri seji Nessie Computer pritisnite Odgovori, da odgovorite na njeni strani v razdelku Dev."
       },
       {
         "title": "Pregled",
@@ -151,7 +151,7 @@
       "<strong>Modeli.</strong> Vaša ekipa razvršča modele po vrsti dela, na primer močnega za arhitekturo, hitrega za majhna opravila in drugega za pregled, vsakega s svojo stopnjo truda. Agenti izbirajo med tem, kar vaši povezani računalniki res ponujajo."
     ],
     "after": [
-      "Programerske seje tečejo v T3 Codeu, aplikaciji z odprto kodo, ki jo mnogi razvijalci že uporabljajo, ali v samem Nessie Computerju. Uporabljajo račune programerskih agentov, prijavljene na tem računalniku. Vsako sejo lahko spremljate v razdelku Dev in nanjo odgovarjate z računalnika ali telefona."
+      "Če seja čaka na vas, to pove obvestilo na vrhu. Pri seji T3 Code pritisnite <strong>Odgovori v T3 Code</strong> in odgovorite tam. Pri seji Nessie Computer pritisnite <strong>Odgovori</strong>, da odgovorite na njeni strani v razdelku Dev."
     ]
   },
   "example": {

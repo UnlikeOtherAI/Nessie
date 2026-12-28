@@ -146,6 +146,7 @@ const Fixture = () => {
   const [pendingSteers, setPendingSteers] = useState<T3LocalMessageItem[]>([])
   const [draft, setDraft] = useState('')
   const [activeRunId, setActiveRunId] = useState<string | null>('run-live-1')
+  const [queued, setQueued] = useState('')
   const [pendingRequestIds, setPendingRequestIds] = useState<string[]>(['req-approve-1'])
 
   return (
@@ -232,6 +233,10 @@ const Fixture = () => {
         onDraftChange={setDraft}
         sending={false}
         onBack={() => {}}
+        onQueue={activeRunId ? () => {
+          setQueued(draft.trim())
+          setDraft('')
+        } : undefined}
         onSend={() => {
           const text = draft.trim()
           if (!text) return
@@ -248,6 +253,7 @@ const Fixture = () => {
           setDraft('')
         }}
       />
+      <output hidden data-queued={queued} />
     </div>
   )
 }

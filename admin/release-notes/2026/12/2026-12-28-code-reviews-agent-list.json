@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Connected agents always see your reviewed projects",
+  "changes": [
+    "A connected agent can list the projects with code reviews even when it cannot open your security projects, and it says why those are missing."
+  ]
+}

@@ -168,7 +168,8 @@
       "Afsendelsen stopper, hvis Nessie har registreret, at en modtager har afmeldt alle teamets nyhedsbreve, eller at adressen er permanent ugyldig.",
       "Ordene forkerte? <strong>Send tilbage til agenten…</strong> med en note. Agenten læser den med <strong>Read The Outbox</strong> og returnerer en omskrivning markeret <strong>Omskrevet</strong>.",
       "Er belægget forkert, f.eks. den forkerte række eller virksomhed? En omskrivning ændrer emne, tekst og begrundelse. Hvis du vil erstatte belægget, skal du trykke på <strong>Send ikke</strong> og bede agenten om en erstatning i en ny anmodning. Bed den om at navngive den gamle besked i sin begrundelse. Den gamle anmodning har allerede adressen, og den gamle kladde bliver under <strong>Sendes ikke</strong>.",
-      "Når kunden svarer, skal du åbne deres samtale i <strong>Kunder</strong> for at <followUp>forberede din opfølgning i Outbox</followUp>."
+      "Når kunden svarer, skal du åbne deres samtale i <strong>Kunder</strong> for at <followUp>forberede din opfølgning i Outbox</followUp>.",
+      "Bed agenten sammenholde sendte mails med svar og fejlmeddelelser om levering. Er en adresse ugyldig, så bed den undersøge, om virksomheden stadig er aktiv, og finde en aktuel kontakt. For at registrere hver mail én gang i HubSpot skal agenten have særskilt adgang til postkassen og den rigtige HubSpot-konto."
     ],
     "figure": {
       "alt": "Udbakken: forberedte mails til gennemgang til venstre, med én åben til højre, der viser mailen først, derefter hvorfor agenten valgte den person, hvad den fandt og dens beviser.",

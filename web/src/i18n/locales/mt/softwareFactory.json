@@ -22,7 +22,7 @@
       },
       {
         "title": "Approvazzjoni",
-        "text": "Twieġeb il-mistoqsijiet tiegħu f’T3 Code jew Dev."
+        "text": "Jekk sessjoni qed tistennik, avviż fuq nett jgħidlek. Għal sessjoni ta’ T3 Code, agħfas Wieġeb f’T3 Code u wieġeb hemmhekk. Għal sessjoni ta’ Nessie Computer, agħfas Wieġibha biex twieġeb fil-paġna tagħha f’Dev."
       },
       {
         "title": "Reviżjoni",
@@ -151,7 +151,7 @@
       "<strong>Mudelli.</strong> It-tim tiegħek jirranġa l-mudelli skont it-tip ta’ xogħol, pereżempju wieħed b’saħħtu għall-arkitettura, wieħed mgħaġġel għal xogħlijiet żgħar u ieħor għar-reviżjoni, kull wieħed bil-livell ta’ sforz tiegħu. L-aġenti jagħżlu minn dak li l-kompjuters konnessi tiegħek joffru tassew."
     ],
     "after": [
-      "Is-sessjonijiet ta’ kodifikazzjoni jaħdmu f’T3 Code, l-app open-source li ħafna żviluppaturi diġà jużaw, jew f’Nessie Computer innifsu. Jużaw il-kontijiet tal-kodifikazzjoni li huma mdaħħlin fuq dik il-magna. Tista’ ssegwi kull sessjoni f’Dev, u twieġeb minn mal-iskrivanija tiegħek jew mit-telefon."
+      "Jekk sessjoni qed tistennik, avviż fuq nett jgħidlek. Għal sessjoni ta’ T3 Code, agħfas <strong>Wieġeb f’T3 Code</strong> u wieġeb hemmhekk. Għal sessjoni ta’ Nessie Computer, agħfas <strong>Wieġibha</strong> biex twieġeb fil-paġna tagħha f’Dev."
     ]
   },
   "example": {

@@ -27,6 +27,24 @@ precondition(edited != firstKey)
 reopened.clear()
 precondition(store(team: "product").read("agent") == nil)
 
+// After a relaunch or run transition, keep the first dispatch with the retry key.
+let queued = DevMessageDispatch(mode: .queue, targetRunId: nil, provider: "codex", model: "one")
+let nextRun = DevMessageDispatch(mode: .steer, targetRunId: "new", provider: "codex", model: "two")
+let followUp = ChatComposerDraft()
+followUp.restore(from: store(team: "product"), destination: "dev/thread")
+followUp.text = "Check the build"
+let queuedKey = try followUp.beginSubmission(dispatch: queued)
+let restoredFollowUp = ChatComposerDraft()
+restoredFollowUp.restore(from: store(team: "product"), destination: "dev/thread")
+let retryKey = try restoredFollowUp.beginSubmission(dispatch: nextRun)
+precondition(retryKey == queuedKey && restoredFollowUp.devDispatch == queued)
+restoredFollowUp.text += " again"
+precondition(restoredFollowUp.devDispatch == nil)
+let changedKey = try restoredFollowUp.beginSubmission(dispatch: nextRun)
+precondition(changedKey != queuedKey && restoredFollowUp.devDispatch == nextRun)
+restoredFollowUp.clear()
+precondition(restoredFollowUp.devDispatch == nil)
+
 // An existing file in place of the store folder simulates an unwritable disk.
 let blocked = directory.appendingPathComponent("blocked")
 try Data().write(to: blocked)

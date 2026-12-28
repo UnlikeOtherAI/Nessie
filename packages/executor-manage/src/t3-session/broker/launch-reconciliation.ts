@@ -28,7 +28,7 @@ export async function reconcileT3LaunchOperation(deps: T3BrokerDeps, input: {
   const current = await deps.authorization.inspect(request, { kind: 'actor', actor: input.actor }, signal)
   const initial = await deps.prisma.executorT3Relay.findUnique({ where: t3RelayKey(request) })
   let projection: Awaited<ReturnType<T3BrokerDeps['authorization']['restore']>> | null = null
-  if (initial?.state === 'responding' && initial.final
+  if (initial && ['responding', 'complete'].includes(initial.state) && initial.final
     && initial.responseCiphertext && initial.expiresAt > new Date()) {
     // Saved authority is considered only for projection, never as the new caller.
     try { projection = await deps.authorization.restore(request, initial.authorityReference, signal) } catch (error) {
@@ -73,7 +73,8 @@ export async function reconcileT3LaunchOperation(deps: T3BrokerDeps, input: {
       return unknownT3Launch(request, row.state === 'queued' || row.state === 'offered'
         ? 'pending' : 'reply_unavailable', evidence)
     }
-    if (!projection || !initial || row.state !== 'responding' || !row.final || !row.responseCiphertext
+    if (!projection || !initial || !['responding', 'complete'].includes(row.state)
+      || !row.final || !row.responseCiphertext
       || row.expiresAt <= new Date()) return unknown()
     requireT3(canonicalExecutorJson(row.authorityReference) === canonicalExecutorJson(initial.authorityReference),
       'T3_CORRELATION_CONFLICT')
