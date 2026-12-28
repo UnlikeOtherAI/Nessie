@@ -36,8 +36,12 @@ export const mountAgentModelEditor = (t: TestContext, models: AgentModelOption[]
   const settle = () => act(async () => { await new Promise(resolve => setTimeout(resolve, 20)) })
   const sent: { path: string; body: Record<string, unknown> }[] = []
   let refusals = 0
+  let hold: Promise<void> | undefined
   const write = (answer: unknown) => async (path: string, body: Record<string, unknown>) => {
     sent.push({ path, body })
+    const gate = hold
+    hold = undefined
+    if (gate) await gate
     if (refusals > 0) {
       refusals -= 1
       throw new Error('The computer did not answer.')
@@ -71,6 +75,11 @@ export const mountAgentModelEditor = (t: TestContext, models: AgentModelOption[]
       await settle()
     },
     document: window.document,
+    holdNext: () => {
+      let release!: () => void
+      hold = new Promise<void>(resolve => { release = resolve })
+      return release
+    },
     refuseNext: () => { refusals = 1 },
     sent,
   }

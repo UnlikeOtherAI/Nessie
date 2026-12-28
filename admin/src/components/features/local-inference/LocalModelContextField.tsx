@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AgentModelOption } from '../../../lib/api-client'
+import { claimError } from '../../../lib/claimed-errors'
 import { useEnterLocalModelContext } from '../../../facades/local-inference/hooks'
 import { Notice } from '../../primitives/Notice'
 import { Input } from '../../shared/FormControls'
@@ -26,6 +27,7 @@ export function useLocalModelContext(option: AgentModelOption, onEntered: (optio
   const save = () => {
     if (enter.isPending || !valid || !option.localInferenceHostId) return
     enter.mutate({ hostId: option.localInferenceHostId, modelName: option.model, contextTokens: tokens }, {
+      onError: claimError,
       onSuccess: () => {
         setEditing(false)
         onEntered({ ...option, contextWindowTokens: tokens, localContextSource: 'entered' })
