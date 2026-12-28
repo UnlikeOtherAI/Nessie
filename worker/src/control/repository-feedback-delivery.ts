@@ -7,6 +7,7 @@ import { settleDevThreadSend, type DevThreadSendReceipt } from '../run/dev-threa
 import { followThreadConfig } from '../run/dev-ticket-config.js'
 import { projectTurn } from '../run/dev-ticket-follow.js'
 import { followHandedOffSession } from '../run/dev-ticket-handoff.js'
+import { pendingRun } from '../run/dev-ticket-import-proof.js'
 import { WriterWithdrawn, type TicketWriter } from '../run/dev-ticket-writer.js'
 import { digest } from '../run/dev-ticket-workspace.js'
 import { HumanAuthorityDeferredError } from '../run/human-authority.js'
@@ -304,7 +305,8 @@ async function threadReadiness(
     || !thread.worktreePath || thread.branch !== writer.branch || thread.providerInstanceId !== writer.intent.provider
     || thread.model !== writer.intent.choice.model
     || thread.movedTo || thread.archived || thread.settled) return 'terminal'
-  if (thread.pendingRequestCount || thread.activeRunId || thread.latestRunId !== writer.lastRunId
+  // A held queue entry or silent background turn may exist only in recentRuns.
+  if (thread.pendingRequestCount || thread.activeRunId || pendingRun(page) || thread.latestRunId !== writer.lastRunId
     || thread.readOnly || thread.snoozed) return 'blocked'
   if (thread.status === 'completed' || thread.status === 'idle') return 'ready'
   // Only the repository feedback queue can pass the writer's own PR watch.

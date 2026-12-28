@@ -32,8 +32,9 @@ Check that the current recorded turn finished and the matching watch is the
 only task it awaits. Change the PR head. The existing delivery record should
 show one ticket wake and one writer notice, even after a lost response.
 Check that the watch stays active and that the session remains unsettled.
-Repeat with another task, a thread wait, a pending request or an uncertain
-turn or PR identity. Each must block this automatic delivery. Only the
+Repeat with another task, a thread wait, a pending request, a held queue
+entry, a silent run or an uncertain turn or PR identity. Check recent runs
+even when T3 reports idle. Each blocker must stop automatic delivery. Only the
 repository monitor uses this exception. It adds no user action.
 
 Run the feedback access and migration contract checks with the same database.
