@@ -175,7 +175,7 @@
       "title": "Bir Excel dosyasında araştırmayı satır satır izleyin",
       "text": [
         "<strong>Yükle…</strong> ile bir .xlsx dosyası yüklemek onu bir spreadsheet yapar. Hâlâ dosya olan bir Excel dosyası, örneğin bir sohbetten kaydedilmiş olan, <strong>Çalışma kitabı önizlemesi</strong> olarak açılır. Bir <strong>Çalışma sayfası</strong> seçin ya da <strong>Satıra git</strong> alanına bir numara girip <strong>Git</strong> düğmesine basın. Özgün dosya değişmeden kalır.",
-        "Web’de geçici bir yükleme hatasından sonra yeniden denediğinizde aynı çalışma sayfası aynı satırda açılır. Bağlantı son satırın ötesini gösteriyorsa son sayfayı açmak için Önceki düğmesine basın."
+        "Geçici bir yükleme hatasından sonra yeniden denediğinizde aynı çalışma sayfası aynı satırda açılır. Geçerli aralık boş olsa bile başka bir satıra gidebilirsiniz. Bağlantı son satırın ötesini gösteriyorsa son sayfayı açmak için Önceki düğmesine basın."
       ],
       "steps": [
         "Dosyayı işleyen bir toplu iş kurmak için <strong>Satırları işle</strong> düğmesine basın. Bkz. <taskSets>toplu işler</taskSets>.",

@@ -175,7 +175,7 @@
       "title": "Ittraċċja riċerka fuq fajl Excel ringiela b’ringiela",
       "text": [
         "Tellgħa ta’ fajl .xlsx bi <strong>Tella’ fajl…</strong> tagħmilha spreadsheet. Fajl Excel li għadu fajl, bħal wieħed issejvjat minn konversazzjoni, jinfetaħ bħala <strong>Preview tal-workbook</strong>. Agħżel <strong>Folja</strong>, jew daħħal numru f’<strong>Mur għar-ringiela</strong> u agħfas <strong>Mur</strong>. Il-fajl oriġinali jibqa’ bla bidla.",
-        "Fuq il-web, jekk terġa’ tipprova wara żball temporanju fit-tagħbija, tinfetaħ l-istess worksheet fl-istess ringiela. Jekk link twasslek lil hinn mill-aħħar ringiela, agħfas Preċedenti biex tiftaħ l-aħħar paġna."
+        "Jekk terġa’ tipprova wara żball temporanju fit-tagħbija, tinfetaħ l-istess worksheet fl-istess ringiela. Tista’ tmur f’ringiela oħra anki jekk il-medda attwali tkun vojta. Jekk link twasslek lil hinn mill-aħħar ringiela, agħfas Preċedenti biex tiftaħ l-aħħar paġna."
       ],
       "steps": [
         "Agħfas <strong>Ipproċessa ringieli</strong> biex tissettja batch job li jaħdem fuq il-fajl. Ara <taskSets>batch jobs</taskSets>.",

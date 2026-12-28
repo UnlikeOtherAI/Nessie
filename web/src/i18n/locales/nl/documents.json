@@ -175,7 +175,7 @@
       "title": "Onderzoek op een Excel-bestand rij voor rij bijhouden",
       "text": [
         "Uploaden van een .xlsx-bestand met <strong>Uploaden…</strong> maakt er een spreadsheet van. Een Excel-bestand dat nog een bestand is, zoals een bestand dat in een gesprek is opgeslagen, opent als een <strong>Werkmapvoorbeeld</strong>. Kies een <strong>Werkblad</strong>, of typ een getal bij <strong>Ga naar rij</strong> en druk op <strong>Ga</strong>. Het oorspronkelijke bestand blijft ongewijzigd.",
-        "Als je het op het web na een tijdelijke laadfout opnieuw probeert, opent hetzelfde werkblad bij dezelfde rij. Wijst een link voorbij de laatste rij, klik dan op Vorige om de laatste pagina te openen."
+        "Als je het na een tijdelijke laadfout opnieuw probeert, opent hetzelfde werkblad bij dezelfde rij. Je kunt ook naar een andere rij springen als het huidige bereik leeg is. Wijst een link voorbij de laatste rij, klik dan op Vorige om de laatste pagina te openen."
       ],
       "steps": [
         "Druk op <strong>Rijen verwerken</strong> om een batchtaak in te stellen die het bestand doorloopt. Zie <taskSets>batchtaken</taskSets>.",

@@ -175,7 +175,7 @@
       "title": "Seguir la investigación en un archivo de Excel fila a fila",
       "text": [
         "Subir un archivo .xlsx con <strong>Subir…</strong> lo convierte en un spreadsheet. Un archivo de Excel que sigue siendo un archivo, como uno guardado desde una conversación, se abre como una <strong>Vista previa del libro</strong>. Elige una <strong>Hoja</strong>, o escribe un número en <strong>Ir a la fila</strong> y pulsa <strong>Ir</strong>. El archivo original no cambia.",
-        "En la web, si vuelves a intentarlo tras un error temporal de carga, se abre la misma hoja en la misma fila. Si el enlace apunta más allá de la última fila, pulsa Anterior para ir a la última página."
+        "Si vuelves a intentarlo tras un error temporal de carga, se abre la misma hoja en la misma fila. Puedes ir a otra fila incluso si el intervalo actual está vacío. Si el enlace apunta más allá de la última fila, pulsa Anterior para ir a la última página."
       ],
       "steps": [
         "Pulsa <strong>Procesar filas</strong> para crear un trabajo por lotes que recorra el archivo. Consulta <taskSets>trabajos por lotes</taskSets>.",

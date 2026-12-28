@@ -175,7 +175,7 @@
       "title": "Lacak riset pada berkas Excel baris demi baris",
       "text": [
         "Mengunggah berkas .xlsx dengan <strong>Unggah…</strong> menjadikannya spreadsheet. Berkas Excel yang masih berupa berkas, misalnya yang disimpan dari percakapan, dibuka sebagai <strong>Pratinjau buku kerja</strong>. Pilih <strong>Lembar kerja</strong>, atau masukkan angka di <strong>Buka baris</strong> dan tekan <strong>Buka</strong>. Berkas asli tidak berubah.",
-        "Di web, mencoba lagi setelah gangguan pemuatan sementara akan membuka lembar kerja dan baris yang sama. Jika tautan mengarah melewati baris terakhir, tekan Sebelumnya untuk membuka halaman terakhir."
+        "Mencoba lagi setelah gangguan pemuatan sementara akan membuka lembar kerja dan baris yang sama. Anda dapat beralih ke baris lain meskipun rentang saat ini kosong. Jika tautan mengarah melewati baris terakhir, tekan Sebelumnya untuk membuka halaman terakhir."
       ],
       "steps": [
         "Tekan <strong>Proses baris</strong> untuk menyiapkan tugas batch yang memproses berkas. Lihat <taskSets>tugas batch</taskSets>.",

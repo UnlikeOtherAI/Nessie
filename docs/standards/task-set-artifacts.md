@@ -137,9 +137,12 @@ and version history. Opening it displays the selected worksheet in bounded row
 pages, with Excel row and column positions, a worksheet picker and a row jump.
 Changing worksheet or page clears the row-jump draft. Empty worksheets show an
 explicit empty state and disable the row jump.
-In the web preview, a temporary read failure retries the same worksheet, row
+In all three previews, a temporary read failure retries the same worksheet, row
 and page size. If the requested worksheet cannot be opened (400 or 413),
-retry returns to the default worksheet at row 1. If a link starts beyond
+retry returns to the default worksheet at row 1. A sparse page still offers
+the row jump. On mobile, jump to rows 26, 50 and 51 in order and check that
+the middle jump keeps the loaded page. The native Docs tests cover the
+range, retry and empty-sheet decisions. If a web link starts beyond
 the last known row, the pager shows an empty range and Previous takes the
 reader straight to the last page.
 The pane's **Process rows** action opens the existing Batch Job setup pinned to
