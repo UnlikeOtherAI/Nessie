@@ -17,8 +17,9 @@ import { runCreateImageProof } from './create-images.mjs'
 import { runTitleValidationProofs } from './title-validation.mjs'
 import { assertWorkThread } from './work-thread.mjs'
 import { checkTicketLifecycle } from './ticket-lifecycle.mjs'
+import { watchTicketFixture } from './fixture-isolation.mjs'
 import {
-  checkDestinationRetry, checkDraftDestination, checkSiblingDestination, destinationKey, taskDialogProfile,
+  checkDestinationRetry, checkDraftDestination, checkSiblingDestination, destinationKey,
 } from './ticket-destination.mjs'
 import {
   checkLabelFocusTransfer, checkLabelRecovery, checkSourceLabels, openTicketLabels, trackLabelFocus,
@@ -109,15 +110,6 @@ const REMOVED_ID = '40000000-0000-4000-8000-000000000005'
 const routeBytes = async (context) => {
   await context.route('**/api/**', async (route) => {
     const url = new URL(route.request().url())
-    if (url.pathname === '/api/auth/me') {
-      if (!route.request().headers().authorization) {
-        await route.fulfill({ body: '{"error":{"message":"signed out"}}', contentType: 'application/json', status: 401 })
-      } else {
-        const me = taskDialogProfile(route.request().frame().url())
-        await route.fulfill({ body: JSON.stringify({ data: me }), contentType: 'application/json', status: 200 })
-      }
-      return
-    }
     if (url.pathname.startsWith('/api/attachments/')) {
       await route.fulfill({ body: png, contentType: 'image/png', status: 200 })
       return
@@ -154,12 +146,14 @@ const routeBytes = async (context) => {
 
 const open = async (context, query) => {
   const page = await context.newPage()
+  const checkIsolation = captureBaseline ? null : await watchTicketFixture(page)
   // Vite compiles the fixture's imports on the first visit to a cold worker.
   // The readiness marker appears only after the fixture mounts.
   const timeout = 120_000
   const ready = async () => {
     await page.goto(`${ADMIN_URL}/e2e/task-dialog/index.html?${query}`, { timeout, waitUntil: 'commit' })
     await page.locator('[data-ready="true"]').waitFor({ timeout })
+    await checkIsolation?.()
   }
   const failed = Promise.withResolvers()
   page.once('pageerror', failed.reject)

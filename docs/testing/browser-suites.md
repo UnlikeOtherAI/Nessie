@@ -395,8 +395,11 @@ They run locally on request, never in GitHub Actions; the rules are in
   It checks each gap from the Markdown description through Evals, Depends on,
   Planned and Documents on desktop and phone, followed by Attachments and Comments.
   Desktop keeps those sections beside the compact Labels field in the right column.
-  Anonymous details use a settled signed-out fixture. Enter to create a label
-  must leave the original input mounted and focused for the next search.
+  Ticket fixtures supply settled sessions in memory. They must leave other
+  storage and the browser's saved language alone and never request sign-in.
+  The global creation scenario resets only the selected mock team's draft
+  and destination unless opened with `keep=1`. Enter to create a label must
+  leave the original input mounted and focused for the next search.
   In a restored draft, search before focus as well as with the keyboard. Choosing
   a label focuses Labels. Moving focus to Title or activating it without a
   pointer press closes the list, keeps the selection and leaves Create task
