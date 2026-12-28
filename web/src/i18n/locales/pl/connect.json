@@ -1,5 +1,5 @@
 {
-  "codingLaunch": "Aby uruchamiać sesje programowania z połączonej aplikacji, otwórz Twoje ustawienia → Bezpieczeństwo → Nessie MCP. Wybierz aplikację, środowisko T3 i agenta Nessie, a następnie potwierdź uprawnienie. Możesz je wycofać na tej samej stronie.",
+  "codingLaunch": "Połączona aplikacja może wyświetlić listę Twoich sesji T3 Code na wszystkich Twoich komputerach i je odczytać. Jeśli zezwolisz jej też na kontrolowanie pracy nad kodem, może wysłać do sesji wiadomość, odpowiedzieć na jej pytanie, zatrzymać ją lub rozpocząć nową sesję. Komputer musi być włączony, a Nessie Computer i T3 Code muszą działać. Zanim aplikacja będzie mogła uruchamiać sesje na komputerze, połącz na nim T3 Code w sekcji Dev → Machines. Polecenia zatwierdzasz i dane poufne wpisujesz samodzielnie.",
   "approvals": {
     "heading": "Uprawnienia do zatwierdzania",
     "body": "Podczas łączenia aplikacji wybierz <code>approvals_read</code>, aby mogła zobaczyć wnioski oczekujące na Twoją decyzję w tym zespole. Wybierz <code>approvals_write</code>, jeśli aplikacja może zatwierdzać lub odrzucać wnioski w Twoim imieniu."

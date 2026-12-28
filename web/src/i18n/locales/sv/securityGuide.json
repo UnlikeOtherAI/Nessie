@@ -110,7 +110,7 @@
   "codingSessions": {
     "title": "Låt ett program starta kodningssessioner",
     "text": [
-      "Detta erbjuds för ditt eget aktiva program som har behörigheten <strong>Styr kodningsarbete</strong>."
+      "Ett program med behörigheten <strong>Styr kodningsarbete</strong> kan starta T3 Code-sessioner på dina egna datorer. Följ dessa steg endast om ditt program också ska starta sessioner med behörigheterna för en Nessie-agent."
     ],
     "steps": [
       "Öppna programmet under <strong>Program inloggade som dig</strong>.",

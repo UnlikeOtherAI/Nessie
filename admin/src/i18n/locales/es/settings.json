@@ -883,7 +883,7 @@
     "reviewCode": "Revisar permisos",
     "t3Launch": {
       "title": "Iniciar sesiones de programación",
-      "description": "Elige el entorno de T3 que puede usar este programa y el agente de Nessie cuyos permisos podrá usar para iniciar sesiones en este equipo.",
+      "description": "Este programa ya puede iniciar sesiones en tus propios ordenadores. Para que también las inicie con los permisos de un agente de Nessie, elige un entorno de T3 y el agente.",
       "empty": "No hay ningún entorno de T3 o agente de Nessie que cumpla los requisitos.",
       "failed": "No se pudo cargar o cambiar el permiso de inicio de T3.",
       "unavailable": "No disponible",

@@ -110,7 +110,7 @@
   "codingSessions": {
     "title": "Let a program start coding sessions",
     "text": [
-      "This is offered for your own active program that has the <strong>Control coding work</strong> permission."
+      "A program with the <strong>Control coding work</strong> permission can start T3 Code sessions on your own computers. Follow these steps only if your program should also start sessions with a Nessie agent’s permissions."
     ],
     "steps": [
       "Open the program from <strong>Programs signed in as you</strong>.",

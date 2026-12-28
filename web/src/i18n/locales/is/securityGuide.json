@@ -110,7 +110,7 @@
   "codingSessions": {
     "title": "Leyfðu forriti að ræsa kóðunarlotur",
     "text": [
-      "Þetta er í boði fyrir þitt eigið virka forrit sem hefur heimildina <strong>Stjórna kóðunarvinnu</strong>."
+      "Forrit með heimildina <strong>Stjórna kóðunarvinnu</strong> getur hafið T3 Code-lotur á þínum eigin tölvum. Fylgdu þessum skrefum aðeins ef forritið á einnig að hefja lotur með heimildum Nessie-fulltrúa."
     ],
     "steps": [
       "Opnaðu forritið úr <strong>Forrit skráð inn sem þú</strong>.",

@@ -1,5 +1,5 @@
 {
-  "codingLaunch": "To start coding sessions from a connected app, open Your settings → Security → Nessie MCP. Select the app, a T3 environment, and a Nessie agent, then allow starts. Revoke the permission from the same page.",
+  "codingLaunch": "A connected app can list your T3 Code sessions on all your computers and read them. If you also let it control coding work, it can send a session a message, answer its question, stop it or start a new session. The computer must be on, with Nessie Computer and T3 Code running. Before an app can start sessions on a computer, connect T3 Code on it under Dev → Machines. You approve commands and enter secrets yourself.",
   "approvals": {
     "heading": "Approval permissions",
     "body": "When connecting an app, choose <code>approvals_read</code> to let it see requests waiting for you in this team. Choose <code>approvals_write</code> if it can approve or decline on your behalf."

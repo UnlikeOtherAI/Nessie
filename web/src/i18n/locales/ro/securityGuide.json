@@ -110,7 +110,7 @@
   "codingSessions": {
     "title": "Lăsați un program să pornească sesiuni de programare",
     "text": [
-      "Aceasta este oferită pentru programul dvs. activ care are permisiunea <strong>Controlează lucrul la cod</strong>."
+      "Un program cu permisiunea <strong>Controlează lucrul la cod</strong> poate porni sesiuni T3 Code pe calculatoarele dvs. Urmați acești pași doar dacă programul dvs. trebuie să pornească sesiuni și cu permisiunile unui agent Nessie."
     ],
     "steps": [
       "Deschideți programul din <strong>Programe conectate ca dvs.</strong>.",

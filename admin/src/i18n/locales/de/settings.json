@@ -882,7 +882,7 @@
     "reviewCode": "Berechtigungen prüfen",
     "t3Launch": {
       "title": "Programmiersitzungen starten",
-      "description": "Wähle die T3-Umgebung für dieses Programm und den Nessie-Agenten, dessen Berechtigungen es zum Starten von Sitzungen in diesem Team nutzen darf.",
+      "description": "Dieses Programm kann schon Sitzungen auf deinen eigenen Computern starten. Damit es sie auch mit den Berechtigungen eines Nessie-Agenten starten kann, wähle eine T3-Umgebung und den Agenten aus.",
       "empty": "Es ist keine geeignete T3-Umgebung oder kein geeigneter Nessie-Agent verfügbar.",
       "failed": "Die T3-Startberechtigung konnte nicht geladen oder geändert werden.",
       "unavailable": "Nicht verfügbar",

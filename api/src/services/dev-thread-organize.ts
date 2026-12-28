@@ -24,6 +24,9 @@ const gone = { ok: false, code: 'gone' } as const
 const denied = { ok: false, code: 'denied' } as const
 const offline = { ok: false, code: 'offline' } as const
 
+/** The same thread id can be on two computers after a move. */
+export const t3SessionKey = (executorId: string, threadId: string) => `${executorId}/${threadId}`
+
 const onTeam = (link: DevThreadLink, viewer: Viewer) =>
   link.organizationId === viewer.organizationId && link.teamId === viewer.teamId
 
@@ -50,12 +53,17 @@ function protection(input: T3ThreadOrganize, holds: Policy['holds'], readable: R
   return { ok: false, code: 'ticket_hold', ticketHold: holds[0]!.hold! } as const
 }
 
-export async function withT3OrganizeAccess(
+export const withT3OrganizeAccess = async (...input: Parameters<typeof readT3SessionAccess>) =>
+  (await readT3SessionAccess(...input)).lists
+
+/** Leaves out rows tied to a ticket this person may not read, and names the ticket of each one that stays. */
+export async function readT3SessionAccess(
   deps: Deps, actor: AuthorizedActionContext, lists: T3SessionList[], targetThreadId?: string,
-) {
+): Promise<{ admitted: boolean; lists: T3SessionList[]; ticketIds: Map<string, string> }> {
   const { prisma } = deps
+  const ticketIds = new Map<string, string>()
   const viewer = await t3OrganizeViewer(prisma, actor)
-  if (!viewer) return lists
+  if (!viewer) return { admitted: false, lists, ticketIds }
   const threadIds = targetThreadId
     ? (lists.some(list => list.snapshot?.rows.some(row => row.id === targetThreadId)) ? [targetThreadId] : [])
     : [...new Set(lists.flatMap(list => list.snapshot?.rows.map(row => row.id) ?? []))]
@@ -165,7 +173,7 @@ export async function withT3OrganizeAccess(
       access.set(link.id, { readable, canUse: Boolean(env?.instanceId && ownedSet.has(env.instanceId)), hold })
     }
   }
-  return lists.map(list => {
+  return { admitted: true, ticketIds, lists: lists.map(list => {
     const snapshot = list.snapshot
     if (!snapshot) return list
     return { ...list, snapshot: { ...snapshot, rows: snapshot.rows.flatMap(row => {
@@ -175,12 +183,14 @@ export async function withT3OrganizeAccess(
         threadId: row.id, connectHost: host.get(list.executorId) })
       const entries = links.map(link => access.get(link.id)!)
       if (entries.some(entry => !entry.readable)) return []
+      const ticket = links.find(link => access.get(link.id)!.hold) ?? links[0]
+      if (ticket) ticketIds.set(t3SessionKey(list.executorId, row.id), ticket.taskId)
       return [{ ...row, canOrganize: links.length ? entries.some(entry => entry.canUse)
         : snapshot.supportsOrganize === true, supportsArchive: snapshot.supportsArchive === true,
       supportsGroups: snapshot.supportsGroups === true, groupsAvailability: snapshot.groupsAvailability,
       ticketHold: entries.find(entry => entry.hold)?.hold ?? null }]
     }) } }
-  })
+  }) }
 }
 
 export async function organizeT3ForPerson(deps: Deps, actor: AuthorizedActionContext,
