@@ -115,7 +115,8 @@ private fun CustomerSearch(session: PageSession, pick: (PlanCustomer) -> Unit) {
     if (shown.failed) {
         NessieErrorState(session.plan("customer.failed"), layout = NessieStateLayout.Inline, onRetry = { attempt++ })
     } else if (shown.matches.isEmpty()) {
-        NessieEmptyState(session.plan("customer.none"), icon = NessieIconName.Search)
+        val label = if (shown.hasDirectory) session.plan("customer.none") else session.records("create.noCrm")
+        NessieEmptyState(label, icon = NessieIconName.Search)
     }
     if (shown.matches.isNotEmpty()) NessieSection {
         shown.matches.forEach { match ->

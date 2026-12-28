@@ -17,7 +17,7 @@
   "before": {
     "title": "Qabel ma tibda",
     "items": [
-      "Is-CRM tat-tim tiegħek huwa DeepCRM, konness mat-tim tiegħek awtomatikament. Jekk paġna tgħid li rekords tal-klijenti mhumiex issettjati, sid tat-tim jew amministratur jagħfas <strong>Iċċekkja l-konnessjoni tas-CRM</strong>, li jiftaħ il-paġna tal-app DeepCRM."
+      "Is-CRM tat-tim tiegħek huwa DeepCRM, konness mat-tim tiegħek awtomatikament. Jekk paġna tgħid li rekords tal-klijenti mhumiex issettjati, sid tat-tim jew amministratur jagħfas <strong>Iċċekkja l-konnessjoni tas-CRM</strong>, li jiftaħ il-paġna tal-app DeepCRM. Il-kalendarju juri wkoll dan il-messaġġ jekk tfittex klijent qabel ma jkunu ġew issettjati r-rekords tal-klijenti tat-tim."
     ]
   },
   "add": {

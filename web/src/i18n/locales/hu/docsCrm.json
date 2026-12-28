@@ -17,7 +17,7 @@
   "before": {
     "title": "Mielőtt elkezdi",
     "items": [
-      "A csapat CRM-je a DeepCRM, amely automatikusan a csapatához kapcsolódik. Ha egy oldal azt írja, hogy az ügyfélnyilvántartások nincsenek beállítva, a csapat tulajdonosa vagy adminisztrátora megnyomja a <strong>CRM-kapcsolat ellenőrzése</strong> gombot, amely megnyitja a DeepCRM alkalmazás oldalát."
+      "A csapat CRM-je a DeepCRM, amely automatikusan a csapatához kapcsolódik. Ha egy oldal azt írja, hogy az ügyfélnyilvántartások nincsenek beállítva, a csapat tulajdonosa vagy adminisztrátora megnyomja a <strong>CRM-kapcsolat ellenőrzése</strong> gombot, amely megnyitja a DeepCRM alkalmazás oldalát. A naptárban is ez az üzenet jelenik meg, ha még a csapat ügyfélnyilvántartásának beállítása előtt keresel ügyfelet."
     ]
   },
   "add": {

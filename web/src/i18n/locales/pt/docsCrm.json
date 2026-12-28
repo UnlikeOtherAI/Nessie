@@ -17,7 +17,7 @@
   "before": {
     "title": "Antes de começar",
     "items": [
-      "O CRM da sua equipa é o DeepCRM, ligado automaticamente à sua equipa. Se uma página indicar que os registos de clientes não estão configurados, um proprietário ou administrador da equipa carrega em <strong>Verificar ligação ao CRM</strong>, que abre a página da aplicação DeepCRM."
+      "O CRM da sua equipa é o DeepCRM, ligado automaticamente à sua equipa. Se uma página indicar que os registos de clientes não estão configurados, um proprietário ou administrador da equipa carrega em <strong>Verificar ligação ao CRM</strong>, que abre a página da aplicação DeepCRM. O calendário também mostra esta mensagem se procurar um cliente antes de os registos de clientes da equipa estarem configurados."
     ]
   },
   "add": {

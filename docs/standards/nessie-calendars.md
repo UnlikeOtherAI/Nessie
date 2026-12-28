@@ -140,6 +140,8 @@ sharing works with all four unchanged.
 - **Customer search** keeps matches from a working CRM directory when the other
   fails, including a failed scope inside a successful HTTP response. Retry
   keeps the search text. A new query clears the previous matches immediately.
+  If both successful reads return no scopes, show the team's CRM setup message.
+  A search with a ready scope but no matching records shows the no-match message.
   A linked customer's name comes from the CRM detail route for the exact
   provider, team, object and record.
 - **Removing keeps the plan.** A shift whose crew or vehicle is removed stays. A

@@ -17,7 +17,7 @@
   "before": {
     "title": "Prije nego što počnete",
     "items": [
-      "CRM vašeg tima je DeepCRM, automatski povezan s vašim timom. Ako stranica kaže da zapisi kupaca nisu podešeni, vlasnik ili administrator tima pritiska <strong>Provjeri vezu s CRM-om</strong>, što otvara stranicu aplikacije DeepCRM."
+      "CRM vašeg tima je DeepCRM, automatski povezan s vašim timom. Ako stranica kaže da zapisi kupaca nisu podešeni, vlasnik ili administrator tima pritiska <strong>Provjeri vezu s CRM-om</strong>, što otvara stranicu aplikacije DeepCRM. Kalendar također prikazuje ovu poruku kada tražite klijenta prije nego što se podese evidencije klijenata tima."
     ]
   },
   "add": {

@@ -57,6 +57,13 @@ do {
 }
 
 do {
+  var empty = PlanCustomerResults(query: "Casey")
+  empty.include(.object(["scopes": .array([])]))
+  expect(!empty.hasDirectory && !empty.failed, "An unconfigured team has no directory to search")
+  empty.include(.object(["scopes": .array([.object(["status": .string("ready")])])]))
+  empty.include(.object(["scopes": .array([])]))
+  expect(empty.hasDirectory && empty.matches.isEmpty && !empty.failed, "A ready directory had no matches")
+
   var search = PlanCustomerResults(query: "Casey")
   search.include(.object(["scopes": .array([.object(["status": .string("CRM_MAPPING_INVALID")])])]))
   expect(search.failed && search.matches.isEmpty, "An unavailable CRM is not an empty directory")

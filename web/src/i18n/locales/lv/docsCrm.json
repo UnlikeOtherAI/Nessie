@@ -17,7 +17,7 @@
   "before": {
     "title": "Pirms sākat",
     "items": [
-      "Jūsu komandas CRM ir DeepCRM, automātiski saistīts ar jūsu komandu. Ja lapa saka, ka klientu ieraksti nav iestatīti, komandas īpašnieks vai administrators nospiež <strong>Pārbaudīt CRM savienojumu</strong>, kas atver DeepCRM lietotnes lapu."
+      "Jūsu komandas CRM ir DeepCRM, automātiski saistīts ar jūsu komandu. Ja lapa saka, ka klientu ieraksti nav iestatīti, komandas īpašnieks vai administrators nospiež <strong>Pārbaudīt CRM savienojumu</strong>, kas atver DeepCRM lietotnes lapu. Šis paziņojums redzams arī kalendārā, ja meklējat klientu, pirms ir iestatīts komandas klientu reģistrs."
     ]
   },
   "add": {

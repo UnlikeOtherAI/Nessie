@@ -17,7 +17,7 @@
   "before": {
     "title": "Antes de empezar",
     "items": [
-      "El CRM de tu equipo es DeepCRM, vinculado a tu equipo automáticamente. Si una página indica que los registros de clientes no están configurados, un propietario o administrador del equipo pulsa <strong>Comprobar conexión con el CRM</strong>, que abre la página de la aplicación DeepCRM."
+      "El CRM de tu equipo es DeepCRM, vinculado a tu equipo automáticamente. Si una página indica que los registros de clientes no están configurados, un propietario o administrador del equipo pulsa <strong>Comprobar conexión con el CRM</strong>, que abre la página de la aplicación DeepCRM. El calendario también muestra este mensaje si buscas a un cliente antes de que se configuren los registros de clientes del equipo."
     ]
   },
   "add": {

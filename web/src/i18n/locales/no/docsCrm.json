@@ -17,7 +17,7 @@
   "before": {
     "title": "Før du begynner",
     "items": [
-      "Teamets CRM er DeepCRM, koblet til teamet ditt automatisk. Hvis en side sier at kundeposter ikke er satt opp, trykker en eier eller administrator i teamet på <strong>Sjekk CRM-tilkoblingen</strong>, som åpner DeepCRM-appens side."
+      "Teamets CRM er DeepCRM, koblet til teamet ditt automatisk. Hvis en side sier at kundeposter ikke er satt opp, trykker en eier eller administrator i teamet på <strong>Sjekk CRM-tilkoblingen</strong>, som åpner DeepCRM-appens side. Kalenderen viser også denne meldingen hvis du søker etter en kunde før teamets kunderegister er satt opp."
     ]
   },
   "add": {

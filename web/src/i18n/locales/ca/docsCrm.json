@@ -17,7 +17,7 @@
   "before": {
     "title": "Abans de començar",
     "items": [
-      "El CRM del teu equip és DeepCRM, vinculat automàticament al teu equip. Si una pàgina indica que els registres de clients no estan configurats, un propietari o administrador de l'equip prem <strong>Comprova la connexió del CRM</strong>, que obre la pàgina de l'aplicació DeepCRM."
+      "El CRM del teu equip és DeepCRM, vinculat automàticament al teu equip. Si una pàgina indica que els registres de clients no estan configurats, un propietari o administrador de l'equip prem <strong>Comprova la connexió del CRM</strong>, que obre la pàgina de l'aplicació DeepCRM. El calendari també mostra aquest missatge si cerques un client abans que es configurin els registres de clients de l’equip."
     ]
   },
   "add": {

@@ -17,7 +17,7 @@
   "before": {
     "title": "Preden začnete",
     "items": [
-      "CRM vaše ekipe je DeepCRM, samodejno povezan z vašo ekipo. Če stran pravi, da zapisi strank niso nastavljeni, lastnik ali skrbnik ekipe pritisne <strong>Preveri povezavo s CRM</strong>, ki odpre stran aplikacije DeepCRM."
+      "CRM vaše ekipe je DeepCRM, samodejno povezan z vašo ekipo. Če stran pravi, da zapisi strank niso nastavljeni, lastnik ali skrbnik ekipe pritisne <strong>Preveri povezavo s CRM</strong>, ki odpre stran aplikacije DeepCRM. Koledar prikaže isto sporočilo, če iščete stranko, preden je nastavljena evidenca strank ekipe."
     ]
   },
   "add": {

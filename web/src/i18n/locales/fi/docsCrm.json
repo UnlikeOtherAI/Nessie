@@ -17,7 +17,7 @@
   "before": {
     "title": "Ennen kuin aloitat",
     "items": [
-      "Tiimisi CRM on DeepCRM, joka linkittyy tiimiisi automaattisesti. Jos sivu kertoo, että asiakastietueet eivät ole käytössä, tiimin omistaja tai ylläpitäjä painaa <strong>Tarkista CRM-yhteys</strong>, joka avaa DeepCRM-sovelluksen sivun."
+      "Tiimisi CRM on DeepCRM, joka linkittyy tiimiisi automaattisesti. Jos sivu kertoo, että asiakastietueet eivät ole käytössä, tiimin omistaja tai ylläpitäjä painaa <strong>Tarkista CRM-yhteys</strong>, joka avaa DeepCRM-sovelluksen sivun. Kalenterissa näkyy sama ilmoitus, jos haet asiakasta ennen kuin tiimin asiakasrekisteri on otettu käyttöön."
     ]
   },
   "add": {

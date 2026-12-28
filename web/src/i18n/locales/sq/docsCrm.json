@@ -17,7 +17,7 @@
   "before": {
     "title": "Para se të filloni",
     "items": [
-      "CRM i ekipit tuaj është DeepCRM, i lidhur automatikisht me ekipin tuaj. Nëse një faqe thotë se regjistrat e klientëve nuk janë konfiguruar, një pronar ose administrator i ekipit shtyp <strong>Kontrollo lidhjen e CRM-së</strong>, që hap faqen e aplikacionit DeepCRM."
+      "CRM i ekipit tuaj është DeepCRM, i lidhur automatikisht me ekipin tuaj. Nëse një faqe thotë se regjistrat e klientëve nuk janë konfiguruar, një pronar ose administrator i ekipit shtyp <strong>Kontrollo lidhjen e CRM-së</strong>, që hap faqen e aplikacionit DeepCRM. Edhe kalendari e shfaq këtë mesazh nëse kërkon një klient përpara se të konfigurohen të dhënat e klientëve të ekipit."
     ]
   },
   "add": {

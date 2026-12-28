@@ -17,7 +17,7 @@
   "before": {
     "title": "Prima di iniziare",
     "items": [
-      "Il CRM del tuo team è DeepCRM, collegato automaticamente al tuo team. Se una pagina dice che le schede dei clienti non sono configurate, un proprietario o amministratore del team preme <strong>Verifica connessione CRM</strong>, che apre la pagina dell’app DeepCRM."
+      "Il CRM del tuo team è DeepCRM, collegato automaticamente al tuo team. Se una pagina dice che le schede dei clienti non sono configurate, un proprietario o amministratore del team preme <strong>Verifica connessione CRM</strong>, che apre la pagina dell’app DeepCRM. Anche il calendario mostra questo messaggio se cerchi un cliente prima che siano state configurate le schede dei clienti del team."
     ]
   },
   "add": {
