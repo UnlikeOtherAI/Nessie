@@ -470,6 +470,8 @@
   "hidePreview": "Masquer l’aperçu",
   "previewArchiveEntry": "Aperçu de {{title}}",
   "workbook": {
+    "progressChanged": "Ce fichier a changé. Rouvrez-le avant de modifier le lien de suivi.",
+    "progressUnlinkError": "Impossible de dissocier le suivi. Réessayez.",
     "preview": "Aperçu du classeur",
     "row": "Ligne",
     "worksheet": "Feuille",

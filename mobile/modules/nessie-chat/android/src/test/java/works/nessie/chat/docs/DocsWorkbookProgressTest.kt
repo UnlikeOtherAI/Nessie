@@ -7,6 +7,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DocsWorkbookProgressTest {
+    @Test fun aStaleFileRequiresReopeningAndUnlinkDoesNotDependOnSpreadsheetHeaders() {
+        assertEquals(DocsWorkbookProgressFailure.Changed, DocsWorkbookProgressFailure.from("HTTP_409", false))
+        assertEquals(DocsWorkbookProgressFailure.Changed, DocsWorkbookProgressFailure.from("HTTP_409", true))
+        assertEquals(DocsWorkbookProgressFailure.Unlink, DocsWorkbookProgressFailure.from("HTTP_503", true))
+        assertEquals(DocsWorkbookProgressFailure.Link, DocsWorkbookProgressFailure.from("HTTP_400", false))
+    }
+
     @Test fun aTemporaryFailureRetriesTheSameSheetAndRange() {
         val current = DocsWorkbookRange("first", 26)
         assertEquals(current, current.retry("HTTP_503"))

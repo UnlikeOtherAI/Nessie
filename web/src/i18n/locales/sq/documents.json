@@ -180,7 +180,7 @@
       "steps": [
         "Shtypni <strong>Përpuno rreshtat</strong> për të krijuar një punë në grup që punon nëpër skedar. Shihni <taskSets>punët në grup</taskSets>.",
         "Shtypni <strong>Lidh spreadsheet-in e progresit</strong> dhe zgjidhni spreadsheet-in ku agjentët tuaj regjistrojnë kërkimin e tyre. Fleta e tij e parë ka nevojë për kolonat <strong>Rreshti burimor</strong> dhe <strong>Statusi i kërkimit</strong>, dhe ka nevojë për një version të ruajtur. Ju nevojitet leje për të redaktuar skedarin. Nëse ndërroni hapësirën në ueb, zgjidhni një fletëllogaritëse në hapësirën e re para se ta lidhni.",
-        "Shtypni <strong>Rifresko progresin</strong> për të lexuar versionin më të fundit të ruajtur. Paraparja tregon statusin pranë çdo rreshti. Ecuria shfaqet vetëm në fletën e punës që keni lidhur. Në atë fletë pune, zgjidhni <strong>Lidh spreadsheet-in e progresit</strong> dhe më pas <strong>Shkëput progresin</strong>. Mund ta hiqni lidhjen edhe kur tabela nuk është e disponueshme."
+        "Shtypni <strong>Rifresko progresin</strong> për të lexuar versionin më të fundit të ruajtur. Paraparja tregon statusin pranë çdo rreshti. Ecuria shfaqet vetëm në fletën e punës që keni lidhur. Në atë fletë pune, zgjidhni <strong>Lidh spreadsheet-in e progresit</strong> dhe më pas <strong>Shkëput progresin</strong>. Mund ta hiqni lidhjen edhe kur tabela nuk është e disponueshme. Nëse skedari ka ndryshuar, hape sërish dhe kontrollo lidhjen para se të provosh përsëri."
       ],
       "items": [
         "<strong>Rreshti burimor</strong> është numri i rreshtit në skedarin origjinal Excel, duke numëruar titullin si rreshtin 1.",

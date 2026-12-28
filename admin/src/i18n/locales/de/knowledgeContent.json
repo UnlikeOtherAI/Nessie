@@ -470,6 +470,8 @@
   "hidePreview": "Vorschau schließen",
   "previewArchiveEntry": "Vorschau von {{title}}",
   "workbook": {
+    "progressChanged": "Diese Datei wurde geändert. Öffnen Sie sie erneut, bevor Sie die Verknüpfung mit dem Fortschritt ändern.",
+    "progressUnlinkError": "Die Verknüpfung mit dem Fortschritt konnte nicht aufgehoben werden. Versuchen Sie es erneut.",
     "preview": "Arbeitsmappenvorschau",
     "row": "Zeile",
     "worksheet": "Tabellenblatt",

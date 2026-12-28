@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Know when to retry a workbook progress change",
+  "changes": [
+    "If you can’t remove a progress link, you can retry from the same dialog. If the file changed, Nessie asks you to reopen it and check the current link first."
+  ]
+}

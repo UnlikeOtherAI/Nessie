@@ -180,7 +180,7 @@
       "steps": [
         "Pritisnite <strong>Obradi retke</strong> da postavite serijski posao koji prolazi kroz datoteku. Pogledajte <taskSets>serijske poslove</taskSets>.",
         "Pritisnite <strong>Poveži spreadsheet napretka</strong> i odaberite spreadsheet u kojem vaši agenti bilježe istraživanje. Njegov prvi list treba stupce <strong>Izvorni redak</strong> i <strong>Status istraživanja</strong>, a treba mu i spremljena verzija. Za uređivanje datoteke treba dopuštenje. Ako u web-aplikaciji promijenite prostor, prije povezivanja odaberite proračunsku tablicu u novom prostoru.",
-        "Pritisnite <strong>Osvježi napredak</strong> da pročitate zadnju spremljenu verziju. Pregled prikazuje status pokraj svakog retka. Napredak se prikazuje samo na radnom listu koji ste povezali. Na tom radnom listu odaberite <strong>Poveži spreadsheet napretka</strong>, a zatim <strong>Prekini vezu s napretkom</strong>. Vezu možete ukloniti čak i ako proračunska tablica nije dostupna."
+        "Pritisnite <strong>Osvježi napredak</strong> da pročitate zadnju spremljenu verziju. Pregled prikazuje status pokraj svakog retka. Napredak se prikazuje samo na radnom listu koji ste povezali. Na tom radnom listu odaberite <strong>Poveži spreadsheet napretka</strong>, a zatim <strong>Prekini vezu s napretkom</strong>. Vezu možete ukloniti čak i ako proračunska tablica nije dostupna. Ako se datoteka promijenila, ponovno je otvorite i provjerite vezu prije novog pokušaja."
       ],
       "items": [
         "<strong>Izvorni redak</strong> je broj retka u izvornoj Excel datoteci, pri čemu je zaglavlje redak 1.",

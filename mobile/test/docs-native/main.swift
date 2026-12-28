@@ -338,6 +338,13 @@ for (state, linked) in [("ready", true), ("unavailable", true), ("none", false),
   failures += 1
   print("FAIL workbook progress actions for \(state)")
 }
+if DocsWorkbookProgressFailure(status: 409, unlinking: true) != .changed
+  || DocsWorkbookProgressFailure(status: 409, unlinking: false) != .changed
+  || DocsWorkbookProgressFailure(status: 503, unlinking: true) != .unlink
+  || DocsWorkbookProgressFailure(status: 400, unlinking: false) != .link {
+  failures += 1
+  print("FAIL workbook progress failure recovery")
+}
 let worksheet = DocsWorkbookRange(sheet: "first", firstRow: 26)
 if worksheet.retry(status: 503) != worksheet || worksheet.retry(status: nil) != worksheet
   || worksheet.retry(status: 400) != DocsWorkbookRange() || worksheet.retry(status: 413) != DocsWorkbookRange()
