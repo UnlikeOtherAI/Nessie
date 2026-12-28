@@ -27,7 +27,7 @@
       "U <strong>Projektima</strong> odaberite <strong>Novi projekt</strong>.",
       "Dajte mu <strong>Naziv</strong>.",
       "Odaberite njegovu <strong>Vidljivost</strong>: <strong>Javno</strong> ili <strong>Zaštićeno</strong>. Ovo možete promijeniti kasnije.",
-      "Odaberite <strong>Stvori projekt</strong>."
+      "Odaberite <strong>Stvori projekt</strong>. Polja su zaključana tijekom spremanja. Ako spremanje ne uspije, možete izmijeniti unesene podatke i pokušati ponovno."
     ],
     "after": [
       "Novi projekt ima jednu ploču, <strong>Glavna ploča</strong>, sa stupcima Za napraviti, U tijeku, Pregled i Gotovo te vrstama zadataka Bug, Feature i Epic. Preimenujte ili promijenite bilo koju od njih; pogledajte <boards>Ploče i zadatke</boards>."

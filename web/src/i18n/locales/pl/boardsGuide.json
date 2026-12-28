@@ -33,7 +33,7 @@
       "Na liście Projektów wybierz <strong>+</strong> obok <strong>Tablic</strong>. Możesz też użyć <strong>Konfiguruj</strong> → <strong>Nowa tablica…</strong> na dowolnej tablicy albo <strong>Nowa tablica</strong> w <strong>Ustawienia</strong> → <strong>Tablice</strong> projektu.",
       "Nadaj jej <strong>Nazwę</strong> i, jeśli chcesz, ikonę. Ikona określa, jak tablica wygląda na liście Projektów.",
       "W sekcji <strong>Kolumny</strong> zacznij od domyślnych kolumn albo skopiuj kolumny innej aktywnej tablicy w tym projekcie.",
-      "Wybierz <strong>Utwórz tablicę</strong>. Nowa tablica się otworzy."
+      "Wybierz <strong>Utwórz tablicę</strong>. Nowa tablica się otworzy. Podczas zapisywania pola są zablokowane. Jeśli zapis się nie powiedzie, możesz zmienić wprowadzone dane i spróbować ponownie."
     ]
   },
   "boardSettings": {

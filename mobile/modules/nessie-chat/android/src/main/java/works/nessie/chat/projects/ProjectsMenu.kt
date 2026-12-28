@@ -281,14 +281,15 @@ internal fun ProjectsMenuPage(session: PageSession) {
         message = session.proj("shell.projects.archiveBody"),
     )
 
+    val creatingProject = actions.busy == "create-project"
     NessieSheet(
         title = session.proj("createDialog.title"),
         isPresented = showCreate,
-        onClose = { showCreate = false },
+        onClose = { if (!creatingProject) showCreate = false },
         confirm = NessieSheetAction(
             title = session.proj("createDialog.create"),
             enabled = newName.trim().isNotEmpty() && actions.busy == null,
-            isLoading = actions.busy == "create-project",
+            isLoading = creatingProject,
         ) {
             val trimmed = newName.trim()
             if (trimmed.isEmpty()) {
@@ -318,6 +319,7 @@ internal fun ProjectsMenuPage(session: PageSession) {
                     newName,
                     { newName = it; createError = null },
                     session.proj("createDialog.namePlaceholder"),
+                    enabled = !creatingProject,
                 )
             }
         }
@@ -326,7 +328,7 @@ internal fun ProjectsMenuPage(session: PageSession) {
                 NessieSegmentedControl(
                     session.proj("createDialog.visibility"),
                     newVisibility,
-                    { newVisibility = it },
+                    { if (!creatingProject) newVisibility = it },
                     listOf(
                         NessieOption("public", session.proj("createDialog.public")),
                         NessieOption("protected", session.proj("createDialog.protected")),

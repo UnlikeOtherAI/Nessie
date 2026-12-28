@@ -27,7 +27,7 @@
       "Te <strong>Projektet</strong>, zgjidhni <strong>Projekt i ri</strong>.",
       "Jepini një <strong>Emër</strong>.",
       "Zgjidhni <strong>Dukshmërinë</strong>: <strong>Publik</strong> ose <strong>E mbrojtur</strong>. Këtë mund ta ndryshoni më vonë.",
-      "Zgjidhni <strong>Krijo projektin</strong>."
+      "Zgjidhni <strong>Krijo projektin</strong>. Fushat janë të kyçura gjatë ruajtjes. Nëse ruajtja dështon, mund t’i ndryshoni të dhënat që futët dhe të provoni përsëri."
     ],
     "after": [
       "Projekti i ri ka një tabelë, <strong>Tabela kryesore</strong>, me kolonat Për t’u bërë, Në punë, Shqyrtim dhe E kryer, dhe llojet e biletave Gabim, Veçori dhe Epikë. Riemërtojini ose ndryshoni çdo njërën; shihni <boards>Tabelat dhe biletat</boards>."

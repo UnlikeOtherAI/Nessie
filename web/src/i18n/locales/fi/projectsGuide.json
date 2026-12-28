@@ -27,7 +27,7 @@
       "Valitse <strong>Projektit</strong>-kohdasta <strong>Uusi projekti</strong>.",
       "Anna sille <strong>Nimi</strong>.",
       "Valitse sen <strong>Näkyvyys</strong>: <strong>Julkinen</strong> tai <strong>Suojattu</strong>. Voit muuttaa tätä myöhemmin.",
-      "Valitse <strong>Luo projekti</strong>."
+      "Valitse <strong>Luo projekti</strong>. Kentät ovat lukittuina tallennuksen ajan. Jos tallennus epäonnistuu, voit muokata syöttämiäsi tietoja ja yrittää uudelleen."
     ],
     "after": [
       "Uudessa projektissa on yksi taulu, <strong>Päätaulu</strong>, sarakkeineen Tehtävänä, Työn alla, Tarkistus ja Valmis sekä tikettityypeineen Bug, Feature ja Epic. Nimeä minkä tahansa uudelleen tai muuta niitä; katso <boards>Taulut ja tiketit</boards>."

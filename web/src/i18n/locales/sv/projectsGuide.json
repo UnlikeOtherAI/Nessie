@@ -27,7 +27,7 @@
       "Under <strong>Projekt</strong> väljer du <strong>Nytt projekt</strong>.",
       "Ge det ett <strong>Namn</strong>.",
       "Välj dess <strong>Synlighet</strong>: <strong>Offentligt</strong> eller <strong>Skyddat</strong>. Du kan ändra det senare.",
-      "Välj <strong>Skapa projekt</strong>."
+      "Välj <strong>Skapa projekt</strong>. Fälten är låsta medan Nessie sparar. Om det inte går att spara kan du ändra det du har angett och försöka igen."
     ],
     "after": [
       "Det nya projektet har en tavla, <strong>Huvudtavla</strong>, med kolumnerna Att göra, Pågår, Granskning och Klar, och ärendetyperna Bugg, Funktion och Epic. Byt namn på eller ändra någon av dem; se <boards>Tavlor och ärenden</boards>."

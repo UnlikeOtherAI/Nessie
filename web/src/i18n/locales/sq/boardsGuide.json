@@ -33,7 +33,7 @@
       "Te lista e Projekteve, zgjidhni <strong>+</strong> pranë <strong>Tabelat</strong>. Mund të përdorni edhe <strong>Konfiguro</strong> → <strong>Tabelë e re…</strong> në çdo tabelë, ose <strong>Tabelë e re</strong> te <strong>Cilësimet</strong> → <strong>Tabelat</strong> e projektit.",
       "Jepini një <strong>Emër</strong> dhe, nëse dëshironi, një ikonë. Ikona është mënyra si shfaqet tabela në listën e Projekteve.",
       "Te <strong>Kolonat</strong>, filloni me kolonat parazgjedhje ose kopjoni kolonat e një tabele tjetër aktive në këtë projekt.",
-      "Zgjidhni <strong>Krijo tabelën</strong>. Tabela e re hapet."
+      "Zgjidhni <strong>Krijo tabelën</strong>. Tabela e re hapet. Fushat janë të kyçura gjatë ruajtjes. Nëse ruajtja dështon, mund t’i ndryshoni të dhënat që futët dhe të provoni përsëri."
     ]
   },
   "boardSettings": {

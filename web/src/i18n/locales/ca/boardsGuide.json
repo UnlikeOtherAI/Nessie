@@ -33,7 +33,7 @@
       "A la llista de Projectes, tria <strong>+</strong> al costat de <strong>Taulers</strong>. També pots fer servir <strong>Configura</strong> → <strong>Tauler nou…</strong> en qualsevol tauler, o <strong>Tauler nou</strong> a <strong>Configuració</strong> → <strong>Taulers</strong> del projecte.",
       "Posa-li un <strong>Nom</strong> i, si vols, una icona. La icona és com apareix el tauler a la llista de Projectes.",
       "A <strong>Columnes</strong>, comença amb les columnes per defecte o copia les columnes d'un altre tauler actiu del mateix projecte.",
-      "Tria <strong>Crea el tauler</strong>. S'obre el tauler nou."
+      "Tria <strong>Crea el tauler</strong>. S'obre el tauler nou. Els camps es bloquegen mentre es desen les dades. Si no es poden desar, pots modificar les dades introduïdes i tornar-ho a provar."
     ]
   },
   "boardSettings": {

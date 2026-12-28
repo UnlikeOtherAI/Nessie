@@ -50,6 +50,10 @@ const projects = [
   project(otherId, 'Research', '🔍', false, null),
 ]
 const writes: string[] = []
+const creates: unknown[] = []
+let releaseCreate: (() => void) | undefined
+const newProjectId = '70000000-0000-4000-8000-000000000003'
+const newBoardId = '75000000-0000-4000-8000-000000000002'
 let failedRefreshes = 0
 const spaceId = '72000000-0000-4000-8000-000000000001'
 const pageId = '73000000-0000-4000-8000-000000000001'
@@ -63,6 +67,7 @@ const board = { id: boardId, projectId, name: 'Launch board', systemNameKey: nul
   isDefault: true, position: 0, style: 'kanban', filter: { sources: 'all' },
   columns: [{ id: columnId, boardId, name: 'To do', iconEmoji: null, systemNameKey: null,
     category: 'todo', position: 0, stateBindings: [] }] }
+const boards = [board]
 const task = () => ({ id: taskId, organizationId, projectId, boardId, iterationId: null,
   storyPoints: null, fieldValues: {}, externalLink: null, agentId: null, parentTaskId: null, type: null,
   runId: null, status: 'inbox', priority: 'medium', dueDate: null, archivedAt: null,
@@ -107,6 +112,9 @@ const get = async (path: string) => {
     return structuredClone(projects)
   }
   if (route === '/api/v1/identity/teams') return [team]
+  if (route === `/api/v1/tasks/projects/${newProjectId}`) {
+    return { access: 'full', project: projects.find((row) => row.id === newProjectId) }
+  }
   if (route === `/api/v1/tasks/projects/${projectId}/members`) return params.has('reader') ? [] : [{
     userId, displayName: me.user.displayName, email: me.user.email, role: 'member', guest: false,
   }]
@@ -120,8 +128,9 @@ const get = async (path: string) => {
     if (params.get('boards') === 'retry' && boardReads === 1) {
       throw new ApiClientError('Board list unavailable', 'UNAVAILABLE', 503)
     }
-    return [board]
+    return structuredClone(boards)
   }
+  if (route === `/api/v1/tasks/projects/${projectId}/boards/${newBoardId}/tasks`) return { tasks: [], truncated: false, epics: [] }
   if (route === `/api/v1/tasks/projects/${projectId}/boards/${boardId}/tasks`) return { tasks: [task()], truncated: false, epics: [] }
   if (route === `/api/v1/tasks/${taskId}`) return task()
   if (route === `/api/v1/tasks/${taskId}/dependencies`) {
@@ -164,10 +173,26 @@ const get = async (path: string) => {
 const client = {
   get,
   getPage: async (path: string) => ({ data: await get(path), meta: { total: 1, hasMore: false } }),
-  post: async (path: string) => {
+  post: async (path: string, body: { name: string; visibility?: 'protected' | 'public' }) => {
     if (path === '/api/v1/messaging/alerts/clear') return { count: 0 }
     if (path === `/api/v1/knowledge/projects/${projectId}/documents`) return space()
     writes.push(path)
+    if (params.has('create') && (path === '/api/v1/tasks/projects' || path === `/api/v1/tasks/projects/${projectId}/boards`)) {
+      creates.push(structuredClone(body))
+      if (creates.length === 1) {
+        if (params.has('hold')) await new Promise<void>((resolve) => { releaseCreate = resolve })
+        throw new ApiClientError('Creation unavailable', 'UNAVAILABLE', 503)
+      }
+      if (path === '/api/v1/tasks/projects') {
+        const created = { ...project(newProjectId, body.name, '📂', true, null), visibility: body.visibility ?? 'public' }
+        projects.push(created)
+        return created
+      }
+      const created = { ...board, id: newBoardId, name: body.name, isDefault: false, position: 1,
+        columns: board.columns.map((column) => ({ ...column, boardId: newBoardId, id: '76000000-0000-4000-8000-000000000002' })) }
+      boards.push(created)
+      return created
+    }
     if (refuse) { refuse = false; throw new Error('Fixture archive refusal') }
     const target = projects.find(({ id }) => path === `/api/v1/tasks/projects/${id}/archive`
       || path === `/api/v1/tasks/projects/${id}/restore`)
@@ -180,6 +205,7 @@ const client = {
 Object.assign(window, { __projectArchivesFixture: {
   writes, projects, refuseNext: () => { refuse = true }, get failedRefreshes() { return failedRefreshes },
   get boardReads() { return boardReads },
+  creates, releaseCreate: () => releaseCreate?.(),
 } })
 activateTeamContent({ apiOrigin: location.origin, userId, organizationId, teamId })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
@@ -198,7 +224,7 @@ const Surface = () => {
   const work = current.pathname.includes('/board')
   const metrics = current.pathname.includes(`/dashboards/${dashboardId}`)
   const content = documents || work || metrics
-  return <main className="flex h-screen bg-[var(--sb)]" data-search={current.search}>
+  return <main className="flex h-screen bg-[var(--sb)]" data-path={current.pathname} data-search={current.search}>
     {!content || layout !== 'single' ? <aside className="h-full w-[280px] shrink-0">
       <ProjectsSidebarNav onToggleStar={() => undefined}
       pathname={current.pathname} starredCollapsed={false} starredProjectIds={new Set()}

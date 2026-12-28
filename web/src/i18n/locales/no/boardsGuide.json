@@ -33,7 +33,7 @@
       "I listen over prosjekter velger du <strong>+</strong> ved siden av <strong>Tavler</strong>. Du kan også bruke <strong>Konfigurer</strong> → <strong>Ny tavle…</strong> på en hvilken som helst tavle, eller <strong>Ny tavle</strong> under prosjektets <strong>Innstillinger</strong> → <strong>Tavler</strong>.",
       "Gi den et <strong>Navn</strong> og, hvis du vil, et ikon. Ikonet er slik tavlen vises i listen over prosjekter.",
       "Under <strong>Kolonner</strong> starter du med standardkolonnene, eller kopierer kolonnene fra en annen aktiv tavle i dette prosjektet.",
-      "Velg <strong>Opprett tavle</strong>. Den nye tavlen åpnes."
+      "Velg <strong>Opprett tavle</strong>. Den nye tavlen åpnes. Feltene er låst mens Nessie lagrer. Hvis lagringen mislykkes, kan du endre det du har skrevet inn, og prøve igjen."
     ]
   },
   "boardSettings": {

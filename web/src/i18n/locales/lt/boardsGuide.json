@@ -33,7 +33,7 @@
       "Projektų sąraše šalia <strong>Lentos</strong> pasirinkite <strong>+</strong>. Taip pat galite naudoti <strong>Konfigūruoti</strong> → <strong>Nauja lenta…</strong> bet kurioje lentoje arba <strong>Nauja lenta</strong> projekto <strong>Nustatymai</strong> → <strong>Lentos</strong> skiltyje.",
       "Suteikite <strong>Pavadinimą</strong> ir, jei norite, piktogramą. Piktograma rodo, kaip lenta atrodo projektų sąraše.",
       "Skiltyje <strong>Stulpeliai</strong> pradėkite nuo numatytųjų stulpelių arba nukopijuokite kitos aktyvios šio projekto lentos stulpelius.",
-      "Pasirinkite <strong>Sukurti lentą</strong>. Atsidaro nauja lenta."
+      "Pasirinkite <strong>Sukurti lentą</strong>. Atsidaro nauja lenta. Įrašant duomenis laukai užrakinami. Jei įrašyti nepavyksta, galite pakeisti įvestus duomenis ir bandyti dar kartą."
     ]
   },
   "boardSettings": {

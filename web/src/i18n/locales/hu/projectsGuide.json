@@ -27,7 +27,7 @@
       "A <strong>Projektek</strong> részben válassza az <strong>Új projekt</strong> lehetőséget.",
       "Adjon neki <strong>Nevet</strong>.",
       "Válassza ki a <strong>Láthatóságát</strong>: <strong>Nyilvános</strong> vagy <strong>Védett</strong>. Ezt később is megváltoztathatja.",
-      "Válassza a <strong>Projekt létrehozása</strong> lehetőséget."
+      "Válassza a <strong>Projekt létrehozása</strong> lehetőséget. Mentés közben a mezők zárolva vannak. Ha a mentés sikertelen, módosíthatja a megadott adatokat, és újra próbálkozhat."
     ],
     "after": [
       "Az új projektnek egy táblája van, a <strong>Fő tábla</strong>, a Teendő, Folyamatban, Ellenőrzés és Kész oszlopokkal, valamint a Hiba, Funkció és Epic jegytípusokkal. Ezek bármelyikét átnevezheti vagy megváltoztathatja; lásd: <boards>Táblák és jegyek</boards>."

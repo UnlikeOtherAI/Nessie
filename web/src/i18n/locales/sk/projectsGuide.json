@@ -27,7 +27,7 @@
       "V <strong>Projektoch</strong> vyberte <strong>Nový projekt</strong>.",
       "Dajte mu <strong>Názov</strong>.",
       "Vyberte jeho <strong>Viditeľnosť</strong>: <strong>Verejný</strong> alebo <strong>Chránený</strong>. Môžete to zmeniť neskôr.",
-      "Vyberte <strong>Vytvoriť projekt</strong>."
+      "Vyberte <strong>Vytvoriť projekt</strong>. Počas ukladania sú polia uzamknuté. Ak sa uloženie nepodarí, môžete zadané údaje upraviť a skúsiť to znova."
     ],
     "after": [
       "Nový projekt má jednu nástenku, <strong>Hlavnú nástenku</strong>, so stĺpcami Treba urobiť, Prebieha, Kontrola a Hotovo a typmi tiketov Chyba, Funkcia a Epik. Premenujte ktorýkoľvek z nich alebo ho zmeňte; pozri <boards>Nástenky a tikety</boards>."

@@ -27,7 +27,7 @@
       "Kies in <strong>Projecten</strong> de optie <strong>Nieuw project</strong>.",
       "Geef het een <strong>Naam</strong>.",
       "Kies de <strong>Zichtbaarheid</strong>: <strong>Openbaar</strong> of <strong>Beschermd</strong>. Dit kun je later wijzigen.",
-      "Kies <strong>Project aanmaken</strong>."
+      "Kies <strong>Project aanmaken</strong>. Tijdens het opslaan zijn de velden vergrendeld. Als het opslaan mislukt, kun je je invoer aanpassen en het opnieuw proberen."
     ],
     "after": [
       "Het nieuwe project heeft één bord, <strong>Hoofdbord</strong>, met de kolommen Te doen, Bezig, Controleren en Klaar, en de tickettypen Bug, Feature en Epic. Hernoem of wijzig ze naar wens; zie <boards>Borden en tickets</boards>."

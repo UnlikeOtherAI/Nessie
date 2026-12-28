@@ -27,7 +27,7 @@
       "Jaotises <strong>Projektid</strong> vali <strong>Uus projekt</strong>.",
       "Anna sellele <strong>Nimi</strong>.",
       "Vali selle <strong>Nähtavus</strong>: <strong>Avalik</strong> või <strong>Kaitstud</strong>. Seda saab hiljem muuta.",
-      "Vali <strong>Loo projekt</strong>."
+      "Vali <strong>Loo projekt</strong>. Salvestamise ajal on väljad lukus. Kui salvestamine nurjub, saad sisestatud andmeid muuta ja uuesti proovida."
     ],
     "after": [
       "Uuel projektil on üks tahvel, <strong>Põhitahvel</strong>, veergudega Teha, Töös, Ülevaatus ja Valmis ning pileti tüüpidega Bug, Feature ja Epic. Nimeta neid ümber või muuda mõnda neist; vaata <boards>Tahvlid ja piletid</boards>."

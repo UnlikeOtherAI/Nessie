@@ -27,7 +27,7 @@
       "W <strong>Projektach</strong> wybierz <strong>Nowy projekt</strong>.",
       "Nadaj mu <strong>Nazwę</strong>.",
       "Wybierz jego <strong>Widoczność</strong>: <strong>Publiczny</strong> albo <strong>Chroniony</strong>. Możesz to zmienić później.",
-      "Wybierz <strong>Utwórz projekt</strong>."
+      "Wybierz <strong>Utwórz projekt</strong>. Podczas zapisywania pola są zablokowane. Jeśli zapis się nie powiedzie, możesz zmienić wprowadzone dane i spróbować ponownie."
     ],
     "after": [
       "Nowy projekt ma jedną tablicę, <strong>Główną tablicę</strong>, z kolumnami Do zrobienia, W toku, Przegląd i Gotowe oraz typami zgłoszeń Błąd, Funkcja i Epik. Zmień nazwę dowolnej z nich albo je zmień; zobacz <boards>Tablice i zgłoszenia</boards>."

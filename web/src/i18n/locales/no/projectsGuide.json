@@ -27,7 +27,7 @@
       "Under <strong>Prosjekter</strong> velger du <strong>Nytt prosjekt</strong>.",
       "Gi det et <strong>Navn</strong>.",
       "Velg <strong>Synlighet</strong>: <strong>Offentlig</strong> eller <strong>Beskyttet</strong>. Du kan endre dette senere.",
-      "Velg <strong>Opprett prosjekt</strong>."
+      "Velg <strong>Opprett prosjekt</strong>. Feltene er låst mens Nessie lagrer. Hvis lagringen mislykkes, kan du endre det du har skrevet inn, og prøve igjen."
     ],
     "after": [
       "Det nye prosjektet har én tavle, <strong>Hovedtavle</strong>, med kolonnene Å gjøre, Pågår, Gjennomgang og Ferdig, og sakstypene Feil, Funksjon og Epic. Gi nytt navn til eller endre hvilken som helst av dem; se <boards>Tavler og saker</boards>."
