@@ -169,7 +169,10 @@ struct DevT3Bubble: View {
       VStack(alignment: user ? .trailing : .leading, spacing: NessieSpace.s0) {
         if !heading.isEmpty { Text(heading).nessieText(.captionStrong, .ink) }
         if user {
-          NessieBubble(isMine: true) { Text(text).nessieText(.body).textSelection(.enabled) }
+          NessieBubble(isMine: true) {
+            Text(text).nessieText(.body).textSelection(.enabled)
+              .frame(maxWidth: .infinity, alignment: .leading)
+          }
         } else { ChatMarkdown(text: text) }
         HStack(spacing: NessieSpace.s4) {
           let caption = devDetails(DevTime.clock(when), note)

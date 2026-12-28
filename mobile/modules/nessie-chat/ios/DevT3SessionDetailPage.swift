@@ -136,13 +136,16 @@ struct DevT3SessionDetailPage: View {
     .onDisappear { draft.flush() }
   }
 
-  /// Said only when the session is off the working shelves, as on the web.
   private var standing: String {
     if session["archived"].yes || session["section"].text == "archived" { return devText("t3Organize.archived") }
     if (DevTime.date(session["snoozedUntil"].text) ?? .distantPast) > Date() {
       return devText("t3Session.shelves.snoozed")
     }
-    return session["settled"].yes || !session["settledAt"].text.isEmpty ? devText("t3Organize.settled") : ""
+    if session["settled"].yes || !session["settledAt"].text.isEmpty { return devText("t3Organize.settled") }
+    guard currentRead else { return "" }
+    let status = session["status"].text
+    let phase = status.isEmpty && session["running"].yes ? "working" : status
+    return devT3Status(phase, startedAt: session["workingStartedAt"].text)
   }
 
   /// What an empty conversation says: why the computer cannot be read, else what may be done here.
@@ -166,7 +169,7 @@ struct DevT3SessionDetailPage: View {
 
   private var menu: some View {
     HStack(spacing: NessieSpace.s0) {
-      Text(devDetails(session["projectTitle"].text, detail["machineLabel"].text, standing))
+      Text(devDetails(standing, session["projectTitle"].text, detail["machineLabel"].text))
         .nessieText(.footnote, .inkMuted).lineLimit(2)
         .frame(maxWidth: .infinity, alignment: .leading)
       Group {
@@ -249,10 +252,11 @@ struct DevT3SessionDetailPage: View {
       }
       if draft.devDispatch != nil {
         NessieButton(devText("newSession.retry"), size: .compact) { send() }.disabled(!sendable)
-      } else if stop != nil && !text.isEmpty && detail["bridgeReady"].yes {
-        NessieButton(devText("t3Session.queue"), size: .compact) { send(queue: true) }
-          .disabled(!sendable).frame(maxWidth: .infinity, alignment: .trailing)
       }
+      let canQueue = stop != nil && !text.isEmpty && detail["bridgeReady"].yes && draft.devDispatch == nil
+      let queue = canQueue ? NessieBarAction(.clock, label: devText("t3Session.queue"), disabled: !sendable) {
+        send(queue: true)
+      } : nil
       HStack(alignment: .bottom, spacing: NessieSpace.s8) {
         HStack(alignment: .bottom, spacing: NessieSpace.s0) {
           if draft.devDispatch == nil, let selected = current {
@@ -263,7 +267,7 @@ struct DevT3SessionDetailPage: View {
           }
           NessieComposer(text: Binding(get: { draft.text }, set: { if !busy { draft.text = $0 } }),
                          placeholder: placeholder, isBusy: busy,
-                         canSend: sendable && draft.devDispatch == nil, onSend: { send() })
+                         canSend: sendable && draft.devDispatch == nil, leading: queue, onSend: { send() })
         }
         .background(palette.surfaceRaised, in: .rect(cornerRadius: NessieRadius.xxl))
         if let stop {
