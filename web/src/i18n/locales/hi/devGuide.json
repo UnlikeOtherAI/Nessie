@@ -108,7 +108,7 @@
   },
   "availability": {
     "title": "तय करें कि मशीन कब और कितना काम करे",
-    "intro": "<strong>Machines</strong> से मशीन खोलें और <strong>Availability</strong> टैब चुनें। बदलाव करते ही सहेजे जाते हैं। अगर वेब पर सेटिंग लोड नहीं होतीं, तो उसी टैब में <strong>फिर से कोशिश करें</strong> चुनें।",
+    "intro": "<strong>Machines</strong> से मशीन खोलें और <strong>Availability</strong> टैब चुनें। बदलाव करते ही सहेजे जाते हैं। अगर वेब पर सेटिंग लोड नहीं होतीं, तो उसी टैब में <strong>फिर से कोशिश करें</strong> चुनें। समय अधूरा होने पर भी आप बाकी सेटिंग सहेज सकते हैं। अगर आप इस दौरान सेशन या बिल्ड बंद करते हैं, तो पिछला सहेजा गया शेड्यूल बना रहता है। सिर्फ़ पढ़ने के मोड में सहेजी गई सेटिंग दिखती हैं।",
     "steps": [
       "<strong>What this machine is</strong> (यह मशीन क्या है) में <strong>A personal computer</strong> (निजी कंप्यूटर: मालिक का काम पहले) या <strong>A team machine</strong> (टीम की मशीन: टीम के काम के लिए; टिकट पहले यहाँ आते हैं) चुनें।",
       "<strong>Coding sessions</strong> में <strong>Agents may work on tickets here</strong> (एजेंट यहाँ टिकटों पर काम कर सकते हैं) टिकट का काम चालू या बंद करता है।",

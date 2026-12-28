@@ -43,6 +43,7 @@ struct DevMachinePage: View {
           if pauseFailed { Section { DevNote(text: devText("pauseAll.failed"), tone: .danger) } }
           DevMachineLeases(api: api, leases: $leases)
           DevMachineAvailability(api: api, machine: machine) { revision += 1 }
+            .id(machine.id + ":" + String(machine["viewer"]["canManage"].yes))
         } else {
           Section { Text(devText("monitor.notFound")) }
         }
@@ -142,22 +143,22 @@ struct DevMachineAvailability: View {
   let machine: ChatValue
   let reload: () -> Void
   /// What the person has set and the server has not confirmed yet.
-  @State private var draft: DevSettings?
+  @State private var draft = DevSettingsDraft()
   /// The server's answer to the last save, shown until the next read carries it.
   @State private var confirmed: DevSettings?
   @State private var saving: Task<Void, Never>?
   @State private var failed = false
 
-  private var settings: DevSettings { draft ?? confirmed ?? DevSettings(machine["settings"]) }
+  private var saved: DevSettings { confirmed ?? DevSettings(machine["settings"]) }
   private var disabled: Bool { !machine["viewer"]["canManage"].yes }
   private var path: String { "/api/v1/executors/" + ClientsLink.segment(machine.id) + "/dev-settings" }
 
   var body: some View {
-    let settings = settings
+    let settings = draft.applying(to: saved)
     if disabled { Section { DevNote(text: devText("availability.readOnly")) } }
     Section {
       ForEach(["personal", "team"], id: \.self) { kind in
-        Button { apply({ $0.kind = kind }, ["kind": kind]) } label: {
+        Button { apply(\.kind, kind, ["kind": kind]) } label: {
           HStack(alignment: .top, spacing: 12) {
             Image(systemName: settings.kind == kind ? "largecircle.fill.circle" : "circle")
               .foregroundStyle(settings.kind == kind ? palette.link : palette.textMuted).accessibilityHidden(true)
@@ -177,13 +178,13 @@ struct DevMachineAvailability: View {
     } footer: {
       Text(devText("availability.kind.description"))
     }
-    DevUseFields(use: "sessions", value: settings.sessions, disabled: disabled) { next in
-      apply({ $0.sessions = next }, ["sessions": next.json])
+    DevUseFields(use: "sessions", value: settings.sessions, saved: saved.sessions, disabled: disabled) { next in
+      apply(\.sessions, next, next.valid ? ["sessions": next.json] : nil)
     }
     Section {
       Stepper(value: Binding(
         get: { settings.maxSessions },
-        set: { next in apply({ $0.maxSessions = next }, ["maxSessions": next]) }
+        set: { next in apply(\.maxSessions, next, ["maxSessions": next]) }
       ), in: 1...DevSettings.maxSessionsLimit) {
         LabeledContent(devText("availability.limit.label"), value: String(settings.maxSessions))
       }
@@ -191,7 +192,7 @@ struct DevMachineAvailability: View {
       if settings.kind == "personal" {
         Toggle(isOn: Binding(
           get: { settings.lendToTeam },
-          set: { next in apply({ $0.lendToTeam = next }, ["lendToTeam": next]) }
+          set: { next in apply(\.lendToTeam, next, ["lendToTeam": next]) }
         )) {
           VStack(alignment: .leading, spacing: 2) {
             Text(devText("availability.lend.label"))
@@ -207,10 +208,10 @@ struct DevMachineAvailability: View {
     } footer: {
       Text(devText("availability.limit.description"))
     }
-    DevUseFields(use: "builds", value: settings.builds, disabled: disabled) { next in
-      apply({ $0.builds = next }, ["builds": next.json])
+    DevUseFields(use: "builds", value: settings.builds, saved: saved.builds, disabled: disabled) { next in
+      apply(\.builds, next, next.valid ? ["builds": next.json] : nil)
     }
-    if draft.map({ !$0.valid }) == true { Section { DevNote(text: devText("availability.invalid")) } }
+    if !settings.valid { Section { DevNote(text: devText("availability.invalid")) } }
     if failed { Section { DevNote(text: devText("availability.saveError"), tone: .danger) } }
     // Once a read carries what was saved, the read is the truth again.
     EmptyView().onChange(of: machine["settings"]) { _, _ in confirmed = nil }
@@ -218,11 +219,13 @@ struct DevMachineAvailability: View {
 
   /// Show the change at once, and send it when it is something the server takes.
   /// Saves go one after another, so two quick changes land in the order they were made.
-  private func apply(_ change: (inout DevSettings) -> Void, _ body: [String: Any]) {
-    var next = settings
-    change(&next)
-    draft = next
-    guard next.valid else { return }
+  private func apply<Value>(
+    _ field: WritableKeyPath<DevSettingsDraft, DevSettingsDraft.Edit<Value>?>,
+    _ value: Value, _ body: [String: Any]?
+  ) {
+    let edit = DevSettingsDraft.Edit(value: value)
+    draft[keyPath: field] = edit
+    guard let body else { return }
     failed = false
     let previous = saving
     saving = Task { @MainActor in
@@ -231,10 +234,13 @@ struct DevMachineAvailability: View {
         let saved = try await api.get(path, "PUT", body)
         guard api.isActive else { return }
         confirmed = DevSettings(saved)
-        if draft == next { draft = nil }
+        draft.settle(field, edit)
         reload()
       } catch {
-        if api.isActive { failed = true }
+        if api.isActive {
+          draft.settle(field, edit)
+          failed = true
+        }
       }
     }
   }
@@ -244,6 +250,7 @@ struct DevMachineAvailability: View {
 private struct DevUseFields: View {
   let use: String
   let value: DevUseSetting
+  let saved: DevUseSetting
   let disabled: Bool
   let change: (DevUseSetting) -> Void
 
@@ -251,11 +258,7 @@ private struct DevUseFields: View {
     Section {
       Toggle(devText("availability." + use + ".switch"), isOn: Binding(
         get: { value.enabled },
-        set: { enabled in
-          var next = value
-          next.enabled = enabled
-          change(next)
-        }
+        set: { enabled in change(value.switching(to: enabled, saved: saved)) }
       ))
       .disabled(disabled)
       if value.enabled {

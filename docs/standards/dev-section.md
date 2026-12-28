@@ -117,7 +117,7 @@ and **Start** sends a corrected request with a fresh id.
 - `lendToTeam`: personal takes team tickets only when on (owner unaffected).
 - `viewer.canManage` (`machineViewer`, `packages/executor-manage/src/dev-machines.ts`): owner, computer Admin, or team admin (team machine).
 
-On the web, Availability validates each setting independently. Keep an incomplete schedule or session limit in its field. Other controls still save through `useAutosave`. A refused change reverts and offers Retry. The `dev-work` journey holds and refuses synthetic writes at both widths.
+Availability validates each setting independently. Keep incomplete hours in their own field while other settings save. Turning off sessions or builds with incomplete hours preserves the last saved schedule. When the machine changes or the viewer loses edit access, show the saved settings and discard local drafts. On the web, `useAutosave` also allows other controls to save while the session limit is invalid. A refused change reverts and offers Retry.
 
 ### Admission (`evaluateDevAdmission`, `packages/executor-manage/src/dev-admission.ts`)
 

@@ -108,7 +108,7 @@
   },
   "availability": {
     "title": "Issettja meta taħdem magna u kemm",
-    "intro": "Iftaħ il-magna minn <strong>Magni</strong> u agħżel it-tab <strong>Disponibbiltà</strong>. Il-bidliet jiġu salvati hekk kif tagħmilhom. Jekk is-settings ma jitgħabbewx fuq il-web, agħżel <strong>Erġa’ pprova</strong> fl-istess tab.",
+    "intro": "Iftaħ il-magna minn <strong>Magni</strong> u agħżel it-tab <strong>Disponibbiltà</strong>. Il-bidliet jiġu salvati hekk kif tagħmilhom. Jekk is-settings ma jitgħabbewx fuq il-web, agħżel <strong>Erġa’ pprova</strong> fl-istess tab. Tista’ tissejvja settings oħra waqt li tkun għadek iddaħħal il-ħinijiet. Jekk titfi s-sessjonijiet jew il-builds dak il-ħin, tibqa’ l-aħħar skeda li ssejvjajt. Fil-modalità tal-qari biss tara s-settings issejvjati.",
     "steps": [
       "Taħt <strong>X’inhi din il-magna</strong>, agħżel <strong>Kompjuter personali</strong> (ix-xogħol ta’ sidu jiġi l-ewwel) jew <strong>Magna tat-tim</strong> (miżmuma għax-xogħol tat-tim; il-biljetti jmorru hawn l-ewwel).",
       "Taħt <strong>Sessjonijiet ta’ kodifikazzjoni</strong>, <strong>L-aġenti jistgħu jaħdmu fuq biljetti hawn</strong> jixgħel jew jitfi x-xogħol fuq il-biljetti.",

@@ -28,8 +28,13 @@ the T3 transport is simulated in the database tests.
   refuses the first read and `machines=missing` omits the machine from a
   successful read. Neither should show Monitor. With `machines=stale`, enable
   builds once. The refresh fails, Retry returns a read-only machine and the
-  saved switch stays on. Check there was only one write. The runner also
-  holds and refuses writes while the session limit or hours are incomplete. With no computer,
+  saved switch stays on. Check there was only one write. With `machines=readonly`,
+  enter 65 sessions and a Monday end of 07:00, then enable builds. The next
+  read succeeds with read-only access. The limit and end return to 2 and 18:00,
+  builds stay enabled and only the builds change was sent. Without that flag,
+  enter the same end, switch sessions off and back on, and check both writes
+  retain the saved Prague schedule. The runner also holds and refuses writes
+  while the session limit or hours are incomplete. With no computer,
   switch from the setup prompt to Done, back to In progress and to Done
   again. Check both an empty history (`state=empty`) and completed tickets
   after the last computer was disconnected (`state=history`). On Done, open
@@ -82,6 +87,15 @@ the T3 transport is simulated in the database tests.
   folder in the request and the assistant message, then revoke the offer with
   a 404. The dialog must close. In the refusal case, changing the folder
   must leave the explanation about the folder the original request used.
+- On iOS and Android with `DEV_NATIVE_FIXTURE=1`, open Studio Mac → Availability.
+  Set Monday's end to 07:00, enable builds and check the fixture's
+  `GET /__dev-fixture`. Only builds should change. Confirm the invalid time
+  stays on screen. Switch coding sessions off and back on. Monday must end at
+  18:00 again. Repeat the invalid edit and POST to `/__dev-fixture` with
+  `x-dev-fixture: availability-readonly`. After the next refresh the saved
+  times should be read-only. Restore access with `availability-edit` and
+  check that the rejected hours stay gone. Neither access change should
+  cause another settings write.
 - On the installed Dev fixture, enable `DEV_NATIVE_FIXTURE=1 DEV_NATIVE_START_RECOVERY=1`.
   In Studio Mac → Computer sessions, retry the first read and open New session.
   Choose `web`, enter a task, then POST to the fixture's `/__dev-fixture`

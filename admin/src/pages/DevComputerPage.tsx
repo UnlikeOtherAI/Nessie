@@ -91,7 +91,9 @@ const DevComputer = ({ executorId }: { executorId: string }) => {
             loadingVariant="detail"
             query={machines}
           >
-            {() => machine && <DevMachineAvailability key={machine.id} machine={machine} />}
+            {() => machine && (
+              <DevMachineAvailability key={`${machine.id}:${machine.viewer.canManage}`} machine={machine} />
+            )}
           </QueryState>
         ) : view === 'sessions' ? <ExecutorSessionCatalog executorId={executorId} home="dev"
             windows={computer?.platformFacts?.platform.os === 'windows'} />

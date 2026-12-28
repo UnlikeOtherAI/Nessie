@@ -54,6 +54,13 @@ struct DevUseSetting: Equatable {
 
   var valid: Bool { mode == "any" || week?.valid == true }
 
+  /// An unfinished schedule must not prevent turning this use off.
+  func switching(to enabled: Bool, saved: DevUseSetting) -> DevUseSetting {
+    var next = !enabled && !valid ? saved : self
+    next.enabled = enabled
+    return next
+  }
+
   var json: [String: Any] {
     let hours: Any = mode == "any" ? NSNull() : ["mode": mode, "hours": week?.json ?? [:]] as [String: Any]
     return ["enabled": enabled, "hours": hours]
@@ -79,6 +86,36 @@ struct DevSettings: Equatable {
 
   var valid: Bool {
     sessions.valid && builds.valid && (1...Self.maxSessionsLimit).contains(maxSessions)
+  }
+}
+
+/// The endpoint merges one field at a time. Keep only edits still waiting
+/// for a valid value or a reply, so a refresh can supply every other field.
+struct DevSettingsDraft {
+  struct Edit<Value> {
+    let id = UUID()
+    let value: Value
+  }
+
+  var kind: Edit<String>?
+  var sessions: Edit<DevUseSetting>?
+  var builds: Edit<DevUseSetting>?
+  var maxSessions: Edit<Int>?
+  var lendToTeam: Edit<Bool>?
+
+  func applying(to saved: DevSettings) -> DevSettings {
+    var result = saved
+    if let kind { result.kind = kind.value }
+    if let sessions { result.sessions = sessions.value }
+    if let builds { result.builds = builds.value }
+    if let maxSessions { result.maxSessions = maxSessions.value }
+    if let lendToTeam { result.lendToTeam = lendToTeam.value }
+    return result
+  }
+
+  /// Two presses can return to the same value while the first is saving.
+  mutating func settle<Value>(_ field: WritableKeyPath<Self, Edit<Value>?>, _ edit: Edit<Value>) {
+    if self[keyPath: field]?.id == edit.id { self[keyPath: field] = nil }
   }
 }
 

@@ -108,7 +108,7 @@
   },
   "availability": {
     "title": "Fixar quan i quant treballa una màquina",
-    "intro": "Obre la màquina des de <strong>Machines</strong> i tria la pestanya <strong>Availability</strong>. Els canvis es desen a mesura que els fas. Si no es carrega la configuració al web, tria <strong>Torna-ho a provar</strong> a la mateixa pestanya.",
+    "intro": "Obre la màquina des de <strong>Machines</strong> i tria la pestanya <strong>Availability</strong>. Els canvis es desen a mesura que els fas. Si no es carrega la configuració al web, tria <strong>Torna-ho a provar</strong> a la mateixa pestanya. Pots desar altres opcions mentre acabes d’introduir les hores. Si llavors desactives les sessions o les compilacions, es conserva l’últim horari desat. En mode de només lectura veus la configuració desada.",
     "steps": [
       "A <strong>What this machine is</strong> (Què és aquesta màquina), tria <strong>A personal computer</strong> (Un ordinador personal; la feina del propietari va primer) o <strong>A team machine</strong> (Una màquina d’equip; reservada per a la feina de l’equip, els tiquets hi van primer).",
       "A <strong>Coding sessions</strong>, <strong>Agents may work on tickets here</strong> (Els agents poden treballar tiquets aquí) activa o desactiva la feina amb tiquets.",

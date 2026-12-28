@@ -62,6 +62,33 @@ precondition(String(data: off, encoding: .utf8) == #"{"enabled":false,"hours":nu
 
 settings.sessions.week?.hours["mon"] = DevDayHours(start: "20:00", end: "07:00")
 precondition(!settings.valid, "a day that ends before it starts waits")
+do {
+  var saved = DevSettings(stored)
+  var draft = DevSettingsDraft()
+  draft.sessions = .init(value: settings.sessions)
+  let builds = DevSettingsDraft.Edit(value: saved.builds.switching(to: true, saved: saved.builds))
+  draft.builds = builds
+  let pending = draft.applying(to: saved)
+  precondition(!pending.sessions.valid && pending.builds.enabled && pending.builds.valid)
+  saved.builds = builds.value
+  draft.settle(\.builds, builds)
+  let refreshed = draft.applying(to: saved)
+  precondition(draft.builds == nil && refreshed.builds.enabled && !refreshed.sessions.valid)
+  let disabled = refreshed.sessions.switching(to: false, saved: saved.sessions)
+  precondition(!disabled.enabled && disabled.valid && disabled.mode == "outside")
+  precondition(disabled.week == saved.sessions.week, "turning off preserves the saved schedule")
+
+  let first = DevSettingsDraft.Edit(value: 4)
+  draft.maxSessions = first
+  draft.maxSessions = .init(value: 3)
+  let last = DevSettingsDraft.Edit(value: 4)
+  draft.maxSessions = last
+  draft.settle(\.maxSessions, first)
+  precondition(draft.applying(to: saved).maxSessions == 4, "a late reply must not clear a later edit")
+  draft.settle(\.maxSessions, last)
+  precondition(draft.applying(to: saved).maxSessions == 3, "a refused limit restores the saved value")
+  precondition(!draft.applying(to: saved).sessions.valid)
+}
 settings.sessions.week?.hours = [:]
 precondition(!settings.valid, "a schedule with no day waits")
 settings.sessions.mode = "any"

@@ -108,7 +108,7 @@
   },
   "availability": {
     "title": "Caktoni kur punon një makinë dhe sa",
-    "intro": "Hapni makinën nga <strong>Makinat</strong> dhe zgjidhni skedën <strong>Disponueshmëria</strong>. Ndryshimet ruhen ndërsa i bëni. Nëse cilësimet nuk ngarkohen në ueb, zgjidh <strong>Provo përsëri</strong> në të njëjtën skedë.",
+    "intro": "Hapni makinën nga <strong>Makinat</strong> dhe zgjidhni skedën <strong>Disponueshmëria</strong>. Ndryshimet ruhen ndërsa i bëni. Nëse cilësimet nuk ngarkohen në ueb, zgjidh <strong>Provo përsëri</strong> në të njëjtën skedë. Mund të ruash cilësimet e tjera edhe pa përfunduar orarin. Nëse në atë çast çaktivizon sesionet ose build-et, ruhet orari i fundit i regjistruar. Në modalitetin vetëm për lexim shfaqen cilësimet e ruajtura.",
     "steps": [
       "Te <strong>Çfarë është kjo makinë</strong>, zgjidhni <strong>Kompjuter personal</strong> (puna e pronarit vjen e para) ose <strong>Makinë ekipi</strong> (mbahet për punën e ekipit; biletat shkojnë së pari këtu).",
       "Te <strong>Seancat e kodimit</strong>, <strong>Agjentët mund të punojnë bileta këtu</strong> e ndez ose e fik punën me bileta.",

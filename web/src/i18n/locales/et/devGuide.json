@@ -108,7 +108,7 @@
   },
   "availability": {
     "title": "Määra, millal ja kui palju masin töötab",
-    "intro": "Ava masin lehelt <strong>Machines</strong> ja vali vahekaart <strong>Availability</strong>. Muudatused salvestuvad tegemise käigus. Kui seadeid veebis ei laadita, vali samal vahekaardil <strong>Proovi uuesti</strong>.",
+    "intro": "Ava masin lehelt <strong>Machines</strong> ja vali vahekaart <strong>Availability</strong>. Muudatused salvestuvad tegemise käigus. Kui seadeid veebis ei laadita, vali samal vahekaardil <strong>Proovi uuesti</strong>. Saad muid seadeid salvestada ka siis, kui kellaajad on veel sisestamata. Kui lülitad sel ajal seansid või järgud välja, säilib viimati salvestatud ajakava. Kirjutuskaitstud vaates näed salvestatud seadeid.",
     "steps": [
       "Jaotises <strong>What this machine is</strong> (Mis masin see on) vali <strong>A personal computer</strong> (Isiklik arvuti) (omaniku töö on esikohal) või <strong>A team machine</strong> (Meeskonna masin) (hoitud meeskonna töö jaoks; piletid lähevad kõigepealt siia).",
       "Jaotises <strong>Coding sessions</strong> lülitab <strong>Agents may work on tickets here</strong> (Agendid võivad siin piletitega töötada) piletitöö sisse või välja.",
