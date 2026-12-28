@@ -17,7 +17,7 @@
   "before": {
     "title": "Başlamadan önce",
     "items": [
-      "Ekibinizin CRM’i DeepCRM’dir ve ekibinize otomatik olarak bağlanır. Bir sayfa müşteri kayıtlarının kurulmadığını söylerse, bir ekip sahibi ya da yöneticisi <strong>CRM bağlantısını denetle</strong>’ye basar; bu, DeepCRM uygulama sayfasını açar."
+      "Ekibinizin CRM’i DeepCRM’dir ve ekibinize otomatik olarak bağlanır. Bir sayfa müşteri kayıtlarının kurulmadığını söylerse, bir ekip sahibi ya da yöneticisi <strong>CRM bağlantısını denetle</strong>’ye basar; bu, DeepCRM uygulama sayfasını açar. Ekibin müşteri kayıtları ayarlanmadan önce takvimde müşteri aradığınızda da bu mesaj görünür."
     ]
   },
   "add": {

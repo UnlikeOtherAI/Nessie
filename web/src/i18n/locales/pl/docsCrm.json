@@ -17,7 +17,7 @@
   "before": {
     "title": "Zanim zaczniesz",
     "items": [
-      "CRM twojego zespołu to DeepCRM, połączony z zespołem automatycznie. Jeśli strona informuje, że rekordy klientów nie są skonfigurowane, właściciel lub administrator zespołu naciska <strong>Sprawdź połączenie z CRM</strong>, co otwiera stronę aplikacji DeepCRM."
+      "CRM twojego zespołu to DeepCRM, połączony z zespołem automatycznie. Jeśli strona informuje, że rekordy klientów nie są skonfigurowane, właściciel lub administrator zespołu naciska <strong>Sprawdź połączenie z CRM</strong>, co otwiera stronę aplikacji DeepCRM. Ten sam komunikat pojawia się w kalendarzu, gdy szukasz klienta przed skonfigurowaniem bazy klientów zespołu."
     ]
   },
   "add": {

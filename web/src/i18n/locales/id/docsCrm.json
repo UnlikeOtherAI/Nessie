@@ -17,7 +17,7 @@
   "before": {
     "title": "Sebelum Anda mulai",
     "items": [
-      "CRM tim Anda adalah DeepCRM, yang terhubung ke tim Anda secara otomatis. Jika sebuah halaman menyebutkan catatan pelanggan belum disiapkan, pemilik atau admin tim menekan <strong>Periksa koneksi CRM</strong>, yang membuka halaman aplikasi DeepCRM."
+      "CRM tim Anda adalah DeepCRM, yang terhubung ke tim Anda secara otomatis. Jika sebuah halaman menyebutkan catatan pelanggan belum disiapkan, pemilik atau admin tim menekan <strong>Periksa koneksi CRM</strong>, yang membuka halaman aplikasi DeepCRM. Kalender juga menampilkan pesan ini jika Anda mencari pelanggan sebelum data pelanggan tim disiapkan."
     ]
   },
   "add": {

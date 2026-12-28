@@ -164,7 +164,7 @@ private struct PlanCustomerSearch: View {
       if results.failed {
         NessieErrorState(planText("customer.failed"), layout: .inline) { attempt += 1 }
       } else if results.matches.isEmpty {
-        NessieEmptyState(planText("customer.none"), icon: .search)
+        NessieEmptyState(results.hasDirectory ? planText("customer.none") : recordsText("create.noCrm"), icon: .search)
       }
       NessieSection {
         ForEach(results.matches) { match in

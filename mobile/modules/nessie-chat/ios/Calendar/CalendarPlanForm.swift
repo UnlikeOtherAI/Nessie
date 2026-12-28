@@ -63,9 +63,11 @@ struct PlanCustomerResults {
 
   let query: String
   var failed = false
+  private(set) var hasDirectory = false
   var matches: [Match] = []
 
   mutating func include(_ page: ChatValue) {
+    if !page["scopes"].items.isEmpty { hasDirectory = true }
     if page["scopes"].items.contains(where: { $0["status"].text != "ready" }) { failed = true }
     matches += page["records"].items.map { row in
       let id = PlanCustomer(

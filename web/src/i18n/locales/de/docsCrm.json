@@ -17,7 +17,7 @@
   "before": {
     "title": "Bevor Sie beginnen",
     "items": [
-      "Das CRM Ihres Teams ist DeepCRM und wird automatisch mit Ihrem Team verknüpft. Sagt eine Seite, dass Kundendatensätze nicht eingerichtet sind, drückt ein Team-Inhaber oder Administrator <strong>CRM-Verbindung prüfen</strong>, was die Seite der DeepCRM-App öffnet."
+      "Das CRM Ihres Teams ist DeepCRM und wird automatisch mit Ihrem Team verknüpft. Sagt eine Seite, dass Kundendatensätze nicht eingerichtet sind, drückt ein Team-Inhaber oder Administrator <strong>CRM-Verbindung prüfen</strong>, was die Seite der DeepCRM-App öffnet. Auch der Kalender zeigt diesen Hinweis, wenn Sie nach einem Kunden suchen, bevor die Kundendatenbank des Teams eingerichtet ist."
     ]
   },
   "add": {

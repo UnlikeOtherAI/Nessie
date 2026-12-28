@@ -17,7 +17,7 @@
   "before": {
     "title": "Predtým, než začnete",
     "items": [
-      "CRM vášho tímu je DeepCRM, automaticky prepojený s vaším tímom. Ak stránka hovorí, že záznamy zákazníkov nie sú nastavené, vlastník alebo správca tímu stlačí <strong>Skontrolovať pripojenie CRM</strong>, ktoré otvorí stránku aplikácie DeepCRM."
+      "CRM vášho tímu je DeepCRM, automaticky prepojený s vaším tímom. Ak stránka hovorí, že záznamy zákazníkov nie sú nastavené, vlastník alebo správca tímu stlačí <strong>Skontrolovať pripojenie CRM</strong>, ktoré otvorí stránku aplikácie DeepCRM. Rovnaká správa sa zobrazí aj v kalendári, ak hľadáte zákazníka a tím ešte nemá nastavenú evidenciu zákazníkov."
     ]
   },
   "add": {

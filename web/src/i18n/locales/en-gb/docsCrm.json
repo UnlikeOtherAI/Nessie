@@ -17,7 +17,7 @@
   "before": {
     "title": "Before you start",
     "items": [
-      "Your team's CRM is DeepCRM, linked to your team automatically. If a page says customer records are not set up, a team owner or admin presses <strong>Check CRM connection</strong>, which opens the DeepCRM app page."
+      "Your team's CRM is DeepCRM, linked to your team automatically. If a page says customer records are not set up, a team owner or admin presses <strong>Check CRM connection</strong>, which opens the DeepCRM app page. Calendar also shows this message when you search for a customer before the team’s records are set up."
     ]
   },
   "add": {

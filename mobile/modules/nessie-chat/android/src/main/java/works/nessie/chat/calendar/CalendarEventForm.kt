@@ -43,10 +43,14 @@ internal data class PlanCustomer(val provider: String, val teamId: String, val o
 internal class PlanCustomerResults {
     data class Match(val customer: PlanCustomer, val name: String)
     var failed = false
+    var hasDirectory = false
+        private set
     val matches = mutableListOf<Match>()
 
     fun include(page: JSONObject) {
-        if (page.rows("scopes").any { it.text("status") != "ready" }) failed = true
+        val scopes = page.rows("scopes")
+        if (scopes.isNotEmpty()) hasDirectory = true
+        if (scopes.any { it.text("status") != "ready" }) failed = true
         for (row in page.rows("records")) {
             val id = PlanCustomer(row.text("provider"), row.text("teamId"), row.text("objectId"), row.id)
             matches.add(Match(id, row.text("displayName")))

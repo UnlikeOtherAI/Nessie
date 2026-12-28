@@ -17,7 +17,7 @@
   "before": {
     "title": "Avant de commencer",
     "items": [
-      "Le CRM de votre équipe est DeepCRM, relié automatiquement à votre équipe. Si une page indique que les fiches clients ne sont pas configurées, un propriétaire ou administrateur de l’équipe appuie sur <strong>Vérifier la connexion au CRM</strong>, ce qui ouvre la page de l’application DeepCRM."
+      "Le CRM de votre équipe est DeepCRM, relié automatiquement à votre équipe. Si une page indique que les fiches clients ne sont pas configurées, un propriétaire ou administrateur de l’équipe appuie sur <strong>Vérifier la connexion au CRM</strong>, ce qui ouvre la page de l’application DeepCRM. Le calendrier affiche aussi ce message si vous recherchez un client avant la configuration des fiches clients de l’équipe."
     ]
   },
   "add": {

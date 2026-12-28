@@ -9,6 +9,16 @@ import org.junit.Test
 
 class CalendarCustomerTest {
     @Test
+    fun noConfiguredDirectoryIsDifferentFromNoMatches() {
+        val search = PlanCustomerResults()
+        search.include(JSONObject().put("scopes", JSONArray()))
+        assertTrue(!search.hasDirectory && !search.failed)
+        search.include(JSONObject().put("scopes", JSONArray().put(JSONObject().put("status", "ready"))))
+        search.include(JSONObject().put("scopes", JSONArray()))
+        assertTrue(search.hasDirectory && search.matches.isEmpty() && !search.failed)
+    }
+
+    @Test
     fun failedScopeKeepsOtherMatchesAndTheirExactCrmObjects() {
         val search = PlanCustomerResults()
         search.include(JSONObject().put("scopes", JSONArray().put(JSONObject().put("status", "CRM_MAPPING_INVALID"))))

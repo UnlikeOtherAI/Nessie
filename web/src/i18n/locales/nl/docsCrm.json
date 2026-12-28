@@ -17,7 +17,7 @@
   "before": {
     "title": "Voordat je begint",
     "items": [
-      "De CRM van je team is DeepCRM, dat automatisch aan je team is gekoppeld. Als een pagina zegt dat klantrecords niet zijn ingesteld, drukt een eigenaar of beheerder van het team op <strong>CRM-verbinding controleren</strong>, wat de app-pagina van DeepCRM opent."
+      "De CRM van je team is DeepCRM, dat automatisch aan je team is gekoppeld. Als een pagina zegt dat klantrecords niet zijn ingesteld, drukt een eigenaar of beheerder van het team op <strong>CRM-verbinding controleren</strong>, wat de app-pagina van DeepCRM opent. De agenda toont deze melding ook als je een klant zoekt voordat het klantenbestand van je team is ingesteld."
     ]
   },
   "add": {

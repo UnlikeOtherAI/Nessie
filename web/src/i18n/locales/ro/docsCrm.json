@@ -17,7 +17,7 @@
   "before": {
     "title": "Înainte de a începe",
     "items": [
-      "CRM-ul echipei dvs. este DeepCRM, legat automat de echipa dvs. Dacă o pagină spune că fișele clienților nu sunt configurate, un proprietar sau administrator al echipei apasă <strong>Verificați conexiunea CRM</strong>, care deschide pagina aplicației DeepCRM."
+      "CRM-ul echipei dvs. este DeepCRM, legat automat de echipa dvs. Dacă o pagină spune că fișele clienților nu sunt configurate, un proprietar sau administrator al echipei apasă <strong>Verificați conexiunea CRM</strong>, care deschide pagina aplicației DeepCRM. Calendarul afișează același mesaj dacă încerci să găsești un client înainte de configurarea registrului de clienți al echipei."
     ]
   },
   "add": {

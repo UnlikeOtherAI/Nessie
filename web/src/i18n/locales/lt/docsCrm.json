@@ -17,7 +17,7 @@
   "before": {
     "title": "Prieš pradedant",
     "items": [
-      "Jūsų komandos CRM yra DeepCRM, automatiškai susietas su jūsų komanda. Jei puslapis rašo, kad kliento įrašai nenustatyti, komandos savininkas ar administratorius paspaudžia <strong>Patikrinti CRM ryšį</strong>, kuris atveria DeepCRM programos puslapį."
+      "Jūsų komandos CRM yra DeepCRM, automatiškai susietas su jūsų komanda. Jei puslapis rašo, kad kliento įrašai nenustatyti, komandos savininkas ar administratorius paspaudžia <strong>Patikrinti CRM ryšį</strong>, kuris atveria DeepCRM programos puslapį. Kalendoriuje taip pat rodomas šis pranešimas, jei kliento ieškote dar nenustačius komandos klientų registro."
     ]
   },
   "add": {

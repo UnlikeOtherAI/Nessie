@@ -17,7 +17,7 @@
   "before": {
     "title": "Áður en þú byrjar",
     "items": [
-      "CRM teymisins þíns er DeepCRM, tengt teyminu þínu sjálfkrafa. Ef síða segir að skrár viðskiptavina séu ekki uppsettar ýtir eigandi eða stjórnandi teymisins á <strong>Athuga CRM-tengingu</strong>, sem opnar síðu DeepCRM-forritsins."
+      "CRM teymisins þíns er DeepCRM, tengt teyminu þínu sjálfkrafa. Ef síða segir að skrár viðskiptavina séu ekki uppsettar ýtir eigandi eða stjórnandi teymisins á <strong>Athuga CRM-tengingu</strong>, sem opnar síðu DeepCRM-forritsins. Dagatalið sýnir þessi skilaboð líka ef þú leitar að viðskiptavini áður en viðskiptavinaskrá teymisins hefur verið sett upp."
     ]
   },
   "add": {

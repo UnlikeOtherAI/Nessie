@@ -79,6 +79,8 @@ export const CustomerField = ({ id, value, onChange }: {
   const found = reads.flatMap(read => read.isError ? [] : read.data?.records ?? [])
   const reading = !asked || reads.some(read => read.isFetching)
   const partial = failed.length > 0
+  // A configured directory reports its scope even when it has no matches.
+  const noDirectory = asked && reads.every(read => read.data?.scopes.length === 0)
   return (
     <div ref={anchor}>
       <Input aria-controls={list} aria-expanded={expanded} aria-haspopup={partial ? 'dialog' : 'listbox'}
@@ -89,7 +91,9 @@ export const CustomerField = ({ id, value, onChange }: {
         {partial ? <QueryState className="p-2" errorLabel={t('customer.failed')} loadingLabel={t('loading')}
           query={{ isError: true, isLoading: failed.some(read => read.isFetching),
             refetch: () => failed.forEach(read => void read.refetch()) }}>{() => null}</QueryState>
-          : found.length === 0 ? <p className="cal-empty">{t(reading ? 'loading' : 'customer.none')}</p> : null}
+          : found.length === 0 ? <p className="cal-empty">
+            {reading ? t('loading') : noDirectory ? t('create.noCrm', { ns: 'commsCrm' }) : t('customer.none')}
+          </p> : null}
         {found.map((record) => (
           <button aria-selected={partial ? undefined : false} className="cal-pick"
             key={JSON.stringify([record.provider, record.teamId, record.objectId, record.id])}

@@ -17,7 +17,7 @@
   "before": {
     "title": "Enne alustamist",
     "items": [
-      "Sinu meeskonna CRM on DeepCRM, mis on automaatselt sinu meeskonnaga seotud. Kui leht ütleb, et kliendikirjed ei ole seadistatud, vajutab meeskonna omanik või administraator nuppu <strong>Kontrolli CRM-i ühendust</strong>, mis avab DeepCRM-i rakenduse lehe."
+      "Sinu meeskonna CRM on DeepCRM, mis on automaatselt sinu meeskonnaga seotud. Kui leht ütleb, et kliendikirjed ei ole seadistatud, vajutab meeskonna omanik või administraator nuppu <strong>Kontrolli CRM-i ühendust</strong>, mis avab DeepCRM-i rakenduse lehe. Ka kalender näitab seda teadet, kui otsid klienti enne meeskonna kliendiregistri seadistamist."
     ]
   },
   "add": {

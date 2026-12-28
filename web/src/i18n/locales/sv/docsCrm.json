@@ -17,7 +17,7 @@
   "before": {
     "title": "Innan du börjar",
     "items": [
-      "Ditt teams CRM är DeepCRM, kopplat till ditt team automatiskt. Om en sida säger att kundposter inte är konfigurerade trycker en ägare eller administratör i teamet på <strong>Kontrollera CRM-anslutning</strong>, som öppnar DeepCRM-appens sida."
+      "Ditt teams CRM är DeepCRM, kopplat till ditt team automatiskt. Om en sida säger att kundposter inte är konfigurerade trycker en ägare eller administratör i teamet på <strong>Kontrollera CRM-anslutning</strong>, som öppnar DeepCRM-appens sida. Kalendern visar också det här meddelandet om du söker efter en kund innan teamets kundregister har konfigurerats."
     ]
   },
   "add": {

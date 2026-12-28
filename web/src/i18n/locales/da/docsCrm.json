@@ -17,7 +17,7 @@
   "before": {
     "title": "Før du begynder",
     "items": [
-      "Dit teams CRM er DeepCRM, automatisk forbundet til dit team. Hvis en side siger, at kundeposter ikke er sat op, trykker en teamejer eller administrator på <strong>Tjek CRM-forbindelse</strong>, som åbner DeepCRM-appens side."
+      "Dit teams CRM er DeepCRM, automatisk forbundet til dit team. Hvis en side siger, at kundeposter ikke er sat op, trykker en teamejer eller administrator på <strong>Tjek CRM-forbindelse</strong>, som åbner DeepCRM-appens side. Kalenderen viser også denne besked, hvis du søger efter en kunde, før teamets kundekartotek er sat op."
     ]
   },
   "add": {

@@ -15,7 +15,13 @@ export const checkCustomerSearch = async (page, planning, teamId) => {
     const url = new URL(request.request().url())
     const kind = url.pathname.slice(base.length)
     if (kind === 'businesses' || kind === 'contacts') {
-      const old = url.searchParams.get('query') === 'Old'
+      const query = url.searchParams.get('query')
+      if (query === 'Unconfigured' || query === 'Absent') {
+        const scopes = query === 'Absent' ? [{ teamId, status: 'ready', nextCursor: null }] : []
+        const data = CrmDirectorySchema.parse({ records: [], scopes, nextCursor: null })
+        return request.fulfill({ json: { data } })
+      }
+      const old = query === 'Old'
       const business = kind === 'businesses'
       const failed = !old && !business && ++attempts === 1
       const displayName = old ? 'Old company' : business ? 'Casey Studio' : 'Casey Morgan'
@@ -39,6 +45,14 @@ export const checkCustomerSearch = async (page, planning, teamId) => {
   try {
     await planning.getByRole('button', { name: en.extra.links, exact: true }).click()
     const field = planning.getByPlaceholder(en.customer.find)
+    const results = page.getByRole('listbox', { name: en.customer.find, exact: true })
+    const noDirectory = catalog('en-GB', 'commsCrm').create.noCrm
+    await field.fill('Unconfigured')
+    await results.getByText(noDirectory).waitFor()
+    assert.equal(await results.getByText(en.customer.none).count(), 0)
+    await field.fill('Absent')
+    await results.getByText(en.customer.none).waitFor()
+    assert.equal(await results.getByText(noDirectory).count(), 0)
     await field.fill('Old')
     const old = page.getByRole('option', { name: 'Old company' })
     await old.waitFor()
