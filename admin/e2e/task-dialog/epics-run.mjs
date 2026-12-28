@@ -56,6 +56,8 @@ const optionTexts = (list) => list.getByRole('option').evaluateAll((options) => 
   title: option.querySelector('.truncate')?.textContent?.trim(),
 })))
 
+const ticketIds = rows => rows.evaluateAll(elements => elements.map(row => row.dataset.taskEpicTicket))
+
 const epicProofs = async ({ context, settled, shot, width }) => {
   const page = await open(context, 'epic&holdSearch=refund')
   const dialog = page.getByRole('dialog', { name: 'Task details' })
@@ -73,12 +75,15 @@ const epicProofs = async ({ context, settled, shot, width }) => {
   assert.ok(attachments.y >= own.y + own.height - 1, 'before Attachments')
 
   const rows = section.locator('[data-task-epic-ticket]')
+  const more = section.getByRole('button', { name: 'Show more tickets' })
   await rows.nth(24).waitFor()
   assert.equal(await rows.count(), 25, 'one page of 25')
-  await section.getByRole('button', { name: 'Show more tickets' }).click()
+  await more.click()
   await rows.nth(29).waitFor()
   assert.equal(await rows.count(), 30)
-  assert.equal(await section.getByRole('button', { name: 'Show more tickets' }).count(), 0, 'no page after the last')
+  assert.equal(await more.count(), 0, 'no page after the last')
+  const original = await ticketIds(rows)
+  assert.equal(new Set(original).size, 30, 'the two pages contain distinct tickets')
   // A ticket row opens that ticket, and says where it is.
   const first = section.locator(`[data-task-epic-ticket="${CHILD}"]`)
   assert.equal(await first.getByRole('link').getAttribute('href'), `/projects/10000000-0000-4000-8000-000000000002/board?task=${CHILD}`)
@@ -112,14 +117,19 @@ const epicProofs = async ({ context, settled, shot, width }) => {
   await picker.locator(`[data-ticket-option="${FREE}"]`).click()
   assert.deepEqual((await waitForWrite(page, 'PATCH', `/api/v1/tasks/${FREE}`)).body, { parentTaskId: EPIC })
   await section.getByText('Tickets in this epic · 12 of 31 done').waitFor()
-  await section.getByRole('button', { name: 'Show more tickets' }).click()
-  await section.locator(`[data-task-epic-ticket="${FREE}"]`).waitFor()
+  // Both pages are already loaded. Invalidation refreshes both, and 31 still fits two pages.
+  await rows.nth(30).getByText('Refund flow', { exact: true }).waitFor()
+  assert.deepEqual(await ticketIds(rows), [...original, FREE], 'adding keeps both pages in order')
+  assert.equal(await more.count(), 0)
 
   // Remove from epic: that ticket, at once; the epic's own draft is untouched.
   await section.getByRole('button', { name: 'Remove “Card form” from this epic' }).click()
   assert.deepEqual((await waitForWrite(page, 'PATCH', `/api/v1/tasks/${CHILD}`)).body, { parentTaskId: null })
   await first.waitFor({ state: 'detached' })
   await section.getByText('Tickets in this epic · 11 of 30 done').waitFor()
+  const remaining = [...original.filter(id => id !== CHILD), FREE]
+  assert.deepEqual(await ticketIds(rows), remaining, 'removing from page one keeps every other ticket')
+  assert.equal(await more.count(), 0)
   assert.equal(
     (await page.evaluate(() => window.epicsFixture.calls)).filter((call) => call.method === 'PATCH' && call.path.endsWith(EPIC)).length,
     0,
@@ -144,8 +154,11 @@ const epicProofs = async ({ context, settled, shot, width }) => {
   assert.equal('fieldValues' in created.body, false)
   assert.equal('columnId' in created.body, false)
   await section.getByText('Tickets in this epic · 11 of 31 done').waitFor()
-  await section.getByRole('button', { name: 'Show more tickets' }).click()
-  await section.getByText('Refund receipts').waitFor()
+  await rows.nth(30).getByText('Refund receipts', { exact: true }).waitFor()
+  const afterCreate = await ticketIds(rows)
+  assert.deepEqual(afterCreate.slice(0, -1), remaining, 'returning from creation keeps the expanded epic')
+  assert.ok(afterCreate[30] && !original.includes(afterCreate[30]) && afterCreate[30] !== FREE)
+  assert.equal(await more.count(), 0)
   await budget.fill('125')
   const saved = await waitForWrite(page, 'PATCH', `/api/v1/tasks/${EPIC}`)
   assert.deepEqual(saved.body.fieldValues, { 'e4000000-0000-4000-8000-000000000001': 125 })
@@ -315,7 +328,7 @@ const reorderProofs = async (context) => {
   await titleAt(24, 'Payments step 26')
   await titleAt(25, 'Payments step 25')
   await titleAt(29, 'Payments step 30')
-  const ids = await rows.evaluateAll(elements => elements.map(row => row.dataset.taskEpicTicket))
+  const ids = await ticketIds(rows)
   assert.equal(new Set(ids).size, 30)
   const moves = (await page.evaluate(() => window.epicsFixture.calls)).filter(call => call.method !== 'GET')
   assert.equal(moves.length, 4)
