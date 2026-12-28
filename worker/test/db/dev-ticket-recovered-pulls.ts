@@ -30,8 +30,8 @@ export async function checkPausedMove(db: Context['prisma'], workId: string, ses
     criteria: [{ id: 'answer', requirement: 'Answer', required: true }] }, bytes: 'Answer', sha256: 'a'.repeat(64),
     authorizedByUserId: randomUUID(), admittedAt: new Date().toISOString(), sourceLineage: {
       sourceMessageId: randomUUID(), sourceRunId: rootId, basis: [], privateSources: [],
-    } }], cursor: 0, noProgressTurns: 0, suspension: null, pausedAt: new Date().toISOString(), settledRunIds: [],
-  evidence: [], budgetRootRunId: rootId }
+    } }], cursor: 0, noProgressTurns: 0, suspension: { reason: 'user_pause', detail: 'Paused by the person' },
+    pausedAt: new Date().toISOString(), settledRunIds: [], evidence: [], budgetRootRunId: rootId }
   await db.agentTicketWork.update({ where: { id: workId }, data: { goalMetadata } })
   await reconcile()
   assert.equal((await readWriter(db, sessionId))!.pendingTurn, expected, 'a paused goal cannot resume a move')
