@@ -79,7 +79,7 @@ export const TableGrid = ({
   }
   const [menu, setMenu] = useState<{ column: GridColumn; anchor: RefObject<HTMLElement | null> } | null>(null)
   const [dialog, setDialog] = useState<ColumnDialogMode | null>(null)
-  const [editRowId, setEditRowId] = useState<string | null>(null)
+  const [inserted, setInserted] = useState<{ id: string; wantsFocus: () => boolean } | null>(null)
 
   const { items, scrollRef, virtualizer } = useVirtualizedTableRows({
     estimateSize: ROW,
@@ -130,10 +130,11 @@ export const TableGrid = ({
 
   // A row just added: once it is among the rows, the cursor goes into its first cell.
   useEffect(() => {
-    if (!editRowId) return
-    const index = rows.findIndex((row) => row.id === editRowId)
+    if (!inserted) return
+    if (!inserted.wantsFocus() || controller.editing) { setInserted(null); return }
+    const index = rows.findIndex((row) => row.id === inserted.id)
     if (index < 0) return
-    setEditRowId(null)
+    setInserted(null)
     const cell = { row: index, col: 0 }
     // Editing a Yes/No cell immediately toggles it. Adding a blank row
     // should place the cursor there without writing a value.
@@ -144,16 +145,15 @@ export const TableGrid = ({
       controller.startEdit(cell)
     }
     virtualizer.scrollToIndex(index, { align: 'auto' })
-  }, [columns, controller, editRowId, rows, scrollRef, virtualizer])
+  }, [columns, controller, inserted, rows, scrollRef, virtualizer])
 
-  const addRow = async () => {
+  const { addRow, cancelRowFocus } = useAddRowRequest(addRowRequest, addRowHandled, state, async wantsFocus => {
     if (!finishEdit()) return
     const row = await writes.addRow()
     if (!row) return
     data.addLocal(row)
-    setEditRowId(row.id)
-  }
-  useAddRowRequest(addRowRequest, () => void addRow(), addRowHandled)
+    if (wantsFocus()) setInserted({ id: row.id, wantsFocus })
+  })
   const flashing = useCellFlash(rows, live)
 
   const latest = useRef({ controller, finishEdit, selection, rows })
@@ -206,6 +206,7 @@ export const TableGrid = ({
           className="table-sheet relative isolate min-h-0 flex-1 overflow-auto outline-none focus-visible:ring-2
             focus-visible:ring-inset focus-visible:ring-[color:var(--sheet-cursor)]"
           data-theme="daylight"
+          onKeyDownCapture={cancelRowFocus} onPointerDownCapture={cancelRowFocus}
           onCopy={controller.onCopy} onKeyDown={controller.onKeyDown} onPaste={controller.onPaste} ref={scrollRef}
           role="grid" tabIndex={0}>
           <GridHeader activeCol={controller.range?.anchor.col ?? null} allSelected={allSelected} canEdit={canEdit}
@@ -228,7 +229,7 @@ export const TableGrid = ({
             canEdit={canEdit}
             empty={empty}
             error={data.error}
-            onAddRow={() => void addRow()}
+            onAddRow={addRow}
             onImportRows={onImportRows}
             onRetry={data.refetch}
             state={state}
@@ -261,7 +262,7 @@ export const TableGrid = ({
               text-left text-[13px] text-[color:var(--sheet-ink-muted)] hover:bg-[color:var(--sheet-row-hover)]
               hover:text-[color:var(--sheet-ink)] disabled:cursor-default disabled:opacity-60
               disabled:hover:bg-transparent" data-testid="grid-add-line"
-              disabled={isTableFull(detail)} onClick={() => void addRow()} style={{ height: ROW }} type="button">
+              disabled={isTableFull(detail)} onClick={addRow} style={{ height: ROW }} type="button">
               <span className="flex h-full shrink-0 items-center justify-center border-r
                 border-[color:var(--sheet-header-edge)] bg-[color:var(--sheet-header-bg)]"
                 style={{ width: GUTTER_WIDTH, ...stickyStyle(0, 'body') }}><Icon name="plus" size="xs" /></span>
