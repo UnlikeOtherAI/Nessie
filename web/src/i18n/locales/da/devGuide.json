@@ -277,7 +277,9 @@
   "organize": {
     "title": "Organisér T3 Code-sessioner",
     "text": "Under Dev → Work → T3 Sessions åbner du ⋯ for at fastgøre, udsætte, afslutte eller arkivere en session. Grupper kan samle sessioner fra flere computere. Åbn Arkiveret og vælg Gendan for at hente en session tilbage. Menuen findes også på sessionen, opgaven og loggen. Hovedsessionen forbliver åben, mens opgaven er i gang eller til gennemgang.",
-    "availability": "Menuen på opgaven og i loggen lader dig afslutte, genåbne, gruppere, arkivere og gendanne sessionen. Slå Thread Groups til i T3 Code under Indstillinger → Labs."
+    "availability": "Menuen på opgaven og i loggen lader dig afslutte, genåbne, gruppere, arkivere og gendanne sessionen. Slå Thread Groups til i T3 Code under Indstillinger → Labs.",
+    "project": "Når en agent starter en session til en opgave, kommer sessionen i en gruppe med projektets navn. Det er den samme gruppe på alle computere, hvor Thread Groups er slået til. Sessioner, der allerede var åbne, kommer med, næste gang agenten tjekker dem. Agenter lader sessioner i dine andre grupper blive, hvor de er. Vælger du No group for en session, holdes den uden for gruppen.",
+    "fold": "Tryk på en gruppes navn for at folde den sammen, og tryk igen for at åbne den. Nessie husker, hvad du har foldet sammen på hver enhed, på nettet og i apps til iOS og Android. En sammenfoldet gruppe viser stadig de sessioner, der venter på dig."
   },
   "deepTest": {
     "title": "DeepTest",

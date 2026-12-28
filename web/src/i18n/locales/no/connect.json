@@ -1,5 +1,5 @@
 {
-  "codingLaunch": "For å starte kodeøkter fra en tilkoblet app, åpne Dine innstillinger → Sikkerhet → Nessie MCP. Velg appen, et T3-miljø og en Nessie-agent, og bekreft tillatelsen. Du kan trekke den tilbake på samme side.",
+  "codingLaunch": "En tilkoblet app kan vise og lese T3 Code-øktene dine på alle datamaskinene dine. Hvis du også lar den styre kodearbeid, kan den sende en melding til en økt, svare på et spørsmål fra økten, stoppe den eller starte en ny økt. Datamaskinen må være på, med Nessie Computer og T3 Code kjørende. Før en app kan starte økter på en datamaskin, må du koble til T3 Code på den under Dev → Maskiner. Du godkjenner kommandoer og skriver inn hemmeligheter selv.",
   "approvals": {
     "heading": "Godkjenningstillatelser",
     "body": "Når du kobler til en app, velger du <code>approvals_read</code> for å la den se forespørsler som venter på avgjørelsen din i dette teamet. Velg <code>approvals_write</code> hvis appen kan godkjenne eller avslå på dine vegne."

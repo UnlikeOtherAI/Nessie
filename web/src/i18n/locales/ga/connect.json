@@ -1,5 +1,5 @@
 {
-  "codingLaunch": "Chun seisiúin chódaithe a thosú ó aip nasctha, oscail Do shocruithe → Slándáil → Nessie MCP. Roghnaigh an aip, timpeallacht T3 agus gníomhaire Nessie agus deimhnigh an cead. Féadfaidh tú é a chúlghairm ar an leathanach céanna.",
+  "codingLaunch": "Is féidir leis an aip nasctha liosta de do sheisiúin T3 Code ar do ríomhairí go léir a thaispeáint agus iad a léamh. Má cheadaíonn tú freisin di obair chódaithe a rialú, is féidir léi teachtaireacht a chur chuig seisiún, freagra a thabhairt ar a ceist, an seisiún a stopadh nó seisiún nua a thosú. Caithfidh an ríomhaire a bheith ar siúl, agus Nessie Computer agus T3 Code a bheith ag rith. Sula bhféadfaidh aip seisiúin a thosú ar ríomhaire, nasc T3 Code air sa leathanach Dev → Machines. Ceadaíonn tú orduithe agus cuireann tú sonraí rúnda isteach de láimh.",
   "approvals": {
     "heading": "Ceadanna ceadaithe",
     "body": "Agus aip á nascadh agat, roghnaigh <code>approvals_read</code> chun ligean di na hiarrataí atá ag fanacht le do chinneadh san fhoireann seo a fheiceáil. Roghnaigh <code>approvals_write</code> má tá cead aici glacadh leo nó iad a dhiúltú ar do shon."

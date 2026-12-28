@@ -277,7 +277,9 @@
   "organize": {
     "title": "T3 Code-sessies ordenen",
     "text": "Open in Dev → Work → T3 Sessions het menu ⋯ om een sessie vast te zetten, uit te stellen, af te ronden of te archiveren. Gebruik Groep om sessies van meerdere computers samen te brengen. Open Gearchiveerd en kies Herstellen om een sessie terug te zetten. Het menu staat ook bij de sessie, het ticket en het logboek. De hoofdsessie blijft open zolang het ticket in behandeling of ter beoordeling is.",
-    "availability": "Via het menu van het ticket en het logboek kun je een sessie afronden, heropenen, groeperen, archiveren of herstellen. Zet Thread Groups aan in T3 Code via Instellingen → Labs."
+    "availability": "Via het menu van het ticket en het logboek kun je een sessie afronden, heropenen, groeperen, archiveren of herstellen. Zet Thread Groups aan in T3 Code via Instellingen → Labs.",
+    "project": "Als een agent een sessie voor een ticket start, komt die in een groep met de naam van het project. Het is dezelfde groep op elke computer waarop Thread Groups aanstaat. Sessies die al openstonden, komen erbij zodra de agent ze weer controleert. Sessies in je andere groepen laten agents staan. Kies je No group voor een sessie, dan blijft die erbuiten.",
+    "fold": "Druk op de naam van een groep om die in te klappen en nog eens om die te openen. Nessie onthoudt per apparaat wat je hebt ingeklapt, op het web en in de apps voor iOS en Android. Een ingeklapte groep toont nog steeds de sessies die op je wachten."
   },
   "deepTest": {
     "title": "DeepTest",

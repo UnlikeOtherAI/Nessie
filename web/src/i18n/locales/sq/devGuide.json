@@ -277,7 +277,9 @@
   "organize": {
     "title": "Organizimi i seancave të T3 Code",
     "text": "Te Dev → Work → T3 Sessions, hapni ⋯ për të fiksuar, shtyrë, mbyllur ose arkivuar një seancë. Grupet mund të mbledhin seanca nga disa kompjuterë. Riktheni një seancë nga arkivi. Menyja është edhe te seanca, detyra dhe regjistri. Seanca kryesore mbetet e hapur kur detyra është në punë ose në shqyrtim.",
-    "availability": "Nga menyja e detyrës dhe e regjistrit mund ta mbyllni, rihapni, gruponi, arkivoni ose riktheni seancën. Aktivizoni Thread Groups në T3 Code te Cilësimet → Labs."
+    "availability": "Nga menyja e detyrës dhe e regjistrit mund ta mbyllni, rihapni, gruponi, arkivoni ose riktheni seancën. Aktivizoni Thread Groups në T3 Code te Cilësimet → Labs.",
+    "project": "Kur një agjent nis një seancë për një detyrë, ajo hyn në një grup me emrin e projektit. Është i njëjti grup në çdo kompjuter që e ka të aktivizuar Thread Groups. Seancat që ishin tashmë të hapura hyjnë herën tjetër kur agjenti i kontrollon. Agjentët i lënë seancat e grupeve tuaja të tjera aty ku janë. Nëse zgjidhni No group për një seancë, ajo mbetet jashtë.",
+    "fold": "Shtypni emrin e një grupi për ta palosur dhe shtypeni sërish për ta hapur. Nessie mban mend çfarë keni palosur në çdo pajisje, në ueb dhe në aplikacionet për iOS dhe Android. Një grup i palosur vazhdon të tregojë seancat që ju presin."
   },
   "deepTest": {
     "title": "DeepTest",

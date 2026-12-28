@@ -277,7 +277,9 @@
   "organize": {
     "title": "Porządkowanie sesji T3 Code",
     "text": "W Dev → Work → T3 Sessions otwórz ⋯, aby przypiąć, odłożyć, zakończyć lub zarchiwizować sesję. Grupy mogą łączyć sesje z kilku komputerów. Przywróć sesję z archiwum. To menu znajdziesz również w sesji, zgłoszeniu i dzienniku. Główna sesja pozostaje otwarta, dopóki zgłoszenie jest w toku lub w przeglądzie.",
-    "availability": "W menu zgłoszenia i dziennika możesz zakończyć, ponownie otworzyć, pogrupować, zarchiwizować lub przywrócić sesję. Włącz Thread Groups w T3 Code w sekcji Ustawienia → Labs."
+    "availability": "W menu zgłoszenia i dziennika możesz zakończyć, ponownie otworzyć, pogrupować, zarchiwizować lub przywrócić sesję. Włącz Thread Groups w T3 Code w sekcji Ustawienia → Labs.",
+    "project": "Gdy agent rozpoczyna sesję dla zgłoszenia, trafia ona do grupy o nazwie projektu. To ta sama grupa na każdym komputerze z włączoną opcją Thread Groups. Sesje, które były już otwarte, dołączają przy następnym sprawdzeniu przez agenta. Sesje w twoich innych grupach agenci zostawiają na miejscu. Jeśli wybierzesz dla sesji No group, pozostanie poza grupą.",
+    "fold": "Naciśnij nazwę grupy, aby ją zwinąć, i jeszcze raz, aby ją otworzyć. Nessie pamięta na każdym urządzeniu, co zostało zwinięte, w przeglądarce oraz w aplikacjach na iOS i Androida. Zwinięta grupa nadal pokazuje sesje, które na ciebie czekają."
   },
   "deepTest": {
     "title": "DeepTest",

@@ -28,6 +28,12 @@ A paired person with current Admin access in the selected team and platform supe
 
 ## Coding conversation permissions
 
+- **T3 sessions, the everyday tools** (`api/src/mcp/tools/t3-sessions.ts`): `nessie_t3_session_{list,get}` and `nessie_t3_computer_list` read; `nessie_t3_session_{start,send,answer,stop}` change. They stand on the live list and signed bridge behind Dev's T3 Sessions ([dev-section](dev-section.md#session-sources)), so they need no `environmentId`, launch grant or agent, and reach exactly the person's own private computers in the selected team.
+  - A computer sends its list only while somebody looks. A program asks once, so the call renews the lease and waits (≤12 s, 5 s for the rest once one answered). A silent computer is named with its reason, never left out.
+  - `start` uses the person's own active T3 Connect instance for that computer (`verifiedDevEnvironmentMachines`), its admission (`now.sessions`) and the runtime mode they gave it in T3 Code. `coding_sessions_execute` is the consent. `requestId` with the same message makes a repeated start or send idempotent; a lost reply returns `START_UNCONFIRMED`, never a second launch.
+  - `answer` answers or dismisses questions and declines approvals. Approving a command and supplying a secret return `PERSON_REQUIRED` with the session's address.
+  - Machine-only by decision (2026-12-28): Dev gets no Start T3 session button, because a person starts one in T3 Code itself. Everything else has its page in Dev.
+- The generated `nessie_t3_catalog_*` and `nessie_t3_session_rpc_*` tools speak the raw protocol to an enrolled `executorT3Environment` and keep their own grants. They return nothing for a computer that is not enrolled.
 - Scopes: `coding_sessions_read` (readable convs/files, Builderella reads, `nessie_dev_model_preferences_get`, issuer/import read/list) and `coding_sessions_execute` (operable work, `nessie_dev_model_preferences_set`, issuer/import request/revoke).
 - Defaults: all requested ticked; switching to individual starts empty (Tick all/Clear all). Empty-scope OAuth omits both. Approval cannot add unrequested scopes; refresh cannot widen.
 - Consent ≠ original-human continuity, source access, provider custody, or operation authority (each checked canonically per call). Builderella: no stop or confirmation proof.

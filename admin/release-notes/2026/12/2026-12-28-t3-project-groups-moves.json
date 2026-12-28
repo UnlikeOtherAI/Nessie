@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Moved T3 Code sessions join their project's group",
+  "changes": [
+    "A T3 Code session that moves to another computer keeps its group. If Thread Groups is off there, the agent tries again after a day.",
+    "A session you take out of its group stays out, also when Nessie was reading it at that moment.",
+    "Joining a group in which every session is snoozed no longer snoozes the new session."
+  ],
+  "pullRequest": 2127
+}

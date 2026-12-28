@@ -277,7 +277,9 @@
   "organize": {
     "title": "T3 Code’i seansside korraldamine",
     "text": "Ava Dev → Work → T3 Sessions ja vali ⋯, et seanss kinnitada, edasi lükata, lõpetada või arhiivida. Rühm võib koondada mitme arvuti seansse. Taasta seanss arhiivist. Menüü on ka seansi, tööülesande ja logi juures. Põhiseanss jääb avatuks, kuni tööülesanne on töös või ülevaatamisel.",
-    "availability": "Ülesande ja logi menüüs saab seansi lõpetada, uuesti avada, rühmitada, arhiivida või taastada. Lülita T3 Code’is sisse Thread Groups menüüs Seaded → Labs."
+    "availability": "Ülesande ja logi menüüs saab seansi lõpetada, uuesti avada, rühmitada, arhiivida või taastada. Lülita T3 Code’is sisse Thread Groups menüüs Seaded → Labs.",
+    "project": "Kui agent alustab ülesande jaoks seanssi, läheb see projekti nimega rühma. Rühm on sama igas arvutis, kus Thread Groups on sisse lülitatud. Juba avatud seansid lisanduvad siis, kui agent neid järgmine kord kontrollib. Sinu teistes rühmades olevad seansid jätavad agendid paigale. Kui valid seansile No group, jääb see rühmast välja.",
+    "fold": "Rühma kokkuvoltimiseks vajuta selle nime ja avamiseks vajuta uuesti. Nessie jätab igas seadmes meelde, mille oled kokku voltinud, nii veebis kui ka iOS-i ja Androidi rakenduses. Kokkuvolditud rühm näitab endiselt seansse, mis sind ootavad."
   },
   "deepTest": {
     "title": "DeepTest",

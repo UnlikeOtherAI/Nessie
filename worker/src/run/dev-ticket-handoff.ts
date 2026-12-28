@@ -5,6 +5,7 @@ import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import { goalAllowsTicketWake } from '../control/ticket-work-run.js'
 import { rememberSessionMove } from '../control/ticket-session-history.js'
 import { deliveryReceipt } from './ticket-work-delivery.js'
+import { carriedT3Group, rememberMovedGroup } from './dev-project-group.js'
 import { coordinationScope, endChildNotices } from './dev-ticket-coordination.js'
 import { confirmImport, discoverImports, observeActiveImports, sameRepository, selectImport,
   type Candidate, type Discovery } from './dev-ticket-import.js'
@@ -174,6 +175,7 @@ export async function rebindTicketSession(
         pauseDeliveredAt: null,
         fencedAt: null,
         organizeState: Prisma.DbNull,
+        groupState: await carriedT3Group(tx, link.id),
       },
     })
     if (target.turns.length) {
@@ -235,6 +237,7 @@ export async function followHandedOffSession(deps: Discovery & {
   if (deps.move) turns.push({ writerId: writer.id, requestKey: deps.move.requestKey, digest: deps.move.digest,
     runId: 'move:' + deps.move.requestKey, receipt: { sessionId: writer.id, environmentId: chosen.env.id,
       t3ProjectId: thread.projectId, mode: 'adopted', state: t3State(thread.status), choice } })
+  await rememberMovedGroup(db, chosen.sourceClient, link, chosen.source)
   const rebound = await rebindTicketSession(db, writer, link, readRoutes, encryption, ownerUserId, {
     supersede: pending ?? undefined,
     verify: tx => confirmImport(tx, deps, chosen, true),

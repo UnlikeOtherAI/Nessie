@@ -1,9 +1,11 @@
 import { createHash } from 'node:crypto'
-import type { DevThreadLink, PrismaClient } from '@prisma/client'
+import { isDeepStrictEqual } from 'node:util'
+import type { DevThreadLink, Prisma, PrismaClient } from '@prisma/client'
 import { z } from 'zod'
-import { DevSessionOrganizeStateSchema, DevWorkSessionSchema, type DevSessionState, type DevSessionLog,
-  type DevSessionLogQuery } from '@nessie/schemas'
-import { DevT3Client, DevT3Error, t3WorkInFlight } from './dev-t3-client.js'
+import { DevSessionOrganizeStateSchema, DevT3GroupStateSchema, DevWorkSessionSchema, type DevT3GroupState,
+  type DevSessionState, type DevSessionLog, type DevSessionLogQuery } from '@nessie/schemas'
+import { DevT3Client, DevT3Error, t3TurnBusy, t3WorkInFlight } from './dev-t3-client.js'
+import { precedingWriter } from './dev-t3-subagents.js'
 
 export const t3State = (status: string): DevSessionState => {
   switch (status) {
@@ -48,8 +50,37 @@ const cursorOf = (value: string) => {
   return n
 }
 
+type Page = Awaited<ReturnType<DevT3Client['read']>>
+
+/** A group in a read is always current. A missing one may only mean that groups are off, so it decides nothing. */
+export function observedT3Group(link: Partial<Pick<DevThreadLink, 'groupState'>>, { group, snoozed }: Page['thread']):
+  DevT3GroupState | undefined {
+  if (!group) return undefined
+  const known = DevT3GroupStateSchema.safeParse(link.groupState).data
+  const same = known && 'group' in known && known.group.id === group.id ? known : undefined
+  const wake = snoozed && (same?.choice === 'grouped' ? same.wake : same?.asked)
+  const checkedAt = wake && same?.choice === 'grouped' ? same.checkedAt : undefined
+  return { choice: 'grouped', group, ...(same?.project ? { project: true } : {}), ...(wake ? { wake } : {}),
+    ...(checkedAt ? { checkedAt } : {}) }
+}
+
+/**
+ * The only write of a group decision that rests on a read. T3 Code does not move a thread's time for a group change, so
+ * a slow read must not undo a decision made since: it only replaces the one it started from. The row's own time is the
+ * thread's and orders its polls, so it stays.
+ */
+export async function saveT3GroupState(db: Prisma.TransactionClient,
+  link: Pick<DevThreadLink, 'id' | 'environmentId' | 'threadId' | 'groupState'>, state: DevT3GroupState) {
+  if (isDeepStrictEqual(link.groupState, state)) return
+  const prior = link.groupState == null ? null : JSON.stringify(link.groupState)
+  await db.$executeRaw`UPDATE dev_thread_links SET group_state = ${JSON.stringify(state)}::jsonb
+    WHERE id = ${link.id}::uuid AND environment_id = ${link.environmentId}::uuid AND thread_id = ${link.threadId}
+      AND group_state IS NOT DISTINCT FROM ${prior}::jsonb`
+}
+
 /** The client has already excluded activity inherited from other threads. */
-export function observeDevThread(link: Pick<DevThreadLink, 'remoteProjectId'> & Partial<Pick<DevThreadLink, 'organizeState'>>,
+export function observeDevThread(link: Pick<DevThreadLink, 'remoteProjectId'>
+  & Partial<Pick<DevThreadLink, 'organizeState' | 'groupState'>>,
   page: Awaited<ReturnType<DevT3Client['read']>>) {
   if (page.thread.projectId !== link.remoteProjectId) throw new DevT3Error('invalid_response')
   const closed = page.thread.archived || page.thread.settled
@@ -72,7 +103,7 @@ export function observeDevThread(link: Pick<DevThreadLink, 'remoteProjectId'> & 
     waitingKind: waiting ? kind ?? 'pending' : null,
     // The thread's current settings can change between turns. Never overwrite the launch configuration.
     openUrl: publicThreadUrl(page.thread.link), updatedAt: new Date(page.thread.updatedAt), lastCheckedAt: new Date() }
-  return { snapshot, requestIds: requests.map(item => item.itemId) }
+  return { snapshot, groupState: observedT3Group(link, page.thread), requestIds: requests.map(item => item.itemId) }
 }
 
 /** Never infer permission to see a run from the thread header. Legacy ticket links
@@ -84,7 +115,8 @@ export async function ticketTimeline(db: PrismaClient, link: DevThreadLink,
       turns: { select: { runId: true, requestKey: true, receipt: true } },
       coordination: { where: { OR: [{ kind: 'session' }, { status: 'delivered', runId: { not: null } }] },
         select: { id: true, kind: true, runId: true, lineage: true } } } })
-  if (!writer) return { ...page, items: [], activeTurnVisible: false, latestTurnVisible: false }
+  if (!writer) return { ...page, items: [], activeTurnVisible: false, latestTurnVisible: false,
+    reviewerVisible: false, endedBeforeCancellation: null }
   if (writer.sessionId !== page.thread.threadId || writer.taskId !== link.taskId
     || writer.teamId !== link.teamId || writer.organizationId !== link.organizationId) {
     throw new DevT3Error('invalid_response')
@@ -109,18 +141,29 @@ export async function ticketTimeline(db: PrismaClient, link: DevThreadLink,
     }
     return allowed.has(item.runId) && !isQuestionToolActivity(item) ? [item] : []
   })
+  // The reviewer can finish without T3 starting another turn. Check the
+  // whole history window for held work that the header does not show.
+  const t = page.thread
+  const ended = t.activeRunId === null && !t.archived && !t.settled && !t.movedTo && !t.readOnly && !t3TurnBusy(t)
+    && page.recentRuns?.every(r =>
+      ['completed', 'cancelled', 'failed', 'interrupted', 'rolled_back'].includes(r.status))
+    ? precedingWriter(t.latestRunId, page.recentRuns) : undefined
   return { ...page, thread: { ...page.thread, title: link.title }, items,
+    endedBeforeCancellation: ended && allowed.has(ended.runId) ? ended.runId : null,
+    reviewerVisible: !!page.thread.reviewerRunId && allowed.has(page.thread.reviewerRunId),
     latestTurnVisible: !!page.thread.latestRunId && allowed.has(page.thread.latestRunId),
     activeTurnVisible: !!page.thread.activeRunId && allowed.has(page.thread.activeRunId) }
 }
 
 // T3's newest run can be an unstarted message behind the running writer.
-// This exception applies only to observations of the visible active turn.
+// A cancelled queue can also hide a waiting writer. Only observe that
+// writer's reviewers. Do not replace latestRunId or grant a new active turn.
 export function queuedBehindWriter(page: Awaited<ReturnType<typeof ticketTimeline>>, runId: string | null) {
   const t = page.thread
-  return !!runId && page.activeTurnVisible && t.activeRunId === runId && !!t.latestRunId
-    && t.latestRunId !== runId && !t.archived && !t.settled && !t.movedTo
-    && !!page.recentRuns?.some(r => r.runId === t.latestRunId && r.status === 'queued' && r.startedAt === null)
+  if (!runId || !t.latestRunId || t.latestRunId === runId || t.archived || t.settled || t.movedTo) return false
+  if (t.activeRunId === null) return page.reviewerVisible && t.reviewerRunId === runId
+  return page.activeTurnVisible && t.activeRunId === runId && !!page.recentRuns?.some(r =>
+    r.runId === t.latestRunId && (r.status === 'queued' || r.status === 'cancelled') && r.startedAt === null)
 }
 
 // Never answer a superseding run or a hidden turn. A proven unstarted follow-up
@@ -138,9 +181,11 @@ export async function ticketChildApprovals(client: DevT3Client, page: Awaited<Re
   const t = page.thread
   if (!lastRunId || t.archived || t.settled || t.movedTo
     || (t.latestRunId !== lastRunId && !queuedBehindWriter(page, lastRunId))) return []
+  const prior = page.reviewerVisible && t.reviewerRunId === lastRunId && t.activeRunId === null
   const supervising = t.activeRunId ? page.activeTurnVisible && t.activeRunId === lastRunId
-    : page.latestTurnVisible && (t.pendingBackgroundTasks || t.blockedOnThreadWait)
-  return supervising ? client.childApprovalKeys(t, incomplete, remember).catch(() => {
+    : prior || page.latestTurnVisible && (t.pendingBackgroundTasks || t.blockedOnThreadWait)
+  const parent = prior ? { ...t, latestRunId: lastRunId } : t
+  return supervising ? client.childApprovalKeys(parent, incomplete, remember).catch(() => {
     incomplete?.()
     return []
   }) : []
@@ -176,9 +221,10 @@ export async function linkedThreadLog(prisma: PrismaClient, client: DevT3Client,
       : { beforePosition: query.before === undefined ? Number.MAX_SAFE_INTEGER : cursorOf(query.before) }),
   }))
   await verify?.(page)
-  const { snapshot } = observeDevThread(link, page)
+  const { snapshot, groupState } = observeDevThread(link, page)
   await prisma.devThreadLink.updateMany({ where: { id: link.id, threadId: link.threadId,
     updatedAt: link.updatedAt }, data: snapshot })
+  if (groupState) await saveT3GroupState(prisma, link, groupState)
   const current = await prisma.devThreadLink.findUniqueOrThrow({ where: { id: link.id } })
   return { session: linkedSession(current, machine), olderCursor: page.earlierPosition?.toString() ?? null,
     newestCursor: page.nextPosition?.toString() ?? query.after ?? null,

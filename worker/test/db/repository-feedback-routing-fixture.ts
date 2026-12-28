@@ -101,6 +101,9 @@ export async function feedbackRoutingFixture(t: TestContext, provider: 'github' 
     status: 'completed', loss: null as 'accepted' | 'before' | null, textLimit: Number.POSITIVE_INFINITY,
     refused: false, queued: false, beforeAccept: undefined as (() => Promise<void>) | undefined,
     afterRead: undefined as (() => Promise<void>) | undefined,
+    watch: undefined as { pendingBackgroundTasks: unknown[]; openPullRequestCount: number
+      pullRequests: unknown[]; blockedOnThreadWait?: boolean } | undefined,
+    recentRuns: undefined as unknown[] | undefined,
   }
   const interruptions: string[] = []
   let latest = 'initial'
@@ -138,9 +141,9 @@ export async function feedbackRoutingFixture(t: TestContext, provider: 'github' 
           ...(transport.moved ? { movedTo: { threadId: 'other-thread', environmentId: 'other-env' } } : {}),
           archived: transport.stopped, settled: transport.settled, pendingRequestCount: transport.questions,
           ...(transport.readOnly ? { readOnly: true } : {}), snoozed: transport.snoozed, runtimeMode: 'approval-required',
-          providerInstanceId: 'codex', model: 'fixture', updatedAt: new Date().toISOString() },
+          providerInstanceId: 'codex', model: 'fixture', updatedAt: new Date().toISOString(), ...transport.watch },
         items, nextPosition: hasMore ? items.at(-1)?.position : null, hasMore,
-        recentRuns: [...accepted.values()].map(receipt => ({ ...receipt, startedAt: new Date().toISOString(),
+        recentRuns: transport.recentRuns ?? [...accepted.values()].map(receipt => ({ ...receipt, startedAt: new Date().toISOString(),
           providerInstanceId: 'codex', model: 'fixture' })),
       } }
     }

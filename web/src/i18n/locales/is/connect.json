@@ -1,5 +1,5 @@
 {
-  "codingLaunch": "Til að hefja forritunarlotur úr tengdu forriti skaltu opna Stillingarnar þínar → Öryggi → Nessie MCP. Veldu forritið, T3-umhverfi og Nessie-fulltrúa og staðfestu heimildina. Þú getur afturkallað hana á sömu síðu.",
+  "codingLaunch": "Tengt forrit getur birt lista yfir T3 Code-lotur þínar á öllum tölvunum þínum og lesið þær. Ef þú leyfir því líka að stjórna kóðunarvinnu getur það sent lotunni skilaboð, svarað spurningu hennar, stöðvað hana eða hafið nýja lotu. Tölvan þarf að vera kveikt og Nessie Computer og T3 Code þurfa að vera í gangi. Áður en forrit getur hafið lotur á tölvu þarf að tengja T3 Code þar undir Dev → Machines. Þú samþykkir skipanir og slærð inn leynilegar upplýsingar handvirkt.",
   "approvals": {
     "heading": "Heimildir til samþykktar",
     "body": "Þegar þú tengir forrit skaltu velja <code>approvals_read</code> svo það geti séð beiðnir í þessu teymi sem bíða ákvörðunar þinnar. Veldu <code>approvals_write</code> ef forritið má samþykkja eða hafna beiðnum fyrir þína hönd."

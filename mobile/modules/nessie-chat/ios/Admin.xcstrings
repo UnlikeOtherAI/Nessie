@@ -293130,49 +293130,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose the T3 environment this program may use and the Nessie agent whose permissions it may use to start sessions in this team."
+            "value": "This program can already start sessions on your own computers. To let it also start them with a Nessie agent’s permissions, choose a T3 environment and the agent."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vyberte prostředí T3, které může tento program používat, a agenta Nessie, jehož oprávnění může využít ke spouštění relací v tomto týmu."
+            "value": "Tento program už může spouštět relace na vašich vlastních počítačích. Chcete-li, aby je spouštěl také s oprávněními agenta Nessie, vyberte prostředí T3 a agenta."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wähle die T3-Umgebung für dieses Programm und den Nessie-Agenten, dessen Berechtigungen es zum Starten von Sitzungen in diesem Team nutzen darf."
+            "value": "Dieses Programm kann schon Sitzungen auf deinen eigenen Computern starten. Damit es sie auch mit den Berechtigungen eines Nessie-Agenten starten kann, wähle eine T3-Umgebung und den Agenten aus."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose the T3 environment this program may use and the Nessie agent whose permissions it may use to start sessions in this team."
+            "value": "This program can already start sessions on your own computers. To let it also start them with a Nessie agent’s permissions, choose a T3 environment and the agent."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose the T3 environment this program may use and the Nessie agent whose permissions it may use to start sessions in this team."
+            "value": "This program can already start sessions on your own computers. To let it also start them with a Nessie agent’s permissions, choose a T3 environment and the agent."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elige el entorno de T3 que puede usar este programa y el agente de Nessie cuyos permisos podrá usar para iniciar sesiones en este equipo."
+            "value": "Este programa ya puede iniciar sesiones en tus propios ordenadores. Para que también las inicie con los permisos de un agente de Nessie, elige un entorno de T3 y el agente."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choisissez l’environnement T3 que ce programme peut utiliser et l’agent Nessie dont il peut utiliser les autorisations pour démarrer des sessions dans cette équipe."
+            "value": "Ce programme peut déjà démarrer des sessions sur vos propres ordinateurs. Pour qu’il en démarre aussi avec les autorisations d’un agent Nessie, choisissez l’environnement T3 et l’agent Nessie."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scegli l’ambiente T3 che il programma può usare e l’agente Nessie di cui può usare i permessi per avviare sessioni nel team."
+            "value": "Questo programma può già avviare sessioni sui tuoi computer. Per fargli avviare sessioni anche con i permessi di un agente Nessie, scegli l’ambiente T3 e l’agente Nessie."
           }
         }
       }

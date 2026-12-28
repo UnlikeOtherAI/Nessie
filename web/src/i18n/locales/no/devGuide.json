@@ -277,7 +277,9 @@
   "organize": {
     "title": "Organiser T3 Code-økter",
     "text": "Åpne ⋯ under Dev → Work → T3 Sessions for å feste, utsette, avslutte eller arkivere en økt. Grupper kan samle økter fra flere datamaskiner. Åpne Arkivert og velg Gjenopprett for å hente tilbake en økt. Menyen finnes også på økten, saken og i loggen. Hovedøkten forblir åpen mens saken pågår eller blir gjennomgått.",
-    "availability": "I menyen på oppgaven og i loggen kan du avslutte, åpne på nytt, gruppere, arkivere og gjenopprette økten. Slå på Thread Groups i T3 Code under Innstillinger → Labs."
+    "availability": "I menyen på oppgaven og i loggen kan du avslutte, åpne på nytt, gruppere, arkivere og gjenopprette økten. Slå på Thread Groups i T3 Code under Innstillinger → Labs.",
+    "project": "Når en agent starter en økt for en oppgave, havner økten i en gruppe med prosjektets navn. Det er den samme gruppen på alle datamaskiner der Thread Groups er slått på. Økter som allerede var åpne, kommer med neste gang agenten sjekker dem. Agenter lar økter i de andre gruppene dine være der de er. Velger du No group for en økt, blir den stående utenfor.",
+    "fold": "Trykk på navnet til en gruppe for å folde den sammen, og trykk igjen for å åpne den. Nessie husker hva du har foldet sammen på hver enhet, på nettet og i appene for iOS og Android. En sammenfoldet gruppe viser fortsatt øktene som venter på deg."
   },
   "deepTest": {
     "title": "DeepTest",

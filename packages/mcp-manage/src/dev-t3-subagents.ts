@@ -5,19 +5,35 @@ const task = z.object({ kind: z.literal('subagent'), childThreadId: z.string().m
 const monitor = z.object({ kind: z.literal('monitor'), taskId: z.string().min(1) })
 const fingerprint = (parts: unknown[]) => createHash('sha256').update(JSON.stringify(parts)).digest('hex')
 
+type Run = { runId: string; status: string; startedAt: string | null }
+
+// T3 returns recentRuns newest first. A cancelled queue entry can remain
+// latest while the completed writer waits on its reviewers. Never skip a
+// started turn, an ambiguous history or a still-queued message.
+export function precedingWriter(latest: string | null | undefined, runs: Run[] | undefined) {
+  if (!latest || !runs || runs[0]?.runId !== latest || new Set(runs.map(r => r.runId)).size !== runs.length) return
+  const index = runs.findIndex(r => r.status !== 'cancelled' || r.startedAt !== null)
+  const prior = runs[index]
+  if (index > 0 && prior?.startedAt) return prior
+}
+
 // The task belongs to the run that started it, which can precede the visible turn.
 // Discard descriptions and identifiers. Absent or conflicting origins prove nothing.
-export function backgroundActivity(tasks: unknown[] | null | undefined, latestRunId?: string | null):
-  { pendingBackgroundTasks?: boolean | null; childOrigins?: Set<string>; monitorsOnly?: true } {
+export function backgroundActivity(tasks: unknown[] | null | undefined, latestRunId?: string | null, waiting?: Run[]):
+  { pendingBackgroundTasks?: boolean | null; childOrigins?: Set<string>; monitorsOnly?: true; reviewerRunId?: string } {
+  const writer = precedingWriter(latestRunId, waiting)
+  const prior = writer?.status === 'completed' ? writer.runId : undefined
+  const origin = prior ?? latestRunId
   const children = new Map<string, boolean>()
   for (const value of tasks ?? []) {
     const parsed = task.safeParse(value)
     if (!parsed.success) continue
     const { childThreadId, runId } = parsed.data
-    children.set(childThreadId, !!latestRunId && runId === latestRunId && children.get(childThreadId) !== false)
+    children.set(childThreadId, !!origin && runId === origin && children.get(childThreadId) !== false)
   }
-  const proofs = [...children].flatMap(([child, current]) => current ? [fingerprint([child, latestRunId])] : [])
+  const proofs = [...children].flatMap(([child, current]) => current ? [fingerprint([child, origin])] : [])
   return { pendingBackgroundTasks: tasks == null ? tasks : tasks.length > 0,
+    ...(prior && proofs.length ? { reviewerRunId: prior } : {}),
     ...(tasks?.length && tasks.every(value => monitor.safeParse(value).success) ? { monitorsOnly: true as const } : {}),
     ...(proofs.length ? { childOrigins: new Set(proofs) } : {}) }
 }

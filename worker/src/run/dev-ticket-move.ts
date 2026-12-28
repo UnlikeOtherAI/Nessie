@@ -8,6 +8,7 @@ import {
 } from '@nessie/mcp-manage'
 import { DevPlacementSchema, DevPlatformSchema } from '@nessie/schemas'
 import { z } from 'zod'
+import { rememberMovedGroup } from './dev-project-group.js'
 import { authorizeDevThread } from './dev-thread-authority.js'
 import { outgoingTicketLineage } from './dev-ticket-audience.js'
 import { selectionsMatch } from './dev-ticket-config.js'
@@ -175,6 +176,7 @@ export async function moveTicketThread(
     return { sessionId: link.id, environmentId: moved.env.id, t3ProjectId: input.t3ProjectId,
       mode: 'adopted', state: moved.link.state, choice: moved.writer.intent.choice }
   }
+  await rememberMovedGroup(prisma, sourceRemote.client, link, source)
   const continuation = (input.message ?? ('Continue working on this ticket on branch ' + writer.branch
     + '. Read git status and git log first to inspect the pushed commits from the previous Computer.'))
     + '\n\nNessie continues this ticket on branch ' + writer.branch + ' and publishes only that one. '

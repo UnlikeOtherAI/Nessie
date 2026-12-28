@@ -277,7 +277,9 @@
   "organize": {
     "title": "Organizarea sesiunilor T3 Code",
     "text": "În Dev → Work → T3 Sessions, deschide ⋯ pentru a fixa, amâna, încheia sau arhiva o sesiune. Grupurile pot reuni sesiuni de pe mai multe calculatoare. Restaurează o sesiune din arhivă. Meniul se găsește și în sesiune, în tichet și în jurnal. Sesiunea principală rămâne deschisă cât timp tichetul este în lucru sau în revizuire.",
-    "availability": "Din meniul tichetului și al jurnalului poți încheia, redeschide, grupa, arhiva sau restaura sesiunea. Activează Thread Groups în T3 Code, la Setări → Labs."
+    "availability": "Din meniul tichetului și al jurnalului poți încheia, redeschide, grupa, arhiva sau restaura sesiunea. Activează Thread Groups în T3 Code, la Setări → Labs.",
+    "project": "Când un agent începe o sesiune pentru un tichet, sesiunea intră într-un grup cu numele proiectului. Este același grup pe fiecare calculator pe care Thread Groups este activat. Sesiunile deja deschise intră în grup la următoarea verificare a agentului. Agenții lasă la locul lor sesiunile din celelalte grupuri ale tale. Dacă alegi No group pentru o sesiune, aceasta rămâne în afara grupului.",
+    "fold": "Apasă pe numele unui grup ca să-l restrângi și apasă din nou ca să-l deschizi. Nessie ține minte ce ai restrâns pe fiecare dispozitiv, pe web și în aplicațiile pentru iOS și Android. Un grup restrâns arată în continuare sesiunile care au nevoie de tine."
   },
   "deepTest": {
     "title": "DeepTest",

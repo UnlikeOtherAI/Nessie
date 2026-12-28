@@ -258,6 +258,32 @@ test('the Dev list folds T3 sessions, counts who waits, and offers the row chang
   assert.ok(entries.some(({ id }) => id === 'dev-t3-settled'))
 })
 
+test('a folded project keeps every machine\'s sessions together and still shows who waits for the person', async () => {
+  const group = { id: 'nessie-shop', name: 'Shop' }
+  const [waiting, quiet] = [T3_LIST.snapshot.rows[0], { id: 'quiet', title: 'Quiet', status: 'ready' }]
+  const other = { ...T3_LIST, executorId: 'm2', label: 'Laptop', snapshot: { environmentId: 'e2', rows: [
+    { ...quiet, id: 'remote', title: 'Remote', group, updatedAt: '2026-12-01T08:00:00Z' },
+  ] } }
+  const main = { ...T3_LIST, snapshot: { ...T3_LIST.snapshot, rows: [
+    { ...waiting, group }, { ...quiet, group, updatedAt: '2026-12-01T09:00:00Z' },
+    { ...quiet, id: 'loose', title: 'Loose', updatedAt: '2026-12-01T07:00:00Z' },
+  ] } }
+  const { menus } = setUp(devRead([main, other]), devMenu)
+  menus.show({ ...SCENE, besideList: true, current: '/dev' }, ['/dev'])
+  await settled()
+  const entry = (id: string) => menus.drawn('/dev')?.model.entries.find(row => row.id === id)
+  const rows = () => (menus.drawn('/dev')?.model.entries ?? [])
+    .filter(row => row.id.startsWith('dev-t3-m')).map(row => row.title)
+  const fold = 'dev-t3-group-id:nessie-shop'
+  assert.equal(entry(fold)?.title, 'Shop')
+  assert.deepEqual(rows(), ['Waits', 'Quiet', 'Remote', 'Loose'])
+  assert.ok(menus.press('/dev', 'fold:' + fold))
+  assert.deepEqual(rows(), ['Waits', 'Loose'])
+  assert.equal(entry(fold)?.badge, '1')
+  assert.ok(menus.press('/dev', 'fold:' + fold))
+  assert.deepEqual(rows(), ['Waits', 'Quiet', 'Remote', 'Loose'])
+})
+
 test('Dev reads the API array, searches every shelf, and forgets filters on a team switch', async () => {
   const other = { ...T3_LIST, executorId: 'm2', label: 'Laptop', snapshot: { environmentId: 'e2', rows: [{
     id: 'remote', updatedAt: '2026-12-03T12:00:00Z', projectTitle: 'Store', branch: 'fix/cart',

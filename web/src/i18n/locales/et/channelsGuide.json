@@ -97,7 +97,8 @@
       "Lõime jälgid pärast seda, kui oled kirjutanud selle esimese sõnumi, vastanud või sind selles mainitud.",
       "Oma lõimed koos nägemiseks ava <strong>Postkast</strong> ja seejärel <strong>Lõimed</strong>. Võid näidata ainult <strong>Ainult lugemata</strong>, vajutada <strong>Märgi kõik loetuks</strong> või <strong>Märgi loetuks</strong> ning vajutada <strong>Ava lõim</strong>. Kui lõime laadimine ebaõnnestub, saad lehelt lahkumata uuesti proovida. Kogu lõime avamiseks vajuta varasemate vastuste arvule. Kui loed kõik vastused teises seadmes läbi, tühjeneb iOS-is ja Androidis lugemata lõimede loend värskendamisel.",
       "Kui näed lõimesid, kuid kanaleid ei õnnestunud laadida, vali loendi kohal „Proovi uuesti“. Vastuseväljad ilmuvad uuesti sinna, kus sul on õigus vastata.",
-      "Lõimed on ühe taseme sügavused. Kui esimene sõnum kustutatakse, vastused jäävad, aga keegi ei saa lisada uusi. Pöördumise töölõimes vastamiseks peab sul olema õigus selle tahvlit muuta."
+      "Lõimed on ühe taseme sügavused. Kui esimene sõnum kustutatakse, vastused jäävad, aga keegi ei saa lisada uusi. Pöördumise töölõimes vastamiseks peab sul olema õigus selle tahvlit muuta.",
+      "Alusta projekti avalikus kanalis uut lõime, kui soovid muuta teemaga mitteseotud ülesannet. Vasta algses lõimes, kui agent vajab varasemaid vastuseid, mille lugemiseks on vaja juurdepääsu jaotisele Dev."
     ]
   },
   "direct": {

@@ -63,7 +63,8 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
   const routes = async () => [route]
   const calls: Calls = []
   const remote = { latest: null as string | null, terminal: 'completed', active: false, archived: false,
-    queued: null as string | null,
+    queued: null as string | null, earlierCancellation: null as string | null, cancelled: false, queueStarted: false,
+    heldRun: null as 'queued' | 'running' | null, quietChild: false,
     updatedAt: null as string | null, background: false, blocked: false, hasMore: false,
     position: null as number | null, monitor: false,
     childLists: 0, child: false, hideChild: false, runless: false, lost: false, link: undefined as string | undefined,
@@ -134,9 +135,10 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
       await remote.beforeChildRead?.()
     }
     if (name === 't3_thread_read' && args.threadId === child.threadId) return response({
-      thread: { ...child, status: 'running', archived: false, settled: false, pendingRequestCount: 2,
+      thread: { ...child, status: 'running', archived: false, settled: false,
+        pendingRequestCount: remote.quietChild ? 0 : 2,
         activeRunId: remote.runless ? null : 'review', providerInstanceId: 'codex', model: 'fixture', updatedAt: at },
-      items: ['approval_request', 'secret_request'].map((type, position) => ({
+      items: remote.quietChild ? [] : ['approval_request', 'secret_request'].map((type, position) => ({
         itemId: type, sourceThreadId: child.threadId, runId: remote.runless ? null : 'review', type, position,
         visibility: 'local',
         status: 'waiting', title: null, text: 'protected prompt text', textTruncated: false, updatedAt: at,
@@ -155,15 +157,22 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
           ...(!remote.active && remote.child ? [{ kind: 'subagent', taskId: 'still-working',
             childThreadId: child.threadId, runId: remote.childOrigin ?? remote.latest }] : []),
         ],
-        branch, worktreePath: '/fixture/worktree', status: remote.active ? 'running' : remote.terminal,
+        branch, worktreePath: '/fixture/worktree', status: remote.active ? 'running'
+          : remote.cancelled ? remote.child ? 'waiting' : 'cancelled' : remote.terminal,
         latestRunId: remote.queued ?? remote.latest, activeRunId: remote.active ? remote.latest : null,
         pendingRequestCount: Number(!!remote.question) + Number(!!remote.protectedItem),
         runtimeMode: 'approval-required',
         providerInstanceId: 'codex', model: remote.model, updatedAt: at },
-      recentRuns: remote.latest ? [...(remote.queued ? [{ runId: remote.queued, status: 'queued',
-        startedAt: null, providerInstanceId: 'codex', model: 'fixture' }] : []),
+      recentRuns: remote.latest ? [...(remote.queued ? [{ runId: remote.queued,
+        status: remote.cancelled ? 'cancelled' : 'queued', startedAt: remote.queueStarted ? at : null,
+        providerInstanceId: 'codex', model: 'fixture' }] : []),
+        ...(remote.earlierCancellation ? [{ runId: remote.earlierCancellation, status: 'cancelled', startedAt: null,
+          providerInstanceId: 'codex', model: 'fixture' }] : []),
         { runId: remote.latest, status: remote.active ? 'running' : remote.terminal,
-        startedAt: at, providerInstanceId: 'codex', model: 'fixture' }] : [],
+        startedAt: at, providerInstanceId: 'codex', model: 'fixture' },
+        ...(remote.heldRun ? [{ runId: 'held', status: remote.heldRun,
+          startedAt: remote.heldRun === 'queued' ? null : at, providerInstanceId: 'codex', model: 'fixture',
+        }] : [])] : [],
       items: [...((remote.completedChild && !args.itemId)
         || (remote.priorChild && args.itemId === 'turn-item:delegated-task:command%3Afixture') ? [{
         sourceThreadId: threadId, visibility: 'local', itemId: 'turn-item:delegated-task:command%3Afixture',

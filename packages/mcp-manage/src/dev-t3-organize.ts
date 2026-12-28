@@ -1,5 +1,6 @@
 import type { DevThreadLink, Prisma } from '@prisma/client'
-import type { T3SessionRow, T3ThreadOrganize, T3ThreadOrganizeError, T3ThreadOrganizeResult } from '@nessie/schemas'
+import { DevT3GroupStateSchema, type T3SessionRow, type T3ThreadOrganize, type T3ThreadOrganizeError,
+  type T3ThreadOrganizeResult } from '@nessie/schemas'
 import { DevT3Error, DevT3Refusal, t3WorkInFlight, type DevT3Client } from './dev-t3-client.js'
 import { observeDevThread } from './dev-thread-log.js'
 
@@ -45,11 +46,22 @@ export async function readBackDevT3Organize(
     const next = await client.read(threadId, { limit: 1 }, 50, 4_000)
     if (next.thread.projectId !== link.remoteProjectId) return { ok: false, code: failure ?? 'unknown' }
     const observedAt = new Date().toISOString()
-    const state = observeDevThread(link, next).snapshot
+    // The caller read its link before the change. Another change of group may have been decided since.
+    const saved = await db.devThreadLink.findUnique({ where: { id: link.id }, select: { groupState: true } })
+    const { snapshot: state, groupState } = observeDevThread({ ...link, ...saved }, next)
     const pinned = Boolean(next.thread.pinned)
     if (input.action === 'pin' || input.action === 'unpin') state.organizeState.pinned = pinned
+    // Somebody took the session out of its group on purpose. The project default leaves it alone from now on.
+    const slept = !failure && (input.action === 'snooze' || input.action === 'unsnooze')
+    const decided = input.action === 'ungroup' && !failure && !next.thread.group
+      ? { choice: 'none' as const }
+      : groupState ?? (slept ? DevT3GroupStateSchema.safeParse(saved?.groupState).data : undefined)
+    // Whoever snoozes or wakes the session now means it, also while this Computer does not show its group.
+    if (slept && decided?.choice === 'grouped') { delete decided.wake; delete decided.checkedAt }
+    if (slept && decided?.choice === 'wanted') delete decided.asked
     await db.devThreadLink.updateMany({ where: { id: link.id, threadId, credentialDigest: link.credentialDigest,
-      teamId: link.teamId, organizationId: link.organizationId }, data: { ...state, title: link.title } })
+      teamId: link.teamId, organizationId: link.organizationId }, data: {
+      ...state, ...(decided ? { groupState: decided } : {}), title: link.title } })
     const row = { ...previous, ...state.organizeState, id: threadId,
       title: (previous?.title ?? link.title).slice(0, 280), updatedAt: next.thread.updatedAt,
       ...(input.action === 'pin' || input.action === 'unpin' ? { pinned, pinnedAt: pinned ? observedAt : null } : {}),

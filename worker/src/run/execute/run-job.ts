@@ -204,7 +204,7 @@ const runJobUnderFence = async (
     if (!funding) return
     const { subscriptionBinding } = funding
     const claim = await claimAndStartRunJob(deps, payload, context, state, {
-      handoffLocator, message, subscriptionBinding,
+      handoffLocator, message, subscriptionBinding, onBusyTicket: queueAttempt.onBusyTicket,
     })
     if (!claim) return
     claimedUnstarted = claim.priorStatus === 'pending'

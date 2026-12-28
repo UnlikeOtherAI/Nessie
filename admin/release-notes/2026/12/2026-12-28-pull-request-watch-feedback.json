@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Deliver feedback while T3 watches a pull request",
+  "changes": [
+    "A pull request watch could keep a finished turn waiting and delay feedback to the ticket agent. Nessie now delivers the update when the writer is waiting only on that pull request. Other work and approval requests still block delivery."
+  ]
+}

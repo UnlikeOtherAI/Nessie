@@ -1,5 +1,5 @@
 {
-  "codingLaunch": "Lai sāktu programmēšanas sesijas no pievienotas lietotnes, atveriet Jūsu iestatījumi → Drošība → Nessie MCP. Atlasiet lietotni, T3 vidi un Nessie aģentu un apstipriniet atļauju. Tajā pašā lapā atļauju var atsaukt.",
+  "codingLaunch": "Pievienota lietotne var uzskaitīt visas jūsu datoros esošās T3 Code sesijas un lasīt tās. Ja atļaujat tai vadīt kodēšanas darbu, tā var nosūtīt sesijai ziņu, atbildēt uz tās jautājumu, apturēt sesiju vai sākt jaunu. Datoram jābūt ieslēgtam, un tajā jādarbojas Nessie Computer un T3 Code. Lai lietotne varētu sākt sesijas datorā, vispirms savienojiet T3 Code šajā datorā sadaļā Dev → Machines. Komandas un slepeno informāciju apstiprina un ievada jūs pats.",
   "approvals": {
     "heading": "Apstiprināšanas atļaujas",
     "body": "Savienojot lietotni, izvēlieties <code>approvals_read</code>, lai tā varētu skatīt šīs komandas pieprasījumus, kas gaida jūsu lēmumu. Izvēlieties <code>approvals_write</code>, ja lietotne drīkst apstiprināt vai noraidīt pieprasījumus jūsu vārdā."

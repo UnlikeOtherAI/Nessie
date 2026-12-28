@@ -882,7 +882,7 @@
     "reviewCode": "Review permissions",
     "t3Launch": {
       "title": "Start coding sessions",
-      "description": "Choose the T3 environment this program may use and the Nessie agent whose permissions it may use to start sessions in this team.",
+      "description": "This program can already start sessions on your own computers. To let it also start them with a Nessie agent’s permissions, choose a T3 environment and the agent.",
       "empty": "No eligible T3 environment or Nessie agent is available.",
       "failed": "The T3 launch permission could not be loaded or changed.",
       "unavailable": "Unavailable",

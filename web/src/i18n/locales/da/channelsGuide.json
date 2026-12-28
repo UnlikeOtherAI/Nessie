@@ -97,7 +97,8 @@
       "Du følger en tråd, når du har skrevet dens første besked, svaret i den eller er blevet nævnt i den.",
       "For at se dine tråde samlet åbner du <strong>Indbakke</strong> og derefter <strong>Tråde</strong>. Du kan vise <strong>Kun ulæste</strong>, trykke på <strong>Markér alt som læst</strong> eller <strong>Markér som læst</strong> og trykke på <strong>Åbn tråd</strong>. Hvis tråden ikke indlæses, kan du prøve igen samme sted. Tryk på antallet af tidligere svar for at åbne hele tråden. Hvis du læser alle svar på en anden enhed, bliver listen over ulæste tråde på iOS og Android tom, når den opdateres.",
       "Hvis du kan se trådene, men kanalerne ikke blev indlæst, skal du vælge »Prøv igen« over listen. Svarfelterne vises igen, hvor du har lov til at svare.",
-      "Tråde går kun ét niveau dybt. Hvis den første besked slettes, bliver svarene, men ingen kan tilføje flere. Du skal kunne redigere det board, sagen ligger på, for at svare i dens arbejdstråd."
+      "Tråde går kun ét niveau dybt. Hvis den første besked slettes, bliver svarene, men ingen kan tilføje flere. Du skal kunne redigere det board, sagen ligger på, for at svare i dens arbejdstråd.",
+      "Start en ny tråd i projektets offentlige kanal, når du vil opdatere en sag om et andet emne. Svar i den oprindelige tråd, hvis agenten skal bruge tidligere svar, der kræver adgang til Dev."
     ]
   },
   "direct": {

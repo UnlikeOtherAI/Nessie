@@ -106,7 +106,7 @@ export const persistCrashCheckpoint = async (
  * says so in a log line rather than treating it as a fault.
  */
 export const loadCrashCheckpoint = async (
-  prisma: PrismaClient,
+  prisma: Pick<PrismaClient, 'runCheckpoint'>,
   runId: string,
   ring?: EncryptionKeyRingInput,
 ): Promise<LoopResumeState | null> => {

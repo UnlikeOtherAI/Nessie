@@ -231,7 +231,8 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
         await lockT3PhysicalThread(tx, sent.threadId)
         const changed = await tx.devThreadLink.updateMany({ where: { id: link.id, threadId: null, state: { not: 'closed' } }, data: {
           threadId: sent.threadId, pauseAttemptAt: null, state: exact ? t3State(sent.status ?? 'idle') : 'failed',
-          openUrl: publicThreadUrl(sent.link), provider: configured.instanceId, model: configured.model } })
+          openUrl: publicThreadUrl(sent.link), provider: configured.instanceId, model: configured.model,
+          ...(input.projectGroup === false ? { groupState: { choice: 'none' } } : {}) } })
         if (changed.count && exact && sent.runId) await tx.devTicketTurn.create({ data: {
           writerId: link.id, requestKey, digest: requestDigest, runId: sent.runId,
           receipt: { launch: true, audience: writer.intent.launchLineage ?? lineage },

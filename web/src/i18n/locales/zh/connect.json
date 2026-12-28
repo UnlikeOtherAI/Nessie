@@ -1,5 +1,5 @@
 {
-  "codingLaunch": "要从已连接的应用启动编程会话，请打开你的设置 → 安全 → Nessie MCP。选择应用、T3 环境和 Nessie 智能体，然后确认授权。你可以在同一页面撤销权限。",
+  "codingLaunch": "已连接的应用可以列出你所有电脑上的 T3 Code 会话并读取这些会话。如果你还允许它控制编码工作，它可以向会话发送消息、回答会话中的问题、停止会话或启动新会话。电脑必须开机，并且 Nessie Computer 和 T3 Code 正在运行。应用要在某台电脑上启动会话之前，请先在该电脑的 Dev → Machines 中连接 T3 Code。命令由你自己审批，机密信息也由你自己输入。",
   "approvals": {
     "heading": "审批权限",
     "body": "连接应用时，选择 <code>approvals_read</code>，允许应用查看此团队中等待您处理的请求。如果允许应用代表您批准或拒绝请求，请选择 <code>approvals_write</code>。"

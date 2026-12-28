@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Show the ticket agent when a moved session is idle",
+  "changes": [
+    "If a session moves before T3 confirms a send, the ticket agent can check activity on both Computers and see whether the branch has an open pull request. Nessie checks both sessions again before settlement and never repeats the send."
+  ]
+}

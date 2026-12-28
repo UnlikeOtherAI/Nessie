@@ -1,5 +1,5 @@
 {
-  "codingLaunch": "Para iniciar sessões de programação a partir de uma aplicação ligada, abra As suas definições → Segurança → Nessie MCP. Selecione a aplicação, um ambiente T3 e um agente Nessie e confirme a permissão. Pode revogá-la na mesma página.",
+  "codingLaunch": "Uma aplicação ligada pode listar as suas sessões de T3 Code em todos os seus computadores e lê-las. Se também lhe permitir controlar o trabalho de programação, pode enviar uma mensagem a uma sessão, responder à pergunta dela, pará-la ou iniciar uma nova sessão. O computador tem de estar ligado, com o Nessie Computer e o T3 Code em execução. Antes de uma aplicação poder iniciar sessões num computador, ligue o T3 Code nesse computador em Dev → Machines. Aprove os comandos e introduza os dados confidenciais pessoalmente.",
   "approvals": {
     "heading": "Permissões de aprovação",
     "body": "Ao ligar uma aplicação, escolha <code>approvals_read</code> para que ela possa ver os pedidos desta equipa que aguardam a sua decisão. Escolha <code>approvals_write</code> se a aplicação puder aprovar ou recusar pedidos em seu nome."

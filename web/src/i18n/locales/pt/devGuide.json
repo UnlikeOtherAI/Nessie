@@ -277,7 +277,9 @@
   "organize": {
     "title": "Organizar sessões do T3 Code",
     "text": "Em Dev → Work → T3 Sessions, abra ⋯ para fixar, adiar, concluir ou arquivar uma sessão. Os grupos podem reunir sessões de vários computadores. Restaure uma sessão a partir do arquivo. O menu também está na sessão, no pedido e no registo. A sessão principal permanece aberta enquanto o pedido estiver em curso ou em revisão.",
-    "availability": "No menu do pedido e do registo, pode concluir, reabrir, agrupar, arquivar ou restaurar a sessão. Ative os grupos de tópicos no T3 Code em Definições → Labs."
+    "availability": "No menu do pedido e do registo, pode concluir, reabrir, agrupar, arquivar ou restaurar a sessão. Ative os grupos de tópicos no T3 Code em Definições → Labs.",
+    "project": "Quando um agente inicia uma sessão para um pedido, a sessão entra num grupo com o nome do projeto. É o mesmo grupo em todos os computadores com os grupos de tópicos ativos. As sessões que já estavam abertas entram na próxima vez que o agente as verificar. Os agentes não mexem nas sessões dos seus outros grupos. Se escolher No group para uma sessão, ela fica de fora.",
+    "fold": "Prima o nome de um grupo para o recolher e prima novamente para o abrir. O Nessie lembra-se do que recolheu em cada dispositivo, na Web e nas aplicações para iOS e Android. Um grupo recolhido continua a mostrar as sessões que precisam de si."
   },
   "deepTest": {
     "title": "DeepTest",

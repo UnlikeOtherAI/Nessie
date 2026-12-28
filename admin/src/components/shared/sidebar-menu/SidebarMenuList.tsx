@@ -309,6 +309,10 @@ const Fold = ({ fold, shape }: { fold: SidebarMenuFold; shape: SidebarMenuListSh
           )
         ) : null}
       </SidebarMenuCollapse>
+      {!open && fold.staysWhenCollapsed?.length ? (
+        <SidebarMenuChildrenView id={`${childrenId}-stay`} level={shape.level} sectioned={shape.slot}
+          state={{ items: fold.staysWhenCollapsed, status: 'ready' }} />
+      ) : null}
     </div>
   )
 }

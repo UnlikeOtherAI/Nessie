@@ -9,6 +9,7 @@ export class WriterWithdrawn extends Error {}
 
 type Db = Prisma.TransactionClient
 export type LaunchIntent = {
+  archiveRetirement?: { key: string; id: string; step: 'unarchive' | 'settle' | 'archive' }
   importBinding?: string
   importSuccessor?: string
   recoveredMergeRun?: string
@@ -132,6 +133,12 @@ export async function currentWorkspace(db: Db, writer: TicketWriter, link: DevTh
 }
 
 type Page = Awaited<ReturnType<DevT3Client['read']>>
+
+// Only ticket reads and completion notices can use this observation. Never
+// treat a cancelled queue as permission to send to a superseded turn.
+export const finishedBehindQueue = (writer: TicketWriter, page: { endedBeforeCancellation: string | null }) =>
+  !!writer.lastRunId && page.endedBeforeCancellation === writer.lastRunId
+
 /** A coding agent can switch branches in its own worktree. The session stays readable, so the ticket agent can
  * send it back. Only the reserved branch is ever reviewed or published. */
 export const strayBranch = (row: TicketWriter, { branch }: { branch?: string | null }) =>
@@ -160,14 +167,21 @@ export function threadEvidence(row: TicketWriter, page: Page) {
     observed: run ? { runId: run.runId, provider: run.providerInstanceId, ...t3RunObservation(run) } : null }
 }
 
-export async function recordThreadEvidence(tx: Db, writer: TicketWriter, page: Page) {
+export async function recordThreadEvidence(tx: Db, writer: TicketWriter,
+  page: Page & { endedBeforeCancellation?: string | null }) {
   const { observed, worktree } = threadEvidence(writer, page)
+  const behind = !!writer.workUnitId && page.thread.latestRunId !== writer.lastRunId
+  const status = page.recentRuns?.find(run => run.runId === writer.lastRunId)?.status
+  // A cancelled follow-up cannot promote a workflow dependency or put a
+  // finished unit back to work. A proven failure can still stop the workflow.
+  const failure = behind && !page.hasMore && !!writer.lastRunId && page.endedBeforeCancellation === writer.lastRunId
+    && ['failed', 'interrupted', 'cancelled', 'rolled_back'].includes(status ?? '')
+  const evidence = !writer.workUnitId || !observed ? observed : behind && !failure ? null
+    : { ...observed, status: t3TurnBusy(page.thread) ? 'running' : status }
   const updated = await tx.$executeRaw`UPDATE dev_ticket_writers SET worktree = coalesce(worktree, ${worktree}),
     parent_thread_id = coalesce(parent_thread_id, ${page.thread.parentThreadId ?? null}),
-    observed = coalesce(${observed ? JSON.stringify(writer.workUnitId ? {
-      ...observed, status: t3TurnBusy(page.thread) || page.thread.latestRunId !== writer.lastRunId
-        ? 'running' : page.recentRuns?.find(run => run.runId === writer.lastRunId)?.status,
-    } : observed) : null}::jsonb, observed)
+    observed = CASE WHEN ${failure} AND observed->>'runId' = last_run_id AND observed->>'status' = 'completed'
+      THEN observed ELSE coalesce(${evidence ? JSON.stringify(evidence) : null}::jsonb, observed) END
     WHERE id = ${writer.id}::uuid AND released_at IS NULL AND withdrawn_at IS NULL AND session_id = ${writer.sessionId}
       AND last_run_id IS NOT DISTINCT FROM ${writer.lastRunId}
       AND EXISTS (SELECT 1 FROM tasks t JOIN agent_ticket_work w ON w.task_id = t.id

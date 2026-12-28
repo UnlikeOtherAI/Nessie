@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Close reviewer notices when the last review finishes",
+  "changes": [
+    "A queued message could delay a reviewer’s ticket link until the reviewer asked for permission. Nessie now records the link as soon as it confirms which turn started the review.",
+    "When the writer and reviewers finish behind a cancelled follow-up, Nessie closes the permission card and notifies the ticket agent once. The agent can read the result, including any interruption or failure."
+  ]
+}

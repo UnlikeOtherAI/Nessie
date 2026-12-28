@@ -277,7 +277,9 @@
   "organize": {
     "title": "T3 Code -istuntojen järjestäminen",
     "text": "Avaa Dev → Work → T3 Sessions ja valitse ⋯, kun haluat kiinnittää, siirtää myöhemmäksi, päättää tai arkistoida istunnon. Ryhmä voi sisältää istuntoja usealta tietokoneelta. Palauta istunto arkistosta. Valikko on myös istunnossa, tehtävässä ja lokissa. Pääistunto pysyy auki, kun tehtävä on kesken tai tarkastettavana.",
-    "availability": "Tehtävän ja lokin valikossa voit päättää, avata uudelleen, ryhmitellä, arkistoida tai palauttaa istunnon. Ota Thread Groups käyttöön T3 Codessa kohdassa Asetukset → Labs."
+    "availability": "Tehtävän ja lokin valikossa voit päättää, avata uudelleen, ryhmitellä, arkistoida tai palauttaa istunnon. Ota Thread Groups käyttöön T3 Codessa kohdassa Asetukset → Labs.",
+    "project": "Kun agentti aloittaa istunnon tehtävää varten, istunto liittyy projektin nimiseen ryhmään. Ryhmä on sama jokaisella tietokoneella, jolla Thread Groups on käytössä. Jo avoinna olleet istunnot liittyvät siihen, kun agentti seuraavan kerran tarkistaa ne. Agentit jättävät muissa ryhmissäsi olevat istunnot paikoilleen. Jos valitset istunnolle No group, se pysyy ryhmän ulkopuolella.",
+    "fold": "Supista ryhmä painamalla sen nimeä ja avaa se painamalla uudelleen. Nessie muistaa kullakin laitteella, mitä olet supistanut, sekä verkossa että iOS- ja Android-sovelluksissa. Supistettu ryhmä näyttää yhä istunnot, jotka odottavat sinua."
   },
   "deepTest": {
     "title": "DeepTest",

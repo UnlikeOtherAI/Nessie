@@ -64,6 +64,8 @@ export const DevGuidePage = () => {
       <h2 id="organize-t3-sessions">{copy.organize.title}</h2>
       <p>{copy.organize.text}</p>
       <p>{copy.organize.availability}</p>
+      <p>{copy.organize.project}</p>
+      <p>{copy.organize.fold}</p>
 
       <h2 id="where-it-runs">{placement.title}</h2>
       <Para text={placement.intro} />

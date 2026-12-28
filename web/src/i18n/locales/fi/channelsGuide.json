@@ -97,7 +97,8 @@
       "Seuraat ketjua, kun kirjoitat sen ensimmäisen viestin, vastaat siihen tai sinut mainitaan siinä.",
       "Nähdäksesi ketjusi yhdessä avaa <strong>Saapuneet</strong> ja sitten <strong>Ketjut</strong>. Voit näyttää vain <strong>Vain lukemattomat</strong>, painaa <strong>Merkitse kaikki luetuiksi</strong> tai <strong>Merkitse luetuksi</strong> ja painaa <strong>Avaa ketju</strong>. Jos ketju ei lataudu, voit yrittää uudelleen poistumatta sivulta. Avaa koko viestiketju painamalla aiempien vastausten määrää. Jos luet kaikki vastaukset toisella laitteella, lukemattomien viestiketjujen luettelo tyhjenee iOS:ssä ja Androidissa päivityksen yhteydessä.",
       "Jos näet viestiketjut mutta kanavien lataaminen epäonnistui, valitse luettelon yläpuolelta Yritä uudelleen. Vastauskentät tulevat taas näkyviin siellä, missä saat vastata.",
-      "Ketjut menevät yhden tason syvyyteen. Jos ensimmäinen viesti poistetaan, vastaukset jäävät, mutta kukaan ei voi lisätä niihin. Voit vastata tiketin työketjussa, jos sinulla on oikeus muokata taulua, jolla tiketti on."
+      "Ketjut menevät yhden tason syvyyteen. Jos ensimmäinen viesti poistetaan, vastaukset jäävät, mutta kukaan ei voi lisätä niihin. Voit vastata tiketin työketjussa, jos sinulla on oikeus muokata taulua, jolla tiketti on.",
+      "Aloita projektin julkisella kanavalla uusi viestiketju, kun haluat päivittää keskusteluun liittymätöntä tehtävää. Vastaa alkuperäisessä ketjussa, jos agentti tarvitsee aiempia vastauksia, joiden lukeminen edellyttää pääsyä Dev-osioon."
     ]
   },
   "direct": {

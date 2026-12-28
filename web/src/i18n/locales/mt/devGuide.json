@@ -277,7 +277,9 @@
   "organize": {
     "title": "Organizza s-sessjonijiet ta’ T3 Code",
     "text": "F’Dev → Work → T3 Sessions, iftaħ ⋯ biex twaħħal, tipposponi, tagħlaq jew tarkivja sessjoni. Grupp jista’ jiġbor sessjonijiet minn diversi kompjuters. Irrestawra sessjoni mill-arkivju. Il-menu jinsab ukoll fis-sessjoni, fil-biljett u fir-reġistru. Is-sessjoni ewlenija tibqa’ miftuħa waqt li l-biljett ikun għaddej jew qed jiġi rivedut.",
-    "availability": "Mill-menu tal-biljett u tar-reġistru tista’ tagħlaq, terġa’ tiftaħ, tiggruppa, tarkivja jew tirrestawra s-sessjoni. Ixgħel Thread Groups f’T3 Code minn Settings → Labs."
+    "availability": "Mill-menu tal-biljett u tar-reġistru tista’ tagħlaq, terġa’ tiftaħ, tiggruppa, tarkivja jew tirrestawra s-sessjoni. Ixgħel Thread Groups f’T3 Code minn Settings → Labs.",
+    "project": "Meta aġent jibda sessjoni għal biljett, is-sessjoni tidħol fi grupp bl-isem tal-proġett. Huwa l-istess grupp fuq kull kompjuter li għandu Thread Groups mixgħul. Is-sessjonijiet li kienu diġà miftuħa jidħlu l-ħin li jmiss li l-aġent jiċċekkjahom. L-aġenti jħallu s-sessjonijiet fil-gruppi l-oħra tiegħek fejn huma. Jekk tagħżel No group għal sessjoni, tibqa’ barra.",
+    "fold": "Agħfas isem grupp biex tagħlqu, u erġa’ agħfsu biex tiftħu. Nessie jiftakar x’għalaqt fuq kull apparat, fuq il-web u fl-apps tal-iOS u tal-Android. Grupp magħluq xorta juri s-sessjonijiet li qed jistennewk."
   },
   "deepTest": {
     "title": "DeepTest",

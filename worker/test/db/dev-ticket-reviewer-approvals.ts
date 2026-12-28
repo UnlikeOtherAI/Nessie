@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { it } from 'node:test'
-import { readWriter } from '../../src/run/dev-ticket-writer.js'
+import { workflowStarter } from '@nessie/schemas'
+import { ticketTimeline } from '@nessie/mcp-manage'
+import { readWriter, recordThreadEvidence } from '../../src/run/dev-ticket-writer.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { coordinationFixture, type Parent } from './dev-ticket-coordination-fixture.js'
 import type { TicketWorkSeed } from './ticket-work-fixture.js'
@@ -167,7 +169,109 @@ export function registerReviewerApprovalTests(fixture: () => { ctx: Parent; seed
     assert.equal(expired.status, 'expired', 'a pending child does not carry its card into the next turn')
   })
 
-  it('expires a coordinated notice when the parent enters a turn Nessie cannot follow', async () => {
+  it('records a verified reviewer behind a queue before it needs approval, without waking the agent', async () => {
+    const { ctx, seed } = fixture()
+    for (const waiting of [false, true]) {
+      const f = await coordinationFixture(ctx, seed, 'ordinary')
+      if (waiting) f.finish()
+      const where = { id: f.sessionId }
+      const pending = new Date()
+      await f.prisma.devThreadLink.update({ where, data: { requestHintAt: pending, pollPosition: 23 } })
+      const before = await f.wakes()
+      const children = () => f.prisma.devTicketSessionHistory.count({ where: {
+        writerId: f.sessionId, role: 'child',
+      } })
+      f.remote.child = true
+      f.remote.quietChild = true
+      f.remote.queued = randomUUID()
+      f.remote.cancelled = waiting
+      f.remote.position = 29
+      f.remote.childOrigin = randomUUID()
+      await f.check()
+      assert.equal(await children(), 0, 'an unrelated turn cannot establish a binding')
+      f.remote.childOrigin = f.remote.latest!
+      await f.check()
+      await f.check()
+      assert.equal(await children(), 1)
+      assert.equal(await f.wakes(), before)
+      assert.equal((await f.query()).length, 0)
+      const link = await f.prisma.devThreadLink.findUniqueOrThrow({ where })
+      assert.equal(link.pollPosition, 23)
+      assert.equal(link.requestHintAt?.getTime(), pending.getTime())
+      f.remote.quietChild = false
+      await f.check()
+      await f.check()
+      assert.equal(await children(), 1)
+      assert.equal(await f.wakes(), before + 1)
+      assert.equal((await f.query()).filter(row => row.verdict === 'approval').length, 1)
+    }
+  })
+
+  it('does not scan a private reviewer behind an unstarted cancellation', async () => {
+    const { ctx, seed } = fixture()
+    const f = await coordinationFixture(ctx, seed, 'ordinary')
+    const original = f.remote.latest
+    assert.ok(original)
+    assert.equal(await f.prisma.$executeRaw`UPDATE dev_ticket_turns SET receipt = receipt - 'audience'
+      WHERE writer_id = ${f.sessionId}::uuid AND run_id = ${original} AND receipt ? 'audience'`, 1)
+    f.finish()
+    f.remote.child = true
+    f.remote.queued = randomUUID()
+    f.remote.cancelled = true
+    const before = await f.wakes()
+    await f.check()
+    assert.equal(f.remote.childLists, 0)
+    f.remote.child = false
+    await f.check()
+    await assert.rejects(runDevThread('dev_thread_read', { sessionId: f.sessionId }, f.ctx, f.connect, f.routes),
+      /just started another turn/)
+    assert.equal(await f.wakes(), before)
+    assert.equal((await f.query()).length, 0)
+  })
+
+  it('keeps reviewer approvals visible behind a cancelled follow-up that never started', async () => {
+    const { ctx, seed } = fixture()
+    const f = await coordinationFixture(ctx, seed, 'ordinary')
+    const original = f.remote.latest
+    assert.ok(original)
+    f.finish()
+    f.remote.child = true
+    f.remote.monitor = true
+    f.remote.queued = randomUUID()
+    f.remote.cancelled = true
+    const before = await f.wakes()
+    f.remote.queueStarted = true
+    await f.check()
+    f.remote.queueStarted = false
+    f.remote.childOrigin = randomUUID()
+    await f.check()
+    assert.equal(await f.wakes(), before, 'a started turn or unrelated child cannot reuse the old audience')
+    assert.equal(f.remote.childLists, 0)
+    f.remote.childOrigin = original
+    const read = await runDevThread('dev_thread_read', { sessionId: f.sessionId }, f.ctx, f.connect, f.routes)
+    assert.ok('childApprovalPending' in read && read.childApprovalPending)
+    await f.check()
+    await f.check()
+    assert.equal(await f.wakes(), before + 1)
+    const notices = (await f.query()).filter(row => row.verdict === 'approval')
+    assert.equal(notices.length, 1)
+    assert.equal(notices[0]?.runId, original)
+    assert.ok(notices[0]?.approvalId)
+    assert.equal(await f.prisma.userAlert.count({ where: { userId: seed.editorId,
+      approvalRequestId: notices[0].approvalId } }), 1)
+    f.remote.monitor = false
+    f.remote.child = false
+    await f.check()
+    await f.check()
+    const card = await f.prisma.approvalRequest.findUniqueOrThrow({ where: { id: notices[0].approvalId } })
+    assert.equal(card.status, 'expired')
+    assert.equal(await f.wakes(), before + 2)
+    assert.equal((await readWriter(f.prisma, f.sessionId))?.lastRunId, original)
+    assert.equal(f.sentAnswers.size, 0)
+    assert.equal(f.classificationInputs.length, 0)
+  })
+
+  async function coordinatedWriter() {
     const { ctx, seed } = fixture()
     const f = await coordinationFixture(ctx, seed, 'backend')
     const architect = await f.assign('architect')
@@ -177,6 +281,136 @@ export function registerReviewerApprovalTests(fixture: () => { ctx: Parent; seed
     await f.release(architect.item.id)
     await f.release(tester.item.id)
     await f.check()
+    return f
+  }
+
+  it('closes one coordinated card when reviewers finish behind two cancelled messages', async () => {
+    const f = await coordinatedWriter()
+    const original = f.remote.latest
+    assert.ok(original)
+    f.finish()
+    f.remote.queued = randomUUID()
+    f.remote.cancelled = true
+    f.remote.child = true
+    const before = await f.wakes()
+    f.remote.earlierCancellation = f.remote.queued
+    await f.check()
+    assert.equal(await f.wakes(), before, 'duplicate run IDs are not evidence')
+    f.remote.earlierCancellation = randomUUID()
+    const sent = f.messages.size
+    await f.check()
+    const notice = (await f.query()).find(row => row.verdict === 'approval')
+    assert.ok(notice?.approvalId)
+    const card = () => f.prisma.approvalRequest.findUniqueOrThrow({ where: { id: notice.approvalId! } })
+    assert.equal(notice.runId, original)
+    assert.equal(await f.wakes(), before + 1)
+    f.remote.child = false
+    f.remote.monitor = true
+    await f.check()
+    assert.equal((await card()).status, 'pending')
+    f.remote.monitor = false
+    for (const state of ['queued', 'running'] as const) {
+      f.remote.heldRun = state
+      await f.check()
+      assert.equal((await card()).status, 'pending')
+      assert.equal(await f.wakes(), before + 1)
+      await assert.rejects(runDevThread('dev_thread_read', { sessionId: f.sessionId }, f.ctx, f.connect, f.routes),
+        /just started another turn/)
+    }
+    f.remote.heldRun = null
+    f.remote.hasMore = true
+    await f.check()
+    assert.equal((await card()).status, 'pending')
+    f.remote.hasMore = false
+    await f.check()
+    await f.check()
+    assert.equal((await card()).status, 'expired')
+    const read = await runDevThread('dev_thread_read', { sessionId: f.sessionId }, f.ctx, f.connect, f.routes)
+    assert.ok('entries' in read && Array.isArray(read.entries))
+    assert.ok(!('childApprovalPending' in read))
+    assert.equal(await f.wakes(), before + 2, 'only one further wake when the writer is done')
+    assert.equal((await f.query()).filter(row => row.key === 'turn:' + original).length, 1)
+    assert.equal(f.messages.size, sent, 'a completion is not a new instruction')
+    assert.equal((await readWriter(f.prisma, f.sessionId))?.lastRunId, original)
+    assert.equal(f.sentAnswers.size, 0)
+    assert.equal(f.classificationInputs.length, 0)
+  })
+
+  it('reports an interrupted writer as interrupted even when a cancelled message is latest', async () => {
+    const f = await coordinatedWriter()
+    f.remote.child = true
+    await f.check()
+    const notice = (await f.query()).find(row => row.verdict === 'approval')
+    assert.ok(notice?.approvalId)
+    f.remote.queued = randomUUID()
+    f.remote.cancelled = true
+    f.remote.child = false
+    f.finish('interrupted')
+    await f.check()
+    const card = await f.prisma.approvalRequest.findUniqueOrThrow({ where: { id: notice.approvalId } })
+    assert.equal(card.status, 'expired')
+    assert.equal((await f.query()).find(r => r.key === 'turn:' + f.remote.latest)?.status, 'interrupted')
+  })
+
+  it('preserves workflow dependencies and reports only proven failures behind a cancellation', async () => {
+    const { ctx, seed } = fixture()
+    const { prisma: db } = ctx
+    for (const [initial, terminal, expected] of [
+      ['completed', 'completed', 'completed'], ['running', 'completed', 'running'],
+      ['running', 'interrupted', 'interrupted'],
+    ] as const) {
+      const f = await coordinationFixture(ctx, seed, 'ordinary')
+      const where = { id: f.sessionId }
+      const w = await db.devTicketWriter.findUniqueOrThrow({ where })
+      const link = await db.devThreadLink.findUniqueOrThrow({ where })
+      const { client } = await f.connect()
+      const thread = link.threadId
+      assert.ok(thread)
+      const page = async () => ticketTimeline(db, link, await client.read(thread, { limit: 100 }))
+      if (initial === 'completed') f.finish()
+      const before = await page()
+      f.finish(terminal)
+      f.remote.queued = randomUUID()
+      f.remote.cancelled = true
+      f.remote.hasMore = true
+      const partial = await page()
+      f.remote.hasMore = false
+      const after = await page()
+      assert.equal(after.endedBeforeCancellation, w.lastRunId)
+      // A workflow revision is immutable. Keep it and its writers in a
+      // transaction so the suite can remove the team after testing.
+      const rollback = new Error('rollback workflow fixture')
+      await assert.rejects(db.$transaction(async tx => {
+        const graph = JSON.parse(JSON.stringify(workflowStarter('Blank')))
+        const definition = await tx.workflowDefinition.create({ data: { name: 'Reviewer cancellation',
+          organizationId: seed.organizationId, teamId: seed.teamId, graph } })
+        const revision = await tx.workflowRevision.create({ data: { definitionId: definition.id, version: 1, graph } })
+        const installation = await tx.workflowInstallationV2.create({ data: { revisionId: revision.id } })
+        const run = await tx.workflowRunV2.create({ data: { delegatedActorId: seed.editorId,
+          taskId: f.task.id, installationId: installation.id, revisionId: revision.id,
+          event: 'manual', cursor: {}, status: 'running' } })
+        assert.ok(w.branch && w.canonicalRepository && w.lastRunId)
+        const unit = await tx.workUnit.create({ data: { workflowRunId: run.id, repository: w.canonicalRepository,
+          workspace: 'fixture', branch: w.branch, generation: w.generation } })
+        await tx.devTicketWriter.update({ where, data: { workUnitId: unit.id } })
+        const writer = await readWriter(tx, f.sessionId)
+        assert.ok(writer && writer.workUnitId === unit.id)
+        const cases = [[before, initial], [partial, initial], [after, expected], [after, expected]] as const
+        for (const [snapshot, status] of cases) {
+          await recordThreadEvidence(tx, writer, snapshot)
+          const saved = await tx.devTicketWriter.findUniqueOrThrow({ where })
+          assert.equal(saved.lastRunId, w.lastRunId)
+          const observation = saved.observed as { runId: string; status: string }
+          assert.equal(observation.runId, w.lastRunId)
+          assert.equal(observation.status, status)
+        }
+        throw rollback
+      }), error => error === rollback)
+    }
+  })
+
+  it('expires a coordinated notice when the parent enters a turn Nessie cannot follow', async () => {
+    const f = await coordinatedWriter()
     const original = f.remote.latest
     assert.ok(original)
     f.remote.child = true
@@ -198,10 +432,14 @@ export function registerReviewerApprovalTests(fixture: () => { ctx: Parent; seed
     await f.check()
     assert.equal(await f.wakes(), queuedWakes + 1, 'a queued message cannot cause a duplicate notice')
     assert.equal((await approval()).status, 'pending', 'the original turn still runs with another queued')
-    f.remote.queued = null
+    f.remote.cancelled = true
+    const afterCancel = await runDevThread('dev_thread_read', { sessionId: f.sessionId }, f.ctx, f.connect, f.routes)
+    assert.ok('childApprovalPending' in afterCancel && afterCancel.childApprovalPending)
     await f.check()
     assert.equal((await approval()).status, 'pending', 'a cancelled follow-up preserves the original card')
     assert.equal((await f.query()).filter(row => row.verdict === 'approval').length, 1)
+    f.remote.queued = null
+    f.remote.cancelled = false
     f.remote.childOrigin = original
     f.remote.latest = randomUUID()
     const before = await f.wakes()

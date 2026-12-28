@@ -91,6 +91,7 @@ import { clientsTranslationTools } from './tools/clients-translation.js'
 import { clientsWebsiteChatTools } from './tools/clients-website-chat.js'
 import { codeReviewTools } from './tools/code-reviews.js'
 import { codingSessionTools } from './tools/coding-sessions.js'
+import { t3SessionTools } from './tools/t3-sessions.js'
 import { documentFileTools } from './tools/document-files.js'
 import { documentPackageTools } from './tools/document-packages.js'
 import { documentPublishTools } from './tools/document-publish.js'
@@ -245,6 +246,8 @@ export const nessieMcpToolSections = (
     title: 'Coding sessions',
     skill: codingSessionsSkill, workflows: [],
     tools: [
+      // The everyday tools come first: a reader of the index meets them before the generated catalogue.
+      ...t3SessionTools(),
       ...codingSessionTools(codingSessions),
       ...devThreadOrganizeTools(),
       ...t3CatalogTools(catalogServices),

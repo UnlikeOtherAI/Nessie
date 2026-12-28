@@ -97,7 +97,8 @@
       "Sigues un hilo en cuanto escribes su primer mensaje, respondes en él o te mencionan en él.",
       "Para ver tus hilos juntos, abre <strong>Bandeja de entrada</strong> y luego <strong>Hilos</strong>. Puedes mostrar <strong>Solo no leídos</strong>, pulsar <strong>Marcar todo como leído</strong> o <strong>Marcar leído</strong>, y pulsar <strong>Abrir hilo</strong>. Si un hilo no se carga, puedes volver a intentarlo sin salir de la página. Pulsa el número de respuestas anteriores para abrir el hilo completo. En iOS y Android, si lees todas las respuestas en otro dispositivo, la lista de hilos sin leer se vacía al actualizarse.",
       "Si ves los hilos pero no se han cargado los canales, elige «Reintentar» encima de la lista. Volverás a ver los campos de respuesta donde puedas responder.",
-      "Los hilos solo tienen un nivel de profundidad. Si se elimina el primer mensaje, las respuestas se mantienen, pero nadie puede añadir más. Para responder en el hilo de trabajo de un ticket, necesitas permiso para editar el tablero al que pertenece."
+      "Los hilos solo tienen un nivel de profundidad. Si se elimina el primer mensaje, las respuestas se mantienen, pero nadie puede añadir más. Para responder en el hilo de trabajo de un ticket, necesitas permiso para editar el tablero al que pertenece.",
+      "En un canal público del proyecto, abre un hilo nuevo para actualizar una tarea que no esté relacionada con la conversación. Responde en el hilo original si el agente necesita respuestas anteriores que requieran acceso a Dev."
     ]
   },
   "direct": {

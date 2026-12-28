@@ -97,7 +97,8 @@
       "Segui un thread appena scrivi il primo messaggio, rispondi o vieni menzionato.",
       "Per vedere insieme i tuoi thread, apri <strong>Posta in arrivo</strong> e poi <strong>Discussioni</strong>. Puoi mostrare solo <strong>Solo non letti</strong>, premere <strong>Segna tutto come letto</strong> o <strong>Segna come letto</strong>, e premere <strong>Apri thread</strong>. Se un thread non si carica, puoi riprovare senza uscire dalla pagina. Seleziona il numero di risposte precedenti per aprire l’intero thread. Su iOS e Android, se leggi tutte le risposte su un altro dispositivo, l’elenco delle discussioni non lette si svuota quando si aggiorna.",
       "Se vedi le discussioni ma i canali non sono stati caricati, scegli «Riprova» sopra l’elenco. I campi di risposta ricompariranno dove puoi rispondere.",
-      "I thread hanno un solo livello. Se il primo messaggio viene eliminato, le risposte restano ma nessuno può aggiungerne altre. Per rispondere nella discussione di lavoro di un ticket, devi poter modificare la bacheca a cui appartiene."
+      "I thread hanno un solo livello. Se il primo messaggio viene eliminato, le risposte restano ma nessuno può aggiungerne altre. Per rispondere nella discussione di lavoro di un ticket, devi poter modificare la bacheca a cui appartiene.",
+      "In un canale pubblico del progetto, avvia una nuova discussione per aggiornare un ticket non correlato. Rispondi nella discussione originale se all’agente servono risposte precedenti che richiedono l’accesso a Dev."
     ]
   },
   "direct": {

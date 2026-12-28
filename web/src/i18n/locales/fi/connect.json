@@ -1,5 +1,5 @@
 {
-  "codingLaunch": "Jos haluat käynnistää koodausistuntoja yhdistetystä sovelluksesta, avaa Omat asetukset → Tietoturva → Nessie MCP. Valitse sovellus, T3-ympäristö ja Nessie-agentti ja vahvista lupa. Voit perua luvan samalla sivulla.",
+  "codingLaunch": "Yhdistetty sovellus voi näyttää luettelon T3 Code -sessioistasi kaikilla tietokoneillasi ja lukea niitä. Jos annat sen hallita myös koodaustyötä, se voi lähettää sessioon viestin, vastata sen kysymykseen, pysäyttää session tai aloittaa uuden session. Tietokoneen täytyy olla päällä, ja Nessie Computer ja T3 Code täytyy olla käynnissä. Ennen kuin sovellus voi aloittaa sessioita tietokoneella, yhdistä T3 Code siellä sivulla Dev → Koneet. Hyväksyt komennot ja syötät salaiset tiedot itse.",
   "approvals": {
     "heading": "Hyväksyntäoikeudet",
     "body": "Kun yhdistät sovelluksen, valitse <code>approvals_read</code>, jotta se näkee tässä tiimissä päätöstäsi odottavat pyynnöt. Valitse <code>approvals_write</code>, jos sovellus saa hyväksyä tai hylätä pyyntöjä puolestasi."

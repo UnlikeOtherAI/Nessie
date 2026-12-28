@@ -277,7 +277,9 @@
   "organize": {
     "title": "T3-Code-Sitzungen organisieren",
     "text": "Öffne unter Dev → Arbeit → T3-Sitzungen das Menü ⋯, um eine Sitzung anzuheften, zurückzustellen, abzuschließen oder zu archivieren. Gruppen können Sitzungen von mehreren Computern enthalten. Stelle eine Sitzung aus dem Archiv wieder her. Das Menü gibt es auch in der Sitzung, im Ticket und im Protokoll. Die Hauptsitzung bleibt offen, solange das Ticket bearbeitet oder geprüft wird.",
-    "availability": "Im Ticket und im Protokoll kannst du Sitzungen abschließen, wieder öffnen, gruppieren, archivieren und wiederherstellen. Aktiviere Thread-Gruppen in T3 Code unter Einstellungen → Labs."
+    "availability": "Im Ticket und im Protokoll kannst du Sitzungen abschließen, wieder öffnen, gruppieren, archivieren und wiederherstellen. Aktiviere Thread-Gruppen in T3 Code unter Einstellungen → Labs.",
+    "project": "Startet ein Agent eine Sitzung für ein Ticket, kommt sie in eine Gruppe mit dem Namen des Projekts. Es ist dieselbe Gruppe auf jedem Computer, auf dem Thread-Gruppen aktiviert sind. Bereits offene Sitzungen kommen dazu, sobald der Agent sie das nächste Mal prüft. Sitzungen in deinen anderen Gruppen lassen Agenten, wo sie sind. Wählst du für eine Sitzung Keine Gruppe, bleibt sie draußen.",
+    "fold": "Drücke auf den Namen einer Gruppe, um sie einzuklappen, und noch einmal, um sie zu öffnen. Nessie merkt sich auf jedem Gerät, was du eingeklappt hast, im Web und in den Apps für iOS und Android. Eine eingeklappte Gruppe zeigt weiterhin die Sitzungen, die auf dich warten."
   },
   "deepTest": {
     "title": "DeepTest",

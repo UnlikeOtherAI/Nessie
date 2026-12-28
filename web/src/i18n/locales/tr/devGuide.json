@@ -277,7 +277,9 @@
   "organize": {
     "title": "T3 Code oturumlarını düzenleme",
     "text": "Dev → Work → T3 Sessions bölümünde ⋯ menüsünü açarak bir oturumu sabitleyin, erteleyin, tamamlayın veya arşivleyin. Gruplar birden çok bilgisayardaki oturumları bir araya getirebilir. Oturumu arşivden geri yükleyebilirsiniz. Menü oturumda, görevde ve günlükte de vardır. Görev devam ederken veya incelemedeyken ana oturum açık kalır.",
-    "availability": "İş kaydı ve günlük menülerinden oturumu tamamlayabilir, yeniden açabilir, gruplandırabilir, arşivleyebilir veya geri yükleyebilirsiniz. T3 Code’da Ayarlar → Labs bölümünden Thread Groups’u açın."
+    "availability": "İş kaydı ve günlük menülerinden oturumu tamamlayabilir, yeniden açabilir, gruplandırabilir, arşivleyebilir veya geri yükleyebilirsiniz. T3 Code’da Ayarlar → Labs bölümünden Thread Groups’u açın.",
+    "project": "Bir ajan bir iş kaydı için oturum başlattığında oturum, projenin adını taşıyan gruba girer. Thread Groups’un açık olduğu her bilgisayarda aynı grup kullanılır. Önceden açık olan oturumlar, ajan onları bir sonraki kontrol edişinde gruba katılır. Ajanlar diğer gruplarınızdaki oturumları yerinde bırakır. Bir oturum için No group seçerseniz oturum grubun dışında kalır.",
+    "fold": "Bir grubu daraltmak için adına basın, açmak için yeniden basın. Nessie, web’de ve iOS ile Android uygulamalarında neleri daralttığınızı her cihazda hatırlar. Daraltılmış bir grup, sizi bekleyen oturumları göstermeye devam eder."
   },
   "deepTest": {
     "title": "DeepTest",

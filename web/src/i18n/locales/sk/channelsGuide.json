@@ -97,7 +97,8 @@
       "Vlákno sledujete, keď v ňom napíšete prvú správu, odpoviete alebo ste v ňom označený.",
       "Ak chcete vidieť svoje vlákna spolu, otvorte <strong>Doručená pošta</strong> a potom <strong>Vlákna</strong>. Môžete zobraziť len <strong>Neprečítané</strong>, stlačiť <strong>Označiť všetko ako prečítané</strong> alebo <strong>Označiť ako prečítané</strong> a stlačiť <strong>Otvoriť vlákno</strong>. Ak sa vlákno nenačíta, môžete to skúsiť znova bez toho, aby ste opustili stránku. Kliknutím na počet starších odpovedí otvoríte celé vlákno. Ak si všetky odpovede prečítate na inom zariadení, zoznam neprečítaných vlákien sa v systémoch iOS a Android po obnovení vyprázdni.",
       "Ak vidíte vlákna, ale kanály sa nenačítali, nad zoznamom vyberte „Skúsiť znova“. Polia na odpoveď sa znova zobrazia tam, kde môžete odpovedať.",
-      "Vlákna majú len jednu úroveň. Ak sa prvá správa odstráni, odpovede zostanú, ale nikto nemôže pridať ďalšie. Vo vlákne práce na tikete môžete odpovedať, iba ak máte povolenie upravovať nástenku, na ktorej je tiket."
+      "Vlákna majú len jednu úroveň. Ak sa prvá správa odstráni, odpovede zostanú, ale nikto nemôže pridať ďalšie. Vo vlákne práce na tikete môžete odpovedať, iba ak máte povolenie upravovať nástenku, na ktorej je tiket.",
+      "Vo verejnom kanáli projektu začnite nové vlákno, ak chcete upraviť nesúvisiacu úlohu. Ak agent potrebuje staršie odpovede, na ktorých zobrazenie je potrebný prístup do sekcie Vývoj, odpovedzte v pôvodnom vlákne."
     ]
   },
   "direct": {

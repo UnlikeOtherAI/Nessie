@@ -277,7 +277,9 @@
   "organize": {
     "title": "Organiser les sessions T3 Code",
     "text": "Dans Dev → Travail → Sessions T3, ouvrez ⋯ pour épingler, reporter, clore ou archiver une session. Un groupe peut réunir des sessions de plusieurs ordinateurs. Ouvrez les archives et choisissez Restaurer pour remettre une session en service. Le menu est aussi accessible dans la session, le ticket et son journal. La session principale reste ouverte tant que le ticket est en cours ou en révision.",
-    "availability": "Le menu du ticket et du journal permet de clore, rouvrir, regrouper, archiver ou restaurer une session. Activez les groupes de fils dans T3 Code, sous Paramètres → Labs."
+    "availability": "Le menu du ticket et du journal permet de clore, rouvrir, regrouper, archiver ou restaurer une session. Activez les groupes de fils dans T3 Code, sous Paramètres → Labs.",
+    "project": "Quand un agent démarre une session pour un ticket, elle rejoint un groupe qui porte le nom du projet. C’est le même groupe sur chaque ordinateur où les groupes de fils sont activés. Les sessions déjà ouvertes le rejoignent la prochaine fois que l’agent les vérifie. Les agents laissent à leur place les sessions de vos autres groupes. Si vous choisissez Sans groupe pour une session, elle reste en dehors.",
+    "fold": "Appuyez sur le nom d’un groupe pour le replier, puis de nouveau pour l’ouvrir. Nessie retient ce que vous avez replié sur chaque appareil, sur le web et dans les applications iOS et Android. Un groupe replié affiche toujours les sessions qui ont besoin de vous."
   },
   "deepTest": {
     "title": "DeepTest",

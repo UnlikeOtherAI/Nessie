@@ -110,7 +110,7 @@
   "codingSessions": {
     "title": "Nechajte program spúšťať kódovacie relácie",
     "text": [
-      "Toto je k dispozícii pre váš vlastný aktívny program, ktorý má oprávnenie <strong>Riadiť kódovaciu prácu</strong>."
+      "Program s oprávnením <strong>Riadiť kódovaciu prácu</strong> môže spúšťať relácie T3 Code na vašich vlastných počítačoch. Tieto kroky dodržte, iba ak má váš program spúšťať relácie aj s oprávneniami agenta Nessie."
     ],
     "steps": [
       "Otvorte program z <strong>Programy prihlásené ako vy</strong>.",

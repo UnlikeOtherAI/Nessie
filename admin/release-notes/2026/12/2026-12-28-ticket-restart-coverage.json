@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Check competing deliveries after a worker restart",
+  "changes": [
+    "The restart test now queues a competing delivery through the same admission checks as a real run. This lets the test reach the check that prevents two workers from resuming the same ticket."
+  ]
+}

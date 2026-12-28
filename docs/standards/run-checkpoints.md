@@ -127,6 +127,21 @@ they occupy different columns.
   failing. A re-entered batch re-emits `agent.tool.start`/`end` and writes a
   second `ToolCall` telemetry row for a tool that did not re-run; the tool's
   effect on the world happens once, which is the invariant that matters.
+  If a ticket job is redelivered before the previous executor heartbeat
+  expires, the queue defers it without spending a retry. The progress sweep
+  also checks for deliveries older workers acknowledged after a drain timeout.
+  It verifies the original job, active board rule, assignment, grants and
+  readable checkpoint. A pending hand-back can finish after the retry does.
+  The claim must either match the checkpoint or have both its token and
+  heartbeat cleared. A different token blocks recovery.
+  It matches dispatched tools to recorded results by call ID,
+  and leaves unfinished actions and unconfirmed T3 sends alone. A tool log
+  can arrive after its result is saved. Its timestamp cannot tell us whether
+  to repeat an action. The sweep queues the same run only when no other
+  recovery path exists. Review rules and holds remain in force. The new worker
+  still needs the usual executor claim. No new ticket turn or T3 send is
+  created by this check.
+
   A takeover never waits indefinitely for its own predecessor's reservation.
   Under the current executor fence, exact same-run invocation receipts with
   complete confirmed usage settle idempotently. Real inference, finite decision

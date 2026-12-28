@@ -97,7 +97,8 @@
       "You follow a thread once you have written its first message, replied or been mentioned in it.",
       "To see your threads together, open <strong>Inbox</strong> and then <strong>Threads</strong>. You can show <strong>Unread only</strong>, press <strong>Mark all as read</strong> or <strong>Mark read</strong>, and press <strong>Open thread</strong>. If a thread fails to load, you can retry without leaving the page. Select the number of earlier replies to open the full thread. On iOS and Android, if you read all replies on another device, the unread thread list clears when it refreshes.",
       "If you can see threads but the channels failed to load, choose Retry above the list. The reply boxes will reappear where you can post.",
-      "Threads go one level deep. If the first message is deleted, the replies stay but nobody can add more. To reply in a ticket’s work thread, you need permission to edit its board."
+      "Threads go one level deep. If the first message is deleted, the replies stay but nobody can add more. To reply in a ticket’s work thread, you need permission to edit its board.",
+      "In a public project channel, start a new thread for an unrelated ticket update. Reply in the original thread if the agent needs earlier answers that require Dev access."
     ]
   },
   "direct": {

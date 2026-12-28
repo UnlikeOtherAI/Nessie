@@ -15,9 +15,10 @@ import { runDevMachines } from '../../src/run/dev-machine-tools.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { digest, type TicketWorkspace } from '../../src/run/dev-ticket-workspace.js'
 import { pullRequestMarker, readWriter } from '../../src/run/dev-ticket-writer.js'
-import { createMockHost, type MockThread } from './dev-ticket-migration-host.js'
+import { computerHeartbeat, createMockHost, type MockThread } from './dev-ticket-migration-host.js'
 import { checkPausedMove } from './dev-ticket-move-guards.js'
 import { checkRecoveredPulls } from './dev-ticket-recovered-pulls.js'
+import { checkGroupedStart } from './dev-t3-organize-checks.js'
 import { checkArchivedImports } from './dev-ticket-imports.js'
 import { bindFixtureDevHost } from './dev-verified-host.js'
 import { newTask, ticketWorkToolContext, type seedTicketWork } from './ticket-work-fixture.js'
@@ -75,10 +76,11 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   ctx.run.id = run.id
   ctx.executorCommandEncryptionSecret = encryption
   ctx.mcpSecrets = baseCtx.mcpSecrets
-  ctx.resolvedBuiltinToolIds = new Set(['dev_thread_start', 'dev_thread_configure', 'dev_thread_move'])
+  ctx.resolvedBuiltinToolIds = new Set(['start', 'configure', 'move', 'group'].map(name => 'dev_thread_' + name))
 
   const envA = await createGrantedEnv(prisma, seed, 't3-env-mac-a', 'macos')
   const envB = await createGrantedEnv(prisma, seed, 't3-env-linux-b', 'linux')
+  const heartbeat = await computerHeartbeat(prisma, [envA.machine.id, envB.machine.id])
   const repo = { repositoryId: '4201', repository: 'acme/app', host: 'github.com', provider: 'github' as const,
     publisher: 'ticket-bot', draft: true, base: 'main' }
   const routeOf = (env: typeof envA, isolation: 'stock' | 'dedicated_branch_only' = 'stock',
@@ -87,10 +89,10 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
     environmentId: env.env.id, machineId: env.machine.id, t3ProjectId: '', revision: 'rev-1',
     providers, installed: ['node'], isolation, repository: repo,
   })
-  const routes = async () => [routeOf(envA), routeOf(envB)]
+  const routes = async () => { await heartbeat(); return [routeOf(envA), routeOf(envB)] }
   let originBranchPushed = false
   const hostA = createMockHost({
-    projectId: 'proj-a', remoteUrl: 'git@github.com:acme/app.git',
+    projectId: 'proj-a', groups: true, remoteUrl: 'git@github.com:acme/app.git',
     providers: [
       { instanceId: 'codex', driver: 'codex', models: [{ id: 'gpt-5', efforts: ['medium', 'high'] }] },
       { instanceId: 'claudeAgent', driver: 'claudeAgent',
@@ -100,12 +102,13 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   })
   const hostB = createMockHost({
     projectId: 'proj-b', remoteUrl: 'git@github.com:acme/app.git', rejectOriginBranch: () => !originBranchPushed,
-    providers: [
+    groups: true, providers: [
       { instanceId: 'claudeAgent', driver: 'claudeAgent', models: [{ id: 'claude-sonnet-4-6', efforts: ['high'] }] },
       { instanceId: 'codex', driver: 'codex', models: [{ id: 'gpt-5' }] },
     ],
   })
   const connect = async (_db: unknown, _resolver: unknown, _org: string, instanceId: string) => {
+    await heartbeat()
     if (instanceId === envA.instance.id) return { client: hostA.client, credentialDigest: 'cred-a' }
     if (instanceId === envB.instance.id) return { client: hostB.client, credentialDigest: 'cred-b' }
     throw new DevT3Error('unreachable')
@@ -131,6 +134,7 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   assert.ok('sessionId' in started && typeof started.sessionId === 'string')
   const sessionId = started.sessionId
   const threadA = [...hostA.threads.values()][0]!
+  const followsGroup = await checkGroupedStart(prisma, seed.projectId, started, threadA)
   await assert.rejects(runDevThread('dev_thread_configure', {
     sessionId, requestKey: randomUUID(),
     modelSelection: { choiceId: choiceId(envA.env.id, 'claudeAgent'), model: 'claude-sonnet-4-6', effort: 'high' },
@@ -227,13 +231,11 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
     selectionReason: 'Need Claude on Linux.', message: 'Finish tests on Linux.',
   }
   // Busy source refused.
-  threadA.status = 'running'
-  threadA.activeRunId = threadA.latestRunId
+  Object.assign(threadA, { status: 'running', activeRunId: threadA.latestRunId })
   await assert.rejects(
     runDevThread('dev_thread_move', moveReq, ctx, connect, routes),
     /Wait for the current T3 turn on the source Computer/)
-  threadA.status = 'completed'
-  threadA.activeRunId = null
+  Object.assign(threadA, { status: 'completed', activeRunId: null })
   // Unpushed branch refused without archiving source.
   await assert.rejects(runDevThread('dev_thread_move', moveReq, ctx, connect, routes), /commit and push/)
   assert.equal(threadA.archived, false)
@@ -251,6 +253,7 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   // Pushed branch succeeds, preserves sessionId + branch + PR + marker, archives A, replays idempotently.
   originBranchPushed = true
   const moved = await runDevThread('dev_thread_move', moveReq, ctx, connect, routes)
+  followsGroup(moved, [...hostB.threads.values()][0]!)
   assert.equal((moved as { mode: string }).mode, 'transferred')
   assert.equal((moved as { sessionId: string }).sessionId, sessionId)
   assert.equal(threadA.archived, true)
@@ -492,5 +495,6 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   await reconcileWithdrawnWriter(prisma, sessionId, ctx.mcpSecrets!.resolver, connect, routes, undefined, encryption)
   assert.ok((await readWriter(prisma, sessionId))?.releasedAt, 'unrelated offline Computer cannot hold a plain archive')
   hostA.setOffline(false)
-  await checkRecoveredPulls(ctx, seed, hostA, hostB, connect, routes, envA.env.id, choiceId(envA.env.id, 'codex'))
+  await checkRecoveredPulls(ctx, seed, hostA, hostB, connect, routes, envA.env.id, choiceId(envA.env.id, 'codex'),
+    heartbeat)
 }

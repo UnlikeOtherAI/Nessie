@@ -277,7 +277,9 @@
   "organize": {
     "title": "T3 Code seansų tvarkymas",
     "text": "Skiltyje Dev → Work → T3 Sessions atverkite ⋯ ir prisekite, atidėkite, užbaikite ar archyvuokite seansą. Grupėje gali būti seansų iš kelių kompiuterių. Seansą galite atkurti iš archyvo. Meniu yra ir seanse, užduotyje bei žurnale. Pagrindinis seansas lieka atviras, kol užduotis vykdoma arba peržiūrima.",
-    "availability": "Užduoties ir žurnalo meniu sesiją galima užbaigti, vėl atverti, grupuoti, archyvuoti arba atkurti. Įjunkite Thread Groups programoje T3 Code, pasirinkę Nustatymai → Labs."
+    "availability": "Užduoties ir žurnalo meniu sesiją galima užbaigti, vėl atverti, grupuoti, archyvuoti arba atkurti. Įjunkite Thread Groups programoje T3 Code, pasirinkę Nustatymai → Labs.",
+    "project": "Kai agentas pradeda užduoties seansą, šis patenka į grupę projekto pavadinimu. Tai ta pati grupė kiekviename kompiuteryje, kuriame įjungta Thread Groups. Jau atverti seansai prisijungia, kai agentas juos kitą kartą patikrina. Seansus kitose jūsų grupėse agentai palieka vietoje. Jei seansui pasirinksite No group, jis liks už grupės ribų.",
+    "fold": "Paspauskite grupės pavadinimą, kad ją suskleistumėte, ir dar kartą, kad atvertumėte. Nessie kiekviename įrenginyje prisimena, ką suskleidėte, tiek žiniatinklyje, tiek „iOS“ ir „Android“ programėlėse. Suskleista grupė vis tiek rodo seansus, kurie laukia jūsų."
   },
   "deepTest": {
     "title": "DeepTest",

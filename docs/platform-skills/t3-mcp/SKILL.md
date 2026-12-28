@@ -28,6 +28,22 @@ Each session has one controlling ticket. An ordinary ticket uses one active writ
 
 In a `ticket.work` run use the `dev_thread_*` tools for all of this. The `t3-code` tools below answer only in chat.
 
+## Keep a project's sessions in one T3 Code group
+
+Each project has one group, the same on every Computer, so people can fold the project away and open it again. `dev_thread_start`, `dev_thread_recover` and `dev_thread_move` put the session in it. Read `projectGroup` in the result:
+
+- `grouped`: done.
+- `kept`: the session is in a group somebody else chose. Leave it there.
+- `opted_out`: somebody took the session out of its group, or it started without one on purpose. Leave it ungrouped.
+- `unconfirmed`: T3 Code did not confirm it. The hourly check below tries again and lands in the same group.
+- `groups_disabled` or `groups_unsupported`: Thread groups are off in T3 Code's Settings → Labs on that Computer, or its T3 Code is too old. Tell the Computer's owner once. Never change the setting, and never hold up work for a group.
+- `access_too_low`: Nessie's access to that T3 Code may not organize sessions. Tell the Computer's owner once and continue.
+- No `projectGroup`: you don't have `dev_thread_group`. Leave grouping alone.
+
+For an open session that `references: true` marks `projectGroupPending`, call `dev_thread_group` once with its `sessionId`, its `workUnitId` if it has one, and `action: project`. Sessions from before the group, and ones moved in T3 Code itself, join it this way. Use `group`, `create_group` and `ungroup` only when a person or the project's instructions ask. If they ask for ungrouped sessions, pass `projectGroup: false` to `dev_thread_start`.
+
+Never put another project's or team's session in the group. Subagents and reviews that a session launches stay under that session and need no group. A group changes only how the lists look. It never settles, pauses, hands over or wakes anything, so a folded session still needs its checks.
+
 # T3 Code MCP
 
 When a paired Nessie Computer has T3 Code installed, it automatically exposes the `t3-code` local MCP server—no extra OAuth or per-tool grants are needed.
@@ -56,6 +72,7 @@ Common starting tools:
 Drive assigned work by default. Follow a project’s explicit opt-out or narrower instructions and leave paused rules and human assignments alone. When the assigned person started this ticket run, you may reconcile its existing session receipts within that assignment. Do not assume control or start new work for them. Use the existing hourly ticket check. On a new discrepancy, check immediately and use the next hourly check to confirm the outcome. Do not start another polling loop.
 
 1. Start with recorded facts. Call `dev_thread_read` with only `references: true` and follow `after` to see every session in this assignment, including earlier writers. For work shared with another active ticket, use `dev_thread_organize` with `action: reference`, the owning `sessionId` and the other `ticketId`. Use `unreference` when that connection ends. A `statusOnly` entry points to its owning ticket. Only that ticket can read turns, direct work, answer or settle. Never charge the same work twice.
+   - Group each session marked `projectGroupPending`, as described above.
    - Check each earlier writer marked `superseded`, `archived` and still unsettled. Verify the replacement and the earlier session. If it was retired without a PR and has no open work, call `dev_thread_organize` with its `sessionId`, `action: settle` and `retire: true`. Read the inventory again and confirm `settled`. Never interrupt or retire the current writer to clear a discrepancy.
 2. Compare recorded facts first, including active assignments in Review and merges made by someone else. Parked work waits for a person and has no hourly wake. Match team, project, ticket, writer, Computer, thread and latest turn. Compare the board column, PR head and merge receipt with T3 activity, pending questions, child work and settlement receipts. Check moved and imported copies separately with `dev_thread_read` and `imports: true`. A matching branch or an archived original cannot prove that a copy is settled.
 3. If the facts agree, stay quiet. When the right next step is unclear and Jev is available, ask once per changed discrepancy for a recommendation using only permitted status fields. Never send private turns. Jev cannot authorize a move or settlement. If unavailable, uncertain or still unresolved, the CTO owns the decision on this check.

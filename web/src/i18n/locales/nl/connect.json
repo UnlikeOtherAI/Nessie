@@ -1,5 +1,5 @@
 {
-  "codingLaunch": "Open Je instellingen → Beveiliging → Nessie MCP om programmeersessies vanuit een verbonden app te starten. Kies de app, een T3-omgeving en een Nessie-agent en bevestig de toestemming. Je kunt die op dezelfde pagina intrekken.",
+  "codingLaunch": "Een verbonden app kan je T3 Code-sessies op al je computers weergeven en ze lezen. Als je die app ook codeerwerk laat beheren, kan ze een bericht naar een sessie sturen, een vraag van de sessie beantwoorden, de sessie stoppen of een nieuwe sessie starten. De computer moet aan staan, met Nessie Computer en T3 Code die draaien. Voordat een app sessies op een computer kan starten, verbind je T3 Code op die computer onder Dev → Machines. Opdrachten keur je zelf goed en geheime gegevens voer je zelf in.",
   "approvals": {
     "heading": "Goedkeuringsrechten",
     "body": "Kies bij het verbinden van een app <code>approvals_read</code> om de app aanvragen te laten zien die in dit team op jouw beslissing wachten. Kies <code>approvals_write</code> als de app namens jou mag goedkeuren of afwijzen."

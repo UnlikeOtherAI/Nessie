@@ -110,7 +110,7 @@
   "codingSessions": {
     "title": "Ļaut programmai sākt kodēšanas sesijas",
     "text": [
-      "Tas tiek piedāvāts tikai jūsu pašu aktīvajai programmai, kurai ir atļauja <strong>Vadīt kodēšanas darbu</strong>."
+      "Programma ar atļauju <strong>Vadīt kodēšanas darbu</strong> var sākt T3 Code sesijas jūsu pašu datoros. Izpildiet šos soļus tikai tad, ja jūsu programmai sesijas jāsāk arī ar Nessie aģenta atļaujām."
     ],
     "steps": [
       "Atveriet programmu sadaļā <strong>Programmas, pieteiktas kā jūs</strong>.",

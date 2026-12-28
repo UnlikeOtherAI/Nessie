@@ -1,8 +1,20 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { test } from 'node:test'
+import { test, type TestContext } from 'node:test'
+import { PrismaClient } from '@prisma/client'
+import { enqueueRunExecution } from '@nessie/db'
 import { ticketTimeline } from '@nessie/mcp-manage'
+import { QueueRetryAfterError } from '@nessie/runtime'
+import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
 import { settleMergedWriter } from '../../src/control/ticket-merge-reconciliation.js'
+import { fixtureAtRestKeyRing as ring } from '../../src/run/at-rest-key-ring.fixture.js'
+import { loadCrashCheckpoint, persistCrashCheckpoint } from '../../src/run/execute/crash-checkpoint.js'
+import { claimRunForExecution, withRunExecutorFence } from '../../src/run/execute/lifecycle.js'
+import { admitRunJob } from '../../src/run/execute/run-job-admission.js'
+import { createToolExecutionRecorder } from '../../src/run/loop-resume.js'
+import { guardTicketRedelivery, recoverDrainedTicketRuns } from '../../src/run/ticket-drain-recovery.js'
+import { drainTicketJobs, move, newTask, seedTicketWork } from './ticket-work-fixture.js'
+import { setup } from './ticket-work-setup-fixture.js'
 import { withheldTurn } from '../../src/run/dev-ticket-follow.js'
 import { readWriter } from '../../src/run/dev-ticket-writer.js'
 import { writerPullRequestUrl } from '../../src/run/repository-feedback-changes.js'
@@ -10,6 +22,167 @@ import { HEAD } from './repository-feedback-host-fixture.js'
 import { feedbackRoutingFixture } from './repository-feedback-routing-fixture.js'
 
 const dbOnly = { skip: !process.env.DATABASE_URL }
+
+const modes = ['pickup', 'unassigned', 'combined', 'manual'] as const
+
+// Changing a rule after admission invalidates its existing delivery, even if
+// the old config is written back. Admit a separate ticket under each rule.
+async function startDrainCase(t: TestContext, mode: typeof modes[number]) {
+  if (mode === 'combined' || mode === 'manual') {
+    const f = await setup(t, mode === 'manual')
+    const id = await f.task()
+    await f.assign(id)
+    await f.enter(id)
+    if (mode === 'manual') await f.request(id)
+    await f.replay()
+    return { db: f.db, s: f.s, task: await f.db.task.findUniqueOrThrow({ where: { id } }) }
+  }
+  const db = new PrismaClient()
+  const s = await seedTicketWork(db, { assignOnPickup: mode === 'pickup' })
+  t.after(async () => { await s.cleanup(); await db.$disconnect() })
+  const { id } = await newTask(db, s)
+  await move(db, s, id, s.columns.inProgress)
+  await drainTicketJobs(db, s, new Set())
+  return { db, s, task: await db.task.findUniqueOrThrow({ where: { id } }) }
+}
+
+for (const mode of modes) {
+  test(`a ticket resumes a lost drain delivery once (${mode})`, dbOnly, async t => {
+    const { db, s, task } = await startDrainCase(t, mode)
+    assert.equal(task.assigneeAgentId, mode === 'unassigned' ? null : s.agentId)
+    const work = await db.agentTicketWork.findFirstOrThrow({ where: { triggerId: s.triggerId, taskId: task.id } })
+    const run = await db.run.findFirstOrThrow({ where: { ticketWorkId: work.id } })
+    const runId = run.id
+    const job = await db.queueJob.findFirstOrThrow({ where: { runId, topic: 'run.execute' } })
+    const input = RunExecuteJobPayloadSchema.parse(job.payload)
+    const result = { toolName: 'dev_thread_send', inputSummary: 'wait for review', output: 'sent once', success: true }
+    await withRunExecutorFence(runId, async () => {
+      const claim = await claimRunForExecution(db, runId)
+      assert.ok(claim.token)
+      assert.equal(await persistCrashCheckpoint(db, { agentId: s.agentId, organizationId: s.organizationId,
+        rootMessageId: null, runId, threadId: work.threadId, taskId: input.taskId }, claim.token, {
+        budgetRecoveryAttempted: false, compactionAttempts: 0, compactionLastIteration: null, elapsedMs: 500,
+        invocations: [], iterations: 1, lastAssistantText: '', outputFinalizationPending: false,
+        outputFinalizationReason: null, outputFinalizationUsed: false, messages: [{ role: 'user', content: 'check' }],
+        pendingToolCalls: null, retriesUsed: 0, signatureCounts: {}, toolCallsUsed: 1, toolFailureCounts: {},
+        toolMs: 5, toolResults: { once: result }, woundDown: false,
+      }, ring), 1)
+    })
+    const retry = await db.queueJob.update({ where: { id: job.id }, data: {
+      status: 'processing', attempt: 2, errorMessage: 'worker_drain_timeout',
+      lockedUntil: new Date(Date.now() + 60_000),
+    } })
+    let duplicate = false
+    await withRunExecutorFence(runId, async () => {
+      const deps = { prisma: db } as Parameters<typeof admitRunJob>[0]
+      assert.equal(await admitRunJob(deps, input, { attempt: 2, maxAttempts: retry.maxAttempts,
+        onBusyTicket: () => { duplicate = true } }), null)
+    })
+    assert.equal(duplicate, true)
+    await assert.rejects(guardTicketRedelivery(db, retry, runId), (error: unknown) =>
+      error instanceof QueueRetryAfterError && error.delayMs > 60_000)
+    await guardTicketRedelivery(db, { ...retry, attempt: 3 }, runId)
+    // A second delivery needs its own transaction-scoped admission, even for the same run.
+    const competingKey = `competing-ticket:${runId}`
+    assert.ok(await db.$transaction(tx => enqueueRunExecution(tx, input, competingKey)))
+    const competing = await db.queueJob.findFirstOrThrow({
+      where: { runId, topic: 'run.execute', idempotencyKey: competingKey, status: 'pending' },
+    })
+    await guardTicketRedelivery(db, retry, runId)
+    await db.queueJob.delete({ where: { id: competing.id } })
+    const third = await db.queueJob.update({ where: { id: job.id }, data: {
+      attempt: 3, maxAttempts: 4, errorMessage: 'Ticket run still owns its executor claim' } })
+    await db.run.update({ where: { id: runId }, data: { executorHeartbeatAt: new Date(0) } })
+    await assert.rejects(guardTicketRedelivery(db, third, runId), QueueRetryAfterError)
+
+    // A legacy acknowledgement can precede the last checkpoint by a few seconds.
+    await db.run.update({ where: { id: runId }, data: { executorHeartbeatAt: new Date() } })
+    await db.$executeRaw`UPDATE queue_jobs SET status = 'done', locked_until = NULL,
+      error_message = 'worker_drain_timeout',
+      completed_at = now() - interval '5 seconds'
+      WHERE id = ${job.id}::uuid`
+    const recover = () => recoverDrainedTicketRuns(db, ring)
+    assert.equal(await recover(), 0, 'never take over a live executor')
+    await db.run.update({ where: { id: runId }, data: { executorHeartbeatAt: new Date(0) } })
+    await db.agentTicketWork.update({ where: { id: work.id }, data: { awaitingAnswerAt: new Date() } })
+    assert.equal(await recover(), 0, 'a human decision is pending')
+    await db.agentTicketWork.update({ where: { id: work.id }, data: { awaitingAnswerAt: null } })
+    await db.task.update({ where: { id: task.id }, data: { archivedAt: new Date() } })
+    assert.equal(await recover(), 0, 'an archived ticket retains its status but is outside the rule')
+    await db.task.update({ where: { id: task.id }, data: { archivedAt: null, status: 'done' } })
+    assert.equal(await recover(), 0, 'the ticket is already in an end column')
+    const other = await db.board.create({ data: { organizationId: s.organizationId, projectId: s.projectId,
+      name: 'Different board', isDefault: false, position: 1 } })
+    await db.boardColumn.create({ data: { organizationId: s.organizationId, boardId: other.id,
+      name: 'In progress', category: 'in_progress', position: 0 } })
+    await db.task.update({ where: { id: task.id }, data: { status: task.status, boardId: other.id } })
+    assert.equal(await recover(), 0, 'the ticket moved to another board in the same project')
+    await db.task.update({ where: { id: task.id }, data: { boardId: task.boardId } })
+    if (mode === 'combined' || mode === 'manual') {
+      await db.task.update({ where: { id: task.id }, data: { assigneeAgentId: null, assigneeUserId: null } })
+      assert.equal(await recover(), 0, 'the rule still requires the assigned agent')
+      await db.task.update({ where: { id: task.id }, data: { assigneeUserId: s.editorId } })
+      assert.equal(await recover(), 0, 'the initiating person cannot replace the required agent')
+    }
+    await db.task.update({ where: { id: task.id }, data: { assigneeAgentId: null, assigneeUserId: s.outsiderId } })
+    assert.equal(await recover(), 0, 'the original assignment no longer owns the ticket')
+    await db.task.update({ where: { id: task.id },
+      data: { assigneeAgentId: task.assigneeAgentId, assigneeUserId: task.assigneeUserId } })
+    const policy = { deliveryPolicy: { versionId: randomUUID(), provider: 'codex', model: 'reviewer' } }
+    await db.agentTicketWork.update({ where: { id: work.id }, data: { deliveryReceipt: policy } })
+    const later = await db.toolCall.create({ data: { runId, agentId: s.agentId, toolName: 'dev_thread_send',
+      inputSummary: 'unconfirmed', startedAt: new Date() } })
+    assert.equal(await recover(), 0, 'an unfinished tool call cannot be replayed')
+    // Ordinary tool telemetry can end after persistence and on a different clock.
+    await db.toolCall.update({ where: { id: later.id }, data: { endedAt: new Date(Date.now() + 1000) } })
+    const effect = await db.runToolEffect.create({ data: { runId, toolName: 'dev_thread_send',
+      toolCallId: 'other', state: 'dispatched' } })
+    const where = { id: effect.id }
+    assert.equal(await recover(), 0, 'an outstanding dispatch may have reached T3')
+    await db.runToolEffect.update({ where, data: { state: 'interrupted' } })
+    assert.equal(await recover(), 0, 'the outcome remains unconfirmed')
+    await db.runToolEffect.update({ where, data: { state: 'completed', result } })
+    assert.equal(await recover(), 0, 'the dispatch is missing from the checkpoint')
+    await db.runToolEffect.update({ where, data: { toolCallId: 'once' } })
+    const bind = (message: string) => db.$executeRaw`UPDATE queue_jobs
+      SET payload = jsonb_set(payload, '{messageId}', to_jsonb(${message}::text)) WHERE id = ${job.id}::uuid`
+    await bind(randomUUID())
+    assert.equal(await recover(), 0, 'different trigger message')
+    await bind(input.messageId)
+    const checkpoint = await db.runCheckpoint.findUniqueOrThrow({ where: { runId } })
+    assert.ok(checkpoint.crashStateArchive)
+    await db.runCheckpoint.update({ where: { runId }, data: { crashStateArchive: new Uint8Array([0]) } })
+    assert.equal(await recover(), 0, 'never restart from the prompt if the checkpoint cannot be read')
+    await db.runCheckpoint.update({ where: { runId }, data: { crashStateArchive: checkpoint.crashStateArchive } })
+    await db.run.update({ where: { id: runId }, data: { executorToken: randomUUID() } })
+    assert.equal(await recover(), 0, 'a different executor has since taken over')
+    // One predecessor timed out. The other handed back its claim just after the duplicate finished.
+    await db.run.update({ where: { id: runId }, data: mode === 'pickup' || mode === 'manual'
+      ? { executorToken: checkpoint.crashExecutorToken }
+      : { executorToken: null, executorHeartbeatAt: null } })
+    assert.deepEqual((await Promise.all([recover(), recover()])).sort(), [0, 1])
+    assert.equal(await recover(), 0)
+    const again = await db.queueJob.findMany({ where: { runId, topic: 'run.execute', status: 'pending' } })
+    assert.equal(again.length, 1)
+    assert.equal(again[0]!.maxAttempts, 2)
+    assert.deepEqual((await db.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })).deliveryReceipt, policy)
+    assert.deepEqual(RunExecuteJobPayloadSchema.parse(again[0]!.payload), input)
+    await withRunExecutorFence(runId, async () => {
+      const takeover = await claimRunForExecution(db, runId)
+      assert.ok(takeover.claimed)
+      assert.equal(takeover.priorStatus, 'running')
+      const restored = (await loadCrashCheckpoint(db, runId, ring))?.toolResults
+      assert.deepEqual(restored, { once: result })
+      const recorder = createToolExecutionRecorder({
+        restored,
+        executeTool: async () => assert.fail('must not send again'),
+        onRecorded: async () => assert.fail('must not persist a second receipt'),
+      })
+      assert.equal((await recorder.executeTool('dev_thread_send', {}, 'once')).output, result.output)
+    })
+    assert.equal(await db.run.count({ where: { ticketWorkId: work.id } }), 1)
+  })
+}
 
 for (const origin of ['project', 'private', 'other project', 'queued', 'lost receipt', 'hold during send'] as const) {
   test(`a PR notice only shares a fresh reply on a visible project turn: ${origin}`, dbOnly, async t => {

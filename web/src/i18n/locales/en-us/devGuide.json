@@ -277,7 +277,9 @@
   "organize": {
     "title": "Organize T3 Code sessions",
     "text": "In Dev → Work → T3 Sessions, open ⋯ to pin, snooze, settle or archive a session. Use Group to collect sessions from several computers. Open Archived and choose Restore to bring a session back. The menu is also on the session, its ticket and its log. The main session stays open while its ticket is in progress or in review.",
-    "availability": "The ticket and log menus offer Settle, Move back to active, Group, Archive and Restore. To use groups, turn on Thread Groups in T3 Code under Settings → Labs."
+    "availability": "The ticket and log menus offer Settle, Move back to active, Group, Archive and Restore. To use groups, turn on Thread Groups in T3 Code under Settings → Labs.",
+    "project": "When an agent starts a session for a ticket, the session joins a group named after the project. It is the same group on every computer that has Thread Groups on. Sessions that were already open join the next time the agent checks them. Agents leave sessions in your other groups where they are. If you choose No group for a session, it stays out.",
+    "fold": "Press a group’s name to fold it, and press it again to open it. Nessie remembers what you folded on each device, on the web and in the iOS and Android apps. A folded group still shows the sessions that need you."
   },
   "deepTest": {
     "title": "DeepTest",

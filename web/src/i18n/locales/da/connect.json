@@ -1,5 +1,5 @@
 {
-  "codingLaunch": "Åbn Dine indstillinger → Sikkerhed → Nessie MCP for at starte kodningssessioner fra en tilsluttet app. Vælg appen, et T3-miljø og en Nessie-agent, og bekræft tilladelsen. Du kan tilbagekalde den på samme side.",
+  "codingLaunch": "En tilsluttet app kan vise en liste over dine T3 Code-sessioner på alle dine computere og læse dem. Hvis du også lader den styre kodningsarbejde, kan den sende en besked til en session, svare på et spørgsmål fra den, stoppe den eller starte en ny session. Computeren skal være tændt, og Nessie Computer og T3 Code skal køre på den. Før en app kan starte sessioner på en computer, skal du forbinde T3 Code på den under Dev → Maskiner. Du godkender selv kommandoerne og indtaster selv fortrolige oplysninger.",
   "approvals": {
     "heading": "Tilladelser til godkendelse",
     "body": "Når du forbinder en app, kan du vælge <code>approvals_read</code>, så den kan se de anmodninger, der venter på dit svar i dette team. Vælg <code>approvals_write</code>, hvis appen må godkende eller afvise på dine vegne."

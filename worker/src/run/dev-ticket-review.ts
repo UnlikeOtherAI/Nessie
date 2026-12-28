@@ -7,6 +7,7 @@ import type { DevThreadLink, PrismaClient } from '@prisma/client'
 import { deliveryReceipt, invalidateReview, reviewBlocksDelivery, sha } from './ticket-work-delivery.js'
 import { currentWriter, readWriter, type TicketWriter } from './dev-ticket-writer.js'
 import { trackDevUsageThread } from '@nessie/executor-manage'
+import { keepAwake, t3GroupStateOf } from './dev-project-group.js'
 import { digest, type WorkspaceReader } from './dev-ticket-workspace.js'
 import type { DevT3Client } from '@nessie/mcp-manage'
 import { providersFor } from './dev-ticket-workspace.js'
@@ -28,7 +29,7 @@ const stale = () => new Error('The published ticket head or independent review p
 // caller-supplied verdict participates in a review.
 export async function reviewTicket(db: PrismaClient, writer: TicketWriter, link: DevThreadLink, head: string,
   runId: string, routes: WorkspaceReader, revalidate: () => Promise<void>, client: DevT3Client, forge = publisher,
-  workflow?: ReviewRequest) {
+  workflow?: ReviewRequest, mayGroup = false) {
   const number = writer.prNumber
   if (!number || writer.prHead !== head || writer.pendingTurn) throw stale()
   const route = await currentWriter(db, writer, link, routes)
@@ -92,8 +93,15 @@ export async function reviewTicket(db: PrismaClient, writer: TicketWriter, link:
   if (!launched.runId || launched.threadId === writer.sessionId || launched.modelSelection.instanceId !== instanceId
     || launched.modelSelection.model !== target.model) throw stale()
   // The writer has a session link; the reviewer has only this launch, so its usage is listed here.
-  await trackDevUsageThread(db, { organizationId: link.organizationId, teamId: link.teamId, projectId: link.projectId,
-    taskId: link.taskId, environmentId: link.environmentId, threadId: launched.threadId, role: 'reviewer' })
+  const first = await trackDevUsageThread(db, { organizationId: link.organizationId, teamId: link.teamId,
+    projectId: link.projectId, taskId: link.taskId, environmentId: link.environmentId, threadId: launched.threadId,
+    role: 'reviewer' })
+  // A separate reviewer starts next to its writer. After that it stays wherever a person puts it.
+  const placed = t3GroupStateOf(link)
+  if (mayGroup && first && placed?.choice === 'grouped' && await client.offersGroups().catch(() => false)) {
+    await client.organizeThread(launched.threadId, { action: 'group', group: placed.group })
+      .then(() => keepAwake(client, launched.threadId)).catch(() => undefined)
+  }
   const page = await client.read(launched.threadId, { beforePosition: Number.MAX_SAFE_INTEGER, limit: 100 })
   const run = page.recentRuns?.find(r => r.runId === launched.runId)
   if (page.thread.projectId !== writer.intent.t3ProjectId || page.thread.latestRunId !== launched.runId

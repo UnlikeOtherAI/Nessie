@@ -1,14 +1,54 @@
+import assert from 'node:assert/strict'
 import { DevT3Client } from '@nessie/mcp-manage'
+import { EXECUTOR_HEARTBEAT_FRESHNESS_MS } from '@nessie/db'
+import type { PrismaClient } from '@prisma/client'
+
+// The simulated Computers have no daemon. A slow runner may outlive the
+// lease during one scenario. Refresh only the two observed timestamps at
+// operation boundaries. Pauses, membership and disconnects still apply.
+export async function computerHeartbeat(db: PrismaClient, ids: [string, string]) {
+  let last = 0
+  const refresh = async () => {
+    const now = new Date()
+    if (+now - last < EXECUTOR_HEARTBEAT_FRESHNESS_MS / 3) return
+    // Admission may already hold one row inside the calling transaction.
+    // Never wait on it. A partial refresh remains due at the next boundary.
+    const refreshed = await db.$executeRaw`
+      UPDATE executors SET last_seen_at = ${now}, t3_connect_observed_at = ${now}
+      WHERE id IN (
+        SELECT id FROM executors WHERE id IN (${ids[0]}::uuid, ${ids[1]}::uuid)
+        FOR NO KEY UPDATE SKIP LOCKED
+      )`
+    if (refreshed === ids.length) last = +now
+  }
+  const where = { id: { in: ids } }
+  const stale = { ...where, lastSeenAt: new Date(0) }
+  await db.executor.updateMany({ where, data: { lastSeenAt: stale.lastSeenAt } })
+  await db.$transaction(async tx => {
+    await tx.$queryRaw`SELECT id FROM executors WHERE id = ${ids[0]}::uuid FOR NO KEY UPDATE`
+    await refresh()
+    assert.equal(await tx.executor.count({ where: stale }), 1, 'only the unlocked Computer refreshed')
+  })
+  await refresh()
+  assert.equal(await db.executor.count({ where: stale }), 0, 'a partial heartbeat must retry after unlock')
+  return refresh
+}
 
 type ProviderSpec = { instanceId: string; driver: string; models: { id: string; efforts?: string[] }[] }
 export type MockThread = {
+  group?: { id: string; name: string }
   queued?: boolean
+  omitRuns?: boolean
   pullRequests?: { url: string; state: string | null }[]
   pending?: number
   background?: boolean
   loseSettle?: boolean | 'disconnect'
   settledAt?: string
   loseReopen?: boolean
+  disconnectAfter?: 'unarchive' | 'archive'
+  refuseArchive?: boolean
+  beforeOrganize?: () => Promise<void>
+  pinned?: boolean
   movedTo?: { environmentId: string; threadId: string }
   threadId: string; projectId: string; branch: string; worktreePath: string; providerInstanceId: string; model: string
   options: { id: string; value: string | boolean }[]; status: 'running' | 'completed' | 'idle'
@@ -18,8 +58,10 @@ export type MockThread = {
 }
 
 export function createMockHost(spec: {
-  projectId: string; remoteUrl: string; providers: ProviderSpec[]; rejectOriginBranch?: () => boolean
+  projectId: string; remoteUrl: string; providers: ProviderSpec[]; rejectOriginBranch?: () => boolean; groups?: boolean
 }) {
+  // Settings → Labs → Thread groups on this Computer. T3 hides the tool and the field while it is off.
+  const labs = { groups: spec.groups ?? false }
   const threads = new Map<string, MockThread>()
   const calls: Array<{ tool: string; args: Record<string, unknown> }> = []
   let seq = 0
@@ -30,6 +72,7 @@ export function createMockHost(spec: {
     const ok = (structuredContent: Record<string, unknown>) => ({ isError: false, content: [], structuredContent })
     const err = (code: string, message = code) => ({ isError: true, content: [], structuredContent: { code, message } })
     const at = new Date().toISOString()
+    if (tool === 't3_environment_read') return ok({ environmentId: 'env', label: 'Mock', serverVersion: '0.1.40' })
     if (tool === 't3_project_list') return ok({ projects: [{ id: spec.projectId, title: 'App' }], nextCursor: null })
     if (tool === 't3_project_read') {
       if (args.projectId !== spec.projectId) return err('invalid_request', 'The project was not found.')
@@ -84,11 +127,12 @@ export function createMockHost(spec: {
         thread: { threadId: t.threadId, projectId: t.projectId, title: 'Ticket', status: t.status,
           pullRequests: t.pullRequests, pendingBackgroundTasks: t.background ? [{}] : [], movedTo: t.movedTo,
           archived: t.archived, settled: t.settled, settledAt: t.settledAt, pendingRequestCount: t.pending ?? 0,
+          pinned: t.pinned, ...(labs.groups && t.group ? { group: t.group } : {}),
           ...(t.readOnly ? { readOnly: true } : {}),
           branch: t.branch, worktreePath: t.worktreePath, latestRunId: t.latestRunId, activeRunId: t.activeRunId,
           providerInstanceId: t.providerInstanceId, model: t.model, updatedAt: at,
           link: `t3-thread://v2/env/${t.threadId}` },
-        recentRuns: (t.queued ? [...runIds, 'future'] : runIds).map(runId => ({
+        recentRuns: t.omitRuns ? undefined : (t.queued ? [...runIds, 'future'] : runIds).map(runId => ({
           runId, startedAt: runId === 'future' ? null : at,
           status: runId === 'future' ? 'queued' : t.activeRunId === runId ? 'running' : 'completed',
           providerInstanceId: t.providerInstanceId, model: t.model })),
@@ -121,6 +165,12 @@ export function createMockHost(spec: {
         questions: [{ id: '1', header: 'Process', question: 'Run tests?', options: [], initialAnswer: 'private' }] })
     }
     if (tool === 't3_thread_organize') {
+      await t.beforeOrganize?.()
+      if (t.archived && args.action !== 'unarchive') return err('orchestration_error', 'Thread is archived.')
+      if (args.action === 'unarchive') {
+        if (!t.archived) return err('orchestration_error', 'Thread is not archived.')
+        t.archived = false
+      }
       if (args.action === 'unsettle') {
         t.settled = false
         delete t.settledAt
@@ -135,7 +185,19 @@ export function createMockHost(spec: {
         if (t.loseSettle === 'disconnect') offline = true
         if (t.loseSettle) throw new Error('Lost reply')
       }
+      if (args.action === 'archive' && t.refuseArchive) return err('orchestration_error')
       if (args.action === 'archive') t.archived = true
+      if (t.disconnectAfter && args.action === t.disconnectAfter) {
+        offline = true
+        throw new Error('Lost archive reply')
+      }
+      return ok({ sequence: ++seq })
+    }
+    if (tool === 't3_thread_group') {
+      if (!labs.groups) return err('capability_denied')
+      const group = args.group as MockThread['group']
+      if (args.action === 'group' && t.group && t.group.id !== group?.id) return err('invalid_request', 'Ungroup it first.')
+      t.group = args.action === 'group' ? group : undefined
       return ok({ sequence: ++seq })
     }
     if (tool === 't3_thread_interrupt') {
@@ -144,6 +206,6 @@ export function createMockHost(spec: {
       return ok({ threadId: t.threadId, runId: t.latestRunId, status: 'completed' })
     }
     throw new Error('Unexpected mock tool: ' + tool)
-  }, async () => {})
-  return { client, threads, calls, setOffline: (value: boolean) => { offline = value } }
+  }, async () => {}, async () => [{ name: 't3_thread_organize' }, ...(labs.groups ? [{ name: 't3_thread_group' }] : [])])
+  return { client, threads, calls, labs, setOffline: (value: boolean) => { offline = value } }
 }

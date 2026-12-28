@@ -4,6 +4,7 @@ import { isT3GroupAction, t3OrganizeCall, T3ThreadGroupSchema, T3ThreadOrganizeS
   type T3ThreadGroup, type T3ThreadOrganize } from '@nessie/schemas'
 import { randomUUID } from 'node:crypto'
 import { backgroundActivity, reviewerActivity, reviewerList, ticketReviewers } from './dev-t3-subagents.js'
+import { pullWatchEvidence } from './dev-t3-pull-watch.js'
 import type { McpToolResult } from '@nessie/mcp-client'
 import { isRejectedMcpCredential } from './mcp-credential-health.js'
 import { safeDevT3Field } from './dev-t3-fields.js'
@@ -65,10 +66,9 @@ const thread = z.object({
   latestRunId: id.nullish(), activeRunId: id.nullish(),
   pullRequests: z.array(z.object({ url: z.string().max(1024), state: z.string().nullish() })).nullish(),
   providerInstanceId: id, model: z.string(), updatedAt: z.string().datetime(), link: z.string().optional(),
-}).transform(({ pendingBackgroundTasks, ...t }) =>
-  ({ ...t, ...backgroundActivity(pendingBackgroundTasks, t.latestRunId) }))
-type ThreadActivity = Pick<z.infer<typeof thread>, 'status' | 'activeRunId' | 'pendingRequestCount' | 'blockedOnThreadWait'
-  | 'pendingBackgroundTasks'>
+}).and(pullWatchEvidence)
+type ThreadActivity = Pick<z.infer<typeof thread>, 'status' | 'activeRunId' | 'pendingRequestCount'
+  | 'blockedOnThreadWait'> & { pendingBackgroundTasks?: boolean | null }
 
 export function t3WorkInFlight(value: ThreadActivity) {
   return Boolean(value.blockedOnThreadWait || value.pendingBackgroundTasks)
@@ -114,7 +114,11 @@ const outputs = {
     providerInstanceId: id, model: id, effort: id.nullish(),
     executedModel: id.nullish().catch(undefined), executedEffort: id.nullish().catch(undefined),
   })).max(50).optional(), items: z.array(timeline).max(100),
-    nextPosition: position.nullable(), hasMore: z.boolean() }),
+    nextPosition: position.nullable(), hasMore: z.boolean() }).transform(({ thread: raw, ...page }) => {
+    const { pendingBackgroundTasks, ...t } = raw
+    const waiting = t.activeRunId === null && t.status === 'waiting' ? page.recentRuns : undefined
+    return { ...page, thread: { ...t, ...backgroundActivity(pendingBackgroundTasks, t.latestRunId, waiting) } }
+  }),
   t3_thread_wait: z.object({ threadId: id, runId: id.nullable(), status: threadStatus, timedOut: z.boolean() }),
   t3_thread_organize: z.object({ sequence: position }),
   t3_thread_group: z.object({ sequence: position }),
@@ -166,12 +170,15 @@ export class DevT3Client {
   constructor(private readonly call: Call, private readonly onRejected: () => Promise<void>,
     private readonly listsTools?: () => Promise<readonly { name: string }[]>) {}
 
+  /** Whether this Computer offers groups now, without asking why not. */
+  offersGroups = async () => Boolean((await this.listsTools?.())?.some(tool => tool.name === 't3_thread_group'))
+
   async organizeCapabilities() {
     try {
       const tools = await this.listsTools?.()
       const organize = Boolean(tools?.some(tool => tool.name === 't3_thread_organize'))
       const groups = Boolean(tools?.some(tool => tool.name === 't3_thread_group'))
-      const version = tools && !groups ? (await this.environment()).serverVersion : ''
+      const version = tools && !groups ? (await this.environment(5_000)).serverVersion : ''
       const [major = 0, minor = 0, patch = 0] = version.replace(/^v/u, '').split(/[.+-]/u).map(Number)
       const hasGroups = major > 0 || minor > 1 || (minor === 1 && patch >= 16)
       return { organize, groups, groupsAvailability: groups ? 'enabled' as const
@@ -223,7 +230,8 @@ export class DevT3Client {
     return parsed.data
   }
 
-  environment() { return this.request('t3_environment_read', {}, outputs.t3_environment_read) }
+  environment = (timeoutMs?: number) =>
+    this.request('t3_environment_read', {}, outputs.t3_environment_read, timeoutMs)
 
   capabilities() { return this.request('orchestrator_capabilities', {}, outputs.orchestrator_capabilities) }
 
@@ -270,8 +278,9 @@ export class DevT3Client {
   }
 
   async launch(args: { projectId: string; clientRequestId: string; title: string; message?: string
-    modelSelection: { instanceId: string; model: string; options: { id: string; value: string | boolean }[] }
-    workspaceStrategy: { type: 'worktree'; baseRef: string; branch: string; startFromOrigin: boolean }
+    /** Without these T3 uses the project's own model and its checkout. */
+    modelSelection?: { instanceId: string; model: string; options?: { id: string; value: string | boolean }[] }
+    workspaceStrategy?: { type: 'worktree'; baseRef: string; branch?: string; startFromOrigin: boolean }
       | { type: 'existing_worktree'; worktreePath: string; branch: string }
   }) {
     // Nobody sits beside a ticket session to approve each command. The access its owner gave this

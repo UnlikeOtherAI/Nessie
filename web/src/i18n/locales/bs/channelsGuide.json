@@ -97,7 +97,8 @@
       "Pratite nit čim napišete njenu prvu poruku, odgovorite ili budete spomenuti u njoj.",
       "Da vidite svoje niti zajedno, otvorite <strong>Primljena pošta</strong>, pa <strong>Niti</strong>. Možete prikazati <strong>Samo nepročitano</strong>, pritisnuti <strong>Označavanje svega kao pročitanog</strong> ili <strong>Označi kao pročitano</strong>, i pritisnuti <strong>Otvori nit</strong>. Ako se nit ne učita, možete pokušati ponovo na istom mjestu. Pritisnite broj ranijih odgovora da otvorite cijelu nit. Na iOS-u i Androidu se lista nepročitanih niti prazni pri osvježavanju ako ste sve odgovore pročitali na drugom uređaju.",
       "Ako vidite niti, ali se kanali nisu učitali, odaberite „Pokušaj ponovo“ iznad liste. Polja za odgovor ponovo će se pojaviti tamo gdje imate dozvolu da odgovorite.",
-      "Niti idu samo jedan nivo dubine. Ako se prva poruka obriše, odgovori ostaju, ali niko ne može dodati nove. Za odgovor u radnoj niti tiketa trebate dozvolu za uređivanje njegove ploče."
+      "Niti idu samo jedan nivo dubine. Ako se prva poruka obriše, odgovori ostaju, ali niko ne može dodati nove. Za odgovor u radnoj niti tiketa trebate dozvolu za uređivanje njegove ploče.",
+      "U javnom kanalu projekta otvorite novu nit za izmjenu nepovezanog zadatka. Odgovorite u izvornoj niti ako su agentu potrebni raniji odgovori za koje je potreban pristup odjeljku Dev."
     ]
   },
   "direct": {

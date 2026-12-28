@@ -1,5 +1,5 @@
 {
-  "codingLaunch": "Chcete-li spouštět relace pro programování z připojené aplikace, otevřete Vaše nastavení → Zabezpečení → Nessie MCP. Vyberte aplikaci, prostředí T3 a agenta Nessie a potvrďte oprávnění. Na stejné stránce ho můžete odebrat.",
+  "codingLaunch": "Připojená aplikace může zobrazit seznam vašich relací T3 Code na všech vašich počítačích a číst je. Pokud jí také povolíte řídit programátorskou práci, může relaci poslat zprávu, odpovědět na její otázku, zastavit ji nebo spustit novou relaci. Počítač musí být zapnutý a musí na něm běžet Nessie Computer a T3 Code. Než bude moci aplikace na počítači spouštět relace, připojte na něm T3 Code v části Vývoj → Stroje. Příkazy schvalujete vy a tajné údaje zadáváte sami.",
   "approvals": {
     "heading": "Oprávnění ke schvalování",
     "body": "Při připojování aplikace vyberte <code>approvals_read</code>, aby viděla žádosti, které v tomto týmu čekají na vaše rozhodnutí. Vyberte <code>approvals_write</code>, pokud je smí vaším jménem schválit nebo zamítnout."

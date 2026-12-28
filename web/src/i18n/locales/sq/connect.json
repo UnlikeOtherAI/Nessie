@@ -1,5 +1,5 @@
 {
-  "codingLaunch": "Për të nisur seanca programimi nga një aplikacion i lidhur, hapni Cilësimet tuaja → Siguria → Nessie MCP. Zgjidhni aplikacionin, një mjedis T3 dhe një agjent të Nessie, pastaj konfirmoni lejen. Mund ta hiqni lejen në të njëjtën faqe.",
+  "codingLaunch": "Një aplikacion i lidhur mund t’i shohë sesionet tuaja T3 Code në të gjithë kompjuterët tuaj dhe t’i lexojë ato. Nëse i lejoni edhe të kontrollojë punën e kodimit, mund t’i dërgojë një sesioni një mesazh, t’i përgjigjet pyetjes së tij, ta ndalojë ose të nisë një sesion të ri. Kompjuteri duhet të jetë i ndezur, me Nessie Computer dhe T3 Code që punojnë. Para se një aplikacion të mund të nisë sesione në një kompjuter, lidhni T3 Code në atë kompjuter, te Dev → Makinat. Komandat i miratoni vetë, dhe të dhënat sekrete i vendosni vetë.",
   "approvals": {
     "heading": "Lejet për miratim",
     "body": "Kur lidhni një aplikacion, zgjidhni <code>approvals_read</code> që të mund të shohë kërkesat që presin vendimin tuaj në këtë ekip. Zgjidhni <code>approvals_write</code> nëse aplikacioni mund t’i miratojë ose t’i refuzojë në emrin tuaj."

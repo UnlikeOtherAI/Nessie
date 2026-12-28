@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Keep simulated Computers online during recovery tests",
+  "changes": [
+    "Each handoff scenario now starts with a fresh heartbeat from both test Computers. Slow builds can exercise ticket recovery without expiring the test connection."
+  ]
+}

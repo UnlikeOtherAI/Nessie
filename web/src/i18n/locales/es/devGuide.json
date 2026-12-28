@@ -277,7 +277,9 @@
   "organize": {
     "title": "Organizar sesiones de T3 Code",
     "text": "En Dev → Trabajo → Sesiones T3, abre ⋯ para fijar, posponer, dar por terminada o archivar una sesión. Los grupos reúnen sesiones de varios ordenadores. Abre Archivadas y elige Restaurar para recuperar una sesión. El menú también está en la sesión, el ticket y su registro. La sesión principal permanece abierta mientras el ticket sigue en curso o en revisión.",
-    "availability": "En los menús del ticket y del registro puedes dar por terminada una sesión, reabrirla, agruparla, archivarla o restaurarla. Activa los grupos de hilos en T3 Code, en Ajustes → Labs."
+    "availability": "En los menús del ticket y del registro puedes dar por terminada una sesión, reabrirla, agruparla, archivarla o restaurarla. Activa los grupos de hilos en T3 Code, en Ajustes → Labs.",
+    "project": "Cuando un agente inicia una sesión para un ticket, la sesión entra en un grupo con el nombre del proyecto. Es el mismo grupo en todos los ordenadores que tienen activados los grupos de hilos. Las sesiones que ya estaban abiertas entran la próxima vez que el agente las revisa. Los agentes no mueven las sesiones de tus otros grupos. Si eliges Sin grupo para una sesión, se queda fuera.",
+    "fold": "Pulsa el nombre de un grupo para contraerlo y vuelve a pulsarlo para abrirlo. Nessie recuerda lo que has contraído en cada dispositivo, en la web y en las aplicaciones para iOS y Android. Un grupo contraído sigue mostrando las sesiones que te necesitan."
   },
   "deepTest": {
     "title": "DeepTest",

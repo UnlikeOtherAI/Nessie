@@ -16,7 +16,8 @@ import { configureTicketThread, followThreadConfig } from './dev-ticket-config.j
 import { followHandedOffSession } from './dev-ticket-handoff.js'
 import { moveTicketThread } from './dev-ticket-move.js'
 import { followSession, sessionMovedOn, withheldTurn } from './dev-ticket-follow.js'
-import { currentWorkspace, currentWriter, endedWriter, readWriter, recordThreadEvidence, strayBranch, unlinkedPull } from './dev-ticket-writer.js'
+import { currentWorkspace, currentWriter, endedWriter, finishedBehindQueue, readWriter, recordThreadEvidence,
+  strayBranch, unlinkedPull } from './dev-ticket-writer.js'
 import { mergedTicketEvidence, verifyReleasedMerge } from './dev-ticket-merged-evidence.js'
 import { publication, publisher, publishTicket, releasedPublication } from './dev-ticket-pull-request.js'
 import {
@@ -28,8 +29,8 @@ import { DevT3Error, DevT3Refusal, devT3Connection, linkedDevInterrupt, linkedTh
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 import { settleDevThreadSend, settleRefusedSend } from './dev-thread-send-receipt.js'
 import { changeTicketReference, ticketReferences } from './dev-ticket-references.js'
-import { runDevThreadOrganize } from './dev-thread-organize.js'
-import { authorizeDevThread, hasDevTicketLaunchTool } from './dev-thread-authority.js'
+import { runDevThreadOrganize, withProjectGroup } from './dev-thread-organize.js'
+import { authorizeDevThread, hasDevTicketLaunchTool, mayGroupDevThreads } from './dev-thread-authority.js'
 
 const id = z.string().uuid()
 const message = z.string().min(1).max(20_000)
@@ -82,9 +83,11 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
         + 'For a verified idle copy, retry dev_thread_recover with only sessionId and its current importRef. '
         + 'For cleanup after merge and release, also pass settleOnly:true. Verify the settlement receipt.')
     }
-    return recoverTicketThread(ctx, args, connect, readRoutes)
+    return withProjectGroup(await recoverTicketThread(ctx, args, connect, readRoutes), ctx, connect, readRoutes, host)
   }
-  if (name === 'dev_thread_start') return launchTicketThread(ctx, args, connect, readRoutes)
+  if (name === 'dev_thread_start') {
+    return withProjectGroup(await launchTicketThread(ctx, args, connect, readRoutes), ctx, connect, readRoutes, host)
+  }
   const { sessionId } = linkArgs.strip().parse(args)
   const initialLink = await prisma.devThreadLink.findFirst({ where: { id: sessionId,
     organizationId: ctx.actorContext.tenant.organizationId } })
@@ -124,8 +127,9 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       ownerUserId: auth.ownerUserId, encryption: ctx.executorCommandEncryptionSecret }
     ctx.consumedSources.addHostOutputScope(launchConversationScope(ctx.channel.id))
     if (name === 'dev_thread_recover' && relink.success) {
-      return relinkImport(ctx, deps, relink.data.importRef ?? relink.data.importToken!,
+      const relinked = await relinkImport(ctx, deps, relink.data.importRef ?? relink.data.importToken!,
         relink.data.settleOnly, relink.data.followUp, host)
+      return 'readOnly' in relinked ? relinked : withProjectGroup(relinked, ctx, connect, readRoutes, host)
     }
     if (writer.pendingTurn && !ended && !read?.importRef && !read?.importToken) {
       const origin = await connect(prisma, deps.resolver, auth.organizationId, auth.env.instanceId, auth.triggerId)
@@ -137,7 +141,8 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
   const coordinated = writer && await coordinationSession(prisma, writer)
   if (name === 'dev_thread_move') {
     if (!writer) throw new Error('No writer reservation for this session.')
-    return moveTicketThread(ctx, writer, link, auth, args, connect, readRoutes)
+    return withProjectGroup(await moveTicketThread(ctx, writer, link, auth, args, connect, readRoutes),
+      ctx, connect, readRoutes, host)
   }
   let unresolved = false
   const tryFollowHandoff = async (destination?: { environmentId: string; threadId: string } | null) => {
@@ -250,7 +255,8 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       const page = await confirmWorkspace()
       if (page.thread.activeRunId === undefined || t3TurnBusy(page.thread)) throw new Error('Wait for the writer to finish.')
       const result = await reviewTicket(prisma, writer, link, input.head, ctx.run.id, readRoutes,
-        revalidate, client, undefined, input.workflowRequestId ? { id: input.workflowRequestId, ctx } : undefined)
+        revalidate, client, undefined, input.workflowRequestId ? { id: input.workflowRequestId, ctx } : undefined,
+        mayGroupDevThreads(ctx.resolvedBuiltinToolIds))
       ctx.consumedSources!.addHostOutputScope(launchConversationScope(ctx.channel.id))
       return result
     }
@@ -302,7 +308,8 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
           return
         }
         if (writer.pendingTurn) throw new Error('Reconcile the original T3 turn before reading results.')
-        if (sessionMovedOn(writer, response.thread) && !queuedBehindWriter(response, writer.lastRunId)) {
+        if (sessionMovedOn(writer, response.thread) && !queuedBehindWriter(response, writer.lastRunId)
+          && !finishedBehindQueue(writer, response)) {
           throw new Error('The session just started another turn. Read it again.')
         }
         await revalidate()

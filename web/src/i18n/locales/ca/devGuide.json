@@ -277,7 +277,9 @@
   "organize": {
     "title": "Organitza les sessions de T3 Code",
     "text": "A Dev → Work → T3 Sessions, obre ⋯ per fixar, ajornar, donar per acabada o arxivar una sessió. Els grups poden reunir sessions de diversos ordinadors. Restaura una sessió des de l’arxiu. També hi ha el menú a la sessió, al tiquet i al registre. La sessió principal es manté oberta mentre el tiquet està en curs o en revisió.",
-    "availability": "El menú del tiquet i del registre permet tancar, reobrir, agrupar, arxivar i restaurar la sessió. Activa Thread Groups a T3 Code, a Configuració → Labs."
+    "availability": "El menú del tiquet i del registre permet tancar, reobrir, agrupar, arxivar i restaurar la sessió. Activa Thread Groups a T3 Code, a Configuració → Labs.",
+    "project": "Quan un agent inicia una sessió per a un tiquet, la sessió entra en un grup amb el nom del projecte. És el mateix grup a cada ordinador que té Thread Groups activat. Les sessions que ja estaven obertes hi entren la pròxima vegada que l’agent les revisa. Els agents no mouen les sessions dels teus altres grups. Si tries No group per a una sessió, es queda fora.",
+    "fold": "Prem el nom d’un grup per plegar-lo i torna’l a prémer per obrir-lo. Nessie recorda què has plegat a cada dispositiu, al web i a les aplicacions per a iOS i Android. Un grup plegat continua mostrant les sessions que et necessiten."
   },
   "deepTest": {
     "title": "DeepTest",
