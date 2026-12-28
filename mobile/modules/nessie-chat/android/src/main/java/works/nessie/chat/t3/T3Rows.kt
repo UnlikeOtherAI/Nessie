@@ -56,12 +56,8 @@ internal fun T3RowView(row: T3Row, labels: T3Labels, model: T3SessionModel, open
         "assistant" -> T3Reply(row, labels, model)
         "fold" -> T3Fold(row, model)
         "tools" -> T3ToolGroup(row, model)
-        "work" -> T3WorkRow(row, model)
-        "subagent" -> T3Subagent(row, openThread)
-        "more" -> NessiePressable({ model.toggle(row.group, row.id) },
-            Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(start = 32.dp), NessieFeedback.Fade) {
-            T3Text(row.label, size = T3Size.Small, weight = FontWeight.Medium, ink = T3Ink.Muted)
-        }
+        "list" -> T3WorkList(row, model, openThread)
+        "work" -> T3WorkRow(row, row.id, model)
         "plan" -> Column(Modifier.padding(vertical = 8.dp).fillMaxWidth()
             .background(T3Ink.Card.color, RoundedCornerShape(16.dp))
             .border(1.dp, T3Ink.Border.color, RoundedCornerShape(16.dp)).padding(14.dp),
@@ -71,8 +67,8 @@ internal fun T3RowView(row: T3Row, labels: T3Labels, model: T3SessionModel, open
             T3Markdown(model.session, row.text, row.paths)
         }
         "divider" -> T3Divider(row)
-        "thinking" -> Row(Modifier.heightIn(min = 28.dp).t3Shimmer(true),
-            horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+        "thinking" -> Row(Modifier.heightIn(min = 28.dp).padding(horizontal = 1.75.dp).t3Shimmer(true),
+            horizontalArrangement = Arrangement.spacedBy(5.25.dp), verticalAlignment = Alignment.CenterVertically) {
             T3RowSymbol("brain")
             T3Text(row.label, ink = T3Ink.Muted)
         }

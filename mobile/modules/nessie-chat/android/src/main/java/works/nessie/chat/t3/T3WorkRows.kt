@@ -113,39 +113,46 @@ private fun T3Working(since: String, label: String, model: T3SessionModel) {
 internal fun T3ToolGroup(row: T3Row, model: T3SessionModel) {
     Column {
         val thought = row["thought"]
-        if (thought.isNotEmpty()) Row(Modifier.padding(vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Box(Modifier.padding(top = 2.dp)) { T3RowSymbol("brain") }
-            T3Text(thought, ink = T3Ink.Muted, maxLines = 4)
+        if (thought.isNotEmpty()) NessiePressable({ model.toggle(row.group, row.id) }, Modifier.fillMaxWidth(),
+            NessieFeedback.Fade) {
+            Row(Modifier.padding(horizontal = 1.75.dp), horizontalArrangement = Arrangement.spacedBy(5.25.dp)) {
+                T3RowSymbol("brain")
+                T3Text(thought, Modifier.weight(1f).padding(vertical = 1.75.dp), ink = T3Ink.Muted, maxLines = 4)
+            }
         }
         NessiePressable({ model.toggle(row.group, row.id) }, Modifier.fillMaxWidth(), NessieFeedback.Fade,
-            isSelected = row.open) { T3WorkLine(row, row.open) }
+            isSelected = row.open) { T3WorkLine(row, row.open, slot = false) }
     }
 }
 
-/** The line of a tool call: its icon, what it did, and a chevron where there is more to read. */
+/**
+ * The line of a tool call: its icon, what it did, and a chevron where there is more to read. Calls keep the width of
+ * a chevron free; the line of a group ends with the chevron itself.
+ */
 @Composable
-private fun T3WorkLine(row: T3Row, chevron: Boolean?) {
+private fun T3WorkLine(row: T3Row, chevron: Boolean?, slot: Boolean = true) {
     val ink = when {
         row.tone == "warning" -> T3Ink.Warning
         row.tone == "danger" -> T3Ink.Rose
         row.failed -> T3Ink.Danger
         else -> T3Ink.Muted
     }
-    Row(Modifier.fillMaxWidth().heightIn(min = 28.dp).padding(end = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 28.dp).padding(horizontal = 1.75.dp),
+        horizontalArrangement = Arrangement.spacedBy(5.25.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(Modifier.weight(1f).t3Shimmer(row.live && chevron != true),
-            horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.alpha(if (row.failed && row.tone.isEmpty()) 0.6f else 1f)) { T3RowSymbol(row.icon, ink) }
-            T3Text(row.label, Modifier.weight(1f), ink = if (row.tone.isEmpty()) T3Ink.Muted else ink, maxLines = 1)
+            horizontalArrangement = Arrangement.spacedBy(5.25.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.alpha(if (row.failed && row.tone.isEmpty()) 0.4f else 1f)) { T3RowSymbol(row.icon, ink) }
+            T3Text(row.label, Modifier.weight(1f), ink = if (row.tone.isEmpty()) T3Ink.Muted else ink, maxLines = 1,
+                weight = if (row.tone.isEmpty()) FontWeight.Normal else FontWeight.Medium)
         }
-        if (chevron != null) Box(Modifier.width(16.dp), contentAlignment = Alignment.Center) { T3Chevron(chevron) }
+        if (slot) Box(Modifier.width(14.dp), contentAlignment = Alignment.Center) { chevron?.let { T3Chevron(it) } }
+        else chevron?.let { T3Chevron(it) }
     }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun T3WorkRow(row: T3Row, model: T3SessionModel) {
+internal fun T3WorkRow(row: T3Row, keeps: String, model: T3SessionModel) {
     if (!row.yes("opens")) {
         val failure = row.text.isNotEmpty() || (row.tone.isNotEmpty() && row.at.isNotEmpty())
         if (failure) T3ErrorLine(row, model.session.copy) else T3WorkLine(row, null)
@@ -156,15 +163,17 @@ internal fun T3WorkRow(row: T3Row, model: T3SessionModel) {
     Column(Modifier.fillMaxWidth()) {
         Box(Modifier.combinedClickable(role = Role.Button, onLongClickLabel = model.session.dev("t3Session.copy"),
             onLongClick = { clipboard.setText(AnnotatedString(row.label)) }) {
-            model.keep(row.id)
+            model.keep(keeps)
             open = !open
         }) { T3WorkLine(row, open) }
-        if (open) T3WorkMore(row, model)
+        if (open) T3WorkMore(row, keeps, model)
     }
 }
 
+/** Reads what an opened call shows. [ready] says what to draw of it, or that there is nothing. */
 @Composable
-private fun T3WorkMore(row: T3Row, model: T3SessionModel) {
+internal fun T3WorkRead(row: T3Row, keeps: String, model: T3SessionModel,
+    ready: @Composable (detail: T3WorkDetail?, failed: Boolean) -> Unit) {
     val item = model.items[row.item]
     var detail by remember(row.id) { mutableStateOf<T3WorkDetail?>(null) }
     var failed by remember(row.id) { mutableStateOf(false) }
@@ -179,15 +188,21 @@ private fun T3WorkMore(row: T3Row, model: T3SessionModel) {
         } catch (_: DrawingFailure) {
             null
         }
-        model.keep(row.id)
+        model.keep(keeps)
         if (answer != null) detail = answer else failed = detail == null
     }
-    val shown = detail
+    ready(detail, failed)
+}
+
+@Composable
+private fun T3WorkMore(
+    row: T3Row, keeps: String, model: T3SessionModel,
+) = T3WorkRead(row, keeps, model) { shown, failed ->
     when {
         shown != null -> T3WorkBody(shown, model.session)
-        failed -> T3Text(model.session.dev("detail.bodyUnavailable"), Modifier.padding(start = 28.dp), T3Size.Small,
-            ink = T3Ink.Muted)
-        else -> T3Spinner(16.dp, Modifier.padding(start = 28.dp, top = 6.dp, bottom = 6.dp))
+        failed -> T3Text(model.session.dev("detail.bodyUnavailable"), Modifier.padding(top = 1.75.dp, bottom = 3.5.dp),
+            T3Size.Tiny, ink = T3Ink.Muted)
+        else -> T3Spinner(16.dp, Modifier.padding(vertical = 6.dp))
     }
 }
 
@@ -195,9 +210,9 @@ private fun T3WorkMore(row: T3Row, model: T3SessionModel) {
 @Composable
 private fun T3ErrorLine(row: T3Row, copy: PageCopy) {
     val ink = if (row.tone == "warning") T3Ink.Warning else T3Ink.Rose
-    Column(Modifier.padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Box(Modifier.width(24.dp).padding(top = 2.dp), contentAlignment = Alignment.Center) {
+    Column(Modifier.padding(1.75.dp, 3.5.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(5.25.dp)) {
+            Box(Modifier.width(21.dp).padding(top = 2.dp), contentAlignment = Alignment.Center) {
                 T3Symbol(T3Glyph.ExclamationmarkCircle, 14.dp, ink)
             }
             T3Text(row.label, Modifier.weight(1f), weight = FontWeight.Medium, ink = ink)
@@ -205,7 +220,7 @@ private fun T3ErrorLine(row: T3Row, copy: PageCopy) {
                 digits = true)
         }
         if (row.text.isNotEmpty()) SelectionContainer {
-            T3Text(row.text, Modifier.padding(start = 28.dp), ink = T3Ink.Muted)
+            T3Text(row.text, Modifier.padding(start = 24.5.dp))
         }
     }
 }
@@ -215,11 +230,13 @@ private fun T3ErrorLine(row: T3Row, copy: PageCopy) {
 private fun T3WorkBody(detail: T3WorkDetail, session: PageSession) {
     val dark = LocalT3Dark.current
     val muted = T3Ink.Muted.color
+    val prose = detail.prose.isNotEmpty()
     SelectionContainer {
-        Column(Modifier.fillMaxWidth().padding(start = if (detail.prose.isEmpty()) 0.dp else 28.dp, top = 2.dp,
-            bottom = 4.dp).heightIn(max = t3Scaled(240.dp)).verticalScroll(rememberScrollState()).padding(end = 8.dp),
+        Column(Modifier.fillMaxWidth().padding(start = if (prose) 24.5.dp else 0.dp,
+            top = if (prose) 3.5.dp else 1.75.dp, bottom = 3.5.dp).heightIn(max = 210.dp)
+            .verticalScroll(rememberScrollState()).padding(end = 8.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (detail.prose.isNotEmpty()) T3Markdown(session, detail.prose, detail.paths, ink = T3Ink.Muted)
+            if (prose) T3Markdown(session, detail.prose, detail.paths, ink = T3Ink.Muted)
             if (detail.command.isNotEmpty()) {
                 val words = remember(detail.command, dark) { t3Highlight(detail.command, "bash", dark) }
                 T3Text(words, size = T3Size.Tiny, mono = true)
@@ -245,17 +262,16 @@ internal fun T3Subagent(row: T3Row, openThread: (String) -> Unit) {
     }
     NessiePressable({ openThread(row.thread) }, Modifier.fillMaxWidth(), NessieFeedback.Fade,
         enabled = row.thread.isNotEmpty()) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 36.dp).padding(end = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.width(24.dp), contentAlignment = Alignment.Center) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 28.dp).padding(horizontal = 1.75.dp),
+            horizontalArrangement = Arrangement.spacedBy(5.25.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.width(21.dp), contentAlignment = Alignment.Center) {
                 T3ProviderIcon(T3Mark(row["driver"]))
             }
             T3Text(row.label, Modifier.weight(1f), weight = FontWeight.Medium, maxLines = 1)
             if (row["elapsed"].isNotEmpty()) T3Text(row["elapsed"], size = T3Size.Small, ink = T3Ink.Muted,
                 maxLines = 1, digits = true)
-            Box(Modifier.size(6.dp).background(ink.color, CircleShape))
             T3Text(row["status"], size = T3Size.Small, ink = T3Ink.Muted, maxLines = 1)
-            if (row.thread.isNotEmpty()) T3Chevron(false, sideways = true)
+            Box(Modifier.size(7.dp).background(ink.color, CircleShape))
         }
     }
 }

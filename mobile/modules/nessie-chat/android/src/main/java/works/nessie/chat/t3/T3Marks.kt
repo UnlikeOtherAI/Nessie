@@ -8,7 +8,9 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
@@ -38,6 +40,7 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -81,21 +84,14 @@ internal fun T3Symbol(glyph: T3Glyph, size: Dp = 14.dp, ink: T3Ink = T3Ink.Muted
 
 private val outline = Stroke(2f, cap = StrokeCap.Round, join = StrokeJoin.Round)
 
-/**
- * [ground] is the colour behind the icon, which rings the initials. With [corner] the icon stays centred in its
- * place and the initials hang outside it.
- */
+/** [ground] is the colour behind the icon, which rings the initials. */
 @Composable
 internal fun T3ProviderIcon(
     mark: T3Mark, modifier: Modifier = Modifier, size: Dp = 16.dp, ground: T3Ink = T3Ink.Screen,
-    corner: Boolean = false,
 ) {
     val side = t3Scaled(size)
     val spoken = modifier.clearAndSetSemantics { if (mark.label.isNotEmpty()) contentDescription = mark.label }
-    if (corner) Box(spoken.size(side)) {
-        T3ProviderGlyph(mark, side)
-        T3Initials(mark, size, ground, Modifier.offset(x = side - 4.dp, y = side - 10.dp))
-    } else Row(spoken, verticalAlignment = Alignment.Bottom) {
+    Row(spoken, Arrangement.spacedBy((-4).dp), Alignment.Bottom) {
         T3ProviderGlyph(mark, side)
         T3Initials(mark, size, ground, Modifier.offset(y = 3.dp))
     }
@@ -103,11 +99,12 @@ internal fun T3ProviderIcon(
 
 @Composable
 private fun T3ProviderGlyph(mark: T3Mark, side: Dp) {
+    T3FileIcons.provider(LocalContext.current.applicationContext, mark.driver.lowercase())
+        ?.let { return Image(it, null, Modifier.size(side)) }
     val name = t3ProviderMark(mark.driver)
         ?: return NessieIcon(NessieIconName.AiModels, side, T3Ink.Muted.color)
     // Codex, Cursor and the like are drawn in ink; Claude and Gemini keep their colour.
-    val coloured = name in setOf(
-        NessieMarkName.Claude, NessieMarkName.Gemini, NessieMarkName.Kiro, NessieMarkName.Muse)
+    val coloured = name in setOf(NessieMarkName.Claude, NessieMarkName.Gemini, NessieMarkName.Kiro)
     NessieBrandMark(name, side, tint = if (coloured) Color.Unspecified else T3Ink.Foreground.color)
 }
 
@@ -118,8 +115,7 @@ private fun T3Initials(mark: T3Mark, size: Dp, ground: T3Ink, modifier: Modifier
     val accent = mark.color.takeIf(String::isNotEmpty)?.let(NessieColor::css)
     val ink = accent?.let { if (it.luminance() > 0.45f) Color(0xff171717) else Color.White } ?: T3Ink.BadgeInk.color
     val least = if (small) 12.dp else 13.dp
-    Box(modifier.offset(x = if (size < 18.dp) (-2).dp else (-4).dp)
-        .background(ground.color, RoundedCornerShape(5.5.dp)).padding(1.5.dp)) {
+    Box(modifier.background(ground.color, RoundedCornerShape(5.5.dp)).padding(1.5.dp)) {
         Box(Modifier.background(accent ?: T3Ink.Badge.color, RoundedCornerShape(4.dp))
             .defaultMinSize(least, least).padding(horizontal = 3.dp), contentAlignment = Alignment.Center) {
             val letters = with(LocalDensity.current) { (if (small) 9.dp else 10.dp).toSp() }
@@ -142,7 +138,7 @@ private val rowGlyphs = mapOf(
 /** The symbol T3 puts before a tool call, by the name its rules give it. */
 @Composable
 internal fun T3RowSymbol(icon: String, ink: T3Ink = T3Ink.Muted) {
-    Box(Modifier.width(24.dp).clearAndSetSemantics { }, contentAlignment = Alignment.Center) {
+    Box(Modifier.size(21.dp).clearAndSetSemantics { }, contentAlignment = Alignment.Center) {
         if (icon == "t3") NessieBrandMark(NessieMarkName.T3code, 14.dp, tint = ink.color)
         else T3Symbol(rowGlyphs[icon] ?: T3Glyph.WrenchAndScrewdriver, 14.dp, ink)
     }

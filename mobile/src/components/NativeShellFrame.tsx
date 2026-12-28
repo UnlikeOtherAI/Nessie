@@ -118,7 +118,9 @@ export const NativeShellFrame = ({
   // The status bar stands over the header's colour as soon as a screen draws one.
   const overHeader = IS_ANDROID ? !inFront || launchList : stackShowing || cachedHome
   const hasBackdrop = overHeader || (tablet && showTabs)
-  const header = !t3Paper ? phoneHeaderSurface : isDark(background) ? T3_PAPER.dark : T3_PAPER.light
+  // T3's paper follows the pages, light or dark. `background` is the shell's own colour, dark under some light themes.
+  const pages = theme.chatColors?.surface || background
+  const header = !t3Paper ? phoneHeaderSurface : isDark(pages) ? T3_PAPER.dark : T3_PAPER.light
   const barStyle = statusBarStyleForNativeBackdrop(isDark(overHeader ? header : background))
   const lastBarStyleRef = useRef(barStyle)
   useEffect(() => {

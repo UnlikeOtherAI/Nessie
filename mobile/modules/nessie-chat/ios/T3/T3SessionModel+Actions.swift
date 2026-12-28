@@ -1,4 +1,4 @@
-import Foundation
+import SwiftUI
 
 /// What a person does in a session: read further back, answer, stop, and send.
 extension T3SessionModel {
@@ -49,6 +49,12 @@ extension T3SessionModel {
       if !loads.isEmpty { load(loads, for: id) }
     }
     draw()
+  }
+
+  /// Opens or closes one row under its own line.
+  func unfold(_ row: String) {
+    hold()
+    withAnimation(.easeInOut(duration: 0.18)) { unfolded.formSymmetricDifference([row]) }
   }
 
   /// Opens the last finished turn that agents worked in, and says which row it is. While they work there is none.
@@ -112,6 +118,14 @@ extension T3SessionModel {
       if body != .null { item = body }
     }
     return try await ask("work", ["item": item])
+  }
+
+  /// Reads what an opened call shows. False when there is nothing to show for it.
+  func read(_ row: T3Row, _ item: ChatValue) async -> Bool {
+    do {
+      if let answer = try await work(item) { details[row.id] = answer }
+    } catch { if Task.isCancelled { return true } }
+    return details[row.id] != nil
   }
 
   func interrupt() {

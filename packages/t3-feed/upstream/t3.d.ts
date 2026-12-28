@@ -23,6 +23,8 @@ export type Activity = {
   readonly icon: string
   readonly status: 'success' | 'failure' | 'neutral' | null
   readonly live?: boolean
+  /** The row belongs to a group a person opened, which T3 lists in a box of its own. */
+  readonly groupedToolDetail?: boolean
   readonly groupStandIn?: { readonly groupId: string; readonly label: string }
   readonly workEntry: Entry
   readonly projectedItem: ItemRow
@@ -43,7 +45,11 @@ export type FeedMessage = {
   readonly updatedAt: string
   readonly projectedItem?: ItemRow
 }
-type Base = { readonly id: string; readonly createdAt: string; readonly runId: string | null }
+type Base = {
+  readonly id: string; readonly createdAt: string; readonly runId: string | null
+  /** More work follows at once, so no gap is left under this row. */
+  readonly continuesWorkLog?: boolean
+}
 export type FeedEntry =
   | Base & { readonly type: 'message'; readonly message: FeedMessage }
   | Base & {

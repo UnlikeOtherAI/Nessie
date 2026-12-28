@@ -1,6 +1,7 @@
 // One T3 session with everything the phone can draw: a finished turn folded away, failed and long commands, an agent,
-// a compaction, a handoff, a turn at work, a question, and the computer's model catalogue. The rows come from the same
-// made-up session that T3's own rules are tested with (packages/t3-feed/tests/example.ts).
+// more commands than their box holds, a compaction, a handoff, a turn at work, a question, and the computer's model
+// catalogue. The rows come from the same made-up session that T3's own rules are tested with
+// (packages/t3-feed/tests/example.ts).
 //
 // DEV_NATIVE_SESSION names a file with another session, `{ session, detail, catalog }`, to look at the screen with a
 // real one. Keep such a file out of the repository.
@@ -19,10 +20,28 @@ const reply = [
   '> The shipping price is not part of this change.',
 ].join('\n')
 
+/** The turn at work ran more commands than their box holds, of many heights once they are opened, and then spoke. */
+const manyCommands = items => {
+  const command = items.find(({ item }) => item.type === 'command_execution' && item.status === 'completed')
+  const words = items.at(-1)
+  const next = (row, index, item) => {
+    const position = items.length + index + 1
+    const id = `item-${position}`
+    return { ...row, position, sourceItemId: id,
+      item: { ...row.item, id, runId: words.item.runId, nodeId: words.item.nodeId, providerTurnId: words.item.providerTurnId,
+        ordinal: position, startedAt: words.item.startedAt, completedAt: words.item.completedAt, ...item } }
+  }
+  const ran = Array.from({ length: 24 }, (_, index) => next(command, index, {
+    input: `pnpm test cart/case-${index + 1}.test.ts`,
+    output: Array.from({ length: 1 + index * 3 }, (__, line) => `case ${index + 1}.${line + 1} passed`).join('\n') }))
+  return [...ran, next(words, ran.length, { messageId: 'message-tested', text: 'Every case of the cart passes.' })]
+}
+
 const example = () => {
   const { items, runs } = exampleSession()
   const end = items.findIndex(({ item }) => item.type === 'assistant_message' && item.phase === 'final_answer')
   items[end] = { ...items[end], item: { ...items[end].item, text: reply } }
+  items.push(...manyCommands(items))
   return {
     session: {
       id: 'handoff', title: 'Fix the cart total after a discount', projectTitle: 'Store', projectMonogram: 'ST',

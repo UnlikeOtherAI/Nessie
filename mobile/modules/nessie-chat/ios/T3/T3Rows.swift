@@ -1,28 +1,27 @@
 import SwiftUI
 
-/// One line of a session. There is one view for each kind of row T3's rules name.
-struct T3RowView: View {
+/// One line of a session. There is one view for each kind of row T3's rules name. It is drawn again only when the
+/// row itself changed, so that a reply that grows does not read every message near it again.
+struct T3RowView: View, Equatable {
   @Environment(\.t3Look) private var look
   let row: T3Row
   let labels: T3Labels
   let model: T3SessionModel
   let openThread: (String) -> Void
 
+  nonisolated static func == (left: T3RowView, right: T3RowView) -> Bool {
+    left.row == right.row && left.labels == right.labels && left.model === right.model
+  }
+
   var body: some View {
     switch row.kind {
-    case "user": T3UserMessage(row: row, labels: labels)
-    case "agent": T3AgentMessage(row: row, labels: labels, openThread: openThread)
+    case "user": T3UserMessage(row: row, labels: labels, model: model)
+    case "agent": T3AgentMessage(row: row, labels: labels, model: model, openThread: openThread)
     case "assistant": T3Reply(row: row, labels: labels)
     case "fold": T3Fold(row: row, model: model)
     case "tools": T3ToolGroup(row: row, model: model)
+    case "list": T3WorkList(row: row, model: model, openThread: openThread)
     case "work": T3WorkRow(row: row, model: model)
-    case "subagent": T3Subagent(row: row, openThread: openThread)
-    case "more":
-      Button { model.toggle(row.group ?? "") } label: {
-        Text(row.label ?? "").t3Text(.small, .medium, .muted)
-          .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).padding(.leading, 32)
-          .contentShape(Rectangle())
-      }.buttonStyle(.nessieFade)
     case "plan":
       VStack(alignment: .leading, spacing: 8) {
         Text(devText("t3Session.items.plan")).t3Text(.small, .medium, .muted)
@@ -33,11 +32,12 @@ struct T3RowView: View {
       .padding(.vertical, 8)
     case "divider": T3Divider(row: row)
     case "thinking":
-      HStack(spacing: 0) {
+      HStack(spacing: 5.25) {
         T3RowSymbol(icon: "brain")
-        Text(row.label ?? "").t3Text(.label, .regular, .muted).padding(.leading, 4)
+        Text(row.label ?? "").t3Text(.label, .regular, .muted)
       }
-      .modifier(T3Shimmer(live: true)).frame(maxWidth: .infinity, minHeight: 28, alignment: .leading)
+      .padding(.horizontal, 1.75).modifier(T3Shimmer(live: true))
+      .frame(maxWidth: .infinity, minHeight: 28, alignment: .leading)
     default: EmptyView()
     }
   }
@@ -48,11 +48,11 @@ private struct T3UserMessage: View {
   @Environment(\.t3Look) private var look
   let row: T3Row
   let labels: T3Labels
-  @State private var whole = false
-  @State private var height: CGFloat = 0
+  let model: T3SessionModel
 
+  private var whole: Bool { model.unfolded.contains(row.id) }
   /// T3 folds a message that would fill most of the screen.
-  private var folds: Bool { height >= 352 * look.scale }
+  private var folds: Bool { model.long.contains(row.id) }
 
   var body: some View {
     VStack(alignment: .trailing, spacing: 0) {
@@ -78,7 +78,9 @@ private struct T3UserMessage: View {
       }
       if row.text?.isEmpty == false {
         T3Markdown(text: row.text ?? "", files: row.paths, ink: .bubbleInk)
-          .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { height = max(height, $0) }
+          .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { height in
+            if height >= 352 * look.scale, !folds { model.long.insert(row.id) }
+          }
           .fixedSize(horizontal: false, vertical: true)
           .frame(maxHeight: folds && !whole ? 176 * look.scale : nil, alignment: .top)
           .clipped()
@@ -91,7 +93,7 @@ private struct T3UserMessage: View {
             }
           }
         if folds {
-          Button { whole.toggle() } label: {
+          Button { model.unfold(row.id) } label: {
             Text(whole ? labels.less : labels.more).t3Text(.small, .medium, .bubbleMuted)
               .frame(minHeight: 44).contentShape(Rectangle())
           }.buttonStyle(.nessieFade).padding(.bottom, -10)
@@ -212,12 +214,13 @@ private struct T3AgentMessage: View {
   @Environment(\.t3Look) private var look
   let row: T3Row
   let labels: T3Labels
+  let model: T3SessionModel
   let openThread: (String) -> Void
-  @State private var open = false
 
   var body: some View {
+    let open = model.unfolded.contains(row.id)
     VStack(alignment: .leading, spacing: 0) {
-      Button { withAnimation(.easeInOut(duration: 0.18)) { open.toggle() } } label: {
+      Button { model.unfold(row.id) } label: {
         HStack(spacing: 6) {
           T3Symbol(row.scheduled == true ? "calendar.badge.clock" : "bubble.left.and.bubble.right", 14)
             .foregroundStyle(look[.bubbleMuted])

@@ -29,6 +29,9 @@ internal class T3Row(private val json: JSONObject) {
     val loads = json.cardStrings("loads")
     val from = json.t3Marks("from")
     val to = json.t3Mark("to")
+    /** What a list holds, and the box it scrolls in. */
+    val rows: List<T3Row> = json.rows("rows").map(::T3Row)
+    val box = json.text("box")
     /** The files [text] names. */
     val paths = json.t3Files()
 

@@ -24,16 +24,22 @@ test('finished work is one line until a person opens it', async () => {
   assert.equal(fold.agents, '1 agent')
 
   const opened = await rowsOf({ open: ['run-1'] })
-  assert.deepEqual(kinds(opened).slice(1, 6), ['fold', 'assistant', 'tools', 'subagent', 'assistant'])
+  assert.deepEqual(kinds(opened).slice(1, 6), ['fold', 'assistant', 'tools', 'list', 'assistant'])
   const tools = find(opened, 'tools')
   assert.equal(tools.label, 'Ran 2 commands')
   assert.equal(tools.failed, true)
 
   const group = await rowsOf({ open: ['run-1', tools.group] })
-  const work = group.filter((row) => row.kind === 'work')
+  const box = find(group, 'list')
+  assert.equal(box.box, 'tools')
+  const work = box.rows.filter((row) => row.kind === 'work')
   assert.deepEqual(work.map(({ failed, icon, label }) => ({ failed, icon, label })), [
     { failed: false, icon: 'command', label: 'cat login.ts' }, { failed: true, icon: 'command', label: 'npm test' },
   ])
+
+  // Agents stand in the conversation itself, not in a box.
+  const agents = opened.find((row) => row.kind === 'list')
+  assert.ok(agents?.kind === 'list' && agents.box === undefined && agents.rows[0]?.kind === 'subagent')
 })
 
 test('only the reply that ends a finished response has a footer', async () => {

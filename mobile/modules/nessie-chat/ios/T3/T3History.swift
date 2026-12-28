@@ -8,13 +8,50 @@ private struct DevHistoryRows: PreferenceKey {
   }
 }
 
-extension View {
-  func devHistoryRow(_ id: String) -> some View {
-    background {
-      GeometryReader { row in
-        Color.clear.preference(key: DevHistoryRows.self, value: [id: row.frame(in: .scrollView)])
+/// What a row was drawn from. Its height holds for as long as this does.
+struct T3RowVersion: Equatable {
+  let row: T3Row
+  let labels: T3Labels
+  let width, scale: CGFloat
+}
+
+private struct T3RowHeight: Equatable {
+  let version: T3RowVersion
+  let height: CGFloat
+}
+
+/// One row of a conversation. Every row stands in the stack at the height it was measured at; far from the screen
+/// it keeps that height and nothing else. A lazy stack guesses the heights it has not seen, and could take back
+/// its own guess for ever once a group of tool calls opened above them.
+struct T3HistoryRow<Content: View>: View {
+  let version: T3RowVersion
+  let viewport: CGFloat
+  @ViewBuilder let content: () -> Content
+  @State private var kept: T3RowHeight?
+  @State private var far = false
+
+  var body: some View {
+    let version = version
+    let reach = viewport * 2
+    Group {
+      if far, let kept, kept.version == version { Color.clear.frame(height: kept.height) } else {
+        content().onGeometryChange(
+          for: T3RowHeight.self, of: { T3RowHeight(version: version, height: $0.size.height) }
+        ) { kept = $0 }
       }
-    }.id(id)
+    }
+    .onGeometryChange(for: Bool.self, of: { row in
+      let frame = row.frame(in: .scrollView)
+      return frame.maxY < -reach || frame.minY > viewport + reach
+    }) { far = $0 }
+    .background {
+      if !far {
+        GeometryReader { row in
+          Color.clear.preference(key: DevHistoryRows.self, value: [version.row.id: row.frame(in: .scrollView)])
+        }
+      }
+    }
+    .id(version.row.id)
   }
 }
 
@@ -107,7 +144,8 @@ struct T3History<Content: View>: View {
   let jump: T3Jump
   @Binding var aboveLatest: Bool
   let earlier: () -> Void
-  @ViewBuilder let content: () -> Content
+  /// The rows, for a viewport of this size.
+  @ViewBuilder let content: (CGSize) -> Content
   @State private var motion = DevHistoryMotion()
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Namespace private var bottom
@@ -116,8 +154,8 @@ struct T3History<Content: View>: View {
     GeometryReader { viewport in
       ScrollViewReader { proxy in
         ScrollView {
-          LazyVStack(alignment: .leading, spacing: NessieSpace.s0) {
-            content()
+          VStack(alignment: .leading, spacing: NessieSpace.s0) {
+            content(viewport.size)
             Color.clear.frame(height: NessieSpace.s0).id(bottom)
           }
             .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .scrollView) }) { frame in

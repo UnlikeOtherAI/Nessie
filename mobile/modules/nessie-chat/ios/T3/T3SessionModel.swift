@@ -27,6 +27,12 @@ import SwiftUI
   var drawnCursor = ""
   /// Runs and groups of tool calls the person opened.
   var open: Set<String> = []
+  /// Rows the person unfolded in place, and messages long enough to fold. A row far from the screen is not drawn,
+  /// so it cannot remember this itself.
+  var unfolded: Set<String> = []
+  var long: Set<String> = []
+  /// What opened tool calls showed last, by row.
+  var details: [String: T3WorkDetail] = [:]
   /// Something was just opened: the list grows under it instead of keeping to its end.
   var holds = false
   /// The session's items by their id, which an opened tool call reads.
@@ -166,6 +172,7 @@ import SwiftUI
     drawing = nil
     drawnDetail = .null
     items = [:]
+    details = [:]
     sent = []
     picked = .null
     pickedMode = ""

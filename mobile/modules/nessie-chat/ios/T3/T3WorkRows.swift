@@ -69,14 +69,18 @@ struct T3ToolGroup: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       if let thought = row.thought, !thought.isEmpty {
-        HStack(alignment: .top, spacing: 4) {
-          T3RowSymbol(icon: "brain").padding(.top, 3)
-          Text(thought).t3Text(.label, .regular, .muted).lineLimit(4)
-        }.padding(.vertical, 4)
+        Button { model.toggle(row.group ?? "") } label: {
+          HStack(alignment: .top, spacing: 5.25) {
+            T3RowSymbol(icon: "brain")
+            Text(thought).t3Text(.label, .regular, .muted).lineLimit(4).multilineTextAlignment(.leading)
+              .padding(.vertical, 1.75).frame(maxWidth: .infinity, alignment: .leading)
+          }.padding(.horizontal, 1.75).contentShape(Rectangle())
+        }.buttonStyle(.nessieFade).accessibilityHidden(true)
       }
       Button { model.toggle(row.group ?? "") } label: {
-        T3WorkLine(row: row, chevron: row.open == true)
-      }.buttonStyle(.nessieFade)
+        T3WorkLine(row: row, chevron: row.open == true, slot: nil)
+      }
+      .buttonStyle(.nessieFade).accessibilityLabel([row.thought, row.label].compactMap { $0 }.joined(separator: " "))
     }
   }
 }
@@ -86,23 +90,25 @@ private struct T3WorkLine: View {
   let row: T3Row
   /// Nil when nothing opens.
   let chevron: Bool?
+  /// Calls keep the width of a chevron free; the line of a group ends with the chevron itself.
+  var slot: CGFloat? = 14
 
   private var ink: T3Look.Ink {
     row.tone == "warning" ? .warning : row.tone == "danger" ? .rose : row.failed == true ? .danger : .muted
   }
 
   var body: some View {
-    HStack(spacing: 4) {
-      HStack(spacing: 4) {
+    HStack(spacing: 5.25) {
+      HStack(spacing: 5.25) {
         T3RowSymbol(icon: row.icon ?? "", ink: ink)
-          .opacity(row.failed == true && row.tone == nil ? 0.6 : 1)
+          .opacity(row.failed == true && row.tone == nil ? 0.4 : 1)
         Text(row.label ?? "")
-          .t3Text(.label, .regular, row.tone == nil ? .muted : ink).lineLimit(1)
+          .t3Text(.label, row.tone == nil ? .regular : .medium, row.tone == nil ? .muted : ink).lineLimit(1)
           .frame(maxWidth: .infinity, alignment: .leading)
       }.modifier(T3Shimmer(live: row.live == true && chevron != true))
-      if let chevron { T3Chevron(open: chevron).frame(width: 16) }
+      if let chevron { T3Chevron(open: chevron).frame(width: slot) } else { Color.clear.frame(width: slot, height: 1) }
     }
-    .frame(minHeight: 28).padding(.trailing, 4).contentShape(Rectangle())
+    .padding(.horizontal, 1.75).frame(minHeight: 28).contentShape(Rectangle())
   }
 }
 
@@ -110,19 +116,16 @@ struct T3WorkRow: View {
   @Environment(\.t3Look) private var look
   let row: T3Row
   let model: T3SessionModel
-  @State private var open = false
-  @State private var detail: T3WorkDetail?
   @State private var failed = false
 
+  private var open: Bool { model.unfolded.contains(row.id) }
+  private var detail: T3WorkDetail? { model.details[row.id] }
   private var item: ChatValue { model.items[row.item ?? ""] ?? .null }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       if row.opens == true {
-        Button {
-          model.hold()
-          withAnimation(.easeInOut(duration: 0.18)) { open.toggle() }
-        } label: {
+        Button { model.unfold(row.id) } label: {
           T3WorkLine(row: row, chevron: open)
         }.buttonStyle(.nessieFade)
       } else if row.text != nil || row.tone != nil && row.at != nil {
@@ -144,17 +147,13 @@ struct T3WorkRow: View {
       if let detail {
         T3WorkBody(detail: detail)
       } else if failed {
-        Text(devText("detail.bodyUnavailable")).t3Text(.small, .regular, .muted).padding(.leading, 28)
+        Text(devText("detail.bodyUnavailable")).t3Text(.tiny, .regular, .muted)
+          .padding(.top, 1.75).padding(.bottom, 3.5)
       } else {
-        ProgressView().controlSize(.small).padding(.leading, 28).frame(minHeight: 28)
+        ProgressView().controlSize(.small).frame(minHeight: 28)
       }
     }
-    .task(id: item) {
-      do {
-        let answer = try await model.work(item)
-        if let answer { detail = answer } else { failed = detail == nil }
-      } catch { if !Task.isCancelled { failed = detail == nil } }
-    }
+    .task(id: item) { failed = await !model.read(row, item) }
   }
 }
 
@@ -166,16 +165,16 @@ private struct T3ErrorLine: View {
   var body: some View {
     let ink: T3Look.Ink = row.tone == "warning" ? .warning : .rose
     VStack(alignment: .leading, spacing: 2) {
-      HStack(alignment: .firstTextBaseline, spacing: 4) {
-        T3Symbol("exclamationmark.circle", 14).foregroundStyle(look[ink]).frame(width: 24)
+      HStack(alignment: .firstTextBaseline, spacing: 5.25) {
+        T3Symbol("exclamationmark.circle", 14).foregroundStyle(look[ink]).frame(width: 21)
           .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 5 * look.scale }
         Text(row.label ?? "").t3Text(.label, .medium, ink).frame(maxWidth: .infinity, alignment: .leading)
         if let at = row.at { Text(T3Time.clock(at)).t3Text(.small, .regular, .muted).monospacedDigit() }
       }
       if let text = row.text {
-        Text(text).t3Text(.label, .regular, .muted).textSelection(.enabled).padding(.leading, 28)
+        Text(text).t3Text(.label).textSelection(.enabled).padding(.leading, 24.5)
       }
-    }.padding(.vertical, 4)
+    }.padding(.horizontal, 1.75).padding(.vertical, 3.5)
   }
 }
 
@@ -183,10 +182,8 @@ private struct T3ErrorLine: View {
 private struct T3WorkBody: View {
   @Environment(\.t3Look) private var look
   let detail: T3WorkDetail
-  @State private var height: CGFloat = 0
 
   var body: some View {
-    let limit = 240 * look.scale
     ScrollView {
       VStack(alignment: .leading, spacing: 6) {
         if let prose = detail.prose { T3Markdown(text: prose, files: detail.paths, ink: .muted) }
@@ -203,11 +200,12 @@ private struct T3WorkBody: View {
         if let exit = detail.exit { Text("exit \(exit)").foregroundStyle(look[.danger]).t3Mono(look) }
       }
       .frame(maxWidth: .infinity, alignment: .leading).padding(.trailing, 8)
-      .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { height = $0 }
     }
-    .frame(height: min(limit, max(height, 1)))
+    // As tall as what it shows, up to T3's limit.
+    .frame(maxHeight: 210).fixedSize(horizontal: false, vertical: true)
     .scrollBounceBehavior(.basedOnSize)
-    .padding(.leading, detail.prose == nil ? 0 : 28).padding(.top, 2).padding(.bottom, 4)
+    .padding(.leading, detail.prose == nil ? 0 : 24.5).padding(.top, detail.prose == nil ? 1.75 : 3.5)
+    .padding(.bottom, 3.5)
   }
 }
 
@@ -234,15 +232,14 @@ struct T3Subagent: View {
   }
 
   var body: some View {
-    let line = HStack(spacing: 8) {
-      T3ProviderIcon(mark: T3Mark(driver: row.driver ?? "", label: "")).frame(width: 24)
+    let line = HStack(spacing: 5.25) {
+      T3ProviderIcon(mark: T3Mark(driver: row.driver ?? "", label: "")).frame(width: 21)
       Text(row.label ?? "").t3Text(.label, .medium).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
       if let elapsed = row.elapsed { Text(elapsed).t3Text(.small, .regular, .muted).monospacedDigit().lineLimit(1) }
-      Circle().fill(look[ink]).frame(width: 6, height: 6)
       Text(row.status ?? "").t3Text(.small, .regular, .muted).lineLimit(1)
-      if row.thread != nil { T3Chevron(open: false, sideways: true) }
+      Circle().fill(look[ink]).frame(width: 7, height: 7)
     }
-    .frame(minHeight: 36).padding(.trailing, 4).contentShape(Rectangle())
+    .padding(.horizontal, 1.75).frame(minHeight: 28).contentShape(Rectangle())
     if let thread = row.thread {
       Button { openThread(thread) } label: { line }.buttonStyle(.nessieFade)
     } else { line }

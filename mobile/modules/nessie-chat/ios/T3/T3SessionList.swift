@@ -295,8 +295,8 @@ private struct T3ListFilters: View {
         if !T3Chrome.phone {
           Button { searching = true } label: {
             T3Symbol("magnifyingglass", 20, .medium).foregroundStyle(look[.foreground])
-              .frame(width: 44, height: 44).t3Glass(look, in: Circle())
-          }.buttonStyle(.nessieFade).accessibilityLabel(entry.title).padding(.trailing, 16)
+              .frame(width: 44, height: 44).contentShape(Circle())
+          }.buttonStyle(.nessieFade).accessibilityLabel(entry.title).t3Glass(look, in: Circle()).padding(.trailing, 16)
         }
       }
     }
@@ -341,7 +341,7 @@ private struct T3ListFilters: View {
       let words = HStack(spacing: 5.25) {
         Text(filter.label).t3Text(.label, .medium, narrows ? .onPrimary : .muted).lineLimit(1)
         T3Symbol("chevron.down", 11).foregroundStyle(look[narrows ? .onPrimary : .muted])
-      }.padding(.horizontal, 10.5).padding(.vertical, 5.25).frame(minHeight: 28)
+      }.padding(.horizontal, 10.5).padding(.vertical, 5.25).frame(minHeight: 28).contentShape(Capsule())
       if narrows { words.background(look[.primary], in: Capsule()) } else { words.t3Glass(look, in: Capsule()) }
     }
   }

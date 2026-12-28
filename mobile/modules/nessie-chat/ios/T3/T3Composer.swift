@@ -239,15 +239,15 @@ struct T3FloatingStatus: View {
             T3Symbol("person.2", 13).foregroundStyle(look[.foreground])
             Text(agents).t3Text(.small, .medium).monospacedDigit()
           }
-          .padding(.horizontal, 12).frame(minHeight: 44).t3Glass(look, in: Capsule())
-        }.buttonStyle(.nessieFade)
+          .padding(.horizontal, 12).frame(minHeight: 44).contentShape(Capsule())
+        }.buttonStyle(.nessieFade).t3Glass(look, in: Capsule())
       }
       if showsEnd {
         Button(action: toEnd) {
           T3Symbol("chevron.down", 16).foregroundStyle(look[.foreground])
-            .frame(width: 44, height: 44).t3Glass(look, in: Circle())
+            .frame(width: 44, height: 44).contentShape(Circle())
         }
-        .buttonStyle(.nessieFade).accessibilityLabel(label).transition(.opacity)
+        .buttonStyle(.nessieFade).accessibilityLabel(label).t3Glass(look, in: Circle()).transition(.opacity)
       }
     }
     .animation(.easeOut(duration: 0.2), value: showsEnd)

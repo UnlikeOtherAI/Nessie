@@ -28,6 +28,9 @@ export type SessionRow = { readonly id: string } & (
     readonly since?: string; readonly agents?: string; readonly loads?: readonly string[] }
   | { readonly kind: 'tools'; readonly group: string; readonly label: string; readonly open: boolean
     readonly icon: RowIcon; readonly failed: boolean; readonly live: boolean; readonly thought?: string }
+  /** Tool calls, thoughts or agents under each other. An opened group scrolls in a box of its own. */
+  | { readonly kind: 'list'; readonly box?: 'tools' | 'thoughts'; readonly joined: boolean
+    readonly rows: readonly SessionRow[] }
   | { readonly kind: 'work'; readonly item: string; readonly label: string; readonly icon: RowIcon
     readonly failed: boolean; readonly live: boolean; readonly opens: boolean
     readonly tone?: 'danger' | 'warning'; readonly text?: string; readonly at?: string }
@@ -179,10 +182,12 @@ export const drawRows = (feed: readonly FeedEntry[], context: RowContext): Sessi
         { kind: 'assistant', id, text: entry.text, ...context.paths(entry.text), at: '', done: true }]
       case 'thinking': return [{ kind: 'thinking', id, label: say(phrases.thinking()) }]
       case 'viewed-images':
-        return entry.images.map(({ path }) => ({
-          kind: 'work', id: `${id}:${path}`, item: '', label: path.split(/[\\/]/).at(-1) ?? path, icon: 'image',
-          failed: false, live: false, opens: false,
-        }))
+        return [{
+          kind: 'list', id, joined: entry.continuesWorkLog === true, rows: entry.images.map(({ path }) => ({
+            kind: 'work', id: `${id}:${path}`, item: '', label: path.split(/[\\/]/).at(-1) ?? path, icon: 'image',
+            failed: false, live: false, opens: false,
+          })),
+        }]
       case 'run-fold': {
         const { active = 0, total = 0 } = entry.expanded ? {} : entry.agents ?? {}
         const agents = entry.agentsOnly ? entry.label
@@ -223,11 +228,17 @@ export const drawRows = (feed: readonly FeedEntry[], context: RowContext): Sessi
         }
         const rows = entry.activities.map((activity) => (
           activity.projectedItem.item.type === 'subagent' ? agentRow(activity, context) : workRow(activity, context)))
+        if (item.type === 'proposed_plan') return rows
+        const thoughts = entry.activities.every((activity) => activity.projectedItem.item.type === 'reasoning')
         const toggle = entry.agentToggle
-        return toggle ? [...rows, {
-          kind: 'more', id: `${id}:more`, group: toggle.groupId,
-          label: say(toggle.expanded ? phrases.showLess() : phrases.showMore(toggle.count)),
-        }] : rows
+        return [{
+          kind: 'list', id, joined: entry.continuesWorkLog === true,
+          ...(first.groupedToolDetail ? { box: thoughts ? 'thoughts' : 'tools' } : {}),
+          rows: toggle ? [...rows, {
+            kind: 'more', id: `${id}:more`, group: toggle.groupId,
+            label: say(toggle.expanded ? phrases.showLess() : phrases.showMore(toggle.count)),
+          }] : rows,
+        }]
       }
       // T3 draws these three in a web view, which Nessie's native screens do not have.
       case 'html-render': case 'home-widget': case 'mcp-app': return []

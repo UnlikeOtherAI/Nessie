@@ -59,7 +59,7 @@ private struct T3SessionBar: ToolbarContent {
   var body: some ToolbarContent {
     // Back ends 72 points in, the three tools take 168 and the margin after them 16.
     ToolbarItem(placement: .topBarLeading) {
-      T3SessionTitle(model: model, rail: rail, navigate: navigate).frame(width: max(80, room - 266)).t3Surface()
+      T3SessionTitle(model: model, rail: rail, width: max(80, room - 266), navigate: navigate).t3Surface()
     }.reachPlainBarItem()
     ToolbarItemGroup(placement: .topBarTrailing) {
       item("terminal", "terminal")
@@ -79,6 +79,7 @@ private struct T3SessionTitle: View {
   @Environment(\.t3Look) private var look
   let model: T3SessionModel
   let rail: Color?
+  let width: CGFloat
   let navigate: (String) -> Void
 
   var body: some View {
@@ -92,7 +93,6 @@ private struct T3SessionTitle: View {
           navigate: navigate, moved: { model.revision += 1 }, label: { words(menu: true) })
       } else { words(menu: false) }
     }
-    .frame(maxWidth: .infinity, alignment: .leading)
   }
 
   private var ink: Color { rail ?? look[.foreground] }
@@ -111,7 +111,8 @@ private struct T3SessionTitle: View {
         Text(model.subtitle).font(.system(size: 13)).foregroundStyle(quiet).lineLimit(1)
       }
     }
-    .frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+    // A menu in a bar is as wide as its label, whatever is asked of it from outside.
+    .frame(width: width, alignment: .leading).contentShape(Rectangle())
     .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
   }
 }
@@ -153,14 +154,18 @@ private struct T3SessionPage: View {
       cursor: model.drawnCursor, anchor: model.anchor,
       enabled: !model.busy && !model.failed && !model.detail["restored"].yes, retry: model.historyRetry,
       follows: !model.holds, jump: jump, aboveLatest: $above, earlier: model.earlier
-    ) {
+    ) { viewport in
       if !model.drawnCursor.isEmpty {
         ProgressView().controlSize(.small).opacity(model.busy ? 1 : 0).frame(maxWidth: .infinity, minHeight: 32)
       }
       ForEach(drawing.rows) { row in
-        T3RowView(row: row, labels: drawing.labels, model: model, openThread: openThread)
-          .frame(maxWidth: 760, alignment: .leading).frame(maxWidth: .infinity)
-          .padding(.horizontal, 16).devHistoryRow(row.id)
+        T3HistoryRow(
+          version: .init(row: row, labels: drawing.labels, width: viewport.width, scale: look.scale),
+          viewport: viewport.height
+        ) {
+          T3RowView(row: row, labels: drawing.labels, model: model, openThread: openThread).equatable()
+            .frame(maxWidth: 760, alignment: .leading).frame(maxWidth: .infinity).padding(.horizontal, 16)
+        }
       }
       if drawing.rows.isEmpty {
         Text(model.emptyMessage).t3Text(.label, .regular, .muted).multilineTextAlignment(.center)

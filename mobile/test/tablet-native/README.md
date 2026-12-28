@@ -26,10 +26,11 @@ journey that changes data. `GET /__tablet-state` lists the last requests, the si
 | Clients | `CLIENTS_NATIVE_FIXTURE=1` |
 | A customer whose emails stand beside their agent's messages | `CLIENTS_NATIVE_FIXTURE=1 CLIENTS_SENDER_FIXTURE=1` |
 | Channels on Android | `CLIENTS_NATIVE_FIXTURE=1 ANDROID_CHANNELS_FIXTURE=1` |
-| Dev | `DEV_NATIVE_FIXTURE=1`; `DEV_NATIVE_SESSION=<file>` adds another coding session, `{ session, detail, catalog }` |
+| Dev | `DEV_NATIVE_FIXTURE=1`; `DEV_NATIVE_SESSION=<file>` serves the coding session in it, `{ session, detail, catalog }`, instead of the example |
 | Admin and Finance | `ADMIN_NATIVE_FIXTURE=1`; also `ADMIN_NATIVE_TAB=appearance` for the theme picker |
 | Order of the tabs | `APPEARANCE_NATIVE_FIXTURE=1` |
 | Project icons in the tab bar | `PROJECT_ICONS_NATIVE_FIXTURE=1` |
+| The example person's theme | `NATIVE_THEME=midnight` (dark), `daylight`, or `system` to follow the device, with any of the above |
 | An installation without any account | `NATIVE_SIGN_IN=first-run` with any of the above; the server also prints the bootstrap token |
 
 `ANDROID_RESUME_FIXTURE=denied` refuses every renewal: the app must return to its sign-in screen and say why. The other

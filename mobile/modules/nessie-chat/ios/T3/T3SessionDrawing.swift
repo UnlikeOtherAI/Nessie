@@ -9,6 +9,10 @@ struct T3Row: Decodable, Hashable, Identifiable, Sendable {
   var files, loads: [String]?
   var from: [T3Mark]?
   var to: T3Mark?
+  /// What a list holds, the box it scrolls in, and whether more work follows under it at once.
+  var rows: [T3Row]?
+  var box: String?
+  var joined: Bool?
   /// The files `text` names.
   var paths: T3FileChips?
 }

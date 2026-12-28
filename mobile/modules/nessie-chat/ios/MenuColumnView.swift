@@ -373,7 +373,7 @@ struct MenuColumnView: View {
         entries: snapshot.model.entries, clearance: palette.clearance + additionalBottomClearance,
         searching: $state.searching
       ) { command(snapshot.revision, $0, $1) }
-      .t3Surface().accessibilityLabel(snapshot.model.label)
+      .t3Surface().nessieAppearance(palette).accessibilityLabel(snapshot.model.label)
       .accessibilityIdentifier("nessie.interface.menu." + snapshot.model.id)
     } else if let snapshot = state.snapshot {
       let lanes = menuIconLanes(snapshot.model.entries)

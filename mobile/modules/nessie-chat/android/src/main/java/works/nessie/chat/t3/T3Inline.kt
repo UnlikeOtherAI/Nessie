@@ -76,15 +76,21 @@ internal fun t3Link(target: String): T3Link {
     return if (onDisk) T3Link.None else T3Link.App
 }
 
-/** The Pierre file icons T3's app ships (`file-icons.gradle`). */
-private object T3FileIcons {
+/** The Pierre file icons T3's app ships, and its pictures of two providers (`file-icons.gradle`). */
+internal object T3FileIcons {
     private val cache = ConcurrentHashMap<String, Painter>()
 
     fun painter(context: Context, name: String): Painter? = cache[name]
-        ?: (read(context, name) ?: read(context, "default"))?.also { cache[name] = it }
+        ?: (read(context, "pierre_$name") ?: read(context, "pierre_default"))?.also { cache[name] = it }
 
-    private fun read(context: Context, name: String): Painter? = runCatching {
-        context.assets.open("file-icons/pierre_$name.png").use(BitmapFactory::decodeStream)
+    /** The makers whose colours run into each other: pictures, not marks in one ink. */
+    fun provider(context: Context, driver: String): Painter? {
+        if (driver != "antigravity" && driver != "muse") return null
+        return cache["provider $driver"] ?: read(context, "provider_$driver")?.also { cache["provider $driver"] = it }
+    }
+
+    private fun read(context: Context, file: String): Painter? = runCatching {
+        context.assets.open("file-icons/$file.png").use(BitmapFactory::decodeStream)
     }.getOrNull()?.let { BitmapPainter(it.asImageBitmap()) }
 }
 

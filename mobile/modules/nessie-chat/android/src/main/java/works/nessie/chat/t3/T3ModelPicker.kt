@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -125,11 +126,9 @@ private fun T3RailTab(tab: T3Picker.Tab, selected: Boolean, press: () -> Unit) {
     NessiePressable(press, Modifier.size(48.dp).clip(RoundedCornerShape(12.dp))
         .background(if (selected) T3Ink.Grouped.color else Color.Transparent), NessieFeedback.Fade,
         label = tab.label, isSelected = selected, contentAlignment = Alignment.Center) {
-        Box(Modifier.alpha(if (selected) 1f else 0.72f)) {
-            if (tab.mark == null) T3Symbol(T3Glyph.StarFill, 20.dp, T3Ink.Foreground)
-            else T3ProviderIcon(tab.mark, size = 24.dp, ground = if (selected) T3Ink.Grouped else T3Ink.Screen,
-                corner = true)
-        }
+        if (tab.mark == null) T3Symbol(T3Glyph.StarFill, 20.dp, if (selected) T3Ink.Foreground else T3Ink.Muted)
+        else T3ProviderIcon(tab.mark, Modifier.alpha(if (selected) 1f else 0.72f), 24.dp,
+            if (selected) T3Ink.Grouped else T3Ink.Screen)
     }
 }
 
@@ -208,18 +207,24 @@ private fun T3ModelRow(row: T3Picker.Row, stars: Boolean, model: T3SessionModel,
             }
         }, Modifier.weight(1f).alpha(if (row.enabled) 1f else 0.45f), NessieFeedback.Fade, row.enabled,
             isSelected = row.selected) {
-            Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(vertical = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(top = 5.25.dp, end = 7.dp, bottom = 5.25.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 T3Radio(row.selected)
-                row.mark?.let { T3ProviderIcon(it, size = 20.dp, ground = ground) }
+                row.mark?.let {
+                    // The initials take no room of their own: icon and initials stand centred on the icon's place.
+                    Box(Modifier.width(20.dp).wrapContentWidth(unbounded = true)) {
+                        T3ProviderIcon(it, size = 20.dp, ground = ground)
+                    }
+                }
                 Column(Modifier.weight(1f)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically) {
                         T3Text(row.label, Modifier.weight(1f, fill = false), T3Size.Body,
-                            if (row.selected) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
+                            if (row.selected) FontWeight.Bold else FontWeight.Medium, maxLines = 2)
                         for (badge in row.badges) T3Text(badge, Modifier
-                            .background(T3Ink.Badge.color, RoundedCornerShape(6.dp)).padding(horizontal = 5.dp),
-                            T3Size.Micro, FontWeight.Medium, T3Ink.Muted, maxLines = 1)
+                            .background(T3Ink.Foreground.color.copy(alpha = 0.07f), RoundedCornerShape(6.dp))
+                            .padding(horizontal = 5.25.dp, vertical = 1.75.dp),
+                            T3Size.Micro, FontWeight.Bold, T3Ink.Muted, maxLines = 1)
                     }
                     if (row.detail.isNotEmpty()) T3Text(row.detail, size = T3Size.Small, ink = T3Ink.Muted,
                         maxLines = 1)

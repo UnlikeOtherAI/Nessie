@@ -14,27 +14,30 @@ struct T3ProviderIcon: View {
   var size: CGFloat = 16
   /// The colour behind the icon, which rings the initials.
   var ground: T3Look.Ink = .screen
-  /// The icon stays centred in its place and the initials hang outside it.
-  var corner = false
 
   private var side: CGFloat { size * look.scale }
 
   var body: some View {
     HStack(alignment: .bottom, spacing: -4) {
       icon.frame(width: side, height: side)
-      if !corner { badge.padding(.bottom, -3) }
-    }
-    .overlay(alignment: .bottomLeading) {
-      if corner { badge.fixedSize().offset(x: side - 4, y: 3) }
+      badge.padding(.bottom, -3)
     }
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(mark.label)
   }
 
+  /// The makers whose colours run into each other, as T3's app draws them: pictures, not marks in one ink.
+  @MainActor private static let pictures = ["antigravity", "muse"].reduce(into: [String: UIImage]()) { found, name in
+    found[name] = nativeStrings.path(forResource: "provider_" + name, ofType: "png")
+      .flatMap(UIImage.init(contentsOfFile:))
+  }
+
   @ViewBuilder private var icon: some View {
-    if let name = t3ProviderMark(mark.driver) {
+    if let picture = Self.pictures[mark.driver.lowercased()] {
+      Image(uiImage: picture).resizable().scaledToFit()
+    } else if let name = t3ProviderMark(mark.driver) {
       // Codex, Cursor and the like are drawn in ink; Claude and Gemini keep their colour.
-      let coloured: Set<NessieMarkName> = [.claude, .gemini, .kiro, .muse]
+      let coloured: Set<NessieMarkName> = [.claude, .gemini, .kiro]
       NessieBrandMark(name, points: side, tint: coloured.contains(name) ? nil : look[.foreground])
     } else {
       Image(systemName: "cpu").resizable().scaledToFit().foregroundStyle(look[.muted])
@@ -115,7 +118,7 @@ struct T3RowSymbol: View {
         T3Symbol(Self.symbols[icon] ?? "wrench", 14).foregroundStyle(look[ink])
       }
     }
-    .frame(width: 24).accessibilityHidden(true)
+    .frame(width: 21, height: 21).accessibilityHidden(true)
   }
 }
 
