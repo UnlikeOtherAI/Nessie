@@ -63,9 +63,11 @@ private struct T3SessionBar: ToolbarContent {
   let open: (String) -> Void
 
   var body: some ToolbarContent {
-    // Back ends 72 points in, the three tools take 168 and the margin after them 16.
+    // The title starts twelve points after Back, nearer than a bar puts it. With more than 122 points of a phone 402
+    // wide the bar moves tools under "…", and with less it writes the screen's title in the gap.
     ToolbarItem(placement: .topBarLeading) {
-      T3SessionTitle(model: model, rail: rail, width: max(80, room - 266), navigate: navigate).t3Surface()
+      T3SessionTitle(model: model, rail: rail, width: max(80, room - (rail == nil ? 284 : 280)), navigate: navigate)
+        .padding(.leading, rail == nil ? -10 : 0).padding(.trailing, rail == nil ? 14 : 0).t3Surface()
     }.reachPlainBarItem()
     ToolbarItemGroup(placement: .topBarTrailing) {
       item("terminal", "terminal")
