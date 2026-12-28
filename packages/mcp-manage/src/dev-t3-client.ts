@@ -270,8 +270,9 @@ export class DevT3Client {
   }
 
   async launch(args: { projectId: string; clientRequestId: string; title: string; message?: string
-    modelSelection: { instanceId: string; model: string; options: { id: string; value: string | boolean }[] }
-    workspaceStrategy: { type: 'worktree'; baseRef: string; branch: string; startFromOrigin: boolean }
+    /** Without these T3 uses the project's own model and its checkout. */
+    modelSelection?: { instanceId: string; model: string; options?: { id: string; value: string | boolean }[] }
+    workspaceStrategy?: { type: 'worktree'; baseRef: string; branch?: string; startFromOrigin: boolean }
       | { type: 'existing_worktree'; worktreePath: string; branch: string }
   }) {
     // Nobody sits beside a ticket session to approve each command. The access its owner gave this

@@ -4,30 +4,29 @@ export const codingSessionsSkill: SectionSkill = {
   id: 'coding-sessions',
   section: 'coding-sessions',
   title: 'Coding sessions',
-  when: 'Read T3 sessions, launch and organize threads, manage Dev model preferences and inspect retro traces.',
+  when: 'List, read, start, message, answer, stop and organize T3 sessions on every computer, and model preferences.',
   scopes: { read: ['coding_sessions_read'], change: ['coding_sessions_execute', 'coding_sessions_read'] },
   things: [
-    'computer `executorId` ← nessie_agent_config_get (aspect computers, Agents)',
-    'thread `threadId` ← nessie_t3_catalog_http_orchestration_shellSnapshot',
-    'issuer offer `offerId` ← nessie_retained_import_issuers_list',
-    'issuer enrollment `enrollmentId`, `issuerEnrollmentId` ← nessie_retained_import_issuers_list, '
+    'computer `executorId`, session `threadId` ← nessie_t3_session_list',
+    'T3 `project`, `provider`, `model` to start with ← nessie_t3_computer_list',
+    'waiting question `requestId` ← nessie_t3_session_get',
+    'issuer offer `offerId`, enrollment `enrollmentId`, `issuerEnrollmentId` ← nessie_retained_import_issuers_list, '
       + 'nessie_retained_issuer_enrollment_request',
     'import grant `grantId` ← nessie_retained_import_grants_list',
     'model preferences `rows`, `expectedRevision` ← nessie_dev_model_preferences_get',
     'retro trace `projectId` ← nessie_project_list (Projects) · `agentId` ← nessie_agent_list (Agents)',
   ],
-  links: ['Native Codex and Claude conversations have their own session sources and ids.'],
+  links: ['These are T3 sessions. Native Codex and Claude conversations are separate, with their own sources and ids.'],
   rules: [
-    'A T3 tool such as nessie_t3_session_rpc_orchestration_launchThread takes the original operation’s input as '
-      + '`arguments`: read its schema first with nessie_coding_session_schema_get, whose `toolName` is the tool’s '
-      + 'name without its nessie prefix.',
-    'Use nessie_dev_thread_organize or nessie_dev_thread_group for an admitted live T3 session. '
-      + 'The main session for an in-progress ticket or a ticket in review stays open.',
-    'No tool here lists `environmentId`; the catalog reads take it beside `executorId`.',
-    'Retry nessie_t3_session_rpc_orchestration_launchThread only with the exact input and command id; an '
-      + 'unknown outcome is not permission to launch again.',
-    'Human verification, enrollment approval and native confirmation are the person’s; the retained-import tools '
-      + 'request and read them.',
+    'Begin with nessie_t3_session_list: it needs no input and covers all computers. Then nessie_t3_session_get, '
+      + 'nessie_t3_session_send, nessie_t3_session_answer and nessie_t3_session_stop take a row’s ids; '
+      + 'nessie_t3_session_start opens a new session.',
+    'nessie_dev_thread_organize settles, archives, snoozes or pins a session and nessie_dev_thread_group groups it, '
+      + 'with `target` holding the same ids. A ticket’s main session stays open until its ticket is finished.',
+    'A session a ticket controls is continued through its ticket. Approving a command, supplying a secret and '
+      + 'confirming an import are the person’s.',
+    'The catalog and nessie_t3_session_rpc_orchestration_launchThread are the low-level T3 protocol for an enrolled '
+      + 'source: only for what the tools above lack. Read nessie_coding_session_schema_get before `arguments`.',
   ],
   elsewhere: [
     { section: 'agents', for: 'Computers and agents (nessie_agent_list, nessie_agent_config_get)' },

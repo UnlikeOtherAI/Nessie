@@ -35,7 +35,7 @@ export const TOOL_DOMAINS: readonly ToolDomainDescriptor[] = [
   { id: 'finance', title: 'Finance', when: 'Cash book, invoicing, receivables, supplier payables, general ledger and reports.' },
   { id: 'approvals', title: 'Approvals', when: 'Review and decide requests and agent instruction drafts.' },
   { id: 'agents', title: 'Agents', when: 'Team agents: settings, access, computers, skills, memory, rooms, triggers, sub-agents and templates.' },
-  { id: 'coding-sessions', title: 'Coding sessions', when: 'T3 coding sessions, catalogs, retained source imports and Builderella builds.' },
+  { id: 'coding-sessions', title: 'Coding sessions', when: 'T3 coding sessions on every computer (list, read, start, message, answer, stop), source imports and builds.' },
   { id: 'workspace', title: 'Workspace', when: 'Hosted website browser control and team avatar.' },
 ]
 

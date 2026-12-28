@@ -378,7 +378,7 @@ test('production MCP endpoint registers actual finite T3 gateway and rechecks sc
   const f = await fixture(true)
   t.after(() => f.app.close())
   const tools = await f.sectionTools({ section: 'coding-sessions' })
-  const names = tools.filter(tool => tool.name.startsWith('nessie_t3_session_')).map(tool => tool.name)
+  const names = tools.filter(tool => tool.name.startsWith('nessie_t3_session_rpc_')).map(tool => tool.name)
   assert.deepEqual(names.sort(), [
     'getArchivedShellSnapshot', 'getOlderSettledThreads', 'getThreadFamily', 'getThreadProjection',
     'getThreadTitles', 'searchThread', 'launchThread',
