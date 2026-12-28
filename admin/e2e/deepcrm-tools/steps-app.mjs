@@ -6,7 +6,7 @@ import { drive, openScenario, shoot, writes } from './helpers.mjs'
  * Cases 43 and 44: `/admin/apps/deep-crm` in each of the team's five DeepCRM
  * states for an owner or admin and a member, Refresh and Sync as me pressed
  * with their in-flight, refused and repaired lines, the Agents tab's Choose
- * tools; and Clients › CRM settings under a saved DeepCRM choice.
+ * tools; and the route to the same team connection from Customer records.
  */
 
 const AGENT = '70000000-0000-4000-8000-000000000020'
@@ -65,7 +65,7 @@ const EXPECTED = {
   not_selected: {
     owner: { buttons: [], line: new RegExp('^DeepCRM could not be linked to this team\\. '
       + 'DeepCRM connects automatically through Sales’s UnlikeOtherAI identity\\.$', 'u'),
-      link: ['Check DeepCRM connection', '/comms/crm-settings'] },
+      link: ['Try linking again', '/comms/customers'] },
     member: { buttons: [], line: new RegExp('^DeepCRM could not be linked to this team\\. '
       + 'DeepCRM connects automatically through Sales’s UnlikeOtherAI identity\\.$', 'u'), link: null,
       note: 'Ask a team owner or admin to check the connection.' },
@@ -183,39 +183,39 @@ export const appAgentsTab = async (browser, viewport) => {
   await close('app agents tab')
 }
 
-/** 44: Clients › CRM settings under a saved DeepCRM choice, and a field name that saves when it is left. */
+/** 44: Customer records links to the team's one DeepCRM status and repair surface. */
 export const crmSettings = async (browser, viewport) => {
-  {
-    const { close, page } = await openScenario(browser, viewport, 'scenario=crm-settings&state=ready&viewer=owner')
-    const line = page.locator('[data-testid="deep-crm-team-controls"][data-surface="crm_settings"]')
-    await line.waitFor()
-    assert.equal(await line.locator('p').first().innerText(), 'Agents use DeepCRM for this team as the person they '
-      + 'act for. Choose which tools each agent gets on its page, in Advanced, under Access.')
-    assert.equal(await line.getByRole('link', { name: 'Open agents' }).getAttribute('href'), '/admin/agents')
-    assert.equal(await line.getByTestId('deep-crm-team-control').count(), 0, 'nothing to repair')
-    await shoot(page, 'crm-settings-ready', viewport)
-
-    // Nothing on the page asks for Save: a field name saves when the person leaves it.
-    // The page names DeepCRM "Nessie records" to the people choosing it.
+  for (const state of ['ready', 'not_synced']) {
+    const { close, page } = await openScenario(browser, viewport, 'scenario=crm-settings&state=' + state + '&viewer=owner')
+    const lifecycle = page.getByRole('link', { name: 'Sales lifecycle', exact: true })
+    assert.equal(await lifecycle.getAttribute('href'), '/comms/sales-lifecycle')
+    const connection = page.getByRole('link', { name: 'DeepCRM connection', exact: true })
+    assert.equal(await connection.getAttribute('href'), '/admin/apps/deep-crm')
     assert.equal(await page.getByRole('button', { exact: true, name: 'Save' }).count(), 0)
-    // Sales keeps an email attribute, so the field names stand open without being asked for.
-    const phone = page.getByRole('textbox', { name: 'Phone attribute (optional)' })
-    await phone.fill('phone')
-    await phone.press('Tab')
-    await page.getByRole('status').filter({ hasText: 'Saved' }).waitFor()
-    assert.equal((await writes(page)).at(-1).path, '/api/v1/comms/crm-authorities/70000000-0000-4000-8000-000000000002')
-    await shoot(page, 'crm-settings-saved', viewport)
-    await close('crm settings ready')
-  }
-  {
-    const { close, page } = await openScenario(browser, viewport,
-      'scenario=crm-settings&state=not_synced&viewer=owner')
-    const line = page.locator('[data-testid="deep-crm-team-controls"][data-surface="crm_settings"]')
-    await line.waitFor()
-    assert.equal(await line.locator('p').first().innerText(), 'Agents can use DeepCRM once its tools are read.')
-    assert.deepEqual(await line.getByTestId('deep-crm-team-control').allInnerTexts(), ['Sync as me'])
-    await line.getByText('The list will be kept up to date as you.', { exact: true }).waitFor()
-    await shoot(page, 'crm-settings-not-synced', viewport)
-    await close('crm settings not synced')
+    assert.equal(await page.getByRole('textbox', { name: 'Phone attribute (optional)' }).count(), 0)
+    if (state === 'ready') await shoot(page, 'crm-settings', viewport)
+    await connection.click()
+    await controls(page).waitFor()
+    assert.equal(await controls(page).getAttribute('data-state'), state)
+    assert.match(await controls(page).locator('p').first().innerText(), EXPECTED[state].owner.line)
+    assert.deepEqual(await buttons(page).allInnerTexts(), EXPECTED[state].owner.buttons)
+    assert.deepEqual(await writes(page), [], 'checking the connection makes no changes')
+    await shoot(page, 'crm-settings-' + state.replaceAll('_', '-'), viewport)
+    if (state === 'ready') {
+      const agents = controls(page).getByRole('link', { name: 'Choose which tools each agent holds' })
+      await agents.click()
+      await page.getByTestId('app-agent-choose-tools').first().waitFor()
+    } else {
+      await controls(page).getByText('The list will be kept up to date as you.', { exact: true }).waitFor()
+      await buttons(page).click()
+      await page.waitForFunction(() => window.__deepCrmTools?.syncPending === true)
+      assert.deepEqual(await writes(page), [{
+        method: 'POST', path: '/api/v1/integrations/products/deep-crm/sync', body: { adoptIdentity: true },
+      }])
+      await drive(page, 'releaseSync', 'ok')
+      await controls(page).getByText('On for Sales', { exact: true }).waitFor()
+      await shoot(page, 'crm-settings-synced', viewport)
+    }
+    await close('crm settings ' + state)
   }
 }

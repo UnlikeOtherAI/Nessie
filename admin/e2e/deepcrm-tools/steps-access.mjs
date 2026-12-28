@@ -295,7 +295,7 @@ export const accessReadOnlyAndAssistant = async (browser, viewport) => {
   }
 }
 
-/** 41: no team the viewer can see has DeepCRM — no section, and the doorway to the one switch. */
+/** 41: no team the viewer can see has DeepCRM. Owners can check the connection. */
 export const accessNotSetUp = async (browser, viewport) => {
   {
     const { close, page } = await openScenario(browser, viewport,
@@ -303,14 +303,23 @@ export const accessNotSetUp = async (browser, viewport) => {
     const doorway = page.getByTestId('agent-access-deep-crm-doorway')
     await doorway.waitFor()
     assert.equal(await deepCrmSection(page).count(), 0, 'no DeepCRM section')
-    const link = doorway.getByRole('link', { name: 'Check the team’s DeepCRM connection in Customer records.' })
-    assert.equal(await link.getAttribute('href'), '/comms/crm-settings')
+    const link = doorway.getByRole('link', { name: 'Check DeepCRM connection', exact: true })
+    assert.equal(await link.getAttribute('href'), '/admin/apps/deep-crm')
     assert.match(await doorway.innerText(), /^DeepCRM is not on for Sales\./)
     await doorway.scrollIntoViewIfNeeded()
     await shoot(page, 'access-not-set-up-owner', viewport, { fullPage: false })
     await link.click()
-    await page.getByText('Record field names', { exact: true }).waitFor()
+    const team = page.getByTestId('deep-crm-team-controls')
+    await team.waitFor()
+    assert.equal(await team.getAttribute('data-state'), 'not_selected')
+    await team.getByText('DeepCRM could not be linked to this team.', { exact: true }).waitFor()
+    const retry = team.getByRole('link', { name: 'Try linking again', exact: true })
+    assert.equal(await retry.getAttribute('href'), '/comms/customers')
     assert.equal(await page.getByRole('radio', { name: /^Nessie records/ }).count(), 0)
+    await retry.click()
+    await page.getByTestId('left-to').waitFor()
+    assert.equal(await page.evaluate(() => window.__deepCrmRouter.state.location.pathname), '/comms/customers')
+    assert.deepEqual(await writes(page), [], 'following the doorway does not change agent grants')
     await close('access-not-set-up-owner')
   }
   {
