@@ -1,5 +1,6 @@
 import NessieUI
 import SwiftUI
+import UIKit
 
 /// Whose model something is: the provider's icon, and the account's initials where two accounts share one icon.
 struct T3Mark: Decodable, Hashable, Sendable {
@@ -55,29 +56,66 @@ struct T3ProviderIcon: View {
   }
 }
 
+/// An SF Symbol as T3's app draws one: fitted into a square of a set size, which stays when a reader sets larger text.
+struct T3Symbol: View {
+  @Environment(\.t3Look) private var look
+  private let name: String
+  private let size: CGFloat
+  private let weight: Font.Weight
+  private let scales: Bool
+
+  init(_ name: String, _ size: CGFloat, _ weight: Font.Weight = .regular, scales: Bool = false) {
+    (self.name, self.size, self.weight, self.scales) = (name, size, weight, scales)
+  }
+
+  var body: some View {
+    let side = size * (scales ? look.scale : 1)
+    Image(systemName: name)
+      .font(.system(size: side * Self.fit(name, weight), weight: weight))
+      .frame(width: side, height: side)
+  }
+
+  private struct Fit: Hashable { let name: String; let weight: Font.Weight }
+  @MainActor private static var fits: [Fit: CGFloat] = [:]
+
+  /// The font size, for each point of the square, at which the longer side of the symbol fills it.
+  @MainActor private static func fit(_ name: String, _ weight: Font.Weight) -> CGFloat {
+    let key = Fit(name: name, weight: weight)
+    if let known = fits[key] { return known }
+    let drawn = UIImage(
+      systemName: name, withConfiguration: UIImage.SymbolConfiguration(
+        pointSize: 14, weight: weight == .semibold ? .semibold : .regular))
+    let side = max(drawn?.size.width ?? 0, drawn?.size.height ?? 0)
+    let fit = side > 0 ? 14 / side : 0.8
+    fits[key] = fit
+    return fit
+  }
+}
+
 /// The symbols T3 puts before a tool call, by the name its rules give them.
 struct T3RowSymbol: View {
   @Environment(\.t3Look) private var look
   let icon: String
   var ink: T3Look.Ink = .muted
 
+  private static let marks: [String: NessieMarkName] = ["agent": .robot, "pull": .pullRequest, "t3": .t3code]
   private static let symbols = [
-    "agent": "person.2", "warning": "exclamationmark.triangle", "browser": "safari", "check": "checkmark",
+    "warning": "exclamationmark.triangle", "browser": "safari", "check": "checkmark",
     "command": "terminal", "computer": "macwindow", "code": "chevron.left.forwardslash.chevron.right",
     "edit": "square.and.pencil", "eye": "eye", "globe": "globe", "search": "magnifyingglass", "stop": "stop.fill",
     "hammer": "hammer", "lock": "lock", "message": "bubble.left", "close": "xmark", "wrench": "wrench",
-    "zap": "bolt", "brain": "brain", "device": "iphone", "pull": "arrow.triangle.pull", "image": "photo"
+    "zap": "bolt", "brain": "brain", "device": "iphone", "image": "photo"
   ]
 
   var body: some View {
     Group {
-      if icon == "t3" {
-        NessieBrandMark(.t3code, points: 14 * look.scale, tint: look[ink])
+      if let mark = Self.marks[icon] {
+        NessieBrandMark(mark, points: 14, tint: look[ink])
       } else {
-        Image(systemName: Self.symbols[icon] ?? "wrench").font(look.symbol(14, .medium)).foregroundStyle(look[ink])
+        T3Symbol(Self.symbols[icon] ?? "wrench", 14).foregroundStyle(look[ink])
       }
     }
-    .frame(width: 24 * look.scale).accessibilityHidden(true)
+    .frame(width: 24).accessibilityHidden(true)
   }
 }
 
@@ -91,8 +129,7 @@ struct T3Chevron: View {
   var sideways = false
 
   var body: some View {
-    Image(systemName: sideways ? "chevron.right" : "chevron.down")
-      .font(look.symbol(size, .medium)).foregroundStyle(look[.muted])
+    T3Symbol(sideways ? "chevron.right" : "chevron.down", size).foregroundStyle(look[.muted])
       .rotationEffect(.degrees(open ? (sideways ? 90 : 180) : 0))
       .animation(reduceMotion ? nil : .easeInOut(duration: 0.18), value: open)
       .accessibilityHidden(true)

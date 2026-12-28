@@ -33,7 +33,6 @@ import androidx.compose.ui.unit.dp
 import org.json.JSONArray
 import org.json.JSONObject
 import works.nessie.ui.NessieFeedback
-import works.nessie.ui.NessieIconName
 import works.nessie.ui.NessiePressable
 
 private val decisions = mapOf("accept" to "approve", "acceptForSession" to "approveSession", "cancel" to "dismiss")
@@ -136,7 +135,7 @@ private fun T3Question(
                             size = T3Size.Small, ink = T3Ink.Muted)
                     }
                     Box(Modifier.alpha(if (value in chosen) 1f else 0f)) {
-                        T3Icon(NessieIconName.Check, 18.dp, T3Ink.Primary)
+                        T3Symbol(T3Glyph.Checkmark, 16.dp, T3Ink.Primary)
                     }
                 }
             }

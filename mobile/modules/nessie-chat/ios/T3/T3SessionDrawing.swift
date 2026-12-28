@@ -9,6 +9,8 @@ struct T3Row: Decodable, Hashable, Identifiable, Sendable {
   var files, loads: [String]?
   var from: [T3Mark]?
   var to: T3Mark?
+  /// The files `text` names.
+  var paths: T3FileChips?
 }
 
 /// The words on the session's own controls, in T3's translations.
@@ -29,6 +31,7 @@ struct T3WorkDetail: Decodable, Hashable, Sendable {
   var prose, command, output: String?
   var args: [Argument]?
   var exit: Int?
+  var paths: T3FileChips?
 }
 
 /// A minute of "Working for 1m 12s", one text a second.

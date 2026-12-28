@@ -8,7 +8,10 @@ struct T3SessionList: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   let entries: [MenuEntry]
   let clearance: CGFloat
+  @Binding var searching: Bool
   let command: (_ id: String, _ value: String) -> Void
+  /// T3's `px-5`; its spacing steps are 3.5 points.
+  static let inset: CGFloat = 17.5
   @State private var heights: [String: CGFloat] = [:]
   @State private var room: CGFloat = 0
 
@@ -51,11 +54,13 @@ struct T3SessionList: View {
 
   @ViewBuilder private func view(_ entry: MenuEntry, slim: Bool) -> some View {
     if entry.kind == "filters" {
-      T3ListFilters(entry: entry, choose: command)
+      T3ListFilters(entry: entry, searching: $searching, choose: command)
     } else if entry.kind == "more", let next = entry.commands.first {
       Button { command(next.id, entry.count ?? "") } label: {
-        Text(entry.title).t3Text(.small, .medium, .muted).frame(maxWidth: .infinity, minHeight: 36)
-          .contentShape(Rectangle())
+        HStack(spacing: 8.75) {
+          T3Symbol("chevron.down", 14).foregroundStyle(look[.muted])
+          Text(entry.title).t3Text(.label, .regular, .muted).frame(maxWidth: .infinity, alignment: .leading)
+        }.padding(.horizontal, T3SessionList.inset).frame(minHeight: 31.5).contentShape(Rectangle())
       }.buttonStyle(.nessieFade)
     } else if entry.expanded != nil {
       shelf(entry)
@@ -76,16 +81,16 @@ struct T3SessionList: View {
 
   private func shelf(_ entry: MenuEntry) -> some View {
     Button { if let first = entry.commands.first, !first.disabled { command(first.id, "") } } label: {
-      HStack(spacing: 8) {
+      HStack(spacing: 7) {
         Text(entry.title).t3Text(.small, .medium, .muted).lineLimit(1)
           .frame(maxWidth: .infinity, alignment: .leading)
         if let badge = entry.badge {
           Text(badge).t3Text(.small, .medium, .indigo).monospacedDigit().accessibilityLabel(entry.badgeLabel ?? badge)
         }
-        if let count = entry.count { Text(count).t3Text(.small, .medium, .muted).monospacedDigit() }
+        if let count = entry.count { Text(count).t3Text(.small, .regular, .muted).monospacedDigit() }
         if !entry.commands.isEmpty { T3Chevron(open: entry.expanded == true, size: 12, sideways: true) }
       }
-      .padding(.horizontal, 20).frame(minHeight: 40).contentShape(Rectangle())
+      .padding(.horizontal, T3SessionList.inset).frame(minHeight: 28).contentShape(Rectangle())
     }
     .buttonStyle(.nessieFade).accessibilityAddTraits(.isHeader)
   }
@@ -120,7 +125,7 @@ private struct T3SessionListRow: View {
     .buttonStyle(.nessieFade)
     .background(entry.selected == true ? look[.grouped] : .clear)
     .overlay(alignment: .bottom) {
-      if !slim { Rectangle().fill(look[.hairline]).frame(height: 1).padding(.leading, 20) }
+      if !slim { Rectangle().fill(look[.hairline]).frame(height: 1).padding(.leading, T3SessionList.inset) }
     }
     .accessibilityLabel(entry.title)
     .accessibilityValue(([entry.hint ?? ""] + (entry.accessories ?? []).map(\.label)).joined(separator: ", "))
@@ -133,42 +138,44 @@ private struct T3SessionListRow: View {
   }
 
   private var full: some View {
-    HStack(alignment: .top, spacing: 8) {
-      T3ProjectIcon(entry: entry).padding(.top, 1)
-      VStack(alignment: .leading, spacing: 4) {
-        HStack(alignment: .top, spacing: 8) {
+    HStack(alignment: .top, spacing: 7) {
+      T3ProjectIcon(entry: entry).padding(.top, 1.5 * look.scale)
+      VStack(alignment: .leading, spacing: 3.5) {
+        HStack(alignment: .top, spacing: 7) {
           Text(entry.title).t3Text(.body, entry.emphasized == true ? .medium : .regular).lineLimit(2)
             .multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
           HStack(spacing: 5) {
             if let pin = accessory("pin") {
-              Image(systemName: "pin").font(look.symbol(11)).foregroundStyle(look[.muted])
-                .accessibilityLabel(pin.label)
+              T3Symbol("pin", 11).foregroundStyle(look[.muted]).accessibilityLabel(pin.label)
             }
             standing
-          }.padding(.top, 2).layoutPriority(1)
+          }.frame(minHeight: 23 * look.scale).layoutPriority(1)
         }
-        HStack(spacing: 5) {
-          Image(systemName: "macmini").font(look.symbol(11)).foregroundStyle(look[.muted])
+        HStack(spacing: 3.5) {
+          T3Symbol("macmini", 13, scales: true).foregroundStyle(look[.muted])
           Text(entry.hint ?? "").t3Text(.small, .regular, .muted).lineLimit(1)
             .frame(maxWidth: .infinity, alignment: .leading)
           if let pulls = accessory("merge")?.text {
-            Image(systemName: "arrow.triangle.pull").font(look.symbol(12)).foregroundStyle(look[.emerald])
-            Text(pulls).t3Text(.small, .regular, .emerald).monospacedDigit().padding(.trailing, 4)
+            NessieBrandMark(.pullRequest, points: 12, tint: look[.emerald])
+            Text(pulls).t3Text(.small, .regular, .emerald, mono: true).padding(.trailing, 3.5)
           }
           if let provider = accessory("bot")?.label {
             T3ProviderIcon(mark: T3Mark(driver: provider, label: provider), size: 14)
           }
-        }
+        }.frame(minHeight: 19 * look.scale).padding(.leading, 1)
       }
     }
-    .padding(.horizontal, 20).padding(.vertical, 10).opacity(busy ? 0.55 : 1).contentShape(Rectangle())
+    .padding(.horizontal, T3SessionList.inset).padding(.vertical, 8.75).opacity(busy ? 0.55 : 1)
+    .contentShape(Rectangle())
   }
 
   @ViewBuilder private var standing: some View {
     if let status {
       let (symbol, ink) = T3Standing.look(entry.tone ?? "")
-      Image(systemName: symbol).font(look.symbol(13, .semibold)).foregroundStyle(look[ink])
-      Text(status.label).t3Text(.small, .bold, ink).monospacedDigit().lineLimit(1)
+      HStack(spacing: 3.5) {
+        T3Symbol(symbol, 13, .semibold).foregroundStyle(look[ink])
+        Text(status.label).t3Text(.small, .bold, ink).monospacedDigit().lineLimit(1)
+      }
     } else if let time = accessory("clock")?.label {
       Text(time).t3Text(.small, .regular, .muted).monospacedDigit().lineLimit(1)
     }
@@ -176,13 +183,13 @@ private struct T3SessionListRow: View {
 
   private var short: some View {
     let woken = entry.accessories?.first { $0.icon == "clock" }?.label ?? ""
-    return HStack(spacing: 8) {
+    return HStack(spacing: 7) {
       T3ProjectIcon(entry: entry).opacity(0.4)
       Text(entry.title).t3Text(.body, .regular, .muted).lineLimit(1)
         .frame(maxWidth: .infinity, alignment: .leading)
       Text(woken).font(.system(size: 14 * look.scale)).monospacedDigit().foregroundStyle(look[.tertiary]).lineLimit(1)
     }
-    .padding(.horizontal, 20).padding(.vertical, 8).frame(minHeight: 44).contentShape(Rectangle())
+    .padding(.horizontal, T3SessionList.inset).padding(.vertical, 7).frame(minHeight: 44).contentShape(Rectangle())
   }
 
   private var swipes: [NessieSwipeAction] {
@@ -235,8 +242,7 @@ private struct T3ProjectIcon: View {
           .frame(width: side, height: side)
           .background(ink?.opacity(0.15) ?? .clear, in: .rect(cornerRadius: 5))
       } else {
-        Image(systemName: "folder.fill").font(look.symbol(14)).foregroundStyle(look[.muted])
-          .frame(width: side, height: side)
+        T3Symbol("folder.fill", 20, scales: true).foregroundStyle(look[.muted]).frame(width: side, height: side)
       }
     }.accessibilityLabel(project)
   }
@@ -268,9 +274,9 @@ private struct T3ListActions: View {
 private struct T3ListFilters: View {
   @Environment(\.t3Look) private var look
   let entry: MenuEntry
+  @Binding var searching: Bool
   let choose: (String, String) -> Void
   @State private var query: String?
-  @State private var searching = false
   @FocusState private var writing: Bool
 
   private var words: String { query ?? entry.hint ?? "" }
@@ -281,25 +287,25 @@ private struct T3ListFilters: View {
         field
       } else {
         ScrollView(.horizontal) {
-          HStack(spacing: 8) {
+          HStack(spacing: 5.25) {
             ForEach(entry.commands.filter { $0.role == "menu" }, id: \.id) { chip($0) }
-          }.padding(.vertical, 4)
+          }.padding(.horizontal, 20)
         }.scrollIndicators(.hidden).scrollClipDisabled()
-        Button {
-          searching = true
-          writing = true
-        } label: {
-          Image(systemName: "magnifyingglass").font(look.symbol(18, .medium)).foregroundStyle(look[.foreground])
-            .frame(width: 44, height: 44).t3Glass(look, in: Circle())
-        }.buttonStyle(.nessieFade).accessibilityLabel(entry.title)
+        // A phone has this button in its bar, as T3 does.
+        if !T3Chrome.phone {
+          Button { searching = true } label: {
+            T3Symbol("magnifyingglass", 20, .medium).foregroundStyle(look[.foreground])
+              .frame(width: 44, height: 44).t3Glass(look, in: Circle())
+          }.buttonStyle(.nessieFade).accessibilityLabel(entry.title).padding(.trailing, 16)
+        }
       }
     }
-    .padding(.horizontal, 16).padding(.vertical, 6)
+    .padding(.top, 2).padding(.bottom, 10)
   }
 
   private var field: some View {
     HStack(spacing: 8) {
-      Image(systemName: "magnifyingglass").font(look.symbol(15)).foregroundStyle(look[.muted])
+      T3Symbol("magnifyingglass", 16).foregroundStyle(look[.muted])
       TextField(entry.title, text: Binding(get: { words }, set: { text in
         query = text
         if let search = entry.commands.first(where: { $0.role == "search" }) { choose(search.id, text) }
@@ -313,26 +319,30 @@ private struct T3ListFilters: View {
         writing = false
         if let search = entry.commands.first(where: { $0.role == "search" }) { choose(search.id, "") }
       } label: {
-        Image(systemName: "xmark").font(look.symbol(14, .medium)).foregroundStyle(look[.muted])
+        T3Symbol("xmark", 14, .medium).foregroundStyle(look[.muted])
           .frame(minWidth: 32, minHeight: 44).contentShape(Rectangle())
       }.buttonStyle(.nessieFade).accessibilityLabel(L("Cancel"))
     }
     .padding(.leading, 16).padding(.trailing, 6).frame(minHeight: 44).t3Glass(look, in: Capsule())
+    .padding(.horizontal, 16)
   }
 
+  /// A chip that narrows the list is filled; its first choice shows everything.
   private func chip(_ filter: MenuCommand) -> some View {
-    Menu {
-      ForEach(filter.items ?? [], id: \.id) { item in
+    let items = filter.items ?? []
+    let narrows = items.firstIndex { $0.icon == "check" } ?? 0 > 0
+    return Menu {
+      ForEach(items, id: \.id) { item in
         Button { choose(item.id, "") } label: {
           if item.icon == "check" { Label(item.label, systemImage: "checkmark") } else { Text(item.label) }
         }
       }
     } label: {
-      HStack(spacing: 6) {
-        Text(filter.label).t3Text(.label, .medium, .muted).lineLimit(1)
-        Image(systemName: "chevron.down").font(look.symbol(10, .medium)).foregroundStyle(look[.muted])
-      }
-      .padding(.horizontal, 12).frame(minHeight: 34).t3Glass(look, in: Capsule())
+      let words = HStack(spacing: 5.25) {
+        Text(filter.label).t3Text(.label, .medium, narrows ? .onPrimary : .muted).lineLimit(1)
+        T3Symbol("chevron.down", 11).foregroundStyle(look[narrows ? .onPrimary : .muted])
+      }.padding(.horizontal, 10.5).padding(.vertical, 5.25).frame(minHeight: 28)
+      if narrows { words.background(look[.primary], in: Capsule()) } else { words.t3Glass(look, in: Capsule()) }
     }
   }
 }

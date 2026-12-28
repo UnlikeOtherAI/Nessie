@@ -44,7 +44,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import works.nessie.ui.NessieFeedback
-import works.nessie.ui.NessieIconName
 import works.nessie.ui.NessiePressable
 import java.text.DateFormat
 
@@ -69,7 +68,7 @@ internal fun T3RowView(row: T3Row, labels: T3Labels, model: T3SessionModel, open
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             T3Text(model.session.dev("t3Session.items.plan"), size = T3Size.Small, weight = FontWeight.Medium,
                 ink = T3Ink.Muted)
-            T3Markdown(model.session, row.text)
+            T3Markdown(model.session, row.text, row.paths)
         }
         "divider" -> T3Divider(row)
         "thinking" -> Row(Modifier.heightIn(min = 28.dp).t3Shimmer(true),
@@ -115,7 +114,7 @@ private fun T3Bubble(row: T3Row, labels: T3Labels, model: T3SessionModel) {
         .padding(horizontal = 14.dp, vertical = 10.dp), horizontalAlignment = Alignment.End) {
         for (file in row.files) Row(Modifier.padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            T3Icon(t3FileIcon(file), 15.dp, T3Ink.BubbleMuted)
+            T3Symbol(T3Glyph.Doc, 13.dp, T3Ink.BubbleMuted)
             T3Text(file, weight = FontWeight.Medium, ink = T3Ink.BubbleMuted, maxLines = 1)
         }
         if (row.text.isEmpty()) return@Column
@@ -124,7 +123,7 @@ private fun T3Bubble(row: T3Row, labels: T3Labels, model: T3SessionModel) {
         Box(fold) {
             Box(Modifier.wrapContentHeight(Alignment.Top, unbounded = true).onSizeChanged {
                 height = maxOf(height, it.height)
-            }) { T3Markdown(model.session, row.text, Modifier) }
+            }) { T3Markdown(model.session, row.text, row.paths, Modifier, T3Ink.BubbleInk) }
         }
         if (folds) NessiePressable({ model.keep(row.id); whole = !whole },
             Modifier.offset(y = 10.dp).heightIn(min = 44.dp), NessieFeedback.Fade) {
@@ -146,18 +145,18 @@ private fun Modifier.t3FadeFoot(): Modifier =
 private fun T3Reply(row: T3Row, labels: T3Labels, model: T3SessionModel) {
     val done = row.yes("done")
     Column(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = if (done) 20.dp else 4.dp)) {
-        T3Markdown(model.session, row.text)
-        if (done) Row(Modifier.padding(top = 4.dp).offset(x = (-9).dp),
+        T3Markdown(model.session, row.text, row.paths)
+        if (done) Row(Modifier.padding(top = 4.dp), Arrangement.spacedBy(3.5.dp),
             verticalAlignment = Alignment.CenterVertically) {
             val context = LocalContext.current
             T3CopyButton(row.text, labels)
-            T3FooterButton(NessieIconName.Share, labels.share) { t3Share(context, row.text) }
+            T3FooterButton(T3Glyph.SquareAndArrowUp, labels.share) { t3Share(context, row.text) }
             val speaking = T3Speaker.speaking == row.text
-            T3FooterButton(if (speaking) NessieIconName.Stop else NessieIconName.SoundOn,
+            T3FooterButton(if (speaking) T3Glyph.StopFill else T3Glyph.SpeakerWave2,
                 if (speaking) labels.quiet else labels.speak) {
                 T3Speaker.toggle(context, row.text, model.session.copy.locale)
             }
-            Box(Modifier.padding(start = 6.dp)) { T3Moment(row.at, model.session.copy) }
+            Box(Modifier.padding(start = 3.5.dp)) { T3Moment(row.at, model.session.copy) }
         }
     }
 }
@@ -182,9 +181,9 @@ internal fun t3Moment(raw: String, copy: PageCopy): String {
 }
 
 @Composable
-private fun T3FooterButton(icon: NessieIconName, label: String, press: () -> Unit) {
-    NessiePressable(press, Modifier.size(t3Scaled(34.dp)), NessieFeedback.Fade, label = label,
-        contentAlignment = Alignment.Center) { T3Icon(icon, 16.dp) }
+private fun T3FooterButton(glyph: T3Glyph, label: String, press: () -> Unit) {
+    NessiePressable(press, Modifier.size(28.dp), NessieFeedback.Fade, label = label,
+        contentAlignment = Alignment.Center) { T3Symbol(glyph, 13.dp) }
 }
 
 @Composable
@@ -198,7 +197,7 @@ internal fun T3CopyButton(text: String, labels: T3Labels) {
             copied = false
         }
     }
-    T3FooterButton(if (copied) NessieIconName.Check else NessieIconName.Copy,
+    T3FooterButton(if (copied) T3Glyph.Checkmark else T3Glyph.DocOnDoc,
         if (copied) labels.copied else labels.copy) {
         clipboard.setText(AnnotatedString(text))
         copied = true
@@ -215,8 +214,8 @@ private fun T3AgentMessage(row: T3Row, labels: T3Labels, model: T3SessionModel, 
             isSelected = open) {
             Row(Modifier.fillMaxWidth().heightIn(min = 40.dp).padding(horizontal = 14.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                T3Icon(if (row.yes("scheduled")) NessieIconName.CalendarClock else NessieIconName.Conversations,
-                    16.dp, T3Ink.BubbleMuted)
+                T3Symbol(if (row.yes("scheduled")) T3Glyph.CalendarBadgeClock else T3Glyph.BubbleLeft, 14.dp,
+                    T3Ink.BubbleMuted)
                 T3Text(row["title"], Modifier.weight(1f, fill = false), weight = FontWeight.Medium,
                     ink = T3Ink.BubbleMuted, maxLines = 1)
                 T3Text(if (open) "" else row["summary"], Modifier.weight(1f), ink = T3Ink.BubbleMuted, maxLines = 1)
@@ -225,7 +224,7 @@ private fun T3AgentMessage(row: T3Row, labels: T3Labels, model: T3SessionModel, 
         }
         if (open) Column(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 10.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            T3Markdown(model.session, row.text)
+            T3Markdown(model.session, row.text, row.paths, ink = T3Ink.BubbleInk)
             if (row.thread.isNotEmpty()) NessiePressable({ openThread(row.thread) }, Modifier.heightIn(min = 32.dp),
                 NessieFeedback.Fade) {
                 T3Text(labels.thread, size = T3Size.Small, weight = FontWeight.Medium, ink = T3Ink.Link)

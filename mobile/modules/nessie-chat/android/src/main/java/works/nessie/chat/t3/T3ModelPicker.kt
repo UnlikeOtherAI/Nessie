@@ -1,6 +1,7 @@
 package works.nessie.chat
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -51,7 +52,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import works.nessie.ui.NessieFeedback
-import works.nessie.ui.NessieIconName
 import works.nessie.ui.NessiePressable
 
 /**
@@ -126,7 +126,7 @@ private fun T3RailTab(tab: T3Picker.Tab, selected: Boolean, press: () -> Unit) {
         .background(if (selected) T3Ink.Grouped.color else Color.Transparent), NessieFeedback.Fade,
         label = tab.label, isSelected = selected, contentAlignment = Alignment.Center) {
         Box(Modifier.alpha(if (selected) 1f else 0.72f)) {
-            if (tab.mark == null) T3Icon(NessieIconName.StarFilled, 24.dp, T3Ink.Foreground)
+            if (tab.mark == null) T3Symbol(T3Glyph.StarFill, 20.dp, T3Ink.Foreground)
             else T3ProviderIcon(tab.mark, size = 24.dp, ground = if (selected) T3Ink.Grouped else T3Ink.Screen,
                 corner = true)
         }
@@ -144,7 +144,7 @@ internal fun T3SearchField(
     Row(modifier.fillMaxWidth().heightIn(min = 48.dp).background(T3Ink.Grouped.color, CircleShape)
         .padding(start = 14.dp, end = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        T3Icon(NessieIconName.Search, 18.dp)
+        T3Symbol(T3Glyph.Magnifyingglass, 16.dp)
         BasicTextField(query, write, Modifier.weight(1f).focusRequester(focus), singleLine = true,
             textStyle = t3Style(T3Size.Body.letters, T3Size.Body.line).copy(color = T3Ink.Foreground.color),
             cursorBrush = SolidColor(T3Ink.Primary.color), decorationBox = { field ->
@@ -155,7 +155,7 @@ internal fun T3SearchField(
             })
         if (query.isNotEmpty() || close != null) NessiePressable(close ?: { write("") }, Modifier.size(40.dp),
             NessieFeedback.Fade, label = clear, contentAlignment = Alignment.Center) {
-            T3Icon(NessieIconName.CloseCircle, 18.dp)
+            T3Symbol(T3Glyph.XmarkCircleFill, 18.dp)
         }
     }
 }
@@ -168,7 +168,7 @@ private fun T3PickerRow(
         "header" -> Row(Modifier.padding(start = 14.dp, end = 14.dp, top = 5.dp, bottom = 6.dp)
             .semantics { heading() }, horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically) {
-            if (row.mark != null) T3ProviderIcon(row.mark, size = 15.dp) else T3Icon(NessieIconName.Star, 16.dp)
+            if (row.mark != null) T3ProviderIcon(row.mark, size = 15.dp) else T3Symbol(T3Glyph.StarFill, 13.dp)
             T3Text(row.label, size = T3Size.Small, weight = FontWeight.Bold, ink = T3Ink.Muted, maxLines = 1)
         }
         "model" -> T3ModelRow(row, stars, model, done)
@@ -210,8 +210,7 @@ private fun T3ModelRow(row: T3Picker.Row, stars: Boolean, model: T3SessionModel,
             isSelected = row.selected) {
             Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                T3Icon(if (row.selected) NessieIconName.RadioOn else NessieIconName.RadioOff, 22.dp,
-                    if (row.selected) T3Ink.Primary else T3Ink.Muted)
+                T3Radio(row.selected)
                 row.mark?.let { T3ProviderIcon(it, size = 20.dp, ground = ground) }
                 Column(Modifier.weight(1f)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -231,8 +230,19 @@ private fun T3ModelRow(row: T3Picker.Row, stars: Boolean, model: T3SessionModel,
         }
         if (stars) NessiePressable({ model.star(row.key) }, Modifier.size(48.dp), NessieFeedback.Fade,
             label = row.star, contentAlignment = Alignment.Center) {
-            T3Icon(if (row.favorite) NessieIconName.StarFilled else NessieIconName.Star, 22.dp,
+            T3Symbol(if (row.favorite) T3Glyph.StarFill else T3Glyph.Star, 18.dp,
                 if (row.favorite) T3Ink.Foreground else T3Ink.Muted)
+        }
+    }
+}
+
+/** Material's radio button as T3 draws it. The row around it is what speaks and is pressed. */
+@Composable
+private fun T3Radio(selected: Boolean) {
+    val ink = (if (selected) T3Ink.Primary else T3Ink.Muted).color
+    Box(Modifier.size(21.dp), Alignment.Center) {
+        Box(Modifier.size(17.5.dp).border(2.dp, ink, CircleShape), Alignment.Center) {
+            if (selected) Box(Modifier.size(8.75.dp).background(ink, CircleShape))
         }
     }
 }
@@ -276,7 +286,7 @@ private fun T3ModelOption(option: T3Picker.Option, model: T3SessionModel) {
             horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             T3Text(option.label, Modifier.weight(1f), T3Size.Body, maxLines = 1)
             T3Text(option.value, size = T3Size.Label, ink = T3Ink.Muted, maxLines = 1)
-            T3Icon(NessieIconName.Unfold, 18.dp)
+            T3Symbol(T3Glyph.ChevronDown, 12.dp)
         }
     }
 }

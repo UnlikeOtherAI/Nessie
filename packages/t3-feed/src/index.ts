@@ -1,6 +1,7 @@
 export { FAVORITES } from './models'
 export type { FavoriteChange, ModelButton, ModelPicker, ModelRequest, ModelRow, OptionRow } from './models'
 export type { WorkDetail } from './detail'
+export type { Named, PathChip, Paths } from './paths'
 export type { Catalog, Mark, OlderProvider } from './providers'
 export type { RowIcon, SessionRow } from './rows'
 export { Session } from './session'

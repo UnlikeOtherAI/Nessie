@@ -74,7 +74,7 @@ struct T3ModelPicker: View {
               if let mark = tab.mark {
                 T3ProviderIcon(mark: mark, size: 24, ground: selected ? .grouped : .screen, corner: true)
               } else {
-                Image(systemName: "star.fill").font(look.symbol(20)).foregroundStyle(look[.foreground])
+                T3Symbol("star.fill", 20).foregroundStyle(look[.foreground])
               }
             }
             .opacity(selected ? 1 : 0.72)
@@ -92,14 +92,14 @@ struct T3ModelPicker: View {
 
   private func search(_ picker: T3Picker) -> some View {
     HStack(spacing: 8) {
-      Image(systemName: "magnifyingglass").font(look.symbol(15)).foregroundStyle(look[.muted])
+      T3Symbol("magnifyingglass", 16).foregroundStyle(look[.muted])
       TextField(picker.find, text: $query, prompt: Text(picker.find).foregroundStyle(look[.muted]))
         .font(look.font(.body)).foregroundStyle(look[.foreground])
         .textInputAutocapitalization(.never).autocorrectionDisabled()
         .submitLabel(.search)
       if !query.isEmpty {
         Button { query = "" } label: {
-          Image(systemName: "xmark.circle.fill").font(look.symbol(15)).foregroundStyle(look[.muted])
+          T3Symbol("xmark.circle.fill", 16).foregroundStyle(look[.muted])
             .frame(minWidth: 28, minHeight: 28)
         }.buttonStyle(.nessieFade).accessibilityLabel(L("Clear"))
       }
@@ -114,7 +114,7 @@ struct T3ModelPicker: View {
     case "header":
       HStack(spacing: 6) {
         if let mark = row.mark { T3ProviderIcon(mark: mark, size: 15) } else {
-          Image(systemName: "star").font(look.symbol(13, .medium)).foregroundStyle(look[.muted])
+          T3Symbol("star.fill", 13).foregroundStyle(look[.muted])
         }
         Text(row.label ?? "").t3Text(.small, .semibold, .muted).lineLimit(1)
       }
@@ -180,7 +180,7 @@ private struct T3ModelRow: View {
             if let notice = row.notice { Text(notice).t3Text(.small, .regular, .warning).lineLimit(2) }
           }.frame(maxWidth: .infinity, alignment: .leading)
           if selected {
-            Image(systemName: "checkmark").font(look.symbol(17, .medium)).foregroundStyle(look[.foreground])
+            T3Symbol("checkmark", 17, .semibold).foregroundStyle(look[.foreground])
           }
         }
         .padding(.vertical, 6).frame(minHeight: 48).contentShape(Rectangle())
@@ -190,7 +190,7 @@ private struct T3ModelRow: View {
       if stars {
         let favorite = row.favorite == true
         Button { Task { await model.star(row.key ?? "") } } label: {
-          Image(systemName: favorite ? "star.fill" : "star").font(look.symbol(18))
+          T3Symbol(favorite ? "star.fill" : "star", 18)
             .foregroundStyle(look[favorite ? .foreground : .muted])
             .frame(width: 46, height: 46).contentShape(Rectangle())
         }.buttonStyle(.nessieFade).accessibilityLabel(row.star ?? "")
@@ -244,7 +244,7 @@ private struct T3ModelOptions: View {
         HStack(spacing: 6) {
           Text(option.label).t3Text(.body).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
           Text(option.value ?? "").font(.system(size: 15 * look.scale)).foregroundStyle(look[.muted]).lineLimit(1)
-          Image(systemName: "chevron.up.chevron.down").font(look.symbol(12)).foregroundStyle(look[.muted])
+          T3Symbol("chevron.up.chevron.down", 12).foregroundStyle(look[.muted])
         }.frame(minHeight: 48).contentShape(Rectangle())
       }.accessibilityLabel(option.label).accessibilityValue(option.value ?? "")
     }

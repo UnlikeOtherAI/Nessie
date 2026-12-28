@@ -26,7 +26,7 @@ journey that changes data. `GET /__tablet-state` lists the last requests, the si
 | Clients | `CLIENTS_NATIVE_FIXTURE=1` |
 | A customer whose emails stand beside their agent's messages | `CLIENTS_NATIVE_FIXTURE=1 CLIENTS_SENDER_FIXTURE=1` |
 | Channels on Android | `CLIENTS_NATIVE_FIXTURE=1 ANDROID_CHANNELS_FIXTURE=1` |
-| Dev | `DEV_NATIVE_FIXTURE=1` |
+| Dev | `DEV_NATIVE_FIXTURE=1`; `DEV_NATIVE_SESSION=<file>` adds another coding session, `{ session, detail, catalog }` |
 | Admin and Finance | `ADMIN_NATIVE_FIXTURE=1`; also `ADMIN_NATIVE_TAB=appearance` for the theme picker |
 | Order of the tabs | `APPEARANCE_NATIVE_FIXTURE=1` |
 | Project icons in the tab bar | `PROJECT_ICONS_NATIVE_FIXTURE=1` |

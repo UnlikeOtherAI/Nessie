@@ -5,6 +5,7 @@ import {
   resolveUserMessageIntentBadge, resolveUserMessagePresentation, resolveWorkEntryToolPresentation,
   subagentCardElapsed, threadFeedCompactionLabels, workEntryRowLabel, type Activity, type FeedEntry, type Item,
 } from '../upstream/t3.js'
+import type { Named } from './paths'
 import type { Mark, Providers } from './providers'
 import type { Words } from './words'
 
@@ -12,15 +13,17 @@ export type RowIcon = 'agent' | 'warning' | 'browser' | 'check' | 'command' | 'c
   | 'globe' | 'search' | 'stop' | 'hammer' | 'lock' | 'message' | 'close' | 'wrench' | 'zap' | 'brain' | 't3'
   | 'device' | 'pull' | 'image'
 type End = Mark & { readonly name: string }
+/** Markdown, and the files it names. */
+type Prose = { readonly text: string } & Named
 
 /** One line of a session, ready to draw. SwiftUI and Compose each have one view per `kind`. */
 export type SessionRow = { readonly id: string } & (
-  | { readonly kind: 'user'; readonly text: string; readonly at: string; readonly grouped: boolean
+  | { readonly kind: 'user'; readonly at: string; readonly grouped: boolean
     readonly badge?: string; readonly problem?: string; readonly above?: string; readonly note?: string
-    readonly files?: readonly string[] }
-  | { readonly kind: 'agent'; readonly text: string; readonly at: string; readonly title: string
-    readonly summary: string; readonly thread?: string; readonly scheduled?: true }
-  | { readonly kind: 'assistant'; readonly text: string; readonly at: string; readonly done: boolean }
+    readonly files?: readonly string[] } & Prose
+  | { readonly kind: 'agent'; readonly at: string; readonly title: string
+    readonly summary: string; readonly thread?: string; readonly scheduled?: true } & Prose
+  | { readonly kind: 'assistant'; readonly at: string; readonly done: boolean } & Prose
   | { readonly kind: 'fold'; readonly run: string; readonly label: string; readonly open: boolean
     readonly since?: string; readonly agents?: string; readonly loads?: readonly string[] }
   | { readonly kind: 'tools'; readonly group: string; readonly label: string; readonly open: boolean
@@ -31,7 +34,7 @@ export type SessionRow = { readonly id: string } & (
   | { readonly kind: 'subagent'; readonly label: string; readonly status: string; readonly tone: string
     readonly thread?: string; readonly driver: string; readonly elapsed?: string }
   | { readonly kind: 'more'; readonly group: string; readonly label: string }
-  | { readonly kind: 'plan'; readonly item: string; readonly text: string }
+  | { readonly kind: 'plan'; readonly item: string } & Prose
   | { readonly kind: 'divider'; readonly icon: 'compaction' | 'handoff' | 'moved' | 'failed'; readonly label: string
     readonly live: boolean; readonly failed: boolean; readonly from?: readonly End[]; readonly to?: End }
   | { readonly kind: 'thinking'; readonly label: string }
@@ -59,9 +62,10 @@ export type RowContext = {
   /** The run still at work, if any. */
   readonly activeRun: string | null
   readonly now: number
+  readonly paths: (markdown: string) => Named
 }
 
-const workRow = (activity: Activity, { words }: RowContext): SessionRow => {
+const workRow = (activity: Activity, { paths, words }: RowContext): SessionRow => {
   const { say } = words
   const { item, sourceItemId } = activity.projectedItem
   const base = { id: activity.id, item: sourceItemId }
@@ -75,7 +79,10 @@ const workRow = (activity: Activity, { words }: RowContext): SessionRow => {
       ...(warning || !failure.message ? {} : { text: failure.message }),
     }
   }
-  if (item.type === 'proposed_plan') return { kind: 'plan', ...base, text: textOf(item['markdown']) }
+  if (item.type === 'proposed_plan') {
+    const text = textOf(item['markdown'])
+    return { kind: 'plan', ...base, text, ...paths(text) }
+  }
   const shown = resolveWorkEntryToolPresentation(activity.workEntry, undefined, say)
   const destructive = item.type !== 'system_notice' && ['alert', 'warning'].includes(activity.icon)
   return {
@@ -111,7 +118,7 @@ const spoken = (entry: FeedEntry | undefined) => (
   entry?.type === 'message' && !isCompactionCommandMessage(entry.message) ? entry.message : undefined)
 
 const messageRow = (
-  entry: Extract<FeedEntry, { type: 'message' }>, { activeRun, answers, providers, words }: RowContext,
+  entry: Extract<FeedEntry, { type: 'message' }>, { activeRun, answers, paths, providers, words }: RowContext,
   previous: FeedEntry | undefined, next: FeedEntry | undefined,
 ): SessionRow => {
   const { say } = words
@@ -121,7 +128,8 @@ const messageRow = (
     const working = feedReplyIsInProgress(message, { unsettledRunId: activeRun, runlessWorkActive: false })
     // The footer says when the reply was finished, not when it began.
     return {
-      kind: 'assistant', ...base, at: message.updatedAt, text: message.text, done: answers.has(message.id) && !working,
+      kind: 'assistant', ...base, at: message.updatedAt, done: answers.has(message.id) && !working,
+      text: message.text, ...paths(message.text),
     }
   }
   if (isThreadMoveMessage(message)) {
@@ -138,7 +146,7 @@ const messageRow = (
     const title = message.linkedSender?.title?.trim()
       || say(attribution === 'agent' ? phrases.agent() : phrases.scheduledTask())
     return {
-      kind: 'agent', ...base, text, title, summary: firstLine(text), ...(thread ? { thread } : {}),
+      kind: 'agent', ...base, text, ...paths(text), title, summary: firstLine(text), ...(thread ? { thread } : {}),
       ...(attribution === 'automation' ? { scheduled: true } : {}),
     }
   }
@@ -152,7 +160,7 @@ const messageRow = (
   const files = message.attachments.map(({ name }) => name).filter(Boolean)
   const above = attribution === 't3code' ? say(phrases.sentByT3()) : guestName
   return {
-    kind: 'user', ...base, text, grouped: groupedWithNext,
+    kind: 'user', ...base, text, ...paths(text), grouped: groupedWithNext,
     ...(badge?.label ? { badge: badge.label } : {}), ...(badge?.problemLabel ? { problem: badge.problemLabel } : {}),
     ...(above ? { above } : {}), ...(note ? { note } : {}), ...(files.length ? { files } : {}),
   }
@@ -167,7 +175,8 @@ export const drawRows = (feed: readonly FeedEntry[], context: RowContext): Sessi
     const { id } = entry
     switch (entry.type) {
       case 'message': return [messageRow(entry, context, feed[index - 1], feed[index + 1])]
-      case 'sent-message': return [{ kind: 'assistant', id, text: entry.text, at: '', done: true }]
+      case 'sent-message': return [
+        { kind: 'assistant', id, text: entry.text, ...context.paths(entry.text), at: '', done: true }]
       case 'thinking': return [{ kind: 'thinking', id, label: say(phrases.thinking()) }]
       case 'viewed-images':
         return entry.images.map(({ path }) => ({

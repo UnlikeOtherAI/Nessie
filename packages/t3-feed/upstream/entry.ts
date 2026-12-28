@@ -16,6 +16,10 @@ export { resolveUserMessageIntentBadge } from 'apps/mobile/src/features/threads/
 export { resolveSubagentRowPresentation } from 'apps/mobile/src/features/threads/threadAgentsPresentation'
 export { subagentCardElapsed } from 'apps/mobile/src/features/threads/subagent-card-presentation'
 export { phrases } from './phrases'
+export { absoluteFilePathMatches, extractInlineCodeSpans, extractMarkdownLinkHrefs,
+  inlineCodeFileLinkRegexFor, isInlineCodeFileLink, safeDecodeURIComponent,
+} from '@t3tools/shared/markdownLinks'
+export { resolveMarkdownLinkPresentation } from 'apps/mobile/src/lib/markdownLinks'
 export { groupModelsBySubProvider } from '@t3tools/client-runtime/providerSubProviders'
 export { formatProviderUpdateRequiredNotice } from '@t3tools/client-runtime/providerUpdateRequiredModels'
 export { getProviderOptionCurrentLabel, getProviderOptionCurrentValue } from '@t3tools/shared/model'

@@ -44,7 +44,6 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import works.nessie.ui.NessieBarLeading
 import works.nessie.ui.NessieFeedback
-import works.nessie.ui.NessieIconName
 import works.nessie.ui.NessieMoreButton
 import works.nessie.ui.NessiePressable
 import works.nessie.ui.NessieSheet
@@ -107,16 +106,16 @@ private fun T3SessionBar(model: T3SessionModel, openDrawer: (String) -> Unit) {
         drawLine(edge, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx())
     }.heightIn(min = 56.dp).padding(start = 4.dp, end = 4.dp, bottom = 7.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        T3BarButton(if (team == null) NessieIconName.Back else NessieIconName.Menu,
-            team?.label ?: session.copy("Back"), 24, press = leading.onClick)
+        T3BarButton(if (team == null) T3Glyph.ArrowLeft else T3Glyph.Line3Horizontal,
+            team?.label ?: session.copy("Back"), 48, press = leading.onClick)
         Column(Modifier.weight(1f).padding(horizontal = 4.dp).semantics(mergeDescendants = true) { heading() }) {
             T3Text(model.title, size = T3Size.Title, weight = FontWeight.Bold, maxLines = 1)
             if (model.subtitle.isNotEmpty()) T3Text(model.subtitle, size = T3Size.Small, ink = T3Ink.Muted,
                 maxLines = 1)
         }
-        for ((kind, icon) in listOf("terminal" to NessieIconName.Terminal, "branches" to NessieIconName.Merge,
-            "workspace" to NessieIconName.Folder)) {
-            T3BarButton(icon, session.dev("t3Session.drawers.$kind"), enabled = model.currentRead) { openDrawer(kind) }
+        for ((kind, glyph) in listOf("terminal" to T3Glyph.Terminal,
+            "branches" to T3Glyph.PointTopleftDownCurvedtoPointBottomrightUp, "workspace" to T3Glyph.Folder)) {
+            T3BarButton(glyph, session.dev("t3Session.drawers.$kind"), enabled = model.currentRead) { openDrawer(kind) }
         }
         val more = pageBarItems() + root?.let { teamItems(it.copy, it.ask) }.orEmpty()
         if (model.row.optBoolean("canOrganize") && model.currentRead) {
@@ -129,11 +128,11 @@ private fun T3SessionBar(model: T3SessionModel, openDrawer: (String) -> Unit) {
 
 @Composable
 private fun T3BarButton(
-    icon: NessieIconName, label: String, size: Int = 20, enabled: Boolean = true, press: () -> Unit,
+    glyph: T3Glyph, label: String, width: Int = 40, enabled: Boolean = true, press: () -> Unit,
 ) {
-    NessiePressable(press, Modifier.size(if (size > 20) 48.dp else 40.dp, 48.dp).clip(CircleShape)
+    NessiePressable(press, Modifier.size(width.dp, 48.dp).clip(CircleShape)
         .alpha(if (enabled) 1f else 0.4f), NessieFeedback.Fade, enabled, label = label,
-        contentAlignment = Alignment.Center) { T3Icon(icon, size.dp, T3Ink.Foreground) }
+        contentAlignment = Alignment.Center) { T3Symbol(glyph, 24.dp, T3Ink.Foreground) }
 }
 
 @Composable

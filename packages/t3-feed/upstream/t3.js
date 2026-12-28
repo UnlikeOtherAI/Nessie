@@ -44,7 +44,7 @@ var placeholder = (value, values) => {
     return drawAll(node);
   }, drawAll = (nodes) => Array.isArray(nodes) ? nodes.map(draw).join("") : draw(nodes), top = words ?? english;
   return typeof top == "string" ? top : drawAll(top);
-}, pluralKey = (count, locale) => locale.startsWith("fr") ? count >= 0 && count < 2 ? "one" : "other" : locale.startsWith("cs") && Number.isInteger(count) && count >= 2 && count <= 4 ? "few" : count === 1 ? "one" : "other", shown = (value, locale) => typeof value == "number" ? new Intl.NumberFormat(locale).format(value) : String(value ?? ""), mSource = (message) => fill(message), plain = { make: (value) => value, makeUnsafe: (value) => value }, RunId = plain, ThreadId = plain;
+}, pluralKey = (count, locale) => locale.startsWith("fr") ? count >= 0 && count < 2 ? "one" : "other" : locale.startsWith("cs") && Number.isInteger(count) && count >= 2 && count <= 4 ? "few" : count === 1 ? "one" : "other", shown = (value, locale) => typeof value == "number" ? new Intl.NumberFormat(locale).format(value) : String(value ?? ""), mSource = (message) => fill(message), plain = { make: (value) => value, makeUnsafe: (value) => value }, RunId = plain, ThreadId = plain, EnvironmentId = plain;
 var SourceControlProviderKind = plain, ProviderDriverKind = plain, ScheduledTaskId = plain, defaultInstanceIdForDriver = (driver) => driver, formatIso = (value) => String(value), makeUnsafe = (value) => value, isLessThan = (left, right) => toEpochMillis(left) < toEpochMillis(right), decodeUnknownOption = () => () => ({ _tag: "None" }), isNone = (option) => option._tag === "None", toEpochMillis = (value) => Date.parse(String(value)), isObject = (value) => typeof value == "object" && value !== null && !Array.isArray(value), TOOL_ITEMS = [
   "command_execution",
   "file_change",
@@ -86,6 +86,7 @@ var String_unused = /* @__PURE__ */ unused("String");
 var Literals_unused = /* @__PURE__ */ unused("Literals");
 var Boolean_unused = /* @__PURE__ */ unused("Boolean");
 var Struct_unused = /* @__PURE__ */ unused("Struct");
+var getOrNull_unused = /* @__PURE__ */ unused("getOrNull");
 var Array_unused = /* @__PURE__ */ unused("Array");
 var Record_unused = /* @__PURE__ */ unused("Record");
 var withDecodingDefault_unused = /* @__PURE__ */ unused("withDecodingDefault");
@@ -163,6 +164,18 @@ function graphemeCutIndex(characters, end) {
 }
 
 // packages/shared/src/path.ts
+function isWindowsDrivePath(value) {
+  return /^[a-zA-Z]:([/\\]|$)/.test(value);
+}
+function isUncPath(value) {
+  return value.startsWith("\\\\");
+}
+function isNetworkPath(value) {
+  return /^[\\/]{2}/.test(value);
+}
+function isWindowsAbsolutePath(value) {
+  return isUncPath(value) || isWindowsDrivePath(value);
+}
 var LATIN_FOLDS = {
   Ŀ: "L",
   ŀ: "l",
@@ -200,6 +213,19 @@ function foldLatinLowercase(text2) {
 }
 function foldSearchText(text2) {
   return foldLatinLowercase(text2).replace(/ς/g, "σ");
+}
+var SLASH_PREFIXED_WINDOWS_DRIVE_PATTERN = /^\/[A-Za-z]:[\\/]/;
+function stripSlashPrefixedWindowsDrive(path) {
+  return SLASH_PREFIXED_WINDOWS_DRIVE_PATTERN.test(path) ? path.slice(1) : path;
+}
+function isPosixAbsolutePath(path) {
+  return path.startsWith("/") && !isNetworkPath(path) && !SLASH_PREFIXED_WINDOWS_DRIVE_PATTERN.test(path);
+}
+function fileBasename(path) {
+  let isPosix = isPosixAbsolutePath(path), trimmed = path.replace(isPosix ? /\/+$/ : /[/\\]+$/, "");
+  if (trimmed.length === 0) return path;
+  let separatorIndex = isPosix ? trimmed.lastIndexOf("/") : Math.max(trimmed.lastIndexOf("/"), trimmed.lastIndexOf("\\"));
+  return separatorIndex >= 0 ? trimmed.slice(separatorIndex + 1) : trimmed;
 }
 
 // packages/shared/src/git.ts
@@ -3268,6 +3294,45 @@ function subagentCardPreview(input) {
   return preview === null || CHILD_TASK_ENDED.test(preview) ? null : preview;
 }
 
+// packages/shared/src/image.ts
+var IMAGE_MIME_TYPE_BY_EXTENSION = /* @__PURE__ */ new Map([
+  ["gif", "image/gif"],
+  ["jfif", "image/jpeg"],
+  ["jpeg", "image/jpeg"],
+  ["jpg", "image/jpeg"],
+  ["png", "image/png"],
+  ["webp", "image/webp"]
+]), SUPPORTED_IMAGE_MIME_TYPES = new Set(IMAGE_MIME_TYPE_BY_EXTENSION.values()), GENERIC_MIME_TYPES = /* @__PURE__ */ new Set([
+  "application/octet-stream",
+  "binary/octet-stream",
+  "application/unknown",
+  // macOS and Windows label TypeScript `.ts` files as MPEG transport streams, which browsers can't play.
+  "video/mp2t",
+  "video/vnd.dlna.mpeg-tts"
+]);
+
+// packages/shared/src/video.ts
+var VIDEO_MIME_TYPE_BY_EXTENSION = /* @__PURE__ */ new Map([
+  ["avi", "video/x-msvideo"],
+  ["m2t", "video/mp2t"],
+  ["m2ts", "video/mp2t"],
+  ["m4v", "video/mp4"],
+  ["mkv", "video/x-matroska"],
+  ["mov", "video/quicktime"],
+  ["mp4", "video/mp4"],
+  ["ogv", "video/ogg"],
+  ["webm", "video/webm"]
+]), VIDEO_FILE_EXTENSIONS = Object.freeze([...VIDEO_MIME_TYPE_BY_EXTENSION.keys()]), isAsxPlaylistName = (name) => /\.(?:asx|wax|wvx|wmx)$/i.test(name), isGoModuleFile = (name, mime) => (mime === "video/mpeg" || mime === "audio/x-mod") && /(?:^|[\\/])go\.mod$/i.test(name);
+function videoMimeType(attachment) {
+  if (isAsxPlaylistName(attachment.name)) return null;
+  let mimeType = attachment.mimeType.split(";", 1)[0]?.trim().toLowerCase() ?? "";
+  if (isGoModuleFile(attachment.name, mimeType)) return null;
+  if (mimeType.startsWith("video/") && !GENERIC_MIME_TYPES.has(mimeType)) return mimeType;
+  if (mimeType !== "" && !GENERIC_MIME_TYPES.has(mimeType)) return null;
+  let dotIndex = attachment.name.lastIndexOf(".");
+  return dotIndex < 0 ? null : VIDEO_MIME_TYPE_BY_EXTENSION.get(attachment.name.slice(dotIndex + 1).toLowerCase()) ?? null;
+}
+
 // packages/shared/src/mediaPreview.ts
 var WORKSPACE_IMAGE_PREVIEW_EXTENSIONS = [
   ".apng",
@@ -3550,6 +3615,799 @@ function extractToolActivityPresentation(payloadValue) {
     ...viewedImagePath ? { viewedImagePath } : {}
   };
 }
+
+// packages/shared/src/connectAuth.ts
+var DEFAULT_HOSTED_APP_URL = "https://app.t3.codes";
+
+// packages/shared/src/fileLinks.ts
+var POSITION_SUFFIX_CAPTURE_PATTERN = /:(\d+)(?::(\d+)|-(\d+))?$/, POSITION_HASH_PATTERN = /^#L(\d+)(?:C(\d+))?(?:-L?(\d+)(?:C\d+)?)?$/i;
+function parseFileUrlHref(href, localHostname) {
+  if (!href.trim().toLowerCase().startsWith("file:")) return null;
+  try {
+    let parsed = new URL(href);
+    if (parsed.protocol.toLowerCase() !== "file:") return null;
+    let host = parsed.hostname.toLowerCase(), localHost = "";
+    if (host && localHostname)
+      try {
+        localHost = new URL(`file://${encodeURIComponent(localHostname)}/`).hostname;
+      } catch {
+      }
+    let uncHostname = host === "localhost" || host === localHost ? "" : parsed.hostname, path = uncHostname ? `\\\\${uncHostname}${parsed.pathname.replaceAll("/", "\\")}` : parsed.pathname;
+    return path.length === 0 ? null : { path: stripSlashPrefixedWindowsDrive(quoteStrayPercents(path)), hash: parsed.hash };
+  } catch {
+    return null;
+  }
+}
+function quoteStrayPercents(path) {
+  let quoted = path.replace(/%(?![0-9A-Fa-f]{2})/g, "%25");
+  try {
+    return decodeURIComponent(quoted), quoted;
+  } catch {
+    return path;
+  }
+}
+function splitFilePathPosition(path, hash = "") {
+  let suffixMatch = path.match(POSITION_SUFFIX_CAPTURE_PATTERN), match = suffixMatch ?? hash.match(POSITION_HASH_PATTERN);
+  if (!match?.[1]) return { path };
+  let line = Number.parseInt(match[1], 10), column = match[2] === void 0 ? void 0 : Number.parseInt(match[2], 10), endLine = match[3] === void 0 ? void 0 : Number.parseInt(match[3], 10);
+  return {
+    path: suffixMatch ? path.slice(0, -suffixMatch[0].length) : path,
+    ...line > 0 ? { line } : {},
+    ...column !== void 0 && column > 0 ? { column } : {},
+    ...line > 0 && endLine !== void 0 && endLine > line ? { endLine } : {}
+  };
+}
+function fileLinkPathKey(path) {
+  return isPosixAbsolutePath(path) ? path : path.replaceAll("\\", "/");
+}
+function fileLinkLabel(file, parentSuffixByPath) {
+  let suffix = parentSuffixByPath.get(fileLinkPathKey(file.path));
+  return [
+    fileBasename(file.path),
+    suffix,
+    file.line ? `L${file.line}${file.endLine ? `–${file.endLine}` : file.column ? `:C${file.column}` : ""}` : void 0
+  ].filter(Boolean).join(" · ").normalize("NFC");
+}
+
+// packages/shared/src/markdownLinks.ts
+var RELATIVE_PATH_PREFIX_PATTERN = /^(~\/|\.{1,2}\/)/, ESCAPED_CURRENCY_PATTERN = /^~?\\\$\d/, ROOT_ONLY_PATH_PATTERN = /^(?:~\/|\.{1,2}\/|\/|[A-Za-z]:[\\/]|\\\\)$/, PARAM_MATCHER_ATOM = String.raw`(?:\[[\p{L}\p{M}\p{N}._-]+=[\p{L}\p{N}_]+\]|(?<!\$)\{-?\$[\p{L}\p{M}\p{N}_]*\})`, RELATIVE_PATH_NAME = String.raw`(?:[\p{L}\p{M}\p{N}._$+@()[\]&',!#%?-]|${PARAM_MATCHER_ATOM})+(?: +(?:[\p{L}\p{M}\p{N}._$+@()[\]&',!#%?-]|${PARAM_MATCHER_ATOM})+)*`, RELATIVE_FILE_PATH_PATTERN = new RegExp(
+  String.raw`^(?:${RELATIVE_PATH_NAME}\/)+(?:${RELATIVE_PATH_NAME}(?::\d+(?::\d+|-\d+)?)?)?$`,
+  "u"
+), DOTFILE_NAME = String.raw`\.[\p{L}\p{N}][\p{L}\p{M}\p{N}_-]*`, DOTFILE_NAME_PATTERN = new RegExp(`^${DOTFILE_NAME}$`, "u"), RELATIVE_FILE_NAME_WORD = String.raw`(?:[\p{L}\p{M}\p{N}._$+()[\]&',!#%?-]|${PARAM_MATCHER_ATOM})+`, RELATIVE_FILE_NAME_PATTERN = new RegExp(
+  String.raw`^${RELATIVE_FILE_NAME_WORD}(?: +${RELATIVE_FILE_NAME_WORD})*\.[\p{L}\p{M}\p{N}_-]+(?::\d+(?::\d+|-\d+)?)?$`,
+  "u"
+), EXTERNAL_SCHEME_PATTERN = /^([A-Za-z][A-Za-z0-9+.-]*):(.*)$/, POSITION_SUFFIX_PATTERN = /:\d+(?::\d+|-\d+)?$/, HASH_POSITION_PATTERN = /#L\d+(?:C\d+)?(?:-L?\d+(?:C\d+)?)?$/i, INLINE_CODE_POSITION_PATTERN = /(?::\d+(?::\d+|-\d+)?|#L\d+(?:C\d+)?(?:-L?\d+(?:C\d+)?)?)$/i, POSITION_ONLY_PATTERN = /^\d+(?::\d+|-\d+)?$/, INLINE_CODE_WHITESPACE_PATTERN = /\s/, SPACED_ABSOLUTE_PATH_ROOT_PATTERN = /^(?:\/|~\/|[A-Za-z]:[\\/]|\\\\)/, SPACED_PATH_BODY_PATTERN = /^(?:[\p{L}\p{M}\p{N}._$+@()[\]-]+(?: +(?!-+\p{L})[\p{L}\p{M}\p{N}._$+@()[\]-]+)*(?:[\\/]|$))+$/u;
+function isSpacedAbsoluteFilePath(text2) {
+  let root = SPACED_ABSOLUTE_PATH_ROOT_PATTERN.exec(text2)?.[0];
+  if (root === void 0) return !1;
+  let body = text2.slice(root.length).replace(INLINE_CODE_POSITION_PATTERN, "");
+  if (!SPACED_PATH_BODY_PATTERN.test(body)) return !1;
+  let firstSpace = body.indexOf(" "), foldersBeforeSpace = body.slice(0, firstSpace).split(PATH_SEPARATOR_PATTERN).slice(0, -1);
+  if (foldersBeforeSpace.some((folder) => folder === "bin" || folder === "sbin")) return !1;
+  let spaceInFolder = PATH_SEPARATOR_PATTERN.test(body.slice(firstSpace));
+  if (root === "\\\\" && foldersBeforeSpace.length < (spaceInFolder ? 1 : 2) || !spaceInFolder && root === "/" && !/^(?:Users|home)[\\/]/.test(body)) return !1;
+  if (PATH_SEPARATOR_PATTERN.test(body.at(-1) ?? "")) return !0;
+  let basename = body.split(PATH_SEPARATOR_PATTERN).at(-1) ?? "";
+  return hasExtensionOrIsDotfile(basename) || EXTENSIONLESS_FILE_NAMES.has(basename);
+}
+var PATH_SEPARATOR_PATTERN = /[\\/]/, ELIDED_PATH_SEGMENT_PATTERN = /(?:^|[\\/])(?:\.{3,}|…)(?:[\\/]|$)/, FILE_EXTENSION_PATTERN = /\.[A-Za-z0-9_-]+$/;
+function hasExtensionOrIsDotfile(basename) {
+  return FILE_EXTENSION_PATTERN.test(basename) || DOTFILE_NAME_PATTERN.test(basename);
+}
+var ANY_FILE_EXTENSION_PATTERN = /\.[^./\\]+$/, VERSION_SUFFIX_PATTERN_SOURCE = String.raw`\d\.\d[^.\\/]*`, VERSION_SUFFIX_PATTERN = new RegExp(`${VERSION_SUFFIX_PATTERN_SOURCE}$`), NUMERIC_DOTTED_PATTERN = /^\d+(?:\.\d+)+$/, POSIX_FILE_ROOT_PREFIXES = [
+  "/Users/",
+  "/home/",
+  "/tmp/",
+  "/var/",
+  "/etc/",
+  "/opt/",
+  "/mnt/",
+  "/Volumes/",
+  "/private/",
+  "/root/",
+  "/usr/",
+  "/bin/",
+  "/sbin/",
+  "/lib/",
+  "/lib64/",
+  "/srv/",
+  "/dev/",
+  "/proc/",
+  "/sys/",
+  "/run/",
+  "/boot/",
+  "/media/",
+  "/workspace/",
+  "/workspaces/"
+], EXTENSIONLESS_FILE_NAMES = /* @__PURE__ */ new Set([
+  "Makefile",
+  "makefile",
+  "GNUmakefile",
+  "Dockerfile",
+  "Containerfile",
+  "Justfile",
+  "justfile",
+  "Rakefile",
+  "Gemfile",
+  "Procfile",
+  "Brewfile",
+  "Caddyfile",
+  "Vagrantfile",
+  "Jenkinsfile",
+  "Podfile",
+  "Fastfile",
+  "Appfile",
+  "Pipfile",
+  "Tiltfile",
+  "Earthfile",
+  "Snakefile",
+  "Dangerfile",
+  "Guardfile",
+  "Capfile",
+  "Cartfile",
+  "Berksfile",
+  "BUILD",
+  "WORKSPACE",
+  "LICENSE",
+  "LICENCE",
+  "COPYING",
+  "NOTICE",
+  "AUTHORS",
+  "CONTRIBUTORS",
+  "CHANGELOG",
+  "README",
+  "CODEOWNERS"
+]), EXTENSIONLESS_FILE_NAME_PATTERN = [...EXTENSIONLESS_FILE_NAMES].map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"), INLINE_FILE_POSITION_PATTERN = String.raw`(?::\d+(?::\d+|-\d+)?|#[Ll]\d+(?:[Cc]\d+)?(?:-[Ll]?\d+(?:[Cc]\d+)?)?)`, INLINE_CODE_SEGMENT_ATOM = String.raw`(?:[\p{L}\p{M}\p{N}._$+@()\[\]-]|${PARAM_MATCHER_ATOM})`, GENERIC_HOSTNAME_TLDS = /* @__PURE__ */ new Set([
+  "com",
+  "net",
+  "org",
+  "io",
+  "dev",
+  "app",
+  "ai",
+  "co",
+  "edu",
+  "gov",
+  "mil",
+  "info",
+  "biz",
+  "xyz",
+  "me",
+  "tv",
+  "gg",
+  "chat",
+  "cloud",
+  "site",
+  "online",
+  "tech",
+  "store",
+  "link"
+]), INLINE_CODE_HOST_WITH_POSITION = String.raw`(?!\d+(?:\.\d+)+[:#]|[^.\s:#][^\s:#]*\.(?:${[
+  ...GENERIC_HOSTNAME_TLDS
+].map((tld) => [...tld].map((char) => `[${char}${char.toUpperCase()}]`).join("")).join("|")})[:#])`, inlineCodeFileLinkRegex = (drives) => new RegExp(
+  String.raw`^(?!\S*:\/\/|\$[A-Z_][A-Z0-9_]*[\\/])(?:(?:\.{1,2}[\\/]|~(?:\/|\\(?!\$\d))|\/(?:Users|home|tmp|var|etc|opt|mnt|Volumes|private|root|usr|bin|sbin|lib|lib64|srv|dev|proc|sys|run|boot|media|workspace|workspaces)\/${drives})[^\s\x60#?*]+(?:#[Ll]\d+(?:[Cc]\d+)?(?:-[Ll]?\d+(?:[Cc]\d+)?)?)?|(?!\S*${VERSION_SUFFIX_PATTERN_SOURCE}$)(?:(?:${INLINE_CODE_SEGMENT_ATOM}+[\\/])+(?:${INLINE_CODE_SEGMENT_ATOM}+\.[A-Za-z0-9_-]+|${DOTFILE_NAME}|${EXTENSIONLESS_FILE_NAME_PATTERN})${INLINE_FILE_POSITION_PATTERN}?|${INLINE_CODE_HOST_WITH_POSITION}(?:(?:[\p{L}\p{M}\p{N}._$+()\[\]-]|${PARAM_MATCHER_ATOM})+\.[A-Za-z0-9_-]+|${DOTFILE_NAME}|${EXTENSIONLESS_FILE_NAME_PATTERN})${INLINE_FILE_POSITION_PATTERN}))$`,
+  "u"
+), INLINE_CODE_FILE_LINK_REGEX = inlineCodeFileLinkRegex(String.raw`|[A-Za-z]:[\\/]`), INLINE_CODE_FILE_LINK_WITHOUT_DRIVES_REGEX = inlineCodeFileLinkRegex("");
+function inlineCodeFileLinkRegexFor(windowsDrivePaths) {
+  return windowsDrivePaths === !1 ? INLINE_CODE_FILE_LINK_WITHOUT_DRIVES_REGEX : INLINE_CODE_FILE_LINK_REGEX;
+}
+function isInlineCodeFileLink(code, fileLink) {
+  return fileLink.test(code) ? !0 : !/\s/.test(code) || inlineCodeFilePathCandidate(code) === null ? !1 : fileLink !== INLINE_CODE_FILE_LINK_WITHOUT_DRIVES_REGEX || !isWindowsDrivePath(code);
+}
+var SINGLE_LABEL_HOSTNAMES = /* @__PURE__ */ new Set(["localhost"]), COUNTRY_HOSTNAME_TLDS = /* @__PURE__ */ new Set([
+  "uk",
+  "de",
+  "fr",
+  "nl",
+  "se",
+  "no",
+  "fi",
+  "dk",
+  "pl",
+  "ch",
+  "at",
+  "be",
+  "es",
+  "it",
+  "pt",
+  "eu",
+  "us",
+  "ca",
+  "au",
+  "nz",
+  "jp",
+  "kr",
+  "cn",
+  "br",
+  "ru",
+  "mx",
+  "ie",
+  "cz",
+  "tr",
+  "sg",
+  "hk",
+  // C++ sources end in `.cc`, so `allocator.cc:217` names a file, not a host and port.
+  "cc"
+]);
+function looksLikeHostname(segment, hasPosition) {
+  if (segment.startsWith(".")) return !1;
+  let lowered = segment.toLowerCase();
+  if (SINGLE_LABEL_HOSTNAMES.has(lowered) || NUMERIC_DOTTED_PATTERN.test(segment)) return !0;
+  let labels = lowered.split("."), lastLabel = labels.at(-1);
+  return labels.length < 2 || lastLabel === void 0 ? !1 : GENERIC_HOSTNAME_TLDS.has(lastLabel) ? !0 : !hasPosition && COUNTRY_HOSTNAME_TLDS.has(lastLabel);
+}
+function inlineCodeFilePathCandidate(codeText) {
+  let trimmed = codeText.trim();
+  if (trimmed.length === 0 || trimmed.includes("`") || /[<>]/.test(trimmed) || INLINE_CODE_WHITESPACE_PATTERN.test(trimmed) && !isSpacedAbsoluteFilePath(trimmed) || ESCAPED_CURRENCY_PATTERN.test(trimmed)) return null;
+  let candidate = isWindowsAbsolutePath(trimmed) ? trimmed : trimmed.replaceAll("\\", "/"), hasPosition = INLINE_CODE_POSITION_PATTERN.exec(candidate)?.[0] !== void 0, withoutPosition = candidate.replace(INLINE_CODE_POSITION_PATTERN, "");
+  if (/[#?*]/.test(withoutPosition) || /^\$[A-Z_][A-Z0-9_]*\//.test(candidate) || !hasPosition && !PATH_SEPARATOR_PATTERN.test(candidate) || ELIDED_PATH_SEGMENT_PATTERN.test(withoutPosition) || ROOT_ONLY_PATH_PATTERN.test(withoutPosition)) return null;
+  if (!(RELATIVE_PATH_PREFIX_PATTERN.test(candidate) || candidate.startsWith("/") || isWindowsAbsolutePath(candidate))) {
+    if (withoutPosition.endsWith("/")) return null;
+    let decodedPath = safeDecodeURIComponent(
+      splitMarkdownLinkSearchAndHash(withoutPosition).path
+    );
+    if (/[&',!#%?]/.test(decodedPath)) return null;
+    let firstSegment = withoutPosition.split("/", 1)[0] ?? withoutPosition;
+    if (looksLikeHostname(firstSegment, hasPosition)) return null;
+    let path = withoutPosition.replace(/[/\\]+$/, ""), basename = path.slice(nameStart(path, !0));
+    if (VERSION_SUFFIX_PATTERN.test(basename)) return null;
+    if (!hasExtensionOrIsDotfile(basename)) {
+      if (!hasPosition) return EXTENSIONLESS_FILE_NAMES.has(basename) ? candidate : null;
+      if (withoutPosition.includes("/") && !ANY_FILE_EXTENSION_PATTERN.test(basename) && !EXTENSIONLESS_FILE_NAMES.has(basename))
+        return null;
+    }
+  }
+  return candidate;
+}
+function safeDecodeURIComponent(value) {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+function trimAscii(value) {
+  let end = value.length;
+  for (; /[ \t\r\n]/.test(value[end - 1] ?? ""); ) end--;
+  return value.slice(0, end).replace(/^[ \t\r\n]+/, "");
+}
+function normalizeMarkdownLinkDestination(value) {
+  let trimmed = trimAscii(value);
+  return trimmed.startsWith("<") && trimmed.endsWith(">") ? trimmed.slice(1, -1) : trimmed;
+}
+function splitMarkdownLinkSearchAndHash(value) {
+  let hashIndex = value.indexOf("#"), pathWithSearch = hashIndex >= 0 ? value.slice(0, hashIndex) : value, hash = hashIndex >= 0 ? value.slice(hashIndex) : "", queryIndex = pathWithSearch.indexOf("?");
+  return {
+    path: queryIndex >= 0 ? pathWithSearch.slice(0, queryIndex) : pathWithSearch,
+    hash
+  };
+}
+function looksLikePosixFilesystemPath(path, hasLinePosition = !1) {
+  if (!path.startsWith("/")) return !1;
+  if (POSIX_FILE_ROOT_PREFIXES.some((prefix) => path.startsWith(prefix)) || POSITION_SUFFIX_PATTERN.test(path)) return !0;
+  let basename = path.slice(path.lastIndexOf("/") + 1);
+  return hasLinePosition && basename.length > 0 ? !0 : EXTENSIONLESS_FILE_NAMES.has(basename) || hasExtensionOrIsDotfile(basename.trimEnd());
+}
+function looksLikeFilePath(path, authoredPath, hasLinePosition = !1) {
+  return isWindowsAbsolutePath(path) || RELATIVE_PATH_PREFIX_PATTERN.test(path) ? !0 : path.startsWith("/") ? looksLikePosixFilesystemPath(authoredPath, hasLinePosition) : EXTENSIONLESS_FILE_NAMES.has(path) || DOTFILE_NAME_PATTERN.test(path) ? !0 : RELATIVE_FILE_PATH_PATTERN.test(authoredPath) || RELATIVE_FILE_NAME_PATTERN.test(path);
+}
+function hasExternalScheme(path) {
+  if (isWindowsAbsolutePath(path)) return !1;
+  let match = path.match(EXTERNAL_SCHEME_PATTERN);
+  if (!match) return !1;
+  let rest = match[2] ?? "";
+  return rest.startsWith("//") ? !0 : !POSITION_ONLY_PATTERN.test(rest);
+}
+function parseMarkdownSandboxFileLink(href) {
+  let prefix = /^sandbox:/i.exec(href);
+  if (!prefix) return null;
+  let source2 = splitMarkdownLinkSearchAndHash(href.slice(prefix[0].length)), path = safeDecodeURIComponent(source2.path);
+  if (!/^(?:\/|[A-Za-z]:[\\/])/.test(path) || path.length < 2 || isNetworkPath(path) || path.includes("\0") || /[\t\r\n]/.test(path))
+    return null;
+  let position = splitFilePathPosition(
+    stripSlashPrefixedWindowsDrive(path),
+    safeDecodeURIComponent(source2.hash)
+  );
+  return ELIDED_PATH_SEGMENT_PATTERN.test(position.path) ? null : position;
+}
+var STRAY_INVISIBLE_ABSOLUTE_PATH_PREFIX = /^[\u200B-\u200D\u2060\uFEFF]+(?=\/(?![\\/])|[A-Za-z]:[\\/])/;
+function parseMarkdownFileLink(href) {
+  let normalized = normalizeMarkdownLinkDestination(href);
+  if (normalized.length === 0 || normalized.startsWith("#") || normalized.startsWith("//"))
+    return null;
+  let sandboxFile = parseMarkdownSandboxFileLink(normalized);
+  if (sandboxFile) return sandboxFile;
+  let fileUrl = normalized.toLowerCase().startsWith("file:") ? parseFileUrlHref(normalized) : null, source2 = fileUrl ?? splitMarkdownLinkSearchAndHash(normalized), path = stripSlashPrefixedWindowsDrive(
+    safeDecodeURIComponent(trimAscii(source2.path)).replace(
+      STRAY_INVISIBLE_ABSOLUTE_PATH_PREFIX,
+      ""
+    )
+  ), hash = safeDecodeURIComponent(trimAscii(source2.hash));
+  if (path.length === 0 || hasExternalScheme(path)) return null;
+  let position = parseFilePathLink(path, hash, fileUrl !== null);
+  return position || /^[\\/]/.test(path) || isWindowsAbsolutePath(path) ? position : ESCAPED_CURRENCY_PATTERN.test(path) ? null : path.includes("\\") ? parseFilePathLink(path.replaceAll("\\", "/"), hash) : null;
+}
+function parseFilePathLink(path, hash, isFileUrl = !1) {
+  let position = splitFilePathPosition(path, hash);
+  return !ELIDED_PATH_SEGMENT_PATTERN.test(position.path) && (isFileUrl || looksLikeFilePath(position.path, path, position.line !== void 0)) ? position : null;
+}
+var BACKTICK_RUN_PATTERN = /`+/g;
+function collectLineCodeSpans(line, spans) {
+  let runs = line.includes("`") ? [...line.matchAll(BACKTICK_RUN_PATTERN)] : [];
+  if (runs.length < 2) return;
+  let runsByLength = /* @__PURE__ */ new Map();
+  for (let [i, run] of runs.entries()) {
+    let indexes = runsByLength.get(run[0].length);
+    indexes ? indexes.push(i) : runsByLength.set(run[0].length, [i]);
+  }
+  let cursorByLength = /* @__PURE__ */ new Map(), textStart = 0;
+  for (let i = 0; i < runs.length; i += 1) {
+    let run = runs[i], backslashes = 0;
+    for (; run.index - backslashes > textStart && line[run.index - backslashes - 1] === "\\"; )
+      backslashes += 1;
+    let length = run[0].length - backslashes % 2, candidates = runsByLength.get(length) ?? [], cursor = cursorByLength.get(length) ?? 0;
+    for (; cursor < candidates.length && candidates[cursor] <= i; ) cursor += 1;
+    cursorByLength.set(length, cursor);
+    let close = candidates[cursor];
+    if (length === 0 || close === void 0) continue;
+    let span = line.slice(run.index + run[0].length, runs[close].index).trim();
+    span && spans.push(span), i = close, textStart = runs[close].index + runs[close][0].length;
+  }
+}
+var FENCE_OPENER_PATTERN = /^(`{3,}(?![^`]*`)|~{3,})/, FENCE_CLOSER_PATTERN = /^(`{3,}|~{3,}) *$/, LIST_MARKER_PATTERN = /^(?:[-+*]|(\d{1,9})[.)])( +|$)/, THEMATIC_BREAK_PATTERN = /^([-*_]) *(?:\1 *){2,}$/, ATX_HEADING_PATTERN = /^#{1,6}(?: |$)/, SETEXT_UNDERLINE_PATTERN = /^(?:=+|-+) *$/, PARAGRAPH_INTERRUPTION_PATTERN = /^(?:>|`{3,}(?![^`]*`)|~{3,}|(?:[-+*]|\d{1,9}[.)])(?: |$)|#{1,6}(?: |$)|([-*_]) *(?:\1 *){2,}$)/, FOOTNOTE_DEFINITION_PATTERN = /^\[\^(?:\\[\\[\]]|\\(?![\\[\]])|[^ \t\r\n\\[\]]){1,999}\]: */, TABLE_DELIMITER_PATTERN = /^\|? *:?-+:? *(?:\| *:?-+:? *)*\|? *$/, BLOCKQUOTE = 0, RECOVERED_LIST_CODE = -4;
+function tableColumnCount(row) {
+  let trimmed = row.trimEnd(), columns = 1;
+  for (let match of trimmed.matchAll(/\\[\\|]|\|/g))
+    match[0] === "|" && match.index > 0 && match.index < trimmed.length - 1 && (columns += 1);
+  return columns;
+}
+function isTableDelimiter(header, line) {
+  let first = line[0];
+  return first !== "|" && first !== ":" && first !== "-" && first !== " " ? !1 : header.trimEnd() !== "|" && (line.includes("|") || line.includes(":")) && TABLE_DELIMITER_PATTERN.test(line) && tableColumnCount(line) === tableColumnCount(header);
+}
+function expandMarkdownLine(line) {
+  let source2 = line.endsWith("\r") ? line.slice(0, -1) : line;
+  if (!source2.includes("	")) return source2;
+  let column = 0;
+  return source2.replace(/\t|[^\t]+/g, (part2) => {
+    let expanded = part2 === "	" ? " ".repeat(4 - column % 4) : part2;
+    return column += expanded.length, expanded;
+  });
+}
+function markdownIndent(source2, position) {
+  let indent = 0;
+  for (; source2[position + indent] === " "; ) indent += 1;
+  return indent;
+}
+function blockquoteContentStart(source2, marker) {
+  return marker + (source2[marker + 1] === " " ? 2 : 1);
+}
+function matchMarkdownContainers(source2, containers, blankEndsItemAt = -1) {
+  let position = 0, matched = 0;
+  for (let container of containers) {
+    let indent = markdownIndent(source2, position), first = source2[position + indent];
+    if (container === BLOCKQUOTE) {
+      if (indent > 3 || first !== ">") break;
+      position = blockquoteContentStart(source2, position + indent);
+    } else if (first === void 0) {
+      if (matched === blankEndsItemAt) break;
+    } else if (indent >= Math.abs(container))
+      position += Math.abs(container);
+    else
+      break;
+    matched += 1;
+  }
+  return { position, matched };
+}
+function recoveredListStartsWithParagraph(lines, index, header, containers) {
+  for (let next = index + 1; next < lines.length; next += 1) {
+    let source2 = expandMarkdownLine(lines[next]), { position, matched } = matchMarkdownContainers(source2, containers);
+    if (matched < containers.length) break;
+    let indent = markdownIndent(source2, position), content = source2.slice(position + indent);
+    if (!content || indent < 4) break;
+    if (!(indent >= 8)) {
+      if (SETEXT_UNDERLINE_PATTERN.test(content)) return !1;
+      if (PARAGRAPH_INTERRUPTION_PATTERN.test(content) || FOOTNOTE_DEFINITION_PATTERN.test(content))
+        break;
+      if (next === index + 1 && isTableDelimiter(`x ${header}`, content)) return !1;
+    }
+  }
+  return !0;
+}
+function normalizeLoneCarriageReturns(text2) {
+  return text2.includes("\r") ? text2.replace(/\r(?!\n)/g, `
+`) : text2;
+}
+function extractInlineCodeSpans(text2) {
+  if (!text2.includes("`")) return [];
+  let markdown = normalizeLoneCarriageReturns(text2), links = [];
+  markdown.includes("](") && visitLinkTails(markdown, (_href, _from, end, start) => {
+    for (; (links.at(-1)?.[0] ?? -1) >= start; ) links.pop();
+    links.push([start, end]);
+  });
+  let masked = "", copied = 0;
+  for (let [start, end] of links)
+    masked += markdown.slice(copied, start) + markdown.slice(start, end).replaceAll("`", " "), copied = end;
+  let spans = [], inlineMarkdown = copied > 0 ? masked + markdown.slice(copied) : void 0;
+  return visitMarkdownLines(markdown, (line, start, code) => {
+    code || collectLineCodeSpans(inlineMarkdown?.slice(start, start + line.length) ?? line, spans);
+  }), spans;
+}
+function visitMarkdownLines(text2, visit, blankHtmlComments = !1) {
+  let containers = [], fence = null, comment = !1, paragraph = !1, indentedCode = !1, table, emptyItemDepth = 0, lineStart = 0, notRuleMarker = "", notRuleUntil = 0, isRule = (source2, at, content) => {
+    let marker = content[0];
+    if (marker === notRuleMarker && at < notRuleUntil) return !1;
+    if (THEMATIC_BREAK_PATTERN.test(content)) return !0;
+    let until = at;
+    for (; source2[until] === marker || source2[until] === " "; ) until += 1;
+    return notRuleMarker = marker, notRuleUntil = until < source2.length ? until : 1 / 0, !1;
+  }, visitComment = (line, start, from) => {
+    let end = line.indexOf("-->", from);
+    comment = end < 0, visit(comment ? line : line.slice(0, end + 3), start, !0, "start"), paragraph = !1;
+  }, lines = text2.split(`
+`);
+  for (let [index, line] of lines.entries()) {
+    let previousTable = table;
+    table = void 0;
+    let start = lineStart;
+    lineStart += line.length + 1;
+    let source2 = expandMarkdownLine(line), containerCount = containers.length, prefix = matchMarkdownContainers(source2, containers, emptyItemDepth - 1), { matched } = prefix, { position } = prefix;
+    emptyItemDepth = 0;
+    let indent = 0, content = "", readIndent = () => {
+      indent = markdownIndent(source2, position), content = source2.slice(position + indent);
+    };
+    if (readIndent(), notRuleUntil = 0, comment) {
+      if (matched === containers.length) {
+        visitComment(line, start, 0);
+        continue;
+      }
+      comment = !1;
+    }
+    if (fence) {
+      if (matched === containers.length) {
+        if (content === "") continue;
+        if (!fence.indented || indent >= 4) {
+          if (visit(line, start, !0), (fence.indented || indent <= 3) && content[0] === fence.marker[0]) {
+            let closer = FENCE_CLOSER_PATTERN.exec(content)?.[1];
+            closer && closer.length >= fence.marker.length && (fence = null, paragraph = !1);
+          }
+          continue;
+        }
+      }
+      fence = null, paragraph = !1;
+    }
+    if (matched < containers.length) {
+      if (paragraph && content !== "" && !(blankHtmlComments && indent <= 3 && content.startsWith("<!--")) && containers.lastIndexOf(RECOVERED_LIST_CODE) < matched && (indent >= 4 || !PARAGRAPH_INTERRUPTION_PATTERN.test(content) && !FOOTNOTE_DEFINITION_PATTERN.test(content))) {
+        visit(line, start, !1, void 0, index);
+        continue;
+      }
+      containers.length = matched, paragraph = !1, indentedCode = !1;
+    }
+    let interrupts = paragraph || indentedCode, closedContainer = matched < containerCount;
+    for (; ; ) {
+      if (content === "") {
+        paragraph = !1;
+        break;
+      }
+      let first = content[0], opener = first === "`" || first === "~" ? FENCE_OPENER_PATTERN.exec(content)?.[1] : void 0;
+      if (indent >= 4) {
+        !paragraph && !closedContainer && (indentedCode = !0), opener && !paragraph ? (fence = { marker: opener, indented: !0 }, visit(line, start, !0)) : visit(line, start, !paragraph);
+        break;
+      }
+      if (indentedCode = !1, opener) {
+        fence = { marker: opener, indented: !1 }, visit(line, start, !0);
+        break;
+      }
+      if (blankHtmlComments && content.startsWith("<!--")) {
+        visitComment(line, start, line.indexOf("<!--") + 2);
+        break;
+      }
+      if (content[0] === ">") {
+        containers.push(BLOCKQUOTE), position = blockquoteContentStart(source2, position + indent), paragraph = !1, readIndent();
+        continue;
+      }
+      if ((first === "-" || first === "*" || first === "_") && isRule(source2, position + indent, content)) {
+        visit(line, start, !0), paragraph = !1;
+        break;
+      }
+      let footnote = content.startsWith("[^") ? FOOTNOTE_DEFINITION_PATTERN.exec(content) : null;
+      if (footnote) {
+        containers.push(4), position += indent + footnote[0].length, paragraph = !1, readIndent();
+        continue;
+      }
+      let item = first === "-" || first === "+" || first === "*" || first !== void 0 && first >= "0" && first <= "9" ? LIST_MARKER_PATTERN.exec(content) : null, emptyItem = item?.[0].length === content.length;
+      if (item && !(interrupts && (emptyItem || item[1] !== void 0 && Number(item[1]) !== 1))) {
+        let padding = item[2].length, width = item[0].length - padding + (emptyItem || padding > 4 ? 1 : padding);
+        if (containers.push(indent + width), emptyItem && (emptyItemDepth = containers.length), position += indent + width, paragraph = !1, readIndent(), !emptyItem && padding > 5 && recoveredListStartsWithParagraph(lines, index, content, containers)) {
+          containers.push(RECOVERED_LIST_CODE), visit(line, start, !1, "start"), paragraph = !0;
+          break;
+        }
+        continue;
+      }
+      let heading = first === "#" && ATX_HEADING_PATTERN.test(content) || paragraph && (first === "=" || first === "-") && SETEXT_UNDERLINE_PATTERN.test(content);
+      visit(
+        line,
+        start,
+        !1,
+        heading ? "around" : paragraph ? void 0 : "start",
+        containers.length > 0 ? index : void 0
+      ), heading ? paragraph = !1 : previousTable?.depth === containers.length && !closedContainer && (previousTable.header === void 0 || isTableDelimiter(previousTable.header, content)) ? (table = { depth: containers.length }, paragraph = !1) : (table = { depth: containers.length, header: content }, paragraph = !0);
+      break;
+    }
+  }
+}
+function markdownRunEndFinder(markdown, delimiter) {
+  let runStart = -1, runEnd = -1;
+  return (start) => {
+    if (start >= runStart && start <= runEnd) return runEnd;
+    delimiter.lastIndex = start, runStart = start;
+    let match = delimiter.exec(markdown);
+    for (; match?.[0].length === 2 && match[0][0] === "\\"; ) match = delimiter.exec(markdown);
+    return runEnd = match?.index ?? markdown.length, runEnd;
+  };
+}
+function markdownLinkTailScanner(markdown) {
+  let whitespaceEnd = markdownRunEndFinder(markdown, /[^ \t\r\n\f\v]|\n[ \t\r]*\n/g), doubleQuoteEnd = markdownRunEndFinder(markdown, /\\[\\"]|"|\n[ \t\r]*\n/g), singleQuoteEnd = markdownRunEndFinder(markdown, /\\[\\']|'|\n[ \t\r]*\n/g), parenthesisEnd = markdownRunEndFinder(markdown, /\\[\\()]|[()]|\n[ \t\r]*\n/g), titleWhitespaceEnd = markdownRunEndFinder(markdown, /[^ \t\r\n\f\v]|\n[ \t\r]*\n/g);
+  return (start) => {
+    let end = whitespaceEnd(start), quote = markdown[end];
+    if (quote === ")") return end + 1;
+    if (end === start || quote !== '"' && quote !== "'" && quote !== "(") return null;
+    let quoteEnd = (quote === '"' ? doubleQuoteEnd : quote === "'" ? singleQuoteEnd : parenthesisEnd)(end + 1);
+    if (markdown[quoteEnd] !== (quote === "(" ? ")" : quote)) return null;
+    let close = titleWhitespaceEnd(quoteEnd + 1);
+    return markdown[close] === ")" ? close + 1 : null;
+  };
+}
+var MAX_BARE_DESTINATION_PAREN_DEPTH = 32;
+function bareMarkdownLinkDestinationEnd(markdown, start) {
+  let delimiter = /[\x01-\x20\x7f()\\]/g;
+  delimiter.lastIndex = start;
+  let depth = 0;
+  for (; ; ) {
+    let index = delimiter.exec(markdown)?.index ?? markdown.length, char = markdown[index];
+    if (char === "\\")
+      /[()\\]/.test(markdown[index + 1] ?? "") && (delimiter.lastIndex = index + 2);
+    else if (char === "(") {
+      if (depth === MAX_BARE_DESTINATION_PAREN_DEPTH) return null;
+      depth += 1;
+    } else if (char === ")" && depth > 0)
+      depth -= 1;
+    else
+      return depth === 0 ? index : null;
+  }
+}
+function markdownLinkDestinationScanner(markdown) {
+  let whitespaceEnd = markdownRunEndFinder(markdown, /[^ \t\r\n\f\v]|\n[ \t\r]*\n/g), angleEnd = markdownRunEndFinder(markdown, /\\[\\<>]|[<>\r\n]/g), angleTail = markdownLinkTailScanner(markdown), bareTail = markdownLinkTailScanner(markdown);
+  return (start) => {
+    if (markdown[start] !== "(") return null;
+    let hrefStart = whitespaceEnd(start + 1);
+    if (markdown[hrefStart] === "<") {
+      let hrefEnd2 = angleEnd(hrefStart + 1);
+      if (hrefEnd2 > hrefStart + 1 && markdown[hrefEnd2] === ">") {
+        let end2 = angleTail(hrefEnd2 + 1);
+        if (end2 !== null) return { hrefStart: hrefStart + 1, hrefEnd: hrefEnd2, end: end2 };
+      }
+    }
+    let hrefEnd = bareMarkdownLinkDestinationEnd(markdown, hrefStart);
+    if (hrefEnd === null) return null;
+    let end = bareTail(hrefEnd);
+    return end === null ? null : { hrefStart, hrefEnd, end };
+  };
+}
+var LINK_SCAN_BLOCK_PATTERN = / {4}|\t|```|~~~|#|>|\||:-|-:|[-*_=] *(?:[\r\n]|$)|(?:^|\n) {0,3}(?:[-+*]|\d{1,9}[.)])(?: |[\r\n]|$)|\[\^/;
+function linkScanSource(text2, blankHtmlComments = !1) {
+  let boundaries = [], skipComments = blankHtmlComments && text2.includes("<!--");
+  if (!skipComments && !LINK_SCAN_BLOCK_PATTERN.test(text2))
+    return { markdown: text2, boundaries, skipComments };
+  let blanked = "", copied = 0;
+  return visitMarkdownLines(
+    text2,
+    (line, start, code, boundary) => {
+      if (boundary === "around" ? boundaries.push(start, start + line.length) : boundary === "start" && boundaries.push(start), !code) return;
+      let mask = line.includes("\r") ? line.replace(/[^\r]/g, " ") : " ".repeat(line.length);
+      blanked += text2.slice(copied, start) + mask, copied = start + line.length;
+    },
+    skipComments
+  ), { markdown: blanked + text2.slice(copied), boundaries, skipComments };
+}
+var INLINE_TOKEN_PATTERN = /\\[!-/:-@[-`{-~]|!\[|[[\]]|`+|\n[ \t\r]*\n/;
+function visitLinkTails(text2, visit, visitCode, { markdown, boundaries, skipComments } = linkScanSource(text2)) {
+  let scanDestination = markdownLinkDestinationScanner(markdown), paragraphEnd = markdownRunEndFinder(markdown, /\n[ \t\r]*\n/g), commentEnd = markdownRunEndFinder(markdown, /-->|\n[ \t\r]*\n/g), closersByLength = /* @__PURE__ */ new Map();
+  for (let run of markdown.matchAll(/`+/g)) {
+    let closers = closersByLength.get(run[0].length) ?? { ends: [], next: 0 };
+    closers.ends.push(run.index + run[0].length), closersByLength.set(run[0].length, closers);
+  }
+  let bracket = new RegExp(
+    skipComments ? `${INLINE_TOKEN_PATTERN.source}|<!--` : INLINE_TOKEN_PATTERN,
+    "g"
+  ), openers = [], generation = 0, boundaryIndex = 0;
+  for (let match = bracket.exec(markdown); match; match = bracket.exec(markdown)) {
+    for (; (boundaries[boundaryIndex] ?? 1 / 0) <= match.index; )
+      openers.length = 0, boundaryIndex++;
+    let nextBoundary = boundaries[boundaryIndex] ?? markdown.length;
+    if (!match[0].startsWith("\\")) {
+      if (match[0] === "<!--") {
+        let end = commentEnd(match.index + 2);
+        end < nextBoundary && markdown.startsWith("-->", end) && (bracket.lastIndex = end + 3);
+      } else if (match[0].startsWith("`")) {
+        let length = match[0].length, closers = closersByLength.get(length) ?? { ends: [], next: 0 };
+        for (; (closers.ends[closers.next] ?? 1 / 0) - length < bracket.lastIndex; ) closers.next++;
+        let end = closers.ends[closers.next];
+        end !== void 0 && end <= nextBoundary && end - length <= paragraphEnd(bracket.lastIndex) && (visitCode?.(match.index, end), bracket.lastIndex = end);
+      } else if (match[0].startsWith(`
+`))
+        openers.length = 0;
+      else if (match[0].endsWith("["))
+        openers.push({ start: match.index, ...match[0] === "![" ? {} : { generation } });
+      else if (openers.length > 0) {
+        let opener = openers.pop(), image = opener.generation === void 0;
+        if (!image && opener.generation !== generation) continue;
+        let destination = scanDestination(match.index + 1);
+        if (!destination || destination.end > nextBoundary) continue;
+        image || generation++, bracket.lastIndex = destination.end;
+        let href = markdown.slice(destination.hrefStart, destination.hrefEnd);
+        visit?.(href, match.index + 1, destination.end, opener.start, image);
+      }
+    }
+  }
+}
+function extractMarkdownLinkHrefs(text2) {
+  if (!text2.includes("](")) return [];
+  let hrefs = [];
+  return visitLinkTails(normalizeLoneCarriageReturns(text2), (href, from, _to, start, image) => {
+    if (image)
+      for (; (hrefs.at(-1)?.offset ?? -1 / 0) > start; ) hrefs.pop();
+    href && hrefs.push({ href, offset: from });
+  }), hrefs.map(({ href }) => href);
+}
+var SCRIPT_PUNCTUATION = /(?=[　-〿＀-￯،؛؟۔])[\p{P}\p{S}]/u;
+function scriptPunctuationAfterAscii(text2) {
+  let index = text2.search(/[^!-~]/u);
+  return index > 0 && SCRIPT_PUNCTUATION.test(text2.charAt(index)) ? index : -1;
+}
+var TYPOGRAPHIC_QUOTES = "“”‘’‚‛«»„‟‹›", PATH_SEPARATOR = `[,;]|${SCRIPT_PUNCTUATION.source}`, pathFrom = (root, nextRoot) => `${root}(?:(?!(?:${PATH_SEPARATOR})(?:${nextRoot}))[^\\s<>"'${TYPOGRAPHIC_QUOTES}\`])+`, bareAbsolutePath = (path) => new RegExp(`(^|[\\s(["'${TYPOGRAPHIC_QUOTES}]|${PATH_SEPARATOR})(${path})`, "gu"), DRIVE_ROOT = "[A-Za-z]:[\\\\/]", FILE_URL_PREFIX = "file://", POSIX_ROOT = `(?:${FILE_URL_PREFIX})?\\/`, POSIX_PATH = pathFrom(POSIX_ROOT, POSIX_ROOT), BARE_ABSOLUTE_PATH = bareAbsolutePath(POSIX_PATH), BARE_ABSOLUTE_OR_DRIVE_PATH = bareAbsolutePath(
+  `${POSIX_PATH}|${pathFrom(DRIVE_ROOT, `${POSIX_ROOT}|${DRIVE_ROOT}`)}`
+);
+function bareFilePath(source2) {
+  let parentheses = 0, brackets = 0;
+  for (let character of source2)
+    character === "(" && (parentheses += 1), character === ")" && (parentheses -= 1), character === "[" && (brackets += 1), character === "]" && (brackets -= 1);
+  let end = source2.length;
+  for (; end > 0; ) {
+    let character = source2[end - 1];
+    if (character === ")" && parentheses < 0) parentheses += 1;
+    else if (character === "]" && brackets < 0) brackets += 1;
+    else if (!".,;!?:…".includes(character) && !SCRIPT_PUNCTUATION.test(character)) break;
+    end -= 1;
+  }
+  let path = source2.slice(0, end);
+  if (path.endsWith("/") && source2.startsWith("...", end)) return null;
+  let drive = isWindowsDrivePath(path), hashPosition = HASH_POSITION_PATTERN.exec(path)?.[0], position = hashPosition ?? POSITION_SUFFIX_PATTERN.exec(path)?.[0];
+  if (!drive && !position && !path.startsWith(FILE_URL_PREFIX) && !POSIX_FILE_ROOT_PREFIXES.some((prefix) => path.startsWith(prefix)))
+    return null;
+  let filePath = position ? path.slice(0, -position.length) : path, basename = filePath.slice(nameStart(filePath, drive));
+  if (basename.length === 0 || !position && !hasExtensionOrIsDotfile(basename) && !EXTENSIONLESS_FILE_NAMES.has(basename) || /[?#]/.test(filePath)) return null;
+  let parsed = parseMarkdownFileLink(path);
+  return !parsed || isNetworkPath(parsed.path) || hashPosition && parsed.line === void 0 ? null : path;
+}
+var nameStart = (path, drive) => Math.max(path.lastIndexOf("/"), drive ? path.lastIndexOf("\\") : -1) + 1;
+function throughFullWidthGroups(candidate, cut) {
+  let end = cut;
+  for (; candidate[end] === "（"; ) {
+    let depth = 0, close = -1;
+    for (let i = end; close === -1 && i < candidate.length; i += 1) {
+      let character = candidate[i];
+      if (character === "/" || character === "\\") break;
+      character === "（" && (depth += 1), character === "）" && --depth === 0 && (close = i);
+    }
+    if (close === -1 || !/^\.[a-z0-9_-]/i.test(candidate.slice(close + 1))) break;
+    let next = candidate.slice(close + 1).search(SCRIPT_PUNCTUATION);
+    end = next === -1 ? candidate.length : close + 1 + next;
+  }
+  return candidate.slice(0, end);
+}
+function bareFilePathBeforeDash(source2) {
+  let start = nameStart(source2, isWindowsDrivePath(source2)), path = bareFilePath(source2);
+  if (path === null) {
+    let dashes = [...source2.slice(start).matchAll(/[\u2013\u2014]/gu)], tries = dashes.length > 8 ? [dashes[0], ...dashes.slice(-8)] : dashes;
+    for (let i = tries.length - 1; path === null && i >= 0; i -= 1)
+      path = bareFilePath(source2.slice(0, start + tries[i].index));
+  }
+  return path;
+}
+function absoluteFilePathMatches(text2, windowsDrivePaths, keepWildcards = !1) {
+  if (!text2.includes("/") && (windowsDrivePaths === !1 || !text2.includes("\\")))
+    return [];
+  let paths = [], pattern = windowsDrivePaths === !1 ? BARE_ABSOLUTE_PATH : BARE_ABSOLUTE_OR_DRIVE_PATH;
+  for (let match of text2.matchAll(pattern)) {
+    let candidate = match[2], cut = scriptPunctuationAfterAscii(candidate), source2 = cut > 0 ? throughFullWidthGroups(candidate, cut) : candidate, path = bareFilePathBeforeDash(source2) ?? (cut > 0 && source2.length > cut ? bareFilePathBeforeDash(candidate.slice(0, cut)) : null);
+    if (!path || !keepWildcards && path.includes("*")) continue;
+    let isUrl = path.startsWith(FILE_URL_PREFIX), isDrivePath = isWindowsDrivePath(
+      isUrl ? parseMarkdownFileLink(path)?.path ?? path : path
+    );
+    isDrivePath && windowsDrivePaths === !1 || paths.push({
+      index: match.index + match[1].length,
+      path,
+      // Only a URL holds escapes: `%20` in a plain path is part of the file's name.
+      href: isUrl ? path : path.replaceAll("%", "%25"),
+      isDrivePath
+    });
+  }
+  return paths;
+}
+
+// packages/shared/src/threadLinks.ts
+var THREAD_LINK_PROTOCOL = "t3-thread", V1_PREFIX = `${THREAD_LINK_PROTOCOL}://v1/`, V2_PREFIX = `${THREAD_LINK_PROTOCOL}://v2/`, HOSTED_PREFIX = `${DEFAULT_HOSTED_APP_URL}/threads/`, HOSTED_SEGMENT = "[A-Za-z0-9_%-]+(?:\\.+[A-Za-z0-9_%-]+)*", HOSTED_LINK = `${HOSTED_PREFIX.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}${HOSTED_SEGMENT}/${HOSTED_SEGMENT}`, THREAD_HREF = String.raw`t3-thread:\/\/v[12]\/`, LABEL = String.raw`(?:\\[^\n]|[^\\[\]\n<\`])*`, FLAT_LABEL = new RegExp(`^${LABEL}$`), LIST_MARKERS = String.raw`(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)*`, QUOTE_PREFIX = new RegExp(String.raw`^([ \t]*${LIST_MARKERS})(>(?:[ \t]*>)+)`, "gm");
+var AFTER_QUOTE = String.raw`(?:(?<=>)[ \t]*)?`, OPENER_LIST_MARKERS = String.raw`(?:(?:[-*+]|\d{1,9}[.)])[ \t]{1,4}(?![ \t]))*`, fencedCode = (char, name) => {
+  let bq = `${name}Bq`, info = char === "`" ? "[^`\\r\\n]*" : "[^\\r\\n]*", closer = String.raw`[ \t]*\k<${bq}>${AFTER_QUOTE}\k<${name}>${char}*(?!${char})[ \t]*\r?$`;
+  return String.raw`^[ \t]*${OPENER_LIST_MARKERS}(?<${bq}>(?:>(?:[ \t]*>)*)?)(?:(?<=>)[ \t]{0,4}(?![ \t])${OPENER_LIST_MARKERS})?(?<${name}>${char}{3,}(?!${char}))${info}(?=\r?$)(?:(?:\r\n?|\n)(?!${closer})[ \t]*\k<${bq}>[^\r\n]*)*(?:(?:\r\n?|\n)${closer})?`;
+};
+var ESCAPED_CHARACTER = String.raw`\\[!-/:-@[-\`{-~]`, LABEL_MARKER = new RegExp(String.raw`${ESCAPED_CHARACTER}|[[\]\n<\`]`, "g"), DESTINATION_PADDING = String.raw`[ \t]*(?:(?:\r\n?|\n)[ \t]*)?`, DESTINATION_END = String.raw`${DESTINATION_PADDING}\)`, PADDED_DESTINATION_END = new RegExp(`^${DESTINATION_END}`), THREAD_DESTINATION = String.raw`(?:(?:<(?<angleHref>${THREAD_HREF}[^\s<>]+|${HOSTED_LINK})>|(?<href>${HOSTED_LINK}))${DESTINATION_END}|(?<customHref>${THREAD_HREF}))`, PARSED_THREAD_DESTINATION = new RegExp(`^${THREAD_DESTINATION}`), TITLE_BREAK = String.raw`(?:\r\n?|\n)(?![ \t]*(?:\r|\n))`, titleChars = (forbidden) => String.raw`(?:\\(?:[^\r\n]|(?=\r|\n))|[^${forbidden}\\\r\n]|${TITLE_BREAK})*`, LINK_TITLE = String.raw`(?:"${titleChars('"')}"|'${titleChars("'")}'|\(${titleChars("()")}\))`, TITLE_SEPARATOR = String.raw`(?=[ \t\r\n])${DESTINATION_PADDING}`, LINK_TITLE_END = new RegExp(`^${TITLE_SEPARATOR}${LINK_TITLE}${DESTINATION_END}`), TRAILING_PUNCTUATION = String.raw`?!.,:;*_~'")`, LINK_PATTERNS = [
+  String.raw`\[(?<label>${LABEL})\]\(${DESTINATION_PADDING}${THREAD_DESTINATION}`,
+  // A bare destination is read by readDestination, which balances nested parentheses and escapes.
+  String.raw`\[${LABEL}\]\((?:${DESTINATION_PADDING}(?:<[^<>\r\n]*>(?:${TITLE_SEPARATOR}${LINK_TITLE})?${DESTINATION_END}|${LINK_TITLE}${DESTINATION_END}|(?<siteHref>(?=[^\s)])))|${DESTINATION_END})`,
+  String.raw`<(?<autolink>${THREAD_HREF}[^\s<>]+|${HOSTED_LINK})>`,
+  // After a URL character the hosted link is part of a longer URL, such as a redirect target. Before
+  // one, even past trailing punctuation or an entity GFM drops, the URL runs on past the thread ID.
+  String.raw`(?<![A-Za-z0-9%/?#=&@+-])(?<bare>${HOSTED_LINK})(?!(?:[${TRAILING_PUNCTUATION}]|&[A-Za-z]+;)*(?:[\w%/#+=@$-]|&(?![A-Za-z]+;)))`
+].join("|"), THREAD_LINK = new RegExp(`${ESCAPED_CHARACTER}|${LINK_PATTERNS}`, "gm"), THREAD_LINK_OUTSIDE_CODE = new RegExp(
+  [
+    ESCAPED_CHARACTER,
+    fencedCode("`", "bt"),
+    fencedCode("~", "tl"),
+    String.raw`(?<spanTicks>\`+)`,
+    LINK_PATTERNS
+  ].join("|"),
+  "gm"
+);
+var decodeThreadId = decodeUnknownOption(ThreadId), decodeEnvironmentId = decodeUnknownOption(EnvironmentId);
+var HOSTED_PATH = new RegExp(`^(${HOSTED_SEGMENT})/(${HOSTED_SEGMENT})$`);
+function parseHostedThreadLinkPath(path) {
+  let match = HOSTED_PATH.exec(path);
+  if (!match) return null;
+  try {
+    let environmentId = getOrNull_unused(decodeEnvironmentId(decodeURIComponent(match[1]))), threadId = getOrNull_unused(decodeThreadId(decodeURIComponent(match[2])));
+    return environmentId === null || threadId === null ? null : { environmentId, threadId, hosted: !0 };
+  } catch {
+    return null;
+  }
+}
+var NON_THREAD_SEGMENTS = /* @__PURE__ */ new Set([
+  "api",
+  "assets",
+  "attachments",
+  "draft",
+  "mcp",
+  "oauth",
+  "projects",
+  "settings"
+]);
+function parseAppThreadLink(href, appOrigins) {
+  let url = parseUrl(href);
+  if (!url || url.origin === "null" || url.search || url.hash || !appOrigins.some((origin) => parseUrl(origin)?.origin === url.origin)) return null;
+  if (url.pathname.startsWith("/threads/"))
+    return parseHostedThreadLinkPath(url.pathname.slice(9));
+  let path = url.pathname.slice(1);
+  return NON_THREAD_SEGMENTS.has(path.slice(0, path.indexOf("/"))) ? null : parseHostedThreadLinkPath(path);
+}
+function parseThreadLinkHref(href, appOrigins = []) {
+  if (href.startsWith(HOSTED_PREFIX))
+    return parseHostedThreadLinkPath(href.slice(HOSTED_PREFIX.length));
+  if (appOrigins.length > 0 && /^https?:/i.test(href)) return parseAppThreadLink(href, appOrigins);
+  if (href.startsWith(V1_PREFIX)) {
+    let threadId2 = getOrNull_unused(decodeThreadId(href.slice(V1_PREFIX.length)));
+    return threadId2 === null ? null : { environmentId: null, threadId: threadId2 };
+  }
+  if (!href.startsWith(V2_PREFIX)) return null;
+  let path = href.slice(V2_PREFIX.length), slash = path.indexOf("/");
+  if (slash < 0) return null;
+  let environmentId = getOrNull_unused(decodeEnvironmentId(path.slice(0, slash))), threadId = getOrNull_unused(decodeThreadId(path.slice(slash + 1)));
+  return environmentId === null || threadId === null ? null : { environmentId, threadId };
+}
+var HTML_TAG_SCAN = new RegExp(
+  String.raw`${ESCAPED_CHARACTER}|${fencedCode("`", "bt")}|${fencedCode("~", "tl")}|(?<ticks>\`+)|<[A-Za-z][A-Za-z0-9-]*(?:\s+[A-Za-z_:][\w.:-]*(?:\s*=\s*(?:[^\s"'=<>\`]+|'[^']*'|"[^"]*"))?)*\s*\/?>`,
+  "gm"
+);
 
 // packages/shared/src/composerContextReferences.ts
 var CONTEXT_PROTOCOL = "t3-context:", COMPOSER_CONTEXT_HREF_PREFIX = `${CONTEXT_PROTOCOL}//v1/`;
@@ -13604,6 +14462,293 @@ var phrases = {
   agentsDone: (count) => msg`${{ count }} done`
 };
 
+// packages/shared/src/markdownFileIcon.ts
+var POSITION_SUFFIX_PATTERN2 = /:\d+(?::\d+)?$/, FILE_ICON_BY_NAME = {
+  ".babelrc": "babel",
+  ".babelrc.json": "babel",
+  ".bash_profile": "bash",
+  ".bashrc": "bash",
+  ".browserslistrc": "browserslist",
+  ".dockerignore": "docker",
+  ".eslintignore": "eslint",
+  ".eslintrc": "eslint",
+  ".eslintrc.cjs": "eslint",
+  ".eslintrc.js": "eslint",
+  ".eslintrc.json": "eslint",
+  ".eslintrc.yaml": "eslint",
+  ".eslintrc.yml": "eslint",
+  ".gitattributes": "git",
+  ".gitignore": "git",
+  ".gitkeep": "git",
+  ".gitmodules": "git",
+  ".oxlintrc.json": "oxc",
+  ".postcssrc": "postcss",
+  ".postcssrc.json": "postcss",
+  ".postcssrc.yaml": "postcss",
+  ".postcssrc.yml": "postcss",
+  ".prettierignore": "prettier",
+  ".prettierrc": "prettier",
+  ".prettierrc.json": "prettier",
+  ".prettierrc.cjs": "prettier",
+  ".prettierrc.js": "prettier",
+  ".prettierrc.mjs": "prettier",
+  ".prettierrc.toml": "prettier",
+  ".prettierrc.yaml": "prettier",
+  ".prettierrc.yml": "prettier",
+  ".stylelintignore": "stylelint",
+  ".stylelintrc": "stylelint",
+  ".stylelintrc.cjs": "stylelint",
+  ".stylelintrc.js": "stylelint",
+  ".stylelintrc.json": "stylelint",
+  ".stylelintrc.mjs": "stylelint",
+  ".stylelintrc.yaml": "stylelint",
+  ".stylelintrc.yml": "stylelint",
+  ".terraform.lock.hcl": "terraform",
+  ".zprofile": "bash",
+  ".zshenv": "bash",
+  ".zshrc": "bash",
+  "agents.md": "agents",
+  "babel.config.js": "babel",
+  "babel.config.cjs": "babel",
+  "babel.config.json": "babel",
+  "babel.config.mjs": "babel",
+  "biome.json": "biome",
+  "biome.jsonc": "biome",
+  "bun.lock": "bun",
+  "bun.lockb": "bun",
+  "bunfig.toml": "bun",
+  "claude.md": "claude",
+  "compose.yaml": "docker",
+  "compose.yml": "docker",
+  "docker-compose.yaml": "docker",
+  "docker-compose.yml": "docker",
+  "docker-compose.override.yml": "docker",
+  dockerfile: "docker",
+  "eslint.config.js": "eslint",
+  "eslint.config.cjs": "eslint",
+  "eslint.config.mjs": "eslint",
+  "eslint.config.mts": "eslint",
+  "eslint.config.ts": "eslint",
+  gemfile: "ruby",
+  "next.config.js": "nextjs",
+  "next.config.mjs": "nextjs",
+  "next.config.mts": "nextjs",
+  "next.config.ts": "nextjs",
+  "package.json": "npm",
+  "pnpm-lock.yaml": "pnpm",
+  "pnpm-workspace.yaml": "pnpm",
+  "pnpm-lock.yml": "pnpm",
+  "pnpm-workspace.yml": "pnpm",
+  "pnpmfile.js": "pnpm",
+  "pnpmfile.cjs": "pnpm",
+  "mix.lock": "elixir",
+  "vitest.config.js": "vitest",
+  "vitest.config.ts": "vitest",
+  "vitest.config.mjs": "vitest",
+  "vitest.config.mts": "vitest",
+  "vitest.config.cjs": "vitest",
+  "vitest.config.cts": "vitest",
+  "vitest.workspace.js": "vitest",
+  "vitest.workspace.ts": "vitest",
+  "vitest.workspace.mjs": "vitest",
+  "vitest.workspace.mts": "vitest",
+  "rolldown.config.js": "rolldown",
+  "rolldown.config.ts": "rolldown",
+  "rolldown.config.mjs": "rolldown",
+  "rolldown.config.mts": "rolldown",
+  "rolldown.config.cjs": "rolldown",
+  "rolldown.config.cts": "rolldown",
+  ".oxlintrc.jsonc": "oxc",
+  "oxlint.config.ts": "oxc",
+  "oxlint.config.mts": "oxc",
+  ".oxfmtrc.json": "oxc",
+  ".oxfmtrc.jsonc": "oxc",
+  "oxfmt.config.ts": "oxc",
+  "oxfmt.config.mts": "oxc",
+  "postcss.config.js": "postcss",
+  "postcss.config.cjs": "postcss",
+  "postcss.config.mjs": "postcss",
+  "postcss.config.ts": "postcss",
+  "prettier.config.js": "prettier",
+  "prettier.config.cjs": "prettier",
+  "prettier.config.mjs": "prettier",
+  rakefile: "ruby",
+  "readme.md": "markdown",
+  "stylelint.config.js": "stylelint",
+  "stylelint.config.cjs": "stylelint",
+  "stylelint.config.mjs": "stylelint",
+  "svgo.config.js": "svgo",
+  "svgo.config.cjs": "svgo",
+  "svgo.config.mjs": "svgo",
+  "svgo.config.ts": "svgo",
+  "tailwind.config.js": "tailwind",
+  "tailwind.config.cjs": "tailwind",
+  "tailwind.config.mjs": "tailwind",
+  "tailwind.config.ts": "tailwind",
+  "tsconfig.json": "typescript",
+  "vite.config.js": "vite",
+  "vite.config.mjs": "vite",
+  "vite.config.mts": "vite",
+  "vite.config.ts": "vite",
+  "webpack.config.js": "webpack",
+  "webpack.config.babel.js": "webpack",
+  "webpack.config.cjs": "webpack",
+  "webpack.config.mjs": "webpack",
+  "webpack.config.ts": "webpack"
+}, FILE_ICON_BY_EXTENSION = {
+  "test.js": "javascript_test",
+  "spec.js": "javascript_test",
+  "test.jsx": "javascript_test",
+  "spec.jsx": "javascript_test",
+  "test.ts": "typescript_test",
+  "spec.ts": "typescript_test",
+  "test.tsx": "typescript_test",
+  "spec.tsx": "typescript_test",
+  cs: "csharp",
+  csx: "csharp",
+  ex: "elixir",
+  exs: "elixir",
+  kt: "kotlin",
+  kts: "kotlin",
+  m: "objc",
+  mm: "objc",
+  "7z": "zip",
+  astro: "astro",
+  avif: "image",
+  "code-workspace": "vscode",
+  bash: "bash",
+  bmp: "image",
+  bz2: "zip",
+  c: "c",
+  cc: "cpp",
+  cjs: "javascript",
+  cpp: "cpp",
+  cxx: "cpp",
+  css: "css",
+  csv: "table",
+  cts: "typescript",
+  db: "database",
+  env: "text",
+  "env.development": "text",
+  "env.local": "text",
+  "env.production": "text",
+  eot: "font",
+  erb: "ruby",
+  fish: "bash",
+  gif: "image",
+  go: "go",
+  gql: "graphql",
+  graphql: "graphql",
+  gz: "zip",
+  h: "c",
+  heic: "image",
+  heif: "image",
+  hh: "cpp",
+  hpp: "cpp",
+  hxx: "cpp",
+  htm: "html",
+  html: "html",
+  ico: "image",
+  icns: "image",
+  ini: "text",
+  inl: "cpp",
+  jar: "zip",
+  jpeg: "image",
+  jpg: "image",
+  js: "javascript",
+  jsx: "react",
+  json: "json",
+  jsonc: "json",
+  less: "css",
+  md: "markdown",
+  mdx: "markdown",
+  "mdx.tsx": "markdown",
+  mjs: "javascript",
+  mts: "typescript",
+  png: "image",
+  postcss: "css",
+  py: "python",
+  pyi: "python",
+  pyw: "python",
+  pyx: "python",
+  rake: "ruby",
+  rar: "zip",
+  rb: "ruby",
+  rs: "rust",
+  sass: "sass",
+  scss: "sass",
+  sh: "bash",
+  sql: "database",
+  sqlite: "database",
+  sqlite3: "database",
+  svelte: "svelte",
+  svg: "svg",
+  swift: "swift",
+  tar: "zip",
+  tf: "terraform",
+  tfstate: "terraform",
+  tfvars: "terraform",
+  tgz: "zip",
+  ts: "typescript",
+  tsv: "table",
+  tsx: "react",
+  txt: "text",
+  woff: "font",
+  woff2: "font",
+  vue: "vue",
+  wasm: "wasm",
+  webp: "image",
+  yml: "yml",
+  yaml: "yml",
+  zig: "zig",
+  zip: "zip",
+  zsh: "bash"
+};
+function resolveMarkdownFileIcon(value) {
+  let basename = fileBasename(value).replace(POSITION_SUFFIX_PATTERN2, "").toLowerCase();
+  if (videoMimeType({ name: basename, mimeType: "" }) !== null) return "video";
+  if (Object.hasOwn(FILE_ICON_BY_NAME, basename)) return FILE_ICON_BY_NAME[basename];
+  if (basename.startsWith("tsconfig.") && basename.endsWith(".json"))
+    return "typescript";
+  let segments = basename.split(".");
+  for (let index = 1; index < segments.length; index += 1) {
+    let extension = segments.slice(index).join(".");
+    if (Object.hasOwn(FILE_ICON_BY_EXTENSION, extension)) return FILE_ICON_BY_EXTENSION[extension];
+  }
+  return "default";
+}
+
+// apps/mobile/src/lib/markdownLinks.ts
+function normalizeNativeMarkdownUrl(value) {
+  return value.startsWith("//") ? `https:${value}` : value;
+}
+function resolveMarkdownLinkPresentation(href) {
+  let normalized = normalizeMarkdownLinkDestination(href);
+  try {
+    let parsed = new URL(normalizeNativeMarkdownUrl(normalized));
+    if (parsed.protocol === "http:" || parsed.protocol === "https:")
+      return {
+        kind: "external",
+        href: parsed.toString(),
+        host: parsed.hostname
+      };
+  } catch {
+  }
+  let target = parseMarkdownFileLink(normalized);
+  return target ? {
+    kind: "file",
+    href: normalized,
+    icon: resolveMarkdownFileIcon(target.path),
+    label: fileLinkLabel(target, /* @__PURE__ */ new Map()),
+    path: target.path,
+    ...target.line ? { line: target.line } : {},
+    ...target.column ? { column: target.column } : {}
+  } : {
+    kind: "link",
+    href: /^(?:mailto|tel):/i.test(normalized) || parseThreadLinkHref(normalized) !== null ? normalized : null
+  };
+}
+
 // packages/client-runtime/src/providerSubProviders.ts
 function groupModelsBySubProvider(models, subProviders, subProviderOf) {
   let names = new Set(subProviders.map((subProvider) => subProvider.name));
@@ -14262,6 +15407,7 @@ function compatibleRuntimeModeForChoices(runtimeMode, choices) {
   return choices.some((choice) => choice.mode === runtimeMode) ? runtimeMode : choices[0]?.mode ?? runtimeMode;
 }
 export {
+  absoluteFilePathMatches,
   applyProviderOptionSelection,
   buildModelOptions,
   buildThreadFeed,
@@ -14270,6 +15416,8 @@ export {
   contextCompactionTokenCounts,
   createThreadFeedCache,
   deriveThreadFeedPresentation,
+  extractInlineCodeSpans,
+  extractMarkdownLinkHrefs,
   favoriteCatalogModels,
   feedReplyIsInProgress,
   fill,
@@ -14281,14 +15429,17 @@ export {
   getTraitSelectChange,
   groupByProvider,
   groupModelsBySubProvider,
+  inlineCodeFileLinkRegexFor,
   isCatalogModelVisible,
   isCompactionCommandMessage,
   isContextCompactionActivityGroup,
   isContextHandoffActivityGroup,
+  isInlineCodeFileLink,
   isThreadMoveMessage,
   modelFavoriteKey,
   phrases,
   resolveHandoffEndpoints,
+  resolveMarkdownLinkPresentation,
   resolveModelSwitchLabel,
   resolvePendingHandoff,
   resolveProviderOptionDescriptors,
@@ -14299,6 +15450,7 @@ export {
   resolveUserMessagePresentation,
   resolveWorkEntryToolPresentation,
   runtimeModeChoicesForSupportedModes,
+  safeDecodeURIComponent,
   searchCatalogModels,
   selectableProviderOptionChoices,
   subagentCardElapsed,

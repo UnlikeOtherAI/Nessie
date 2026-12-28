@@ -29,6 +29,8 @@ internal class T3Row(private val json: JSONObject) {
     val loads = json.cardStrings("loads")
     val from = json.t3Marks("from")
     val to = json.t3Mark("to")
+    /** The files [text] names. */
+    val paths = json.t3Files()
 
     /** What only one or two kinds of row carry. */
     operator fun get(name: String): String = json.text(name)
@@ -62,10 +64,11 @@ internal data class T3Drawing(val rows: List<T3Row>, val button: T3Mark, val lab
 @Immutable
 internal data class T3WorkDetail(
     val prose: String, val command: String, val args: List<Pair<String, String>>, val output: String, val exit: Int?,
+    val paths: Map<String, T3FileChip>,
 ) {
     constructor(json: JSONObject) : this(
         json.text("prose"), json.text("command"), json.rows("args").map { it.text("key") to it.text("text") },
-        json.text("output"), (json.opt("exit") as? Number)?.toInt(),
+        json.text("output"), (json.opt("exit") as? Number)?.toInt(), json.t3Files(),
     )
 }
 

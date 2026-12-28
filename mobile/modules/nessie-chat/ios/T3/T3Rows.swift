@@ -26,7 +26,7 @@ struct T3RowView: View {
     case "plan":
       VStack(alignment: .leading, spacing: 8) {
         Text(devText("t3Session.items.plan")).t3Text(.small, .medium, .muted)
-        T3Markdown(text: row.text ?? "")
+        T3Markdown(text: row.text ?? "", files: row.paths)
       }
       .padding(14).background(look[.card], in: .rect(cornerRadius: 16))
       .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(look[.border], lineWidth: 1) }
@@ -71,13 +71,13 @@ private struct T3UserMessage: View {
     VStack(alignment: .trailing, spacing: 0) {
       ForEach(row.files ?? [], id: \.self) { file in
         HStack(spacing: 6) {
-          Image(systemName: T3Link.symbol(file)).font(look.symbol(13))
+          T3Symbol("doc", 13)
           Text(file).font(look.font(.label, .medium)).lineLimit(1).truncationMode(.middle)
         }
         .foregroundStyle(look[.bubbleMuted]).frame(maxWidth: .infinity, alignment: .leading).padding(.bottom, 6)
       }
       if row.text?.isEmpty == false {
-        T3Markdown(text: row.text ?? "", ink: .bubbleInk)
+        T3Markdown(text: row.text ?? "", files: row.paths, ink: .bubbleInk)
           .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { height = max(height, $0) }
           .fixedSize(horizontal: false, vertical: true)
           .frame(maxHeight: folds && !whole ? 176 * look.scale : nil, alignment: .top)
@@ -146,17 +146,17 @@ private struct T3Reply: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 4) {
-      T3Markdown(text: row.text ?? "")
+      T3Markdown(text: row.text ?? "", files: row.paths)
       if row.done == true {
-        HStack(spacing: 4) {
+        HStack(spacing: 3.5) {
           T3CopyButton(text: row.text ?? "", labels: labels)
-          ShareLink(item: row.text ?? "") { T3FooterIcon(symbol: "square.and.arrow.up") }
+          ShareLink(item: row.text ?? "") { T3FooterIcon(symbol: "square.and.arrow.up", width: 24.5) }
             .buttonStyle(.nessieFade).accessibilityLabel(labels.share)
           T3SpeakButton(text: row.text ?? "", labels: labels)
           if let at = row.at, !at.isEmpty {
-            Text(T3Time.clock(at)).t3Text(.small, .medium, .muted).monospacedDigit().padding(.leading, 4)
+            Text(T3Time.clock(at)).t3Text(.small, .medium, .muted).monospacedDigit()
           }
-        }.padding(.leading, -7)
+        }
       }
     }
     .padding(.horizontal, 4).padding(.bottom, row.done == true ? 20 : 4)
@@ -166,9 +166,10 @@ private struct T3Reply: View {
 struct T3FooterIcon: View {
   @Environment(\.t3Look) private var look
   let symbol: String
+  var width: CGFloat = 28
   var body: some View {
-    Image(systemName: symbol).font(look.symbol(13)).foregroundStyle(look[.muted])
-      .frame(width: 28 * look.scale, height: 28 * look.scale).contentShape(Rectangle())
+    T3Symbol(symbol, 13).foregroundStyle(look[.muted])
+      .frame(width: width, height: 28).contentShape(Rectangle())
       .contentTransition(.symbolEffect(.replace))
   }
 }
@@ -218,8 +219,8 @@ private struct T3AgentMessage: View {
     VStack(alignment: .leading, spacing: 0) {
       Button { withAnimation(.easeInOut(duration: 0.18)) { open.toggle() } } label: {
         HStack(spacing: 6) {
-          Image(systemName: row.scheduled == true ? "calendar.badge.clock" : "bubble.left.and.bubble.right")
-            .font(look.symbol(14)).foregroundStyle(look[.bubbleMuted])
+          T3Symbol(row.scheduled == true ? "calendar.badge.clock" : "bubble.left.and.bubble.right", 14)
+            .foregroundStyle(look[.bubbleMuted])
           Text(row.title ?? "").t3Text(.label, .medium, .bubbleMuted).lineLimit(1).layoutPriority(1)
           Text(open ? "" : row.summary ?? "").t3Text(.label, .regular, .bubbleMuted).lineLimit(1)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -230,7 +231,7 @@ private struct T3AgentMessage: View {
       .buttonStyle(.nessieFade)
       if open {
         VStack(alignment: .leading, spacing: 8) {
-          T3Markdown(text: row.text ?? "", ink: .bubbleInk)
+          T3Markdown(text: row.text ?? "", files: row.paths, ink: .bubbleInk)
           if let thread = row.thread {
             Button { openThread(thread) } label: {
               Text(labels.thread).t3Text(.small, .medium, .link).frame(minHeight: 28).contentShape(Rectangle())

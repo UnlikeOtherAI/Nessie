@@ -9,6 +9,8 @@ struct T3SessionScreen: View {
   @State private var model: T3SessionModel
   @State private var drawer = ""
   @State private var choosesModel = false
+  @State private var width: CGFloat = 0
+  @EnvironmentObject private var palette: ChatPalette
   let navigate: (String) -> Void
 
   init(api: ChatAPI, executorID: String, threadID: String, navigate: @escaping (String) -> Void) {
@@ -17,12 +19,15 @@ struct T3SessionScreen: View {
   }
 
   private var active: Bool { visible && phase == .active }
+  /// A tablet's bar runs over every column in the app's own colour.
+  private var rail: Color? { T3Chrome.phone ? nil : palette.railInk }
 
   var body: some View {
     T3SessionPage(
       model: model, openModels: { choosesModel = true }, openDrawer: { drawer = $0 },
       openThread: { navigate("/dev/t3/" + ClientsLink.segment(model.executorID) + "/" + ClientsLink.segment($0)) })
-      .toolbar { T3SessionBar(model: model, navigate: navigate) { drawer = $0 } }
+      .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { width = $0 }
+      .toolbar { T3SessionBar(model: model, room: width, rail: rail, navigate: navigate) { drawer = $0 } }
       .navigationTitle(model.title).navigationBarTitleDisplayMode(.inline)
       .nessieSheet(drawer.isEmpty ? "" : devWord("t3Session.drawers", drawer), isPresented: Binding(
         get: { !drawer.isEmpty && model.detail != .null }, set: { if !$0 { drawer = "" } }
@@ -44,13 +49,18 @@ struct T3SessionScreen: View {
 /// T3's header: a bold title with the project and computer under it, and the tools in one capsule.
 private struct T3SessionBar: ToolbarContent {
   let model: T3SessionModel
+  /// The width of the screen the bar belongs to.
+  let room: CGFloat
+  /// The ink on the app's own bar; nil where T3's paper stands behind it.
+  let rail: Color?
   let navigate: (String) -> Void
   let open: (String) -> Void
 
   var body: some ToolbarContent {
-    ToolbarItem(placement: .principal) {
-      T3SessionTitle(model: model, navigate: navigate).t3Surface()
-    }
+    // Back ends 72 points in, the three tools take 168 and the margin after them 16.
+    ToolbarItem(placement: .topBarLeading) {
+      T3SessionTitle(model: model, rail: rail, navigate: navigate).frame(width: max(80, room - 266)).t3Surface()
+    }.reachPlainBarItem()
     ToolbarItemGroup(placement: .topBarTrailing) {
       item("terminal", "terminal")
       item("branches", "point.topleft.down.to.point.bottomright.curvepath")
@@ -60,13 +70,15 @@ private struct T3SessionBar: ToolbarContent {
 
   private func item(_ kind: String, _ symbol: String) -> some View {
     Button { open(kind) } label: { Image(systemName: symbol) }
-      .tint(.primary).disabled(!model.currentRead).accessibilityLabel(devWord("t3Session.drawers", kind))
+      .tint(rail ?? .primary).disabled(!model.currentRead)
+      .accessibilityLabel(devWord("t3Session.drawers", kind))
   }
 }
 
 private struct T3SessionTitle: View {
   @Environment(\.t3Look) private var look
   let model: T3SessionModel
+  let rail: Color?
   let navigate: (String) -> Void
 
   var body: some View {
@@ -83,17 +95,20 @@ private struct T3SessionTitle: View {
     .frame(maxWidth: .infinity, alignment: .leading)
   }
 
+  private var ink: Color { rail ?? look[.foreground] }
+  private var quiet: Color { rail?.opacity(0.7) ?? look[.muted] }
+
   private func words(menu: Bool) -> some View {
     VStack(alignment: .leading, spacing: 0) {
       HStack(spacing: 6) {
-        Text(model.title).font(.system(size: 17, weight: .bold)).foregroundStyle(look[.foreground]).lineLimit(1)
+        Text(model.title).font(.system(size: 17, weight: .bold)).foregroundStyle(ink).lineLimit(1)
         if menu {
           Image(systemName: "chevron.down.circle.fill").font(.system(size: 15))
-            .symbolRenderingMode(.palette).foregroundStyle(look[.muted], look[.foreground].opacity(0.08))
+            .symbolRenderingMode(.palette).foregroundStyle(quiet, ink.opacity(0.08))
         }
       }
       if !model.subtitle.isEmpty {
-        Text(model.subtitle).font(.system(size: 13)).foregroundStyle(look[.muted]).lineLimit(1)
+        Text(model.subtitle).font(.system(size: 13)).foregroundStyle(quiet).lineLimit(1)
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())

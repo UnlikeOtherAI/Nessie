@@ -18,6 +18,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import works.nessie.ui.NessieFeedback
+import works.nessie.ui.NessieIcon
 import works.nessie.ui.NessieIconName
 import works.nessie.ui.NessiePressable
 
@@ -55,7 +56,7 @@ internal fun T3Popover(open: Boolean, items: List<T3MenuItem>, close: () -> Unit
                     }
                 },
                 modifier = Modifier.semantics { if (item.selected) selected = true },
-                trailingIcon = icon?.let { { T3Icon(it, 18.dp, if (item.danger) ink else T3Ink.Muted) } },
+                trailingIcon = icon?.let { { NessieIcon(it, 18.dp, (if (item.danger) ink else T3Ink.Muted).color) } },
                 enabled = item.enabled,
             )
         }

@@ -128,7 +128,7 @@ final class HomeScreenController: StackPageController {
 }
 
 /// A section's list. The app core works out its rows and its bar.
-final class MenuScreenController: StackPageController {
+final class MenuScreenController: StackPageController, T3Dressed {
   private struct DrawnBar: Equatable {
     let bar: StackBar
     /// The Help or Assistant button.
@@ -141,6 +141,7 @@ final class MenuScreenController: StackPageController {
   private(set) var menuID: String?
   private(set) var menuOwner: String?
   let address: String
+  var wearsT3: Bool { T3Chrome.wears(address) }
   /// The row the person pressed last: the name of the screen it opens, before that screen says so.
   private(set) var pressedTitle: String?
   private let palette: ChatPalette
@@ -179,6 +180,9 @@ final class MenuScreenController: StackPageController {
     let next = DrawnBar(bar: bar, doorway: AssistantStore.shared.state.doorway(section))
     guard next != drawnBar else { return }
     drawnBar = next
+    if wearsT3 {
+      return T3Chrome.list(navigationItem, title: bar.title, palette: palette) { [state] in state.searching = true }
+    }
     let extras = [next.doorway?.barItem(section)].compactMap { $0 }
     StackBarBuilder.apply(bar, to: self, attention: attention, extras: extras, palette: palette, press: press)
   }
@@ -187,6 +191,7 @@ final class MenuScreenController: StackPageController {
     super.viewDidLoad()
     view.backgroundColor = UIColor(palette.list)
     topBackdrop.attach(to: view, rail: UIColor(palette.rail))
+    if wearsT3 { updateSurface(UIColor(palette.list), rail: UIColor(palette.rail)) }
   }
 
   override func viewDidLayoutSubviews() {
@@ -195,8 +200,9 @@ final class MenuScreenController: StackPageController {
   }
 
   func updateSurface(_ color: UIColor, rail: UIColor) {
-    viewIfLoaded?.backgroundColor = color
-    topBackdrop.update(rail)
+    viewIfLoaded?.backgroundColor = wearsT3 ? T3Chrome.paper(palette) : color
+    topBackdrop.update(wearsT3 ? T3Chrome.paper(palette) : rail)
+    if wearsT3 { T3Chrome.dress(navigationItem, palette) }
   }
 
   override func viewDidAppear(_ animated: Bool) {
@@ -227,7 +233,7 @@ private struct StackMenuSurface: View {
 
 /// A conversation, or any other page with an address. A conversation's bar is set from what is already
 /// known before the screen is pushed, and follows the page afterwards.
-final class ChatScreenController: StackPageController {
+final class ChatScreenController: StackPageController, T3Dressed {
   private(set) var api: ChatAPI
   private(set) var path: String
   /// The core's name for this visit; nil until the core answers the tap on the Channels home that opened it.
@@ -242,6 +248,7 @@ final class ChatScreenController: StackPageController {
   private var doorways: AnyCancellable?
   private var isClients: Bool { ClientsRoute(path: path) != nil }
   private var isDev: Bool { DevRoute(path: path) != nil }
+  var wearsT3: Bool { T3Chrome.wears(path) }
   private var isProjects: Bool { ProjectsRoute(path: path) != nil }
   private var isFamily: Bool { FamilyRoute(path: path) != nil }
   /// The first screen of a family section, which draws its own title.
@@ -270,6 +277,8 @@ final class ChatScreenController: StackPageController {
     super.init(rootView: AnyView(EmptyView()))
     if drawsConversation { conversation = ConversationController(api: api) }
     navigationItem.backButtonDisplayMode = .minimal
+    // A coding session has its title beside Back, not in the middle.
+    navigationItem.leftItemsSupplementBackButton = true
     render()
     if api.isAdminPage { return }
     if let clientsRoute {
@@ -427,6 +436,7 @@ final class ChatScreenController: StackPageController {
     super.viewDidLoad()
     view.backgroundColor = UIColor(palette.surface)
     topBackdrop.attach(to: view, rail: UIColor(palette.rail))
+    if wearsT3 { updateSurface(UIColor(palette.surface), rail: UIColor(palette.rail)) }
   }
 
   override func viewDidLayoutSubviews() {
@@ -435,8 +445,9 @@ final class ChatScreenController: StackPageController {
   }
 
   func updateSurface(_ color: UIColor, rail: UIColor) {
-    viewIfLoaded?.backgroundColor = color
-    topBackdrop.update(rail)
+    viewIfLoaded?.backgroundColor = wearsT3 ? T3Chrome.paper(palette) : color
+    topBackdrop.update(wearsT3 ? T3Chrome.paper(palette) : rail)
+    if wearsT3 { T3Chrome.dress(navigationItem, palette) }
   }
 
   func setUncovered(_ value: Bool) {

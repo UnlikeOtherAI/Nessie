@@ -82,7 +82,7 @@ struct T3Composer: View {
       drawer("branches", "arrow.triangle.branch")
       drawer("terminal", "terminal")
     } label: {
-      Image(systemName: "plus").font(look.symbol(20)).foregroundStyle(look[.foreground])
+      T3Symbol("plus", 20, scales: true).foregroundStyle(look[.foreground])
         .frame(width: 44, height: 44).contentShape(Rectangle())
     }
     .disabled(!model.currentRead)
@@ -107,7 +107,7 @@ struct T3Composer: View {
               Text(summary).t3Text(.tiny, .regular, .muted).lineLimit(1).layoutPriority(-1)
             }
           }
-          Image(systemName: "chevron.down").font(look.symbol(10, .medium)).foregroundStyle(look[.foreground])
+          T3Symbol("chevron.down", 10).foregroundStyle(look[.foreground])
         }
         .padding(.horizontal, 8).frame(minHeight: 44).contentShape(Rectangle())
       }
@@ -126,10 +126,10 @@ struct T3Composer: View {
         if dictation.state == .transcribing {
           ProgressView().controlSize(.small)
         } else {
-          Image(systemName: dictation.active ? "stop.fill" : "mic").font(look.symbol(16))
+          T3Symbol(dictation.active ? "stop.fill" : "mic", 20)
             .foregroundStyle(look[dictation.active ? .danger : .foreground])
         }
-      }.frame(width: 36, height: 44).contentShape(Rectangle())
+      }.frame(width: 44, height: 44).contentShape(Rectangle())
     }
     .buttonStyle(.nessieFade).disabled(!model.canSend || model.busy)
     .accessibilityLabel(L("Dictation"))
@@ -161,7 +161,7 @@ struct T3Composer: View {
   }
 
   private func circle(_ symbol: String, ink: T3Look.Ink?, ground: Color) -> some View {
-    Image(systemName: symbol).font(.system(size: 14, weight: .semibold))
+    T3Symbol(symbol, 16, .semibold)
       .foregroundStyle(ink.map { look[$0] } ?? .white).opacity(ink == .foreground ? 0.38 : 1)
       .frame(width: 30, height: 30).background(ground, in: Circle())
       .frame(width: 44, height: 44).contentShape(Rectangle())
@@ -236,7 +236,7 @@ struct T3FloatingStatus: View {
       if let agents {
         Button(action: toAgents) {
           HStack(spacing: 6) {
-            Image(systemName: "person.2").font(look.symbol(13)).foregroundStyle(look[.foreground])
+            T3Symbol("person.2", 13).foregroundStyle(look[.foreground])
             Text(agents).t3Text(.small, .medium).monospacedDigit()
           }
           .padding(.horizontal, 12).frame(minHeight: 44).t3Glass(look, in: Capsule())
@@ -244,7 +244,7 @@ struct T3FloatingStatus: View {
       }
       if showsEnd {
         Button(action: toEnd) {
-          Image(systemName: "chevron.down").font(look.symbol(16, .medium)).foregroundStyle(look[.foreground])
+          T3Symbol("chevron.down", 16).foregroundStyle(look[.foreground])
             .frame(width: 44, height: 44).t3Glass(look, in: Circle())
         }
         .buttonStyle(.nessieFade).accessibilityLabel(label).transition(.opacity)

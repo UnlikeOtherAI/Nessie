@@ -55,6 +55,8 @@ public enum NessieMarkName: String, CaseIterable, Sendable {
   case outlook
   case pi
   case pinterest
+  case pullRequest
+  case robot
   case sheets
   case slack
   case slides
@@ -129,6 +131,8 @@ public enum NessieMarkName: String, CaseIterable, Sendable {
     case .outlook: return CGRect(x: 0, y: 0, width: 24, height: 24)
     case .pi: return CGRect(x: 165.29, y: 165.29, width: 469.43, height: 469.43)
     case .pinterest: return CGRect(x: 0, y: 0, width: 384, height: 512)
+    case .pullRequest: return CGRect(x: 0, y: 0, width: 24, height: 24)
+    case .robot: return CGRect(x: 0, y: 0, width: 24, height: 24)
     case .sheets: return CGRect(x: 0, y: 0, width: 47, height: 66)
     case .slack: return CGRect(x: 0, y: 0, width: 448, height: 512)
     case .slides: return CGRect(x: 0, y: 0, width: 47, height: 66)
@@ -204,6 +208,8 @@ public enum NessieMarkName: String, CaseIterable, Sendable {
     case .outlook: return NessieMarkData.outlook
     case .pi: return NessieMarkData.pi
     case .pinterest: return NessieMarkData.pinterest
+    case .pullRequest: return NessieMarkData.pullRequest
+    case .robot: return NessieMarkData.robot
     case .sheets: return NessieMarkData.sheets
     case .slack: return NessieMarkData.slack
     case .slides: return NessieMarkData.slides
@@ -1120,6 +1126,24 @@ private enum NessieMarkData {
       .3-85.8-164.1-180-164.1z
       """,
       fill: "#e60023"
+    )
+  ]
+  static let pullRequest: [NessieMarkLayer] = [
+    NessieMarkLayer(
+      """
+      M4 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M4 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M16 18a2 2 0 1 0 4 0a2 2 0 1 \
+      0 -4 0M6 8l0 8M11 6h5a2 2 0 0 1 2 2v8M14 9l-3 -3l3 -3
+      """,
+      stroke: "ink", width: 2
+    )
+  ]
+  static let robot: [NessieMarkLayer] = [
+    NessieMarkLayer(
+      """
+      M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4M12 2v2M9 12v9M15 12\
+      v9M5 16l4 -2M15 14l4 2M9 18h6M10 8v.01M14 8v.01
+      """,
+      stroke: "ink", width: 2
     )
   ]
   static let sheets: [NessieMarkLayer] = [

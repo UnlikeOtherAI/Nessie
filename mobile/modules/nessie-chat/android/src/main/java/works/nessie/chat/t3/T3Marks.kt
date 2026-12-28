@@ -7,6 +7,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -19,16 +20,24 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Fill
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -54,14 +63,23 @@ internal data class T3Mark(
     )
 }
 
-/** An icon grows with the reader's text, as T3's do. */
+/** What T3 lets grow with the reader's text. */
 @Composable
 internal fun t3Scaled(size: Dp): Dp = size * LocalDensity.current.fontScale
 
+/** One of T3's own icons. It keeps its size when the reader's text grows, unless the caller scales it. */
 @Composable
-internal fun T3Icon(name: NessieIconName, size: Dp = 14.dp, ink: T3Ink = T3Ink.Muted, tint: Color? = null) {
-    NessieIcon(name, t3Scaled(size), tint ?: ink.color)
+internal fun T3Symbol(glyph: T3Glyph, size: Dp = 14.dp, ink: T3Ink = T3Ink.Muted, tint: Color? = null) {
+    val path = remember(glyph) { PathParser().parsePathString(glyph.paths).toPath() }
+    val color = tint ?: ink.color
+    Canvas(Modifier.size(size)) {
+        scale(this.size.width / 24, Offset.Zero) {
+            drawPath(path, color, style = if (glyph.filled) Fill else outline)
+        }
+    }
 }
+
+private val outline = Stroke(2f, cap = StrokeCap.Round, join = StrokeJoin.Round)
 
 /**
  * [ground] is the colour behind the icon, which rings the initials. With [corner] the icon stays centred in its
@@ -111,23 +129,22 @@ private fun T3Initials(mark: T3Mark, size: Dp, ground: T3Ink, modifier: Modifier
     }
 }
 
-private val rowIcons = mapOf(
-    "agent" to NessieIconName.Bot, "warning" to NessieIconName.CircleAlert, "browser" to NessieIconName.Globe,
-    "check" to NessieIconName.Check, "command" to NessieIconName.Terminal, "computer" to NessieIconName.Computer,
-    "code" to NessieIconName.Code, "edit" to NessieIconName.Pencil, "eye" to NessieIconName.Eye,
-    "globe" to NessieIconName.Globe, "search" to NessieIconName.Search, "stop" to NessieIconName.Stop,
-    "hammer" to NessieIconName.Hammer, "lock" to NessieIconName.Lock, "message" to NessieIconName.Message,
-    "close" to NessieIconName.Close, "wrench" to NessieIconName.Wrench, "zap" to NessieIconName.Zap,
-    "brain" to NessieIconName.Brain, "device" to NessieIconName.MobilePush, "pull" to NessieIconName.Merge,
-    "image" to NessieIconName.Image,
+private val rowGlyphs = mapOf(
+    "agent" to T3Glyph.Robot, "warning" to T3Glyph.ExclamationmarkCircle, "browser" to T3Glyph.Globe,
+    "check" to T3Glyph.Checkmark, "command" to T3Glyph.Terminal, "computer" to T3Glyph.Desktopcomputer,
+    "code" to T3Glyph.ChevronLeftForwardslashChevronRight, "edit" to T3Glyph.SquareAndPencil, "eye" to T3Glyph.Eye,
+    "globe" to T3Glyph.Globe, "search" to T3Glyph.Magnifyingglass, "stop" to T3Glyph.StopFill,
+    "hammer" to T3Glyph.Hammer, "lock" to T3Glyph.Lock, "message" to T3Glyph.BubbleLeft, "close" to T3Glyph.Xmark,
+    "wrench" to T3Glyph.WrenchAndScrewdriver, "zap" to T3Glyph.BoltCircle, "brain" to T3Glyph.Brain,
+    "device" to T3Glyph.Iphone, "pull" to T3Glyph.ArrowTrianglePull, "image" to T3Glyph.Photo,
 )
 
 /** The symbol T3 puts before a tool call, by the name its rules give it. */
 @Composable
 internal fun T3RowSymbol(icon: String, ink: T3Ink = T3Ink.Muted) {
-    Box(Modifier.width(t3Scaled(24.dp)).clearAndSetSemantics { }, contentAlignment = Alignment.Center) {
-        if (icon == "t3") NessieBrandMark(NessieMarkName.T3code, t3Scaled(14.dp), tint = ink.color)
-        else T3Icon(rowIcons[icon] ?: NessieIconName.Wrench, 16.dp, ink)
+    Box(Modifier.width(24.dp).clearAndSetSemantics { }, contentAlignment = Alignment.Center) {
+        if (icon == "t3") NessieBrandMark(NessieMarkName.T3code, 14.dp, tint = ink.color)
+        else T3Symbol(rowGlyphs[icon] ?: T3Glyph.WrenchAndScrewdriver, 14.dp, ink)
     }
 }
 
@@ -136,8 +153,7 @@ internal fun T3RowSymbol(icon: String, ink: T3Ink = T3Ink.Muted) {
 internal fun T3Chevron(open: Boolean, size: Dp = 11.dp, sideways: Boolean = false) {
     val turn by animateFloatAsState(if (!open) 0f else if (sideways) 90f else 180f, tween(180), label = "chevron")
     Box(Modifier.rotate(turn).clearAndSetSemantics { }) {
-        // Material's chevron fills less of its square than Apple's.
-        T3Icon(if (sideways) NessieIconName.ChevronRight else NessieIconName.ChevronDown, size * 1.45f)
+        T3Symbol(if (sideways) T3Glyph.ChevronRight else T3Glyph.ChevronDown, size)
     }
 }
 

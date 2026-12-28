@@ -7,7 +7,7 @@ import SwiftUI
 struct T3Look: Equatable {
   enum Ink: CaseIterable {
     case screen, card, grouped, subtle, foreground, muted, tertiary, border, hairline, separator
-    case primary, link, file, prominent, warning, warningSoft, danger, dangerSoft, failure
+    case primary, onPrimary, link, file, prominent, warning, warningSoft, danger, dangerSoft, failure
     case bubble, bubbleInk, bubbleMuted, composer, composerEdge, glass, code, badge, badgeInk, chevron
     case sky, emerald, indigo, amber, fuchsia, rose
 
@@ -24,6 +24,7 @@ struct T3Look: Equatable {
       case .hairline: ("rgba(228,228,231,0.7)", "rgba(25,25,25,0.7)")
       case .separator: ("rgba(228,228,231,0.55)", "rgba(25,25,25,0.55)")
       case .primary: ("#1b4ed8", "#346bf1")
+      case .onPrimary: ("#ffffff", "#ffffff")
       case .link: ("#1b4ed8", "#3b70f1")
       case .file: ("#0096af", "#0096af")
       case .warning: ("#bb4d00", "#ffb900")
@@ -100,10 +101,6 @@ struct T3Look: Equatable {
 
   func font(_ size: Size, _ weight: Font.Weight = .regular, mono: Bool = false) -> Font {
     .system(size: size.points.letters * scale, weight: weight, design: mono ? .monospaced : .default)
-  }
-
-  func symbol(_ points: CGFloat, _ weight: Font.Weight = .regular) -> Font {
-    .system(size: points * scale, weight: weight)
   }
 
   /// What a line of these letters lacks to stand as tall as T3's.

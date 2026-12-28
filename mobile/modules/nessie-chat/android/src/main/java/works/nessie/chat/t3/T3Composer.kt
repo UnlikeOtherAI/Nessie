@@ -40,7 +40,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import works.nessie.ui.NessieFeedback
-import works.nessie.ui.NessieIcon
 import works.nessie.ui.NessieIconName
 import works.nessie.ui.NessiePressable
 
@@ -115,7 +114,7 @@ private fun T3Plus(model: T3SessionModel, draft: T3Draft, openDrawer: (String) -
     }
     T3Menu(if (model.canQueue(draft)) listOf(t3Queue(model, draft)) + drawers else drawers, session.copy("More")) {
         Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
-            T3Icon(NessieIconName.Plus, 24.dp, T3Ink.Foreground)
+            T3Symbol(T3Glyph.Plus, t3Scaled(20.dp), T3Ink.Foreground)
         }
     }
 }
@@ -139,7 +138,7 @@ private fun T3ModelButton(model: T3SessionModel, expanded: Boolean, openModels: 
                 if (button.summary.isNotEmpty()) T3Text(button.summary, Modifier.widthIn(max = 120.dp), T3Size.Tiny,
                     ink = T3Ink.Muted, maxLines = 1)
             }
-            T3Icon(NessieIconName.ChevronDown, 16.dp, T3Ink.Foreground)
+            T3Symbol(T3Glyph.ChevronDown, t3Scaled(10.dp), T3Ink.Foreground)
         }
     }
 }
@@ -147,10 +146,10 @@ private fun T3ModelButton(model: T3SessionModel, expanded: Boolean, openModels: 
 @Composable
 private fun T3Microphone(dictation: DictationControl, enabled: Boolean) {
     val action = dictation.action
-    NessiePressable(action.onClick, Modifier.size(36.dp, 44.dp), NessieFeedback.Fade, enabled && action.enabled,
+    NessiePressable(action.onClick, Modifier.size(44.dp), NessieFeedback.Fade, enabled && action.enabled,
         label = action.label, contentAlignment = Alignment.Center) {
-        if (dictation.busy) T3Spinner() else T3Icon(
-            if (dictation.recording) NessieIconName.Stop else NessieIconName.Microphone, 20.dp,
+        if (dictation.busy) T3Spinner() else T3Symbol(
+            if (dictation.recording) T3Glyph.StopFill else T3Glyph.Mic, t3Scaled(20.dp),
             if (dictation.recording) T3Ink.Danger else T3Ink.Foreground)
     }
 }
@@ -166,7 +165,7 @@ private fun T3Action(model: T3SessionModel, draft: T3Draft) {
         model.run != null && draft.text.isEmpty() -> NessiePressable(model::interrupt, Modifier.size(44.dp),
             NessieFeedback.Fade, model.canSend, label = model.drawing?.labels?.stop ?: session.copy("Stop"),
             contentAlignment = Alignment.Center) {
-            T3Circle(NessieIconName.Stop, T3Ink.Danger.color, T3Ink.DangerSoft.color)
+            T3Circle(T3Glyph.StopFill, T3Ink.Danger.color, T3Ink.DangerSoft.color)
         }
         else -> Box {
             val label = session.dev(if (draft.attempt == null) "t3Session.send" else "chat.retry")
@@ -176,7 +175,7 @@ private fun T3Action(model: T3SessionModel, draft: T3Draft) {
                 onLongClick = { if (model.canQueue(draft)) choosing = true }) { model.send(draft) },
                 contentAlignment = Alignment.Center) {
                 val ink = T3Ink.Foreground.color
-                T3Circle(NessieIconName.ArrowUp, if (sendable) Color.White else ink.copy(alpha = 0.38f),
+                T3Circle(T3Glyph.ArrowUp, if (sendable) Color.White else ink.copy(alpha = 0.38f),
                     if (sendable) T3Ink.Primary.color else ink.copy(alpha = 0.12f))
             }
             T3Popover(choosing, listOf(t3Queue(model, draft))) { choosing = false }
@@ -185,9 +184,9 @@ private fun T3Action(model: T3SessionModel, draft: T3Draft) {
 }
 
 @Composable
-private fun T3Circle(icon: NessieIconName, ink: Color, ground: Color) {
+private fun T3Circle(glyph: T3Glyph, ink: Color, ground: Color) {
     Box(Modifier.size(30.dp).background(ground, CircleShape), contentAlignment = Alignment.Center) {
-        NessieIcon(icon, 18.dp, ink)
+        T3Symbol(glyph, 16.dp, tint = ink)
     }
 }
 
@@ -229,12 +228,12 @@ internal fun T3FloatingStatus(
             .border(1.dp, T3Ink.Border.color, pill), NessieFeedback.Fade) {
             Row(Modifier.heightIn(min = 44.dp).padding(horizontal = 14.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                T3Icon(NessieIconName.Users, 16.dp, T3Ink.Foreground)
+                T3Symbol(T3Glyph.Person2, 13.dp, T3Ink.Foreground)
                 T3Text(agents, size = T3Size.Small, weight = FontWeight.Medium, maxLines = 1, digits = true)
             }
         }
         if (showsEnd) NessiePressable(toEnd, Modifier.size(44.dp).clip(pill).background(T3Ink.Card.color)
             .border(1.dp, T3Ink.Border.color, pill), NessieFeedback.Fade, label = label,
-            contentAlignment = Alignment.Center) { T3Icon(NessieIconName.ChevronDown, 24.dp, T3Ink.Foreground) }
+            contentAlignment = Alignment.Center) { T3Symbol(T3Glyph.ChevronDown, 16.dp, T3Ink.Foreground) }
     }
 }

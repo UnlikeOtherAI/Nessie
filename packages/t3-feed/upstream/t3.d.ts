@@ -203,6 +203,18 @@ export function selectableProviderOptionChoices(descriptor: Descriptor): readonl
 export function runtimeModeChoicesForSupportedModes(modes: readonly string[] | undefined): readonly RuntimeChoice[]
 export function compatibleRuntimeModeForChoices(mode: string, choices: readonly RuntimeChoice[]): string
 
+export function absoluteFilePathMatches(markdown: string): ReadonlyArray<{
+  readonly path: string; readonly href: string
+}>
+export function extractInlineCodeSpans(markdown: string): string[]
+export function extractMarkdownLinkHrefs(markdown: string): string[]
+export function inlineCodeFileLinkRegexFor(windowsDrivePaths: boolean | undefined): RegExp
+export function isInlineCodeFileLink(code: string, fileLink: RegExp): boolean
+export function safeDecodeURIComponent(value: string): string
+export function resolveMarkdownLinkPresentation(href: string):
+  | { readonly kind: 'file'; readonly icon: string; readonly label: string; readonly path: string }
+  | { readonly kind: 'external' | 'link' }
+
 type Phrase = () => Message
 export const phrases: {
   readonly activeAgents: (count: number) => Message

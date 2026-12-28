@@ -27,7 +27,7 @@ import { nativeTabTitles, TABS } from '../../lib/tabs'
 import { useDirectAndroidUpdate } from '../../lib/use-direct-android-update'
 import { useNativeShellDisplay, type NativeShellDisplay } from '../../lib/use-native-shell-display'
 import { ProjectTabPictures } from './ProjectTabPictures'
-import { isFullScreenTaskRoute, type CoreLayout } from './address'
+import { isFullScreenTaskRoute, wearsT3, type CoreLayout } from './address'
 import { FAMILY_WIDE, familyChromeModel, familyColumnWidth, familyPlace, familyTabOf } from './family-chrome'
 import { ScreenTheme } from '../theme/ScreenTheme'
 import { AndroidMoreSheet } from './AndroidMoreSheet'
@@ -232,6 +232,7 @@ export function CoreShell() {
           ? <IosSheet key={state.sheet.key} address={state.sheet.address} owner={core.owner(state.sheet.key)}
             palette={nativeChatPalette(theme, 0, locale)} receive={receive} /> : null}
         currentPath={currentPath} atTabRoot={stackOf(state).length <= 1} fullScreen={fullScreen}
+        t3Paper={currentPath !== null && wearsT3(currentPath, display.tablet)}
         tabs={tabs} index={index} onMore={openMore}
         onIndexChange={next => { if (tabs[next]) chooseTab(tabs[next].key) }}
         creationAvailable={creationOwner !== null} creationCovered={covered || state.sheet !== null}

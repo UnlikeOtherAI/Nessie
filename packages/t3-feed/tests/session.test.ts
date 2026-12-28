@@ -75,6 +75,20 @@ test('rows that did not change keep their object, so a screen redraws only what 
   assert.deepEqual(session.view(exampleSession(), now), first)
 })
 
+test('the files a message names are chips, and nothing else that looks like one is', async () => {
+  const session = exampleSession()
+  const text = 'See [the page](/work/a%20b/Login.swift:42), `src/login.test.ts`, `npm test`, `v1.2`, '
+    + '/Users/me/notes.md and [the site](https://example.com/login.ts).'
+  const items = session.items.map((row) => (
+    row.item['phase'] === 'final_answer' ? { ...row, item: { ...row.item, text } } : row))
+  assert.deepEqual(find(await rowsOf({ items }), 'assistant').paths, {
+    '/work/a b/Login.swift:42': { label: 'Login.swift · L42', icon: 'swift' },
+    'src/login.test.ts': { label: 'login.test.ts', icon: 'typescript_test' },
+    '/Users/me/notes.md': { label: 'notes.md', icon: 'markdown', bare: true },
+  })
+  assert.equal('paths' in find(await rowsOf(), 'assistant'), false)
+})
+
 test('an opened tool says what ran, what it printed and how it ended', async () => {
   const session = await open()
   const [, , , failed] = exampleSession().items

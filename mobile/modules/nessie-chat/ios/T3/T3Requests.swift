@@ -78,7 +78,7 @@ struct T3RequestCard: View {
                 Text(option["description"].text).t3Text(.small, .regular, .muted)
               }
             }.frame(maxWidth: .infinity, alignment: .leading)
-            Image(systemName: "checkmark").font(look.symbol(14, .medium)).foregroundStyle(look[.primary])
+            T3Symbol("checkmark", 14, .semibold).foregroundStyle(look[.primary])
               .opacity(current.contains(value) ? 1 : 0)
           }
           .padding(.horizontal, 16).padding(.vertical, 10).contentShape(Rectangle())

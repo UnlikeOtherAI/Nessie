@@ -203,6 +203,7 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
         bar.overrideUserInterfaceStyle = barStyle
       }
     }
+    tintBar(over: navigation.topViewController)
     pad?.paletteChanged()
     SystemAppearance.dress(container.view.window, as: palette.contentScheme)
     let surface = UIColor(palette.surface)

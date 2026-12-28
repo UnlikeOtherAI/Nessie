@@ -4,6 +4,7 @@ import {
 } from '../upstream/t3.js'
 import { workDetail, type WorkDetail } from './detail'
 import { Models, type ModelButton, type ModelRequest } from './models'
+import { PathReader } from './paths'
 import { Providers, type Catalog, type OlderProvider } from './providers'
 import { drawRows, type SessionRow } from './rows'
 import type { Words } from './words'
@@ -46,6 +47,7 @@ const same = (left: unknown, right: unknown): boolean => {
 /** One open session. T3's rules reuse what they worked out for rows that did not change, so those keep their object. */
 export class Session {
   private readonly cache = createThreadFeedCache()
+  private readonly paths = new PathReader()
   private rows: readonly ItemRow[] = []
   private providers = new Providers(null, [])
 
@@ -85,8 +87,9 @@ export class Session {
       }, say, locale)
     const rows = drawRows(feed, {
       words: this.words, providers: this.providers, runs, activeRun: active?.id ?? null, now,
-      answers: terminalAnswerIds(whole),
+      answers: terminalAnswerIds(whole), paths: this.paths.read,
     })
+    this.paths.settle()
     const pending = this.pending(runs, input.selection)
     const agents = this.agents(runs, active)
     return {

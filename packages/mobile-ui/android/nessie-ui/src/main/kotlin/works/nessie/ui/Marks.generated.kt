@@ -57,6 +57,8 @@ enum class NessieMarkName(internal val box: FloatArray) {
     Outlook(floatArrayOf(0f, 0f, 24f, 24f)),
     Pi(floatArrayOf(165.29f, 165.29f, 469.43f, 469.43f)),
     Pinterest(floatArrayOf(0f, 0f, 384f, 512f)),
+    PullRequest(floatArrayOf(0f, 0f, 24f, 24f)),
+    Robot(floatArrayOf(0f, 0f, 24f, 24f)),
     Sheets(floatArrayOf(0f, 0f, 47f, 66f)),
     Slack(floatArrayOf(0f, 0f, 448f, 512f)),
     Slides(floatArrayOf(0f, 0f, 47f, 66f)),
@@ -130,6 +132,8 @@ enum class NessieMarkName(internal val box: FloatArray) {
             Outlook -> markOutlook
             Pi -> markPi
             Pinterest -> markPinterest
+            PullRequest -> markPullRequest
+            Robot -> markRobot
             Sheets -> markSheets
             Slack -> markSlack
             Slides -> markSlides
@@ -1017,6 +1021,26 @@ private val markPinterest by lazy {
             " 1.5 50.4-69 48.6-82.5 71.4-172.8 12.3 23.4 44.1 36 69.3 36 106.2 0 153.9-103.5 153.9-196.8 0-99" +
             ".3-85.8-164.1-180-164.1z",
             fill = "#e60023",
+        ),
+    )
+}
+
+private val markPullRequest by lazy {
+    listOf(
+        NessieMarkLayer(
+            "M4 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M4 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M16 18a2 2 0 1 0 4 0a2 2 0 1 " +
+            "0 -4 0M6 8l0 8M11 6h5a2 2 0 0 1 2 2v8M14 9l-3 -3l3 -3",
+            stroke = "ink", width = 2f,
+        ),
+    )
+}
+
+private val markRobot by lazy {
+    listOf(
+        NessieMarkLayer(
+            "M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4M12 2v2M9 12v9M15 12" +
+            "v9M5 16l4 -2M15 14l4 2M9 18h6M10 8v.01M14 8v.01",
+            stroke = "ink", width = 2f,
         ),
     )
 }

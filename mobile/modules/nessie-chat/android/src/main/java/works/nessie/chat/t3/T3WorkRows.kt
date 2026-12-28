@@ -48,7 +48,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import org.json.JSONObject
 import works.nessie.ui.NessieFeedback
-import works.nessie.ui.NessieIconName
 import works.nessie.ui.NessiePressable
 
 /** "Worked for 44m 26s": a finished turn, closed to one line, or the turn at work with a clock that runs. */
@@ -67,7 +66,7 @@ internal fun T3Fold(row: T3Row, model: T3SessionModel) {
             if (since.isNotEmpty()) T3Working(since, row.label, model)
             else if (row.label.isNotEmpty()) T3Text(row.label, weight = FontWeight.Medium, ink = T3Ink.Muted,
                 maxLines = 1, digits = true)
-            if (row.run in model.loadingRuns) T3Spinner(13.dp) else T3Chevron(row.open, 13.dp, sideways = true)
+            if (row.run in model.loadingRuns) T3Spinner(13.dp) else T3Chevron(row.open, 15.dp, sideways = true)
             Box(Modifier.weight(1f))
             if (agents.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically) {
@@ -198,15 +197,15 @@ private fun T3ErrorLine(row: T3Row, copy: PageCopy) {
     val ink = if (row.tone == "warning") T3Ink.Warning else T3Ink.Rose
     Column(Modifier.padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Box(Modifier.width(t3Scaled(24.dp)).padding(top = 2.dp), contentAlignment = Alignment.Center) {
-                T3Icon(NessieIconName.Error, 16.dp, ink)
+            Box(Modifier.width(24.dp).padding(top = 2.dp), contentAlignment = Alignment.Center) {
+                T3Symbol(T3Glyph.ExclamationmarkCircle, 14.dp, ink)
             }
             T3Text(row.label, Modifier.weight(1f), weight = FontWeight.Medium, ink = ink)
             if (row.at.isNotEmpty()) T3Text(t3Moment(row.at, copy), size = T3Size.Small, ink = T3Ink.Muted,
                 digits = true)
         }
         if (row.text.isNotEmpty()) SelectionContainer {
-            T3Text(row.text, Modifier.padding(start = t3Scaled(28.dp)), ink = T3Ink.Muted)
+            T3Text(row.text, Modifier.padding(start = 28.dp), ink = T3Ink.Muted)
         }
     }
 }
@@ -220,7 +219,7 @@ private fun T3WorkBody(detail: T3WorkDetail, session: PageSession) {
         Column(Modifier.fillMaxWidth().padding(start = if (detail.prose.isEmpty()) 0.dp else 28.dp, top = 2.dp,
             bottom = 4.dp).heightIn(max = t3Scaled(240.dp)).verticalScroll(rememberScrollState()).padding(end = 8.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (detail.prose.isNotEmpty()) T3Markdown(session, detail.prose, ink = T3Ink.Muted)
+            if (detail.prose.isNotEmpty()) T3Markdown(session, detail.prose, detail.paths, ink = T3Ink.Muted)
             if (detail.command.isNotEmpty()) {
                 val words = remember(detail.command, dark) { t3Highlight(detail.command, "bash", dark) }
                 T3Text(words, size = T3Size.Tiny, mono = true)
@@ -248,7 +247,7 @@ internal fun T3Subagent(row: T3Row, openThread: (String) -> Unit) {
         enabled = row.thread.isNotEmpty()) {
         Row(Modifier.fillMaxWidth().heightIn(min = 36.dp).padding(end = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.width(t3Scaled(24.dp)), contentAlignment = Alignment.Center) {
+            Box(Modifier.width(24.dp), contentAlignment = Alignment.Center) {
                 T3ProviderIcon(T3Mark(row["driver"]))
             }
             T3Text(row.label, Modifier.weight(1f), weight = FontWeight.Medium, maxLines = 1)
@@ -261,9 +260,9 @@ internal fun T3Subagent(row: T3Row, openThread: (String) -> Unit) {
     }
 }
 
-private val dividerIcons = mapOf(
-    "compaction" to NessieIconName.Collapse, "handoff" to NessieIconName.ArrowLeftRight,
-    "moved" to NessieIconName.ArrowUpRight, "failed" to NessieIconName.Error,
+private val dividerGlyphs = mapOf(
+    "compaction" to T3Glyph.ArrowDownRightAndArrowUpLeft, "handoff" to T3Glyph.ArrowLeftArrowRight,
+    "moved" to T3Glyph.ArrowUpRight, "failed" to T3Glyph.ExclamationmarkCircle,
 )
 
 /** Where the session changed hands, or its history was made shorter. */
@@ -278,7 +277,7 @@ internal fun T3Divider(row: T3Row) {
             verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(Modifier.t3Shimmer(row.live), horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically) {
-                T3Icon(dividerIcons[row.icon] ?: NessieIconName.RadioOff, 14.dp, ink)
+                T3Symbol(dividerGlyphs[row.icon] ?: T3Glyph.CircleDashed, 12.dp, ink)
                 T3Text(row.label, Modifier.weight(1f, fill = false), T3Size.Small, FontWeight.Medium, ink,
                     align = TextAlign.Center)
             }
@@ -287,7 +286,7 @@ internal fun T3Divider(row: T3Row) {
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                     itemVerticalAlignment = Alignment.CenterVertically) {
                     row.from.forEachIndexed { index, mark -> T3End(mark, comma = index < row.from.lastIndex) }
-                    T3Icon(NessieIconName.ArrowRight, 14.dp)
+                    T3Symbol(T3Glyph.ArrowRight, 12.dp)
                     T3End(to, comma = false)
                 }
             }

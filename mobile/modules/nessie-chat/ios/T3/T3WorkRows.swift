@@ -16,7 +16,7 @@ struct T3Fold: View {
           Text(row.label ?? "").t3Text(.label, .medium, .muted).monospacedDigit().lineLimit(1)
         }
         if model.loadingRuns.contains(row.run ?? "") { ProgressView().controlSize(.mini) } else {
-          T3Chevron(open: open, size: 13, sideways: true)
+          T3Chevron(open: open, size: 15, sideways: true)
         }
         Spacer(minLength: 8)
         if let agents = row.agents {
@@ -167,13 +167,13 @@ private struct T3ErrorLine: View {
     let ink: T3Look.Ink = row.tone == "warning" ? .warning : .rose
     VStack(alignment: .leading, spacing: 2) {
       HStack(alignment: .firstTextBaseline, spacing: 4) {
-        Image(systemName: "exclamationmark.circle").font(look.symbol(14, .medium)).foregroundStyle(look[ink])
-          .frame(width: 24 * look.scale)
+        T3Symbol("exclamationmark.circle", 14).foregroundStyle(look[ink]).frame(width: 24)
+          .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 5 * look.scale }
         Text(row.label ?? "").t3Text(.label, .medium, ink).frame(maxWidth: .infinity, alignment: .leading)
         if let at = row.at { Text(T3Time.clock(at)).t3Text(.small, .regular, .muted).monospacedDigit() }
       }
       if let text = row.text {
-        Text(text).t3Text(.label, .regular, .muted).textSelection(.enabled).padding(.leading, 28 * look.scale)
+        Text(text).t3Text(.label, .regular, .muted).textSelection(.enabled).padding(.leading, 28)
       }
     }.padding(.vertical, 4)
   }
@@ -189,7 +189,7 @@ private struct T3WorkBody: View {
     let limit = 240 * look.scale
     ScrollView {
       VStack(alignment: .leading, spacing: 6) {
-        if let prose = detail.prose { T3Markdown(text: prose, ink: .muted) }
+        if let prose = detail.prose { T3Markdown(text: prose, files: detail.paths, ink: .muted) }
         if let command = detail.command {
           Text(T3Highlight.colour(command, language: "bash", look: look)).t3Mono(look)
         }
@@ -235,7 +235,7 @@ struct T3Subagent: View {
 
   var body: some View {
     let line = HStack(spacing: 8) {
-      T3ProviderIcon(mark: T3Mark(driver: row.driver ?? "", label: "")).frame(width: 24 * look.scale)
+      T3ProviderIcon(mark: T3Mark(driver: row.driver ?? "", label: "")).frame(width: 24)
       Text(row.label ?? "").t3Text(.label, .medium).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
       if let elapsed = row.elapsed { Text(elapsed).t3Text(.small, .regular, .muted).monospacedDigit().lineLimit(1) }
       Circle().fill(look[ink]).frame(width: 6, height: 6)
@@ -265,7 +265,7 @@ struct T3Divider: View {
       line
       VStack(spacing: 4) {
         HStack(spacing: 6) {
-          Image(systemName: Self.symbols[row.icon ?? ""] ?? "circle").font(look.symbol(12)).foregroundStyle(look[ink])
+          T3Symbol(Self.symbols[row.icon ?? ""] ?? "circle", 12).foregroundStyle(look[ink])
           Text(row.label ?? "").t3Text(.small, .medium, ink).multilineTextAlignment(.center)
         }.modifier(T3Shimmer(live: row.live == true))
         if let to = row.to {
@@ -273,7 +273,7 @@ struct T3Divider: View {
             ForEach(Array((row.from ?? []).enumerated()), id: \.offset) { index, mark in
               end(mark, comma: index < (row.from?.count ?? 0) - 1)
             }
-            Image(systemName: "arrow.right").font(look.symbol(12)).foregroundStyle(look[.muted])
+            T3Symbol("arrow.right", 12).foregroundStyle(look[.muted])
             end(to, comma: false)
           }
         }

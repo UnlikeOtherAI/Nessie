@@ -131,6 +131,10 @@ extension PhoneStackHost {
   // MARK: - UIKit
 
   func navigationController(_ controller: UINavigationController, willShow shown: UIViewController, animated: Bool) {
+    tintBar(over: shown)
+    navigation.transitionCoordinator?.notifyWhenInteractionChanges { [weak self] context in
+      if context.isCancelled { self?.tintBar(over: context.viewController(forKey: .from)) }
+    }
     guard family, route != nil else { return }
     dressBar(over: shown, animated: animated)
     // A swipe back that the person takes back leaves the screen it came from, with that screen's bar.
@@ -138,6 +142,15 @@ extension PhoneStackHost {
       guard context.isCancelled else { return }
       self?.dressBar(over: context.viewController(forKey: .from), animated: true)
     }
+  }
+
+  /// A coding session's bar shows the page through it, so its controls follow the page, not the app's bar.
+  func tintBar(over shown: UIViewController?) {
+    let own = (shown as? T3Dressed)?.wearsT3 == true
+    let scheme = own ? palette.contentScheme : palette.railScheme
+    let bar = navigation.navigationBar
+    bar.tintColor = own ? UIColor(T3Chrome.look(palette)[.foreground]) : UIColor(palette.railInk)
+    bar.overrideUserInterfaceStyle = scheme == .dark ? .dark : .light
   }
 
   /// A family section's first screen draws its own title; everything else stands under the bar.
