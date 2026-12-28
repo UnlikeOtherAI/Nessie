@@ -67,6 +67,9 @@ export const checkQuietHours = async (page, origin = ADMIN_URL) => {
   const schedule = (start, end, zone = timezone) => ({ pushQuietHours: { start, end, timezone: zone } })
   const initial = schedule('22:00', '07:00')
   assert.deepEqual(await saved(1), [initial])
+  // Time controls can accept a direct fill without taking focus. Move focus
+  // explicitly so the checks exercise the same blur as leaving the field.
+  await start.focus()
   await start.fill('21:45')
   const changed = schedule('21:45', '07:00')
   assert.deepEqual(await saved(2), [initial, changed])
@@ -82,6 +85,7 @@ export const checkQuietHours = async (page, origin = ADMIN_URL) => {
   await toggle.click()
   assert.equal(await end.inputValue(), '07:00')
   assert.deepEqual(await saved(4), [initial, changed, disabled, changed], 'switching back on saves both times')
+  await start.focus()
   await start.fill('')
   const anotherZone = timezone === 'Europe/London' ? 'Europe/Berlin' : 'Europe/London'
   await zone.focus()
