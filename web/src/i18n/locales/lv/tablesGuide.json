@@ -153,7 +153,7 @@
       "steps": [
         "Sadaļā <strong>Dokumenti</strong> atveriet <strong>Tabulas</strong> un ierakstiet <strong>Atrast tabulu pēc nosaukuma</strong>, tad atveriet tabulu.",
         "Lai to pārdēvētu, nospiediet tās nosaukumu augšā, ierakstiet jauno un nospiediet Enter. Nosaukumu var mainīt arī sadaļā <strong>Vairāk</strong> → <strong>Tabulas iestatījumi</strong>.",
-        "Lai kādu tur nosūtītu, izvēlieties <strong>Vairāk</strong> → <strong>Kopēt saiti</strong>. Viņam joprojām vajag piekļuvi tabulai, lai to atvērtu.",
+        "Lai kādu tur nosūtītu, izvēlieties <strong>Vairāk</strong> → <strong>Kopēt saiti</strong>. Viņam joprojām vajag piekļuvi tabulai, lai to atvērtu. Saite atver atlasīto saglabāto skatu komandas tabulās. Nesaglabātie meklējumi un filtru izmaiņas netiek iekļautas.",
         "Lai to dzēstu, izvēlieties <strong>Vairāk</strong> → <strong>Dzēst tabulu</strong> un apstipriniet."
       ],
       "after": [

@@ -153,7 +153,7 @@
       "steps": [
         "Í <strong>Skjöl</strong>, opnaðu <strong>Gagnatöflur</strong> og skrifaðu í <strong>Finna gagnatöflu eftir heiti</strong>, og opnaðu síðan töfluna.",
         "Til að endurnefna hana, ýttu á heiti hennar efst, skrifaðu nýja heitið og ýttu á Enter. Hægt er að breyta heitinu líka í <strong>Meira</strong> → <strong>Stillingar gagnatöflu</strong>.",
-        "Til að senda einhverjum á hana, veldu <strong>Meira</strong> → <strong>Afrita tengil</strong>. Þeir þurfa samt aðgang að töflunni til að opna hana.",
+        "Til að senda einhverjum á hana, veldu <strong>Meira</strong> → <strong>Afrita tengil</strong>. Þeir þurfa samt aðgang að töflunni til að opna hana. Tengillinn opnar valda vistaða yfirlitið í töflum teymisins. Óvistaðar leitir og breytingar á síum fylgja ekki með.",
         "Til að eyða henni, veldu <strong>Meira</strong> → <strong>Eyða gagnatöflu</strong> og staðfestu."
       ],
       "after": [

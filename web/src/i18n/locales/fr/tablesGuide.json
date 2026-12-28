@@ -153,7 +153,7 @@
       "steps": [
         "Dans <strong>Docs</strong>, ouvrez <strong>Tableaux</strong>, saisissez dans <strong>Trouver un tableau par son nom</strong>, puis ouvrez le tableau.",
         "Pour le renommer, appuyez sur son nom en haut, saisissez le nouveau nom et appuyez sur Entrée. Le nom peut aussi être modifié dans <strong>Plus</strong> → <strong>Paramètres du tableau</strong>.",
-        "Pour envoyer quelqu’un vers le tableau, choisissez <strong>Plus</strong> → <strong>Copier le lien</strong>. Il lui faut tout de même l’accès au tableau pour l’ouvrir.",
+        "Pour envoyer quelqu’un vers le tableau, choisissez <strong>Plus</strong> → <strong>Copier le lien</strong>. Il lui faut tout de même l’accès au tableau pour l’ouvrir. Le lien ouvre la vue enregistrée sélectionnée dans les tableaux de l’équipe. Les recherches et les modifications de filtres non enregistrées ne sont pas incluses.",
         "Pour le supprimer, choisissez <strong>Plus</strong> → <strong>Supprimer le tableau</strong> et confirmez."
       ],
       "after": [

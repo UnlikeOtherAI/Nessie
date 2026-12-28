@@ -153,7 +153,7 @@
       "steps": [
         "I <strong>Docs</strong> åbner du <strong>Tabeller</strong> og skriver i <strong>Find en tabel efter navn</strong>, og åbner derefter tabellen.",
         "For at omdøbe den, tryk på dens navn øverst, skriv det nye, og tryk på Enter. Navnet kan også ændres under <strong>Mere</strong> → <strong>Tabelindstillinger</strong>.",
-        "For at sende nogen til den, vælg <strong>Mere</strong> → <strong>Kopiér link</strong>. De skal stadig have adgang til tabellen for at åbne den.",
+        "For at sende nogen til den, vælg <strong>Mere</strong> → <strong>Kopiér link</strong>. De skal stadig have adgang til tabellen for at åbne den. Linket åbner den valgte gemte visning i teamets tabeller. Søgninger og filterændringer, du ikke har gemt, følger ikke med.",
         "For at slette den, vælg <strong>Mere</strong> → <strong>Slet tabel</strong> og bekræft."
       ],
       "after": [

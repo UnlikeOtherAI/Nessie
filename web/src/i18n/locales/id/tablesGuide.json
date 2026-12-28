@@ -153,7 +153,7 @@
       "steps": [
         "Di <strong>Dokumen</strong>, buka <strong>Tabel</strong> lalu ketik di <strong>Cari tabel menurut nama</strong>, kemudian buka tabelnya.",
         "Untuk mengganti namanya, tekan namanya di bagian atas, ketik nama baru, lalu tekan Enter. Nama juga dapat diubah di <strong>Lainnya</strong> → <strong>Pengaturan tabel</strong>.",
-        "Untuk mengirim seseorang ke tabel itu, pilih <strong>Lainnya</strong> → <strong>Salin tautan</strong>. Mereka tetap memerlukan akses ke tabel untuk membukanya.",
+        "Untuk mengirim seseorang ke tabel itu, pilih <strong>Lainnya</strong> → <strong>Salin tautan</strong>. Mereka tetap memerlukan akses ke tabel untuk membukanya. Tautan membuka tampilan tersimpan yang dipilih di tabel tim. Pencarian dan perubahan filter yang belum disimpan tidak disertakan.",
         "Untuk menghapusnya, pilih <strong>Lainnya</strong> → <strong>Hapus tabel</strong> lalu konfirmasi."
       ],
       "after": [

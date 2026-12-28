@@ -153,7 +153,7 @@
       "steps": [
         "În <strong>Documente</strong>, deschideți <strong>Tabele</strong> și scrieți în <strong>Găsește un tabel după nume</strong>, apoi deschideți tabelul.",
         "Ca să-l redenumiți, apăsați numele din partea de sus, scrieți noul nume și apăsați Enter. Numele poate fi schimbat și din <strong>Mai multe</strong> → <strong>Setările tabelului</strong>.",
-        "Ca să trimiteți cuiva către el, alegeți <strong>Mai multe</strong> → <strong>Copiază linkul</strong>. Are nevoie totuși de acces la tabel ca să-l deschidă.",
+        "Ca să trimiteți cuiva către el, alegeți <strong>Mai multe</strong> → <strong>Copiază linkul</strong>. Are nevoie totuși de acces la tabel ca să-l deschidă. Linkul deschide vizualizarea salvată selectată în tabelele echipei. Nu include căutările sau modificările filtrelor pe care nu le-ai salvat.",
         "Ca să-l ștergeți, alegeți <strong>Mai multe</strong> → <strong>Șterge tabelul</strong> și confirmați."
       ],
       "after": [

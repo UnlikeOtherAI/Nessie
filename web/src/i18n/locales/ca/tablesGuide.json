@@ -153,7 +153,7 @@
       "steps": [
         "A <strong>Documents</strong>, obre <strong>Taules</strong> i escriu a <strong>Cerca una taula pel nom</strong>, i després obre la taula.",
         "Per canviar-li el nom, prem el nom de dalt, escriu el nou i prem Intro. El nom també es pot canviar a <strong>Més</strong> → <strong>Configuració de la taula</strong>.",
-        "Per enviar-li algú, tria <strong>Més</strong> → <strong>Copia l’enllaç</strong>. Encara necessita accés a la taula per obrir-la.",
+        "Per enviar-li algú, tria <strong>Més</strong> → <strong>Copia l’enllaç</strong>. Encara necessita accés a la taula per obrir-la. L’enllaç obre la vista desada seleccionada a les taules de l’equip. No inclou les cerques ni els canvis de filtre sense desar.",
         "Per suprimir-la, tria <strong>Més</strong> → <strong>Suprimeix la taula</strong> i confirma."
       ],
       "after": [

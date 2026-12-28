@@ -153,7 +153,7 @@
       "steps": [
         "En <strong>Documentos</strong>, abre <strong>Tablas</strong>, escribe en <strong>Buscar una tabla por su nombre</strong> y luego abre la tabla.",
         "Para renombrarla, pulsa su nombre arriba, escribe el nuevo y pulsa Intro. El nombre también se puede cambiar en <strong>Más</strong> → <strong>Ajustes de la tabla</strong>.",
-        "Para enviar a alguien a ella, elige <strong>Más</strong> → <strong>Copiar enlace</strong>. Aun así necesita acceso a la tabla para abrirla.",
+        "Para enviar a alguien a ella, elige <strong>Más</strong> → <strong>Copiar enlace</strong>. Aun así necesita acceso a la tabla para abrirla. El enlace abre la vista guardada seleccionada en las tablas del equipo. No incluye las búsquedas ni los cambios de filtros sin guardar.",
         "Para eliminarla, elige <strong>Más</strong> → <strong>Eliminar tabla</strong> y confirma."
       ],
       "after": [

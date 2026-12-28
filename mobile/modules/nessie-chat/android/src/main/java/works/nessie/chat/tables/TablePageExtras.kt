@@ -31,11 +31,18 @@ internal fun tablePageMenu(
     return listOf(items)
 }
 
-/** The address the web would have in its bar: this table, on the view that is open. */
-internal fun copyTableLink(context: Context, session: PageSession, model: TablePageModel, projectId: String?) {
-    val link = session.route.adminOrigin.trimEnd('/') + TablesAddress.table(model.tableId, projectId, model.viewId)
-    copyText(context, session.tables("page.copyLink"), link)
-    model.toast = session.tables("page.linkCopied")
+/** The conversation card's team address, on the saved view that is open. */
+internal suspend fun copyTableLink(context: Context, session: PageSession, model: TablePageModel) {
+    try {
+        val link = DocsApi.internalLink(session, TablesAddress.teamTable(model.tableId, model.viewId))
+        if (!session.active()) return
+        copyText(context, session.tables("page.copyLink"), link)
+        model.toast = session.tables("page.linkCopied")
+    } catch (error: CancellationException) {
+        throw error
+    } catch (_: Exception) {
+        if (session.active()) model.toast = session.tables("refusals.generic")
+    }
 }
 
 @Composable

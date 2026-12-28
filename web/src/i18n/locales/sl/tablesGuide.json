@@ -153,7 +153,7 @@
       "steps": [
         "V <strong>Dokumenti</strong> odprite <strong>Tabele</strong> in vpišite v <strong>Poišči tabelo po imenu</strong>, nato odprite tabelo.",
         "Če jo želite preimenovati, pritisnite njeno ime na vrhu, vpišite novo in pritisnite Enter. Ime je mogoče spremeniti tudi v <strong>Več</strong> → <strong>Nastavitve tabele</strong>.",
-        "Če želite nekoga poslati do nje, izberite <strong>Več</strong> → <strong>Kopiraj povezavo</strong>. Še vedno potrebuje dostop do tabele, da jo odpre.",
+        "Če želite nekoga poslati do nje, izberite <strong>Več</strong> → <strong>Kopiraj povezavo</strong>. Še vedno potrebuje dostop do tabele, da jo odpre. Povezava odpre izbrani shranjeni pogled v tabelah ekipe. Ne vključuje neshranjenih iskanj in sprememb filtrov.",
         "Če jo želite izbrisati, izberite <strong>Več</strong> → <strong>Izbriši tabelo</strong> in potrdite."
       ],
       "after": [

@@ -153,7 +153,7 @@
       "steps": [
         "在<strong>文档</strong>中打开<strong>表格</strong>，在<strong>按名称查找表格</strong>中输入，然后打开该表格。",
         "要重命名，请点按顶部的名称，输入新名称后按 Enter。名称也可以在<strong>更多</strong> → <strong>表格设置</strong>中更改。",
-        "要把某人带到该表格，请选择<strong>更多</strong> → <strong>复制链接</strong>。对方仍需要有该表格的访问权限才能打开它。",
+        "要把某人带到该表格，请选择<strong>更多</strong> → <strong>复制链接</strong>。对方仍需要有该表格的访问权限才能打开它。链接会在团队的表格中打开所选的已保存视图，不包含未保存的搜索和筛选条件更改。",
         "要删除，请选择<strong>更多</strong> → <strong>删除表格</strong>，然后确认。"
       ],
       "after": [

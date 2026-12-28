@@ -153,7 +153,7 @@
       "steps": [
         "Skiltyje <strong>Docs</strong> atidarykite <strong>Lentelės</strong>, įveskite į <strong>Rasti lentelę pagal pavadinimą</strong> ir atidarykite lentelę.",
         "Norėdami ją pervadinti, paspauskite jos pavadinimą viršuje, įveskite naują ir paspauskite Enter. Pavadinimą taip pat galima pakeisti skiltyje <strong>Daugiau</strong> → <strong>Lentelės nustatymai</strong>.",
-        "Norėdami nusiųsti kam nors nuorodą į ją, pasirinkite <strong>Daugiau</strong> → <strong>Kopijuoti nuorodą</strong>. Vis tiek reikia prieigos prie lentelės, kad ją atidarytų.",
+        "Norėdami nusiųsti kam nors nuorodą į ją, pasirinkite <strong>Daugiau</strong> → <strong>Kopijuoti nuorodą</strong>. Vis tiek reikia prieigos prie lentelės, kad ją atidarytų. Nuoroda atveria pasirinktą išsaugotą rodinį komandos lentelėse. Neišsaugotos paieškos ir filtrų pakeitimai neįtraukiami.",
         "Norėdami ją ištrinti, pasirinkite <strong>Daugiau</strong> → <strong>Ištrinti lentelę</strong> ir patvirtinkite."
       ],
       "after": [

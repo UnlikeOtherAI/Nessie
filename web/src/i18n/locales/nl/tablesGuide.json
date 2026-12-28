@@ -153,7 +153,7 @@
       "steps": [
         "Open in <strong>Docs</strong> de optie <strong>Tabellen</strong>, typ bij <strong>Een tabel op naam zoeken</strong> en open de tabel.",
         "Om die te hernoemen, tik je op de naam bovenaan, typ je de nieuwe en druk je op Enter. De naam kan ook worden gewijzigd via <strong>Meer</strong> → <strong>Tabelinstellingen</strong>.",
-        "Om iemand ernaartoe te sturen, kies je <strong>Meer</strong> → <strong>Link kopiëren</strong>. Die persoon heeft nog steeds toegang tot de tabel nodig om hem te openen.",
+        "Om iemand ernaartoe te sturen, kies je <strong>Meer</strong> → <strong>Link kopiëren</strong>. Die persoon heeft nog steeds toegang tot de tabel nodig om hem te openen. De link opent de geselecteerde opgeslagen weergave in de tabellen van het team. Niet-opgeslagen zoekopdrachten en filterwijzigingen gaan niet mee.",
         "Om hem te verwijderen, kies je <strong>Meer</strong> → <strong>Tabel verwijderen</strong> en bevestig je."
       ],
       "after": [

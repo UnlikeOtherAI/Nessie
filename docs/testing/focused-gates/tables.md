@@ -89,6 +89,14 @@ Once selected, it must show the saved search “Gull” and 543 matching rows.
 Simulate a colleague removing it during a delete confirmation. The next
 view must open without a confirmation or a DELETE request.
 
+In `journey-copy-view` and `journey-phone-query`, open a saved view from
+a project's Tables and choose **More** → **Copy link**. The simulated
+clipboard refuses once and accepts on the next visit. Check each toast and
+the exact team table URL with only the saved view ID. The project route
+stays open and no view is written. On iOS and Android, repeat on a test
+team whose address has a path prefix. Reopen the link and check the team,
+table and saved view. Also verify a document and a folder link on that team.
+
 At `?page=table&history=retry&open=More&then=History`, retry the initial
 read, show earlier entries and retry that page. The first two entries stay
 visible and the same cursor fetches the three remaining entries once.

@@ -153,7 +153,7 @@
       "steps": [
         "V <strong>Dokumenty</strong> otvorte <strong>Tabuľky</strong>, do poľa <strong>Nájsť tabuľku podľa názvu</strong> napíšte názov a potom tabuľku otvorte.",
         "Ak ju chcete premenovať, stlačte jej názov hore, napíšte nový a stlačte Enter. Názov sa dá zmeniť aj v <strong>Viac</strong> → <strong>Nastavenia tabuľky</strong>.",
-        "Ak chcete niekoho na ňu poslať, vyberte <strong>Viac</strong> → <strong>Kopírovať odkaz</strong>. Na otvorenie tabuľky stále potrebuje prístup k nej.",
+        "Ak chcete niekoho na ňu poslať, vyberte <strong>Viac</strong> → <strong>Kopírovať odkaz</strong>. Na otvorenie tabuľky stále potrebuje prístup k nej. Odkaz otvorí vybraté uložené zobrazenie v tabuľkách tímu. Nezahŕňa neuložené vyhľadávania ani zmeny filtrov.",
         "Ak ju chcete odstrániť, vyberte <strong>Viac</strong> → <strong>Odstrániť tabuľku</strong> a potvrďte."
       ],
       "after": [

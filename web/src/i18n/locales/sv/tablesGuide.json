@@ -153,7 +153,7 @@
       "steps": [
         "Under <strong>Dokument</strong>, öppna <strong>Tabeller</strong> och skriv i <strong>Hitta en tabell efter namn</strong>, och öppna sedan tabellen.",
         "För att byta namn, tryck på dess namn överst, skriv det nya och tryck på Enter. Namnet kan också ändras under <strong>Mer</strong> → <strong>Tabellinställningar</strong>.",
-        "För att skicka någon dit, välj <strong>Mer</strong> → <strong>Kopiera länk</strong>. De behöver fortfarande åtkomst till tabellen för att öppna den.",
+        "För att skicka någon dit, välj <strong>Mer</strong> → <strong>Kopiera länk</strong>. De behöver fortfarande åtkomst till tabellen för att öppna den. Länken öppnar den valda sparade vyn i teamets tabeller. Sökningar och filterändringar som du inte har sparat följer inte med.",
         "För att ta bort den, välj <strong>Mer</strong> → <strong>Ta bort tabell</strong> och bekräfta."
       ],
       "after": [

@@ -4,17 +4,19 @@ import UIKit
 
 /// Copy link, Rename table, and the page that could not be opened.
 extension TablePage {
-  /// The address the web would have in its bar: this table, on the view that is open.
+  /// The conversation card's team address, on the saved view that is open.
   func copyLink() {
-    let path = TablesAddress.table(tableID, projectID: projectID, view: model.viewID)
-    guard let origin = client.api.adminOrigin,
-      let url = URL(string: path, relativeTo: origin)?.absoluteURL
-    else {
-      toast = NessieToast(tablesText("refusals.generic"))
-      return
+    let path = TablesAddress.teamTable(tableID, view: model.viewID)
+    Task { @MainActor in
+      let link = try? await DocsAPI.internalLink(client.api, path: path)
+      guard client.api.isActive, !Task.isCancelled else { return }
+      guard let link else {
+        toast = NessieToast(tablesText("refusals.generic"))
+        return
+      }
+      UIPasteboard.general.string = link
+      toast = NessieToast(tablesText("page.linkCopied"))
     }
-    UIPasteboard.general.string = url.absoluteString
-    toast = NessieToast(tablesText("page.linkCopied"))
   }
 
   func renameSheet(_ view: some View) -> some View {
