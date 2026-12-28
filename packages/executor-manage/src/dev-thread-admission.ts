@@ -23,19 +23,18 @@ export async function devThreadAdmission(tx: Prisma.TransactionClient, encryptio
   const now = new Date()
   if (!env.instanceId || !await verifiedDevEnvironmentMachine(tx, env, env.instanceId, id, now)) return 'no_access'
   if (machine.devPausedAt && (!machine.devPausedUntil || machine.devPausedUntil > now)) return 'work_paused'
-  // A verified move is already over. Its source can differ from the new pin,
-  // but the destination still has to match. Neither end starts a new session.
-  if (placement?.pinnedMachineId && placement.pinnedMachineId !== id && existing?.settledMove !== 'origin') {
-    return 'pinned_elsewhere'
-  }
+  // Only the destination of an already settled move needs to match the
+  // new Computer and platform. The origin can only retire its existing turn.
+  const required = existing?.settledMove === 'origin' ? null : placement
+  if (required?.pinnedMachineId && required.pinnedMachineId !== id) return 'pinned_elsewhere'
   if (!encryption) throw new Error('Machine capacity is unavailable.')
   const hardware = readDevHardware(machine, encryption)
-  if (placement?.platform && placement.platform !== hardware.platform) return 'platform_mismatch'
+  if (required?.platform && required.platform !== hardware.platform) return 'platform_mismatch'
   const observed = devHostTelemetry(machine, hardware, now)
   const count = existing?.settledMove ? 0 : await devRunningCount(tx, id, undefined, existing?.id, observed)
   return devMachineAdmission(machine, hardware, 'sessions', count,
     ownerUserId !== null && ownerUserId === machine.pairingOwnerUserId, now,
-    DevPlatformSchema.nullable().parse(placement?.platform ?? null)).reason
+    DevPlatformSchema.nullable().parse(required?.platform ?? null)).reason
 }
 
 export async function reserveDevThread(db: PrismaClient, encryption: EncryptionKeyRingInput | undefined,

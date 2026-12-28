@@ -68,6 +68,7 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
   let openBranch = false
   let verified = false
   let onBase = true
+  const updatedAt = new Date().toISOString()
   const host: Request = async (path, post) => {
     assert.equal(post, undefined, 'recovering evidence must not create or edit a PR')
     if (path === '/user') return { login }
@@ -76,10 +77,16 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
     if (!rest) return repo
     if (rest.startsWith('/pulls?')) {
       const query = new URLSearchParams(rest.split('?')[1])
-      assert.equal(query.get('state'), 'open')
       assert.equal(query.get('head'), 'transferred:' + writer.branch)
+      if (query.get('state') === 'closed') return []
+      assert.equal(query.get('state'), 'open')
       return openBranch ? [{ number: 24, state: 'open', head: { repo, ref: writer.branch, sha: later } }] : []
     }
+    const resource = rest.split('?')[0]!
+    if (resource === '/actions/runs') return { workflow_runs: [] }
+    if (resource === '/commits/' + head + '/check-runs') return { check_runs: [] }
+    if (['/issues/20/comments', '/pulls/20/reviews', '/pulls/20/comments', '/commits/' + head + '/statuses']
+      .includes(resource)) return []
     if (rest === '/branches/main') return { name: 'main', commit: { sha: tip } }
     if (rest === '/branches/' + encodeURIComponent(writer.branch)) {
       return { name: writer.branch, commit: { sha: later } }
@@ -94,7 +101,7 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
       state: merged ? 'closed' : 'open', merged, merge_commit_sha: merged ? head : null,
       base: { repo, ref: 'main', sha: tip },
       head: { repo, ref: writer.branch, sha: number !== 24 ? head : merged ? final : later },
-      updated_at: new Date().toISOString() }
+      updated_at: updatedAt }
   }
   const tool = (name: string, args: object) => runDevThread(name, args, ctx, connect, routes, async () => host)
   const claim = (settlementRef?: string) => tool('dev_thread_publish', replay('dev_thread_publish',
@@ -120,6 +127,10 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
   }
   await db.agentTicketWork.update({ where: { id: work.id }, data: { deliveryReceipt: Prisma.DbNull } })
   if (scenario === 'pending') {
+    // A real send first observes and pins the worktree. A launch receipt
+    // alone has no path, so it cannot prove the source of a later import.
+    await tool('dev_thread_read', { sessionId })
+    assert.equal((await readWriter(db, sessionId))?.worktree, source.worktreePath)
     const pendingTurn = randomUUID()
     await db.devTicketWriter.update({ where: { id: sessionId }, data: { pendingTurn, pendingDigest: 'd'.repeat(64) } })
     const settledAt = new Date().toISOString()
@@ -142,7 +153,9 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
     } })
     assert.ok(targetHost.machineId)
     await db.devTicketPlacement.create({ data: { taskId: task.id, pinnedMachineId: targetHost.machineId,
-      setByUserId: seed.editorId } })
+      setByUserId: seed.editorId, platform: 'macos' } })
+    await assert.rejects(claim(), /Recheck the confirmed T3 move/)
+    await db.devTicketPlacement.update({ where: { taskId: task.id }, data: { platform: 'linux' } })
     const read = await tool('dev_thread_read', { sessionId, imports: true })
     assert.ok('destinationSettled' in read && read.destinationSettled && read.head === head)
     assert.doesNotMatch(JSON.stringify(read), /withheld message|settlementRef/)
@@ -186,6 +199,10 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
     const done = await db.devTicketWriter.findUniqueOrThrow({ where: { id: sessionId } })
     assert.equal((done.feedbackState as Prisma.JsonObject).settledMerge, head)
     assert.ok(done.releasedAt)
+    const readback = await claim()
+    assert.ok('endedSessionId' in readback && readback.readOnly && !readback.published && !readback.reviewCarried)
+    assert.deepEqual(readback.incomplete, [])
+    assert.equal((await readWriter(db, sessionId))?.prHead, head)
     assert.equal(count(source.threadId, 'settle'), 1)
     assert.equal(count(destination.threadId, 'settle'), 0)
     assert.equal(count(destination.threadId, 'unsettle'), 0)

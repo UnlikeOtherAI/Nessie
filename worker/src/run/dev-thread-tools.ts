@@ -18,7 +18,7 @@ import { moveTicketThread } from './dev-ticket-move.js'
 import { followSession, sessionMovedOn, withheldTurn } from './dev-ticket-follow.js'
 import { currentWorkspace, currentWriter, endedWriter, readWriter, recordThreadEvidence, strayBranch, unlinkedPull } from './dev-ticket-writer.js'
 import { mergedTicketEvidence, verifyReleasedMerge } from './dev-ticket-merged-evidence.js'
-import { publication, publisher, publishTicket } from './dev-ticket-pull-request.js'
+import { publication, publisher, publishTicket, releasedPublication } from './dev-ticket-pull-request.js'
 import {
   digest, ticketWorkspaces, type TicketWorkspace, type WorkspaceReader,
 } from './dev-ticket-workspace.js'
@@ -106,9 +106,9 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
   if ((ended && name === 'dev_thread_publish') || read?.mergedEvidence) {
     if (!writer || !ctx.consumedSources) throw new Error('No ticket writer for this session.')
     const workspace = await currentWorkspace(prisma, writer, link, readRoutes)
-    const request = await publisher(workspace, { maxReadBytes: 2_000_000 })
+    const request = await host(workspace, { maxReadBytes: 2_000_000 })
     const evidence = name === 'dev_thread_publish'
-      ? await verifyReleasedMerge(writer, request, publication.parse(args))
+      ? await verifyReleasedMerge(writer, request, releasedPublication.parse(args))
       : await mergedTicketEvidence(writer, request)
     await revalidate()
     await currentWorkspace(prisma, writer, link, readRoutes)
