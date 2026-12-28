@@ -415,7 +415,7 @@
     ],
     "steps": [
       "Öffnen Sie den Computer, wählen Sie <strong>Sitzungen</strong> und dann <strong>T3-Ausführungsberechtigung</strong>.",
-      "Wählen Sie unter <strong>T3 auf diesem Computer erlauben</strong> bei einer verfügbaren Anfrage <strong>Anfrage prüfen</strong>.",
+      "Bei einer genehmigten, abgelaufenen oder widerrufenen Berechtigung sehen Sie den Status. Wählen Sie <strong>Schließen</strong>, um die Ansicht zu verlassen. Wählen Sie bei einer neuen Anfrage <strong>Anfrage prüfen</strong>.",
       "Bestätigen Sie die Anfrage im geschützten Dialog von Nessie Computer auf dem Computer und laden Sie dann die Seite neu.",
       "Geben Sie den Anmeldecode ein und wählen Sie <strong>Für dieses Team genehmigen</strong>. Die Berechtigung gilt bis zu 24 Stunden. Mit <strong>Berechtigung widerrufen</strong> endet sie. Bereits ausgeführte Arbeit wird dadurch nicht rückgängig gemacht.",
       "Um frühere T3-Sitzungen zu übernehmen, wählt der Besitzer des Computers <strong>T3-Verlauf importieren</strong>, dann <strong>Berechtigung anfordern</strong> für eine Quelle, die der Computer anbietet, dann <strong>Berechtigung prüfen</strong> und genehmigt mit dem Anmeldecode. Danach senden Sie die Anfrage <strong>Gespeicherten T3-Verlauf importieren</strong> und bestätigen sie in Nessie Computer."

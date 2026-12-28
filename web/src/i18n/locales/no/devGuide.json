@@ -415,7 +415,7 @@
     ],
     "steps": [
       "Åpne datamaskinen, velg <strong>Økter</strong> og velg <strong>T3-kjøretillatelse</strong>.",
-      "Under <strong>Tillat T3 å kjøre på denne datamaskinen</strong> velger du <strong>Se gjennom forespørsel</strong> ved en tilgjengelig forespørsel.",
+      "Åpne en tillatelse for å se om den er godkjent, utløpt eller trukket tilbake. Velg <strong>Lukk</strong> for å gå ut av statusvisningen. For en ny forespørsel velger du <strong>Se gjennom forespørsel</strong>.",
       "Bekreft forespørselen i den beskyttede Nessie Computer-dialogen på datamaskinen, og oppdater deretter siden.",
       "Skriv inn innloggingskoden og velg <strong>Godkjenn for dette teamet</strong>. Tillatelsen gjelder i opptil 24 timer. <strong>Trekk tilbake tillatelse</strong> avslutter den og angrer ikke arbeid som allerede er kjørt.",
       "For å hente tidligere T3-økter velger eieren av datamaskinen <strong>Importer T3-historikk</strong>, deretter <strong>Be om tillatelse</strong> for en kilde datamaskinen tilbyr, deretter <strong>Se gjennom tillatelse</strong> og godkjenner med innloggingskoden. Deretter sender du forespørselen <strong>Importer lagret T3-historikk</strong> og bekrefter den i Nessie Computer."

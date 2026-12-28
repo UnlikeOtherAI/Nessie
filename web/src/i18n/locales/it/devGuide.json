@@ -415,7 +415,7 @@
     ],
     "steps": [
       "Apri il computer, scegli <strong>Sessioni</strong> e scegli <strong>Autorizzazione di esecuzione T3</strong>.",
-      "Sotto <strong>Consenti T3 su questo computer</strong>, scegli <strong>Esamina richiesta</strong> su una richiesta disponibile.",
+      "Apri un’autorizzazione per vedere se è stata approvata, è scaduta o è stata revocata. Scegli <strong>Chiudi</strong> per uscire dalla vista dello stato. Per una nuova richiesta, scegli <strong>Esamina richiesta</strong>.",
       "Conferma la richiesta nella finestra protetta di Nessie Computer sul computer, poi aggiorna la pagina.",
       "Inserisci il codice di accesso e scegli <strong>Approva per questo team</strong>. L’autorizzazione dura fino a 24 ore. <strong>Revoca autorizzazione</strong> la termina e non annulla il lavoro già eseguito.",
       "Per portare le sessioni T3 precedenti, il proprietario del computer sceglie <strong>Importa cronologia T3</strong>, poi <strong>Richiedi autorizzazione</strong> per una fonte che il computer propone, poi <strong>Esamina autorizzazione</strong> e approva con il codice di accesso. Dopodiché invia la richiesta <strong>Importa la cronologia T3 conservata</strong> e confermala in Nessie Computer."

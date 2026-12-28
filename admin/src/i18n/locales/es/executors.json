@@ -311,6 +311,8 @@
     "doorway": "Permiso de ejecución de T3",
     "title": "Permitir T3 en este ordenador",
     "explanation": "Dé al servicio protegido de este ordenador permiso para ejecutar tareas de T3 por usted en el equipo seleccionado durante un máximo de 24 horas. El acceso se seguirá comprobando para cada tarea.",
+    "statusTitle": "Estado del permiso de T3",
+    "scope": "El servicio protegido de este ordenador necesita un permiso activo para ejecutar tareas de T3 por usted en este equipo. El permiso dura hasta 24 horas. El acceso se comprueba por separado para cada tarea.",
     "candidates": "Solicitudes disponibles",
     "candidate": "Servicio protegido pendiente de su revisión",
     "request": "Revisar solicitud",

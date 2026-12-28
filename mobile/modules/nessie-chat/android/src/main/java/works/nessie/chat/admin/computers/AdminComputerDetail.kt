@@ -149,7 +149,7 @@ internal fun AdminComputerDetail(session: AdminSession, id: String) {
         }
     }
     NessieSheet(
-        session.adminText("executors.executionIssuer.title"), execution, { execution = false },
+        session.adminText("executors.executionIssuer.doorway"), execution, { execution = false },
         size = NessieSheetSize.Large,
     ) { AdminComputerExecutionKeys(session, id, query["executionEnrollment"].orEmpty()) }
     NessieSheet(

@@ -191673,6 +191673,58 @@
         }
       }
     },
+    "executors.executionIssuer.scope": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This computer’s protected service needs an active permission to run T3 tasks for you in this team. The permission lasts up to 24 hours. Each task still needs its own access checks."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chráněná služba tohoto počítače potřebuje aktivní oprávnění, aby za vás mohla v tomto týmu spouštět úlohy T3. Oprávnění platí až 24 hodin. Přístup se ověřuje u každé úlohy zvlášť."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der geschützte Dienst dieses Computers benötigt eine aktive Berechtigung, um T3-Aufgaben für Sie in diesem Team auszuführen. Die Berechtigung gilt bis zu 24 Stunden. Der Zugriff wird für jede Aufgabe einzeln geprüft."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This computer’s protected service needs an active permission to run T3 tasks for you in this team. The permission lasts up to 24 hours. Each task still needs its own access checks."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This computer’s protected service needs an active permission to run T3 tasks for you in this team. The permission lasts up to 24 hours. Each task still needs its own access checks."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El servicio protegido de este ordenador necesita un permiso activo para ejecutar tareas de T3 por usted en este equipo. El permiso dura hasta 24 horas. El acceso se comprueba por separado para cada tarea."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le service protégé de cet ordinateur a besoin d’une autorisation active pour exécuter des tâches T3 pour vous dans cette équipe. L’autorisation est valable pendant 24 heures au maximum. L’accès est vérifié séparément pour chaque tâche."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per eseguire attività T3 per te in questo team, il servizio protetto di questo computer richiede un’autorizzazione attiva. L’autorizzazione dura fino a 24 ore. L’accesso viene verificato separatamente per ogni attività."
+          }
+        }
+      }
+    },
     "executors.executionIssuer.service": {
       "localizations": {
         "en": {
@@ -191981,6 +192033,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Autorizzazione revocata. Questa chiave non può più autorizzare nuove verifiche di esecuzione."
+          }
+        }
+      }
+    },
+    "executors.executionIssuer.statusTitle": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "T3 permission status"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stav oprávnění T3"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Status der T3-Berechtigung"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "T3 permission status"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "T3 permission status"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estado del permiso de T3"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "État de l’autorisation T3"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stato dell’autorizzazione T3"
           }
         }
       }

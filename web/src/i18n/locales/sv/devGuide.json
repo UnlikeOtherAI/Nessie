@@ -415,7 +415,7 @@
     ],
     "steps": [
       "Öppna datorn, välj <strong>Sessioner</strong> och välj <strong>T3-körbehörighet</strong>.",
-      "Under <strong>Tillåt T3 att köra på den här datorn</strong>, välj <strong>Granska begäran</strong> för en tillgänglig begäran.",
+      "Öppna en behörighet för att se om den har godkänts, gått ut eller återkallats. Välj <strong>Stäng</strong> för att lämna statusvyn. Välj <strong>Granska begäran</strong> för en ny begäran.",
       "Bekräfta begäran i den skyddade dialogrutan för Nessie Computer på datorn, och uppdatera sedan sidan.",
       "Ange inloggningskoden och välj <strong>Godkänn för det här teamet</strong>. Behörigheten gäller i upp till 24 timmar. <strong>Återkalla behörighet</strong> avslutar den och ångrar inte arbete som redan körts.",
       "För att föra över tidigare T3-sessioner väljer datorns ägare <strong>Importera T3-historik</strong>, sedan <strong>Begär behörighet</strong> för en källa som datorn erbjuder, sedan <strong>Granska behörighet</strong> och godkänner med inloggningskoden. Därefter skickar du begäran <strong>Importera sparad T3-historik</strong> och bekräftar den i Nessie Computer."

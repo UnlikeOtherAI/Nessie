@@ -56,7 +56,7 @@ export function createNativeAdminFixtures() {
   const recovery = process.env.ADMIN_NATIVE_COMPUTER_RECOVERY
   const accessOwner = recovery === 'access'
     ? { userId: id(75), name: 'Robin King' } : null
-  const computer = pairing || accessOwner || ['1', 'sessions', 'unchecked'].includes(recovery)
+  const computer = pairing || accessOwner || ['1', 'sessions', 'unchecked', 'execution'].includes(recovery)
     ? computerRecovery(id(60), user, agent, accessOwner, recovery) : null
   const schedule = process.env.ADMIN_NATIVE_STATUS_RECOVERY === '1'
     ? scheduleRecovery(id, user, date) : null
@@ -339,6 +339,18 @@ function computerRecovery(id, ownerUserId, agent, accessOwner, recovery) {
   const grants = '/api/v1/identity/accounts/computer:' + id + '/agents'
   const record = { id, label: 'Studio Mac', pairedByViewer: true, viewerAccess: { kind: 'owner' },
     status: 'online', scope: { kind: 'private' }, platformFacts: { platform: { os: 'macos' } } }
+  const execution = recovery === 'execution'
+  if (execution) {
+    record.label = 'Studio PC'
+    record.platformFacts.platform.os = 'windows'
+  }
+  // Display data only. No offers, proof, challenge or writable enrollment.
+  const permissions = execution ? ['active', 'expired', 'revoked'].map((status, index) => ({
+    status, enrollmentId: String(index + 1).repeat(64),
+    expiresAt: new Date(Date.now() + (status === 'expired' ? -1 : 1) * 3_600_000).toISOString(),
+    descriptor: { executorId: id, keyId: 'a'.repeat(64), pairedOrigin: 'https://fixture.example',
+      custody: { releaseDigest: 'b'.repeat(64), serviceImageDigest: 'c'.repeat(64) } },
+  })) : []
   const scout = { agentId: agent.id, name: agent.name, allowed: false, role: agent.role }
   const sharing = { executorId: id, ownerUserId, everyone: false, projects: [], availableProjects: [],
     availablePeople: [], people: [{ userId: ownerUserId, role: 'admin', name: 'Alex Example' }] }
@@ -353,6 +365,15 @@ function computerRecovery(id, ownerUserId, agent, accessOwner, recovery) {
   return (request, result, reject) => {
     const { pathname, searchParams } = new URL(request.url())
     const path = decodeURIComponent(pathname)
+    if (execution && path.startsWith(root + '/')) {
+      if (request.method() !== 'GET') return reject(403, 'FORBIDDEN', 'Read-only fixture.')
+      if (path.startsWith(root + '/t3/execution/')) {
+        if (searchParams.get('executorId') !== id) return reject(404, 'NOT_FOUND', 'Unknown fixture computer.')
+        if (path === root + '/t3/execution/issuer-offers') return result([])
+        if (path === root + '/t3/execution/issuer-enrollments') return result(permissions)
+        return reject(404, 'NOT_FOUND', 'No such fixture review.')
+      }
+    }
     if ((recovery === 'sessions' || recovery === 'unchecked') && path.startsWith(root + '/')) {
       if (request.method() !== 'GET') return reject(403, 'FORBIDDEN', 'Read-only fixture.')
       const sessions = ['Review the login form', 'Existing editor session'].map((title, index) => ({

@@ -415,7 +415,7 @@
     ],
     "steps": [
       "Otvorte počítač, zvoľte <strong>Sedenia</strong> a zvoľte <strong>Oprávnenie na spustenie T3</strong>.",
-      "V časti <strong>Povoliť T3 na tomto počítači</strong> zvoľte pri dostupnej žiadosti <strong>Skontrolovať žiadosť</strong>.",
+      "Otvorte oprávnenie a skontrolujte, či bolo schválené, jeho platnosť uplynula alebo bolo odvolané. Zobrazenie stavu ukončíte tlačidlom <strong>Zavrieť</strong>. Pri novej žiadosti vyberte <strong>Skontrolovať žiadosť</strong>.",
       "Potvrďte žiadosť v chránenom dialógu Nessie Computer na počítači a potom obnovte stránku.",
       "Zadajte prihlasovací kód a zvoľte <strong>Schváliť pre tento tím</strong>. Oprávnenie platí najviac 24 hodín. <strong>Odvolať oprávnenie</strong> ho ukončí, ale nevráti prácu, ktorá už bežala.",
       "Ak chcete preniesť skoršie sedenia T3, vlastník počítača zvolí <strong>Importovať históriu T3</strong>, potom <strong>Požiadať o oprávnenie</strong> pre zdroj, ktorý počítač ponúka, potom <strong>Skontrolovať oprávnenie</strong> a schváli ho prihlasovacím kódom. Potom odošlite žiadosť <strong>Importovať uchovanú históriu T3</strong> a potvrďte ju v Nessie Computer."

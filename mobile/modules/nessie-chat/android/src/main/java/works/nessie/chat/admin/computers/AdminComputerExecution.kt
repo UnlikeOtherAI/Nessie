@@ -34,7 +34,6 @@ internal fun AdminComputerExecutionKeys(session: AdminSession, computerId: Strin
         revoking = false
         selected = next
     }
-    AdminComputerNote(session.adminText("executors.executionIssuer.explanation"))
     actions.error?.let { NessiePageMargin { NessieNotice(it, tone = NessieTone.Danger) } }
     AdminComputerLoad(
         session, key = actions.version, every = 5_000,
@@ -43,6 +42,7 @@ internal fun AdminComputerExecutionKeys(session: AdminSession, computerId: Strin
     ) { data ->
         val enrollment = data.enrollments.firstOrNull { it.text("enrollmentId") == selected }
         if (enrollment == null) {
+            AdminComputerNote(session.adminText("executors.executionIssuer.explanation"))
             AdminComputerExecutionList(session, data, actions, { offerId ->
                 val requestId = requests.getOrPut(offerId) { UUID.randomUUID().toString() }
                 actions.computerWrite(offerId, session.adminText("executors.retainedImport.requestFailed")) {
@@ -56,8 +56,9 @@ internal fun AdminComputerExecutionKeys(session: AdminSession, computerId: Strin
             return@AdminComputerLoad
         }
         val state = executionStatus(enrollment)
+        val request = state == "pending-local" || state == "pending-human"
         val id = enrollment.text("enrollmentId")
-        AdminComputerExecutionReview(session, data.computer, enrollment, state)
+        AdminComputerExecutionReview(session, data.computer, enrollment, state, request)
         if (state == "pending-human") {
             val keyId = enrollment.obj("descriptor").text("keyId")
             AdminComputerExecutionApproval(session, id, keyId, challenge, actions) { challenge = it }
@@ -84,7 +85,9 @@ internal fun AdminComputerExecutionKeys(session: AdminSession, computerId: Strin
                 }
             }
         }
-        AdminComputerButton(session.adminText("common.close"), NessieButtonVariant.Plain) { leave("") }
+        val cancelling = request || (revoking && state == "active")
+        val dismiss = session.adminText(if (cancelling) "common.cancel" else "common.close")
+        AdminComputerButton(dismiss, NessieButtonVariant.Plain) { leave("") }
     }
 }
 
@@ -180,10 +183,14 @@ private fun AdminComputerExecutionReview(
     computer: JSONObject,
     enrollment: JSONObject,
     state: String,
+    request: Boolean,
 ) {
     NessiePageHeader(
-        session.adminText("executors.executionIssuer.review"),
+        session.adminText(if (request) "executors.executionIssuer.title" else "executors.executionIssuer.statusTitle"),
         subtitle = session.adminText("executors.executionIssuer.status.${state}"),
+    )
+    AdminComputerNote(
+        session.adminText(if (request) "executors.executionIssuer.explanation" else "executors.executionIssuer.scope"),
     )
     NessieSection {
         NessieValueRow(session.adminText("executors.retainedImport.computer"), computer.text("label"))

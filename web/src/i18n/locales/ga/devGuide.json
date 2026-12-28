@@ -415,7 +415,7 @@
     ],
     "steps": [
       "Oscail an ríomhaire, roghnaigh <strong>Sessions</strong> agus roghnaigh <strong>T3 execution permission</strong>.",
-      "Faoi <strong>Lig do T3 rith ar an ríomhaire seo</strong>, roghnaigh <strong>Review request</strong> ar iarratas atá ar fáil.",
+      "Oscail cead lena fheiceáil an bhfuil sé ceadaithe, imithe in éag nó cúlghairthe. Roghnaigh <strong>Close</strong> chun an t-amharc stádais a fhágáil. Le haghaidh iarratas nua, roghnaigh <strong>Review request</strong>.",
       "Deimhnigh an t-iarratas sa dialóg chosanta Nessie Computer ar an ríomhaire, agus athnuaigh an leathanach ansin.",
       "Cuir isteach an cód logála isteach agus roghnaigh <strong>Approve for this team</strong>. Maireann an cead suas le 24 uair an chloig. Cuireann <strong>Revoke permission</strong> deireadh leis, ach ní chuireann sé an obair a rith cheana ar ais.",
       "Chun seisiúin T3 a bhí ann roimhe a thabhairt chugat, roghnaíonn úinéir an ríomhaire <strong>Import T3 history</strong>, ansin <strong>Request permission</strong> le haghaidh foinse a thairgeann an ríomhaire, ansin <strong>Review permission</strong> agus ceadaíonn sé leis an cód logála isteach. Ina dhiaidh sin, seol an iarratas <strong>Import retained T3 history</strong> agus deimhnigh é i Nessie Computer."

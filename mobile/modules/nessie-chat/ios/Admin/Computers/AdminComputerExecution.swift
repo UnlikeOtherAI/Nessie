@@ -28,7 +28,6 @@ struct AdminComputerExecutionKeys: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: NessieSpace.s16) {
-      AdminComputerNote(adminText("executors.executionIssuer.explanation"))
       if let error = actions.error { NessieNotice(error, tone: .danger).nessiePageMargin() }
       AdminComputerLoad(
         id: "execution:\(actions.revision)", every: .seconds(5),
@@ -37,6 +36,7 @@ struct AdminComputerExecutionKeys: View {
         if let enrollment = data.enrollments.first(where: { $0["enrollmentId"].text == selected }) {
           review(enrollment, computer: data.computer)
         } else {
+          AdminComputerNote(adminText("executors.executionIssuer.explanation"))
           list(data)
         }
       }
@@ -113,10 +113,12 @@ struct AdminComputerExecutionKeys: View {
 
   @ViewBuilder private func review(_ enrollment: ChatValue, computer: ChatValue) -> some View {
     let state = status(enrollment)
+    let request = state == "pending-local" || state == "pending-human"
     let id = enrollment["enrollmentId"].text
     NessiePageHeader(
-      adminText("executors.executionIssuer.review"),
+      adminText(request ? "executors.executionIssuer.title" : "executors.executionIssuer.statusTitle"),
       subtitle: adminText("executors.executionIssuer.status.\(state)"))
+    AdminComputerNote(adminText(request ? "executors.executionIssuer.explanation" : "executors.executionIssuer.scope"))
     NessieSection {
       NessieValueRow(adminText("executors.retainedImport.computer"), value: computer["label"].text)
       NessieValueRow(adminText("executors.retainedImport.team"), value: session.viewer.teamName)
@@ -144,7 +146,8 @@ struct AdminComputerExecutionKeys: View {
         if revoking { revoke(id) } else { revoking = true }
       }
     }
-    AdminComputerButton(title: adminText("common.close"), variant: .plain) {
+    let cancelling = request || (revoking && state == "active")
+    AdminComputerButton(title: adminText(cancelling ? "common.cancel" : "common.close"), variant: .plain) {
       selected = ""
       challenge = AdminComputerChallenge()
       revoking = false

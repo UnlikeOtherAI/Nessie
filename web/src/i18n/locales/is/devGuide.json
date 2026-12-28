@@ -415,7 +415,7 @@
     ],
     "steps": [
       "Opnaðu tölvuna, veldu <strong>Sessions</strong> og veldu <strong>T3 execution permission</strong>.",
-      "Undir <strong>Leyfa T3 að keyra á þessari tölvu</strong>, veldu <strong>Yfirfara beiðni</strong> á beiðni sem er tiltæk.",
+      "Opnaðu heimild til að sjá hvort hún hafi verið samþykkt, sé útrunnin eða hafi verið afturkölluð. Veldu <strong>Loka</strong> til að fara úr stöðuyfirlitinu. Fyrir nýja beiðni skaltu velja <strong>Yfirfara beiðni</strong>.",
       "Staðfestu beiðnina í vernduðum glugga Nessie Computer á tölvunni, og endurnýjaðu síðan síðuna.",
       "Sláðu inn innskráningarkóðann og veldu <strong>Samþykkja fyrir þetta teymi</strong>. Heimildin gildir í allt að 24 klukkustundir. <strong>Afturkalla heimild</strong> lýkur henni og afturkallar ekki vinnu sem þegar hefur verið keyrð.",
       "Til að flytja inn fyrri T3 sessions velur eigandi tölvunnar <strong>Flytja inn T3 sögu</strong>, síðan <strong>Biðja um heimild</strong> fyrir uppsprettu sem tölvan býður, síðan <strong>Yfirfara heimild</strong> og samþykkir með innskráningarkóðanum. Eftir það sendirðu beiðnina <strong>Flytja inn varðveitta T3 sögu</strong> og staðfestir hana í Nessie Computer."

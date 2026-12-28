@@ -415,7 +415,7 @@
     ],
     "steps": [
       "Avaa tietokone, valitse <strong>Istunnot</strong> ja valitse <strong>T3-suoritusoikeus</strong>.",
-      "Kohdassa <strong>Salli T3:n suorittaminen tällä tietokoneella</strong> valitse saatavilla olevasta pyynnöstä <strong>Tarkista pyyntö</strong>.",
+      "Avaa lupa nähdäksesi, onko se hyväksytty, vanhentunut vai peruttu. Poistu tilanäkymästä valitsemalla <strong>Sulje</strong>. Jos pyyntö on uusi, valitse <strong>Tarkista pyyntö</strong>.",
       "Vahvista pyyntö suojatussa Nessie Computer -ikkunassa tietokoneella ja päivitä sitten sivu.",
       "Anna kirjautumiskoodi ja valitse <strong>Hyväksy tälle tiimille</strong>. Oikeus on voimassa enintään 24 tuntia. <strong>Peruuta oikeus</strong> lopettaa sen, mutta ei peru jo suoritettua työtä.",
       "Tuodaksesi aiemmat T3-istunnot tietokoneen omistaja valitsee <strong>Tuo T3-historia</strong>, sitten <strong>Pyydä oikeutta</strong> lähteelle, jonka tietokone tarjoaa, sitten <strong>Tarkista oikeus</strong> ja hyväksyy kirjautumiskoodilla. Sen jälkeen lähetä pyyntö <strong>Tuo säilytetty T3-historia</strong> ja vahvista se Nessie Computerissa."

@@ -17,6 +17,8 @@ const render = (status: T3ExecutionIssuerReview['status'], changes = {}) => new 
 
 test('pending local proof never exposes verification or approval; explains the real native handoff', () => {
   const document = render('pending-local')
+  assert.equal(document.querySelector('h2')?.textContent, 'Allow T3 to run on this computer')
+  assert.ok([...document.querySelectorAll('button')].some(button => button.textContent === 'Cancel'))
   assert.match(document.body.textContent!, /protected Nessie Computer dialog on Studio PC/)
   assert.equal([...document.querySelectorAll('button')].some(button => /Send code|Approve for/.test(button.textContent!)), false)
   assert.equal(document.body.textContent!.includes(review.challenge.nonce), false)
@@ -38,14 +40,42 @@ test('expiry and incomplete codes cannot approve; approved permission never asse
   assert.ok([...code.querySelectorAll('button')].find(button => button.textContent === 'Approve for this team')!.disabled)
   const expired = render('pending-human', { now: review.challenge.expiresAtMs })
   assert.equal(expired.querySelector('[data-execution-issuer-status]')?.getAttribute('data-execution-issuer-status'), 'expired')
+  assert.equal(expired.querySelector('h2')?.textContent, 'T3 permission status')
+  assert.ok([...expired.querySelectorAll('button')].some(button => button.textContent === 'Close'))
   assert.equal([...expired.querySelectorAll('button')].some(button => button.textContent === 'Approve for this team'), false)
   assert.match(render('active').body.textContent!, /does not mean a task or source is ready/)
 })
 
+test('completed reviews describe the permission, keep its scope and show only applicable actions', () => {
+  for (const status of ['active', 'expired', 'revoked'] as const) {
+    const document = render(status)
+    assert.equal(document.querySelector('h2')?.textContent, 'T3 permission status')
+    const content = document.querySelector('[data-execution-issuer-status]')!
+    assert.equal(content.getAttribute('data-execution-issuer-status'), status)
+    assert.doesNotMatch(content.textContent!, /Give this protected computer service permission/)
+    assert.match(content.textContent!, /run T3 tasks for you in this team/)
+    assert.match(content.textContent!, /up to 24 hours/)
+    assert.match(content.textContent!, /Each task still needs its own access checks/)
+    const facts = [...content.querySelectorAll('dd')].map(node => node.textContent)
+    assert.deepEqual(facts.slice(0, 2), ['Studio PC', 'Design'])
+    assert.ok(facts[2])
+    assert.deepEqual(facts.slice(3), [review.keyId, review.enrollmentId, review.descriptor.pairedOrigin,
+      review.descriptor.custody.releaseDigest, review.descriptor.custody.serviceImageDigest])
+    const actions = [...document.querySelectorAll('[data-nessie-private] button')].map(button => button.textContent)
+    assert.deepEqual(actions, status === 'revoked' ? ['Refresh status', 'Close']
+      : ['Refresh status', 'Close', 'Revoke permission'])
+  }
+})
+
 test('revocation has a separate confirmation and remains available for expired permissions', () => {
   const document = render('expired', { revoking: true })
+  assert.equal(document.querySelector('h2')?.textContent, 'Revoke T3 execution permission')
+  assert.ok([...document.querySelectorAll('button')].some(button => button.textContent === 'Cancel'))
   assert.ok([...document.querySelectorAll('button')].find(button => button.textContent === 'Confirm revocation'))
   assert.match(document.body.textContent!, /does not undo work/)
   const revoked = render('revoked')
   assert.equal([...revoked.querySelectorAll('button')].some(button => button.textContent === 'Revoke permission'), false)
+  const refreshed = render('revoked', { revoking: true })
+  assert.equal(refreshed.querySelector('h2')?.textContent, 'T3 permission status')
+  assert.ok([...refreshed.querySelectorAll('button')].some(button => button.textContent === 'Close'))
 })

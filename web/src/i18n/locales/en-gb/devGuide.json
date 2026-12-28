@@ -415,7 +415,7 @@
     ],
     "steps": [
       "Open the computer, choose <strong>Sessions</strong> and choose <strong>T3 execution permission</strong>.",
-      "Under <strong>Allow T3 to run on this computer</strong>, choose <strong>Review request</strong> on an available request.",
+      "Open a permission to see whether it was approved, expired or revoked. Choose <strong>Close</strong> to leave the status view. For a new request, choose <strong>Review request</strong>.",
       "Confirm the request in the protected Nessie Computer dialog on the computer, then refresh the page.",
       "Enter the sign-in code and choose <strong>Approve for this team</strong>. The permission lasts up to 24 hours. <strong>Revoke permission</strong> ends it and does not undo work already run.",
       "To bring over earlier T3 sessions, the computer’s owner chooses <strong>Import T3 history</strong>, then <strong>Request permission</strong> for a source the computer offers, then <strong>Review permission</strong> and approves with the sign-in code. After that, send the <strong>Import retained T3 history</strong> request and confirm it in Nessie Computer."

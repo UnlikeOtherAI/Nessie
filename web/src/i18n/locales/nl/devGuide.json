@@ -415,7 +415,7 @@
     ],
     "steps": [
       "Open de computer, kies <strong>Sessions</strong> en kies <strong>Toestemming voor T3-uitvoering</strong>.",
-      "Kies onder <strong>T3 toestaan op deze computer te draaien</strong> bij een beschikbaar verzoek <strong>Verzoek bekijken</strong>.",
+      "Open een machtiging om te zien of deze is goedgekeurd, verlopen of ingetrokken. Kies <strong>Sluiten</strong> om het statusvenster te verlaten. Kies bij een nieuw verzoek <strong>Verzoek bekijken</strong>.",
       "Bevestig het verzoek in het beveiligde dialoogvenster van Nessie Computer op de computer, en vernieuw daarna de pagina.",
       "Voer de inlogcode in en kies <strong>Goedkeuren voor dit team</strong>. De toestemming geldt tot 24 uur. <strong>Toestemming intrekken</strong> beëindigt haar en maakt werk dat al is uitgevoerd niet ongedaan.",
       "Om eerdere T3-sessies over te brengen, kiest de eigenaar van de computer <strong>T3-geschiedenis importeren</strong>, daarna <strong>Toestemming aanvragen</strong> voor een bron die de computer aanbiedt, daarna <strong>Toestemming bekijken</strong> en keurt hij goed met de inlogcode. Stuur daarna het verzoek <strong>Bewaarde T3-geschiedenis importeren</strong> en bevestig het in Nessie Computer."

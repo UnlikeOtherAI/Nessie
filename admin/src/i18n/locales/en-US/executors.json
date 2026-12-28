@@ -310,6 +310,8 @@
     "doorway": "T3 execution permission",
     "title": "Allow T3 to run on this computer",
     "explanation": "Give this protected computer service permission to run T3 tasks for you in the selected team for up to 24 hours. Each task still needs its own current access checks.",
+    "statusTitle": "T3 permission status",
+    "scope": "This computer’s protected service needs an active permission to run T3 tasks for you in this team. The permission lasts up to 24 hours. Each task still needs its own access checks.",
     "candidates": "Available requests",
     "candidate": "Protected service awaiting your review",
     "request": "Review request",

@@ -415,7 +415,7 @@
     ],
     "steps": [
       "Otevřete počítač, zvolte <strong>Relace</strong> a zvolte <strong>Oprávnění ke spouštění T3</strong>.",
-      "V části <strong>Povolit T3 na tomto počítači</strong> zvolte u dostupné žádosti <strong>Zkontrolovat žádost</strong>.",
+      "U schváleného, prošlého nebo odvolaného oprávnění uvidíte jeho stav. Zobrazení ukončíte tlačítkem <strong>Zavřít</strong>. U nové žádosti zvolte <strong>Posoudit žádost</strong>.",
       "Potvrďte žádost v chráněném dialogu Nessie Computer na počítači a poté stránku obnovte.",
       "Zadejte přihlašovací kód a zvolte <strong>Schválit pro tento tým</strong>. Oprávnění platí až 24 hodin. <strong>Odvolat oprávnění</strong> ho ukončí, ale neodvolá práci, která už proběhla.",
       "Chcete-li přenést dřívější relace T3, vlastník počítače zvolí <strong>Importovat historii T3</strong>, poté <strong>Požádat o oprávnění</strong> u zdroje, který počítač nabízí, poté <strong>Zkontrolovat oprávnění</strong> a schválí jej přihlašovacím kódem. Poté odešlete žádost <strong>Importovat uchovanou historii T3</strong> a potvrďte ji v Nessie Computer."

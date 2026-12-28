@@ -58,7 +58,7 @@ export const ExecutionIssuerReviewFlow = ({ facade, enrollmentId, computer, team
   const { t, now, verification, setVerification, expiresAt, twoFactorRequired, revoking, setRevoking,
     error, row, pending, verify, ready, approve, revoke } = useExecutionIssuerReview(facade, enrollmentId)
   const codeReady = ready(verification)
-  if (!row || facade.review.isError) return <Dialog open onClose={onClose} title={t('executionIssuer.title')}>
+  if (!row || facade.review.isError) return <Dialog open onClose={onClose} title={t('executionIssuer.doorway')}>
     <div data-nessie-private="human-approval"><QueryState query={facade.review}
       loadingLabel={t('executionIssuer.loading')} errorLabel={t('executionIssuer.unavailable')}>{() => null}</QueryState></div>
   </Dialog>
