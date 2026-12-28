@@ -39,7 +39,8 @@ export async function projectT3Group(db: Prisma.TransactionClient, { organizatio
   const rows = await db.devThreadLink.findMany({ where: scope, orderBy: { updatedAt: 'desc' }, take: 200,
     select: { organizeState: true } })
   const groups = new Map<string, T3ThreadGroup>()
-  for (const group of [...seen, ...rows.map(row => DevSessionOrganizeStateSchema.safeParse(row.organizeState).data?.group)]) {
+  const used = rows.map(row => DevSessionOrganizeStateSchema.safeParse(row.organizeState).data?.group)
+  for (const group of [...seen, ...used]) {
     if (group && !groups.has(group.id) && foldT3ThreadGroupName(group.name) === foldT3ThreadGroupName(name)) {
       groups.set(group.id, group)
     }
@@ -50,7 +51,8 @@ export async function projectT3Group(db: Prisma.TransactionClient, { organizatio
     if (!await db.devThreadLink.count({ where: { NOT: { teamId, projectId },
       OR: [{ groupState: at }, { organizeState: at }] } })) return group
   }
-  return { id: 'nessie-' + createHash('sha256').update(JSON.stringify([teamId, projectId])).digest('hex').slice(0, 40), name }
+  const digest = createHash('sha256').update(JSON.stringify([teamId, projectId])).digest('hex')
+  return { id: 'nessie-' + digest.slice(0, 40), name }
 }
 
 /**
@@ -59,7 +61,8 @@ export async function projectT3Group(db: Prisma.TransactionClient, { organizatio
  */
 export async function chooseProjectGroup(tx: Prisma.TransactionClient, link: DevThreadLink,
   links: Pick<DevThreadLink, 'groupState'>[], thread: Thread):
-  Promise<{ outcome: 'grouped' | 'kept' | 'opted_out'; state: DevT3GroupState; group: T3ThreadGroup | null; assign: boolean }> {
+  Promise<{ outcome: 'grouped' | 'kept' | 'opted_out'; state: DevT3GroupState
+    group: T3ThreadGroup | null; assign: boolean }> {
   const known = t3GroupStateOf(link)
   const carried = known?.choice === 'grouped' && known.threadId !== thread.threadId ? known : null
   const group = carried?.group ?? await projectT3Group(tx, link, [thread.group])
@@ -68,7 +71,8 @@ export async function chooseProjectGroup(tx: Prisma.TransactionClient, link: Dev
   const isProject = !carried || carried.project === true
   if (thread.group) {
     const same = thread.group.id === group.id
-    return { outcome: same ? 'grouped' : 'kept', state: at(thread.group, same && isProject), group: thread.group, assign: false }
+    return { outcome: same ? 'grouped' : 'kept', state: at(thread.group, same && isProject),
+      group: thread.group, assign: false }
   }
   if (links.some(row => {
     const state = t3GroupStateOf(row)
@@ -82,7 +86,7 @@ export const saveT3GroupState = (db: Prisma.TransactionClient, link: DevThreadLi
   db.devThreadLink.updateMany({ where: { id: link.id, threadId: link.threadId },
     data: { groupState: state, updatedAt: link.updatedAt } })
 
-/** What a session takes along when it moves. Its old thread is only evidence of an opt-out while groups are on there. */
+/** What a session takes along when it moves. Its old thread only shows an opt-out while groups are on there. */
 export async function rememberMovedGroup(db: Prisma.TransactionClient, client: DevT3Client, link: DevThreadLink,
   thread: Thread) {
   const observed = observedT3Group(link, thread)

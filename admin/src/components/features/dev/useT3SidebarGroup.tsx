@@ -108,7 +108,8 @@ export const useT3SidebarGroup = ({ currentPath, hasComputers, now }: {
       children: { items: rows.slice(0, preview).map(row => rowItem(row, { inGroup, slim })), status: 'ready' },
       count: count(rows.length), id, kind: 'fold', label, startsOpen, unreadWhenCollapsed: needsYou(rows),
       // Folding a project tidies the list. It never puts away a session that waits for the person.
-      staysWhenCollapsed: id.startsWith(T3_GROUP_FOLD) ? rows.filter(t3NeedsYou).map(row => rowItem(row, { inGroup })) : [],
+      staysWhenCollapsed: id.startsWith(T3_GROUP_FOLD)
+        ? rows.filter(t3NeedsYou).map(row => rowItem(row, { inGroup })) : [],
     }] : []
 
   const hasRows = Boolean(sessions?.all.some(row => row.section !== 'archived'))
