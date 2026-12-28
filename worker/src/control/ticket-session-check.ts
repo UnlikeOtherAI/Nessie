@@ -16,7 +16,7 @@ export function sessionCheckNote(facts: Facts): string {
     + 'Check the earlier session, its replacement and pending work. Only when verified idle with no open PR, '
     + 'use dev_thread_organize with action:settle and retire:true on the superseded session. Verify the receipt.'
   if (!facts.released && facts.movedMerge && facts.merged && !facts.settled) {
-    return 'A merged PR on a moved session has no settlement receipt. Verify the final head and outstanding work. '
+    return 'A moved session lacks a receipt. Recheck the merged head, outstanding work and any prior decision. '
       + 'Use dev_thread_publish with merged:true, sessionId, pullRequestUrl and head, even for a linked PR. '
       + 'Confirm settlementRef only for the same idle turn with no other work. Keep private turns withheld.'
   }
@@ -50,7 +50,7 @@ async function comparison(db: Prisma.TransactionClient, scope: Scope) {
     SELECT d.id, t.status = 'review' AS review, l.state, d.released_at IS NOT NULL AS released,
       t.assignee_user_id IS NOT NULL AS personal,
       d.last_run_id IN (d.intent->>'unconfirmedMoveRun', d.intent->>'resumedRun')
-        AND d.intent->>'approvedMoveSettlement' IS NULL AND d.pending_turn IS NULL
+        AND d.pending_turn IS NULL
         AND w.awaiting_answer_at IS NULL AS "movedMerge",
       (${supersededWriter}) AND d.pr_number IS NULL AND d.publication IS NULL AND d.pending_turn IS NULL
         AND l.organize_state->>'archived' = 'true' AND l.organize_state->>'settled' = 'false'

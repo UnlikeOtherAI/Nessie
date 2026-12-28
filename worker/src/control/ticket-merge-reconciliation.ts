@@ -2,7 +2,7 @@ import { projectTurn, withheldTurn } from '../run/dev-ticket-follow.js'
 import { canRecordMerge, moveSettlement, movedTurn } from '../run/dev-ticket-record-merge.js'
 import { identity, idlePage, pendingRun, pullLinks } from '../run/dev-ticket-import-proof.js'
 import { publisher } from '../run/dev-ticket-pull-request.js'
-import { verifyRecoveredBranch } from '../run/dev-ticket-linked-pulls.js'
+import { verifiedTicketMerge } from '../run/dev-ticket-linked-pulls.js'
 import { settlementBeforeDone } from './ticket-session-check.js'
 import { physicalT3OrganizePolicy } from '@nessie/executor-manage'
 import { t3TurnBusy, type devT3Connection, type SecretResolver } from '@nessie/mcp-manage'
@@ -110,19 +110,19 @@ export async function settleMergedWriter(db: PrismaClient, writer: TicketWriter,
       || thread.latestRunId !== writer.lastRunId || thread.branch !== writer.branch
       || !thread.worktreePath || thread.worktreePath !== writer.worktree) return false
     if (retired && !thread.archived) return false
-    const recovered = writer.intent.recoveredMergeRun || writer.intent.resumedRun || writer.intent.unconfirmedMoveRun
+    const recovered = movedTurn(writer)
+      || (writer.lastRunId != null && writer.intent.recoveredMergeRun === writer.lastRunId)
     if (!thread.settled && !recovered && await withheldTurn(tx, writer, link)) return false
     if (recovered && !thread.settled) {
-      if (!writer.prNumber || !writer.prHead || !idlePage(page)
+      if (!writer.prNumber || !current.head || !idlePage(page)
         || await canRecordMerge(tx, writer) !== triggerId) return false
-      if ((!writer.lastRunId || current.head !== writer.prHead)
-        || (writer.intent.recoveredMergeRun && writer.intent.recoveredMergeRun !== thread.latestRunId)) return false
       if (!await projectTurn(tx, writer) && (!movedTurn(writer)
         || writer.intent.approvedMoveSettlement !== moveSettlement(writer, link, page,
-          writer.prNumber, writer.prHead, sha))) return false
+          writer.prNumber, current.head, sha))) return false
       const route = await currentWorkspace(tx, writer, link, routes)
       try {
-        await verifyRecoveredBranch(writer, route, thread.pullRequests ?? [], host)
+        const verified = await verifiedTicketMerge(writer, thread.pullRequests ?? [], await host(route), current.head)
+        if (verified.mergeCommit !== sha) return false
       } catch { return false }
       const fresh = await read()
       if (fresh.thread.settled || !idlePage(fresh) || identity(fresh.thread) !== identity(thread)

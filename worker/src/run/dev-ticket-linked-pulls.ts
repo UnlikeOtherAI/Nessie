@@ -109,12 +109,20 @@ export async function otherWork(deps: Discovery, c: Candidate, host = publisher)
   return otherWorkOnThread(deps.writer, deps.route, c.page.thread.pullRequests ?? [], host)
 }
 
-export async function verifyRecoveredBranch(writer: TicketWriter, route: TicketWorkspace, links: Links,
-  host = publisher) {
-  const request = await host(route)
-  const { followUp, liveName } = await checkTicketPulls(writer, links, request)
-  if (followUp) throw unknown()
+// A PR linked before a move can merge after a later push. T3 may drop
+// closed links. Check the recorded number against the repository, never
+// replace the original publication or carry a review to the new head.
+export async function verifiedTicketMerge(writer: TicketWriter, links: Links, request: Request, head: string) {
+  const linked = writer.prNumber
+  const inspect = linked ? [...links, { url: writerPullRequestUrl(writer), state: null }] : links
+  const { closed, followUp, liveName } = await checkTicketPulls({ ...writer, prNumber: null }, inspect, request)
+  if (followUp || (!linked && closed.length !== 1)) throw unknown()
+  const found = linked ? closed.find(item => item.number === linked) : closed[0]
+  if (!found || found.snapshot.head !== head) {
+    throw new Error('Confirm the idle ticket session, its single merged PR and final head again.')
+  }
   await checkBranch(writer, request, liveName)
+  return { ...found, liveName }
 }
 
 export async function otherWorkOnThread(writer: TicketWriter, route: TicketWorkspace, links: Links,

@@ -70,6 +70,7 @@ export async function checkRecoveredPulls(base: Context, seed: Seed, a: Host, b:
   const tip = 'b'.repeat(40)
   const later = 'c63df2a69b84e52c7548907d61b3caf8dc3e29a0'
   const login = 'ticket-bot'
+  const final = 'b5461f4d0c2fa2c5f9af429d84cc9b6cf2d9e8e3'
   let followUpMerged = false
   let openBranch = false
   let verified = false
@@ -98,7 +99,8 @@ export async function checkRecoveredPulls(base: Context, seed: Seed, a: Host, b:
     const merged = number !== 24 || followUpMerged
     return { number, html_url: url(number), user: { login }, body: verified ? pullRequestMarker(writer) : 'no marker',
       state: merged ? 'closed' : 'open', merged, merge_commit_sha: merged ? head : null,
-      base: { repo, ref: 'main', sha: tip }, head: { repo, ref: writer.branch, sha: number === 24 ? later : head },
+      base: { repo, ref: 'main', sha: tip },
+      head: { repo, ref: writer.branch, sha: number !== 24 ? head : merged ? final : later },
       updated_at: new Date().toISOString() }
   }
   const tool = (name: string, args: object) => runDevThread(name, args, ctx, connect, routes, async () => host)
@@ -203,6 +205,9 @@ export async function checkRecoveredPulls(base: Context, seed: Seed, a: Host, b:
     data: { intent: { ...writer.intent, ...data } as Prisma.InputJsonValue } })
   const mergeState = () => db.devTicketWriter.findUniqueOrThrow({ where: { id: sessionId },
     select: { feedbackState: true, prNumber: true, prHead: true } })
+  // The PR was linked on an earlier head. The confirmed merge record
+  // and the live publisher, not that earlier publication, pin the decision.
+  await db.devTicketWriter.update({ where: { id: sessionId }, data: { prHead: tip } })
   const receipt = await mergeState()
   await setIntent({ recoveredMergeRun: writer.lastRunId })
   await reconcile()
@@ -210,6 +215,8 @@ export async function checkRecoveredPulls(base: Context, seed: Seed, a: Host, b:
   await setIntent({ unconfirmedMoveRun: writer.lastRunId })
   await reconcile()
   assert.equal(source.settled, false, 'a PR linked before a move needs an explicit decision too')
+  await assert.rejects(tool('dev_thread_publish', { sessionId, head: tip, merged: true, pullRequestUrl: url(20) }),
+    /final head/)
   const fresh = await claim()
   assert.ok('settlementRef' in fresh && typeof fresh.settlementRef === 'string')
   await reconcile()
@@ -304,6 +311,7 @@ export async function checkRecoveredPulls(base: Context, seed: Seed, a: Host, b:
   followUpMerged = true
   const snapshot = await readRepositoryFeedback(current, host, { singlePull: true, stateOnly: true })
   assert.equal(snapshot.state, 'merged')
+  assert.equal(snapshot.head, final)
   await db.devTicketWriter.update({ where: { id: current.id },
     data: { feedbackState: { status: 'confirmed', snapshot, mergeWake: head } as Prisma.InputJsonValue } })
   await db.agentTicketWork.update({ where: { id: work.id }, data: { lastPrState: 'MERGED' } })
@@ -311,13 +319,19 @@ export async function checkRecoveredPulls(base: Context, seed: Seed, a: Host, b:
     connect, routes, async () => host, key)
   await settleFollowUp()
   assert.equal(destination.settled, false)
-  const decide = (settlementRef?: string) => tool('dev_thread_publish', replay('dev_thread_publish',
-    { sessionId: current.id, head: later, pullRequestUrl: url(24), merged: true,
+  const decide = (settlementRef?: string, sha = final) => tool('dev_thread_publish', replay('dev_thread_publish',
+    { sessionId: current.id, head: sha, pullRequestUrl: url(24), merged: true,
       ...(settlementRef ? { settlementRef } : {}) }))
+  await assert.rejects(decide(undefined, later), /final head/)
   const offered = await decide()
   assert.ok('settlementRef' in offered && typeof offered.settlementRef === 'string')
   await assert.rejects(decide(fresh.settlementRef))
   await decide(offered.settlementRef)
+  assert.equal((await readWriter(db, current.id))!.prHead, later, 'prior publication is immutable')
+  followUpMerged = false
+  await settleFollowUp()
+  assert.equal(destination.settled, false, 'settlement must recheck fresh host evidence')
+  followUpMerged = true
   await settleFollowUp()
   assert.equal(destination.settled, true)
 }

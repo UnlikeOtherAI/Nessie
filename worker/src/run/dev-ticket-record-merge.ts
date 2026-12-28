@@ -4,7 +4,7 @@ import { mergedWriterTarget } from '../control/verified-writer-merge.js'
 import { goalAllowsTicketWake } from '../control/ticket-work-run.js'
 import { projectTurn } from './dev-ticket-follow.js'
 import { idlePage, identity, importReference, pullLinks, type Page } from './dev-ticket-import-proof.js'
-import { checkBranch, checkTicketPulls } from './dev-ticket-linked-pulls.js'
+import { verifiedTicketMerge } from './dev-ticket-linked-pulls.js'
 import { publisher } from './dev-ticket-pull-request.js'
 import { currentWriter, type TicketWriter } from './dev-ticket-writer.js'
 import { digest, type WorkspaceReader } from './dev-ticket-workspace.js'
@@ -52,7 +52,7 @@ export async function recordTicketMerge(ctx: BuiltinToolRuntimeContext, writer: 
   const db = ctx.prisma
   const route = await currentWriter(db, writer, link, routes)
   const linked = writer.prNumber
-  if (writer.workUnitId || (linked && (!movedTurn(writer) || writer.prHead !== input.head))
+  if (writer.workUnitId || (linked && !movedTurn(writer))
     || writer.publication || writer.pendingTurn || !writer.lastRunId
     || !link.threadId || link.role !== 'implementer' || route.isolation !== 'stock'
     || !await canRecordMerge(db, writer)) {
@@ -67,16 +67,8 @@ export async function recordTicketMerge(ctx: BuiltinToolRuntimeContext, writer: 
     || thread.projectId !== writer.intent.t3ProjectId || thread.branch !== writer.branch
     || thread.worktreePath !== writer.worktree || thread.model !== writer.intent.choice.model
     || thread.providerInstanceId !== writer.intent.provider || (!linked && !links.length)) throw refused()
-  const request = await host(route)
-  // A session can have linked its PR before it moved. T3 may remove
-  // closed links. Keep the original binding, marker and merge receipt.
-  const inspect = linked ? [...links, { url: writerPullRequestUrl(writer), state: null }] : links
-  const { closed, followUp, liveName } = await checkTicketPulls({ ...writer, prNumber: null }, inspect, request)
-  if (followUp || (!linked && closed.length !== 1)) throw refused()
-  const found = linked ? closed.find(item => item.number === linked) : closed[0]
-  if (!found || found.snapshot.head !== input.head) throw refused()
-  await checkBranch(writer, request, liveName)
-  const { number, snapshot, mergeCommit } = found
+  const { number, snapshot, mergeCommit, liveName } = await verifiedTicketMerge(writer, links,
+    await host(route), input.head)
   const url = writerPullRequestUrl({ ...writer, prNumber: number })
   const liveUrl = 'https://' + writer.intent.repository.host + '/' + liveName + '/pull/' + number
   if (![url, liveUrl].some(u => u.toLowerCase() === input.pullRequestUrl.toLowerCase())) throw refused()
@@ -111,7 +103,8 @@ export async function recordTicketMerge(ctx: BuiltinToolRuntimeContext, writer: 
       const pinned = await tx.$executeRaw`UPDATE dev_ticket_writers
         SET intent = intent || ${JSON.stringify({ approvedMoveSettlement: selected })}::jsonb
         WHERE id = ${writer.id}::uuid AND session_id = ${threadId} AND last_run_id = ${runId}
-          AND pr_number = ${number} AND pr_head = ${input.head} AND feedback_state->>'mergeWake' = ${mergeCommit}
+          AND pr_number = ${number} AND pr_head IS NOT DISTINCT FROM ${writer.prHead}
+          AND feedback_state#>>'{snapshot,head}' = ${input.head} AND feedback_state->>'mergeWake' = ${mergeCommit}
           AND feedback_state->>'settledMerge' IS NULL AND feedback_state->>'outbox' IS NULL
           AND feedback_claim IS NULL AND pending_turn IS NULL AND publication IS NULL
           AND withdrawn_at IS NULL AND released_at IS NULL`

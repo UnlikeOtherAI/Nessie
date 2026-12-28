@@ -115,6 +115,9 @@ export async function rebindTicketSession(
     const nextIntent: LaunchIntent = {
       ...writer.intent,
       importWatch: undefined,
+      approvedMoveSettlement: undefined,
+      recoveredMergeRun: undefined,
+      resumedRun: undefined,
       unconfirmedMoveRun: target.supersede ? target.lastRunId ?? undefined : undefined,
       originalEnvironmentId: writer.intent.originalEnvironmentId ?? link.environmentId,
       grant: targetGrant,
