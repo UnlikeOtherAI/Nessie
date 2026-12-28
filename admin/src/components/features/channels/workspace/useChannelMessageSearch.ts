@@ -6,6 +6,7 @@ import { useLocateThreadMessage } from '../../../../facades/threads/hooks'
 import { notifyMutationError } from '../../../../providers/ToastProvider'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { usePhoneNavigation } from '../../../../navigation/PhoneNavigationContext'
+import { useOverlayLayerCovered } from '../../../../navigation/overlay-layer'
 import { conversationMessageRoute, useConversationRouteBase } from '../conversation-route-base'
 import type { useMessageJump } from '../useMessageJump'
 import { useMessageSearch } from '../../../../facades/messages/hooks'
@@ -16,7 +17,8 @@ export const useChannelMessageSearch = (
   visibleThreadId: string | undefined,
   jump: ReturnType<typeof useMessageJump>,
 ) => {
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
+  const covered = useOverlayLayerCovered()
   const { t } = useTranslation('channels')
   const locate = useLocateThreadMessage()
   const routeBase = useConversationRouteBase()
@@ -36,10 +38,13 @@ export const useChannelMessageSearch = (
     setLocating(false)
     setQuery(value)
   }, [])
+  // Switching to Files changes the visit without changing the pathname. A
+  // phone can also keep this page mounted under another screen. Neither
+  // should let an earlier lookup take the reader away from their new choice.
   useLayoutEffect(() => {
     setLocating(false)
     return () => { selection.current = null }
-  }, [pathname])
+  }, [covered, pathname, search])
 
   const resetSearch = useCallback(() => {
     setSearchOpen(false)
@@ -59,7 +64,7 @@ export const useChannelMessageSearch = (
 
   const selectResult = async (id: string) => {
     const result = results.data?.find(item => item.id === id)
-    if (!channel || !result || result.channelId !== channel.id || locating) return
+    if (covered || !channel || !result || result.channelId !== channel.id || locating) return
     // Search spans every conversation in the channel. As on mobile, read
     // the hit in its own thread to find the root of a matching reply.
     const request = Symbol()

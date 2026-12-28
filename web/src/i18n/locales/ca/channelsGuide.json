@@ -195,7 +195,7 @@
     "steps": [
       "Prem <strong>Cerca missatges</strong> a la capçalera del canal.",
       "Escriu a <strong>Cerca missatges en aquest canal</strong>. Cada resultat mostra l’autor, l’hora i un fragment del missatge.",
-      "Tria un resultat per obrir el missatge a la conversa o al fil de respostes corresponent. Si la cerca falla, torna-ho a provar. Prem Esc per tancar la cerca."
+      "Tria un resultat per obrir el missatge a la conversa o al fil de respostes corresponent. Si la cerca falla, torna-ho a provar. Prem Esc per tancar la cerca. Al web, si canvieu de pestanya mentre es carrega un resultat, no s’obrirà. Torneu-lo a seleccionar per obrir-lo."
     ]
   },
   "star": {

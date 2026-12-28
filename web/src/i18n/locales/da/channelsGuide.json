@@ -195,7 +195,7 @@
     "steps": [
       "Tryk på <strong>Søg i beskeder</strong> i kanalens header.",
       "Skriv i <strong>Søg i beskeder i denne kanal</strong>. Hvert resultat viser afsenderen, tidspunktet og et uddrag af beskeden.",
-      "Vælg et resultat for at åbne beskeden i den samtale eller svartråd, den hører til. Hvis søgningen mislykkes, kan du prøve igen. Tryk på Esc for at lukke søgningen."
+      "Vælg et resultat for at åbne beskeden i den samtale eller svartråd, den hører til. Hvis søgningen mislykkes, kan du prøve igen. Tryk på Esc for at lukke søgningen. Hvis du skifter fane på nettet, mens et resultat indlæses, åbnes det ikke. Vælg det igen for at åbne det."
     ]
   },
   "star": {

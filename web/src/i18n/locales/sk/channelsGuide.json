@@ -195,7 +195,7 @@
     "steps": [
       "V hlavičke kanála stlačte <strong>Hľadať správy</strong>.",
       "Píšte do poľa <strong>Hľadať správy v tomto kanáli</strong>. Každý výsledok ukazuje autora, čas a časť správy.",
-      "Vyberte výsledok a správa sa otvorí v príslušnej konverzácii alebo vlákne odpovedí. Ak vyhľadávanie zlyhá, skúste to znova. Vyhľadávanie zatvoríte klávesom Esc."
+      "Vyberte výsledok a správa sa otvorí v príslušnej konverzácii alebo vlákne odpovedí. Ak vyhľadávanie zlyhá, skúste to znova. Vyhľadávanie zatvoríte klávesom Esc. Ak na webe počas načítavania výsledku prepnete kartu, výsledok sa neotvorí. Otvorte ho opätovným výberom."
     ]
   },
   "star": {

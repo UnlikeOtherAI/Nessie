@@ -195,7 +195,7 @@
     "steps": [
       "Nyomja meg a <strong>Üzenetek keresése</strong> gombot a csatorna fejlécében.",
       "Írjon be a <strong>Üzenetek keresése ebben a csatornában</strong> mezőbe. Minden találat megmutatja a szerzőt, az időt és az üzenet egy részletét.",
-      "Válasszon ki egy találatot az üzenet megnyitásához a hozzá tartozó beszélgetésben vagy válaszszálban. Ha a keresés sikertelen, próbálja újra. A keresést az Esc billentyűvel zárhatja be."
+      "Válasszon ki egy találatot az üzenet megnyitásához a hozzá tartozó beszélgetésben vagy válaszszálban. Ha a keresés sikertelen, próbálja újra. A keresést az Esc billentyűvel zárhatja be. Ha a weben a találat betöltése közben másik lapra vált, a találat nem nyílik meg. A megnyitásához válassza ki újra."
     ]
   },
   "star": {

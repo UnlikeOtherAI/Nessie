@@ -195,7 +195,7 @@
     "steps": [
       "Kanāla galvenē nospiediet <strong>Meklēt ziņojumus</strong>.",
       "Rakstiet laukā <strong>Meklēt ziņojumus šajā kanālā</strong>. Katrs rezultāts rāda autoru, laiku un ziņojuma daļu.",
-      "Izvēlieties rezultātu, lai atvērtu ziņojumu attiecīgajā sarunā vai atbilžu pavedienā. Ja meklēšana neizdodas, mēģiniet vēlreiz. Lai aizvērtu meklēšanu, nospiediet Esc."
+      "Izvēlieties rezultātu, lai atvērtu ziņojumu attiecīgajā sarunā vai atbilžu pavedienā. Ja meklēšana neizdodas, mēģiniet vēlreiz. Lai aizvērtu meklēšanu, nospiediet Esc. Ja tīmeklī rezultāta ielādes laikā pārslēgsiet cilni, rezultāts netiks atvērts. Lai to atvērtu, atlasiet to vēlreiz."
     ]
   },
   "star": {

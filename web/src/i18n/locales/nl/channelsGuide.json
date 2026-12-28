@@ -195,7 +195,7 @@
     "steps": [
       "Druk in de koptekst van het kanaal op <strong>Berichten zoeken</strong>.",
       "Typ in <strong>Berichten in dit kanaal zoeken</strong>. Elk resultaat toont de auteur, het tijdstip en een stukje van het bericht.",
-      "Kies een resultaat om het bericht te openen in het bijbehorende gesprek of de antwoordthread. Als de zoekopdracht mislukt, probeer het dan opnieuw. Druk op Esc om de zoekfunctie te sluiten."
+      "Kies een resultaat om het bericht te openen in het bijbehorende gesprek of de antwoordthread. Als de zoekopdracht mislukt, probeer het dan opnieuw. Druk op Esc om de zoekfunctie te sluiten. Als je op het web van tabblad wisselt terwijl een resultaat wordt geladen, gaat het niet open. Selecteer het opnieuw om het te openen."
     ]
   },
   "star": {

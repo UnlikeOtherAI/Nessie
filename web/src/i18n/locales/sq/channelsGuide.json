@@ -195,7 +195,7 @@
     "steps": [
       "Shtyp <strong>Kërko mesazhet</strong> në krye të kanalit.",
       "Shkruaj te <strong>Kërko mesazhet në këtë kanal</strong>. Çdo rezultat tregon autorin, orën dhe një pjesë të mesazhit.",
-      "Zgjidh një rezultat për të hapur mesazhin në bisedën ose vargun e përgjigjeve ku bën pjesë. Nëse kërkimi dështon, provo përsëri. Shtyp Esc për të mbyllur kërkimin."
+      "Zgjidh një rezultat për të hapur mesazhin në bisedën ose vargun e përgjigjeve ku bën pjesë. Nëse kërkimi dështon, provo përsëri. Shtyp Esc për të mbyllur kërkimin. Në ueb, nëse ndërroni skedën gjatë ngarkimit të një rezultati, ai nuk do të hapet. Zgjidheni sërish për ta hapur."
     ]
   },
   "star": {

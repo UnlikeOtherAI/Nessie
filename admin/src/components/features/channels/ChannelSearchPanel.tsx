@@ -30,7 +30,9 @@ export const ChannelSearchPanel = ({
         className="admin-input"
         onChange={(event) => onChangeQuery(event.target.value)}
         onKeyDown={(event) => {
-          if (event.key === 'Escape') {
+          if (event.key === 'Escape' && !event.nativeEvent.isComposing && event.keyCode !== 229) {
+            event.preventDefault()
+            event.stopPropagation()
             onClose()
           }
         }}
