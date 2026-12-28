@@ -3243,3 +3243,76 @@ name = "test"
 kind = "test"
 needs = ["build"]
 run = "node scripts/platform-skills-db.mjs"
+
+[recipes.finance-invariants-db]
+description = "Run finance accounting invariant, exact-decimal, general ledger, and currency-precision DB tests on disposable Postgres"
+timeout = "45m"
+requires = ["docker", "node>=22", "pnpm"]
+hosts = ["any"]
+cpu = 4
+memory = "12GiB"
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
+inputs = [
+  "package.json",
+  "pnpm-lock.yaml",
+  "pnpm-workspace.yaml",
+  "turbo.json",
+  "tsconfig.json",
+  "tsconfig.base.json",
+  "eslint.config.js",
+  "admin/package.json",
+  "web/package.json",
+  "cli/package.json",
+  "mobile/package.json",
+  "mobile/patches",
+  "native/dictation-mobile/package.json",
+  "desktop/package.json",
+  "gateway/package.json",
+  "executor/package.json",
+  "executor/pnpm-lock.yaml",
+  "executor/LICENSE",
+  "executor/tray-windows/package.json",
+  "executor/packages",
+  "executor/scripts/compile.mjs",
+  "executor/tsconfig.base.json",
+  "executor/packaging/session-engine",
+  "executor/patches/t3-session",
+  "executor/src",
+  "packages",
+  "scripts/builderella-install.mjs",
+  "scripts/finance-invariants-db.mjs",
+  "scripts/agent-permissions/suite-database.mjs",
+  "api/package.json",
+  "api/patches",
+  "api/prisma",
+  "api/src",
+  "api/test",
+  "api/tsconfig.json",
+  "api/tsconfig.build.json",
+  "api/scripts",
+  "worker",
+]
+
+[recipes.finance-invariants-db.env]
+NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION = "ci-test"
+NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-material\"}"
+
+[[recipes.finance-invariants-db.steps]]
+name = "install"
+run = ["node", "scripts/builderella-install.mjs"]
+
+[[recipes.finance-invariants-db.steps]]
+name = "prisma"
+needs = ["install"]
+run = "pnpm --filter @nessie/api prisma:generate"
+
+[[recipes.finance-invariants-db.steps]]
+name = "deps"
+needs = ["prisma"]
+run = "pnpm exec turbo run build --filter=@nessie/api^... --concurrency=2"
+
+[[recipes.finance-invariants-db.steps]]
+name = "test"
+kind = "test"
+needs = ["deps"]
+run = "node scripts/finance-invariants-db.mjs"

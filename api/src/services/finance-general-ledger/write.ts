@@ -42,6 +42,7 @@ export function balancedJournalUnits(currency: FinanceCurrency, lines: GeneralLe
   let credit = 0n
   for (const line of lines) {
     const units = financeMoneyToMinorUnits({ currency, amount: line.amount })
+    if (units <= 0n) throw new GeneralLedgerError('invalid')
     if (line.side === 'debit') debit += units
     else credit += units
   }

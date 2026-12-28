@@ -7,6 +7,10 @@ import {
   assertValidInvoiceVatTreatment,
   computeInvoiceOutputVat,
   normalizeTransactionsToFunctional,
+  roundAddMoney,
+  roundHalfUpMoney,
+  roundPercentMoney,
+  roundSubMoney,
   type MoneyRounder,
 } from './period-and-fx.js'
 import type { CountryJurisdictionSpec, ProgressiveBracket } from './types.js'
@@ -50,10 +54,10 @@ export function computeProgressiveBrackets(
     const b = brackets[i]!
     if (base <= b.from) break
     const upper = b.upTo === null ? base : Math.min(base, b.upTo)
-    const sliceBase = Math.max(0, upper - b.from)
+    const sliceBase = Math.max(0, roundSubMoney(upper, b.from, round === roundHalfUpMoney ? roundHalfUpMoney : round))
     if (sliceBase <= 0) continue
-    const amount = round((sliceBase * b.ratePercent) / 100)
-    total = round(total + amount)
+    const amount = roundPercentMoney(sliceBase, b.ratePercent, round)
+    total = roundAddMoney(total, amount, round)
     slices.push({
       code: `pit_band_${i + 1}`,
       label: b.label ?? `PIT bracket ${i + 1} (${b.ratePercent}%)`,
@@ -106,35 +110,35 @@ export function calculateVatTotals(
 
   for (const inv of invoices) {
     assertValidInvoiceVatTreatment(inv)
-    totalTaxableSalesNet = round(totalTaxableSalesNet + inv.netAmount)
+    totalTaxableSalesNet = roundAddMoney(totalTaxableSalesNet, inv.netAmount, round)
     if (inv.vatTreatment === 'intra_eu_b2b') {
-      intraEuSalesNet = round(intraEuSalesNet + inv.netAmount)
+      intraEuSalesNet = roundAddMoney(intraEuSalesNet, inv.netAmount, round)
     } else if (inv.vatTreatment === 'export_non_eu') {
-      exportsNet = round(exportsNet + inv.netAmount)
+      exportsNet = roundAddMoney(exportsNet, inv.netAmount, round)
     } else {
-      outputVat = round(outputVat + computeInvoiceOutputVat(inv, request.vatRegistered, round))
+      outputVat = roundAddMoney(outputVat, computeInvoiceOutputVat(inv, request.vatRegistered, round), round)
     }
   }
 
   for (const rcpt of receipts) {
-    totalPurchasesNet = round(totalPurchasesNet + rcpt.netAmount)
+    totalPurchasesNet = roundAddMoney(totalPurchasesNet, rcpt.netAmount, round)
     if (!request.vatRegistered) continue
     const effectiveDeductiblePercent = rcpt.category === 'entertainment_non_deductible'
       ? 0
       : rcpt.vatDeductiblePercent
-    const rawVat = round((rcpt.netAmount * rcpt.vatRatePercent) / 100)
-    const deductible = round((rawVat * effectiveDeductiblePercent) / 100)
+    const rawVat = roundPercentMoney(rcpt.netAmount, rcpt.vatRatePercent, round)
+    const deductible = roundPercentMoney(rawVat, effectiveDeductiblePercent, round)
     if (rcpt.reverseCharge) {
-      reverseChargePurchasesNet = round(reverseChargePurchasesNet + rcpt.netAmount)
-      reverseChargeOutputVat = round(reverseChargeOutputVat + rawVat)
-      deductibleInputVat = round(deductibleInputVat + deductible)
+      reverseChargePurchasesNet = roundAddMoney(reverseChargePurchasesNet, rcpt.netAmount, round)
+      reverseChargeOutputVat = roundAddMoney(reverseChargeOutputVat, rawVat, round)
+      deductibleInputVat = roundAddMoney(deductibleInputVat, deductible, round)
     } else {
-      deductibleInputVat = round(deductibleInputVat + deductible)
+      deductibleInputVat = roundAddMoney(deductibleInputVat, deductible, round)
     }
   }
 
-  const totalOutput = round(outputVat + reverseChargeOutputVat)
-  const netVatPayable = round(totalOutput - deductibleInputVat)
+  const totalOutput = roundAddMoney(outputVat, reverseChargeOutputVat, round)
+  const netVatPayable = roundSubMoney(totalOutput, deductibleInputVat, round)
   const boxes = buildBoxes({
     outputVat,
     reverseChargeOutputVat,

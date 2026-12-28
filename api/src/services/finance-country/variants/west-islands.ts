@@ -129,7 +129,7 @@ export class GbCountryFinanceHandler extends BaseCountryFinanceHandler {
           { from: 112_570, upTo: null, ratePercent: 48, label: 'Scottish Top (48%)' },
         ]
       : this.spec.pit.brackets
-    const { total, slices } = computeProgressiveBrackets(taxable, brackets, n => this.round(n))
+    const { total, slices } = computeProgressiveBrackets(taxable, brackets, this.deps.roundMoney)
     return { total, breakdown: slices }
   }
 

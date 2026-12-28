@@ -166,16 +166,20 @@ export function renderSeSie4Export(
     '#KONTO 3011 "Försäljning tjänster"',
     '#KONTO 4010 "Inköp och kostnader"',
   ]
+  const formatSieAmount = (value: number): string => {
+    const rounded = round(value, 2)
+    return (Object.is(rounded, -0) ? 0 : rounded).toFixed(2)
+  }
   prepared.invoices.forEach(({ inv, conv, vat, gross }, idx) => {
     const dt = formatDate(inv.date)
     lines.push(
       `#VER A ${idx + 1} ${dt} ${sie4Quote(`Faktura ${inv.number}`)}`,
       '{',
-      `   #TRANS 1510 {} ${gross.toFixed(2)} ${dt} ${sie4Quote(inv.customerName)}`,
-      `   #TRANS 3011 {} ${(-conv.functionalNet).toFixed(2)} ${dt} "Netto"`,
+      `   #TRANS 1510 {} ${formatSieAmount(gross)} ${dt} ${sie4Quote(inv.customerName)}`,
+      `   #TRANS 3011 {} ${formatSieAmount(-conv.functionalNet)} ${dt} "Netto"`,
     )
     if (vat !== 0) {
-      lines.push(`   #TRANS 2611 {} ${(-vat).toFixed(2)} ${dt} ${sie4Quote(`Moms ${inv.vatRatePercent}%`)}`)
+      lines.push(`   #TRANS 2611 {} ${formatSieAmount(-vat)} ${dt} ${sie4Quote(`Moms ${inv.vatRatePercent}%`)}`)
     }
     lines.push('}')
   })
@@ -184,16 +188,16 @@ export function renderSeSie4Export(
     lines.push(
       `#VER B ${idx + 1} ${dt} ${sie4Quote(`Leverantörsfaktura ${rcpt.number}`)}`,
       '{',
-      `   #TRANS 4010 {} ${expDebit.toFixed(2)} ${dt} ${sie4Quote(rcpt.supplierName)}`,
+      `   #TRANS 4010 {} ${formatSieAmount(expDebit)} ${dt} ${sie4Quote(rcpt.supplierName)}`,
     )
     if (dedVat !== 0) {
-      lines.push(`   #TRANS 2641 {} ${dedVat.toFixed(2)} ${dt} "Ingående moms"`)
+      lines.push(`   #TRANS 2641 {} ${formatSieAmount(dedVat)} ${dt} "Ingående moms"`)
     }
     if (rcpt.reverseCharge && rawVat !== 0) {
-      lines.push(`   #TRANS 2614 {} ${(-rawVat).toFixed(2)} ${dt} "Omvänd moms"`)
+      lines.push(`   #TRANS 2614 {} ${formatSieAmount(-rawVat)} ${dt} "Omvänd moms"`)
     }
     lines.push(
-      `   #TRANS 2440 {} ${(-supplierCredit).toFixed(2)} ${dt} ${sie4Quote(rcpt.supplierName)}`,
+      `   #TRANS 2440 {} ${formatSieAmount(-supplierCredit)} ${dt} ${sie4Quote(rcpt.supplierName)}`,
       '}',
     )
   })

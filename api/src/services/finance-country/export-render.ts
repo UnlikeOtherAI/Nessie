@@ -34,7 +34,8 @@ export function formatCountryDecimal(
   round: MoneyRounder,
   decimals = 2,
 ): string {
-  const fixed = round(value, decimals).toFixed(decimals)
+  const rounded = round(value, decimals)
+  const fixed = (Object.is(rounded, -0) ? 0 : rounded).toFixed(decimals)
   return dialect.decimalSeparator === ',' ? fixed.replace('.', ',') : fixed
 }
 

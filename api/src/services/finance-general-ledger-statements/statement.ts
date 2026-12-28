@@ -1,7 +1,8 @@
 import type { Prisma } from '@prisma/client'
+import type { GeneralLedgerReport } from '@nessie/schemas/finance-general-ledger'
 import {
   FinanceLedgerActivitySchema, FinanceLedgerStatementSchema,
-  type FinanceLedgerActivityQuery, type FinanceLedgerStatementQuery,
+  type FinanceLedgerActivityQuery, type FinanceLedgerStatement, type FinanceLedgerStatementQuery,
 } from '@nessie/schemas/finance-general-ledger-statements'
 import { cashAmount, cashDate, dayString, FinanceCashError } from '../finance-cash/values.js'
 import { GeneralLedgerError } from '../finance-general-ledger/errors.js'
@@ -49,18 +50,8 @@ function fixed(units: bigint, scale: number) {
   return negative ? '-' + unsigned : unsigned
 }
 
-export async function readFinanceLedgerStatement(tx: Prisma.TransactionClient, scope: LedgerStatementScope,
-  input: FinanceLedgerStatementQuery) {
-  if (input.bookId && !await tx.financeGeneralLedgerBook.findUnique({
-    where: { id: input.bookId, ...financeBookKeyWhere(await resolveFinanceBookScope(tx, scope)) }, select: { id: true },
-  })) throw new FinanceCashError('not_found')
-  const report = await readGeneralLedgerReport(tx, scope, input).catch(error => {
-    if (error instanceof GeneralLedgerError && error.reason === 'invalid') throw new FinanceCashError('not_found')
-    throw error
-  })
-  if (!report) return null
-  if (input.throughSequence !== undefined && input.throughSequence !== report.throughSequence)
-    throw new FinanceCashError('not_found')
+/** Pure accounting-equation verification and statement derivation from a GeneralLedgerReport. */
+export function buildFinanceLedgerStatement(report: GeneralLedgerReport): FinanceLedgerStatement {
   const scale = getFinanceCurrencyPrecision(report.currency)
   const units = (value: string) => decimalUnits(value, scale)
   const money = (value: bigint) => fixed(value, scale)
@@ -89,4 +80,19 @@ export async function readFinanceLedgerStatement(tx: Prisma.TransactionClient, s
     ...report, version: 1, accounts,
     balanceSheet: { ...balanceSheet, liabilitiesAndEquity: money(liabilitiesAndEquity) },
   })
+}
+
+export async function readFinanceLedgerStatement(tx: Prisma.TransactionClient, scope: LedgerStatementScope,
+  input: FinanceLedgerStatementQuery) {
+  if (input.bookId && !await tx.financeGeneralLedgerBook.findUnique({
+    where: { id: input.bookId, ...financeBookKeyWhere(await resolveFinanceBookScope(tx, scope)) }, select: { id: true },
+  })) throw new FinanceCashError('not_found')
+  const report = await readGeneralLedgerReport(tx, scope, input).catch(error => {
+    if (error instanceof GeneralLedgerError && error.reason === 'invalid') throw new FinanceCashError('not_found')
+    throw error
+  })
+  if (!report) return null
+  if (input.throughSequence !== undefined && input.throughSequence !== report.throughSequence)
+    throw new FinanceCashError('not_found')
+  return buildFinanceLedgerStatement(report)
 }

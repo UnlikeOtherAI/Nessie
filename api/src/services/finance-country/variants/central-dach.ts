@@ -3,6 +3,11 @@ import type {
   CountryTaxCalculationResult,
   CountryTaxLineItem,
 } from '@nessie/schemas/finance-country-tax'
+import {
+  decimalFloor,
+  decimalFromNumber,
+  decimalSub,
+} from '../../finance-money/decimal.js'
 import { BaseCountryFinanceHandler } from '../base-handler.js'
 import { renderCzDphkh1Export, renderDeDatevExport } from '../custom-exports.js'
 import { verifyCzIco, verifyDeUstIdNr } from '../tax-id-validators.js'
@@ -96,28 +101,32 @@ export class DeCountryFinanceHandler extends BaseCountryFinanceHandler {
     deductibleEmployeeSocial: number,
     _options: { isEmployed: boolean; churchTaxOptIn?: boolean; regionCode?: string },
   ): { total: number; breakdown: CountryTaxLineItem[] } {
-    const zvE = Math.floor(Math.max(0, grossIncome - deductibleEmployeeSocial))
-    let tax = 0
-    if (zvE <= 12_348) {
-      tax = 0
-    } else if (zvE <= 17_799) {
-      const y = (zvE - 12_348) / 10_000
-      tax = Math.floor((914.51 * y + 1_400) * y)
-    } else if (zvE <= 69_878) {
-      const z = (zvE - 17_799) / 10_000
-      tax = Math.floor((173.1 * z + 2_397) * z + 1_034.87)
-    } else if (zvE <= 277_825) {
-      tax = Math.floor(0.42 * zvE - 11_135.63)
+    // Exact integer/rational §32a EStG 2026 evaluation — eliminates IEEE-754 drift at zone boundaries.
+    const netIncome = decimalSub(decimalFromNumber(grossIncome), decimalFromNumber(deductibleEmployeeSocial))
+    const zvE = netIncome.coeff <= 0n ? 0n : decimalFloor(netIncome)
+    let taxUnits = 0n
+    if (zvE <= 12_348n) {
+      taxUnits = 0n
+    } else if (zvE <= 17_799n) {
+      const d = zvE - 12_348n
+      taxUnits = (91_451n * d * d + 1_400_000_000n * d) / 10_000_000_000n
+    } else if (zvE <= 69_878n) {
+      const d = zvE - 17_799n
+      taxUnits = (17_310n * d * d + 2_397_000_000n * d + 10_348_700_000_000n) / 10_000_000_000n
+    } else if (zvE <= 277_825n) {
+      taxUnits = (42n * zvE - 1_113_563n) / 100n
     } else {
-      tax = Math.floor(0.45 * zvE - 19_470.38)
+      taxUnits = (45n * zvE - 1_947_038n) / 100n
     }
+    const tax = Number(taxUnits)
+    const zvENum = Number(zvE)
     return {
       total: tax,
       breakdown: [{
         code: 'de_estg_32a',
         label: 'DE §32a EStG 2026 Income Tax',
-        base: zvE,
-        ratePercent: zvE > 0 ? this.round((tax / zvE) * 100, 2) : 0,
+        base: zvENum,
+        ratePercent: zvENum > 0 ? this.round((tax / zvENum) * 100, 2) : 0,
         amount: tax,
         statutoryRef: '§32a EStG 2026',
       }],

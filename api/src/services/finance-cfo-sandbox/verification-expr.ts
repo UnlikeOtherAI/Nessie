@@ -1,4 +1,18 @@
 import { FINANCE_SCRIPT_MAX_EXPR_DEPTH } from '@nessie/schemas/finance-cfo-sandbox'
+import {
+  ZERO_DECIMAL,
+  decimalAbs,
+  decimalAdd,
+  decimalCompare,
+  decimalDiv,
+  decimalFromNumber,
+  decimalMul,
+  decimalNeg,
+  decimalRoundHalfUp,
+  decimalToNumber,
+  parseDecimalString,
+  type Decimal,
+} from '../finance-money/decimal.js'
 
 /**
  * Pure, bounded recursive-descent arithmetic & expression parser/evaluator.
@@ -16,96 +30,16 @@ export class SafeExpressionError extends Error {
   override readonly name = 'SafeExpressionError'
 }
 
-type Decimal = { readonly coeff: bigint; readonly scale: number }
+const ZERO_DEC = ZERO_DECIMAL
 
-const ZERO_DEC: Decimal = { coeff: 0n, scale: 0 }
-const MAX_DIV_SCALE = 18
-
-const pow10 = (n: number): bigint => 10n ** BigInt(n)
-
-function normalizeDecimal(coeff: bigint, scale: number): Decimal {
-  if (coeff === 0n) return ZERO_DEC
-  let c = coeff
-  let s = scale
-  while (s > 0 && c % 10n === 0n) {
-    c /= 10n
-    s -= 1
-  }
-  return { coeff: c, scale: s }
-}
-
-function parseDecimalString(raw: string): Decimal {
-  const trimmed = raw.trim().toLowerCase()
-  const sign = trimmed.startsWith('-') ? -1n : 1n
-  const unsigned = trimmed.startsWith('-') || trimmed.startsWith('+') ? trimmed.slice(1) : trimmed
-  const [mantissa = '0', expPart] = unsigned.split('e')
-  const exp = expPart ? Number.parseInt(expPart, 10) : 0
-  const dotIdx = mantissa.indexOf('.')
-  const fracLen = dotIdx >= 0 ? mantissa.length - dotIdx - 1 : 0
-  const digits = dotIdx >= 0 ? mantissa.slice(0, dotIdx) + mantissa.slice(dotIdx + 1) : mantissa
-  let coeff = sign * BigInt(digits || '0')
-  let scale = fracLen - exp
-  if (scale < 0) {
-    coeff *= pow10(-scale)
-    scale = 0
-  }
-  return normalizeDecimal(coeff, scale)
-}
-
-function decimalFromNumber(value: number): Decimal {
+function safeDecimalFromNumber(value: number): Decimal {
   if (!Number.isFinite(value)) throw new SafeExpressionError('Non-finite numeric value')
-  return value === 0 ? ZERO_DEC : parseDecimalString(String(value))
+  return decimalFromNumber(value)
 }
 
-function decimalAdd(a: Decimal, b: Decimal): Decimal {
-  const scale = Math.max(a.scale, b.scale)
-  const ac = a.scale === scale ? a.coeff : a.coeff * pow10(scale - a.scale)
-  const bc = b.scale === scale ? b.coeff : b.coeff * pow10(scale - b.scale)
-  return normalizeDecimal(ac + bc, scale)
-}
-
-const decimalNeg = (d: Decimal): Decimal => (d.coeff === 0n ? ZERO_DEC : { coeff: -d.coeff, scale: d.scale })
-const decimalSub = (a: Decimal, b: Decimal): Decimal => decimalAdd(a, decimalNeg(b))
-const decimalMul = (a: Decimal, b: Decimal): Decimal => normalizeDecimal(a.coeff * b.coeff, a.scale + b.scale)
-const decimalAbs = (d: Decimal): Decimal => (d.coeff < 0n ? decimalNeg(d) : d)
-
-function divRoundHalfUp(num: bigint, den: bigint): bigint {
-  const neg = (num < 0n) !== (den < 0n)
-  const absNum = num < 0n ? -num : num
-  const absDen = den < 0n ? -den : den
-  let q = absNum / absDen
-  if ((absNum % absDen) * 2n >= absDen) q += 1n
-  return neg ? -q : q
-}
-
-function decimalDiv(a: Decimal, b: Decimal): Decimal {
+function safeDecimalDiv(a: Decimal, b: Decimal): Decimal {
   if (b.coeff === 0n) throw new SafeExpressionError('Division by zero')
-  const targetScale = Math.max(MAX_DIV_SCALE, a.scale, b.scale)
-  const shift = b.scale - a.scale + targetScale
-  const num = shift >= 0 ? a.coeff * pow10(shift) : a.coeff
-  const den = shift >= 0 ? b.coeff : b.coeff * pow10(-shift)
-  return normalizeDecimal(divRoundHalfUp(num, den), targetScale)
-}
-
-function decimalRoundHalfUp(d: Decimal, digits: number): Decimal {
-  if (d.coeff === 0n || d.scale <= digits) return d
-  return normalizeDecimal(divRoundHalfUp(d.coeff, pow10(d.scale - digits)), digits)
-}
-
-function decimalCompare(a: Decimal, b: Decimal): number {
-  const diff = decimalSub(a, b).coeff
-  return diff < 0n ? -1 : diff > 0n ? 1 : 0
-}
-
-function decimalToNumber(d: Decimal): number {
-  if (d.coeff === 0n) return 0
-  if (d.scale === 0) return Number(d.coeff)
-  const neg = d.coeff < 0n
-  const digits = (neg ? -d.coeff : d.coeff).toString()
-  const str = digits.length > d.scale
-    ? `${digits.slice(0, digits.length - d.scale)}.${digits.slice(digits.length - d.scale)}`
-    : `0.${'0'.repeat(d.scale - digits.length)}${digits}`
-  return Number(neg ? `-${str}` : str)
+  return decimalDiv(a, b)
 }
 
 type Token =
@@ -390,7 +324,7 @@ function evaluateSumPath(root: Record<string, unknown>, segments: readonly strin
         if (typeof val !== 'number' || !Number.isFinite(val)) {
           throw new SafeExpressionError(`sum(${segments.join('.')}) encountered non-numeric "${field}"`)
         }
-        total = decimalAdd(total, decimalFromNumber(val))
+        total = decimalAdd(total, safeDecimalFromNumber(val))
       }
       return total
     }
@@ -402,11 +336,11 @@ function evaluateSumPath(root: Record<string, unknown>, segments: readonly strin
       if (typeof item !== 'number' || !Number.isFinite(item)) {
         throw new SafeExpressionError(`sum(${segments.join('.')}) encountered non-numeric element`)
       }
-      total = decimalAdd(total, decimalFromNumber(item))
+      total = decimalAdd(total, safeDecimalFromNumber(item))
     }
     return total
   }
-  if (typeof direct === 'number' && Number.isFinite(direct)) return decimalFromNumber(direct)
+  if (typeof direct === 'number' && Number.isFinite(direct)) return safeDecimalFromNumber(direct)
   throw new SafeExpressionError(`sum(${segments.join('.')}) requires a collection or number`)
 }
 
@@ -459,7 +393,7 @@ function evaluateNode(node: ExprNode, root: Record<string, unknown>): Decimal {
     if (typeof value !== 'number' || !Number.isFinite(value)) {
       throw new SafeExpressionError(`Path "${node.segments.join('.')}" did not resolve to a finite number`)
     }
-    return decimalFromNumber(value)
+    return safeDecimalFromNumber(value)
   }
   if (node.kind === 'unary') {
     const operand = evaluateNode(node.operand, root)
@@ -469,18 +403,22 @@ function evaluateNode(node: ExprNode, root: Record<string, unknown>): Decimal {
     const left = evaluateNode(node.left, root)
     const right = evaluateNode(node.right, root)
     if (node.op === '+') return decimalAdd(left, right)
-    if (node.op === '-') return decimalSub(left, right)
+    if (node.op === '-') return decimalAdd(left, decimalNeg(right))
     if (node.op === '*') return decimalMul(left, right)
-    return decimalDiv(left, right)
+    return safeDecimalDiv(left, right)
   }
   return evaluateCall(node.name, node.args, root)
 }
 
-export function evaluateSafeExpression(expr: string, root: Record<string, unknown>): number {
+export function evaluateSafeExpressionDecimal(expr: string, root: Record<string, unknown>): Decimal {
   const trimmed = expr.trim()
   if (trimmed.length === 0) throw new SafeExpressionError('Expression is empty')
   const ast = new Parser(tokenize(trimmed)).parse()
-  const result = decimalToNumber(evaluateNode(ast, root))
+  return evaluateNode(ast, root)
+}
+
+export function evaluateSafeExpression(expr: string, root: Record<string, unknown>): number {
+  const result = decimalToNumber(evaluateSafeExpressionDecimal(expr, root))
   if (!Number.isFinite(result)) {
     throw new SafeExpressionError('Expression evaluated to a non-finite number')
   }

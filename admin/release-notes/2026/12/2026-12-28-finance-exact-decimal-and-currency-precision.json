@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Harden finance arithmetic, SQL currency precision, and accounting invariants",
+  "changes": [
+    "Replaced floating-point rounding and German §32a EStG evaluation in country tax calculations with exact BigInt decimal arithmetic, and upgraded CFO verification assertions to exact decimal comparisons.",
+    "Synchronized PostgreSQL finance_native_precision() with all 12 finance-currencies-v2 currencies and routed cash and general-ledger SQL precision checks through it.",
+    "Added deterministic property-based accounting invariant tests covering money/invoices/credits, FX symmetry, bitemporal capacity conservation, general-ledger statements, and SQL currency precision parity."
+  ]
+}

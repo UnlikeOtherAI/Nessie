@@ -3,6 +3,13 @@ import type {
   CountryTaxInvoiceInput,
   CountryTaxReceiptInput,
 } from '@nessie/schemas/finance-country-tax'
+import {
+  exactAddNumber,
+  exactPercentNumber,
+  exactProductNumber,
+  exactSubNumber,
+  roundDecimalHalfUpNumber,
+} from '../finance-money/decimal.js'
 import type { CountryJurisdictionSpec } from './types.js'
 
 export type MoneyRounder = (value: number, decimals?: number) => number
@@ -35,8 +42,51 @@ export type FunctionalConversionResult = {
 }
 
 export function roundHalfUpMoney(value: number, decimals = 2): number {
-  const factor = 10 ** decimals
-  return Math.round((value + Number.EPSILON) * factor) / factor
+  return roundDecimalHalfUpNumber(value, decimals)
+}
+
+/** Exact base * ratePercent / 100 rounded via `round`; avoids float drift for default half-up rounding. */
+export function roundPercentMoney(
+  base: number,
+  ratePercent: number,
+  round: MoneyRounder,
+  decimals = 2,
+): number {
+  if (round === roundHalfUpMoney) return exactPercentNumber(base, ratePercent, decimals)
+  return round((base * ratePercent) / 100, decimals)
+}
+
+/** Exact a * b rounded via `round`; avoids float drift for default half-up rounding. */
+export function roundProductMoney(
+  a: number,
+  b: number,
+  round: MoneyRounder,
+  decimals = 2,
+): number {
+  if (round === roundHalfUpMoney) return exactProductNumber(a, b, decimals)
+  return round(a * b, decimals)
+}
+
+/** Exact a + b rounded via `round`; avoids float drift for default half-up rounding. */
+export function roundAddMoney(
+  a: number,
+  b: number,
+  round: MoneyRounder,
+  decimals = 2,
+): number {
+  if (round === roundHalfUpMoney) return exactAddNumber(a, b, decimals)
+  return round(a + b, decimals)
+}
+
+/** Exact a - b rounded via `round`; avoids float drift for default half-up rounding. */
+export function roundSubMoney(
+  a: number,
+  b: number,
+  round: MoneyRounder,
+  decimals = 2,
+): number {
+  if (round === roundHalfUpMoney) return exactSubNumber(a, b, decimals)
+  return round(a - b, decimals)
 }
 
 export function isValidIsoDate(value: string): boolean {
@@ -169,7 +219,7 @@ export function convertDocumentToFunctional(
       )
     }
     return {
-      functionalNet: round(doc.netAmount * doc.fxRateToFunctional),
+      functionalNet: roundProductMoney(doc.netAmount, doc.fxRateToFunctional, round),
       functionalCurrency: targetCurrency,
       originalNet: doc.netAmount,
       originalCurrency,
@@ -230,5 +280,5 @@ export function computeInvoiceOutputVat(
 ): number {
   if (!vatRegistered) return 0
   if (NON_TAXED_OUTPUT_VAT_TREATMENTS.has(inv.vatTreatment)) return 0
-  return round((inv.netAmount * inv.vatRatePercent) / 100)
+  return roundPercentMoney(inv.netAmount, inv.vatRatePercent, round)
 }

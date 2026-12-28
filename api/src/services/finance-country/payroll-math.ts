@@ -28,7 +28,7 @@ export function calculatePersonalIncomeTaxResult(
 ): { total: number; breakdown: CountryTaxLineItem[] } {
   const { countryCode, pit } = spec
   const taxableBase = Math.max(0, round(grossIncome - deductibleEmployeeSocial - pit.personalAllowance))
-  const { total: nationalTax, slices } = computeProgressiveBrackets(taxableBase, pit.brackets, n => round(n))
+  const { total: nationalTax, slices } = computeProgressiveBrackets(taxableBase, pit.brackets, round)
   const breakdown: CountryTaxLineItem[] = [...slices]
   let total = nationalTax
 

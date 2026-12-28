@@ -13,7 +13,22 @@ import {
   createDefaultCountryFinanceRegistry,
   type CountryFinanceRegistry,
 } from '../finance-country/index.js'
-import { evaluateSafeExpression, SafeExpressionError } from './verification-expr.js'
+import {
+  ZERO_DECIMAL,
+  decimalAbs,
+  decimalAdd,
+  decimalCompare,
+  decimalFromNumber,
+  decimalRoundHalfUp,
+  decimalSub,
+  decimalToNumber,
+  parseDecimalString,
+  type Decimal,
+} from '../finance-money/decimal.js'
+import {
+  evaluateSafeExpressionDecimal,
+  SafeExpressionError,
+} from './verification-expr.js'
 
 const OP_TOKEN_MAP: readonly { token: string; op: FinanceVerificationOp }[] = [
   { token: '~=', op: 'approx' },
@@ -143,20 +158,25 @@ export function parseVerificationScriptText(scriptText: string): ParsedScriptOut
   return { assertions, errors }
 }
 
-function compareValues(
-  actual: number,
-  expected: number,
+const DEFAULT_APPROX_TOLERANCE: Decimal = parseDecimalString('0.01')
+
+function compareDecimalValues(
+  actual: Decimal,
+  expected: Decimal,
   op: FinanceVerificationOp,
   tolerance?: number,
 ): boolean {
-  const tol = tolerance ?? (op === 'approx' ? 0.01 : 0)
-  if (op === 'approx') return Math.abs(actual - expected) <= tol
-  if (op === '==') return tol > 0 ? Math.abs(actual - expected) <= tol : actual === expected
-  if (op === '!=') return tol > 0 ? Math.abs(actual - expected) > tol : actual !== expected
-  if (op === '<=') return actual <= expected + tol
-  if (op === '>=') return actual >= expected - tol
-  if (op === '<') return actual < expected
-  return actual > expected
+  const tol = tolerance !== undefined
+    ? decimalFromNumber(tolerance)
+    : (op === 'approx' ? DEFAULT_APPROX_TOLERANCE : ZERO_DECIMAL)
+  const absDiff = decimalAbs(decimalSub(actual, expected))
+  if (op === 'approx') return decimalCompare(absDiff, tol) <= 0
+  if (op === '==') return tol.coeff > 0n ? decimalCompare(absDiff, tol) <= 0 : decimalCompare(actual, expected) === 0
+  if (op === '!=') return tol.coeff > 0n ? decimalCompare(absDiff, tol) > 0 : decimalCompare(actual, expected) !== 0
+  if (op === '<=') return decimalCompare(actual, decimalAdd(expected, tol)) <= 0
+  if (op === '>=') return decimalCompare(actual, decimalSub(expected, tol)) >= 0
+  if (op === '<') return decimalCompare(actual, expected) < 0
+  return decimalCompare(actual, expected) > 0
 }
 
 function canonicalizeValue(value: unknown): unknown {
@@ -281,16 +301,26 @@ export function evaluateVerificationAssertions(
     let actual: number | null = null
     let expected: number | null = null
     try {
-      actual = evaluateSafeExpression(assertion.actualExpr, ctx)
+      const actualDec = evaluateSafeExpressionDecimal(assertion.actualExpr, ctx)
+      actual = decimalToNumber(actualDec)
+      if (!Number.isFinite(actual)) {
+        throw new SafeExpressionError('Expression evaluated to a non-finite number')
+      }
+      let expectedDec: Decimal
       if (assertion.expected !== undefined) {
+        expectedDec = decimalFromNumber(assertion.expected)
         expected = assertion.expected
       } else if (assertion.expectedExpr) {
-        expected = evaluateSafeExpression(assertion.expectedExpr, ctx)
+        expectedDec = evaluateSafeExpressionDecimal(assertion.expectedExpr, ctx)
+        expected = decimalToNumber(expectedDec)
+        if (!Number.isFinite(expected)) {
+          throw new SafeExpressionError('Expected expression evaluated to a non-finite number')
+        }
       } else {
         throw new SafeExpressionError(`Assertion "${assertion.id}" has neither expected nor expectedExpr`)
       }
-      const delta = Number((actual - expected).toFixed(6))
-      const passed = compareValues(actual, expected, assertion.op, assertion.tolerance)
+      const delta = decimalToNumber(decimalRoundHalfUp(decimalSub(actualDec, expectedDec), 6))
+      const passed = compareDecimalValues(actualDec, expectedDec, assertion.op, assertion.tolerance)
       results.push({ id: assertion.id, label, passed, actual, expected, delta })
     } catch (err) {
       const error = formatAssertionError(err, hasTransformedRows)
