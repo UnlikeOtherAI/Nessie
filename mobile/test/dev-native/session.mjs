@@ -1,5 +1,5 @@
 // One T3 session with everything the phone can draw: a finished turn folded away, failed and long commands, an agent,
-// more commands than their box holds, a compaction, a handoff, a turn at work, a question, and the computer's model
+// more commands than their box holds, a compaction, a handoff, a turn at work, and the computer's model
 // catalogue. The rows come from the same made-up session that T3's own rules are tested with
 // (packages/t3-feed/tests/example.ts).
 //
@@ -129,9 +129,15 @@ export function createExampleSession(machine) {
     for (const run of detail.runs) if (run.status === 'running') Object.assign(run, { status: 'interrupted', completedAt: now() })
     return { json: { data: { interrupted: true } } }
   }
+  const answer = ({ requestId }) => {
+    detail.runtimeRequests = (detail.runtimeRequests ?? []).filter(request => request.id !== requestId)
+    for (const { item } of detail.items) if (item.requestId === requestId) Object.assign(item, { status: 'completed', completedAt: now() })
+    return { json: { data: { responded: true } } }
+  }
   const actions = {
     'GET ': request => ({ json: { data: read(new URL(request.url()).searchParams.get('catalog')) } }),
     'POST /send': say, 'POST /favorites': star, 'PUT /model': choose, 'POST /interrupt': stop,
+    'POST /respond': answer,
     'POST /inspect': ({ kind }) => ({ json: { data: { result: kind === 'diff' ? { diff } : { entries } } } }),
   }
   return {
