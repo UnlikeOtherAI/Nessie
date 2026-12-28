@@ -126,7 +126,7 @@ const lockImports = (tx: Prisma.TransactionClient, projectId: string) =>
 const createTicket = async (
   { actorContext, board, ctx, deps, project }: ImportRun,
   tx: Prisma.TransactionClient,
-  input: { detail?: string; parentTaskId?: string; priority?: 'low' | 'medium' | 'high' | 'urgent'; title: string; typeId?: string },
+  input: { detail?: string; parentTaskId?: string; priority: TicketPriority; title: string; typeId?: string },
 ) => {
   const created = await createProjectTask(deps.prisma, {
     actorContext,
@@ -145,8 +145,10 @@ const createTicket = async (
   return created
 }
 
-/** The open epic this group already goes into, or a new one. */
-const ensureEpic = (run: ImportRun, groupKey: string, title: string) =>
+type TicketPriority = (typeof TICKET_PRIORITY)[keyof typeof TICKET_PRIORITY]
+
+/** The open epic this group already goes into, or a new one as pressing as the worst it is made for. */
+const ensureEpic = (run: ImportRun, groupKey: string, title: string, priority: TicketPriority) =>
   run.deps.prisma.$transaction(async (tx) => {
     await lockImports(tx, run.project.id)
     const key = `${run.board.id}|${groupKey}`
@@ -163,7 +165,7 @@ const ensureEpic = (run: ImportRun, groupKey: string, title: string) =>
         key: ticketKey(run.project.abbreviation, existing.task.number) ?? '',
       }
     }
-    const epic = await createTicket(run, tx, { title, typeId: run.board.epicTypeId! })
+    const epic = await createTicket(run, tx, { priority, title, typeId: run.board.epicTypeId! })
     const where = { projectId: run.project.id, groupKey: key }
     await tx.deepTestFindingEpic.upsert({
       where: { projectId_groupKey: where },
@@ -241,14 +243,20 @@ export const importFindings = async (
   const run: ImportRun = { actorContext, board, ctx, deps, project }
   const needsRules = input.groupBy === 'rule' && batch.some((row) => !row.requirement?.title)
   const rules = needsRules ? await loadRuleTitles(client, ctx, batch) : undefined
+  const groupOf = (row: DeepTestFindingRow) => {
+    const summary = mapFindingSummary(row, { rules, standing: standingOf(row), track: trackOf(row) })
+    return { group: deepTestFindingGroup(summary, input.groupBy), summary }
+  }
+  // The worst come last, so a group keeps the severity of its worst, though that is for a later batch.
+  const worst = new Map(pending.map((row) => [groupOf(row).group?.key, mapSeverity(row.severity)]))
   const epics = new Map<string, Awaited<ReturnType<typeof ensureEpic>>>()
   const tickets: Array<{ findingId: string; key: string; taskId: string }> = []
   let last: { id: string; status: Parameters<NonNullable<DeepTestServiceDeps['announceTicket']>>[1] } | null = null
   for (const row of batch) {
-    const summary = mapFindingSummary(row, { rules, standing: standingOf(row), track: trackOf(row) })
-    const group = deepTestFindingGroup(summary, input.groupBy)
+    const { group, summary } = groupOf(row)
     if (group && !epics.has(group.key)) {
-      epics.set(group.key, await ensureEpic(run, group.key, input.epicTitles?.[group.key] ?? epicTitle(summary, group)))
+      const title = input.epicTitles?.[group.key] ?? epicTitle(summary, group)
+      epics.set(group.key, await ensureEpic(run, group.key, title, TICKET_PRIORITY[worst.get(group.key)!]))
     }
     const ticket = await importOne(run, row, group ? epics.get(group.key)!.taskId : undefined)
     if (!ticket) continue

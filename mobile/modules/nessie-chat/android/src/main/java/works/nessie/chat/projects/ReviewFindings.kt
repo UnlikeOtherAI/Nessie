@@ -2,6 +2,7 @@ package works.nessie.chat
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -72,15 +73,20 @@ private fun FindingsToolbar(session: PageSession, view: ReviewView, picture: Fin
     val query = picture.query
     NessiePageMargin {
         NessieSearchField(query.search, view::search, placeholder = session.deep("triage.search"))
-        NessieSelect(
-            session.deep("findings.severity"), value = query.severity, onChange = view::severity,
-            options = listOf(NessieOption("", session.deep("triage.allSeverities"))) +
-                SEVERITIES.map { NessieOption(it, session.deep("severity.$it")) },
-        )
-        NessieSelect(
-            session.deep("triage.groupBy"), value = query.by, onChange = view::groupBy,
-            options = LIST_GROUPS.map { NessieOption(it, session.deep("triage.groupedBy.$it")) },
-        )
+        // On one line, so that the first findings are on the first screen.
+        Row(horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8)) {
+            NessieSelect(
+                session.deep("findings.severity"), value = query.severity, onChange = view::severity,
+                options = listOf(NessieOption("", session.deep("triage.allSeverities"))) +
+                    SEVERITIES.map { NessieOption(it, session.deep("severity.$it")) },
+                modifier = Modifier.weight(1f),
+            )
+            NessieSelect(
+                session.deep("triage.groupBy"), value = query.by, onChange = view::groupBy,
+                options = LIST_GROUPS.map { NessieOption(it, session.deep("triage.groupedBy.$it")) },
+                modifier = Modifier.weight(1f),
+            )
+        }
         if (picture.tracks.size > 1) {
             NessieSelect(
                 session.deep("reports.track"), value = query.track, onChange = view::track,

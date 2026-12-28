@@ -1,5 +1,7 @@
 package works.nessie.chat
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.*
 import org.json.JSONArray
 import org.json.JSONObject
@@ -94,10 +96,15 @@ internal fun SecurityFinding(
     val title = finding.text("title")
     // The title is often the whole statement, and is not said twice.
     val statement = finding.text("statement").takeIf { it.trimEnd('.') != title.trimEnd('.') }
-    NessiePageHeader(
-        title, subtitle = statement,
-        trailing = { NessiePill(session.deep("severity.$severity"), tone = deepSeverityTone(severity)) },
-    )
+    NessiePageHeader(title)
+    // Under the title, not beside it: a finding's title is a sentence and needs the whole width.
+    NessiePageMargin {
+        Row(horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8)) {
+            NessiePill(session.deep("severity.$severity"), tone = deepSeverityTone(severity))
+            NessiePill(session.deep("confidence.${finding.text("confidence")}"), outlined = true)
+        }
+        if (statement != null) NessieText(statement)
+    }
     if (finding.text("confidence") == "unchecked") {
         val key = if (example) "" else finding.optJSONObject("ticket")?.text("key").orEmpty()
         NessiePageMargin {
@@ -173,9 +180,6 @@ private fun FindingFacts(
     val ticket = finding.optJSONObject("ticket")
     val ignored = finding.optJSONObject("ignored")
     NessieSection {
-        NessiePageMargin {
-            NessiePill(session.deep("confidence.${finding.text("confidence")}"), outlined = true)
-        }
         finding.text("where").takeIf { it.isNotEmpty() }?.let {
             NessieListRow(session.deep("finding.facts.where"), subtitle = it)
         }
@@ -190,8 +194,7 @@ private fun FindingFacts(
             )
         }
         NessieListRow(
-            session.deep("finding.facts.found"),
-            accessory = NessieRowAccessory.Value(session.copy.date(finding.text("foundAt"))),
+            session.deep("finding.facts.found"), subtitle = session.copy.date(finding.text("foundAt")),
         )
         NessieListRow(
             session.deep(if (ignored != null) "findings.decision" else "finding.facts.ticket"),

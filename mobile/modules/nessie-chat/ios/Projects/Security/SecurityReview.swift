@@ -41,9 +41,12 @@ struct SecurityReview: View {
   private var active: Bool { older == nil && ["running", "preparing"].contains(latest["state"].text) }
 
   var body: some View {
-    NessiePageHeader(
-      security ? project["name"].text : deepText("architecture.title"),
-      subtitle: repository.isEmpty ? nil : repository)
+    // A security project is its own page; anywhere else the project's section tabs already name it.
+    if security {
+      NessiePageHeader(project["name"].text, subtitle: repository.isEmpty ? nil : repository)
+    } else if !repository.isEmpty {
+      Text(repository).nessieText(.footnote, .inkMuted).nessiePageMargin()
+    }
     if review == .null {
       first
     } else {

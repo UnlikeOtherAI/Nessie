@@ -43,8 +43,9 @@ refuses an option it does not offer; Nessie refuses it first with `DEEPTEST_INFE
 - **Batches.** A request makes 40 tickets and returns `remaining`; the page repeats it.
   It makes the most severe last: a board has its newest tickets on top and shows the newest 500, so the worst
   are what people see first however many there are.
-- An import is a system action. It starts no agent and no column rule, and a finding's ticket carries
-  the priority its severity names (`TICKET_PRIORITY`).
+- An import is a system action. It starts no agent and no column rule. A finding's ticket carries the
+  priority its severity names (`TICKET_PRIORITY`), and a new epic the priority of the worst finding it is
+  made for.
 - Boards whose tickets come from another service are refused (`BOARD_MANAGED`), and so is an epic grouping
   on a board without an epic type (`EPIC_TYPE_REQUIRED`).
 

@@ -20,10 +20,14 @@ struct SecurityFinding: View {
     // The title is often the whole statement, and is not said twice.
     let stop = CharacterSet(charactersIn: ".")
     let repeats = statement.trimmingCharacters(in: stop) == title.trimmingCharacters(in: stop)
-    NessiePageHeader(title, subtitle: repeats ? nil : statement) {
+    NessiePageHeader(title)
+    // Under the title, not beside it: a finding's title is a sentence and needs the whole width.
+    HStack(spacing: NessieSpace.s8) {
       NessiePill(deepText("severity." + severity), tone: deepSeverityTone(severity))
       NessiePill(deepText("confidence." + finding["confidence"].text), outlined: true)
     }
+    .nessiePageMargin()
+    if !repeats { Text(statement).nessieText(.body, .ink).nessiePageMargin() }
     if finding["confidence"].text == "unchecked" {
       let key = finding["ticket"]["key"].text
       NessieNotice(
@@ -68,7 +72,7 @@ struct SecurityFinding: View {
             "date": deepDate(finding["fixBy"].text), "target": deepText("finding.target." + severity)
           ]))
       }
-      NessieListRow(deepText("finding.facts.found"), accessory: .value(deepDate(finding["foundAt"].text)))
+      NessieListRow(deepText("finding.facts.found"), subtitle: deepDate(finding["foundAt"].text))
       NessieListRow(
         deepText(summary.decision == "ignored" ? "findings.decision" : "finding.facts.ticket"),
         subtitle: reviewDecisionText(summary))

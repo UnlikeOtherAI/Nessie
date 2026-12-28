@@ -64,10 +64,10 @@ inWorld('an import makes one ticket for each finding, in an epic for each severi
 
   const tasks = await w.tasks()
   assert.deepEqual(tasks.map((task) => [task.title, task.parentTask?.title ?? null, task.priority]), [
-    ['Architecture review: High', null, 'medium'],
+    ['Architecture review: High', null, 'high'],
     ['Problem b', 'Architecture review: High', 'high'],
     ['Problem c', 'Architecture review: High', 'high'],
-    ['Architecture review: Critical', null, 'medium'],
+    ['Architecture review: Critical', null, 'urgent'],
     ['Problem a', 'Architecture review: Critical', 'urgent'],
   ])
   const body = tasks.find((task) => task.title === 'Problem b')!.detail ?? ''
@@ -93,6 +93,10 @@ inWorld('two imports at once make nothing twice', async (w) => {
     'Architecture review: Layers point one way', 'Architecture review: No cycles',
     'Problem a', 'Problem b', 'Problem c', 'Problem d',
   ])
+  const epics = tasks.filter((task) => !task.parentTask).map((task) => [task.title, task.priority]).sort()
+  assert.deepEqual(epics, [
+    ['Architecture review: Layers point one way', 'urgent'], ['Architecture review: No cycles', 'high'],
+  ], 'an epic is as pressing as the worst finding in it')
 })
 
 inWorld('chosen findings go into the epic already open, under the name it was given', async (w, prisma) => {

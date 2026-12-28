@@ -14,18 +14,16 @@ struct ReviewFindingsTab: View {
 
   var body: some View {
     lists
-    if listing.selectable && !listing.shown.isEmpty { selectControls }
     if listing.list == .ticket, listing.count(.ticket) > 0, let openBoard {
       NessieButton(deepText("import.openBoard"), size: .compact, action: openBoard).nessiePageMargin()
     }
     if listing.showsFilters { filters }
-    if let group = listing.group { openGroup(group) }
+    if listing.group != nil { backToGroups }
     if listing.shown.isEmpty {
       nothing
-    } else if listing.grouped {
-      groups
     } else {
-      rows
+      heading
+      if listing.grouped { groups } else { rows }
     }
     if (listing.grouped ? listing.groups.count : listing.shown.count) > state.visible {
       NessieLoadMore(.more) { state.visible += reviewPageSize }
@@ -43,44 +41,52 @@ struct ReviewFindingsTab: View {
     .accessibilityLabel(deepText("triage.lists.label"))
   }
 
-  private var selectControls: some View {
-    NessieButtonRow {
-      NessieButton(listing.selecting ? L("Done") : L("Select"), variant: .plain, size: .compact) {
-        state.selecting.toggle()
-      }
-      if listing.selecting && listing.selected.count < listing.shown.count {
-        NessieButton(L("Select all"), variant: .plain, size: .compact) { state.tick(listing.shown, true) }
+  /// What the list shows, with the way to tick several of it.
+  private var heading: some View {
+    let title = listing.group.map { reviewGroupName($0, withTracks: withTracks) } ?? deepText("findings.label")
+    return NessieSectionHeader(title, count: listing.shown.count) {
+      if listing.selectable {
+        HStack(spacing: NessieSpace.s16) {
+          if listing.selecting && listing.selected.count < listing.shown.count {
+            NessieLink(L("Select all")) { state.tick(listing.shown, true) }
+          }
+          NessieLink(listing.selecting ? L("Done") : L("Select")) { state.selecting.toggle() }
+        }
       }
     }
-    .nessiePageMargin()
   }
 
   @ViewBuilder private var filters: some View {
     NessieSearchField(text: $state.search, placeholder: deepText("triage.search")).nessiePageMargin()
-    VStack(spacing: NessieSpace.s8) {
-      if withTracks {
-        NessieSelect(
-          deepText("reports.track"), selection: $state.track,
-          options: [NessieOption("", deepText("reports.allTracks"))]
-            + listing.tracks.map { NessieOption($0, reviewTrackName($0)) })
-      }
-      NessieSelect(
-        deepText("findings.severity"), selection: $state.severity,
-        options: [NessieOption("", deepText("triage.allSeverities"))]
-          + reviewSeverities.map { NessieOption($0, deepText("severity." + $0)) })
-      NessieSelect(
-        deepText("triage.groupBy"), selection: $state.grouping,
-        options: ReviewGrouping.listChoices.map { NessieOption($0, deepText("triage.groupedBy." + $0.rawValue)) })
+    // On one line where they fit, so that the first findings are on the first screen.
+    ViewThatFits(in: .horizontal) {
+      HStack(spacing: NessieSpace.s8) { selects }
+      VStack(spacing: NessieSpace.s8) { selects }
     }
     .nessiePageMargin()
   }
 
-  @ViewBuilder private func openGroup(_ group: ReviewGroup) -> some View {
+  @ViewBuilder private var selects: some View {
+    NessieSelect(
+      deepText("findings.severity"), selection: $state.severity,
+      options: [NessieOption("", deepText("triage.allSeverities"))]
+        + reviewSeverities.map { NessieOption($0, deepText("severity." + $0)) })
+    NessieSelect(
+      deepText("triage.groupBy"), selection: $state.grouping,
+      options: ReviewGrouping.listChoices.map { NessieOption($0, deepText("triage.groupedBy." + $0.rawValue)) })
+    if withTracks {
+      NessieSelect(
+        deepText("reports.track"), selection: $state.track,
+        options: [NessieOption("", deepText("reports.allTracks"))]
+          + listing.tracks.map { NessieOption($0, reviewTrackName($0)) })
+    }
+  }
+
+  private var backToGroups: some View {
     NessieButtonRow {
       NessieButton(deepText("triage.allGroups"), icon: .chevronLeft, size: .compact) { state.group = "" }
     }
     .nessiePageMargin()
-    NessieSectionHeader(reviewGroupName(group, withTracks: withTracks), count: group.findings.count)
   }
 
   @ViewBuilder private var nothing: some View {
