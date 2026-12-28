@@ -19,13 +19,14 @@ internal data class ThreadInboxDirectory(
     val agents: List<JSONObject>,
     val people: Map<String, JSONObject>,
     val family: Boolean,
+    val channelsFailed: Boolean,
 )
 
 @Composable
-internal fun rememberThreadInboxDirectory(session: PageSession, version: Int): ThreadInboxDirectory {
-    val channels = readPage(session.route.owner, version) {
+internal fun rememberThreadInboxDirectory(session: PageSession, version: Int, channelRetry: Int): ThreadInboxDirectory {
+    val channels = readPage(session.route.owner, version + channelRetry) {
         session.page("/api/v1/messaging/channels").rows("data")
-    }.value.orEmpty()
+    }
     val roster = readPage(session.route.owner, version) {
         session.page("/api/v1/agents?scope=all").rows("data")
     }.value.orEmpty()
@@ -38,10 +39,11 @@ internal fun rememberThreadInboxDirectory(session: PageSession, version: Int): T
     val viewer = readPage(session.route.owner, version) { session.get("/api/auth/me") }.value
     val family = viewer?.obj("context")?.text("teamInterface") == "family"
     return ThreadInboxDirectory(
-        channels.associateBy { it.id },
+        channels.value.orEmpty().associateBy { it.id },
         conversationRoster(roster, assistant, family, session.copy),
         people.associateBy { it.id },
         family,
+        channels.failed && channels.value == null,
     )
 }
 

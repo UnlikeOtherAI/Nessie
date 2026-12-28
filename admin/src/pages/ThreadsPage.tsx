@@ -23,6 +23,7 @@ import { firstThreadPage, useThreadInboxUnreadOnly } from './thread-inbox-filter
 
 export const ThreadsPage = () => {
   const { t } = useTranslation('inbox')
+  const { t: channelText } = useTranslation('channels')
   const redirect = useRedirect()
   const location = useLocation()
   const isLegacyThreadsPath = location.pathname === '/threads'
@@ -38,10 +39,13 @@ export const ThreadsPage = () => {
   const activity = list.query
   const listViewport = useRef<HTMLDivElement>(null)
   const { data: agents = [] } = useAgents()
-  const { data: channels = [] } = useChannels()
+  const directory = useChannels()
+  const channels = directory.data ?? []
   const { data: users = [] } = useUsers()
   const bulkRead = useBulkRead()
   const items = list.items
+  // Cards can still show the conversation, but without a channel they cannot offer replies.
+  const retryDirectory = items.length > 0 && activity.isSuccess && directory.isError && !directory.data
   // A read here or on another device can remove the final card on a later page.
   // Only a settled response can distinguish that from a failed or pending read.
   const pageGone = !isLegacyThreadsPath && unreadOnly && list.page > 0 && items.length === 0
@@ -84,11 +88,11 @@ export const ThreadsPage = () => {
                 status: (
                   <QueryState
                     emptyLabel={unreadOnly ? t('threads.noUnread') : t('threads.empty')}
-                    errorLabel={t('threads.loadError')}
+                    errorLabel={retryDirectory ? channelText('channels.listLoadFailed') : t('threads.loadError')}
                     isEmpty={items.length === 0 && !pageGone}
                     loadingLabel={t('threads.loading')}
                     loadingVariant="feed"
-                    query={activity}
+                    query={retryDirectory ? directory : activity}
                   >
                     {() => null}
                   </QueryState>

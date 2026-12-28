@@ -9,6 +9,8 @@ In Inbox, the heading of a named conversation opens its feed. The earlier replie
 divider opens the selected root's reply panel on web, iOS and Android. Closing
 the web panel returns to the same conversation. General returns to the room.
 
+When Threads has activity but the channel directory fails to load and no cached directory is available, web, iOS and Android keep the cards visible. One Retry above the list reloads the directory without changing the activity page or marking anything read. Each card still checks its own posting permissions before showing a reply box.
+
 On the web the Threads inbox card and the open panel use the same reply permissions, deletion confirmation and initial load recovery. A failed root or first reply page can be retried independently. A failure to load older replies leaves the current page visible. Edits and deletions refresh the conversation, the affected message detail and its conversation's reply pages.
 
 The Threads inbox checks the room and conversation together before offering replies in a ticket work thread. Only board editors can write there. A failed check offers Retry. A successful null result identifies an ordinary conversation. The Android inbox shares the full conversation's posting notices for deleted roots and announcements. A link that names a reply as its own root cannot start a second level of replies or advance that root's read cursor on any client.

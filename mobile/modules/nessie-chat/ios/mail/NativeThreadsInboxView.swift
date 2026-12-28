@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 import UIKit
 
@@ -20,6 +21,8 @@ struct NativeThreadsInboxView: View {
   @State private var loadError: String?
   @State private var markError: String?
   @State private var directory: ChatDirectory?
+  @State private var directoryFailed = false
+  @State private var directoryRetry = 0
   @State private var visible = false
   @Environment(\.scenePhase) private var scenePhase
 
@@ -49,7 +52,7 @@ struct NativeThreadsInboxView: View {
     .task(id: unreadOnly) {
       await load(list.unreadOnly == unreadOnly && list.loaded ? .live : .reload)
     }
-    .task { await loadDirectory() }
+    .task(id: directoryRetry) { await loadDirectory() }
     .task(id: [String(unreadOnly), scenePhase == .active ? "active" : "inactive", String(visible)]) {
       while visible, scenePhase == .active, !Task.isCancelled {
         do { try await Task.sleep(nanoseconds: 15_000_000_000) } catch { return }
@@ -125,6 +128,10 @@ struct NativeThreadsInboxView: View {
       .frame(maxWidth: .infinity, maxHeight: .infinity)
     } else {
       List {
+        if directoryFailed {
+          NessieErrorState(L("Channels could not load"), layout: .inline) { directoryRetry += 1 }
+            .listRowBackground(palette.surface)
+        }
         if let error {
           Text(error)
             .font(.caption)
@@ -176,8 +183,15 @@ struct NativeThreadsInboxView: View {
 
   /// The rooms, agents and people the cards' messages and reply boxes need.
   private func loadDirectory() async {
+    directoryFailed = false
     directory = api.preparedDirectory ?? ChatSeeds.shared.directory(api.generation)
-    if directory == nil { directory = try? await ChatDirectory.read(api) }
+    guard directory == nil else { return }
+    do {
+      let loaded = try await ChatDirectory.read(api)
+      if api.isActive && !Task.isCancelled { directory = loaded }
+    } catch {
+      if api.isActive && !Task.isCancelled { directoryFailed = true }
+    }
   }
 
   private func load(_ mode: ThreadInboxList.Mode) async {

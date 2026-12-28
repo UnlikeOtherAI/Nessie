@@ -96,6 +96,7 @@
     "items": [
       "Du følger en tråd når du har skrevet den første meldingen i den, svart i den, eller blitt nevnt i den.",
       "For å se trådene dine samlet åpner du <strong>Innboks</strong> og deretter <strong>Tråder</strong>. Du kan vise <strong>Bare uleste</strong>, trykke på <strong>Merk alt som lest</strong> eller <strong>Merk som lest</strong>, og trykke på <strong>Åpne tråden</strong>. Hvis en tråd ikke lastes inn, kan du prøve igjen uten å forlate siden. Trykk på antallet tidligere svar for å åpne hele tråden. Hvis du leser alle svarene på en annen enhet, tømmes listen over uleste tråder på iOS og Android når den oppdateres.",
+      "Hvis du ser trådene, men kanalene ikke ble lastet inn, velger du «Prøv på nytt» over listen. Svarfeltene vises igjen der du har lov til å svare.",
       "Tråder går bare ett nivå dypt. Hvis den første meldingen slettes, blir svarene liggende, men ingen kan legge til flere. Du må ha tillatelse til å redigere tavlen saken ligger på, for å svare i arbeidstråden."
     ]
   },

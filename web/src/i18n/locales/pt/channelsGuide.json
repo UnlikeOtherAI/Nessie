@@ -96,6 +96,7 @@
     "items": [
       "Segue um tópico assim que escreve a primeira mensagem nele, responde ou é mencionado.",
       "Para ver os seus tópicos juntos, abra a <strong>Caixa de entrada</strong> e depois <strong>Tópicos</strong>. Pode mostrar apenas os <strong>Só não lidos</strong>, carregar em <strong>Marcar tudo como lido</strong> ou <strong>Marcar como lido</strong>, e carregar em <strong>Abrir tópico</strong>. Se a conversa não carregar, você pode tentar novamente sem sair da página. Selecione o número de respostas anteriores para abrir o tópico completo. No iOS e no Android, se você ler todas as respostas em outro dispositivo, a lista de conversas não lidas ficará vazia quando for atualizada.",
+      "Se conseguir ver as conversas, mas os canais não tiverem sido carregados, escolha «Tentar novamente» acima da lista. Os campos de resposta voltam a aparecer onde tiver permissão para responder.",
       "Os tópicos têm apenas um nível. Se a primeira mensagem for eliminada, as respostas ficam, mas ninguém pode acrescentar mais. Para responder na conversa de trabalho de um pedido, precisa de permissão para editar o quadro onde ele se encontra."
     ]
   },
