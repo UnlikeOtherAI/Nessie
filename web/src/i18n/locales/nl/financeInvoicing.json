@@ -64,7 +64,7 @@
     "title": "Een conceptfactuur schrijven",
     "steps": [
       "Open <strong>Financiën</strong> › <strong>Facturen</strong> en kies <strong>Nieuwe factuur</strong>. Dezelfde knop staat op het Finance-overzicht. Standaardinstellingen van de uitgever kunnen de valuta, uitgavedatum, vervaldatum en betalingsvoorwaarden invullen.",
-      "Kies onder <strong>Partijen</strong> <strong>Kies wie gefactureerd wordt</strong>. Voeg een betaler toe als iemand anders betaalt, en een leverings-contactpersoon als je de pdf per e-mail gaat sturen. De leverings-contactpersoon heeft een e-mailadres nodig.",
+      "Kies onder <strong>Partijen</strong> <strong>Kies wie gefactureerd wordt</strong>. Voeg een betaler toe als iemand anders betaalt, en een leverings-contactpersoon als je de pdf per e-mail gaat sturen. De leverings-contactpersoon heeft een e-mailadres nodig. Is de resultatenpagina verlopen? Kies <strong>Opnieuw proberen</strong> om terug te gaan naar de eerste pagina. Als een klant niet beschikbaar is, kies je in hetzelfde venster een andere klant.",
       "Voor de naam op het document vul je die in of kies je <strong>Huidige naam naar dit concept kopiëren</strong>.",
       "Controleer onder <strong>Document</strong> de valuta, de beoogde uitgave- en vervaldatums, de betalingsvoorwaarden en de gegevens van de uitgever.",
       "Kies onder <strong>Lines</strong> <strong>Regel toevoegen</strong>. Geef elke regel een omschrijving, hoeveelheid, stukprijs, korting (0 als er geen is) en btw-berekening: <strong>Geen btw-berekening</strong>, <strong>Btw bovenop netto</strong> of <strong>Btw inbegrepen in prijs</strong>.",

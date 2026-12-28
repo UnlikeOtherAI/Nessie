@@ -64,7 +64,7 @@
     "title": "Bir fatura taslağı yazın",
     "steps": [
       "<strong>Finans</strong> › <strong>Faturalar</strong>’ı açın ve <strong>Yeni fatura</strong>’yı seçin. Aynı düğme Finans genel bakışında da vardır. Düzenleyen varsayılanları para birimini, düzenleme tarihini, vade tarihini ve ödeme koşullarını doldurabilir.",
-      "<strong>Taraflar</strong> altında <strong>Faturalanacak kişiyi seç</strong>’i seçin. Başka biri ödüyorsa bir ödeyen, PDF’i e-posta ile göndereceksiniz ise bir teslimat kişisi ekleyin. Teslimat kişisinin bir e-posta adresi olmalıdır.",
+      "<strong>Taraflar</strong> altında <strong>Faturalanacak kişiyi seç</strong>’i seçin. Başka biri ödüyorsa bir ödeyen, PDF’i e-posta ile göndereceksiniz ise bir teslimat kişisi ekleyin. Teslimat kişisinin bir e-posta adresi olmalıdır. Sonuç sayfasının süresi dolarsa ilk sayfaya dönmek için <strong>Yeniden dene</strong> seçeneğini kullanın. Bir müşteriye erişilemiyorsa aynı pencerede başka bir müşteri seçin.",
       "Belgede görünecek ad için adı girin ya da <strong>Mevcut adı bu taslağa kopyala</strong>’yı seçin.",
       "<strong>Belge</strong> altında para birimini, planlanan düzenleme ve vade tarihlerini, ödeme koşullarını ve düzenleyen bilgilerini kontrol edin.",
       "<strong>Kalemler</strong> altında <strong>Satır ekle</strong>’yi seçin. Her satıra bir açıklama, miktar, birim fiyat, indirim (yoksa 0) ve vergi hesaplaması verin: <strong>Vergi hesaplaması yok</strong>, <strong>Vergi nete eklenir</strong> ya da <strong>Vergi fiyata dahildir</strong>.",

@@ -64,7 +64,7 @@
     "title": "Napište koncept faktury",
     "steps": [
       "Otevřete <strong>Finance</strong> › <strong>Faktury</strong> a zvolte <strong>Nová faktura</strong>. Stejné tlačítko je na přehledu Financí. Výchozí hodnoty vystavitele mohou doplnit měnu, datum vystavení, datum splatnosti a platební podmínky.",
-      "Pod <strong>Strany</strong> zvolte <strong>Vybrat odběratele</strong>. Přidejte plátce, pokud platí někdo jiný, a kontakt pro doručení, pokud budete PDF posílat e-mailem. Kontakt pro doručení potřebuje e-mailovou adresu.",
+      "Pod <strong>Strany</strong> zvolte <strong>Vybrat odběratele</strong>. Přidejte plátce, pokud platí někdo jiný, a kontakt pro doručení, pokud budete PDF posílat e-mailem. Kontakt pro doručení potřebuje e-mailovou adresu. Pokud platnost stránky výsledků vyprší, volbou <strong>Zkusit znovu</strong> se vrátíte na první stránku. Pokud klient není dostupný, vyberte ve stejném okně jiného.",
       "Pro jméno na dokumentu je zadejte, nebo zvolte <strong>Zkopírovat aktuální jméno do konceptu</strong>.",
       "V <strong>Dokument</strong> zkontrolujte měnu, zamýšlená data vystavení a splatnosti, platební podmínky a údaje vystavitele.",
       "V <strong>Čáry</strong> zvolte <strong>Přidat položku</strong>. U každé položky zadejte popis, množství, jednotkovou cenu, slevu (0, pokud žádná není) a výpočet daně: <strong>Bez výpočtu daně</strong>, <strong>Daň přičtená k základu</strong> nebo <strong>Daň zahrnutá v ceně</strong>.",

@@ -64,7 +64,7 @@
     "title": "Skriv et fakturaudkast",
     "steps": [
       "Åbn <strong>Økonomi</strong> › <strong>Fakturaer</strong>, og vælg <strong>Ny faktura</strong>. Den samme knap findes på Finance-oversigten. Udstederens standardværdier kan udfylde valuta, udstedelsesdato, forfaldsdato og betalingsbetingelser.",
-      "Under <strong>Parter</strong> vælger du <strong>Vælg hvem der faktureres</strong>. Tilføj en betaler, hvis en anden betaler, og en leveringskontakt, hvis du vil sende PDF'en pr. mail. Leveringskontakten skal have en mailadresse.",
+      "Under <strong>Parter</strong> vælger du <strong>Vælg hvem der faktureres</strong>. Tilføj en betaler, hvis en anden betaler, og en leveringskontakt, hvis du vil sende PDF'en pr. mail. Leveringskontakten skal have en mailadresse. Hvis resultatsiden udløber, skal du vælge <strong>Prøv igen</strong> for at gå tilbage til første side. Hvis en kunde ikke er tilgængelig, kan du vælge en anden i samme vindue.",
       "For navnet på dokumentet indtaster du det eller vælger <strong>Kopiér det nuværende navn til dette udkast</strong>.",
       "Under <strong>Dokument</strong> kontrollerer du valuta, de planlagte udstedelses- og forfaldsdatoer, betalingsbetingelser og udstederoplysningerne.",
       "Under <strong>Linjer</strong> vælger du <strong>Tilføj linje</strong>. Giv hver linje en beskrivelse, et antal, en stykpris, en rabat (0, hvis der ikke er nogen) og en momsberegning: <strong>Ingen momsberegning</strong>, <strong>Moms lagt til nettoprisen</strong> eller <strong>Moms inkluderet i prisen</strong>.",

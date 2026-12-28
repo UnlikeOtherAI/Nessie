@@ -64,7 +64,7 @@
     "title": "Parašykite sąskaitos faktūros juodraštį",
     "steps": [
       "Atidarykite <strong>Finansai</strong> › <strong>Sąskaitos faktūros</strong> ir pasirinkite <strong>Nauja sąskaita faktūra</strong>. Tas pats mygtukas yra Finansų apžvalgoje. Išdavėjo numatytosios reikšmės gali užpildyti valiutą, išrašymo datą, apmokėjimo datą ir mokėjimo sąlygas.",
-      "Skyriuje <strong>Šalys</strong> pasirinkite <strong>Pasirinkti, kam išrašyti sąskaitą</strong>. Pridėkite mokėtoją, jei už kitą asmenį moka kas nors kitas, ir pristatymo kontaktą, jei PDF siųsite el. paštu. Pristatymo kontaktui reikalingas el. pašto adresas.",
+      "Skyriuje <strong>Šalys</strong> pasirinkite <strong>Pasirinkti, kam išrašyti sąskaitą</strong>. Pridėkite mokėtoją, jei už kitą asmenį moka kas nors kitas, ir pristatymo kontaktą, jei PDF siųsite el. paštu. Pristatymo kontaktui reikalingas el. pašto adresas. Jei rezultatų puslapio galiojimas baigėsi, pasirinkite <strong>Bandyti dar kartą</strong>, kad grįžtumėte į pirmą puslapį. Jei klientas nepasiekiamas, tame pačiame lange pasirinkite kitą.",
       "Dokumente rodomam vardui įveskite jį arba pasirinkite <strong>Kopijuoti dabartinį pavadinimą į šį juodraštį</strong>.",
       "Skyriuje <strong>Dokumentas</strong> patikrinkite valiutą, numatomas išrašymo ir apmokėjimo datas, mokėjimo sąlygas ir išdavėjo duomenis.",
       "Skyriuje <strong>Lines</strong> pasirinkite <strong>Pridėti eilutę</strong>. Kiekvienai eilutei nurodykite aprašymą, kiekį, vieneto kainą, nuolaidą (0, jei jos nėra) ir mokesčių skaičiavimą: <strong>Be mokesčių skaičiavimo</strong>, <strong>PVM pridedamas prie neto</strong> arba <strong>PVM įskaičiuotas į kainą</strong>.",

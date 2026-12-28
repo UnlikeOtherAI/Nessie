@@ -64,7 +64,7 @@
     "title": "Tulis draf faktur",
     "steps": [
       "Buka <strong>Keuangan</strong> › <strong>Faktur</strong> lalu pilih <strong>Faktur baru</strong>. Tombol yang sama ada di ikhtisar Keuangan. Default penerbit dapat mengisi mata uang, tanggal penerbitan, tanggal jatuh tempo, dan syarat pembayaran.",
-      "Di <strong>Pihak</strong>, pilih <strong>Pilih penerima tagihan</strong>. Tambahkan pembayar jika orang lain yang membayar, dan kontak pengiriman jika Anda akan mengirim PDF lewat email. Kontak pengiriman memerlukan alamat email.",
+      "Di <strong>Pihak</strong>, pilih <strong>Pilih penerima tagihan</strong>. Tambahkan pembayar jika orang lain yang membayar, dan kontak pengiriman jika Anda akan mengirim PDF lewat email. Kontak pengiriman memerlukan alamat email. Jika halaman hasil sudah kedaluwarsa, pilih <strong>Coba lagi</strong> untuk kembali ke halaman pertama. Jika klien tidak tersedia, pilih klien lain di jendela yang sama.",
       "Untuk nama pada dokumen, isi namanya atau pilih <strong>Salin nama saat ini ke draf ini</strong>.",
       "Di <strong>Dokumen</strong>, periksa mata uang, tanggal penerbitan dan jatuh tempo yang dimaksud, syarat pembayaran, serta detail penerbit.",
       "Di <strong>Lines</strong>, pilih <strong>Tambah baris</strong>. Beri setiap baris deskripsi, jumlah, harga satuan, diskon (0 jika tidak ada), dan perhitungan pajak: <strong>Tanpa perhitungan pajak</strong>, <strong>Pajak ditambahkan ke neto</strong>, atau <strong>Pajak termasuk dalam harga</strong>.",

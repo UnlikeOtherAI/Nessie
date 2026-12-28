@@ -64,7 +64,7 @@
     "title": "Shkruani një draft fature",
     "steps": [
       "Hapni <strong>Financat</strong> › <strong>Faturat</strong> dhe zgjidhni <strong>Faturë e re</strong>. I njëjti buton gjendet te përmbledhja e Financave. Parazgjedhjet e lëshuesit mund të plotësojnë monedhën, datën e lëshimit, datën e skadencës dhe kushtet e pagesës.",
-      "Te <strong>Palët</strong>, zgjidhni <strong>Zgjidh kë të faturohet</strong>. Shtoni një paguesit nëse paguan dikush tjetër, dhe një kontakt dërgese nëse do ta dërgoni me email PDF-në. Kontakti i dërgesës kërkon një adresë emaili.",
+      "Te <strong>Palët</strong>, zgjidhni <strong>Zgjidh kë të faturohet</strong>. Shtoni një paguesit nëse paguan dikush tjetër, dhe një kontakt dërgese nëse do ta dërgoni me email PDF-në. Kontakti i dërgesës kërkon një adresë emaili. Nëse skadon faqja e rezultateve, zgjidhni <strong>Provo përsëri</strong> për t’u kthyer në faqen e parë. Nëse një klient nuk është i disponueshëm, zgjidhni një tjetër në të njëjtën dritare.",
       "Për emrin në dokument, shkruajeni ose zgjidhni <strong>Kopjo emrin aktual në këtë draft</strong>.",
       "Te <strong>Dokumenti</strong>, kontrolloni monedhën, datat e synuara të lëshimit dhe të skadencës, kushtet e pagesës dhe detajet e lëshuesit.",
       "Te <strong>Lines</strong>, zgjidhni <strong>Shto rresht</strong>. Jepni çdo rreshti një përshkrim, sasi, çmim për njësi, zbritje (0 nëse nuk ka) dhe llogaritjen e taksës: <strong>Pa llogaritje takse</strong>, <strong>Taksa shtohet në neto</strong> ose <strong>Taksa përfshihet në çmim</strong>.",

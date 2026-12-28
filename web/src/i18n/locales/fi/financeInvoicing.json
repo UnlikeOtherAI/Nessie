@@ -64,7 +64,7 @@
     "title": "Kirjoita laskuluonnos",
     "steps": [
       "Avaa <strong>Talous</strong> › <strong>Laskut</strong> ja valitse <strong>Uusi lasku</strong>. Sama painike on Talouden yleiskatsauksessa. Laskuttajan oletukset voivat täyttää valuutan, laskupäivän, eräpäivän ja maksuehdot.",
-      "Kohdassa <strong>Osapuolet</strong> valitse <strong>Valitse laskutettava</strong>. Lisää maksaja, jos joku muu maksaa, ja toimitusyhteyshenkilö, jos aiot lähettää PDF-tiedoston sähköpostitse. Toimitusyhteyshenkilöllä on oltava sähköpostiosoite.",
+      "Kohdassa <strong>Osapuolet</strong> valitse <strong>Valitse laskutettava</strong>. Lisää maksaja, jos joku muu maksaa, ja toimitusyhteyshenkilö, jos aiot lähettää PDF-tiedoston sähköpostitse. Toimitusyhteyshenkilöllä on oltava sähköpostiosoite. Jos tulossivu vanhenee, palaa ensimmäiselle sivulle valitsemalla <strong>Yritä uudelleen</strong>. Jos asiakas ei ole käytettävissä, valitse toinen samassa ikkunassa.",
       "Asiakirjan nimen kohdalla kirjoita se tai valitse <strong>Kopioi nykyinen nimi tähän luonnokseen</strong>.",
       "Kohdassa <strong>Dokumentti</strong> tarkista valuutta, aiotut laskupäivä ja eräpäivä, maksuehdot ja laskuttajan tiedot.",
       "Kohdassa <strong>Lines</strong> valitse <strong>Lisää rivi</strong>. Anna jokaiselle rivelle kuvaus, määrä, yksikköhinta, alennus (0, jos sitä ei ole) ja verolaskenta: <strong>Ei verolaskentaa</strong>, <strong>ALV lisätään nettoon</strong> tai <strong>ALV sisältyy hintaan</strong>.",

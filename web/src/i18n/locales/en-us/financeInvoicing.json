@@ -64,7 +64,7 @@
     "title": "Write an invoice draft",
     "steps": [
       "Open <strong>Finance</strong> › <strong>Invoices</strong> and choose <strong>New invoice</strong>. The same button is on the Finance overview. Issuer defaults can fill in the currency, issue date, due date, and payment terms.",
-      "In <strong>Parties</strong>, choose <strong>Choose who to bill</strong>. Add a payer if someone else pays, and a delivery contact if you will email the PDF. The delivery contact needs an email address.",
+      "In <strong>Parties</strong>, choose <strong>Choose who to bill</strong>. Add a payer if someone else pays, and a delivery contact if you will email the PDF. The delivery contact needs an email address. If the results page expires, choose <strong>Retry</strong> to start on page one. If a client is unavailable, choose another in the same window.",
       "For the name on the document, enter it or choose <strong>Copy current name to this draft</strong>.",
       "In <strong>Document</strong>, check the currency, intended issue and due dates, payment terms, and issuer details.",
       "In <strong>Lines</strong>, choose <strong>Add line</strong>. Give each line a description, quantity, unit price, discount (0 if there is none), and tax calculation: <strong>No tax calculation</strong>, <strong>Tax added to net</strong>, or <strong>Tax included in price</strong>.",

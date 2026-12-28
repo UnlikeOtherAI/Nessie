@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Recover a client search in Finance",
+  "changes": [
+    "On the web, Retry returns to the first page when a client search expires. If a client is no longer available, you can choose another one without leaving your draft or filter."
+  ]
+}

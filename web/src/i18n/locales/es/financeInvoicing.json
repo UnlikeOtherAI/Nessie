@@ -64,7 +64,7 @@
     "title": "Escribe un borrador de factura",
     "steps": [
       "Abre <strong>Finanzas</strong> › <strong>Facturas</strong> y elige <strong>Nueva factura</strong>. El mismo botón está en el resumen de Finanzas. Los valores predeterminados del emisor pueden rellenar la moneda, la fecha de emisión, la fecha de vencimiento y las condiciones de pago.",
-      "En <strong>Partes</strong>, elige <strong>Elegir a quién facturar</strong>. Añade un pagador si otra persona paga, y un contacto de entrega si vas a enviar el PDF por correo. El contacto de entrega necesita una dirección de correo.",
+      "En <strong>Partes</strong>, elige <strong>Elegir a quién facturar</strong>. Añade un pagador si otra persona paga, y un contacto de entrega si vas a enviar el PDF por correo. El contacto de entrega necesita una dirección de correo. Si caduca la página de resultados, elige <strong>Reintentar</strong> para volver a la primera página. Si un cliente no está disponible, elige otro en la misma ventana.",
       "Para el nombre que aparece en el documento, escríbelo o elige <strong>Copiar el nombre actual a este borrador</strong>.",
       "En <strong>Documento</strong>, comprueba la moneda, las fechas previstas de emisión y vencimiento, las condiciones de pago y los datos del emisor.",
       "En <strong>Líneas</strong>, elige <strong>Añadir línea</strong>. Indica en cada línea una descripción, la cantidad, el precio unitario, el descuento (0 si no hay) y el cálculo del impuesto: <strong>Sin cálculo de impuestos</strong>, <strong>Impuesto añadido al neto</strong> o <strong>Impuesto incluido en el precio</strong>.",
