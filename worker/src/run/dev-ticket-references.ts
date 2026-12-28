@@ -79,7 +79,8 @@ export async function ticketReferences(ctx: BuiltinToolRuntimeContext, raw: unkn
       checkedAt: link.lastCheckedAt, released: !!writer.releasedAt,
       ...(owns ? { referencedBy: refs.filter(r => r.id === id).map(r => r.peer), pendingSend: !!writer.pendingTurn,
         // This is an instruction to check, independent of whether a private copy even exists.
-        checkImports: !!writer.releasedAt && !writer.workUnitId && !!writer.prNumber,
+        checkImports: !!writer.releasedAt && !writer.workUnitId && !!writer.prNumber && !writer.intent.importSuccessor,
+        transferredToFollowUp: !!writer.intent.importSuccessor,
         workUnitId: writer.workUnitId, pullRequest: writer.prNumber } : {}) })
   }
   return { sessions, ...(rows.length > 16 ? { after: rows[15]!.id } : {}) }

@@ -1,3 +1,6 @@
+import { canRecordMerge } from '../run/dev-ticket-record-merge.js'
+import { idle } from '../run/dev-ticket-import-proof.js'
+import { otherWorkOnThread } from '../run/dev-ticket-linked-pulls.js'
 import { settlementBeforeDone } from './ticket-session-check.js'
 import { physicalT3OrganizePolicy } from '@nessie/executor-manage'
 import { t3TurnBusy, type devT3Connection, type SecretResolver } from '@nessie/mcp-manage'
@@ -103,6 +106,12 @@ export async function settleMergedWriter(db: PrismaClient, writer: TicketWriter,
       || thread.latestRunId !== writer.lastRunId || thread.branch !== writer.branch
       || !thread.worktreePath || thread.worktreePath !== writer.worktree) return false
     if (retired && !thread.archived) return false
+    if (writer.intent.recoveredMergeRun && !thread.settled) {
+      if (writer.intent.recoveredMergeRun !== thread.latestRunId || !idle(thread)
+        || await canRecordMerge(tx, writer) !== triggerId) return false
+      const route = await currentWorkspace(tx, writer, link, routes)
+      if (await otherWorkOnThread(writer, route, thread.pullRequests ?? []).catch(() => true)) return false
+    }
     if (!thread.settled) await client.organizeThread(threadId, { action: 'settle' })
     const after = await read()
     if (!after.settled || after.movedTo || t3TurnBusy(after)

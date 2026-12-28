@@ -9,6 +9,7 @@ import { recoverTicketThread } from './dev-ticket-recovery.js'
 import { provisionDecision } from './dev-ticket-provision.js'
 import { liveDevThreadStates, devThreadAdmission, interruptPausedDevThreads, lockT3PhysicalThread,
   physicalT3OrganizePolicy, readDevTicketUsage } from '@nessie/executor-manage'
+import { recordTicketMerge } from './dev-ticket-record-merge.js'
 import { launchTicketThread } from './dev-ticket-launch.js'
 import { configureTicketThread, followThreadConfig } from './dev-ticket-config.js'
 import { followHandedOffSession } from './dev-ticket-handoff.js'
@@ -27,7 +28,7 @@ import type { BuiltinToolRuntimeContext } from './tool-types.js'
 import { settleDevThreadSend, settleRefusedSend } from './dev-thread-send-receipt.js'
 import { changeTicketReference, ticketReferences } from './dev-ticket-references.js'
 import { runDevThreadOrganize } from './dev-thread-organize.js'
-import { authorizeDevThread } from './dev-thread-authority.js'
+import { authorizeDevThread, hasDevTicketLaunchTool } from './dev-thread-authority.js'
 
 const id = z.string().uuid()
 const message = z.string().min(1).max(20_000)
@@ -35,7 +36,12 @@ const linkArgs = z.object({ sessionId: id }).strict()
 const importRef = z.string().regex(/^[a-f0-9]{8}-[a-f0-9]{4}-8[a-f0-9]{3}-a[a-f0-9]{3}-[a-f0-9]{12}$/)
 // Older in-flight tool calls can still identify a copy by its original fingerprint.
 const importSelector = { importRef: importRef.optional(), importToken: z.string().regex(/^[a-f0-9]{64}$/).optional() }
-const relinkArgs = linkArgs.extend({ ...importSelector, settleOnly: z.literal(true).optional() })
+const completedPull = publication.extend({ pullRequestUrl: z.string().url().max(1024), merged: z.literal(true) })
+const followUp = z.object({ number: z.number().int().positive().max(2147483647),
+  head: z.string().regex(/^[a-f0-9]{40,64}$/) }).strict()
+const relinkArgs = linkArgs.extend({ ...importSelector, settleOnly: z.literal(true).optional(),
+  followUp: followUp.optional() })
+  .refine(input => !input.followUp || !!input.importRef && !input.settleOnly)
   .refine(input => !!input.importRef !== !!input.importToken)
 const readArgs = linkArgs.extend({
   limit: z.number().int().min(1).max(100).default(15), before: z.string().optional(), after: z.string().optional(),
@@ -52,7 +58,7 @@ const requestScope = (auth: Awaited<ReturnType<typeof authorizeDevThread>>) => (
 })
 
 export async function runDevThread(name: string, args: unknown, ctx: BuiltinToolRuntimeContext,
-  connect = devT3Connection, readRoutes: WorkspaceReader = ticketWorkspaces(ctx.prisma)) {
+  connect = devT3Connection, readRoutes: WorkspaceReader = ticketWorkspaces(ctx.prisma), host = publisher) {
   if (args && typeof args === 'object') {
     if (name === 'dev_thread_read' && 'references' in args) return ticketReferences(ctx, args)
     if (name === 'dev_thread_organize' && 'action' in args
@@ -66,7 +72,8 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
   const relink = relinkArgs.safeParse(args)
   if (name === 'dev_thread_recover' && !relink.success) {
     if (args && typeof args === 'object'
-      && ('sessionId' in args || 'importRef' in args || 'importToken' in args || 'settleOnly' in args)) {
+      && ('sessionId' in args || 'importRef' in args || 'importToken' in args
+        || 'settleOnly' in args || 'followUp' in args)) {
       throw new Error('Use dev_thread_read with the original sessionId and imports:true. '
         + 'For a verified idle copy, retry dev_thread_recover with only sessionId and its current importRef. '
         + 'For cleanup after merge and release, also pass settleOnly:true. Verify the settlement receipt.')
@@ -113,9 +120,10 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       ownerUserId: auth.ownerUserId, encryption: ctx.executorCommandEncryptionSecret }
     ctx.consumedSources.addHostOutputScope(launchConversationScope(ctx.channel.id))
     if (name === 'dev_thread_recover' && relink.success) {
-      return relinkImport(ctx, deps, relink.data.importRef ?? relink.data.importToken!, relink.data.settleOnly)
+      return relinkImport(ctx, deps, relink.data.importRef ?? relink.data.importToken!,
+        relink.data.settleOnly, relink.data.followUp, host)
     }
-    return inspectImports(ctx, deps, read?.importRef ?? read?.importToken)
+    return inspectImports(ctx, deps, read?.importRef ?? read?.importToken, host)
   }
   const coordinated = writer && await coordinationSession(prisma, writer)
   if (name === 'dev_thread_move') {
@@ -232,10 +240,18 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       return result
     }
     case 'dev_thread_publish': {
-      const input = publication.parse(args)
+      const merged = completedPull.safeParse(args)
+      const input = merged.success ? merged.data : publication.parse(args)
       if (!writer || writer.pendingTurn) throw new Error('Reconcile the original writer first.')
       await admission()
       const page = await confirmWorkspace()
+      if (merged.success) {
+        if (!hasDevTicketLaunchTool(ctx.resolvedBuiltinToolIds) || coordinated?.kind === 'session') {
+          throw new Error('A ticket writer grant is required for merged PR recovery.')
+        }
+        return recordTicketMerge(ctx, writer, link, merged.data, readRoutes,
+          () => client.read(link.threadId!, { limit: 1 }, 50), revalidate, host)
+      }
       const working = page.thread.activeRunId === undefined || t3TurnBusy(page.thread) || !page.recentRuns?.some(r =>
         r.startedAt && r.runId === writer.lastRunId && r.status === 'completed')
       return publishTicket(prisma, writer, link, input, readRoutes, async () => {

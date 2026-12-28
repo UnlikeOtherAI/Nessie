@@ -16,6 +16,7 @@ import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { digest, type TicketWorkspace } from '../../src/run/dev-ticket-workspace.js'
 import { pullRequestMarker, readWriter } from '../../src/run/dev-ticket-writer.js'
 import { createMockHost, type MockThread } from './dev-ticket-migration-host.js'
+import { checkRecoveredPulls } from './dev-ticket-recovered-pulls.js'
 import { checkArchivedImports } from './dev-ticket-imports.js'
 import { bindFixtureDevHost } from './dev-verified-host.js'
 import { newTask, ticketWorkToolContext, type seedTicketWork } from './ticket-work-fixture.js'
@@ -113,7 +114,6 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   const choiceId = (environmentId: string, provider: string) =>
     devT3ChoiceId({ environmentId, organizationId: seed.organizationId, teamId: seed.teamId, encryption }, provider)
 
-  // 1. dev_machines surfaces t3EnvironmentId alongside per-machine model catalogues.
   const catalogue = TicketPlacementCatalogueSchema.parse(
     JSON.parse((await runDevMachines(ctx, connect, routes)).outputPreview!),
   )
@@ -495,4 +495,6 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   await linkedThreadLog(prisma, hostB.client, await getLink(), { limit: 10 }, null)
   await reconcileWithdrawnWriter(prisma, sessionId, ctx.mcpSecrets!.resolver, connect, routes, undefined, encryption)
   assert.ok((await readWriter(prisma, sessionId))?.releasedAt, 'unrelated offline Computer cannot hold a plain archive')
+  hostA.setOffline(false)
+  await checkRecoveredPulls(ctx, seed, hostA, hostB, connect, routes, envA.env.id, choiceId(envA.env.id, 'codex'))
 }

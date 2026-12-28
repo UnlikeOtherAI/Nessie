@@ -6,10 +6,10 @@ import { followHandedOffSession } from './dev-ticket-handoff.js'
 import { sessionHistoryKey } from '../control/ticket-session-history.js'
 import { confirmImport, discoverImports, importBinding, selectImport, type Candidate, type Discovery,
   type Scan } from './dev-ticket-import.js'
-import { z } from 'zod'
+import { importPulls, otherWork, type FollowUp } from './dev-ticket-linked-pulls.js'
 import { publisher } from './dev-ticket-pull-request.js'
-import { digest, repositoryRoot } from './dev-ticket-workspace.js'
-import { writerPullRequestUrl } from './repository-feedback-changes.js'
+import { resumeFollowUp } from './dev-ticket-follow-up.js'
+import { digest } from './dev-ticket-workspace.js'
 import { identity, idle, pullLinks } from './dev-ticket-import-proof.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
@@ -38,25 +38,6 @@ async function authorize(ctx: BuiltinToolRuntimeContext, deps: Discovery, c: Can
   }
 }
 
-// A repository transfer can leave both the old and new URLs on the same T3 thread.
-export async function otherWork(deps: Discovery, c: Candidate) {
-  const links = c.page.thread.pullRequests ?? []
-  if (!links.length) return false
-  const { writer, route } = deps
-  if (!writer.prNumber || links.some(p => p.state === 'open')) return true
-  const original = writerPullRequestUrl(writer).toLowerCase()
-  const others = links.filter(p => p.state !== 'merged' && p.state !== 'closed' && p.url.toLowerCase() !== original)
-  if (!others.length) return false
-  const repo = writer.intent.repository
-  if (repo.provider !== 'github') return true
-  if (others.some(p => !p.url.endsWith('/pull/' + writer.prNumber))) return true
-  const request = await publisher(route)
-  const schema = z.object({ id: z.number().int().safe(), full_name: z.string() })
-  const live = schema.parse(await request(repositoryRoot(repo)))
-  const current = 'https://' + repo.host + '/' + live.full_name + '/pull/' + writer.prNumber
-  return String(live.id) !== repo.repositoryId || others.some(p => p.url.toLowerCase() !== current.toLowerCase())
-}
-
 async function contents(c: Candidate) {
   const { thread: t } = c.page
   // A subsequent private conversation can fill the tail. Only request the earlier proven replies.
@@ -83,7 +64,10 @@ async function contents(c: Candidate) {
   return { entries, withheld, questions }
 }
 
-export async function inspectImports(ctx: BuiltinToolRuntimeContext, deps: Discovery, ref?: string) {
+export async function inspectImports(ctx: BuiltinToolRuntimeContext, deps: Discovery, ref?: string,
+  host = publisher) {
+  if (deps.writer.intent.importSuccessor) return { sessionId: deps.writer.id, candidates: [], incomplete: false,
+    status: 'transferred', notice: 'An admitted follow-up now owns this copy. Read references:true on the ticket.' }
   const receipt = deps.writer.intent.importSettlement
   if (receipt && receipt.token === deps.writer.intent.importAttempt?.token
     && ref && matchesReference(receipt.token, ref)) {
@@ -104,7 +88,16 @@ export async function inspectImports(ctx: BuiltinToolRuntimeContext, deps: Disco
       throw new Error(retry)
     }
     await authorize(ctx, deps, c)
-    const otherPullRequest = deps.writer.releasedAt ? await otherWork(deps, c).catch(() => true) : undefined
+    let followUp: FollowUp | undefined
+    let otherPullRequest: boolean | undefined
+    if (deps.writer.releasedAt) {
+      try {
+        const pulls = await importPulls(deps, c, host)
+        otherPullRequest = !!pulls.followUp
+        if (c.source.movedTo && c.source.archived && c.source.settled && idle(t) && !t.settled
+          && !deps.writer.intent.importAttempt && !deps.writer.intent.importSettlement) followUp = pulls.followUp
+      } catch { otherPullRequest = true }
+    }
     const sessionKey = sessionHistoryKey(deps.writer, c.env.remoteEnvironmentId, t.projectId, t.threadId)
     // Prove the current destination before labelling a historical match.
     // The inventory is deliberately never a selection or authority input.
@@ -112,26 +105,34 @@ export async function inspectImports(ctx: BuiltinToolRuntimeContext, deps: Disco
       || !!await deps.db.devTicketSessionHistory.findFirst({ where: {
         taskId: deps.writer.taskId, writerId: deps.writer.id, sessionKey, role: 'import',
       }, select: { sessionKey: true } })
-    candidates.push({ previouslyLinked, otherPullRequest, environmentId: c.env.id, threadId: t.threadId,
+    candidates.push({ previouslyLinked, otherPullRequest, followUp, environmentId: c.env.id, threadId: t.threadId,
       link: publicThreadUrl(t.link),
       importRef: importReference(c.token), busy: !idle(t), settled: t.settled,
       pending: t.pendingRequestCount, ...detail })
   }
   return { sessionId: deps.writer.id, candidates, incomplete: scan.incomplete,
     status: !chosen ? candidates.length ? 'ambiguous' : 'unavailable' : !idle(chosen.page.thread) ? 'busy' : 'verified',
-    notice: chosen ? 'Read only. For a verified idle copy after merge and release, use dev_thread_recover '
+    notice: candidates.some(c => c.followUp) ? 'An open follow-up needs verification. To resume a permitted one, '
+      + 'pass its followUp object, importRef and original sessionId to dev_thread_recover. No launch or approval.'
+      : chosen ? 'Read only. For a verified idle copy after merge and release, use dev_thread_recover '
       + 'with the original sessionId, its importRef and settleOnly:true. Verify the receipt. '
       + 'Never duplicate a writer.'
       : candidates.length ? 'Inspect by importRef. Confirm the intended destination before relinking.' : retry }
 }
 
-export async function relinkImport(ctx: BuiltinToolRuntimeContext, deps: Discovery, ref: string, settleOnly = false) {
+export async function relinkImport(ctx: BuiltinToolRuntimeContext, deps: Discovery, ref: string,
+  settleOnly = false, followUp?: FollowUp, host = publisher) {
   if (!hasDevTicketLaunchTool(ctx.resolvedBuiltinToolIds)) throw new Error('Ticket launch authority is required for recovery.')
   const { writer, db } = deps
+  if (writer.intent.importSuccessor) throw new Error('Read references:true to find the current ticket writer.')
   const c = referencedCopy(await discoverImports(deps), ref)
   if (!c || !idle(c.page.thread) || c.page.thread.settled) throw new Error(retry)
   const { token } = c
   await authorize(ctx, deps, c)
+  if (followUp) {
+    if (settleOnly) throw new Error('An open follow-up cannot be settled.')
+    return resumeFollowUp(ctx, deps, c, followUp, () => authorize(ctx, deps, c), host)
+  }
   if (settleOnly && (!writer.withdrawnAt || !writer.releasedAt || !c.source.settled || !c.source.archived)) {
     throw new Error('Only released, merged writers with a settled original can select cleanup.')
   }
@@ -156,7 +157,7 @@ export async function relinkImport(ctx: BuiltinToolRuntimeContext, deps: Discove
       WHERE id = ${writer.id}::uuid AND released_at IS NOT NULL AND withdrawn_at IS NOT NULL
         AND intent->'importCleanup' IS NOT DISTINCT FROM ${writer.intent.importCleanup
           ? JSON.stringify(writer.intent.importCleanup) : null}::jsonb
-        AND NOT intent ? 'importSettlement'
+        AND NOT intent ? 'importSettlement' AND NOT intent ? 'importSuccessor'
         AND intent->'importAttempt' IS NOT DISTINCT FROM ${prior ? JSON.stringify(prior) : null}::jsonb
         AND intent->>'importToken' IS NOT DISTINCT FROM ${writer.intent.importToken ?? null}::text`
     if (!changed) throw new Error(retry)

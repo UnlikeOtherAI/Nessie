@@ -1,4 +1,4 @@
-import { otherWork } from '../run/dev-ticket-import-tools.js'
+import { otherWork } from '../run/dev-ticket-linked-pulls.js'
 import { lockT3WriterRows } from '@nessie/executor-manage'
 import { devT3Connection, type SecretResolver } from '@nessie/mcp-manage'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
@@ -14,7 +14,8 @@ import { mergedWriterTarget } from './ticket-merge-reconciliation.js'
 export async function settleTicketImport(db: PrismaClient, id: string, resolver: SecretResolver,
   encryption: EncryptionKeyRingInput, connect = devT3Connection, readRoutes: WorkspaceReader = ticketWorkspaces(db)) {
   const writer = await readWriter(db, id)
-  if (!writer?.releasedAt || !writer.withdrawnAt || writer.intent.importSettlement) return false
+  if (!writer?.releasedAt || !writer.withdrawnAt || writer.intent.importSettlement
+    || writer.intent.importSuccessor) return false
   const link = await db.devThreadLink.findUnique({ where: { id } })
   if (!link) return false
   const target = await mergedWriterTarget(db, writer, link, true)
@@ -44,7 +45,8 @@ export async function settleTicketImport(db: PrismaClient, id: string, resolver:
         'importBinding', ${binding}::text)
       WHERE id = ${id}::uuid AND released_at IS NOT NULL AND withdrawn_at IS NOT NULL
         AND work_id = ${writer.workId}::uuid AND session_id = ${writer.sessionId}
-        AND feedback_state->>'settledMerge' = ${sha} AND NOT intent ? 'importSettlement'
+        AND feedback_state->>'settledMerge' = ${sha}
+        AND NOT intent ? 'importSettlement' AND NOT intent ? 'importSuccessor'
         AND intent->>'importBinding' IS NOT DISTINCT FROM ${writer.intent.importBinding ?? null}::text
         AND intent->'importAttempt' IS NOT DISTINCT FROM ${prior ? JSON.stringify(prior) : null}::jsonb
         AND intent->>'importToken' IS NOT DISTINCT FROM ${writer.intent.importToken ?? null}::text`
@@ -62,7 +64,8 @@ export async function settleTicketImport(db: PrismaClient, id: string, resolver:
     if (dispatch) {
       const saved = await tx.$executeRaw`UPDATE dev_ticket_writers
         SET intent = intent || jsonb_build_object('importAttempt', ${JSON.stringify(attempt)}::jsonb)
-        WHERE id = ${id}::uuid AND NOT (intent ? 'importAttempt' OR intent ? 'importSettlement')
+        WHERE id = ${id}::uuid AND NOT (intent ? 'importAttempt' OR intent ? 'importSettlement'
+          OR intent ? 'importSuccessor')
           AND intent->'importCleanup' IS NOT DISTINCT FROM ${cleanup ? JSON.stringify(cleanup) : null}::jsonb
           AND intent->>'importToken' IS NOT DISTINCT FROM ${writer.intent.importToken ?? null}::text`
       return saved === 1
@@ -72,7 +75,7 @@ export async function settleTicketImport(db: PrismaClient, id: string, resolver:
       SET intent = intent || jsonb_build_object('importSettlement',
         jsonb_build_object('token', ${attempt.token}::text, 'sha', ${sha}::text))
       WHERE id = ${id}::uuid AND intent->'importAttempt' = ${JSON.stringify(attempt)}::jsonb
-        AND NOT intent ? 'importSettlement'`
+        AND NOT intent ? 'importSettlement' AND NOT intent ? 'importSuccessor'`
     return changed === 1
   }, { timeout: 30_000 })
   if (!prior) {
@@ -89,7 +92,7 @@ export async function settleTicketImport(db: PrismaClient, id: string, resolver:
         })) return
         const pinned = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM dev_ticket_writers
           WHERE id = ${id}::uuid AND intent->'importAttempt' = ${JSON.stringify(attempt)}::jsonb
-            AND NOT intent ? 'importSettlement' FOR UPDATE`
+            AND NOT intent ? 'importSettlement' AND NOT intent ? 'importSuccessor' FOR UPDATE`
         if (!pinned.length) return
         dispatched = true
         await chosen.client.organizeThread(thread.threadId, { action: 'settle' }).catch(() => undefined)
@@ -98,7 +101,7 @@ export async function settleTicketImport(db: PrismaClient, id: string, resolver:
       // Only remove a reservation when no T3 call was made. A lost response must never trigger another call.
       if (!dispatched) await db.$executeRaw`UPDATE dev_ticket_writers SET intent = intent - 'importAttempt'
         WHERE id = ${id}::uuid AND intent->'importAttempt' = ${JSON.stringify(attempt)}::jsonb
-          AND NOT intent ? 'importSettlement'`
+          AND NOT intent ? 'importSettlement' AND NOT intent ? 'importSuccessor'`
     }
     if (!dispatched) return false
   }
@@ -111,7 +114,8 @@ export async function reconcileTicketImports(db: PrismaClient, resolver: SecretR
     SELECT id FROM dev_ticket_writers WHERE source = 't3' AND work_unit_id IS NULL
       AND released_at IS NOT NULL AND withdrawn_at IS NOT NULL AND shutdown->>'archived' = 'true'
       AND shutdown->>'missing' IS NULL AND feedback_state->>'mergeWake' = feedback_state->>'settledMerge'
-      AND NOT intent ? 'importSettlement' AND (checked_at IS NULL OR checked_at < now() - interval '10 minutes')
+      AND NOT intent ? 'importSettlement' AND NOT intent ? 'importSuccessor'
+      AND (checked_at IS NULL OR checked_at < now() - interval '10 minutes')
       AND EXISTS (SELECT 1 FROM agent_ticket_work w WHERE w.id = dev_ticket_writers.work_id
         AND w.status = 'active' AND w.ended_at IS NULL AND w.last_pr_state = 'MERGED')
     ORDER BY checked_at NULLS FIRST, id LIMIT 2 FOR UPDATE SKIP LOCKED

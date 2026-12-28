@@ -10,6 +10,8 @@ export class WriterWithdrawn extends Error {}
 type Db = Prisma.TransactionClient
 export type LaunchIntent = {
   importBinding?: string
+  importSuccessor?: string
+  recoveredMergeRun?: string
   importWatch?: Record<string, string>
   unconfirmedMoveRun?: string
   importToken?: string
@@ -137,6 +139,10 @@ export const strayBranch = (row: TicketWriter, { branch }: { branch?: string | n
  * is linked Nessie follows neither the checks nor the comments. */
 export const unlinkedPull = (row: TicketWriter, { pullRequests }: Pick<Page['thread'], 'pullRequests'>) => {
   const open = row.prNumber ? [] : pullRequests?.filter(pull => pull.state === 'open') ?? []
+  if (!row.prNumber && !open.length && pullRequests?.length === 1 && row.intent.unconfirmedMoveRun) {
+    return 'Check the PR linked to this recovered session. If it already merged, use dev_thread_publish with '
+      + 'merged:true, pullRequestUrl and the verified final head. Never repeat the unconfirmed send.'
+  }
   return open.length ? 'The session has an open pull request that is not linked to this ticket: '
     + open.map(pull => pull.url).join(', ') + '. Link it now with dev_thread_publish and the head the session pushed.' : null
 }
