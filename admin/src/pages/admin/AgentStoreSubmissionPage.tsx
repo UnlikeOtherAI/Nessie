@@ -1,7 +1,7 @@
 import { userDisplayLabel } from '../../lib/user-display-label'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import type { AgentStoreReviewDecision, AgentStoreSubmissionItem } from '@nessie/schemas'
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { AgentListingHero } from '../../components/features/agent-store/AgentListingHero'
@@ -17,6 +17,7 @@ import { PublishFindingRow } from '../../components/features/agent-store/publish
 import { orderFindings } from '../../components/features/agent-store/publish/publish-view'
 import { instructionsOpened } from '../../components/features/agent-store/review/review-instructions'
 import { ReviewDecisionBar } from '../../components/features/agent-store/review/ReviewDecisionBar'
+import { CatalogueReadError } from '../../components/features/apps/CatalogueChrome'
 import { Notice } from '../../components/primitives/Notice'
 import { Pill } from '../../components/primitives/Pill'
 import { Skeleton } from '../../components/primitives/Skeleton'
@@ -31,11 +32,19 @@ import { useToasts } from '../../providers/ToastProvider'
 const TABS = ['about', 'inside', 'checks'] as const
 
 /** One item as a reviewer reads it: the text to be published, and what its publisher kept. */
-const SubmissionItemBody = ({ item, versionId }: { item: AgentStoreSubmissionItem; versionId: string }) => {
+const SubmissionItemBody = ({ item, onRead, versionId }: {
+  item: AgentStoreSubmissionItem
+  onRead: (id: string) => void
+  versionId: string
+}) => {
   const { t } = useTranslation('agentStore')
   const detail = useAgentStoreSubmissionItem(versionId, item.id)
+  // Count only a mounted reader with the requested text, including a row opened from Checks.
+  useEffect(() => {
+    if (detail.isSuccess && detail.data?.id === item.id) onRead(item.id)
+  }, [detail.isSuccess, detail.data?.id, item.id, onRead])
   if (detail.isError) {
-    return <p className="text-sm text-[color:var(--danger-text)]" role="alert">{t('listing.itemLoadError')}</p>
+    return <CatalogueReadError label={t('listing.itemLoadError')} onRetry={() => void detail.refetch()} />
   }
   if (!detail.data) return <Skeleton label={t('listing.itemLoading')} variant="detail" />
   const findings = orderFindings(detail.data.findings)
@@ -67,17 +76,24 @@ const SubmissionItemBody = ({ item, versionId }: { item: AgentStoreSubmissionIte
  * reviewer never sees the original text or what the preparation changed.
  */
 export const AgentStoreSubmissionPage = () => {
+  const { versionId } = useParams<{ versionId?: string }>()
+  return <Submission key={versionId} versionId={versionId} />
+}
+
+const Submission = ({ versionId }: { versionId: string | undefined }) => {
   const { t } = useTranslation('agentStore')
   const dates = useStoreDates()
   const navigate = useOpenRoute()
   const phoneNavigation = usePhoneNavigation()
   const { pushToast } = useToasts()
   const isSuperAdmin = useIsSuperAdmin()
-  const { versionId } = useParams<{ versionId?: string }>()
-  const { data, error, isPending } = useAgentStoreSubmission(versionId, isSuperAdmin)
+  const { data, error, isPending, refetch } = useAgentStoreSubmission(versionId, isSuperAdmin)
   const [tab, selectTab] = useTabParam('tab', TABS, 'about')
   const [searchParams, setSearchParams] = useSearchParams()
   const [opened, setOpened] = useState<ReadonlySet<string>>(new Set())
+  const recordRead = useCallback((id: string) => {
+    setOpened((current) => current.has(id) ? current : new Set(current).add(id))
+  }, [])
   const groupParam = searchParams.get('group')
   const group: ListingGroup | null = isListingGroup(groupParam) ? groupParam : null
   const instructionsRead = instructionsOpened(data?.items ?? [], opened)
@@ -145,9 +161,16 @@ export const AgentStoreSubmissionPage = () => {
         </div>
       )
     }
-    return agentStoreErrorCode(error) === 'AGENT_STORE_VERSION_NOT_FOUND' || !error
-      ? message(t('review.submissionNotFound'), 'review-submission-missing')
-      : message(t('review.submissionLoadError'), 'review-submission-error')
+    if (agentStoreErrorCode(error) === 'AGENT_STORE_VERSION_NOT_FOUND' || !error) {
+      return message(t('review.submissionNotFound'), 'review-submission-missing')
+    }
+    return (
+      <div className="flex h-full min-w-0 flex-col" data-testid="agent-store-submission-page">
+        {header}
+        <CatalogueReadError className="mx-[var(--page-gutter)]" label={t('review.submissionLoadError')}
+          onRetry={() => void refetch()} testId="review-submission-error" />
+      </div>
+    )
   }
 
   const waiting = data.status === 'in_review'
@@ -200,8 +223,7 @@ export const AgentStoreSubmissionPage = () => {
                   initialItemId={searchParams.get('item')}
                   items={data.items}
                   key={searchParams.get('item') ?? 'all'}
-                  onOpened={(item) => setOpened((current) => new Set(current).add(item.id))}
-                  renderBody={(item) => <SubmissionItemBody item={item} versionId={data.versionId} />}
+                  renderBody={(item) => <SubmissionItemBody item={item} onRead={recordRead} versionId={data.versionId} />}
                   renderMark={(item) => (item.findings.length > 0 ? (
                     <Pill tone="warning" uppercase={false}>{item.findings.length}</Pill>
                   ) : null)}

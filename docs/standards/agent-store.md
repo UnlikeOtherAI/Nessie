@@ -22,6 +22,13 @@ On web, iOS and Android compare Refund Desk while waiting, Price Watcher
 after rejection, Contract Reader after approval and Refund Desk returned
 for changes (`review=decided` in the fixture). Only the first offers actions.
 
+Count an instruction towards approval when the reviewer opens it and its text
+loads. Opening from **Checks** counts too. In the review fixture set
+`review=retry` and start on **Decided**. Retry the queue, switch to **Waiting**,
+retry Refund Desk and open the kept finding under **Checks**. Open the other
+instruction. Approval stays disabled until Retry loads the failed text.
+No read or retry sends a decision. A missing submission still offers Back.
+
 If Browse fails, Retry requests the same audience, category and search.
 Keep the chosen category selectable even when the response has no counts.
 Do not present a previous filter's results as the answer to a failed read.

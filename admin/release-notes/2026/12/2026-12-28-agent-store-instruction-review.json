@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry an Agent Store review where it stopped",
+  "changes": [
+    "Reviewers can retry the queue, a submission or an instruction that failed to load. An instruction counts towards approval once its text appears, including when opened from Checks."
+  ]
+}
