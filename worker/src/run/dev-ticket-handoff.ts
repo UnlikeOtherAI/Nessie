@@ -3,9 +3,9 @@ import { allowsExternalTicketLaunch, devThreadAdmission, liveDevThreadStates, lo
 import { devT3ChoiceId, publicThreadUrl, t3State, type DevT3Client } from '@nessie/mcp-manage'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import { goalAllowsTicketWake } from '../control/ticket-work-run.js'
-import { rememberMovedGroup } from './dev-project-group.js'
 import { rememberSessionMove } from '../control/ticket-session-history.js'
 import { deliveryReceipt } from './ticket-work-delivery.js'
+import { carriedT3Group, rememberMovedGroup } from './dev-project-group.js'
 import { coordinationScope, endChildNotices } from './dev-ticket-coordination.js'
 import { confirmImport, discoverImports, observeActiveImports, sameRepository, selectImport,
   type Candidate, type Discovery } from './dev-ticket-import.js'
@@ -175,6 +175,7 @@ export async function rebindTicketSession(
         pauseDeliveredAt: null,
         fencedAt: null,
         organizeState: Prisma.DbNull,
+        groupState: await carriedT3Group(tx, link.id),
       },
     })
     if (target.turns.length) {

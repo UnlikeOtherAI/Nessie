@@ -1,12 +1,12 @@
 import { checkT3Organize, lockT3PhysicalThread, physicalT3OrganizePolicy, readT3AfterChange, reserveT3GroupCreation,
   retiresT3Thread, t3OrganizeFailureText,
   t3TicketOrganizePolicy, verifiedDevEnvironmentMachine } from '@nessie/executor-manage'
-import { applyDevT3Organize, devT3Connection, devT3OrganizeError, readBackDevT3Organize, saveT3GroupState,
+import { applyDevT3Organize, devT3Connection, devT3OrganizeError, readBackDevT3Organize,
   t3TurnBusy } from '@nessie/mcp-manage'
 import { DevSessionOrganizeStateSchema, isT3GroupAction, T3ThreadOrganizeSchema, type T3ThreadOrganize } from '@nessie/schemas'
 import type { DevThreadLink, Prisma } from '@prisma/client'
 import { z } from 'zod'
-import { chooseProjectGroup, keepAwake, noteGroupsUnavailable, projectT3Group,
+import { chooseProjectGroup, decideT3Group, inGroup, keepAwake, noteGroupsUnavailable, projectT3Group,
   t3GroupStateOf } from './dev-project-group.js'
 import { archiveAuthority } from './dev-ticket-archive.js'
 import { settleArchived } from './dev-ticket-archive-retirement.js'
@@ -139,8 +139,15 @@ export async function runDevThreadOrganize(name: string, raw: unknown, ctx: Buil
   }
   const { input, failure, chosen } = await prisma.$transaction(async tx => {
     const { policy, page, links } = await locked(tx)
+    if (project && (policy.retired || page.thread.settled || page.thread.archived)) {
+      throw new Error('Only an open session joins the group of its project.')
+    }
     const chosen = project ? await chooseProjectGroup(tx, policy.link, links, page.thread) : null
-    if (chosen && !chosen.assign) await saveT3GroupState(tx, policy.link, chosen.state)
+    if (chosen?.wake) await client.organizeThread(threadId, { action: 'unsnooze' }).catch(error => {
+      throw new Error(t3OrganizeFailureText({ ok: false, code: devT3OrganizeError(error, true) }))
+    })
+    if (chosen) await decideT3Group(tx, policy.link, chosen.assign && chosen.state.choice === 'grouped'
+      ? { ...chosen.state, joining: true } : chosen.state)
     if (chosen && (!chosen.assign || !chosen.group)) return { chosen }
     const input: T3ThreadOrganize = chosen?.group ? { action: 'group', group: chosen.group }
       : await reserveT3GroupCreation(tx, requested, creator, [page.thread.group, ...visible.map(row =>
@@ -153,7 +160,7 @@ export async function runDevThreadOrganize(name: string, raw: unknown, ctx: Buil
   }, { timeout: 30_000 })
   if (!input) return { sessionId, action: 'project' as const, outcome: chosen.outcome, group: chosen.group }
   const result = await readT3AfterChange(prisma, threadId, tx =>
-    readBackDevT3Organize(tx, client, input, chosen ? { ...link, groupState: chosen.state } : link, failure ?? null))
+    readBackDevT3Organize(tx, client, input, link, failure ?? null))
   if (!result.ok) throw new Error(t3OrganizeFailureText(result))
   if (requested.action === 'settle' && !result.row.settled) {
     throw new Error('No T3 settlement receipt yet. Read this session again before retrying.')
@@ -173,7 +180,7 @@ export async function withProjectGroup<T>(result: T, ctx: BuiltinToolRuntimeCont
   if (!link?.threadId) return result
   const known = t3GroupStateOf(link)
   if (known?.choice === 'none') return { ...result, projectGroup: 'opted_out' }
-  if (known?.choice === 'grouped' && known.threadId === link.threadId) {
+  if (known?.choice === 'grouped' && inGroup(known, link.threadId)) {
     return { ...result, projectGroup: known.project ? 'grouped' : 'kept' }
   }
   const writer = await ctx.prisma.devTicketWriter.findUnique({ where: { id: sessionId }, select: { workUnitId: true } })

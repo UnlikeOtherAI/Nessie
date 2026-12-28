@@ -170,6 +170,9 @@ export class DevT3Client {
   constructor(private readonly call: Call, private readonly onRejected: () => Promise<void>,
     private readonly listsTools?: () => Promise<readonly { name: string }[]>) {}
 
+  /** Whether this Computer offers groups now, without asking why not. */
+  offersGroups = async () => Boolean((await this.listsTools?.())?.some(tool => tool.name === 't3_thread_group'))
+
   async organizeCapabilities() {
     try {
       const tools = await this.listsTools?.()

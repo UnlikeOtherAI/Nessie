@@ -5,7 +5,7 @@ import { devT3ChoiceId, publicThreadUrl } from '@nessie/mcp-manage'
 import { lockMergedWriterTarget, mergedWriterTarget } from '../control/verified-writer-merge.js'
 import { rememberSessionMove } from '../control/ticket-session-history.js'
 import { goalAllowsTicketWake } from '../control/ticket-work-run.js'
-import { rememberMovedGroup } from './dev-project-group.js'
+import { carriedT3Group, rememberMovedGroup } from './dev-project-group.js'
 import { confirmImport, type Candidate, type Discovery } from './dev-ticket-import.js'
 import { identity, idlePage, pullLinks } from './dev-ticket-import-proof.js'
 import { checkBranch, checkTicketPulls, type FollowUp } from './dev-ticket-linked-pulls.js'
@@ -60,7 +60,7 @@ export async function resumeFollowUp(ctx: BuiltinToolRuntimeContext, deps: Disco
     request, async () => false)
   if (reopen) await c.client.prepareOrganize({ action: 'unsettle' })
   await reauthorize()
-  const groupState = await rememberMovedGroup(db, c.sourceClient, link, source)
+  await rememberMovedGroup(db, c.sourceClient, link, source)
   return db.$transaction(async tx => {
     await lockT3PhysicalThread(tx, thread.threadId)
     await tx.$queryRaw`SELECT id FROM dev_environments WHERE id = ${env.id}::uuid FOR UPDATE`
@@ -111,7 +111,8 @@ export async function resumeFollowUp(ctx: BuiltinToolRuntimeContext, deps: Disco
       id, organizationId, teamId, taskId, agentId, projectId, environmentId: env.id, remoteProjectId: thread.projectId,
       threadId: thread.threadId, credentialDigest: c.credentialDigest, requestKey, requestDigest: digest([id, c.token]),
       runId: ctx.run.id, role: link.role, title: link.title, state: 'idle', openUrl: publicThreadUrl(thread.link),
-      provider: configured.instanceId, model: configured.model, groupState: groupState ?? Prisma.DbNull,
+      provider: configured.instanceId, model: configured.model,
+      groupState: await carriedT3Group(tx, link.id),
     } })
     await tx.devTicketWriter.update({ where: { id }, data: { sessionId: thread.threadId, worktree, lastRunId: latest,
       configured, prNumber: result.number, prHead: result.head } })

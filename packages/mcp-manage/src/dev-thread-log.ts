@@ -57,8 +57,9 @@ export function observedT3Group(link: Partial<Pick<DevThreadLink, 'groupState'>>
   DevT3GroupState | undefined {
   if (!group) return undefined
   const known = DevT3GroupStateSchema.safeParse(link.groupState).data
-  const project = known?.choice === 'grouped' && known.project && known.group.id === group.id
-  return { choice: 'grouped', threadId, group, ...(project ? { project } : {}) }
+  const same = known?.choice === 'grouped' && known.group.id === group.id ? known : undefined
+  return { choice: 'grouped', threadId, group, ...(same?.project ? { project: true } : {}),
+    ...(same?.joining && same.threadId === threadId ? { joining: true } : {}) }
 }
 
 /**
