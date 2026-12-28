@@ -362,8 +362,10 @@ They run locally on request, never in GitHub Actions; the rules are in
   On Android the sheet fields stay disabled during Save. Both send only changed fields.
 - **Channel People recovery.** The channel-decisions fixture accepts `?people=directory`
   (People) and `?people=project` (Add people). Each first read fails. Search, retry
-  and check that the search stays, the guest only appears after project membership
-  loads and inactive people stay out of Add people. Also hold the channel roster
+  and check that the error clears and the search stays. People shows Channel reader
+  with the “(you)” marker. Add people offers Sales guest only after project membership
+  loads and excludes the reader and inactive people. An unmatched search clears
+  the recovered row in both views. Also hold the channel roster
   read on native devices. The picker must wait for membership before offering anyone.
 - **Channel agent-control coverage:** run
   `pnpm --filter @nessie/admin test:e2e:channel-agent-controls`. A pure fixture

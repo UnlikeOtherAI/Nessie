@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Check the signed-in reader after retrying the channel directory",
+  "changes": [
+    "The People browser check now expects the reader’s name and “(you)” marker together. It also checks that Retry clears the warning and a new search clears the previous result."
+  ]
+}
