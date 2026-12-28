@@ -148,7 +148,10 @@ const client = {
   delete: async () => ({}),
   get: async (path: string) => {
     if (/^\/api\/v1\/integrations\/apps\/[^?]/.test(path)) {
-      return { ...ALL[0], capabilities: { tools: [] }, connections: [], agentsWithAccess: [] }
+      if (path.endsWith('/unavailable')) throw new Error('Fixture listing unavailable')
+      const listing = ALL.find(entry => path.endsWith('/' + entry.slug))
+      assert.ok(listing)
+      return { ...listing, capabilities: { tools: [] }, connections: [], agentsWithAccess: [] }
     }
     if (path === '/api/v1/tasks/projects') return []
     return catalogue(path.includes('installed=true'))
@@ -312,6 +315,35 @@ test('Back from an app returns to the catalogue entry the reader left, filter an
   }
 })
 
+const waitForDetail = async (ready: () => boolean) => {
+  for (let attempt = 0; attempt < 80 && !ready(); attempt += 1) {
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 5)) })
+  }
+  assert.ok(ready(), 'expected the detail state to appear')
+}
+
+test('leaving a failed Connect link does not open a review for the next app', async () => {
+  const screen = await mount(['/admin/apps/unavailable?connect=true'], h(
+    Routes,
+    null,
+    h(Route, { element: h(AppDetailPage), path: '/admin/apps/:slug' }),
+  ))
+  try {
+    const body = dom.window.document.body
+    await waitForDetail(() => screen.location() === '/admin/apps/unavailable'
+      && body.textContent!.includes('Could not open this app.'))
+    assert.ok(screen.backButton())
+    assert.ok([...body.querySelectorAll('button')].some(button => button.textContent === 'Retry'))
+    assert.equal(body.textContent!.includes('This app could not be found.'), false)
+    await screen.go('/admin/apps/app-2')
+    await waitForDetail(() => body.textContent!.includes('App 2'))
+    assert.equal(body.querySelector('[role="dialog"]'), null)
+    assert.equal(screen.location(), '/admin/apps/app-2')
+  } finally {
+    await screen.unmount()
+  }
+})
+
 test('cancelling a consumed Connect intent leaves the review dialog closed', async () => {
   const screen = await mount(['/admin/apps/app-1?connect=true'], h(
     Routes,
@@ -321,9 +353,7 @@ test('cancelling a consumed Connect intent leaves the review dialog closed', asy
   const review = () => [...dom.window.document.querySelectorAll('h1, h2, h3')]
     .find((node) => node.textContent?.includes('Review connection to App 1'))
   try {
-    for (let attempt = 0; attempt < 80 && !review(); attempt += 1) {
-      await act(async () => { await new Promise((resolve) => setTimeout(resolve, 5)) })
-    }
+    await waitForDetail(() => Boolean(review()))
     assert.ok(review(), 'the consumed intent opens the review exactly once')
     const cancel = [...dom.window.document.querySelectorAll('button')]
       .find((node) => node.textContent?.trim() === 'Cancel')

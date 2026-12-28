@@ -43,6 +43,16 @@ first app read. **Retry** must open the Stripe review without connecting an acco
 Closing it keeps all three required actions. On iOS and Android, check the same
 refusal at `/settings/apps/:appId` with a stubbed response and the native retry control.
 
+For the app listing itself, `?view=detail&connector=asana&connect=true&failAppRead=1`
+returns a 503. Choose **Retry**. It reads Asana again and opens the review once.
+Cancel it and check for exactly two reads and zero writes. `failAppRead=404`
+shows the unavailable listing without Retry. With `failAppRead=gone` the
+fixture refreshes to 404 while the review is open. The listing and dialog
+must disappear together. The router test in `apps-back-to-catalogue.test.ts`
+also leaves a failed Connect link for another app and checks no review follows.
+On iOS and Android check the existing detail error and retry states for a failed
+initial read, and the empty state after a 404.
+
 In the same journey, `?view=board-source&fail=projects`, `members` and `boards`
 refuse one read in the Apps board picker. Open **Use GitHub as a project board
 source**. **Retry** repeats only the failed read. No boards are fetched for a

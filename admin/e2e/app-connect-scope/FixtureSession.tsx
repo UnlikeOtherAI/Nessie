@@ -1,9 +1,11 @@
-import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { MeResponseSchema } from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import type { PropsWithChildren } from 'react'
-import { BrowserRouter } from 'react-router-dom'
+import { useEffect, useRef, type PropsWithChildren } from 'react'
+import { BrowserRouter, MemoryRouter, Route, Routes } from 'react-router-dom'
 
+import { appKeys } from '../../src/facades/apps/keys'
+import { AppDetailPage } from '../../src/pages/AppDetailPage'
 import { AuthSessionContext } from '../../src/providers/auth-session-context'
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import { installFixtureSession } from '../support/fixture-session'
@@ -24,14 +26,47 @@ const me = MeResponseSchema.parse({
 const session = installFixtureSession(me)
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-type SessionProps = PropsWithChildren<{ client: ApiClient }>
+type SessionProps = PropsWithChildren<{ client: ApiClient; entry?: string }>
 
-export const FixtureSession = ({ children, client }: SessionProps) => (
+export const FixtureSession = ({ children, client, entry }: SessionProps) => (
   <QueryClientProvider client={queryClient}>
     <AuthSessionContext.Provider value={session}>
       <ApiClientProvider client={client}>
-        <BrowserRouter><ToastProvider>{children}</ToastProvider></BrowserRouter>
+        {entry ? <MemoryRouter initialEntries={[entry]}><ToastProvider>{children}</ToastProvider></MemoryRouter>
+          : <BrowserRouter><ToastProvider>{children}</ToastProvider></BrowserRouter>}
       </ApiClientProvider>
     </AuthSessionContext.Provider>
   </QueryClientProvider>
 )
+
+/** The real listing and Connect intent on a memory route, with read failures only. */
+export const AppDetailFixture = ({ client, slug }: { client: ApiClient; slug: string }) => {
+  const params = new URLSearchParams(window.location.search)
+  const failure = params.get('failAppRead')
+  const entry = `/admin/apps/${slug}${params.has('connect') ? '?connect=true' : ''}`
+  const reads = useRef<string[]>([])
+  useEffect(() => {
+    Object.assign(window, {
+      appDetailReads: reads.current,
+      refreshAppDetail: () => queryClient.refetchQueries({ queryKey: appKeys.detail(slug) }),
+    })
+  }, [slug])
+  const detailClient: ApiClient = {
+    ...client,
+    get: async (path, schema, headers) => {
+      if (path === `/api/v1/integrations/apps/${slug}`) {
+        reads.current.push(path)
+        if (failure === '1' && reads.current.length === 1) throw new ApiClientError('Read refused', 'UNAVAILABLE', 503)
+        if (failure === '404' || (failure === 'gone' && reads.current.length > 1)) {
+          throw new ApiClientError('Missing app', 'NOT_FOUND', 404)
+        }
+      }
+      return client.get(path, schema, headers)
+    },
+  }
+  return <FixtureSession client={detailClient} entry={entry}>
+    <div className="h-screen"><Routes>
+      <Route path="/admin/apps/:slug" element={<AppDetailPage />} />
+    </Routes></div>
+  </FixtureSession>
+}

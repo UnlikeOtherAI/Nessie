@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry opening an app",
+  "changes": [
+    "On the web, you can retry a failed app listing without leaving the page. If you followed a Connect link, Retry opens the review for that app. Opening a different app leaves the review behind."
+  ]
+}

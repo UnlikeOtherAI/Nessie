@@ -2,14 +2,15 @@ import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import type { AppConnectionSummaryRecord } from '@nessie/schemas'
+import { ApiClientError } from '@nessie/client-core'
+import type { AppConnectionSummaryRecord, AppDetailRecord } from '@nessie/schemas'
 import { AppConnectDialog } from '../components/features/apps/AppConnectDialog'
 import { AppDetailHero } from '../components/features/apps/AppDetailHero'
 import { AppDetailTabs } from '../components/features/apps/AppDetailTabs'
 import { AppEditDialog } from '../components/features/apps/AppEditDialog'
 import { AppIcon } from '../components/features/apps/AppIcon'
 import type { AppConnectScopeChoice } from '../components/features/apps/app-connect-scope'
-import { Skeleton } from '../components/primitives/Skeleton'
+import { QueryState } from '../components/shared/QueryState'
 import { ConfirmDialog } from '../components/shared/ConfirmDialog'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { appText } from '../i18n/apps'
@@ -44,9 +45,7 @@ const CONNECT_INTENT = ['connect'] as const
  * person sees the app's stated authentication requirements and its audience
  * before the server is contacted.
  */
-export const useAppDetail = (slug?: string) => {
-  const query = useApp(slug)
-  const { data: app, isPending } = query
+const useAppDetail = (app: AppDetailRecord | undefined) => {
   const administers = useIsOrganizationAdmin()
   const [connectScope, setConnectScope] = useState<AppConnectScopeChoice | null>(null)
   const [reconnecting, setReconnecting] = useState<AppConnectionSummaryRecord | null>(null)
@@ -96,19 +95,28 @@ export const useAppDetail = (slug?: string) => {
       onSuccess: () => setRemoveOpen(false),
     })
   }
-  return { query, app, isPending, viewer, activeTab, selectTab, connectScope, setConnectScope, reconnecting,
+  return { viewer, activeTab, selectTab, connectScope, setConnectScope, reconnecting,
     setReconnecting, editOpen, setEditOpen, removeOpen, setRemoveOpen, removeApp, removeError, setRemoveError,
     closeRemove, remove }
 }
 
 export const AppDetailPage = () => {
+  const { slug } = useParams<{ slug?: string }>()
+  const query = useApp(slug)
+  const missing = query.error instanceof ApiClientError && query.error.status === 404
+  // Keep a pending Connect intent through Retry for this app only. A 404
+  // withdraws the cached listing and any open account actions with it.
+  return <AppDetail key={`${slug}:${missing}`} missing={missing} query={query} />
+}
+
+const AppDetail = ({ missing, query }: { missing: boolean; query: ReturnType<typeof useApp> }) => {
   const { t } = useTranslation('apps')
   const navigate = useOpenRoute()
-  const { slug } = useParams<{ slug?: string }>()
+  const app = missing ? undefined : query.data
   const phoneNavigation = usePhoneNavigation()
-  const { app, isPending, viewer, activeTab, selectTab, connectScope, setConnectScope, reconnecting,
+  const { viewer, activeTab, selectTab, connectScope, setConnectScope, reconnecting,
     setReconnecting, editOpen, setEditOpen, removeOpen, setRemoveOpen, removeApp, removeError, setRemoveError,
-    closeRemove, remove } = useAppDetail(slug)
+    closeRemove, remove } = useAppDetail(app)
   // Apps owns this detail's immediate parent, and every layout resolves Back
   // through the shell's one ledger-aware action (docs/navigation/overview.md
   // §4) — the labelled Apps doorway, an edge swipe and Android hardware Back
@@ -146,13 +154,17 @@ export const AppDetailPage = () => {
       <div className="flex h-full min-w-0 flex-col overflow-x-hidden">
         {header}
         <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-[var(--page-gutter)] pb-8">
-          {isPending ? (
-            <Skeleton variant="detail" />
-          ) : (
-            <div className="flex flex-1 items-center justify-center py-16 text-sm text-[color:var(--tx3)]">
-              {appNotFoundMessage(false)}
-            </div>
-          )}
+          <QueryState
+            className="py-16"
+            emptyLabel={appNotFoundMessage(false)}
+            errorLabel={t('mandatory.loadError')}
+            isEmpty
+            loadingLabel={appNotFoundMessage(true)}
+            loadingVariant="detail"
+            query={{ isError: query.isError && !missing, isLoading: query.isPending, refetch: query.refetch }}
+          >
+            {() => null}
+          </QueryState>
         </div>
       </div>
     )
