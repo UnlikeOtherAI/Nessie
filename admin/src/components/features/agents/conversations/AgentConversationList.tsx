@@ -31,7 +31,7 @@ import {
   useAgentConversationRows, type ConversationListShape, type WorkFold, type WorkFoldKind,
 } from '../../../../facades/agents/conversations/useAgentConversationRows'
 import {
-  conversationListLayout, conversationPageSource,
+  conversationListLayout, conversationPageSource, fetchOlderConversations,
 } from '../../../../facades/agents/conversations/conversation-list-state'
 import { AgentCommunicationRow } from './AgentCommunicationRow'
 import { ConversationHalfNote } from './ConversationHalfNote'
@@ -203,9 +203,9 @@ export const AgentConversationList = ({
   })
   const { state } = layout
   const retryChats = () => {
-    if (chats.nextFailed) void query.fetchNextPage({ cancelRefetch: false })
+    if (chats.nextFailed) fetchOlderConversations(query)
     else if (chats.isError) void query.refetch()
-    if (exchanges?.nextFailed) void communications.fetchNextPage({ cancelRefetch: false })
+    if (exchanges?.nextFailed) fetchOlderConversations(communications)
     else if (exchanges?.isError) void communications.refetch()
   }
 
@@ -473,9 +473,9 @@ export const AgentConversationList = ({
             data-testid="agent-conversation-list-more"
             disabled={query.isFetchingNextPage || communications.isFetchingNextPage}
             onClick={() => {
-              if (layout.chats === 'rows' && query.hasNextPage) void query.fetchNextPage()
+              if (layout.chats === 'rows' && query.hasNextPage) fetchOlderConversations(query)
               if (exchanges && layout.exchanges === 'rows' && communications.hasNextPage) {
-                void communications.fetchNextPage()
+                fetchOlderConversations(communications)
               }
             }}
             type="button"

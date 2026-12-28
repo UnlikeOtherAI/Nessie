@@ -12,6 +12,8 @@ with no readable exchanges can still have a cursor. Keep Show more available
 until both lists end. On a temporary failure, keep the rows already loaded
 and retry the failed page without advancing the other list. Refreshing the
 loaded pages leaves Retry in place while the same older cursor is waiting.
+A request for older rows takes priority over a refresh already in flight.
+Repeated presses during the same page request do not start another one.
 An access refusal removes the affected rows until a successful read
 restores them. A new search or session supersedes outstanding
 reads for the earlier one.

@@ -4,6 +4,7 @@ import type { AgentConversationRecord } from '@nessie/schemas'
 
 import type { IconName } from '../../../primitives/icons'
 import { ongoingShowMore, ongoingWindow } from '../../../../facades/agents/conversations/ongoing-window'
+import { fetchOlderConversations } from '../../../../facades/agents/conversations/conversation-list-state'
 import type { useAgentConversations } from '../../../../facades/agents/hooks'
 import { CONVERSATION_SOURCE_ICONS } from './conversation-source-icon'
 import { ConversationHalfNote } from './ConversationHalfNote'
@@ -39,7 +40,7 @@ export const AgentOngoingConversations = ({ activeThreadId, ongoing, renderRow }
       expanded, hasNextPage: query.hasNextPage, loaded: rows.length, shown: shown.rows.length,
     })
     setExpanded(step.expanded)
-    if (step.fetchNextPage) void query.fetchNextPage({ cancelRefetch: false })
+    if (step.fetchNextPage) fetchOlderConversations(query)
   }
   return (
     <section aria-label={t('list.ongoing')} className="flex flex-col" data-testid="agent-conversation-ongoing">

@@ -181,6 +181,12 @@ try {
       await rows.filter({ hasText: 'Compare the timetables' }).waitFor()
       await showMore.waitFor()
       assert.equal(await october.count(), sample === 'withheld' ? 0 : 1)
+      if (sample === 'refused-refresh') {
+        // A reader can stay on the list through a refresh before paging.
+        await page.clock.fastForward(21_000)
+        await page.waitForFunction(() => window.__communicationReads.first >= 2)
+        await page.clock.runFor(250)
+      }
       await showMore.click()
       await note.waitFor()
       assert.equal(await october.count(), sample === 'retry' ? 1 : 0)
@@ -188,8 +194,9 @@ try {
       assert.equal(await rows.count(), 1)
       if (sample !== 'refused') {
         // A complete poll of the first page cannot fulfill the missing second one.
+        const before = await page.evaluate(() => window.__communicationReads.first)
         await page.clock.fastForward(21_000)
-        await page.waitForFunction(() => window.__communicationReads.first >= 2)
+        await page.waitForFunction(previous => window.__communicationReads.first > previous, before)
         await page.clock.runFor(250)
         assert.equal(await page.evaluate(() => window.__communicationReads.older), 1)
         assert.equal(await note.isVisible(), true)
@@ -207,6 +214,25 @@ try {
       assert.equal(await showMore.count(), 0)
       assert.equal(await october.count(), sample === 'withheld' ? 0 : 1)
     }
+    // A first-page poll in flight cannot consume either Show more or Try again.
+    await page.goto(`${origin}/e2e/agent-communications/index.html?sample=withheld&holdPoll`)
+    const nextPage = page.getByTestId('agent-conversation-ongoing-more')
+    const tryAgain = page.getByTestId('agent-conversation-ongoing-note').getByRole('button', { name: 'Try again' })
+    const september = page.getByTestId('agent-conversation-ongoing').getByText('September timetable', { exact: true })
+    await nextPage.waitFor()
+    for (const [index, action] of [nextPage, tryAgain].entries()) {
+      await page.clock.fastForward(21_000)
+      await page.waitForFunction(() => typeof window.__communicationReads.resume === 'function')
+      await action.click()
+      await page.waitForFunction(expected => window.__communicationReads.older === expected, index + 1)
+      await (index === 0 ? tryAgain : september).waitFor()
+      await page.evaluate(() => window.__communicationReads.resume())
+      await page.clock.runFor(250)
+      assert.equal(await page.evaluate(() => window.__communicationReads.older), index + 1)
+      assert.equal(await nextPage.count(), 0)
+    }
+    assert.equal(await september.count(), 1)
+    assert.equal(await tryAgain.count(), 0)
     await page.goto(`${origin}/e2e/agent-communications/index.html?activity&sample=detail`)
     await rows.filter({ hasText: 'Compare the timetables' }).click()
     await page.getByTestId('agent-communication-detail').getByRole('button', { name: 'Retry' }).click()
