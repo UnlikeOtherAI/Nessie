@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Clearer Agent Store submission details",
+  "changes": [
+    "A submission shows its model and level without claiming the version has been published. If the sender’s name is unavailable, reviewers still see the submission date, version and who will receive their note."
+  ]
+}

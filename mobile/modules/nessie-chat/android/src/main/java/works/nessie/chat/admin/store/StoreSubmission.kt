@@ -89,15 +89,7 @@ internal fun StoreSubmissionScreen(session: AdminSession, versionId: String) {
                     else -> if (approved) session.adminText("agentStore.review.decisionApprove")
                         else session.adminText("agentStore.review.decided")
                 }
-                StoreNote(
-                    session.adminText(
-                        "agentStore.review.sentBy",
-                        "date" to session.storeDate(answer.text("submittedAt")),
-                        "number" to answer.optInt("number"),
-                        "organization" to answer.text("organizationName"),
-                        "person" to answer.text("publisherName"),
-                    ),
-                )
+                StoreNote(session.submissionLine(answer))
                 if (outcome != null) StoreNote(outcome)
                 StoreListingHeader(session, listing, showTrust = outcome == null || approved)
                 NessieTabStrip(
@@ -179,13 +171,13 @@ internal fun StoreSubmissionScreen(session: AdminSession, versionId: String) {
     NessieSheet(title, isPresented = asking.isNotEmpty(), onClose = { if (!deciding) asking = "" }) {
         val label = if (rejecting) session.adminText("agentStore.review.reason")
         else session.adminText("agentStore.review.note")
+        val publisher = answer?.text("publisherName").orEmpty()
         StoreBlock {
             refused?.let { NessieNotice(it, tone = NessieTone.Danger) }
             NessieFormField(
                 label, isRequired = true,
-                help = session.adminText(
-                    "agentStore.review.noteHelp", "person" to answer?.text("publisherName").orEmpty(),
-                ),
+                help = if (publisher.isEmpty()) session.adminText("agentStore.review.noteHelpUnnamed")
+                    else session.adminText("agentStore.review.noteHelp", "person" to publisher),
                 error = if (missingNote) session.adminText("agentStore.publish.required") else null,
             ) {
                 NessieTextArea(note, { note = it }, label, hasError = missingNote)
@@ -203,6 +195,21 @@ internal fun StoreSubmissionScreen(session: AdminSession, versionId: String) {
             )
         }
     }
+}
+
+private fun AdminSession.submissionLine(data: JSONObject): String {
+    val person = data.text("publisherName")
+    val organization = data.text("organizationName")
+    val date = storeDate(data.text("submittedAt"))
+    val number = data.optInt("number")
+    if (person.isEmpty() || organization.isEmpty()) {
+        val sent = adminText("agentStore.review.sentOn", "date" to date, "number" to number)
+        return storeJoined(listOf(person, organization, sent))
+    }
+    return adminText(
+        "agentStore.review.sentBy", "date" to date, "number" to number,
+        "organization" to organization, "person" to person,
+    )
 }
 
 /** The passage around a finding. Offsets count UTF-16 units, as the server measured them. */

@@ -60,6 +60,10 @@ export const reviewSteps = async (context, viewport) => {
     assert.equal(await page.getByTestId('review-already-decided').innerText(), outcome)
     assert.equal(await page.getByTestId('listing-trust-pending').count(), 0)
     assert.equal(await page.getByTestId('listing-trust-reviewed').count(), outcome === 'Approved' ? 1 : 0)
+    assert.equal(await page.getByTestId('agent-listing-line').count(), outcome === 'Approved' ? 1 : 0)
+    await page.getByTestId('listing-model').getByText(
+      outcome === 'Approved' ? /Published on GPT-5 mini/ : /^GPT-5 mini · Medium$/,
+    ).waitFor()
     assert.equal(await page.getByTestId('review-decision-bar').count(), 0)
     await openTab(page, 'Listing sections', SECTIONS, 'Checks')
     await page.getByTestId('agent-store-submission-panel-checks').waitFor()
@@ -80,6 +84,8 @@ export const reviewSteps = async (context, viewport) => {
 
   // Nobody has read it yet, so nothing on the page says "Reviewed".
   const hero = page.getByTestId('agent-listing-hero')
+  assert.equal(await hero.getByTestId('agent-listing-line').count(), 0)
+  await page.getByTestId('listing-model').getByText('GPT-5 mini · Medium', { exact: true }).waitFor()
   await hero.getByTestId('listing-trust-pending').getByText('Public · Waiting for review').waitFor()
   assert.equal(await page.getByTestId('listing-trust-reviewed').count(), 0)
   await openTab(page, 'Listing sections', SECTIONS, 'Checks')
@@ -183,6 +189,22 @@ export const reviewSteps = async (context, viewport) => {
   await openTab(late, 'Listing sections', SECTIONS, 'Checks')
   assert.equal(await late.getByTestId('listing-reviewed').innerText(), 'Changes requested')
   await late.close()
+
+  // The review API can withhold either or both names. Keep the receipt and note recipient clear.
+  const unnamed = await openAt(context, QUEUE, { ...STAFF, review: 'unnamed' })
+  const noNames = unnamed.getByTestId('review-queue-waiting')
+  await noNames.getByText('Refund Desk').waitFor()
+  assert.doesNotMatch(await noNames.innerText(), /\b(null|undefined)\b/)
+  await noNames.getByRole('button', { name: 'Open: Refund Desk', exact: true }).click()
+  assert.equal(await unnamed.getByTestId('review-sent-by').innerText(), 'Submitted on 1 Oct 2026. Version 4.')
+  await unnamed.getByTestId('review-ask-changes').click()
+  await unnamed.getByTestId('review-note-form').getByText('The person who submitted this version will see your note.').waitFor()
+  assert.deepEqual(await reviewDecisions(unnamed), [])
+  await unnamed.close()
+  const partial = await openAt(context, `${QUEUE}?status=decided`, { ...STAFF, review: 'unnamed' })
+  await partial.getByRole('button', { name: 'Open: Price Watcher', exact: true }).click()
+  assert.match(await partial.getByTestId('review-sent-by').innerText(), /^Ana Souza · Submitted on 2 Oct 2026\. Version 1\./)
+  await partial.close()
 
   // A decision the server refuses stays on the screen as a sentence, and nothing is lost.
   const refused = await openAt(context, SUBMISSION, { ...STAFF, review: 'refuse' })

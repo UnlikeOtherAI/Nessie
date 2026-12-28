@@ -141,11 +141,12 @@ internal fun StoreAboutSection(session: AdminSession, listing: JSONObject, showG
     val hint = listing.optJSONObject("modelHint") ?: return
     val tier = hint.text("tier")
     val name = hint.text("displayName")
-    val text = if (tier.isEmpty()) session.adminText("agentStore.listing.modelHint", "model" to name)
-    else session.adminText(
-        "agentStore.listing.modelHintTier",
-        "model" to name, "tier" to session.adminText("modelTiers.tiers." + tier + ".name"),
-    )
+    val level = if (tier.isEmpty()) "" else session.adminText("modelTiers.tiers." + tier + ".name")
+    val text = when {
+        listing.text("publishedAt").isEmpty() -> storeJoined(listOf(name, level))
+        level.isEmpty() -> session.adminText("agentStore.listing.modelHint", "model" to name)
+        else -> session.adminText("agentStore.listing.modelHintTier", "model" to name, "tier" to level)
+    }
     NessieSection {
         NessieListRow(session.adminText("agentStore.listing.model"), subtitle = text, subtitleLines = 4)
     }

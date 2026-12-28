@@ -40301,6 +40301,58 @@
         }
       }
     },
+    "agentStore.review.noteHelpUnnamed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The person who submitted this version will see your note."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaši poznámku uvidí osoba, která tuto verzi odeslala."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Person, die diese Version eingereicht hat, sieht deine Anmerkung."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The person who submitted this version will see your note."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The person who submitted this version will see your note."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La persona que envió esta versión verá tu nota."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La personne qui a envoyé cette version verra votre note."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chi ha inviato questa versione vedrà la tua nota."
+          }
+        }
+      }
+    },
     "agentStore.review.reason": {
       "localizations": {
         "en": {
@@ -40557,6 +40609,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Inviato da {{person}} di {{organization}} il {{date}} per tutti su questa istanza Nessie. Versione {{number}}."
+          }
+        }
+      }
+    },
+    "agentStore.review.sentOn": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Submitted on {{date}}. Version {{number}}."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odesláno {{date}}. Verze {{number}}."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eingereicht am {{date}}. Version {{number}}."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Submitted on {{date}}. Version {{number}}."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Submitted on {{date}}. Version {{number}}."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envío del {{date}}. Versión {{number}}."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoi du {{date}}. Version {{number}}."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invio del {{date}}. Versione {{number}}."
           }
         }
       }
