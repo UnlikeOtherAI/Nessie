@@ -137,7 +137,8 @@
     "title": "Popisi provjere",
     "text": [
       "Popis provjere razlaže zadatak na korake, a svaki ima prostor za ono što je pronađeno. Osobe i agenti koji rade na zadatku označavaju korake kako napreduju.",
-      "Ako je zadatak samo za čitanje, ne možete uređivati popis provjere. Ako se popis ne učita, pokušajte ponovno ovdje. Ako izrada popisa ne uspije, naslov ostaje u polju."
+      "Ako je zadatak samo za čitanje, ne možete uređivati popis provjere. Ako se popis ne učita, pokušajte ponovno ovdje. Ako izrada popisa ne uspije, naslov ostaje u polju.",
+      "Ako se na webu ne spremi tekst kontrolnog popisa ili provjere, možete pokušati ponovno i nakon što označite potvrdni okvir. Prije novog pokušaja možete ispraviti naslov novog koraka."
     ],
     "steps": [
       "Otvorite zadatak i odaberite karticu <strong>Popis provjere</strong>.",

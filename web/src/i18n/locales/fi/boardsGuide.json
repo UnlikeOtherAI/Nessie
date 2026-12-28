@@ -137,7 +137,8 @@
     "title": "Tarkistuslistat",
     "text": [
       "Tarkistuslista jakaa tiketin vaiheisiin, joista kussakin on tilaa löydetylle. Tiketillä työskentelevät ihmiset ja agentit rastittavat vaiheita edetessään.",
-      "Jos sinulla on tikettiin vain lukuoikeus, et voi muokata tarkistuslistaa. Jos lista ei lataudu, yritä tässä uudelleen. Jos listan luominen epäonnistuu, otsikko säilyy kentässä."
+      "Jos sinulla on tikettiin vain lukuoikeus, et voi muokata tarkistuslistaa. Jos lista ei lataudu, yritä tässä uudelleen. Jos listan luominen epäonnistuu, otsikko säilyy kentässä.",
+      "Jos tarkistuslistan tai tarkistuskohdan teksti ei tallennu verkkoversiossa, voit yrittää uudelleen myös valintaruudun merkitsemisen jälkeen. Voit korjata uuden vaiheen otsikon ennen uutta yritystä."
     ],
     "steps": [
       "Avaa tiketti ja valitse välilehti <strong>Tarkistuslista</strong>.",

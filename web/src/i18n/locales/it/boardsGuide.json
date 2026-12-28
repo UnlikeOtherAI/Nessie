@@ -137,7 +137,8 @@
     "title": "Liste di controllo",
     "text": [
       "Una lista di controllo scompone un ticket in passaggi, ciascuno con spazio per ciò che è stato trovato. Le persone e gli agenti che lavorano sul ticket spuntano i passaggi man mano che li completano.",
-      "Se il ticket è in sola lettura, non puoi modificare la lista di controllo. Se la lista non si carica, riprova qui. Se non riesci a crearla, il titolo resta nel campo."
+      "Se il ticket è in sola lettura, non puoi modificare la lista di controllo. Se la lista non si carica, riprova qui. Se non riesci a crearla, il titolo resta nel campo.",
+      "Sul web, se il testo di una lista di controllo o di una verifica non viene salvato, puoi riprovare anche dopo aver spuntato una casella. Prima di riprovare puoi correggere il titolo di un nuovo passaggio."
     ],
     "steps": [
       "Apri il ticket e scegli la scheda <strong>Lista di controllo</strong>.",

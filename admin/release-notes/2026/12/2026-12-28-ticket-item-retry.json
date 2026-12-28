@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep unsaved checklist and eval text available for retry",
+  "changes": [
+    "On the web, ticking a checkbox no longer hides a failed edit to a title, description, instruction or result.",
+    "If adding a checklist step fails, you can correct its title before choosing Retry."
+  ]
+}

@@ -6,7 +6,9 @@ export const createChecklistFixture = (taskId: string, scenario?: string | null)
   const empty = (title: string): TaskChecklistRecord => ({
     id: '80000000-0000-4000-8000-000000000001', taskId: taskId as TaskChecklistRecord['taskId'], title, steps: [],
   })
-  let checklist: TaskChecklistRecord | null = scenario === 'filled' ? {
+  let refuseRename = scenario === 'edits'
+  let refuseAdd = scenario === 'edits'
+  let checklist: TaskChecklistRecord | null = scenario === 'filled' || scenario === 'edits' ? {
     ...empty('Review notes'),
     steps: [{ id: '80000000-0000-4000-8000-000000000002', key: 'review', title: 'Read the draft',
       instructions: '', result: 'Minor edits', completedAt: '2026-12-27T08:00:00.000Z' }],
@@ -22,7 +24,7 @@ export const createChecklistFixture = (taskId: string, scenario?: string | null)
         refuseRead = false
         throw new ApiClientError('Checklist unavailable', 'UNAVAILABLE', 503)
       }
-      return checklist
+      return structuredClone(checklist)
     },
     mutate: (method: string, route: string, body?: Record<string, unknown>) => {
       if (route !== path) throw new Error('Unexpected checklist fixture path')
@@ -32,9 +34,17 @@ export const createChecklistFixture = (taskId: string, scenario?: string | null)
           throw new ApiClientError('Checklist unavailable', 'UNAVAILABLE', 503)
         }
         checklist = empty(String(body?.title))
-        return checklist
+        return structuredClone(checklist)
       }
       if (!checklist) throw new Error('No checklist')
+      if (body?.action === 'rename' && refuseRename) {
+        refuseRename = false
+        throw new ApiClientError('Rename unavailable', 'UNAVAILABLE', 503)
+      }
+      if (body?.action === 'add' && refuseAdd) {
+        refuseAdd = false
+        throw new ApiClientError('Add unavailable', 'UNAVAILABLE', 503)
+      }
       const step = checklist.steps.find((entry) => entry.key === body?.stepKey)
       switch (body?.action) {
         case 'rename': checklist.title = String(body.title); break

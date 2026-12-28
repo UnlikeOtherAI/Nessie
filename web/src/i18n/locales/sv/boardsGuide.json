@@ -137,7 +137,8 @@
     "title": "Checklistor",
     "text": [
       "En checklista delar upp ett ärende i steg, där varje steg har utrymme för det som hittades. Personer och agenter som arbetar med ärendet bockar av steg allteftersom.",
-      "Om du bara har läsbehörighet till ärendet kan du inte ändra checklistan. Om listan inte laddas kan du försöka igen här. Om det inte går att skapa listan står rubriken kvar i fältet."
+      "Om du bara har läsbehörighet till ärendet kan du inte ändra checklistan. Om listan inte laddas kan du försöka igen här. Om det inte går att skapa listan står rubriken kvar i fältet.",
+      "Om text i en checklista eller kontroll inte sparas på webben kan du försöka igen även efter att du har kryssat i en ruta. Du kan rätta titeln på ett nytt steg innan du försöker igen."
     ],
     "steps": [
       "Öppna ärendet och välj fliken <strong>Checklista</strong>.",

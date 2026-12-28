@@ -137,7 +137,8 @@
     "title": "Spiskovi zadataka",
     "text": [
       "Spisak zadataka razbija tiket na korake, svaki s prostorom za ono što je nađeno. Osobe i agenti koji rade na tiketu štrikiraju korake kako napreduju.",
-      "Ako je tiket samo za čitanje, ne možete mijenjati spisak zadataka. Ako se spisak ne učita, pokušajte ponovo ovdje. Ako ga ne uspijete kreirati, naslov ostaje u polju."
+      "Ako je tiket samo za čitanje, ne možete mijenjati spisak zadataka. Ako se spisak ne učita, pokušajte ponovo ovdje. Ako ga ne uspijete kreirati, naslov ostaje u polju.",
+      "Na webu možete ponovo pokušati spremiti tekst kontrolne liste ili provjere i nakon što označite kućicu. Prije novog pokušaja možete ispraviti naslov novog koraka."
     ],
     "steps": [
       "Otvorite tiket i izaberite karticu <strong>Spisak zadataka</strong>.",

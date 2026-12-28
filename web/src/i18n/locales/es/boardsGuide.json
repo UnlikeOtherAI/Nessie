@@ -137,7 +137,8 @@
     "title": "Listas de comprobación",
     "text": [
       "Una lista de comprobación divide un ticket en pasos, cada uno con espacio para lo que se encontró. Las personas y los agentes que trabajan en el ticket marcan los pasos a medida que avanzan.",
-      "Si el ticket es de solo lectura, no puedes editar la lista de comprobación. Si la lista no se carga, vuelve a intentarlo aquí. Si no se puede crear, el título se conserva en el campo."
+      "Si el ticket es de solo lectura, no puedes editar la lista de comprobación. Si la lista no se carga, vuelve a intentarlo aquí. Si no se puede crear, el título se conserva en el campo.",
+      "En la web, si no se guarda el texto de una lista de control o una comprobación, puedes volver a intentarlo incluso después de marcar una casilla. Puedes corregir el título de un paso nuevo antes de reintentar."
     ],
     "steps": [
       "Abre el ticket y elige la pestaña <strong>Lista de comprobación</strong>.",

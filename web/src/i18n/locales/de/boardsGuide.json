@@ -137,7 +137,8 @@
     "title": "Checklisten",
     "text": [
       "Eine Checkliste zerlegt ein Ticket in Schritte, jeder mit Platz für das Ergebnis. Personen und Agenten, die am Ticket arbeiten, haken Schritte ab, sobald sie sie erledigen.",
-      "Wenn Sie das Ticket nur lesen dürfen, können Sie die Checkliste nicht ändern. Lässt sich die Liste nicht laden, versuchen Sie es hier erneut. Schlägt das Erstellen fehl, bleibt der Titel im Feld."
+      "Wenn Sie das Ticket nur lesen dürfen, können Sie die Checkliste nicht ändern. Lässt sich die Liste nicht laden, versuchen Sie es hier erneut. Schlägt das Erstellen fehl, bleibt der Titel im Feld.",
+      "Wenn sich Text in einer Checkliste oder Prüfung im Web nicht speichern lässt, können Sie es auch nach dem Setzen eines Häkchens erneut versuchen. Vor dem nächsten Versuch können Sie den Titel eines neuen Schritts korrigieren."
     ],
     "steps": [
       "Öffnen Sie das Ticket und wählen Sie den Tab <strong>Checkliste</strong>.",

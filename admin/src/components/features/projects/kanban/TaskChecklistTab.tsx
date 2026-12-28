@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next'
 import type { EditTaskChecklistBody, TaskChecklistRecord } from '@nessie/schemas'
 import { useCreateTaskChecklist, useEditTaskChecklist, useTaskChecklist } from '../../../../facades/tasks/checklists'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
-import { useAutosave } from '../../../../hooks/useAutosave'
 import { draftKey, useDraft } from '../../../../hooks/useDraft'
 import { claimError } from '../../../../lib/claimed-errors'
 import { Notice } from '../../../primitives/Notice'
@@ -13,6 +12,7 @@ import { FormField } from '../../../shared/FormField'
 import { Input } from '../../../shared/FormControls'
 import { SaveStatus } from '../../../shared/SaveStatus'
 import { TaskChecklistStep, type ChecklistStepText } from './TaskChecklistStep'
+import { useTicketItemWrites } from './useTicketItemWrites'
 
 // Key the editor by task so pending saves/status never leak into the next dialog.
 export const TaskChecklistTab = ({ taskId, readOnly = false }: { taskId: string; readOnly?: boolean }) =>
@@ -47,18 +47,6 @@ const ChecklistEditor = ({ taskId, readOnly }: { taskId: string; readOnly: boole
   const creation = useDraft<Record<string, string>>(draftKey('task-checklist', taskId), { initial: {} })
   // What is being typed into what exists, until the stored text catches up with it.
   const [typed, setTyped] = useState<Record<string, string>>({})
-  const writes = useAutosave<Record<string, ChecklistWrite | null>>(async (patch, saved) => {
-    let sent = false
-    for (const [key, write] of Object.entries(patch)) {
-      if (write) {
-        await write()
-        sent = true
-      }
-      saved(key)
-    }
-    return sent
-  })
-  const { flush, save, saveAfterRest } = writes
   const data = checklist.data
 
   useEffect(() => {
@@ -76,13 +64,6 @@ const ChecklistEditor = ({ taskId, readOnly }: { taskId: string; readOnly: boole
 
   const edit = (change: EditTaskChecklistBody) => update.mutateAsync({ taskId, change })
   const text = (key: string) => typed[key] ?? storedText(data, key) ?? ''
-  const type = (key: string, value: string, write: ChecklistWrite | null) => {
-    setTyped((current) => ({ ...current, [key]: value }))
-    // A blank title supersedes any pending text without counting as a save.
-    saveAfterRest({ [key]: write })
-  }
-  const act = (key: string, write: ChecklistWrite) => save({ [key]: write })
-  const busy = create.isPending || writes.state === 'saving'
   const creationTitle = creation.draft.title ?? ''
   const newStep = creation.draft.newStep ?? ''
   const setCreation = (key: 'newStep' | 'title', value: string) =>
@@ -91,6 +72,23 @@ const ChecklistEditor = ({ taskId, readOnly }: { taskId: string; readOnly: boole
     if (draft[key] !== sent) return draft
     const next = { ...draft }; delete next[key]; return next
   })
+  const canAdd = !readOnly && Boolean(newStep.trim()) && !!data && data.steps.length < 200
+  const writes = useTicketItemWrites({
+    typed, canAdd,
+    add: async () => {
+      if (!canAdd) return false
+      await edit({ action: 'add', instructions: '', title: newStep })
+      clearCreation('newStep', newStep)
+      return true
+    },
+  })
+  const { act, flush } = writes
+  const busy = create.isPending || writes.state === 'saving'
+  const type = (key: string, value: string, write: ChecklistWrite | null) => {
+    setTyped((current) => ({ ...current, [key]: value }))
+    // A blank title supersedes any pending text without counting as a save.
+    writes.editText(key, value, write)
+  }
 
   if (checklist.isLoading) return <Skeleton label={t('checklist.loading')} variant="list" />
   if (checklist.isError) return <Notice role="alert" tone="danger">
@@ -150,11 +148,8 @@ const ChecklistEditor = ({ taskId, readOnly }: { taskId: string; readOnly: boole
       <FormField label={t('checklist.newStep')}><Input aria-label={t('checklist.newStep')} maxLength={500}
         onChange={(event) => setCreation('newStep', event.target.value)} value={newStep} /></FormField>
       <div className="flex flex-wrap gap-2">
-        <button className="admin-button" disabled={busy || !newStep.trim() || data.steps.length >= 200}
-          onClick={() => act('add', async () => {
-            await edit({ action: 'add', instructions: '', title: newStep })
-            clearCreation('newStep', newStep)
-          })} type="button">{t('checklist.addStep')}</button>
+        <button className="admin-button" disabled={busy || !canAdd}
+          onClick={() => act('add', 'add')} type="button">{t('checklist.addStep')}</button>
         {data.steps.length === 0 ? <button className="admin-button" disabled={busy}
           onClick={() => act('delete', () => edit({ action: 'delete' }))}
           type="button">{t('checklist.removeChecklist')}</button> : null}

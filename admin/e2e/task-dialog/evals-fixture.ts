@@ -5,7 +5,8 @@ import { taskEvalProgress, type TaskEvalRecord, type TaskEvalsRecord } from '@ne
 export const createEvalsFixture = (taskId: string, params: URLSearchParams) => {
   let refuseRead = params.get('evals') === 'recovery'
   let refuseAdd = refuseRead
-  let evals: TaskEvalRecord[] = refuseRead ? [{
+  let refuseDescription = params.get('evals') === 'edits'
+  let evals: TaskEvalRecord[] = refuseRead || refuseDescription ? [{
     id: '81000000-0000-4000-8000-000000000000', title: 'Earlier check', description: '',
     links: [], checked: false, checkedAt: null,
   }] : []
@@ -45,6 +46,10 @@ export const createEvalsFixture = (taskId: string, params: URLSearchParams) => {
           break
         case 'update':
           if (!target) throw new Error('No eval')
+          if (refuseDescription && typeof body.description === 'string') {
+            refuseDescription = false
+            throw new ApiClientError('Description unavailable', 'UNAVAILABLE', 503)
+          }
           if (typeof body.title === 'string') target.title = body.title
           if (typeof body.description === 'string') target.description = body.description
           if (Array.isArray(body.links)) target.links = body.links as TaskEvalRecord['links']

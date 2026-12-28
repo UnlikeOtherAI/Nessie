@@ -137,7 +137,8 @@
     "title": "Liste de verificare",
     "text": [
       "O listă de verificare împarte un tichet în pași, fiecare cu loc pentru ceea ce s-a găsit. Persoanele și agenții care lucrează la tichet bifează pașii pe măsură ce îi parcurg.",
-      "Dacă tichetul poate fi doar citit, nu puteți modifica lista de verificare. Dacă lista nu se încarcă, încercați din nou aici. Dacă nu reușiți să o creați, titlul rămâne în câmp."
+      "Dacă tichetul poate fi doar citit, nu puteți modifica lista de verificare. Dacă lista nu se încarcă, încercați din nou aici. Dacă nu reușiți să o creați, titlul rămâne în câmp.",
+      "Pe web, dacă textul unei liste de verificare sau al unei verificări nu se salvează, poți încerca din nou chiar și după ce bifezi o casetă. Poți corecta titlul unui pas nou înainte de a încerca din nou."
     ],
     "steps": [
       "Deschideți tichetul și alegeți fila <strong>Listă de verificare</strong>.",

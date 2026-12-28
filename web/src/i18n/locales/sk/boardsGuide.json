@@ -137,7 +137,8 @@
     "title": "Kontrolné zoznamy",
     "text": [
       "Kontrolný zoznam rozdelí tiket na kroky, každý s priestorom na to, čo sa zistilo. Ľudia a agenti, ktorí na tikete pracujú, odškrtávajú kroky, ako postupujú.",
-      "Ak je tiket iba na čítanie, kontrolný zoznam nemôžete upravovať. Ak sa zoznam nenačíta, skúste to znova tu. Ak sa ho nepodarí vytvoriť, názov zostane v poli."
+      "Ak je tiket iba na čítanie, kontrolný zoznam nemôžete upravovať. Ak sa zoznam nenačíta, skúste to znova tu. Ak sa ho nepodarí vytvoriť, názov zostane v poli.",
+      "Ak sa na webe neuloží text kontrolného zoznamu alebo kontroly, môžete uloženie zopakovať aj po začiarknutí políčka. Pred ďalším pokusom môžete opraviť názov nového kroku."
     ],
     "steps": [
       "Otvorte tiket a vyberte kartu <strong>Kontrolný zoznam</strong>.",
