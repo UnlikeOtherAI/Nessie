@@ -111,18 +111,42 @@ async function checkBackgroundRecipientSearch(browser, fixtureUrl) {
     assert.equal(await page.evaluate(() => document.hasFocus()), false)
     await field.dispatchEvent('click')
     await suggestion.waitFor()
-    await field.fill('Tay')
+    // Activation asks the input to focus. Reset it before testing edits alone.
+    // Playwright's fill focuses the field too, even in a background tab.
+    await editor.focus()
+    await editor.dispatchEvent('click')
+    await suggestion.waitFor({ state: 'detached' })
+    await front.bringToFront()
+    const assertInactive = async () => {
+      assert.deepEqual(await field.evaluate(node => ({
+        documentFocused: document.hasFocus(),
+        active: document.activeElement === node,
+        focused: node.matches(':focus'),
+      })), { documentFocused: false, active: false, focused: false })
+    }
+    const editInBackground = async value => {
+      await assertInactive()
+      await field.evaluate((node, text) => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(node, text)
+        node.dispatchEvent(new InputEvent('input', { bubbles: true, data: text, inputType: 'insertText' }))
+      }, value)
+      await assertInactive()
+      assert.equal(await field.inputValue(), value)
+    }
+    await editInBackground('Tay')
     await suggestion.waitFor()
     assert.equal(await page.getByRole('button', { name: /Alex Example/ }).count(), 0)
-    assert.equal(await field.evaluate(node => node.matches(':focus')), false)
-    await field.fill('zzqaunlisted324')
+    await editInBackground('zzqaunlisted324')
     await status.waitFor()
     assert.equal(await suggestion.count(), 0)
-    await editor.dispatchEvent('click')
+    await assertInactive()
+    await editor.fill('Background draft')
     await status.waitFor({ state: 'detached' })
+    await front.bringToFront()
+    await assertInactive()
     await field.dispatchEvent('click')
     await status.waitFor()
-    await editor.fill('Background draft')
+    await editor.dispatchEvent('click')
     await status.waitFor({ state: 'detached' })
     assert.equal(await field.inputValue(), 'zzqaunlisted324')
     const state = await page.evaluate(() => window.__composerRecoveryFixture.readState())

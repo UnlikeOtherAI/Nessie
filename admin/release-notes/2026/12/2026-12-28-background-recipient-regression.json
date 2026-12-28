@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Check recipient edits without moving focus",
+  "changes": [
+    "The browser check confirms that another tab has focus while a recipient edit filters suggestions or shows no matches."
+  ]
+}
