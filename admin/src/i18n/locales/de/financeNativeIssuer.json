@@ -17,11 +17,17 @@
   "retainedUnsupported": "Gespeicherter Wert (nicht unterstützt)",
   "invalidField": "Prüfen Sie diesen Wert und das erforderliche Format.",
   "remove": "Entfernen",
-  "registration": {
-    "scheme": "Registrierung {{number}} — Art",
-    "value": "Registrierung {{number}} — Nummer",
-    "remove": "Registrierung {{number}} entfernen",
-    "add": "Registrierung hinzufügen"
+  "registrations": {
+    "scheme": "Unternehmensregistrierung {{number}} — Art",
+    "value": "Unternehmensregistrierung {{number}} — Nummer",
+    "remove": "Unternehmensregistrierung {{number}} entfernen",
+    "add": "Unternehmensregistrierung hinzufügen"
+  },
+  "taxRegistrations": {
+    "scheme": "Steuerregistrierung {{number}} — Art",
+    "value": "Steuerregistrierung {{number}} — Nummer",
+    "remove": "Steuerregistrierung {{number}} entfernen",
+    "add": "Steuerregistrierung hinzufügen"
   },
   "fields": {
     "legalName": "Rechtlicher Firmenname",

@@ -34,7 +34,7 @@
     "steps": [
       "Apri <strong>Admin</strong> › <strong>Impostazioni finanziarie</strong> › <strong>Emittente e numerazione</strong>. Se il team ha più aziende, scegli quella da configurare sotto <strong>Entità aziendale</strong>.",
       "Se non c’è ancora nulla di salvato, puoi scegliere <strong>Precompila dall’entità aziendale</strong> per partire dalla scheda dell’entità.",
-      "In <strong>Dati aziendali</strong>, inserisci la ragione sociale, la forma giuridica, l’indirizzo, le registrazioni e i dati di contatto e di registro che devono comparire sui tuoi documenti.",
+      "In <strong>Dati aziendali</strong>, inserisci la ragione sociale, la forma giuridica, l’indirizzo, i numeri di registrazione aziendale e fiscale e i dati di contatto e di registro che devono comparire sui tuoi documenti.",
       "In <strong>Imposte e regole</strong>, verifica il paese, scegli la valuta e registra la registrazione IVA con le date in cui è valida. Inserisci solo date che puoi dimostrare. Una data di fine sconosciuta e l’assenza di data di fine sono risposte diverse.",
       "In <strong>Aspetto e logo</strong>, carica un logo PNG o JPEG fino a 2 MiB, tra 16 e 4.096 pixel per lato. Scegli posizione e dimensione, il <strong>Modello fattura</strong> (<strong>Classico</strong>, <strong>Moderno</strong>, <strong>Minimo</strong> o <strong>Per dirigenti</strong>), il formato della carta, il colore di accento, la lingua della fattura e le colonne da mostrare. Se l’anteprima del logo non si carica, riprova senza caricare di nuovo il file né modificare la fattura.",
       "Sotto <strong>Coordinate bancarie e pagamento</strong>, inserisci il conto, le istruzioni di pagamento, i giorni di scadenza predefiniti e i termini di pagamento predefiniti.",

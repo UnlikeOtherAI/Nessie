@@ -34,7 +34,7 @@
     "steps": [
       "Åbn <strong>Admin</strong> › <strong>Finansindstillinger</strong> › <strong>Udsteder og nummerering</strong>. Hvis teamet har mere end én virksomhed, vælger du den, du opsætter, under <strong>Virksomhedsenhed</strong>.",
       "Hvis intet er gemt endnu, kan du vælge <strong>Udfyld fra virksomhedsenhed</strong> for at starte fra enhedens post.",
-      "Under <strong>Virksomhedsoplysninger</strong> indtaster du det juridiske navn, juridisk form, adresse, registreringer samt de kontakt- og registeroplysninger, der skal stå på dine dokumenter.",
+      "Under <strong>Virksomhedsoplysninger</strong> indtaster du det juridiske navn, juridisk form, adresse, virksomhedens registreringsnumre og skattenumre samt de kontakt- og registeroplysninger, der skal stå på dine dokumenter.",
       "Under <strong>Moms og regler</strong> kontrollerer du landet, vælger valuta og registrerer momsregistreringen med de datoer, den gælder i. Indtast kun datoer, du kan dokumentere. En ukendt slutdato og ingen slutdato er to forskellige svar.",
       "Under <strong>Udseende og logo</strong> uploader du et PNG- eller JPEG-logo på op til 2 MiB, mellem 16 og 4.096 pixel på hver side. Vælg placering og størrelse, <strong>Fakturaskabelon</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> eller <strong>Executive</strong>), papirstørrelse, accentfarve, fakturasprog og de kolonner, der skal vises. Hvis du ikke kan se en forhåndsvisning af logoet, kan du prøve igen uden at uploade filen igen eller ændre fakturaen.",
       "Under <strong>Bank- og betalingsoplysninger</strong> indtaster du kontoen, betalingsinstruktioner, standard antal forfaldsdage og standard betalingsbetingelser.",

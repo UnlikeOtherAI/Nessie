@@ -34,7 +34,7 @@
     "steps": [
       "Otevřete <strong>Správa</strong> › <strong>Nastavení financí</strong> › <strong>Vystavitel a číslování</strong>. Má-li tým více firem, zvolte pod <strong>Podnikatelský subjekt</strong> ten, který nastavujete.",
       "Pokud zatím nic uloženo není, můžete zvolit <strong>Předvyplnit z obchodního subjektu</strong> a začít od záznamu subjektu.",
-      "Pod <strong>Firemní údaje</strong> zadejte právní název, právní formu, adresu, registrace a kontaktní a rejstříkové údaje, které mají být na vašich dokumentech.",
+      "Pod <strong>Firemní údaje</strong> zadejte právní název, právní formu, adresu, čísla firemních a daňových registrací a kontaktní a rejstříkové údaje, které mají být na vašich dokumentech.",
       "Pod <strong>Daně a pravidla</strong> zkontrolujte zemi, zvolte měnu a zapište registraci DPH s daty, po která platí. Zadávejte jen data, která umíte doložit. Neznámé datum konce a žádné datum konce jsou dvě různé odpovědi.",
       "Pod <strong>Vzhled a logo</strong> nahrajte logo ve formátu PNG nebo JPEG do 2 MiB, s délkou strany od 16 do 4 096 pixelů. Zvolte jeho umístění a velikost, <strong>Šablonu faktury</strong> (<strong>Klasický</strong>, <strong>Moderní</strong>, <strong>Minimální</strong> nebo <strong>Pro vedení</strong>), formát papíru, barvu zdůraznění, jazyk faktury a sloupce, které se mají zobrazit. Pokud se náhled loga nenačte, zkuste to znovu. Soubor nemusíte znovu nahrávat a faktura se nezmění.",
       "Pod <strong>Bankovní a platební údaje</strong> zadejte účet, platební pokyny, výchozí počet dní splatnosti a výchozí platební podmínky.",

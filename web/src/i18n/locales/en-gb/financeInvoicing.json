@@ -34,7 +34,7 @@
     "steps": [
       "Open <strong>Admin</strong> › <strong>Finance settings</strong> › <strong>Issuer and numbering</strong>. If the team has more than one business, choose the one you are setting up under <strong>Business entity</strong>.",
       "If nothing is saved yet, you can choose <strong>Prefill from business entity</strong> to start from the entity’s record.",
-      "In <strong>Business details</strong>, enter the legal name, legal form, address, registrations and the contact and register details that must appear on your documents.",
+      "In <strong>Business details</strong>, enter the legal name, legal form, address, business and tax registration numbers and the contact and register details that must appear on your documents.",
       "In <strong>Tax and rules</strong>, check the country, choose the currency and record the VAT registration with the dates it is valid. Enter only dates you can show. An unknown end date and no end date are different answers.",
       "In <strong>Appearance & logo</strong>, upload a PNG or JPEG logo of up to 2 MiB, between 16 and 4,096 pixels a side. Choose its placement and size, the <strong>Invoice template</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> or <strong>Executive</strong>), the paper size, accent colour, invoice language and the columns to show. If the logo preview fails, retry it without uploading the file again or changing the invoice.",
       "Under <strong>Bank and payment details</strong>, enter the account, payment instructions, default due days and default payment terms.",

@@ -17,11 +17,17 @@
   "retainedUnsupported": "Uložená hodnota (nepodporovaná)",
   "invalidField": "Zkontrolujte hodnotu a požadovaný formát.",
   "remove": "Odebrat",
-  "registration": {
-    "scheme": "Registrace {{number}} — typ",
-    "value": "Registrace {{number}} — číslo",
-    "remove": "Odebrat registraci {{number}}",
-    "add": "Přidat registraci"
+  "registrations": {
+    "scheme": "Firemní registrace {{number}} — typ",
+    "value": "Firemní registrace {{number}} — číslo",
+    "remove": "Odebrat firemní registraci {{number}}",
+    "add": "Přidat firemní registraci"
+  },
+  "taxRegistrations": {
+    "scheme": "Daňová registrace {{number}} — typ",
+    "value": "Daňová registrace {{number}} — číslo",
+    "remove": "Odebrat daňovou registraci {{number}}",
+    "add": "Přidat daňovou registraci"
   },
   "fields": {
     "legalName": "Právní název firmy",

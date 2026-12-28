@@ -91,6 +91,10 @@ locally only. Browser journeys use test:e2e:finance-native-issuer/documents/acti
 run headless locally and retain matching desktop/phone evidence outside Git. These commands are
 never CI dependencies. Full ledger/storage cases still require test:finance-native-ledger.
 
+In Business details, add a business registration and a tax registration. Check that the
+field and button names distinguish the two first rows on web, iOS and Android. Remove
+the business row and check that the tax number stays in place.
+
 In issuer history, check both a first save with no legal name and a named update after
 recovering a lost response. Each request shows its outcome once. A missing business
 name must not appear as a second outcome. Check the same rows on iOS and Android.

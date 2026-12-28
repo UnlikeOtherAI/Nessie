@@ -34,7 +34,7 @@
     "steps": [
       "Atveriet <strong>Admin</strong> › <strong>Finanšu iestatījumi</strong> › <strong>Izdevējs un numerācija</strong>. Ja komandai ir vairāk nekā viens uzņēmums, sadaļā <strong>Uzņēmuma vienība</strong> izvēlieties to, kuru iestatāt.",
       "Ja nekas vēl nav saglabāts, varat izvēlēties <strong>Aizpildīt no uzņēmuma vienības</strong>, lai sāktu no vienības ieraksta.",
-      "Sadaļā <strong>Uzņēmuma dati</strong> ievadiet juridisko nosaukumu, juridisko formu, adresi, reģistrācijas un kontaktu un reģistra datus, kuriem jāparādās jūsu dokumentos.",
+      "Sadaļā <strong>Uzņēmuma dati</strong> ievadiet juridisko nosaukumu, juridisko formu, adresi, uzņēmuma un nodokļu maksātāja reģistrācijas numurus, kā arī kontaktu un reģistra datus, kuriem jāparādās jūsu dokumentos.",
       "Sadaļā <strong>Nodokļi un noteikumi</strong> pārbaudiet valsti, izvēlieties valūtu un ierakstiet PVN reģistrāciju ar datumiem, kuros tā ir spēkā. Ievadiet tikai datumus, ko varat parādīt. Nezināms beigu datums un nav beigu datuma ir dažādas atbildes.",
       "Sadaļā <strong>Izskats un logotips</strong> augšupielādējiet PNG vai JPEG logotipu līdz 2 MiB, ar malu izmēru no 16 līdz 4,096 pikseļiem. Izvēlieties tā novietojumu un izmēru, <strong>Rēķina veidni</strong> (<strong>Klasiska</strong>, <strong>Moderna</strong>, <strong>Minimāla</strong> vai <strong>Izpildvadības</strong>), lapas izmēru, uzsvara krāsu, rēķina valodu un kolonnas, ko rādīt. Ja logotipa priekšskatījums netiek ielādēts, mēģiniet vēlreiz. Fails nav jāaugšupielādē atkārtoti, un rēķins nemainīsies.",
       "Sadaļā <strong>Bankas un maksājumu dati</strong> ievadiet kontu, maksājuma norādījumus, noklusējuma apmaksas dienas un noklusējuma maksājuma nosacījumus.",

@@ -34,7 +34,7 @@
     "steps": [
       "Avaa <strong>Ylläpito</strong> › <strong>Talousasetukset</strong> › <strong>Laskuttaja ja numerointi</strong>. Jos tiimillä on useampi yritys, valitse kohdasta <strong>Liiketoimintayksikkö</strong> se, jota olet perustamassa.",
       "Jos mitään ei ole vielä tallennettu, voit valita <strong>Täytä liiketoimintayksiköstä</strong> aloittaaksesi yksikön tietueesta.",
-      "Kohdassa <strong>Yrityksen tiedot</strong> kirjoita laillinen nimi, oikeudellinen muoto, osoite, rekisteröinnit sekä yhteys- ja rekisteritiedot, jotka täytyy näkyä asiakirjoissasi.",
+      "Kohdassa <strong>Yrityksen tiedot</strong> kirjoita laillinen nimi, oikeudellinen muoto, osoite, yrityksen rekisteri- ja verotunnisteet sekä yhteys- ja rekisteritiedot, jotka täytyy näkyä asiakirjoissasi.",
       "Kohdassa <strong>Vero ja säännöt</strong> tarkista maa, valitse valuutta ja kirjaa ALV-rekisteröinti sen voimassaoloajoilla. Kirjoita vain päivämäärät, jotka pystyt näyttämään. Tuntematon päättymispäivä ja päättymispäivän puuttuminen ovat eri vastauksia.",
       "Kohdassa <strong>Ulkoasu ja logo</strong> lataa PNG- tai JPEG-logo, enintään 2 MiB, ja kooltaan 16–4 096 pikseliä sivulta. Valitse sen sijainti ja koko, <strong>Laskupohja</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> tai <strong>Executive</strong>), paperikoko, korostusväri, laskun kieli ja näytettävät sarakkeet. Jos logon esikatselu ei lataudu, yritä uudelleen. Tiedostoa ei tarvitse lähettää uudestaan, eikä lasku muutu.",
       "Kohdassa <strong>Pankki- ja maksutiedot</strong> kirjoita tili, maksuohjeet, oletusarvoiset eräpäivät ja oletusmaksuehdot.",

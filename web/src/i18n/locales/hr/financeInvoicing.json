@@ -34,7 +34,7 @@
     "steps": [
       "Otvorite <strong>Administracija</strong> › <strong>Postavke financija</strong> › <strong>Izdavatelj i numeriranje</strong>. Ako tim ima više poslovanja, pod <strong>Poslovni subjekt</strong> odaberite ono koje postavljate.",
       "Ako ništa još nije spremljeno, možete odabrati <strong>Popuni iz poslovnog subjekta</strong> da krenete od zapisa subjekta.",
-      "U <strong>Podaci o tvrtki</strong> upišite pravni naziv, pravni oblik, adresu, registracije te kontakt i podatke registra koji moraju biti na vašim dokumentima.",
+      "U <strong>Podaci o tvrtki</strong> upišite pravni naziv, pravni oblik, adresu, registracijske i porezne brojeve tvrtke te kontakt i podatke registra koji moraju biti na vašim dokumentima.",
       "U <strong>Porez i pravila</strong> provjerite državu, odaberite valutu i upišite registraciju PDV-a s datumima važenja. Upisujte samo datume koje možete dokazati. Nepoznat datum završetka i bez datuma završetka su različiti odgovori.",
       "U <strong>Izgled i logotip</strong> učitajte logotip u PNG ili JPEG formatu do 2 MiB, između 16 i 4.096 piksela sa svake strane. Odaberite njegov položaj i veličinu, <strong>Predložak fakture</strong> (<strong>Classic</strong>, <strong>Modern</strong>, <strong>Minimal</strong> ili <strong>Executive</strong>), veličinu papira, boju naglaska, jezik fakture i stupce koji se prikazuju. Ako se pregled logotipa ne učita, pokušajte ponovno bez ponovnog prijenosa datoteke ili izmjene računa.",
       "Pod <strong>Bankovni podaci i podaci o plaćanju</strong> upišite račun, upute za plaćanje, zadani broj dana do dospijeća i zadane uvjete plaćanja.",
