@@ -250,7 +250,10 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
         if (!hasDevTicketLaunchTool(ctx.resolvedBuiltinToolIds) || coordinated?.kind === 'session') {
           throw new Error('A ticket writer grant is required for merged PR recovery.')
         }
-        return recordTicketMerge(ctx, writer, link, merged.data, readRoutes,
+        // This can be the first observation after launch. confirmWorkspace
+        // just pinned this exact path with the current session and run.
+        const confirmed = { ...writer, worktree: writer.worktree ?? page.thread.worktreePath ?? null }
+        return recordTicketMerge(ctx, confirmed, link, merged.data, readRoutes,
           () => client.read(link.threadId!, { limit: 1 }, 50), revalidate, host)
       }
       const working = page.thread.activeRunId === undefined || t3TurnBusy(page.thread) || !page.recentRuns?.some(r =>

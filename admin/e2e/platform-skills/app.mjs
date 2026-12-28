@@ -264,11 +264,11 @@ try {
       for (const role of ['owner', 'admin', 'member']) {
         state.superAdmin = false; state.role = role; state.calls.length = 0
         for (const at of [home, `${home}/${id(1)}/pages/${id(70)}`]) {
-        await open(at)
-        await visible(page.getByText('Only platform superusers can manage skills. Organisation owners and admins do not have access.',
-          { exact: true })).waitFor()
-        assert.equal(await page.getByRole('link', { name: 'Skills', exact: true }).count(), 0)
-        assert.deepEqual(state.calls, [], `${role} receives no platform reads`)
+          // SuperAdminRoute refuses both URLs before the editor mounts.
+          await open(at)
+          await visible(page.getByText('Instance super-admin access required', { exact: true })).waitFor()
+          assert.equal(await page.getByRole('link', { name: 'Skills', exact: true }).count(), 0)
+          assert.deepEqual(state.calls, [], `${role} receives no platform reads`)
         }
       }
       await shoot('denied')
