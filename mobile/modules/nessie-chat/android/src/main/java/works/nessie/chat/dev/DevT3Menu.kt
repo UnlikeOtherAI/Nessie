@@ -21,17 +21,16 @@ internal fun DevT3ThreadLabel(
         horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8)) {
         if (glyph.isEmpty()) {
             NessieAvatar(project, icon = NessieIconName.Folder.takeIf { project.isEmpty() },
-                size = NessieAvatarSize.Xs, shape = NessieAvatarShape.Tile)
+                size = NessieAvatarSize.Sm, shape = NessieAvatarShape.Tile)
         } else {
-            Box(Modifier.defaultMinSize(NessieSize.avatarXs, NessieSize.avatarXs)
+            Box(Modifier.size(NessieSize.avatarSm)
                 .background(NessieTheme.palette.surfaceRaised, RoundedCornerShape(NessieRadius.sm))
                 .semantics { contentDescription = project }, contentAlignment = Alignment.Center) {
-                NessieText(glyph, Modifier.padding(horizontal = NessieSpace.s4),
-                    role = NessieTextRole.CaptionStrong, maxLines = 1)
+                NessieText(glyph, role = NessieTextRole.CaptionStrong, maxLines = 1)
             }
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(NessieSpace.s4)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NessieSpace.s6)) {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(NessieSpace.s6)) {
                 NessieText(title, Modifier.weight(1f),
                     role = if (emphasized) NessieTextRole.BodyStrong else NessieTextRole.Body, maxLines = 2)
                 if (pinned.isNotBlank()) NessieIcon(NessieIconName.Pin, size = NessieIconSize.Sm,
@@ -117,8 +116,11 @@ internal fun DevT3Filters(entry: JSONObject, choose: (String, String) -> Unit) {
                     }
                 }
                 NessieMenu(listOf(choices), command.text("label"), Modifier.weight(1f, fill = false)) {
-                    Box(Modifier.heightIn(min = NessieSize.touchTarget), contentAlignment = Alignment.Center) {
-                        NessieChip(command.text("label"), icon = menuIcon(command.text("icon")))
+                    Row(Modifier.heightIn(min = NessieSize.touchTarget), verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(NessieSpace.s4)) {
+                        NessieChip(command.text("label"), Modifier.weight(1f, fill = false),
+                            icon = menuIcon(command.text("icon")))
+                        NessieIcon(NessieIconName.ChevronDown, size = NessieIconSize.Sm, color = NessieColorRole.InkMuted)
                     }
                 }
             }

@@ -151,7 +151,7 @@ Matcher `packages/screen-bar/src/dev.ts`; SwiftUI `DevRoute`, Compose `DevPage` 
 
 When there are T3 sessions, **T3 Sessions** opens at the top of Dev. Fold it to reach **Work and tools** and tickets. Each row shows the session status beside its title, or the last activity time when there is no status to show. Its search covers the authorised snapshot, including folded groups, settled and archived threads. Filter by computer or project. Filters belong to the current sign-in and team. With no sessions the page links stay in place. The Work list and menu use the same thread label.
 
-Open a thread at `/dev/t3/:executorId/:threadId`. Use the header for files, changes and the computer's terminal options. The transcript keeps the reading position when earlier messages arrive. The down arrow returns to the end. Tap the provider icon next to the message to choose a model. **Stop** interrupts the current run and keeps the draft.
+Open a thread at `/dev/t3/:executorId/:threadId`. The header shows the session status beside the project and computer and opens the terminal options, changes and files. The transcript keeps the reading position when earlier messages arrive. The down arrow returns to the end. Tap the provider icon next to the message to choose a model. While a local run is active, the clock beside a non-empty draft queues it for the next turn. Send steers the current run. **Stop** interrupts the current run and keeps the draft.
 
 | Screen | SwiftUI | Compose |
 |---|---|---|
