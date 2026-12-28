@@ -111,7 +111,7 @@
       "steps": [
         "Nyissa meg a projektet, majd <strong>Beállítások</strong> → <strong>Személyek</strong>, és nyomja meg: <strong>Vendég meghívása</strong>. Vagy a(z) <strong>Admin</strong> → <strong>Személyek</strong> oldalon nyomja meg: <strong>Személyek meghívása</strong>, és válassza: <strong>Vendég meghívása</strong>.",
         "Adja meg az e-mail-címét és, ha szeretné, a nevét.",
-        "Jelölje be a projekteket, amelyekben dolgozni fog, és nyomja meg: <strong>Meghívó küldése</strong>."
+        "Ha a lista nem töltődik be, próbálja újra, majd a meghívó elküldése előtt ellenőrizze a kijelölt projekteket. Jelölje be a projekteket, amelyekben dolgozni fog, és nyomja meg: <strong>Meghívó küldése</strong>."
       ],
       "after": [
         "A vendég látja a projekt nyitott csatornáit és azokat a privát csatornákat, amelyekhez hozzáadják. Ha valamit el szeretne rejteni előle, tegye privátra a csatornát vagy a dokumentumteret, és ne adja hozzá.",

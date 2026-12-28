@@ -111,7 +111,7 @@
       "steps": [
         "Avaa projekti, sitten <strong>Asetukset</strong> → <strong>Ihmiset</strong>, ja paina <strong>Kutsu vieras</strong>. Tai paina kohdassa <strong>Admin</strong> → <strong>Ihmiset</strong> painiketta <strong>Kutsu ihmisiä</strong> ja valitse <strong>Kutsu vieras</strong>.",
         "Kirjoita hänen sähköpostiosoitteensa ja halutessasi nimensä.",
-        "Valitse projektit, joissa hän työskentelee, ja paina <strong>Lähetä kutsu</strong>."
+        "Jos luettelo ei lataudu, yritä uudelleen ja tarkista valitut projektit ennen kutsun lähettämistä. Valitse projektit, joissa hän työskentelee, ja paina <strong>Lähetä kutsu</strong>."
       ],
       "after": [
         "Vieras näkee projektin avoimet kanavat ja ne yksityiset kanavat, joihin hänet lisätään. Jos haluat pitää jotain häneltä piilossa, tee kanavasta tai asiakirjatilasta yksityinen äläkä lisää häntä.",

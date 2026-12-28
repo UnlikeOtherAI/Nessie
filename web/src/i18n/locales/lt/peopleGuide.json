@@ -111,7 +111,7 @@
       "steps": [
         "Atidarykite projektą, tada <strong>Nustatymai</strong> → <strong>Žmonės</strong>, ir paspauskite <strong>Kviesti svečią</strong>. Arba skiltyje <strong>Administravimas</strong> → <strong>Žmonės</strong> paspauskite <strong>Kviesti žmones</strong> ir pasirinkite <strong>Kviesti svečią</strong>.",
         "Įveskite jo el. pašto adresą ir, jei norite, vardą.",
-        "Pažymėkite projektus, kuriuose jis dirbs, ir paspauskite <strong>Siųsti kvietimą</strong>."
+        "Jei sąrašo nepavyko įkelti, bandykite dar kartą ir prieš siųsdami kvietimą patikrinkite, kurie projektai vis dar pažymėti. Pažymėkite projektus, kuriuose jis dirbs, ir paspauskite <strong>Siųsti kvietimą</strong>."
       ],
       "after": [
         "Svečias mato atvirus projekto kanalus ir privačius kanalus, į kuriuos jį įtraukiate. Jei norite ką nors nuo jo paslėpti, padarykite kanalą ar dokumentų erdvę privačią ir jo neįtraukite.",

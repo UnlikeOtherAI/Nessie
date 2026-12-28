@@ -111,7 +111,7 @@
       "steps": [
         "Atveriet projektu, tad <strong>Iestatījumi</strong> → <strong>Cilvēki</strong>, un nospiediet <strong>Uzaicināt viesi</strong>. Vai arī sadaļā <strong>Admin</strong> → <strong>Cilvēki</strong> nospiediet <strong>Uzaicināt cilvēkus</strong> un izvēlieties <strong>Uzaicināt viesi</strong>.",
         "Ievadiet viņa e-pasta adresi un, ja vēlaties, vārdu.",
-        "Atzīmējiet projektus, kuros viņš strādās, un nospiediet <strong>Sūtīt uzaicinājumu</strong>."
+        "Ja sarakstu neizdodas ielādēt, mēģiniet vēlreiz un pirms uzaicinājuma nosūtīšanas pārbaudiet, kuri projekti joprojām ir atzīmēti. Atzīmējiet projektus, kuros viņš strādās, un nospiediet <strong>Sūtīt uzaicinājumu</strong>."
       ],
       "after": [
         "Viesis redz projekta atvērtos kanālus un privātos kanālus, kuros viņu pievieno. Lai kaut ko no viņa paslēptu, padariet kanālu vai dokumentu telpu privātu un nepievienojiet viņu.",

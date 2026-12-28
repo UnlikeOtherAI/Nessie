@@ -111,7 +111,7 @@
       "steps": [
         "Deschideți proiectul, apoi <strong>Setări</strong> → <strong>Persoane</strong>, și apăsați <strong>Invită un oaspete</strong>. Sau, în <strong>Admin</strong> → <strong>Persoane</strong>, apăsați <strong>Invită persoane</strong> și alegeți <strong>Invită un oaspete</strong>.",
         "Introduceți adresa de e-mail și, dacă doriți, numele.",
-        "Bifați proiectele în care va lucra și apăsați <strong>Trimiteți invitația</strong>."
+        "Dacă lista nu se încarcă, încercați din nou și verificați ce proiecte au rămas selectate înainte de a trimite invitația. Bifați proiectele în care va lucra și apăsați <strong>Trimiteți invitația</strong>."
       ],
       "after": [
         "Oaspetele vede canalele deschise ale proiectului și canalele private în care este adăugat. Pentru a ascunde ceva de el, faceți canalul sau spațiul de documente privat și nu-l adăugați.",

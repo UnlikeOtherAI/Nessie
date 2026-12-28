@@ -111,7 +111,7 @@
       "steps": [
         "Abra o projeto, depois <strong>Definições</strong> → <strong>Pessoas</strong>, e prima <strong>Convidar um convidado</strong>. Ou, em <strong>Admin</strong> → <strong>Pessoas</strong>, prima <strong>Convidar pessoas</strong> e escolha <strong>Convidar um convidado</strong>.",
         "Introduza o endereço de email e, se quiser, o nome.",
-        "Assinale os projetos em que vai trabalhar e prima <strong>Enviar convite</strong>."
+        "Se a lista não carregar, tente novamente e confirme os projetos que continuam selecionados antes de enviar o convite. Assinale os projetos em que vai trabalhar e prima <strong>Enviar convite</strong>."
       ],
       "after": [
         "Um convidado vê os canais abertos do projeto e os privados a que for adicionado. Para lhe esconder algo, torne o canal ou o espaço de documentos privado e não o adicione.",

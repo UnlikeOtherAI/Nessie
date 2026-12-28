@@ -12,11 +12,19 @@ import works.nessie.ui.*
 @Composable
 internal fun OrgGuests(session: AdminSession, team: OrgTeamRef, manages: Boolean) {
     val action = rememberOrgAction()
-    var changing by remember { mutableStateOf<JSONObject?>(null) }
-    var removing by remember { mutableStateOf<JSONObject?>(null) }
     OrgLoaded(session, "/api/v1/identity/team/guests" + team.query(),
-        session.adminText("settings.members.guests.loadFailed")) { answer, reload ->
+        session.adminText("settings.members.guests.loadFailed"), discardOnFailure = true) { answer, reload ->
         val guests = answer.obj("data").rows("items")
+        // Drop open confirmations together with the list on a failed read.
+        var changing by remember(team.id, manages) { mutableStateOf<JSONObject?>(null) }
+        var removing by remember(team.id, manages) { mutableStateOf<JSONObject?>(null) }
+        fun current(held: JSONObject?) = held?.let { row ->
+            guests.firstOrNull { it.text("uoaSub") == row.text("uoaSub") && it.toString() == row.toString() }
+        }
+        LaunchedEffect(answer) {
+            changing = current(changing)
+            removing = current(removing)
+        }
         OrgProblem(session, action)
         if (guests.isEmpty()) NessieEmptyState(session.adminText("settings.members.guests.empty"),
             message = session.adminText("settings.members.guests.emptyHelp"), icon = NessieIconName.Users)
@@ -34,14 +42,14 @@ internal fun OrgGuests(session: AdminSession, team: OrgTeamRef, manages: Boolean
                 }
             }
         }
-        changing?.let { guest ->
+        current(changing)?.let { guest ->
             GuestProjects(session, team, guest, answer.obj("data").rows("shareableProjects"),
                 close = { changing = null }) {
                 changing = null
                 reload()
             }
         }
-        removing?.let { guest ->
+        current(removing)?.let { guest ->
             NessieConfirm(true, session.adminText("settings.members.guests.removeTitle",
                 "name" to OrgPerson.name(session, guest)), session.adminText("settings.members.guests.remove"),
                 session.adminText("common.cancel"), onConfirm = {
@@ -69,6 +77,11 @@ internal fun OrgMenuRow(items: List<NessieMenuItem>, row: @Composable () -> Unit
         Box(Modifier.weight(1f)) { row() }
         if (items.isNotEmpty()) NessieMoreButton(listOf(items))
     }
+
+private fun selectedGuestProjects(projects: List<JSONObject>, chosen: List<String>): List<String> {
+    val available = projects.map { it.text("id") }.toSet()
+    return chosen.filter { it in available }
+}
 
 /** The projects a guest works in. */
 @Composable
@@ -100,17 +113,18 @@ private fun GuestProjects(
     // Every project the guest is in, and every one this person may share.
     val projects = shareable + own.filter { held -> shareable.none { it.text("id") == held.text("id") } }
     var chosen by remember { mutableStateOf(own.map { it.text("id") }) }
+    val selected = selectedGuestProjects(projects, chosen)
     NessieSheet(session.adminText("settings.members.guests.changeProjectsFor",
         "name" to OrgPerson.name(session, guest)), isPresented = true, onClose = close,
         size = NessieSheetSize.Large) {
-        ProjectChoices(session, projects, chosen, session.adminText("settings.members.guests.projectsRequired")
-            .takeIf { chosen.isEmpty() }) { chosen = it }
+        ProjectChoices(session, projects, selected, session.adminText("settings.members.guests.projectsRequired")
+            .takeIf { selected.isEmpty() }) { chosen = it }
         OrgProblem(session, action)
         OrgButton(session.adminText("settings.members.guests.saveProjects"), primary = true, loading = action.busy,
-            enabled = chosen.isNotEmpty()) {
+            enabled = selected.isNotEmpty()) {
             action.run("save", { session.orgMessage(it) }) {
                 session.put("/api/v1/identity/team/guests/${segment(guest.text("userId"))}/projects" + team.query(),
-                    orgBody("projectIds" to chosen))
+                    orgBody("projectIds" to selected))
                 done()
             }
         }
@@ -135,18 +149,21 @@ internal fun OrgInviteGuest(session: AdminSession, team: OrgTeamRef?, close: () 
         keyboard = OrgEmailKeyboard)
     OrgField(session.adminText("settings.members.invite.nameOptional"), name, { name = it }, limit = 120)
     OrgLoaded(session, "/api/v1/identity/team/guests$teamQuery",
-        session.adminText("settings.members.guests.loadFailed")) { answer, _ ->
-        ProjectChoices(session, answer.obj("data").rows("shareableProjects"), chosen,
-            session.adminText("settings.members.guests.projectsRequired").takeIf { unchosen && chosen.isEmpty() }) {
+        session.adminText("settings.members.guests.loadFailed"), discardOnFailure = true) { answer, _ ->
+        val projects = answer.obj("data").rows("shareableProjects")
+        val selected = selectedGuestProjects(projects, chosen)
+        ProjectChoices(session, projects, selected,
+            session.adminText("settings.members.guests.projectsRequired").takeIf { unchosen && selected.isEmpty() }) {
             chosen = it
         }
         OrgSeatProblem(session, action, close)
-        OrgButton(session.adminText("settings.members.invite.send"), primary = true, loading = action.busy) {
+        OrgButton(session.adminText("settings.members.invite.send"), primary = true, loading = action.busy,
+            enabled = projects.isNotEmpty()) {
             val address = email.trim()
             invalid = orgEmailProblem(session, address)
-            unchosen = chosen.isEmpty()
+            unchosen = selected.isEmpty()
             if (invalid == null && !unchosen) action.run("send", { session.orgMessage(it) }) {
-                val body = orgBody("email" to address, "projectIds" to chosen)
+                val body = orgBody("email" to address, "projectIds" to selected)
                 if (name.isNotBlank()) body.put("name", name.trim())
                 session.post("/api/v1/identity/team/guest-invitations$teamQuery", body)
                 done(session.adminText("settings.members.guests.sentBody", "email" to address))

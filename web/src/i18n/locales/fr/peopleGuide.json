@@ -111,7 +111,7 @@
       "steps": [
         "Ouvrez le projet, puis <strong>Paramètres</strong> → <strong>Personnes</strong>, et appuyez sur <strong>Inviter un invité</strong>. Ou, dans <strong>Admin</strong> → <strong>Personnes</strong>, appuyez sur <strong>Inviter des personnes</strong> et choisissez <strong>Inviter un invité</strong>.",
         "Saisissez son adresse e-mail et, si vous le souhaitez, son nom.",
-        "Cochez les projets dans lesquels il travaillera et appuyez sur <strong>Envoyer l’invitation</strong>."
+        "Si la liste ne se charge pas, réessayez et vérifiez quels projets sont encore cochés avant d’envoyer l’invitation. Cochez les projets dans lesquels il travaillera et appuyez sur <strong>Envoyer l’invitation</strong>."
       ],
       "after": [
         "Un invité voit les canaux ouverts du projet et les canaux privés auxquels il est ajouté. Pour lui cacher quelque chose, rendez le canal ou l’espace de documents privé et ne l’y ajoutez pas.",

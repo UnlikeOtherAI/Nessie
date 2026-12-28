@@ -106,6 +106,14 @@ Team owners and admins invite guests from **Project › Settings › People** an
 **Admin › People**, to projects they can read themselves. Family teams and installs
 without UOA have no guests. The hidden channel-root project can never be shared.
 
+The invitation sends only checked projects on the most recent successful list.
+If the list fails to load, keep the draft address and name for Retry and block
+submission. A successful refresh can drop a project, including the one that
+opened the form. When editing an existing guest, keep their current projects
+in the picker even if the caller could no longer add them. Close project and
+removal dialogs if the guest changes or leaves, or the guest list fails to
+refresh. Retry should return to the list without reopening an old confirmation.
+
 Removing a guest deletes their project, room and document-space rows first and then
 ends the UOA membership, so it does not wait for UOA. A full member is never turned
 into a guest; remove them and invite them again.
