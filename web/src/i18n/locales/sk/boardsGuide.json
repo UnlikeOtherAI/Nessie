@@ -11,7 +11,8 @@
       "V <strong>Projektoch</strong> rozbaľte projekt a vyberte <strong>Nástenky</strong>. Každá nástenka je uvedená pod ním; predvolená nástenka projektu sa otvorí ako prvá.",
       "Na telefóne otvorte projekt; nástenky sú pás hore nad nástenkou. Pozrite si <phone>Nástenky a projekty na telefóne</phone>.",
       "<strong>Vytvoriť nové</strong> → <strong>Tiket</strong> sa zobrazí, ak môžete pridávať tikety do aktívneho projektu. Projekt a nástenku môžete vybrať kdekoľvek v aplikácii. Ak sa niektorý zo zoznamov nenačíta, skúste to znova bez zatvorenia konceptu.",
-      "Vyhľadanie tiketu podľa názvu ho otvorí na jeho nástenke."
+      "Vyhľadanie tiketu podľa názvu ho otvorí na jeho nástenke.",
+      "Na webe sa možnosť <strong>Nová úloha</strong> zobrazí po načítaní nástenky, na ktorú môžete pridávať úlohy. Karty otvorené z nástenky najprv zobrazia záložku <strong>Podrobnosti</strong>."
     ]
   },
   "before": {

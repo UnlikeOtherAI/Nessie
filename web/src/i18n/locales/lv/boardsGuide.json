@@ -11,7 +11,8 @@
       "Sadaļā <strong>Projekti</strong> izvērsiet projektu un izvēlieties <strong>Dēļi</strong>. Katrs dēlis ir uzskaitīts zemāk; projekta noklusējuma dēlis atveras pirmais.",
       "Tālrunī atveriet projektu; dēļi ir josla dēļa augšdaļā. Skatiet <phone>Dēļi un projekti tālrunī</phone>.",
       "<strong>Izveidot jaunu</strong> → <strong>Uzdevums</strong> ir redzams, ja varat pievienot uzdevumus aktīvam projektam. Izvēlieties projektu un dēli jebkurā lietotnes vietā. Ja kāds no sarakstiem netiek ielādēts, mēģiniet vēlreiz, neaizverot melnrakstu.",
-      "Meklējot uzdevumu pēc tā nosaukuma, tas atveras tā dēlī."
+      "Meklējot uzdevumu pēc tā nosaukuma, tas atveras tā dēlī.",
+      "Tīmeklī opcija <strong>Jauns uzdevums</strong> parādās, kad ir ielādēts dēlis, kuram varat pievienot uzdevumus. Atverot kartīti no dēļa, vispirms redzama cilne <strong>Detalizēta informācija</strong>."
     ]
   },
   "before": {

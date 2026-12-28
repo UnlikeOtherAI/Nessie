@@ -11,7 +11,8 @@
       "En <strong>Proyectos</strong>, despliega un proyecto y elige <strong>Tableros</strong>. Cada tablero aparece debajo; el tablero predeterminado del proyecto se abre primero.",
       "En un teléfono, abre el proyecto; los tableros aparecen en una franja en la parte superior del tablero. Consulta <phone>Tableros y proyectos en un teléfono</phone>.",
       "<strong>Crear nuevo</strong> → <strong>Ticket</strong> aparece si puedes añadir tickets a un proyecto activo. Elige el proyecto y el tablero desde cualquier punto de la aplicación. Si alguna de las listas no se carga, vuelve a intentarlo sin cerrar el borrador.",
-      "Buscar un ticket por su título lo abre en su tablero."
+      "Buscar un ticket por su título lo abre en su tablero.",
+      "En la web, <strong>Nueva tarea</strong> aparece cuando se carga un tablero al que puedes añadir tareas. Las tarjetas que abres desde el tablero se muestran en <strong>Detalles</strong>."
     ]
   },
   "before": {

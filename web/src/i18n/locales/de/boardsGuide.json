@@ -11,7 +11,8 @@
       "Unter <strong>Projekte</strong> klappen Sie ein Projekt auf und wählen <strong>Boards</strong>. Jedes Board wird darunter aufgelistet; das Standard-Board des Projekts öffnet sich zuerst.",
       "Auf einem Telefon öffnen Sie das Projekt; die Boards sind eine Leiste oben auf dem Board. Siehe <phone>Boards und Projekte auf einem Telefon</phone>.",
       "<strong>Neu erstellen</strong> → <strong>Ticket</strong> wird angezeigt, wenn Sie Tickets zu einem aktiven Projekt hinzufügen können. Projekt und Board können Sie überall in der App auswählen. Falls eine Liste nicht geladen wird, versuchen Sie es erneut, ohne den Entwurf zu schließen.",
-      "Suchen Sie ein Ticket anhand seines Titels, öffnet es sich auf seinem Board."
+      "Suchen Sie ein Ticket anhand seines Titels, öffnet es sich auf seinem Board.",
+      "Im Web erscheint <strong>Neue Aufgabe</strong>, sobald ein Board geladen ist, auf dem Sie Aufgaben hinzufügen können. Karten auf dem Board öffnen sich im Tab <strong>Details</strong>."
     ]
   },
   "before": {

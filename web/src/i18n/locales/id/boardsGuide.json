@@ -11,7 +11,8 @@
       "Di <strong>Proyek</strong>, perluas sebuah proyek dan pilih <strong>Papan</strong>. Setiap papan tercantum di bawahnya; papan default proyek terbuka lebih dulu.",
       "Di ponsel, buka proyek; papan berada di baris atas di bagian atas papan. Lihat <phone>Papan dan proyek di ponsel</phone>.",
       "<strong>Buat baru</strong> → <strong>Tiket</strong> muncul jika Anda dapat menambahkan tiket ke proyek aktif. Pilih proyek dan papan dari mana saja di aplikasi. Jika salah satu daftar gagal dimuat, coba lagi tanpa menutup draf.",
-      "Mencari tiket berdasarkan judulnya akan membukanya di papannya."
+      "Mencari tiket berdasarkan judulnya akan membukanya di papannya.",
+      "Di web, <strong>Tugas baru</strong> muncul setelah papan tempat Anda dapat menambahkan tugas selesai dimuat. Kartu yang Anda buka dari papan menampilkan tab <strong>Detail</strong> terlebih dahulu."
     ]
   },
   "before": {

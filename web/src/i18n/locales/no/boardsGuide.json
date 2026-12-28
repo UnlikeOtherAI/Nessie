@@ -11,7 +11,8 @@
       "Under <strong>Prosjekter</strong> utvider du et prosjekt og velger <strong>Tavler</strong>. Hver tavle listes under; prosjektets standardtavle åpnes først.",
       "På en telefon åpner du prosjektet; tavlene er en stripe øverst på tavlen. Se <phone>Tavler og prosjekter på en telefon</phone>.",
       "<strong>Opprett ny</strong> → <strong>Sak</strong> vises hvis du kan legge til saker i et aktivt prosjekt. Velg prosjekt og tavle hvor som helst i appen. Hvis en av listene ikke lastes inn, kan du prøve på nytt uten å lukke utkastet.",
-      "Når du søker etter en sak med tittelen, åpnes den på sin tavle."
+      "Når du søker etter en sak med tittelen, åpnes den på sin tavle.",
+      "På nettet vises <strong>Ny oppgave</strong> når en tavle du kan legge til oppgaver på, er lastet inn. Kort du åpner fra tavlen, viser fanen <strong>Detaljer</strong> først."
     ]
   },
   "before": {

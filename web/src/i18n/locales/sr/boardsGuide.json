@@ -11,7 +11,8 @@
       "U <strong>Projekti</strong>, proširite projekat i izaberite <strong>Table</strong>. Svaka tabla je navedena ispod; podrazumevana tabla projekta otvara se prva.",
       "Na telefonu otvorite projekat; table su traka na vrhu table. Pogledajte <phone>Table i projekti na telefonu</phone>.",
       "<strong>Napravi novo</strong> → <strong>Zadatak</strong> se prikazuje ako možete da dodajete zadatke u aktivan projekat. Izaberite projekat i tablu iz bilo kog dela aplikacije. Ako se neki od spiskova ne učita, pokušajte ponovo bez zatvaranja nacrta.",
-      "Pretraga zadatka po naslovu otvara ga na njegovoj tabli."
+      "Pretraga zadatka po naslovu otvara ga na njegovoj tabli.",
+      "Na vebu se opcija <strong>Novi zadatak</strong> prikazuje kada se učita tabla na koju možete da dodajete zadatke. Kartice sa table otvaraju se na kartici <strong>Detalji</strong>."
     ]
   },
   "before": {

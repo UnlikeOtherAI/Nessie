@@ -11,7 +11,8 @@
       "U <strong>Projektima</strong> proširite projekat i izaberite <strong>Table</strong>. Svaka tabla je navedena ispod; zadana tabla projekta otvara se prva.",
       "Na telefonu otvorite projekat; table su traka na vrhu table. Pogledajte <phone>Table i projekti na telefonu</phone>.",
       "<strong>Kreiraj novo</strong> → <strong>Tiket</strong> se prikazuje ako možete dodavati tikete u aktivan projekat. Izaberite projekat i tablu s bilo kojeg mjesta u aplikaciji. Ako se neka od lista ne učita, pokušajte ponovo bez zatvaranja nacrta.",
-      "Pretraga tiketa po naslovu otvara ga na njegovoj tabli."
+      "Pretraga tiketa po naslovu otvara ga na njegovoj tabli.",
+      "Na webu se <strong>Novi zadatak</strong> pojavljuje kada se učita tabla na koju možete dodavati zadatke. Kartice s table otvaraju se na kartici <strong>Detalji</strong>."
     ]
   },
   "before": {

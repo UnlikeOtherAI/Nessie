@@ -11,7 +11,8 @@
       "W <strong>Projektach</strong> rozwiń projekt i wybierz <strong>Tablice</strong>. Każda tablica jest wymieniona poniżej; domyślna tablica projektu otwiera się jako pierwsza.",
       "Na telefonie otwórz projekt; tablice są paskiem na górze tablicy. Zobacz <phone>Tablice i projekty na telefonie</phone>.",
       "Opcja <strong>Utwórz nowe</strong> → <strong>Zgłoszenie</strong> pojawia się, jeśli możesz dodawać zgłoszenia do aktywnego projektu. Wybierz projekt i tablicę z dowolnego miejsca w aplikacji. Jeśli któraś lista się nie wczyta, spróbuj ponownie bez zamykania wersji roboczej.",
-      "Wyszukanie zgłoszenia po tytule otwiera je na jego tablicy."
+      "Wyszukanie zgłoszenia po tytule otwiera je na jego tablicy.",
+      "W wersji internetowej opcja <strong>Nowe zadanie</strong> pojawia się po wczytaniu tablicy, do której możesz dodawać zadania. Karty otwierane z tablicy pokazują najpierw zakładkę <strong>Szczegóły</strong>."
     ]
   },
   "before": {

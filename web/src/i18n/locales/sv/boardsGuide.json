@@ -11,7 +11,8 @@
       "Under <strong>Projekt</strong> expanderar du ett projekt och väljer <strong>Tavlor</strong>. Varje tavla visas under; projektets standardtavla öppnas först.",
       "På en telefon öppnar du projektet. Tavlorna är en rad högst upp på tavlan. Se <phone>Tavlor och projekt på en telefon</phone>.",
       "<strong>Skapa ny</strong> → <strong>Ärende</strong> visas om du kan lägga till ärenden i ett aktivt projekt. Välj projekt och tavla var som helst i appen. Om någon av listorna inte läses in kan du försöka igen utan att stänga utkastet.",
-      "Om du söker efter ett ärende på dess titel öppnas det på sin tavla."
+      "Om du söker efter ett ärende på dess titel öppnas det på sin tavla.",
+      "På webben visas <strong>Ny uppgift</strong> när en tavla där du kan lägga till uppgifter har lästs in. Kort som du öppnar från tavlan visar fliken <strong>Detaljer</strong> först."
     ]
   },
   "before": {

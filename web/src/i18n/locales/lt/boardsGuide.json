@@ -11,7 +11,8 @@
       "Skiltyje <strong>Projektai</strong> išskleiskite projektą ir pasirinkite <strong>Lentos</strong>. Kiekviena lenta išvardijama po juo; projekto numatytoji lenta atsidaro pirmoji.",
       "Telefone atidarykite projektą; lentos rodomos juostoje viršuje. Žr. <phone>Lentos ir projektai telefone</phone>.",
       "<strong>Kurti naują</strong> → <strong>Užduotis</strong> rodoma, jei galite pridėti užduočių prie aktyvaus projekto. Pasirinkite projektą ir lentą bet kurioje programos vietoje. Jei kurio nors sąrašo nepavyksta įkelti, bandykite dar kartą neužverdami juodraščio.",
-      "Ieškant užduoties pagal pavadinimą, ji atsidaro savo lentoje."
+      "Ieškant užduoties pagal pavadinimą, ji atsidaro savo lentoje.",
+      "Žiniatinklyje <strong>Nauja užduotis</strong> rodoma įkėlus lentą, į kurią galite įtraukti užduočių. Atvėrus kortelę lentoje, pirmiausia rodomas skirtukas <strong>Išsami informacija</strong>."
     ]
   },
   "before": {
