@@ -17,7 +17,12 @@ export const isFatalToolExecutionError = (
     && (error as Error & { fatalToolExecution?: unknown }).fatalToolExecution === true
   )
 
-export type QueueAttempt = { attempt: number; maxAttempts: number }
+export type QueueAttempt = {
+  attempt: number
+  maxAttempts: number
+  /** Only a refusal before taking the executor claim can defer the delivery. */
+  onBusyTicket?: () => void
+}
 
 export const isFinalQueueAttempt = (attempt: QueueAttempt): boolean =>
   attempt.attempt >= attempt.maxAttempts

@@ -1,4 +1,38 @@
+import assert from 'node:assert/strict'
 import { DevT3Client } from '@nessie/mcp-manage'
+import { EXECUTOR_HEARTBEAT_FRESHNESS_MS } from '@nessie/db'
+import type { PrismaClient } from '@prisma/client'
+
+// The simulated Computers have no daemon. A slow runner may outlive the
+// lease during one scenario. Refresh only the two observed timestamps at
+// operation boundaries. Pauses, membership and disconnects still apply.
+export async function computerHeartbeat(db: PrismaClient, ids: [string, string]) {
+  let last = 0
+  const refresh = async () => {
+    const now = new Date()
+    if (+now - last < EXECUTOR_HEARTBEAT_FRESHNESS_MS / 3) return
+    // Admission may already hold one row inside the calling transaction.
+    // Never wait on it. A partial refresh remains due at the next boundary.
+    const refreshed = await db.$executeRaw`
+      UPDATE executors SET last_seen_at = ${now}, t3_connect_observed_at = ${now}
+      WHERE id IN (
+        SELECT id FROM executors WHERE id IN (${ids[0]}::uuid, ${ids[1]}::uuid)
+        FOR NO KEY UPDATE SKIP LOCKED
+      )`
+    if (refreshed === ids.length) last = +now
+  }
+  const where = { id: { in: ids } }
+  const stale = { ...where, lastSeenAt: new Date(0) }
+  await db.executor.updateMany({ where, data: { lastSeenAt: stale.lastSeenAt } })
+  await db.$transaction(async tx => {
+    await tx.$queryRaw`SELECT id FROM executors WHERE id = ${ids[0]}::uuid FOR NO KEY UPDATE`
+    await refresh()
+    assert.equal(await tx.executor.count({ where: stale }), 1, 'only the unlocked Computer refreshed')
+  })
+  await refresh()
+  assert.equal(await db.executor.count({ where: stale }), 0, 'a partial heartbeat must retry after unlock')
+  return refresh
+}
 
 type ProviderSpec = { instanceId: string; driver: string; models: { id: string; efforts?: string[] }[] }
 export type MockThread = {

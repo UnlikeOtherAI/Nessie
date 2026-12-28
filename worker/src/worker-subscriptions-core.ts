@@ -1,4 +1,5 @@
 import { WORKFLOW_REPOSITORY_TOPIC } from '@nessie/schemas'
+import { guardTicketRedelivery } from './run/ticket-drain-recovery.js'
 import { dispatchRepositoryWorkflow } from './control/workflow-repository-events.js'
 import { processUntrustedInput } from './control/untrusted-input.js'
 import { INITIAL_TRIGGER_LAUNCH_REVISION } from '@nessie/db'
@@ -136,6 +137,7 @@ subscribe(
   // grace instead of being killed mid-inference.
   async (job, { signal }) => {
     const payload = RunExecuteJobPayloadSchema.parse(job.payload)
+    let busyTicket = false
     await executeRunJob(
       {
         cloudBrowser,
@@ -163,9 +165,10 @@ subscribe(
         teamData,
       },
       payload,
-      { attempt: job.attempt, maxAttempts: job.maxAttempts },
+      { attempt: job.attempt, maxAttempts: job.maxAttempts, onBusyTicket: () => { busyTicket = true } },
       { signal },
     )
+    if (busyTicket) await guardTicketRedelivery(prisma, job, payload.runId)
   },
   { concurrency: runConcurrency, signal: abortSignal },
 )
