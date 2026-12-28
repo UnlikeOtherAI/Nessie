@@ -4,7 +4,7 @@ import SwiftUI
 /// Import rows into a table, and Export.
 extension TablePage {
   func openImport(into detail: TableDetail) {
-    importer.start(into: detail, projectID: projectID, maxRows: detail.limits.maxRows)
+    importer = TableImportModel(into: detail, projectID: projectID)
     showImport = true
   }
 

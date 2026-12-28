@@ -37,7 +37,7 @@
         "Vous pouvez quitter la page pendant l’importation. Si vous perdez l’accès à l’équipe, l’importation s’arrête. Les lignes déjà importées restent dans le tableau."
       ],
       "after": [
-        "Si les espaces de documents ou leurs fichiers ne se chargent pas, réessayez dans la même fenêtre de sélection. Lorsque l'importation se termine, vérifiez combien de lignes ont été importées ou ignorées, puis choisissez <strong>Ouvrir la table</strong>. Si l’aperçu, la table de destination ou la progression de l’importation ne s’affiche pas, réessayez. Cela ne lancera pas une deuxième importation."
+        "Si les espaces de documents ou leurs fichiers ne se chargent pas, réessayez dans la même fenêtre de sélection. Lorsque l'importation se termine, vérifiez combien de lignes ont été importées ou ignorées, puis choisissez <strong>Ouvrir la table</strong>. Si l’aperçu, la table de destination ou la progression de l’importation ne s’affiche pas, réessayez. Cela ne lancera pas une deuxième importation. Dans l’application mobile, si vous fermez l’aperçu puis rouvrez l’importation, sélectionnez à nouveau le fichier."
       ]
     },
     "retryImport": {

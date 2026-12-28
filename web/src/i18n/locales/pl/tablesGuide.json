@@ -37,7 +37,7 @@
         "Podczas importu możesz opuścić stronę. Jeśli utracisz dostęp do zespołu, import się zatrzyma. Już zaimportowane wiersze pozostaną w tabeli."
       ],
       "after": [
-        "Jeśli przestrzenie dokumentów lub znajdujące się w nich pliki się nie wczytają, spróbuj ponownie w tym samym oknie wyboru. Po zakończeniu importu sprawdź, ile wierszy zostało zaimportowanych lub pominiętych, a następnie wybierz <strong>Otwórz tabelę</strong>. Jeśli nie uda się wczytać podglądu, tabeli docelowej lub postępu importu, spróbuj ponownie. Nie rozpocznie to kolejnego importu."
+        "Jeśli przestrzenie dokumentów lub znajdujące się w nich pliki się nie wczytają, spróbuj ponownie w tym samym oknie wyboru. Po zakończeniu importu sprawdź, ile wierszy zostało zaimportowanych lub pominiętych, a następnie wybierz <strong>Otwórz tabelę</strong>. Jeśli nie uda się wczytać podglądu, tabeli docelowej lub postępu importu, spróbuj ponownie. Nie rozpocznie to kolejnego importu. Jeśli w aplikacji mobilnej zamkniesz podgląd i ponownie otworzysz import, wybierz plik jeszcze raz."
       ]
     },
     "retryImport": {

@@ -37,7 +37,7 @@
         "Je kunt de pagina tijdens het importeren verlaten. Als je de toegang tot het team verliest, stopt de import. De rijen die al zijn geïmporteerd, blijven in de tabel staan."
       ],
       "after": [
-        "Als de documentruimten of de bestanden daarin niet laden, probeer het dan opnieuw in hetzelfde keuzevenster. Controleer na afloop van de import hoeveel rijen zijn geïmporteerd of overgeslagen en kies daarna <strong>Tabel openen</strong>. Als het voorbeeld, de doeltabel of de voortgang van de import niet wordt geladen, probeer het dan opnieuw. Dit start geen tweede import."
+        "Als de documentruimten of de bestanden daarin niet laden, probeer het dan opnieuw in hetzelfde keuzevenster. Controleer na afloop van de import hoeveel rijen zijn geïmporteerd of overgeslagen en kies daarna <strong>Tabel openen</strong>. Als het voorbeeld, de doeltabel of de voortgang van de import niet wordt geladen, probeer het dan opnieuw. Dit start geen tweede import. Als u in de mobiele app het voorbeeld sluit en de import opnieuw opent, kiest u het bestand opnieuw."
       ]
     },
     "retryImport": {

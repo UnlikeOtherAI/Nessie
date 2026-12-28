@@ -56,7 +56,7 @@ struct TablePage: View {
   @State var askingDeleteTable = false
   @StateObject var columnEditor = TableFieldsModel()
   @StateObject var settings = TableSettingsModel()
-  @StateObject var importer = TableImportModel()
+  @State var importer = TableImportModel()
   @StateObject var export = TableExportModel()
   @State var showImport = false
   @State var showExport = false

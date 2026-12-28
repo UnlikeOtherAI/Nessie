@@ -41,7 +41,13 @@ internal sealed class TableImportStage {
     data class ReadFailed(val link: TableImportLink, val sentence: String) : TableImportStage()
 }
 
-internal class TableImportModel(private val session: PageSession) {
+/** A dismissed sheet can still be awaiting its file or preview. Each opening owns a new model. */
+internal class TableImportModel(
+    private val session: PageSession,
+    detail: TableDetail? = null,
+    private val projectId: String? = null,
+    maxRows: Long = TableLimits.SHIPPED.maxRows,
+) {
     var stage by mutableStateOf<TableImportStage>(TableImportStage.Source)
         private set
     var problem by mutableStateOf<String?>(null)
@@ -60,31 +66,15 @@ internal class TableImportModel(private val session: PageSession) {
     var tried by mutableStateOf(false)
         private set
 
-    var directory by mutableStateOf(TableImportDirectory())
-        private set
+    val directory = TableImportDirectory()
 
     /** The table the rows go into; null makes a new one. */
-    var into by mutableStateOf<TableDetail?>(null)
+    var into by mutableStateOf(detail)
         private set
     private var file: Pair<String, String>? = null
     private var sheet: String? = null
     private var headings = true
-    private var projectId: String? = null
-    private var maxRows = TableLimits.SHIPPED.maxRows
-
-    fun start(detail: TableDetail?, projectId: String?, maxRows: Long) {
-        directory = TableImportDirectory()
-        into = detail
-        this.projectId = projectId
-        this.maxRows = detail?.limits?.maxRows ?: maxRows
-        stage = TableImportStage.Source
-        problem = null
-        file = null
-        sheet = null
-        headings = true
-        tried = false
-        drafts = emptyList()
-    }
+    private var maxRows = detail?.limits?.maxRows ?: maxRows
 
     /** Takes the import up where an address says: its table, its file and sheet, or one already started. */
     suspend fun resume(link: TableImportLink) {
@@ -200,6 +190,8 @@ internal class TableImportModel(private val session: PageSession) {
     }
 
     suspend fun pickSheet(name: String) {
+        val offered = stage as? TableImportStage.Sheets ?: return
+        if (name !in offered.sheets) return
         sheet = name
         preview()
     }

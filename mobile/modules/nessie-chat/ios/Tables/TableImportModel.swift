@@ -60,21 +60,14 @@ final class TableImportModel: ObservableObject {
   private var file: [String: Any] = [:]
   private var sheet: String?
   private var headings = true
-  private var projectID: String?
-  private(set) var maxRows = TableLimits.shipped.maxRows
+  private let projectID: String?
+  private(set) var maxRows: Int
 
-  func start(into detail: TableDetail?, projectID: String?, maxRows: Int) {
-    directory = TableImportDirectory()
+  /// A dismissed sheet can still be awaiting its file or preview. Each opening owns a new model.
+  init(into detail: TableDetail? = nil, projectID: String? = nil, maxRows: Int = TableLimits.shipped.maxRows) {
     into = detail
     self.projectID = projectID
     self.maxRows = detail?.limits.maxRows ?? maxRows
-    stage = .source
-    problem = nil
-    file = [:]
-    sheet = nil
-    headings = true
-    tried = false
-    drafts = []
   }
 
   /// Takes the import up where an address says: its table, its file and sheet, or one already started.
@@ -192,6 +185,7 @@ final class TableImportModel: ObservableObject {
   }
 
   func pick(_ client: TablesClient, sheet name: String) async {
+    guard case .sheets(let names) = stage, names.contains(name) else { return }
     sheet = name
     await preview(client)
   }

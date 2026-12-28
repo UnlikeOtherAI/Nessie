@@ -37,7 +37,7 @@
         "Anda dapat meninggalkan halaman selama impor berlangsung. Jika Anda kehilangan akses ke tim, impor akan berhenti. Baris yang sudah diimpor tetap ada di tabel."
       ],
       "after": [
-        "Jika ruang dokumen atau berkas di dalamnya tidak dimuat, coba lagi di jendela pemilihan yang sama. Saat impor selesai, periksa jumlah baris yang diimpor atau dilewati, lalu pilih <strong>Buka tabel</strong>. Jika pratinjau, tabel tujuan atau progres impor gagal dimuat, coba lagi. Tindakan ini tidak akan memulai impor kedua."
+        "Jika ruang dokumen atau berkas di dalamnya tidak dimuat, coba lagi di jendela pemilihan yang sama. Saat impor selesai, periksa jumlah baris yang diimpor atau dilewati, lalu pilih <strong>Buka tabel</strong>. Jika pratinjau, tabel tujuan atau progres impor gagal dimuat, coba lagi. Tindakan ini tidak akan memulai impor kedua. Di aplikasi seluler, pilih ulang file jika Anda menutup pratinjau lalu membuka kembali impor."
       ]
     },
     "retryImport": {

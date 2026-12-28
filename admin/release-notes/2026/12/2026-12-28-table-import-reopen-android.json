@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "android",
+  "title": "Reopen a table import with a fresh preview",
+  "changes": [
+    "If you close an import while its file is loading, the old preview or error can no longer replace the next file you choose."
+  ]
+}

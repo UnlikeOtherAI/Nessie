@@ -6,8 +6,9 @@ import kotlinx.coroutines.launch
 import works.nessie.ui.*
 
 /** What a table's page holds for Import rows and Export. */
-internal class TableTransfersState(session: PageSession) {
-    val importer = TableImportModel(session)
+internal class TableTransfersState(private val session: PageSession) {
+    var importer by mutableStateOf(TableImportModel(session))
+        private set
     val export = TableExportModel(session)
     val history = TableHistoryModel(session)
     var showHistory by mutableStateOf(false)
@@ -15,7 +16,7 @@ internal class TableTransfersState(session: PageSession) {
     var showExport by mutableStateOf(false)
 
     fun openImport(detail: TableDetail, projectId: String?) {
-        importer.start(detail, projectId, detail.limits.maxRows)
+        importer = TableImportModel(session, detail, projectId)
         showImport = true
     }
 
