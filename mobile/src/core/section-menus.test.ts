@@ -202,7 +202,10 @@ test('the Dev menu opens a T3 session from the API on phone and tablet', async t
       menus.show({ ...SCENE, besideList, current: '/dev' }, ['/dev'])
       await settled()
       const row = (id: string) => menus.drawn('/dev')?.model.entries.find(entry => entry.id === id)
+      const order = menus.drawn('/dev')?.model.entries.map(entry => entry.id) ?? []
+      assert.equal(order[0], 'dev-t3')
       assert.ok(row('dev-t3-m1/ask'))
+      assert.ok(order.indexOf('dev-t3-m1/ask') < order.indexOf('dev-tools'))
       assert.equal(menus.press('/dev', row('dev-t3')?.commands[0]?.id ?? ''), true)
       assert.equal(row('dev-t3-m1/ask'), undefined)
       assert.equal(menus.press('/dev', row('dev-t3')?.commands[0]?.id ?? ''), true)

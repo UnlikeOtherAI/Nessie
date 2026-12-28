@@ -11,7 +11,7 @@ import androidx.compose.ui.semantics.semantics
 import org.json.JSONObject
 import works.nessie.ui.*
 
-/** The Work list and the menu use T3's two lines: project, title and time above computer and activity. */
+/** The Work list and the menu use T3's two lines: status or time beside the title, machine and PRs below. */
 @Composable
 internal fun DevT3ThreadLabel(
     title: String, project: String, glyph: String, computer: String, provider: String, time: String,
@@ -26,23 +26,25 @@ internal fun DevT3ThreadLabel(
             Box(Modifier.defaultMinSize(NessieSize.avatarXs, NessieSize.avatarXs)
                 .background(NessieTheme.palette.surfaceRaised, RoundedCornerShape(NessieRadius.sm))
                 .semantics { contentDescription = project }, contentAlignment = Alignment.Center) {
-                NessieText(glyph, role = NessieTextRole.LabelStrong, maxLines = 1)
+                NessieText(glyph, Modifier.padding(horizontal = NessieSpace.s4),
+                    role = NessieTextRole.CaptionStrong, maxLines = 1)
             }
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(NessieSpace.s4)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(NessieSpace.s6)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NessieSpace.s6)) {
                 NessieText(title, Modifier.weight(1f),
                     role = if (emphasized) NessieTextRole.BodyStrong else NessieTextRole.Body, maxLines = 2)
-                if (time.isNotBlank()) NessieText(time, role = NessieTextRole.Caption,
+                if (pinned.isNotBlank()) NessieIcon(NessieIconName.Pin, size = NessieIconSize.Sm,
+                    color = NessieColorRole.Link, label = pinned)
+                if (status.isNotBlank()) NessiePill(status, tone = devStatusTone(phase) ?: NessieTone.Neutral)
+                else if (time.isNotBlank()) NessieText(time, role = NessieTextRole.Caption,
                     color = NessieColorRole.InkMuted, maxLines = 2, tabularNumbers = true)
             }
             Row(verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(NessieSpace.s6)) {
-                if (pinned.isNotBlank()) NessieIcon(NessieIconName.Pin, size = NessieIconSize.Sm,
-                    color = NessieColorRole.Link, label = pinned)
+                NessieIcon(NessieIconName.Computer, size = NessieIconSize.Sm, color = NessieColorRole.InkMuted)
                 NessieText(computer, Modifier.weight(1f), role = NessieTextRole.Caption,
                     color = NessieColorRole.InkMuted, maxLines = 1)
-                if (status.isNotBlank()) NessiePill(status, tone = devStatusTone(phase) ?: NessieTone.Neutral)
                 if (pulls.isNotBlank()) {
                     NessieIcon(NessieIconName.Merge, size = NessieIconSize.Sm, color = NessieColorRole.InkMuted)
                     NessieText(pulls, role = NessieTextRole.CaptionStrong, color = NessieColorRole.InkMuted)
@@ -94,6 +96,7 @@ internal fun DevT3MenuRow(
                     part("pin"), selected || entry.optBoolean("emphasized"))
             }
             if (options.isNotEmpty()) NessieMoreButton(listOf(options))
+            else Spacer(Modifier.width(NessieSize.touchTarget))
         }
     }
 }
@@ -101,13 +104,12 @@ internal fun DevT3MenuRow(
 @Composable
 internal fun DevT3Filters(entry: JSONObject, choose: (String, String) -> Unit) {
     var query by remember { mutableStateOf(entry.text("hint")) }
-    Column(Modifier.padding(vertical = NessieSpace.s4)) {
+    Column(Modifier.padding(horizontal = NessieSpace.s12, vertical = NessieSpace.s4)) {
         val commands = entry.rows("commands")
         commands.firstOrNull { it.text("role") == "search" }?.let { search ->
             NessieSearchField(query, { query = it; choose(search.id, it) }, placeholder = search.text("label"))
         }
-        Row(Modifier.padding(horizontal = NessieSpace.s16),
-            horizontalArrangement = Arrangement.spacedBy(NessieSpace.s12)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8)) {
             commands.filter { it.text("role") == "menu" }.forEach { command ->
                 val choices = command.rows("items").map { item ->
                     NessieMenuItem(item.text("label"), id = item.id, isSelected = item.text("icon") == "check") {
@@ -115,13 +117,8 @@ internal fun DevT3Filters(entry: JSONObject, choose: (String, String) -> Unit) {
                     }
                 }
                 NessieMenu(listOf(choices), command.text("label"), Modifier.weight(1f, fill = false)) {
-                    Row(Modifier.heightIn(min = NessieSize.touchTarget), verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(NessieSpace.s4)) {
-                        NessieIcon(menuIcon(command.text("icon")) ?: NessieIconName.Folder,
-                            size = NessieIconSize.Sm, color = NessieColorRole.InkMuted)
-                        NessieText(command.text("label"), Modifier.weight(1f, fill = false),
-                            role = NessieTextRole.Footnote, maxLines = 1)
-                        NessieIcon(NessieIconName.ChevronDown, size = NessieIconSize.Sm, color = NessieColorRole.InkMuted)
+                    Box(Modifier.heightIn(min = NessieSize.touchTarget), contentAlignment = Alignment.Center) {
+                        NessieChip(command.text("label"), icon = menuIcon(command.text("icon")))
                     }
                 }
             }

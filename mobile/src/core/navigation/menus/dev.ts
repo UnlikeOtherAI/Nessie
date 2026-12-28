@@ -66,14 +66,16 @@ export const devMenu = defineMenu<DevData>({
       menuRow('dev-model-preferences', dev.modelPreferences, '/dev/model-preferences', { icon: 'listOrdered' }),
     ]
     const hasThreads = data?.t3.some(list => list.enabled && !list.serviceOnly && list.snapshot?.rows.length)
+    const sessions = t3Section(data?.t3 ?? [], input)
     return { id: 'dev', label: dev.title, entries: markCurrent([
+      ...(hasThreads ? sessions : []),
       ...(hasThreads ? menuFold({ id: 'dev-tools', title: dev.t3.tools, rows: tools,
         startsOpen: Boolean(input.current && !input.current.startsWith('/dev/t3/')) }, input) : tools),
       ...group('dev-needs-you', dev.needsYou, waiting.map(ticket => ticketRow(ticket, input))),
       ...(rest.length ? menuFold({ id: 'dev-tickets', title: dev.tickets, startsOpen: !hasThreads,
         count: { value: rest.length, label: String(rest.length) }, rows: rest.map(ticket => ticketRow(ticket, input)),
       }, input) : []),
-      ...t3Section(data?.t3 ?? [], input),
+      ...(!hasThreads ? sessions : []),
       ...reportedSections(data?.reported ?? [], (data?.t3 ?? []).some(list => list.snapshot?.rows.length), input),
     ], input.current) }
   },

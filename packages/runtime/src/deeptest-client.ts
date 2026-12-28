@@ -375,7 +375,9 @@ export const createDeepTestClient = (
    * and a reader that stopped there would show and import only the worst of them.
    */
   const everyPage = async <T>(
-    ctx: DeepTestClientCallContext, path: string, query: Record<string, string>,
+    ctx: DeepTestClientCallContext,
+    path: string,
+    query: Record<string, string>,
   ): Promise<T[]> => {
     const items: T[] = []
     const seen = new Set<string>()

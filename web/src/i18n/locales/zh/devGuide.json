@@ -9,7 +9,7 @@
       "在 Dev 中打开“工作”，选择“工作流”。从模板或空白画布开始，点按步骤进行编辑。保存草稿后发布版本。要修改工单计划，请打开工单的依赖关系。",
       "在主侧边栏中打开 <strong>Projects</strong>（项目）下方的 <strong>Dev</strong>。它默认打开 <strong>Work</strong>（工作）。",
       "Dev 的菜单有六个页面：<strong>Work</strong>、<strong>Machines</strong>、<strong>Builderella</strong>、<strong>Failing CI</strong>、<strong>DeepTest</strong>和<strong>模型偏好</strong>，之后是<strong>需要你处理</strong>和<strong>进行中的工单</strong>（每个工单占一行）。你的 T3 Code 会话位于其后的<strong>T3 Sessions</strong>下；按下它可以打开或关闭列表。",
-      "在 iOS 和 Android 上打开 Dev。如果有 T3 会话，可在 <strong>Work and tools</strong> 中找到 Work。你可以搜索会话，也可以按电脑或项目筛选。在会话中，轻点向下箭头即可返回最新消息。",
+      "在 iOS 和 Android 上打开 Dev。T3 会话显示在菜单顶部。如果有 T3 会话，可在 <strong>Work and tools</strong> 中找到 Work。你可以搜索会话，也可以按电脑或项目筛选。在会话中，轻点向下箭头即可返回最新消息。轻点消息旁的图标即可选择模型。",
       "机器自己的页面从 <strong>Machines</strong> 中它所在的行打开。页面上有 <strong>Monitor</strong>（监控）、<strong>Computer sessions</strong>（电脑会话）和 <strong>Availability</strong>（可用时间）标签页，顶部有 <strong>Pause all work</strong>（暂停全部工作）。<strong>Monitor</strong> 以图表显示过去 60 秒的处理器和显卡使用率；在手机和平板应用中，触摸图表即可查看某一时刻的数值。",
       "如果无法打开指向某台计算机的链接，请返回机器列表并从中选择该计算机。"
     ]

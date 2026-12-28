@@ -168,7 +168,8 @@
       "Saatmine peatub, kui Nessie andmetel on mõni saaja loobunud kõigist tiimi uudiskirjadest või tema aadress on jäädavalt kehtetu.",
       "Sõnad valesti? <strong>Saada tagasi agendile…</strong> koos märkusega. Agent loeb seda käsuga <strong>Read The Outbox</strong> ja tagastab ümberkirjutuse, mis on märgitud <strong>Ümber kirjutatud</strong>.",
       "Kas tõendus on vale, näiteks vale rida või ettevõte? Ümberkirjutus muudab teemat, teksti ja põhjust. Tõenduse asendamiseks vajuta <strong>Ära saada</strong> ja palu agendilt uue päringuga asendust. Palu tal põhjuses vana sõnum nimetada. Vana päring hoiab seda aadressi juba alles ja vana mustand jääb jaotisesse <strong>Ei saadeta</strong>.",
-      "Kui klient vastab, ava tema vestlus jaotises <strong>Clients</strong>, et <followUp>valmistada järelvastus Outboxis ette</followUp>."
+      "Kui klient vastab, ava tema vestlus jaotises <strong>Clients</strong>, et <followUp>valmistada järelvastus Outboxis ette</followUp>.",
+      "Palu agendil viia saadetud kirjad kokku vastuste ja veateadetega kirjade kohaletoimetamise kohta. Kehtetu aadressi korral palu tal kontrollida, kas ettevõte veel tegutseb, ja leida ajakohased kontaktandmed. Iga kirja ühekordseks salvestamiseks HubSpoti vajab agent eraldi juurdepääsu postkastile ja õigele HubSpoti kontole."
     ],
     "figure": {
       "alt": "Väljuv kast: ettevalmistatud e-kirjad ülevaatamiseks vasakul, üks avatud paremal, kus on kõigepealt e-kiri, seejärel põhjus, miks agent just selle inimese valis, mida ta leidis ja tõendid.",

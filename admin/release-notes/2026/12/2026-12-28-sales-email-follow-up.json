@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Review replies and bounces with the Sales Director",
+  "changes": [
+    "The updated sales method helps the Sales Director flag replies that need attention, distinguish invalid addresses from temporary delivery problems and research replacement contacts.",
+    "Ask it to check for missing CRM activity, including sent emails with no reply. It needs access to the mailbox and the intended CRM. A platform administrator must publish the updated method before agents can use it."
+  ]
+}

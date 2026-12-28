@@ -168,7 +168,8 @@
       "El envío se detiene si Nessie ha registrado que un destinatario se ha dado de baja de todos los boletines del equipo o que su dirección es inválida de forma permanente.",
       "¿Las palabras están mal? <strong>Devolver al agente…</strong> con una nota. El agente la lee con <strong>Read The Outbox</strong> y devuelve una reescritura marcada como <strong>Reescrito</strong>.",
       "¿La evidencia es incorrecta, como una fila o una empresa equivocadas? Una reescritura cambia el asunto, el texto y el motivo. Para sustituir la evidencia, pulsa <strong>No enviar</strong> y pide al agente un reemplazo en una solicitud nueva. Pídele que mencione el mensaje antiguo en su motivo. La solicitud antigua ya contiene esa dirección y el borrador antiguo permanece en <strong>No se enviarán</strong>.",
-      "Cuando el cliente responda, abre su conversación en <strong>Clientes</strong> para <followUp>preparar tu seguimiento en la Bandeja de salida</followUp>."
+      "Cuando el cliente responda, abre su conversación en <strong>Clientes</strong> para <followUp>preparar tu seguimiento en la Bandeja de salida</followUp>.",
+      "Pide al agente que coteje los correos enviados con las respuestas y los avisos de entrega fallida. Si una dirección no es válida, pídele que compruebe si el negocio sigue abierto y busque un contacto actual. Para registrar cada correo una sola vez en HubSpot, necesita acceso por separado al buzón y a la cuenta de HubSpot correcta."
     ],
     "figure": {
       "alt": "La Bandeja de salida: correos preparados por revisar a la izquierda, uno abierto a la derecha con el correo primero, y después por qué el agente eligió a esa persona, lo que encontró y sus pruebas.",
