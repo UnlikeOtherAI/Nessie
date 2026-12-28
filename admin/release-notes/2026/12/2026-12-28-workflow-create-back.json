@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Leave the workflow designer while it saves",
+  "changes": [
+    "On the web, going back while Nessie creates a workflow keeps you on the page you chose. You can reopen later edits in New workflow."
+  ]
+}

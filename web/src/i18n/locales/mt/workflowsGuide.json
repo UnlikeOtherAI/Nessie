@@ -42,7 +42,8 @@
     "after": [
       "Jekk xi ħadd ieħor isalva l-istess workflow waqt li int qed teditja, l-header jgħid <strong>Xi ħadd ieħor salva dan il-workflow — il-canvas tiegħek jinżamm</strong>. Agħżel <strong>Żomm tiegħi</strong> biex tisalva tiegħek, jew <strong>Ħu tagħhom</strong> biex tgħabbi tagħhom. It-twissija turi ż-żewġ għażliet. Jekk iżżomm il-bidliet tiegħek, dawn jieħdu post il-verżjoni l-aktar reċenti. Jekk fluss tax-xogħol issejvjat ma jitgħabbiex, erġa’ pprova biex tara l-passi tiegħu. Meta ttella’ l-verżjoni tal-persuna l-oħra, l-isem u l-passi tal-fluss tax-xogħol li ssejvjat jieħdu post il-bidliet tiegħek.",
       "Tista’ wkoll titlob lill-Personal Assistant tiegħek biex ifassal workflow u mbagħad tiftħu hawn.",
-      "Fuq il-web, jekk tħassar bidla li ma ġietx issejvjata u mbagħad terġa’ tapplikaha, terġa’ tidher l-għażla Erġa’ pprova."
+      "Fuq il-web, jekk tħassar bidla li ma ġietx issejvjata u mbagħad terġa’ tapplikaha, terġa’ tidher l-għażla Erġa’ pprova.",
+      "Jekk tmur lura fuq il-web waqt li Nessie tkun qed toħloq il-fluss tax-xogħol, l-editur jibqa’ magħluq. Il-bidliet li tagħmel wara jibqgħu fl-abbozz."
     ]
   },
   "kinds": {

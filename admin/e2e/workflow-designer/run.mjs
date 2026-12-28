@@ -1,7 +1,7 @@
 import { checkConnectorButtons } from './connector-buttons.mjs'
 import { watchFixtureIsolation } from '../support/fixture-isolation.mjs'
 import { exerciseTouchAndV2 } from './touch-and-v2.mjs'
-import { checkNewWorkflowDraft, checkSavedWorkflowExit } from './draft-recovery.mjs'
+import { checkNewWorkflowDraft, checkNewWorkflowExit, checkSavedWorkflowExit } from './draft-recovery.mjs'
 import { checkWorkflowLoad, checkWorkflowSaveRetry } from './load-recovery.mjs'
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
@@ -485,6 +485,7 @@ try {
   }
   await checkWorkflowLoad(desktop)
   await checkWorkflowSaveRetry(desktop)
+  await checkNewWorkflowExit(desktop, open)
   await checkSavedWorkflowExit(desktop, open)
   await desktop.close()
 

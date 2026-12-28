@@ -42,7 +42,8 @@
     "after": [
       "Jika orang lain menyimpan alur kerja yang sama saat Anda menyunting, judulnya menampilkan <strong>Orang lain menyimpan alur kerja ini — kanvas Anda tetap disimpan</strong>. Pilih <strong>Simpan milik saya</strong> untuk menyimpan milik Anda, atau <strong>Ambil milik mereka</strong> untuk memuat milik mereka. Peringatan menampilkan kedua pilihan. Jika Anda mempertahankan perubahan Anda, perubahan tersebut akan menimpa versi yang lebih baru. Jika alur kerja yang disimpan gagal dimuat, coba lagi untuk melihat langkah-langkahnya. Jika Anda memuat versi orang lain, nama dan langkah alur kerja yang mereka simpan akan menggantikan perubahan Anda.",
       "Anda juga dapat meminta Asisten Pribadi Anda menyusun alur kerja lalu membukanya di sini.",
-      "Di web, jika Anda mengurungkan perubahan yang gagal disimpan lalu mengembalikannya, opsi Coba lagi akan muncul kembali."
+      "Di web, jika Anda mengurungkan perubahan yang gagal disimpan lalu mengembalikannya, opsi Coba lagi akan muncul kembali.",
+      "Di web, jika Anda kembali saat Nessie membuat alur kerja, editor tetap tertutup. Perubahan berikutnya tetap tersimpan dalam draf."
     ]
   },
   "kinds": {

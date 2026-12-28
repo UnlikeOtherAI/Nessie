@@ -42,7 +42,8 @@
     "after": [
       "Dacă altcineva salvează același flux de lucru cât timp îl editați, antetul spune <strong>Altcineva a salvat acest flux de lucru — pânza dvs. este păstrată</strong>. Alegeți <strong>Păstrează-l pe al meu</strong> ca să salvați a dvs., sau <strong>Ia-l pe al lor</strong> ca să îl încărcați pe al lor. Avertismentul afișează ambele opțiuni. Dacă îți păstrezi modificările, acestea vor suprascrie versiunea mai nouă. Dacă un flux de lucru salvat nu se încarcă, încearcă din nou pentru a vedea pașii acestuia. Când încărcați versiunea celeilalte persoane, numele și pașii fluxului de lucru salvați de aceasta înlocuiesc modificările dvs.",
       "Puteți cere și Asistentului Personal să schițeze un flux de lucru, apoi să-l deschideți aici.",
-      "Pe web, dacă anulați o modificare care nu s-a salvat și apoi o restabiliți, opțiunea de a încerca din nou reapare."
+      "Pe web, dacă anulați o modificare care nu s-a salvat și apoi o restabiliți, opțiunea de a încerca din nou reapare.",
+      "Pe web, dacă revii la pagina anterioară în timp ce Nessie creează fluxul de lucru, editorul rămâne închis. Modificările ulterioare se păstrează în ciornă."
     ]
   },
   "kinds": {

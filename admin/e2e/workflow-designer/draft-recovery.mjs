@@ -1,5 +1,48 @@
 import assert from 'node:assert/strict'
 
+/** A late Create cannot undo Back or discard the next draft. */
+export async function checkNewWorkflowExit(context, open) {
+  for (const edit of ['none', 'while-creating', 'after-back']) {
+    const { page, errors } = await open(context, 'empty&holdWrite', 0)
+    const title = page.getByRole('textbox', { name: 'Workflow name', exact: true })
+    const back = page.getByRole('button', { name: /Back/ })
+    const away = page.getByTestId('left-to')
+    const reopen = () => page.evaluate(() => window.__workflowDesignerRouter.navigate('/admin/automations/workflows/designer'))
+    const next = 'Next release review'
+    await page.locator('[data-workflow-palette="agents"]').click()
+    await page.getByRole('menuitem', { name: /Release Scout/ }).click()
+    await title.fill('Release review')
+    await page.getByRole('button', { name: 'Create workflow', exact: true }).click()
+    await page.waitForFunction(() => Boolean(window.__workflowDesignerFixture.releaseWrite))
+    if (edit === 'while-creating') await title.fill(next)
+    await back.click()
+    await away.waitFor()
+    if (edit === 'after-back') {
+      await reopen()
+      await page.locator('[data-workflow-node-card]').first().waitFor()
+      await title.fill(next)
+      await back.click()
+      await away.waitFor()
+    }
+    await page.evaluate(() => window.__workflowDesignerFixture.releaseWrite())
+    await page.waitForFunction(() => !window.__workflowDesignerFixture.releaseWrite)
+    assert.equal(await away.isVisible(), true, 'a late save must not reopen the editor')
+    assert.deepEqual(await page.evaluate(() => window.__workflowDesignerFixture.writes.map(
+      ({ method, path, body }) => [method, path, body.name],
+    )), [['POST', '/api/v1/workflows', 'Release review']])
+    await reopen()
+    if (edit === 'none') {
+      await page.getByText('No steps yet').waitFor()
+      assert.notEqual(await title.inputValue(), 'Release review')
+    } else {
+      await page.locator('[data-workflow-node-card]').first().waitFor()
+      assert.equal(await title.inputValue(), next, 'the new draft survives an earlier save')
+    }
+    assert.deepEqual(errors, [])
+    await page.close()
+  }
+}
+
 /** A rapid exit sends only the latest edit, including a change back to the old name during a write. */
 export async function checkSavedWorkflowExit(context, open) {
   for (const hold of [false, true]) {
