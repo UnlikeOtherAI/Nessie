@@ -21,24 +21,20 @@ import type { createMockHost, MockThread } from './dev-ticket-migration-host.js'
 import { checkIdleMoveEvidence, checkRetiredMove, checkSettledRetirement } from './dev-ticket-move-guards.js'
 import { checkRetiredSessions } from './dev-ticket-legacy-retirement.js'
 import { newTask, ticketWorkToolContext, type seedTicketWork } from './ticket-work-fixture.js'
-
 type Host = ReturnType<typeof createMockHost>
 type Seed = Awaited<ReturnType<typeof seedTicketWork>>
 type Context = ReturnType<typeof ticketWorkToolContext>
 
 export async function checkRecoveredPulls(base: Context, seed: Seed, a: Host, b: Host, connect: typeof devT3Connection,
-  routes: WorkspaceReader, environmentId: string, choiceId: string, machineIds: [string, string]) {
+  routes: WorkspaceReader, environmentId: string, choiceId: string, heartbeat: () => Promise<void>) {
   for (const scenario of ['pending', 'follow-up', 'retired'] as const) {
-    // These two simulated Computers have no daemon to renew their heartbeat between scenarios.
-    const now = new Date()
-    await base.prisma.executor.updateMany({ where: { id: { in: machineIds } },
-      data: { lastSeenAt: now, t3ConnectObservedAt: now } })
-    await exerciseMove(base, seed, a, b, connect, routes, environmentId, choiceId, scenario)
+    await heartbeat()
+    await exerciseMove(base, seed, a, b, connect, routes, environmentId, choiceId, scenario, heartbeat)
   }
 }
-
 async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect: typeof devT3Connection,
-  routes: WorkspaceReader, environmentId: string, choiceId: string, scenario: 'pending' | 'follow-up' | 'retired') {
+  routes: WorkspaceReader, environmentId: string, choiceId: string, scenario: 'pending' | 'follow-up' | 'retired',
+  heartbeat: () => Promise<void>) {
   const { prisma: db, executorCommandEncryptionSecret: key } = base
   const task = await newTask(db, seed)
   const { agentId, projectId, organizationId, triggerId } = seed
@@ -111,8 +107,10 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
       head: { repo, ref: writer.branch, sha: number !== 24 ? head : merged ? final : later },
       updated_at: updatedAt }
   }
-  const tool = (name: string, args: object, readRoutes = routes) =>
-    runDevThread(name, args, ctx, connect, readRoutes, async () => host)
+  const tool = async (name: string, args: object, readRoutes = routes) => {
+    await heartbeat()
+    return runDevThread(name, args, ctx, connect, readRoutes, async () => host)
+  }
   const claim = (settlementRef?: string) => tool('dev_thread_publish', replay('dev_thread_publish',
     { sessionId, head, pullRequestUrl: url(20), merged: true, ...(settlementRef ? { settlementRef } : {}) }))
   // An existing user-started assignment may record its own receipt. Another

@@ -121,7 +121,10 @@ export const admitRunJob = async (
     const [silent] = await deps.prisma.$queryRaw<{ id: string }[]>(Prisma.sql`
       SELECT id FROM runs WHERE id = ${payload.runId}::uuid AND status = 'running'
         AND executor_token IS NOT DISTINCT FROM ${existingRun.executorToken}::uuid AND ${runClaimableSql('runs')}`)
-    if (!silent) return null
+    if (!silent) {
+      if (existingRun.ticketWorkId) queueAttempt.onBusyTicket?.()
+      return null
+    }
   } else if (existingRun.status !== 'pending') return null
   await assertHumanRunScope(deps.prisma, payload.runId, payload.actorContext)
   if (!await runHasCurrentStartOccurrence(deps.prisma, payload.runId)) {

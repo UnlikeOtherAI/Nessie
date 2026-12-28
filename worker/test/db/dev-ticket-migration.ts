@@ -15,7 +15,7 @@ import { runDevMachines } from '../../src/run/dev-machine-tools.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { digest, type TicketWorkspace } from '../../src/run/dev-ticket-workspace.js'
 import { pullRequestMarker, readWriter } from '../../src/run/dev-ticket-writer.js'
-import { createMockHost, type MockThread } from './dev-ticket-migration-host.js'
+import { computerHeartbeat, createMockHost, type MockThread } from './dev-ticket-migration-host.js'
 import { checkPausedMove } from './dev-ticket-move-guards.js'
 import { checkRecoveredPulls } from './dev-ticket-recovered-pulls.js'
 import { checkArchivedImports } from './dev-ticket-imports.js'
@@ -79,6 +79,7 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
 
   const envA = await createGrantedEnv(prisma, seed, 't3-env-mac-a', 'macos')
   const envB = await createGrantedEnv(prisma, seed, 't3-env-linux-b', 'linux')
+  const heartbeat = await computerHeartbeat(prisma, [envA.machine.id, envB.machine.id])
   const repo = { repositoryId: '4201', repository: 'acme/app', host: 'github.com', provider: 'github' as const,
     publisher: 'ticket-bot', draft: true, base: 'main' }
   const routeOf = (env: typeof envA, isolation: 'stock' | 'dedicated_branch_only' = 'stock',
@@ -87,7 +88,7 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
     environmentId: env.env.id, machineId: env.machine.id, t3ProjectId: '', revision: 'rev-1',
     providers, installed: ['node'], isolation, repository: repo,
   })
-  const routes = async () => [routeOf(envA), routeOf(envB)]
+  const routes = async () => { await heartbeat(); return [routeOf(envA), routeOf(envB)] }
   let originBranchPushed = false
   const hostA = createMockHost({
     projectId: 'proj-a', remoteUrl: 'git@github.com:acme/app.git',
@@ -106,6 +107,7 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
     ],
   })
   const connect = async (_db: unknown, _resolver: unknown, _org: string, instanceId: string) => {
+    await heartbeat()
     if (instanceId === envA.instance.id) return { client: hostA.client, credentialDigest: 'cred-a' }
     if (instanceId === envB.instance.id) return { client: hostB.client, credentialDigest: 'cred-b' }
     throw new DevT3Error('unreachable')
@@ -493,5 +495,5 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   assert.ok((await readWriter(prisma, sessionId))?.releasedAt, 'unrelated offline Computer cannot hold a plain archive')
   hostA.setOffline(false)
   await checkRecoveredPulls(ctx, seed, hostA, hostB, connect, routes, envA.env.id, choiceId(envA.env.id, 'codex'),
-    [envA.machine.id, envB.machine.id])
+    heartbeat)
 }

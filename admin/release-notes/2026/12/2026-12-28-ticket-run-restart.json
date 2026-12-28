@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Resume ticket work after a worker restart",
+  "changes": [
+    "A replacement worker waits for the previous worker’s claim to expire. Nessie also checks for interrupted ticket runs that have a saved checkpoint and no remaining job, so the agent can continue from the last confirmed step."
+  ]
+}
