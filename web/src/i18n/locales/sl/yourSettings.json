@@ -57,7 +57,7 @@
     "notifications": {
       "title": "Izberite, katera obvestila dosežejo vas",
       "text": [
-        "Odprite <strong>Vaše nastavitve</strong> → <strong>Obvestila</strong>. Isti kontrolniki so v <strong>Profilu</strong>. Spremembe se shranijo sproti."
+        "Odprite <strong>Vaše nastavitve</strong> → <strong>Obvestila</strong>. Isti kontrolniki so v <strong>Profilu</strong>. Spremembe se shranijo sproti. Če v spletni različici med shranjevanjem spremembe preklopite z ene strani na drugo, se sprememba na novi strani prikaže takoj po shranjevanju."
       ],
       "items": [
         "Pod <strong>Push</strong> z <strong>Potisna obvestila vklopljena</strong> upravljate dostavo, pod <strong>Obvesti me o</strong> pa izberete vrste. Glejte <kinds>kaj pošlje posamezna vrsta</kinds>.",

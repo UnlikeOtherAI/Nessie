@@ -57,7 +57,7 @@
     "notifications": {
       "title": "Vælg, hvilke underretninger der når dig",
       "text": [
-        "Åbn <strong>Dine indstillinger</strong> → <strong>Underretninger</strong>. De samme kontroller findes under <strong>Profil</strong>. Ændringer gemmes, mens du foretager dem."
+        "Åbn <strong>Dine indstillinger</strong> → <strong>Underretninger</strong>. De samme kontroller findes under <strong>Profil</strong>. Ændringer gemmes, mens du foretager dem. Hvis du skifter mellem de to sider på nettet, mens en ændring gemmes, vises den på den nye side, så snart den er gemt."
       ],
       "items": [
         "Under <strong>Push</strong> bruger du <strong>Push aktiveret</strong> til at styre leveringen, og vælger typer under <strong>Underret mig om</strong>. Se <kinds>hvad hver type sender</kinds>.",

@@ -57,7 +57,12 @@ the T3 transport is simulated in the database tests.
   hours, set Start to 21:45, clear it and tab away. The time should return
   to 21:45 without another write. Clear End, turn quiet hours off and on,
   then change the time zone. Both the switch and zone changes must save
-  the complete schedule when enabled.
+  the complete schedule when enabled. In `checkNotificationRefresh`,
+  `page=notifications&loading=preference` holds a change from 19:00 to 19:45.
+  Open the Profile section before releasing it. Profile must show 19:45
+  after the response with one PATCH in total. Refuse a change to End,
+  then edit it again. Both writes must carry the new start and Berlin time
+  zone. This covers the web form shared by Profile and Notifications.
   Open `page=watch&conversation=managed&viewFailure=retry`
   at both widths. On the second session read a temporary failure keeps the
   last conversation but hides the connected label and input. With

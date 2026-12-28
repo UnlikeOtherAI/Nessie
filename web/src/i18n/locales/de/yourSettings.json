@@ -57,7 +57,7 @@
     "notifications": {
       "title": "Auswählen, welche Benachrichtigungen Sie erhalten",
       "text": [
-        "Öffnen Sie <strong>Ihre Einstellungen</strong> → <strong>Benachrichtigungen</strong>. Dieselben Steuerelemente finden Sie unter <strong>Profil</strong>. Änderungen werden sofort gespeichert."
+        "Öffnen Sie <strong>Ihre Einstellungen</strong> → <strong>Benachrichtigungen</strong>. Dieselben Steuerelemente finden Sie unter <strong>Profil</strong>. Änderungen werden sofort gespeichert. Wenn du im Web während des Speicherns zwischen den beiden Seiten wechselst, erscheint die Änderung nach dem Speichern auf der neuen Seite."
       ],
       "items": [
         "Unter <strong>Push</strong> steuern Sie mit <strong>Push aktiviert</strong> die Zustellung, und wählen Sie die Arten unter <strong>Benachrichtigungen zu</strong>. Siehe <kinds>was jede Art sendet</kinds>.",

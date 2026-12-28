@@ -57,7 +57,7 @@
     "notifications": {
       "title": "Válaszd ki, mely értesítések érjenek el",
       "text": [
-        "Nyisd meg a <strong>Saját beállítások</strong> → <strong>Értesítések</strong> menüt. Ugyanezek a vezérlők a <strong>Profil</strong> alatt is megtalálhatók. A módosítások azonnal mentésre kerülnek."
+        "Nyisd meg a <strong>Saját beállítások</strong> → <strong>Értesítések</strong> menüt. Ugyanezek a vezérlők a <strong>Profil</strong> alatt is megtalálhatók. A módosítások azonnal mentésre kerülnek. Ha a webes felületen mentés közben átlépsz az egyik oldalról a másikra, a módosítás a mentés után azonnal megjelenik az új oldalon."
       ],
       "items": [
         "A <strong>Push</strong> alatt a <strong>Push engedélyezve</strong> opcióval szabályozhatja a kézbesítést, a <strong>Értesítés kérése erről</strong> alatt pedig típusokat választhat. Lásd: <kinds>mit küld minden típus</kinds>.",

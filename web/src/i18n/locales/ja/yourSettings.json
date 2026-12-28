@@ -57,7 +57,7 @@
     "notifications": {
       "title": "届く通知を選ぶ",
       "text": [
-        "<strong>自分の設定</strong> → <strong>通知</strong>を開きます。同じ操作が<strong>プロフィール</strong>にもあります。変更は行うそばから保存されます。"
+        "<strong>自分の設定</strong> → <strong>通知</strong>を開きます。同じ操作が<strong>プロフィール</strong>にもあります。変更は行うそばから保存されます。ウェブ版では、変更の保存中にこれらのページを切り替えても、保存が完了すると移動先のページに変更が反映されます。"
       ],
       "items": [
         "<strong>プッシュ</strong>の下で、<strong>プッシュを有効にする</strong>を使って届け方を管理し、<strong>通知する内容</strong>の下で種類を選びます。<kinds>各種類が送る内容</kinds>を参照してください。",

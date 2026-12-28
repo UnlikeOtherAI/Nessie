@@ -57,7 +57,7 @@
     "notifications": {
       "title": "Scegli quali notifiche ti raggiungono",
       "text": [
-        "Apri <strong>Le tue impostazioni</strong> → <strong>Notifiche</strong>. Gli stessi controlli sono su <strong>Profilo</strong>. Le modifiche vengono salvate mentre le fai."
+        "Apri <strong>Le tue impostazioni</strong> → <strong>Notifiche</strong>. Gli stessi controlli sono su <strong>Profilo</strong>. Le modifiche vengono salvate mentre le fai. Sul web, se passi da una pagina all’altra durante il salvataggio di una modifica, la vedrai nella nuova pagina appena il salvataggio sarà completato."
       ],
       "items": [
         "Sotto <strong>Push</strong>, usa <strong>Notifiche push attive</strong> per controllare la consegna, e scegli i tipi sotto <strong>Avvisami per</strong>. Vedi <kinds>cosa invia ciascun tipo</kinds>.",

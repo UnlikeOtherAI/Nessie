@@ -57,7 +57,7 @@
     "notifications": {
       "title": "Choisir quelles notifications vous parviennent",
       "text": [
-        "Ouvrez <strong>Vos paramètres</strong> → <strong>Notifications</strong>. Les mêmes contrôles sont sur <strong>Profil</strong>. Les changements sont enregistrés au fur et à mesure."
+        "Ouvrez <strong>Vos paramètres</strong> → <strong>Notifications</strong>. Les mêmes contrôles sont sur <strong>Profil</strong>. Les changements sont enregistrés au fur et à mesure. Sur le web, si vous passez d’une page à l’autre pendant l’enregistrement d’une modification, celle-ci apparaît sur la nouvelle page dès qu’elle est enregistrée."
       ],
       "items": [
         "Sous <strong>Push</strong>, utilisez <strong>Notifications push activées</strong> pour contrôler l’envoi, et choisissez les types sous <strong>Me prévenir pour</strong>. Voir <kinds>ce qu’envoie chaque type</kinds>.",

@@ -57,7 +57,7 @@
     "notifications": {
       "title": "나에게 도달하는 알림 선택",
       "text": [
-        "<strong>내 설정</strong> → <strong>알림</strong>을 여세요. 같은 제어 기능은 <strong>프로필</strong>에도 있습니다. 변경 사항은 변경하는 즉시 저장됩니다."
+        "<strong>내 설정</strong> → <strong>알림</strong>을 여세요. 같은 제어 기능은 <strong>프로필</strong>에도 있습니다. 변경 사항은 변경하는 즉시 저장됩니다. 웹에서 변경 사항을 저장하는 도중에 두 페이지 사이를 이동해도 저장이 끝나면 새 페이지에 변경 사항이 표시됩니다."
       ],
       "items": [
         "<strong>푸시</strong> 아래에서 <strong>푸시 사용</strong>으로 전달을 관리하고, <strong>다음에 대해 알림</strong> 아래에서 종류를 고르세요. <kinds>각 종류가 보내는 내용</kinds>을 참고하세요.",

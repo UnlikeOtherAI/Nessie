@@ -57,7 +57,7 @@
     "notifications": {
       "title": "Izaberite koja obavještenja stižu do vas",
       "text": [
-        "Otvorite <strong>Vaše postavke</strong> → <strong>Obavještenja</strong>. Iste kontrole su i u odjeljku <strong>Profil</strong>. Promjene se čuvaju čim ih napravite."
+        "Otvorite <strong>Vaše postavke</strong> → <strong>Obavještenja</strong>. Iste kontrole su i u odjeljku <strong>Profil</strong>. Promjene se čuvaju čim ih napravite. Ako na webu pređete s jedne stranice na drugu dok se promjena sprema, vidjet ćete je na novoj stranici čim se spremi."
       ],
       "items": [
         "Pod <strong>Push</strong>, koristite <strong>Push omogućen</strong> da kontrolišete isporuku, a vrste izaberite pod <strong>Obavijesti me o</strong>. Pogledajte <kinds>šta svaka vrsta šalje</kinds>.",

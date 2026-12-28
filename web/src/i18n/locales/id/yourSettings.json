@@ -57,7 +57,7 @@
     "notifications": {
       "title": "Pilih pemberitahuan yang sampai kepada Anda",
       "text": [
-        "Buka <strong>Pengaturan Anda</strong> → <strong>Pemberitahuan</strong>. Kontrol yang sama ada di <strong>Profil</strong>. Perubahan disimpan saat Anda membuatnya."
+        "Buka <strong>Pengaturan Anda</strong> → <strong>Pemberitahuan</strong>. Kontrol yang sama ada di <strong>Profil</strong>. Perubahan disimpan saat Anda membuatnya. Di web, jika Anda berpindah di antara kedua halaman ini saat perubahan sedang disimpan, perubahan akan muncul di halaman baru begitu selesai disimpan."
       ],
       "items": [
         "Di bawah <strong>Push</strong>, gunakan <strong>Push diaktifkan</strong> untuk mengatur pengiriman, dan pilih jenisnya di bawah <strong>Beri tahu saya tentang</strong>. Lihat <kinds>apa yang dikirim setiap jenis</kinds>.",

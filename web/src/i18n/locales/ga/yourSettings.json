@@ -57,7 +57,7 @@
     "notifications": {
       "title": "Roghnaigh na fógraí a shroicheann tú",
       "text": [
-        "Oscail <strong>Your settings</strong> → <strong>Notifications</strong>. Tá na rialuithe céanna ar <strong>Profile</strong>. Sábháiltear athruithe agus tú á ndéanamh."
+        "Oscail <strong>Your settings</strong> → <strong>Notifications</strong>. Tá na rialuithe céanna ar <strong>Profile</strong>. Sábháiltear athruithe agus tú á ndéanamh. Ar an ngréasán, má aistríonn tú idir an dá leathanach seo agus athrú á shábháil, feicfidh tú ar an leathanach nua é a luaithe a bheidh sé sábháilte."
       ],
       "items": [
         "Faoi <strong>Push</strong>, úsáid <strong>Push ar siúl</strong> chun an seachadadh a rialú, agus roghnaigh cineálacha faoi <strong>Cuir in iúl dom faoi</strong>. Féach <kinds>cad a sheolann gach cineál</kinds>.",

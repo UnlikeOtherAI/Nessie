@@ -57,7 +57,7 @@
     "notifications": {
       "title": "Zgjidhni cilat njoftime t’ju arrijnë",
       "text": [
-        "Hapni <strong>Cilësimet tuaja</strong> → <strong>Njoftimet</strong>. Të njëjtat kontrolle janë te <strong>Profili</strong>. Ndryshimet ruhen ndërsa i bëni."
+        "Hapni <strong>Cilësimet tuaja</strong> → <strong>Njoftimet</strong>. Të njëjtat kontrolle janë te <strong>Profili</strong>. Ndryshimet ruhen ndërsa i bëni. Në versionin ueb, nëse kaloni nga njëra faqe te tjetra ndërsa ruhet një ndryshim, do ta shihni në faqen e re sapo të ruhet."
       ],
       "items": [
         "Te <strong>Push</strong>, përdorni <strong>Push i aktivizuar</strong> për të kontrolluar dorëzimin, dhe zgjidhni llojet te <strong>Më njofto për</strong>. Shihni <kinds>çfarë dërgon çdo lloj</kinds>.",

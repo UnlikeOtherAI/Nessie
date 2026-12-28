@@ -52,6 +52,36 @@ const checkSetting = async (page, output, width) => {
     [{ pushCodingSessions: false }, { pushCodingSessions: true }], 'each press saves its own key, at once')
 }
 
+export const checkNotificationRefresh = async (page, origin = ADMIN_URL) => {
+  await page.goto(`${origin}/e2e/dev/index.html?page=notifications&loading=preference`, { timeout: 90_000 })
+  const start = page.locator('#notification-quiet-start')
+  const end = page.locator('#notification-quiet-end')
+  const schedule = (end) => ({ pushQuietHours: { start: '19:45', end, timezone: 'Europe/Berlin' } })
+  const writes = () => page.evaluate(() => window.devFixture.attention.preferences)
+  await start.focus()
+  await start.fill('19:45')
+  await page.waitForFunction(() => window.devFixture.attention.preferences.length === 1)
+  assert.equal(await start.inputValue(), '19:45', 'the writing form shows the pending time')
+  await page.evaluate(() => window.devFixture.attention.showProfile())
+  await page.getByTestId('profile-notifications').waitFor()
+  assert.equal(await start.inputValue(), '19:00', 'Profile opens before the session receives the change')
+  await page.evaluate(() => window.releaseDevReads())
+  await page.waitForFunction(() => document.querySelector('#notification-quiet-start')?.value === '19:45')
+  assert.deepEqual(await writes(), [schedule('06:00')], 'Profile accepts the saved time without a second write')
+
+  await page.evaluate(() => { window.devFixture.attention.refuseNext = true })
+  await end.focus()
+  await end.fill('06:30')
+  const error = page.locator('#notification-preferences-form').getByRole('alert')
+  await error.waitFor()
+  assert.equal(await start.inputValue(), '19:45')
+  assert.equal(await end.inputValue(), '06:00', 'refusal restores the latest confirmed schedule')
+  await end.fill('06:15')
+  await error.waitFor({ state: 'hidden' })
+  assert.equal(await end.inputValue(), '06:15')
+  assert.deepEqual(await writes(), [schedule('06:00'), schedule('06:30'), schedule('06:15')])
+}
+
 export const checkQuietHours = async (page, origin = ADMIN_URL) => {
   await page.goto(`${origin}/e2e/dev/index.html?page=notifications`, { timeout: 90_000 })
   const toggle = page.getByRole('switch', { name: 'Toggle quiet hours', exact: true })
@@ -102,6 +132,7 @@ export const checkAttention = async (browser, output) => {
     try {
       await checkBell(page, output, width)
       await checkSetting(page, output, width)
+      await checkNotificationRefresh(page)
       await checkQuietHours(page)
       assert.deepEqual(errors, [])
     } finally {

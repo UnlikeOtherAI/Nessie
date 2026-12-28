@@ -57,7 +57,7 @@
     "notifications": {
       "title": "चुनें कि कौन-से नोटिफ़िकेशन आप तक पहुँचें",
       "text": [
-        "<strong>Your settings</strong> → <strong>Notifications</strong> खोलें। यही नियंत्रण <strong>Profile</strong> में भी हैं। बदलाव करते ही सहेजे जाते हैं।"
+        "<strong>Your settings</strong> → <strong>Notifications</strong> खोलें। यही नियंत्रण <strong>Profile</strong> में भी हैं। बदलाव करते ही सहेजे जाते हैं। वेब पर अगर आप बदलाव सेव होते समय एक पेज से दूसरे पेज पर जाते हैं, तो सेव होते ही बदलाव नए पेज पर दिखने लगता है।"
       ],
       "items": [
         "<strong>Push</strong> के तहत <strong>Push enabled</strong> से डिलीवरी नियंत्रित करें, और <strong>इनके बारे में सूचित करें</strong> के तहत प्रकार चुनें। देखें <kinds>हर प्रकार क्या भेजता है</kinds>।",

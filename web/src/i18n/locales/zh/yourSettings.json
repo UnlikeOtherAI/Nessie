@@ -57,7 +57,7 @@
     "notifications": {
       "title": "选择哪些通知可以到达你",
       "text": [
-        "打开 <strong>Your settings</strong> → <strong>Notifications</strong>。<strong>Profile</strong> 中也有相同控件。更改会在操作时保存。"
+        "打开 <strong>Your settings</strong> → <strong>Notifications</strong>。<strong>Profile</strong> 中也有相同控件。更改会在操作时保存。在网页版中，如果在保存更改时切换这两个页面，保存完成后，新页面就会显示更改。"
       ],
       "items": [
         "在<strong>推送</strong>下，使用<strong>已启用推送</strong>控制送达，并在<strong>通知我以下内容</strong>下选择类型。参见<kinds>每种类型会发送什么</kinds>。",

@@ -57,7 +57,7 @@
     "notifications": {
       "title": "Pasirinkite, kurie pranešimai jus pasiekia",
       "text": [
-        "Atidarykite <strong>Jūsų nustatymai</strong> → <strong>Pranešimai</strong>. Tie patys valdikliai yra ir skiltyje <strong>Profilis</strong>. Pakeitimai išsaugomi juos atliekant."
+        "Atidarykite <strong>Jūsų nustatymai</strong> → <strong>Pranešimai</strong>. Tie patys valdikliai yra ir skiltyje <strong>Profilis</strong>. Pakeitimai išsaugomi juos atliekant. Jei žiniatinklyje įrašant pakeitimą pereisite iš vieno puslapio į kitą, įrašytą pakeitimą iškart matysite naujame puslapyje."
       ],
       "items": [
         "Skiltyje <strong>Push</strong> naudokite <strong>Push įjungtas</strong>, kad valdytumėte pristatymą, ir skiltyje <strong>Pranešti man apie</strong> pasirinkite tipus. Žr. <kinds>ką siunčia kiekvienas tipas</kinds>.",
