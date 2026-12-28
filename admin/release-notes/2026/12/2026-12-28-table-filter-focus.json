@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep cell edits when opening a table filter",
+  "changes": [
+    "On the web, opening Filter moves focus into its controls and saves a valid cell edit. This also works when you activate Filter without a pointer."
+  ]
+}

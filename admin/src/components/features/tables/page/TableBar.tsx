@@ -163,7 +163,9 @@ export const TableBar = ({ detail, onExport, state }: TableBarProps) => {
           </div>
         </Sheet>
       ) : (
-        <Popover anchorRef={anchor}
+        // Assistive activation can leave focus in a cell. Enter the panel so the
+        // editor commits before a new filter or column choice can hide that cell.
+        <Popover anchorRef={anchor} focusOnOpen
           className="overflow-y-auto rounded-lg border border-[color:var(--sep)] bg-[color:var(--panel)] shadow-lg"
           label={open ? t(`bar.popover.${open}`) : t('bar.more')}
           onClose={() => state.setOpenPopover(null)} open={open !== null} placement="bottom-start">
