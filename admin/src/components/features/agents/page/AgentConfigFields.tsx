@@ -153,9 +153,9 @@ export function useAgentModelFields(form: AgentConfigForm) {
 
 /** The catalogue can fail even with a full set of levels and a collapsed exact picker. */
 export const AgentModelReadState = ({ form }: { form: AgentConfigForm }) => {
-  const { t } = useTranslation('agentSetup')
+  const { t: setupT } = useTranslation('agentSetup')
   return form.unreadModels ? (
-    <QueryState className="py-2" {...form.unreadModels} loadingLabel={t('capability.loading')}>
+    <QueryState className="py-2" {...form.unreadModels} loadingLabel={setupT('capability.loading')}>
       {() => null}
     </QueryState>
   ) : null
