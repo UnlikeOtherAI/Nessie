@@ -205,7 +205,7 @@
       "Pour le retirer, appuyez sur <strong>Retirer des favoris</strong>."
     ],
     "after": [
-      "Les favoris vous appartiennent, ainsi qu’à l’équipe dans laquelle vous vous trouvez. Vous pouvez retirer une étoile depuis l’en-tête de la conversation même si vous l’avez ajoutée depuis le menu."
+      "Les favoris vous appartiennent, ainsi qu’à l’équipe dans laquelle vous vous trouvez. Vous pouvez retirer une étoile depuis l’en-tête de la conversation même si vous l’avez ajoutée depuis le menu. Si la modification échoue sur iPhone ou iPad, fermez l’alerte et réessayez dans la même conversation."
     ]
   },
   "reminders": {

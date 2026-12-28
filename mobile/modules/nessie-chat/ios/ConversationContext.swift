@@ -62,6 +62,7 @@ struct ConversationExtras: Hashable {
   var callStarting = false
   var moving = false
   var renaming = false
+  var savingStar = false
 }
 
 /// The conversation a page shows, and what its viewer may do with it. Each rule is the web
@@ -165,7 +166,7 @@ extension ConversationContext {
     if let on = starred {
       items.append(ConversationBarItem(
         command: .favorite, title: L(on ? "Remove from Starred" : "Add to Starred"),
-        symbol: on ? "star.fill" : "star", priority: 90))
+        symbol: on ? "star.fill" : "star", priority: 90, disabled: extras.savingStar))
     }
     if canRename(extras) {
       items.append(ConversationBarItem(
@@ -250,7 +251,7 @@ extension ChatPageIdentity {
   func bar(me: ChatValue, favorites: [ChatValue], extras: ConversationExtras = ConversationExtras())
     -> ChatPageBarState
   {
-    let starred = starTarget.map { isStarred($0, me: me, favorites: favorites) }
+    let starred = starTarget?.isStarred(me: me, favorites: favorites)
     if let context = conversationContext {
       return ChatPageBarState(
         title: context.title(default: title, extras: extras),
@@ -260,7 +261,7 @@ extension ChatPageIdentity {
     if let on = starred {
       items.append(ConversationBarItem(
         command: .favorite, title: L(on ? "Remove from Starred" : "Add to Starred"),
-        symbol: on ? "star.fill" : "star", priority: 90))
+        symbol: on ? "star.fill" : "star", priority: 90, disabled: extras.savingStar))
     }
     if searchPath != nil {
       items.append(ConversationBarItem(
