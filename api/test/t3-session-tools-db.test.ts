@@ -59,7 +59,7 @@ async function setup(options: { t3ConnectHost?: string } = {}) {
 
 const nothing = () => { throw new Error('The computer was asked for something the call does not need.') }
 
-dbTest('a connected app lists every session without an id, then reads, steers, answers and stops one', async () => {
+dbTest('a connected app lists every session without an id, then reads, steers, answers and stops one', async t => {
   const f = await setup()
   const { computer, world, run } = f
   const at = (minute: number) => new Date(Date.UTC(2026, 11, 28, 9, minute)).toISOString()
@@ -134,6 +134,7 @@ dbTest('a connected app lists every session without an id, then reads, steers, a
     assert.equal(whole.cutFrom, undefined)
     const older = await computer.answering(run('read', 'nessie_t3_session_get', { ...ask, cursor: 'older-1' }), request => {
       assert.equal(request.operation.kind, 'history_page')
+      assert.ok(request.expiresAt - Date.now() <= 25_000)
       return { items: [{ item: { id: 'm0', type: 'user_message', text: 'Earlier' } }], nextCursor: null, hasMoreHistory: false }
     })
     assert.deepEqual(older, { threadId: 'thread-ask',
@@ -184,6 +185,20 @@ dbTest('a connected app lists every session without an id, then reads, steers, a
     f.as(world.holderContext)
     assert.deepEqual((await run('read', 'nessie_t3_session_list')).sessions, [])
     assert.equal((await run('read', 'nessie_t3_session_get', ask)).code, 'COMPUTER_NOT_FOUND')
+
+    f.as(world.adminContext)
+    t.mock.timers.enable({ apis: ['Date'], now: Date.now() })
+    try {
+      const delayed = await computer.answering(run('read', 'nessie_t3_session_get', ask), request => {
+        // Simulate delivery plus a slow read, past both former API deadlines.
+        assert.ok(request.expiresAt - Date.now() >= 45_000)
+        t.mock.timers.tick(34_000)
+        return snapshot(request)
+      })
+      assert.equal(delayed.title, 'Release notes', JSON.stringify(delayed))
+    } finally {
+      t.mock.timers.reset()
+    }
   } finally { await f.close() }
 })
 
