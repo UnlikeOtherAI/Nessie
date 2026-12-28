@@ -4,15 +4,17 @@ import type { ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 
-import { initializeLocalization } from '../../src/i18n/i18n'
+import { activateTeamContent } from '../../src/lib/team-content-context'
+import { clearWorkflowDraft } from '../../src/lib/workflow-designer/draft-storage'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { WorkflowTemplatePreviewCanvas } from '../../src/components/features/workflows/WorkflowTemplatePreviewCanvas'
 import { WorkflowDesignerPage } from '../../src/pages/WorkflowDesignerPage'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
-import { AuthSessionProvider, useAuthSession } from '../../src/providers/AuthSessionProvider'
+import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import { savedTemplate, TEMPLATE_IDS } from './fixture-data'
-import { client, installSession } from './fixture-server'
+import { client, me } from './fixture-server'
+import { loadEnglishCatalogues } from '../support/english-catalogues'
 import '../../src/styles.css'
 import { installCanvasBridge } from '../site-agent-canvases/bridge'
 
@@ -32,7 +34,14 @@ designer), and `preview` draws the same saved workflow the way a
 const params = new URLSearchParams(location.search)
 const scenario = params.get('scenario') ?? 'empty'
 
-installSession()
+const session = {
+  me, token: 'isolated-workflow-designer', sessionState: 'authenticated',
+  sessionMode: 'renewable', startupSettled: true, refreshAccessToken: async () => null,
+} as AuthSessionContextValue
+activateTeamContent({
+  apiOrigin: location.origin, organizationId: me.context.organizationId, teamId: me.context.teamId, userId: me.user.id,
+})
+if (scenario === 'empty' && !params.has('resume')) clearWorkflowDraft()
 installCanvasBridge()
 
 const framed = (body: ReactNode) => (
@@ -71,23 +80,17 @@ const router = createMemoryRouter([
 ], { initialEntries: [entry] })
 Object.assign(window, { __workflowDesignerRouter: router })
 
-/** The page mounts once the session is in, as it does in the app. */
-const SignedIn = ({ children }: { children: ReactNode }) =>
-  useAuthSession().sessionState === 'authenticated' ? <>{children}</> : null
-
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 
-await initializeLocalization()
+await loadEnglishCatalogues()
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
-    <AuthSessionProvider>
+    <AuthSessionContext.Provider value={session}>
       <ApiClientProvider client={client}>
-        <SignedIn>
-          <AgentIdentityProvider>
-            <RouterProvider router={router} />
-          </AgentIdentityProvider>
-        </SignedIn>
+        <AgentIdentityProvider>
+          <RouterProvider router={router} />
+        </AgentIdentityProvider>
       </ApiClientProvider>
-    </AuthSessionProvider>
+    </AuthSessionContext.Provider>
   </QueryClientProvider>,
 )

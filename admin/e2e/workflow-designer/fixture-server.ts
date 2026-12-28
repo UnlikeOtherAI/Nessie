@@ -35,7 +35,7 @@ const state = {
 }
 Object.assign(window, { __workflowDesignerFixture: state })
 
-const me = () => ({
+export const me = {
   auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' as const },
   context: { bootstrapMode: false, organizationId: ORG, projectId: PROJECT, teamId: TEAM },
   session: { issuedAt: new Date(Date.now() - 60_000).toISOString(), sessionId: 'workflow-designer-e2e' },
@@ -47,7 +47,7 @@ const me = () => ({
     roleIds: ['owner'],
     superAdmin: true,
   },
-})
+}
 
 const templateFromPath = (pathname: string): WorkflowTemplateRecord | undefined => {
   const match = /^\/api\/v1\/workflows\/([^/]+)(?:\/(.*))?$/.exec(pathname)
@@ -57,7 +57,7 @@ const templateFromPath = (pathname: string): WorkflowTemplateRecord | undefined 
 const get = async (path: string): Promise<unknown> => {
   const url = new URL(path, location.origin)
   switch (url.pathname) {
-    case '/api/auth/me': return me()
+    case '/api/auth/me': return me
     case '/api/v1/agents': return agents
     case '/api/v1/messaging/channels': return channels
     case '/api/v1/integrations/tools': return tools
@@ -244,23 +244,3 @@ export const client = {
   post: write('POST'),
   put: write('PUT'),
 } as unknown as ApiClient
-
-/** The session read, which the app fetches without the API client. */
-export const installSession = () => {
-  try {
-    if (!new URLSearchParams(location.search).has('resume')) window.localStorage.clear()
-    window.localStorage.setItem('nessie.admin.token', 'workflow-designer-e2e')
-  } catch {
-    // A fixture without storage still renders.
-  }
-  const passThrough = window.fetch.bind(window)
-  window.fetch = async (input, init) => {
-    const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
-    const path = new URL(url, window.location.origin).pathname
-    if (path === '/api/auth/me') return Response.json({ data: me() })
-    if (path === '/api/v1/messaging/events/stream') {
-      return new Response(new ReadableStream<Uint8Array>(), { headers: { 'content-type': 'text/event-stream' } })
-    }
-    return passThrough(input, init)
-  }
-}

@@ -1,4 +1,5 @@
 import { checkConnectorButtons } from './connector-buttons.mjs'
+import { watchFixtureIsolation } from '../support/fixture-isolation.mjs'
 import { exerciseTouchAndV2 } from './touch-and-v2.mjs'
 import { checkNewWorkflowDraft, checkSavedWorkflowExit } from './draft-recovery.mjs'
 import { checkWorkflowLoad, checkWorkflowSaveRetry } from './load-recovery.mjs'
@@ -108,6 +109,7 @@ try {
   desktop.setDefaultNavigationTimeout(300_000)
   const open = async (context, scenario, expectedNodes) => {
     const page = await context.newPage()
+    const checkIsolation = await watchFixtureIsolation(page, 'workflow-designer')
     const errors = []
     page.on('pageerror', (error) => errors.push(String(error)))
     await page.goto(`${ADMIN_URL}/e2e/workflow-designer/index.html?scenario=${scenario}`)
@@ -123,6 +125,7 @@ try {
         return world && world.style.transform !== 'translate(0px, 0px) scale(1)'
       })
     }
+    await checkIsolation()
     return { errors, page }
   }
 

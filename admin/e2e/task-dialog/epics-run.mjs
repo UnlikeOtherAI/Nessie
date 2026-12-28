@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
-import { watchTicketFixture } from './fixture-isolation.mjs'
+import { watchFixtureIsolation } from '../support/fixture-isolation.mjs'
 
 /**
  * Epics in the ticket-dialog suite (docs/standards/ticket-types-and-epics.md
@@ -29,7 +29,7 @@ const FREE = 'e2000000-0000-4000-8000-000000000001'
 
 const open = async (context, scenario) => {
   const page = await context.newPage()
-  const checkIsolation = await watchTicketFixture(page)
+  const checkIsolation = await watchFixtureIsolation(page, 'task-dialog')
   await page.goto(`${ADMIN_URL}/e2e/task-dialog/epics.html?scenario=${scenario}`)
   await page.locator('[data-ready="true"]').waitFor()
   await checkIsolation()

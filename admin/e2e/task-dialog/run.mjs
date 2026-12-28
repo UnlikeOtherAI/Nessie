@@ -17,7 +17,7 @@ import { runCreateImageProof } from './create-images.mjs'
 import { runTitleValidationProofs } from './title-validation.mjs'
 import { assertWorkThread } from './work-thread.mjs'
 import { checkTicketLifecycle } from './ticket-lifecycle.mjs'
-import { watchTicketFixture } from './fixture-isolation.mjs'
+import { watchFixtureIsolation } from '../support/fixture-isolation.mjs'
 import {
   checkDestinationRetry, checkDraftDestination, checkSiblingDestination, destinationKey,
 } from './ticket-destination.mjs'
@@ -146,7 +146,7 @@ const routeBytes = async (context) => {
 
 const open = async (context, query) => {
   const page = await context.newPage()
-  const checkIsolation = captureBaseline ? null : await watchTicketFixture(page)
+  const checkIsolation = captureBaseline ? null : await watchFixtureIsolation(page, 'task-dialog')
   // Vite compiles the fixture's imports on the first visit to a cold worker.
   // The readiness marker appears only after the fixture mounts.
   const timeout = 120_000
