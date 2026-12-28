@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { join } from 'node:path'
 
 export const checkRecipientSearch = async (browser, fixtureUrl, screenshots) => {
+  await checkBackgroundRecipientSearch(browser, fixtureUrl)
   for (const [width, source] of [[1280, 'people'], [390, 'agents']]) {
     const page = await browser.newPage({ locale: 'en-GB', viewport: { width, height: 844 } })
     const errors = []
@@ -84,5 +85,50 @@ export const checkRecipientSearch = async (browser, fixtureUrl, screenshots) => 
     } finally {
       await page.close()
     }
+  }
+}
+
+// Reproduce background WebKit activation with Chromium's document focus
+// emulation off. A control can receive a semantic press without :focus.
+async function checkBackgroundRecipientSearch(browser, fixtureUrl) {
+  const context = await browser.newContext({ locale: 'en-GB', viewport: { width: 1280, height: 844 } })
+  try {
+    const page = await context.newPage()
+    await page.goto(fixtureUrl, { timeout: 120_000, waitUntil: 'domcontentloaded' })
+    const field = page.getByRole('textbox', { name: 'To', exact: true })
+    const editor = page.locator('form.admin-compose [contenteditable="true"]').last()
+    const suggestion = page.getByRole('button', { name: /Taylor Example/ })
+    const status = page.getByRole('status').filter({ hasText: 'No matches' })
+    await field.waitFor({ timeout: 120_000 })
+    await editor.focus()
+    await suggestion.waitFor({ state: 'detached' })
+    const front = await context.newPage()
+    for (const tab of [page, front]) {
+      const session = await context.newCDPSession(tab)
+      await session.send('Emulation.setFocusEmulationEnabled', { enabled: false })
+    }
+    await front.bringToFront()
+    assert.equal(await page.evaluate(() => document.hasFocus()), false)
+    await field.dispatchEvent('click')
+    await suggestion.waitFor()
+    await field.fill('Tay')
+    await suggestion.waitFor()
+    assert.equal(await page.getByRole('button', { name: /Alex Example/ }).count(), 0)
+    assert.equal(await field.evaluate(node => node.matches(':focus')), false)
+    await field.fill('zzqaunlisted324')
+    await status.waitFor()
+    assert.equal(await suggestion.count(), 0)
+    await editor.dispatchEvent('click')
+    await status.waitFor({ state: 'detached' })
+    await field.dispatchEvent('click')
+    await status.waitFor()
+    await editor.fill('Background draft')
+    await status.waitFor({ state: 'detached' })
+    assert.equal(await field.inputValue(), 'zzqaunlisted324')
+    const state = await page.evaluate(() => window.__composerRecoveryFixture.readState())
+    assert.deepEqual(state.channelCreates, [])
+    assert.deepEqual(state.messageRequests, [])
+  } finally {
+    await context.close()
   }
 }

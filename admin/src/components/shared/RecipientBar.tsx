@@ -1,6 +1,7 @@
 import { ChannelPanelHost } from '../primitives/ChannelPanelHost'
 import {
   useCallback,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -99,6 +100,7 @@ export const RecipientBar = ({
   }
   const ownRef = useRef<HTMLInputElement>(null)
   const inputRef = callerRef ?? ownRef
+  const barRef = useRef<HTMLDivElement>(null)
   const suggestionsRef = useRef<HTMLDivElement>(null)
   const [query, setQuery] = useState('')
   const [focused, setFocused] = useState(false)
@@ -146,6 +148,23 @@ export const RecipientBar = ({
   const showOptions = canSearch && options.length > 0
   const showNoMatches = canSearch && searchReady && query.trim() !== '' && options.length === 0
 
+  // A background web view can deliver an activation or edit without firing
+  // focus events. The next control still owns that click or keystroke.
+  useEffect(() => {
+    const bar = barRef.current
+    if (!canSearch || !bar) return
+    const doc = bar.ownerDocument
+    const leave = (event: Event) => {
+      if (!event.composedPath().includes(bar)) setFocused(false)
+    }
+    doc.addEventListener('click', leave, true)
+    doc.addEventListener('input', leave, true)
+    return () => {
+      doc.removeEventListener('click', leave, true)
+      doc.removeEventListener('input', leave, true)
+    }
+  }, [canSearch])
+
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (!canSearch) return
     // The last chip can still be removed when every option is selected.
@@ -176,6 +195,7 @@ export const RecipientBar = ({
 
   return (
     <div
+      ref={barRef}
       className={single ? 'relative' : 'relative rounded-lg border border-[color:var(--sep)] bg-[color:var(--panel)] p-3'}
       onBlur={(event) => {
         // Tabbing into a suggestion keeps it available until the reader picks or leaves it.
@@ -195,7 +215,7 @@ export const RecipientBar = ({
           onClick={() => {
             if (disabled) return
             inputRef.current?.focus()
-            if (inputRef.current?.matches(':focus')) setFocused(true)
+            setFocused(true)
           }}
           role="presentation"
         >
@@ -238,7 +258,7 @@ export const RecipientBar = ({
             onChange={(event) => {
               setQuery(event.target.value)
               setHighlightedIndex(0)
-              setFocused(event.currentTarget.matches(':focus'))
+              setFocused(true)
             }}
             onFocus={() => setFocused(true)}
             onKeyDown={onKeyDown}
