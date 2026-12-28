@@ -64,7 +64,7 @@
     "title": "Uzrakstiet rēķina melnrakstu",
     "steps": [
       "Atveriet <strong>Finanses</strong> › <strong>Rēķini</strong> un izvēlieties <strong>Jauns rēķins</strong>. Tā pati poga ir Finanses pārskatā. Izdevēja noklusējumi var aizpildīt valūtu, izrakstīšanas datumu, apmaksas termiņu un maksājuma nosacījumus.",
-      "Sadaļā <strong>Puses</strong> izvēlieties <strong>Izvēlēties, kam izrakstīt</strong>. Pievienojiet maksātāju, ja maksā kāds cits, un piegādes kontaktpersonu, ja PDF sūtīsiet e-pastā. Piegādes kontaktpersonai nepieciešama e-pasta adrese.",
+      "Sadaļā <strong>Puses</strong> izvēlieties <strong>Izvēlēties, kam izrakstīt</strong>. Pievienojiet maksātāju, ja maksā kāds cits, un piegādes kontaktpersonu, ja PDF sūtīsiet e-pastā. Piegādes kontaktpersonai nepieciešama e-pasta adrese. Ja rezultātu lapai beidzies derīguma termiņš, izvēlieties <strong>Mēģināt vēlreiz</strong>, lai atgrieztos pirmajā lapā. Ja klients nav pieejams, tajā pašā logā izvēlieties citu.",
       "Dokumentā redzamajam nosaukumam ievadiet to vai izvēlieties <strong>Kopēt pašreizējo nosaukumu uz šo melnrakstu</strong>.",
       "Sadaļā <strong>Dokuments</strong> pārbaudiet valūtu, paredzētos izrakstīšanas un apmaksas datumus, maksājuma nosacījumus un izdevēja datus.",
       "Sadaļā <strong>Rindas</strong> izvēlieties <strong>Pievienot rindu</strong>. Katrai rindai ievadiet aprakstu, daudzumu, vienības cenu, atlaidi (0, ja tādas nav) un nodokļu aprēķinu: <strong>Nav nodokļu aprēķina</strong>, <strong>Nodoklis pieskaitīts neto summai</strong> vai <strong>Nodoklis iekļauts cenā</strong>.",

@@ -64,7 +64,7 @@
     "title": "Kirjuta arve mustand",
     "steps": [
       "Ava <strong>Finance</strong> › <strong>Arved</strong> ja vali <strong>Uus arve</strong>. Sama nupp on Finance'i ülevaates. Väljastaja vaikeväärtused võivad täita valuuta, väljastamiskuupäeva, tähtpäeva ja makse tingimused.",
-      "Jaotises <strong>Osapooled</strong> vali <strong>Vali arve adressaat</strong>. Lisa maksja, kui keegi teine maksab, ja tarnekontakt, kui saadad PDF-i e-postiga. Tarnekontaktil peab olema e-posti aadress.",
+      "Jaotises <strong>Osapooled</strong> vali <strong>Vali arve adressaat</strong>. Lisa maksja, kui keegi teine maksab, ja tarnekontakt, kui saadad PDF-i e-postiga. Tarnekontaktil peab olema e-posti aadress. Kui tulemuste leht aegub, vali <strong>Proovi uuesti</strong>, et naasta esimesele lehele. Kui klient pole saadaval, vali samas aknas teine.",
       "Dokumendil kuvatava nime jaoks sisesta see või vali <strong>Kopeeri praegune nimi sellesse mustandisse</strong>.",
       "Jaotises <strong>Dokument</strong> kontrolli valuutat, kavandatud väljastamis- ja tähtpäevi, makse tingimusi ja väljastaja andmeid.",
       "Jaotises <strong>Lines</strong> vali <strong>Lisa rida</strong>. Anna igale reale kirjeldus, kogus, ühikhind, allahindlus (0, kui seda pole) ja maksuarvutus: <strong>Maksu ei arvutata</strong>, <strong>Maks lisatakse netosummale</strong> või <strong>Maks sisaldub hinnas</strong>.",

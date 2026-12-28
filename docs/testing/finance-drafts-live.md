@@ -36,6 +36,13 @@ implies CRM creation, issuance, delivery, payment or financial meaning.
 
 ## Shared read and editor interfaces
 
+The client list, document filters and draft party picker share the same directory.
+In the web draft journey, expire the next results page. Retry must reload page one
+without the expired cursor and keep the search if the source is unchanged. Refuse
+the next selected record as unavailable. Choose client must reopen the picker in
+place, without changing the filter, navigating away or saving a draft. A changed
+directory requires a fresh selection before any reference can be applied.
+
 facades/finance-page-read.ts exports useFinancePageAdmission and
 useFinancePageRead<T>. The client facade preserves useFinanceClientAdmission as
 an alias and preserves all existing public client hook signatures. The extracted

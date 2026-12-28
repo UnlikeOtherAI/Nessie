@@ -9,6 +9,7 @@ import { Icon } from '../../../primitives/icons'
 export type CrmRecordPickerControlProps = {
   disabled?: boolean
   objectId: string
+  objectRequired?: boolean
   objects: { id: string; label: string }[]
   onObjectChange: (id: string) => void
   search: string
@@ -24,13 +25,13 @@ export type CrmRecordPickerControlProps = {
 }
 
 /** The one selector control; adapters own source reads, scope, pagination and exact selection. */
-export const CrmRecordPickerControl = ({ disabled, objectId, objects, onObjectChange,
+export const CrmRecordPickerControl = ({ disabled, objectId, objectRequired, objects, onObjectChange,
   search, onSearchChange, rows, status, pagination, objectLabel, searchLabel, empty, navigable, layout
 }: CrmRecordPickerControlProps) => {
   const { t } = useTranslation('commsCrm')
   const objectControl = <Select aria-label={objectLabel ?? t('profiles.object')} disabled={disabled}
     onChange={event => onObjectChange(event.target.value)} value={objectId}>
-    <option value="">{t('profiles.chooseObject')}</option>
+    {!objectRequired && <option value="">{t('profiles.chooseObject')}</option>}
     {objects.map(object => <option key={object.id} value={object.id}>{object.label}</option>)}
   </Select>
   const searchControl = <Input aria-label={searchLabel ?? t('profiles.searchRecords')} disabled={disabled} type="search" value={search}

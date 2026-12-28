@@ -64,7 +64,7 @@
     "title": "Einen Rechnungsentwurf schreiben",
     "steps": [
       "Öffnen Sie <strong>Finanzen</strong> › <strong>Rechnungen</strong> und wählen Sie <strong>Neue Rechnung</strong>. Dieselbe Schaltfläche ist auf der Finanzübersicht. Die Voreinstellungen des Ausstellers können Währung, Ausstellungsdatum, Fälligkeitsdatum und Zahlungsbedingungen vorausfüllen.",
-      "Wählen Sie unter <strong>Parteien</strong> <strong>Rechnungsempfänger auswählen</strong>. Fügen Sie einen Zahler hinzu, wenn jemand anders bezahlt, und einen Zustellkontakt, wenn Sie das PDF per E-Mail senden. Der Zustellkontakt braucht eine E-Mail-Adresse.",
+      "Wählen Sie unter <strong>Parteien</strong> <strong>Rechnungsempfänger auswählen</strong>. Fügen Sie einen Zahler hinzu, wenn jemand anders bezahlt, und einen Zustellkontakt, wenn Sie das PDF per E-Mail senden. Der Zustellkontakt braucht eine E-Mail-Adresse. Ist die Ergebnisseite abgelaufen, wählen Sie <strong>Erneut versuchen</strong>, um zur ersten Seite zurückzukehren. Ist ein Kunde nicht verfügbar, wählen Sie im selben Fenster einen anderen aus.",
       "Für den Namen auf dem Beleg geben Sie ihn ein oder wählen <strong>Aktuellen Namen in diesen Entwurf kopieren</strong>.",
       "Prüfen Sie unter <strong>Dokument</strong> die Währung, die vorgesehenen Ausstellungs- und Fälligkeitsdaten, die Zahlungsbedingungen und die Angaben zum Aussteller.",
       "Wählen Sie unter <strong>Linien</strong> <strong>Position hinzufügen</strong>. Geben Sie jeder Position eine Beschreibung, Menge, Einzelpreis, Rabatt (0, wenn es keinen gibt) und Steuerberechnung: <strong>Keine Steuerberechnung</strong>, <strong>Steuer zusätzlich zum Nettobetrag</strong> oder <strong>Steuer im Preis enthalten</strong>.",

@@ -64,7 +64,7 @@
     "title": "Escreva um rascunho de fatura",
     "steps": [
       "Abra <strong>Finanças</strong> › <strong>Faturas</strong> e escolha <strong>Nova fatura</strong>. O mesmo botão está na visão geral das Finanças. As predefinições do emissor podem preencher a moeda, a data de emissão, a data de vencimento e os prazos de pagamento.",
-      "Em <strong>Partes</strong>, escolha <strong>Escolher quem fatura</strong>. Adicione um pagador se outra pessoa pagar, e um contacto de entrega se for enviar o PDF por email. O contacto de entrega precisa de um endereço de email.",
+      "Em <strong>Partes</strong>, escolha <strong>Escolher quem fatura</strong>. Adicione um pagador se outra pessoa pagar, e um contacto de entrega se for enviar o PDF por email. O contacto de entrega precisa de um endereço de email. Se a página de resultados expirar, escolha <strong>Tentar novamente</strong> para voltar à primeira página. Se um cliente estiver indisponível, escolha outro na mesma janela.",
       "Para o nome no documento, escreva-o ou escolha <strong>Copiar o nome atual para este rascunho</strong>.",
       "Em <strong>Documento</strong>, verifique a moeda, as datas previstas de emissão e de vencimento, os prazos de pagamento e os dados do emissor.",
       "Em <strong>Linhas</strong>, escolha <strong>Adicionar linha</strong>. Dê a cada linha uma descrição, quantidade, preço unitário, desconto (0 se não houver) e cálculo do imposto: <strong>Sem cálculo de imposto</strong>, <strong>Imposto acrescentado ao líquido</strong> ou <strong>Imposto incluído no preço</strong>.",

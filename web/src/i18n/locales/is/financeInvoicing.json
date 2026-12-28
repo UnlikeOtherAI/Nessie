@@ -64,7 +64,7 @@
     "title": "Skrifaðu drög að reikningi",
     "steps": [
       "Opnaðu <strong>Fjármál</strong> › <strong>Reikningar</strong> og veldu <strong>Nýr reikningur</strong>. Sami hnappur er á Fjármálayfirlitinu. Sjálfgefnar stillingar útgefanda geta fyllt út gjaldmiðil, útgáfudagsetningu, gjalddaga og greiðsluskilmála.",
-      "Undir <strong>Aðilar</strong> velurðu <strong>Velja hver skal rukka</strong>. Bættu við greiðanda ef einhver annar borgar, og tengilið fyrir afhendingu ef þú ætlar að senda PDF-skjalið í tölvupósti. Tengiliðurinn fyrir afhendingu þarf netfang.",
+      "Undir <strong>Aðilar</strong> velurðu <strong>Velja hver skal rukka</strong>. Bættu við greiðanda ef einhver annar borgar, og tengilið fyrir afhendingu ef þú ætlar að senda PDF-skjalið í tölvupósti. Tengiliðurinn fyrir afhendingu þarf netfang. Ef niðurstöðusíðan er útrunnin skaltu velja <strong>Reyna aftur</strong> til að fara aftur á fyrstu síðuna. Ef viðskiptavinur er ekki tiltækur skaltu velja annan í sama glugga.",
       "Fyrir nafnið á skjalinu skaltu slá það inn eða velja <strong>Afrita núverandi nafn í þessi drög</strong>.",
       "Undir <strong>Skjal</strong> athugarðu gjaldmiðilinn, fyrirhugaða útgáfu- og gjalddaga, greiðsluskilmála og upplýsingar um útgefanda.",
       "Undir <strong>Lines</strong> velurðu <strong>Bæta við línu</strong>. Gefðu hverri línu lýsingu, magn, einingarverð, afslátt (0 ef enginn er) og skattútreikning: <strong>Enginn skattútreikningur</strong>, <strong>Skattur bætt við nettóverð</strong> eða <strong>Skattur innifalinn í verði</strong>.",

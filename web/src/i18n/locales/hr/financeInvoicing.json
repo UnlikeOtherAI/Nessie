@@ -64,7 +64,7 @@
     "title": "Napišite nacrt fakture",
     "steps": [
       "Otvorite <strong>Financije</strong> › <strong>Fakture</strong> i odaberite <strong>Nova faktura</strong>. Isti gumb nalazi se na pregledu Financija. Zadane vrijednosti izdavatelja mogu popuniti valutu, datum izdavanja, datum dospijeća i uvjete plaćanja.",
-      "U <strong>Stranke</strong> odaberite <strong>Odaberi tko se fakturira</strong>. Dodajte platitelja ako netko drugi plaća i kontakt za dostavu ako ćete PDF poslati e-poštom. Kontakt za dostavu mora imati adresu e-pošte.",
+      "U <strong>Stranke</strong> odaberite <strong>Odaberi tko se fakturira</strong>. Dodajte platitelja ako netko drugi plaća i kontakt za dostavu ako ćete PDF poslati e-poštom. Kontakt za dostavu mora imati adresu e-pošte. Ako stranica rezultata istekne, odaberite <strong>Pokušaj ponovno</strong> za povratak na prvu stranicu. Ako klijent nije dostupan, odaberite drugog u istom prozoru.",
       "Za naziv na dokumentu upišite ga ili odaberite <strong>Kopiraj trenutni naziv u ovaj nacrt</strong>.",
       "U <strong>Dokument</strong> provjerite valutu, predviđene datume izdavanja i dospijeća, uvjete plaćanja i podatke izdavatelja.",
       "U <strong>Lines</strong> odaberite <strong>Dodaj redak</strong>. Svakom retku upišite opis, količinu, jediničnu cijenu, popust (0 ako ga nema) i izračun poreza: <strong>Bez izračuna poreza</strong>, <strong>Porez dodan na neto</strong> ili <strong>Porez uključen u cijenu</strong>.",

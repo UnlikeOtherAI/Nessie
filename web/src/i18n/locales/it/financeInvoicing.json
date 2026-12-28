@@ -64,7 +64,7 @@
     "title": "Scrivi una bozza di fattura",
     "steps": [
       "Apri <strong>Finanze</strong> › <strong>Fatture</strong> e scegli <strong>Nuova fattura</strong>. Lo stesso pulsante è nella panoramica di Finance. I valori predefiniti dell’emittente possono compilare valuta, data di emissione, data di scadenza e termini di pagamento.",
-      "In <strong>Parti</strong>, scegli <strong>Scegli a chi fatturare</strong>. Aggiungi un pagante se qualcun altro paga, e un contatto per la consegna se invierai il PDF via email. Il contatto per la consegna deve avere un indirizzo email.",
+      "In <strong>Parti</strong>, scegli <strong>Scegli a chi fatturare</strong>. Aggiungi un pagante se qualcun altro paga, e un contatto per la consegna se invierai il PDF via email. Il contatto per la consegna deve avere un indirizzo email. Se la pagina dei risultati è scaduta, scegli <strong>Riprova</strong> per tornare alla prima pagina. Se un cliente non è disponibile, scegline un altro nella stessa finestra.",
       "Per il nome sul documento, inseriscilo oppure scegli <strong>Copia il nome attuale in questa bozza</strong>.",
       "In <strong>Documento</strong>, controlla la valuta, le date di emissione e di scadenza previste, i termini di pagamento e i dati dell’emittente.",
       "In <strong>Linee</strong>, scegli <strong>Aggiungi riga</strong>. Dai a ogni riga una descrizione, una quantità, un prezzo unitario, uno sconto (0 se non c’è) e il calcolo dell’imposta: <strong>Nessun calcolo dell’imposta</strong>, <strong>Imposta aggiunta al netto</strong> oppure <strong>Imposta inclusa nel prezzo</strong>.",

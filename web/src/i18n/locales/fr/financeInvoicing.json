@@ -64,7 +64,7 @@
     "title": "Rédiger un brouillon de facture",
     "steps": [
       "Ouvrez <strong>Finances</strong> › <strong>Factures</strong> et choisissez <strong>Nouvelle facture</strong>. Le même bouton se trouve dans la vue d’ensemble de Finances. Les valeurs par défaut de l’émetteur peuvent remplir la devise, la date d’émission, la date d’échéance et les conditions de paiement.",
-      "Sous <strong>Parties</strong>, choisissez <strong>Choisir qui facturer</strong>. Ajoutez un payeur si quelqu’un d’autre paie, et un contact de livraison si vous enverrez le PDF par e-mail. Le contact de livraison doit avoir une adresse e-mail.",
+      "Sous <strong>Parties</strong>, choisissez <strong>Choisir qui facturer</strong>. Ajoutez un payeur si quelqu’un d’autre paie, et un contact de livraison si vous enverrez le PDF par e-mail. Le contact de livraison doit avoir une adresse e-mail. Si la page de résultats a expiré, choisissez <strong>Réessayer</strong> pour revenir à la première page. Si un client est indisponible, choisissez-en un autre dans la même fenêtre.",
       "Pour le nom figurant sur le document, saisissez-le ou choisissez <strong>Copier le nom actuel dans ce brouillon</strong>.",
       "Dans <strong>Document</strong>, vérifiez la devise, les dates d’émission et d’échéance prévues, les conditions de paiement et les données de l’émetteur.",
       "Dans <strong>Lignes</strong>, choisissez <strong>Ajouter une ligne</strong>. Donnez à chaque ligne une description, une quantité, un prix unitaire, une remise (0 s’il n’y en a pas) et un calcul de taxe : <strong>Sans calcul de taxe</strong>, <strong>Taxe ajoutée au montant net</strong> ou <strong>Taxe incluse dans le prix</strong>.",

@@ -64,7 +64,7 @@
     "title": "Scrieți o ciornă de factură",
     "steps": [
       "Deschideți <strong>Finanțe</strong> › <strong>Facturi</strong> și alegeți <strong>Factură nouă</strong>. Același buton se află pe prezentarea generală Finance. Valorile implicite ale emitentului pot completa moneda, data emiterii, data scadenței și termenii de plată.",
-      "La <strong>Părți</strong>, alegeți <strong>Alegeți cui se facturează</strong>. Adăugați un plătitor dacă altcineva plătește și un contact pentru livrare dacă veți trimite PDF-ul pe e-mail. Contactul pentru livrare are nevoie de o adresă de e-mail.",
+      "La <strong>Părți</strong>, alegeți <strong>Alegeți cui se facturează</strong>. Adăugați un plătitor dacă altcineva plătește și un contact pentru livrare dacă veți trimite PDF-ul pe e-mail. Contactul pentru livrare are nevoie de o adresă de e-mail. Dacă pagina de rezultate a expirat, alegeți <strong>Reîncercați</strong> pentru a reveni la prima pagină. Dacă un client nu este disponibil, alegeți altul în aceeași fereastră.",
       "Pentru numele de pe document, introduceți-l sau alegeți <strong>Copiați numele actual în această ciornă</strong>.",
       "La <strong>Document</strong>, verificați moneda, datele intenționate de emitere și de scadență, termenii de plată și datele emitentului.",
       "La <strong>Lines</strong>, alegeți <strong>Adăugați linie</strong>. Dați fiecărei linii o descriere, cantitatea, prețul unitar, reducerea (0 dacă nu există) și calculul taxei: <strong>Fără calcul de taxă</strong>, <strong>Taxa adăugată la net</strong> sau <strong>Taxa inclusă în preț</strong>.",

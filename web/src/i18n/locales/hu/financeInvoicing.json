@@ -64,7 +64,7 @@
     "title": "Számla-piszkozat írása",
     "steps": [
       "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Számlák</strong> részt, és válassza az <strong>Új számla</strong> lehetőséget. Ugyanez a gomb a Pénzügyek áttekintésén is megvan. A kibocsátó alapértékei kitölthetik a pénznemet, a kibocsátás dátumát, a fizetési határidőt és a fizetési feltételeket.",
-      "A <strong>Felek</strong> alatt válassza a <strong>Számlázandó személy kiválasztása</strong> lehetőséget. Ha valaki más fizet, adjon hozzá fizetőt, és ha a PDF-et e-mailben küldi, kézbesítési kapcsolattartót. A kézbesítési kapcsolattartónak e-mail-cím kell.",
+      "A <strong>Felek</strong> alatt válassza a <strong>Számlázandó személy kiválasztása</strong> lehetőséget. Ha valaki más fizet, adjon hozzá fizetőt, és ha a PDF-et e-mailben küldi, kézbesítési kapcsolattartót. A kézbesítési kapcsolattartónak e-mail-cím kell. Ha a találati oldal érvényessége lejár, az <strong>Újra</strong> gombbal térhet vissza az első oldalra. Ha egy ügyfél nem érhető el, válasszon másikat ugyanabban az ablakban.",
       "A dokumentumon megjelenő névhez írja be, vagy válassza a <strong>Jelenlegi név másolása ebbe a piszkozatba</strong> lehetőséget.",
       "A <strong>Dokumentum</strong> alatt ellenőrizze a pénznemet, a tervezett kibocsátási és esedékességi dátumokat, a fizetési feltételeket és a kibocsátó adatait.",
       "A <strong>Tételek</strong> alatt válassza a <strong>Tétel hozzáadása</strong> lehetőséget. Minden tételhez adjon meg leírást, mennyiséget, egységárat, kedvezményt (ha nincs, 0) és adószámítási módot: <strong>Adószámítás nélkül</strong>, <strong>Adó a nettóhoz adva</strong> vagy <strong>Adó az árban</strong>.",

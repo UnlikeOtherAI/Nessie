@@ -64,7 +64,7 @@
     "title": "Skriv et fakturautkast",
     "steps": [
       "Åpne <strong>Økonomi</strong> › <strong>Fakturaer</strong> og velg <strong>Ny faktura</strong>. Den samme knappen finnes på Økonomi-oversikten. Standardverdiene for utsteder kan fylle ut valuta, utstedelsesdato, forfallsdato og betalingsvilkår.",
-      "Under <strong>Parter</strong> velger du <strong>Velg hvem som skal faktureres</strong>. Legg til en betaler hvis noen andre betaler, og en leveringskontakt hvis du skal sende PDF-en på e-post. Leveringskontakten trenger en e-postadresse.",
+      "Under <strong>Parter</strong> velger du <strong>Velg hvem som skal faktureres</strong>. Legg til en betaler hvis noen andre betaler, og en leveringskontakt hvis du skal sende PDF-en på e-post. Leveringskontakten trenger en e-postadresse. Hvis resultatsiden er utløpt, velger du <strong>Prøv igjen</strong> for å gå tilbake til første side. Hvis en kunde ikke er tilgjengelig, kan du velge en annen i samme vindu.",
       "For navnet på dokumentet skriver du det inn, eller velger <strong>Kopier gjeldende navn til dette utkastet</strong>.",
       "Under <strong>Dokument</strong> kontrollerer du valuta, planlagte utstedelses- og forfallsdatoer, betalingsvilkår og utstederopplysningene.",
       "Under <strong>Lines</strong> velger du <strong>Legg til linje</strong>. Gi hver linje en beskrivelse, antall, enhetspris, rabatt (0 hvis det ikke er noen) og skatteberegning: <strong>Ingen skatteberegning</strong>, <strong>Skatt lagt til nettobeløp</strong> eller <strong>Skatt inkludert i pris</strong>.",

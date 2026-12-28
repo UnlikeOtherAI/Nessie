@@ -64,7 +64,7 @@
     "title": "Skriv ett fakturautkast",
     "steps": [
       "Öppna <strong>Ekonomi</strong> › <strong>Fakturor</strong> och välj <strong>Ny faktura</strong>. Samma knapp finns på Ekonomi-översikten. Utfärdarens standardvärden kan fylla i valuta, utfärdandedatum, förfallodatum och betalningsvillkor.",
-      "Under <strong>Parter</strong> väljer du <strong>Välj vem som ska faktureras</strong>. Lägg till en betalare om någon annan betalar, och en leveranskontakt om du ska e-posta PDF-filen. Leveranskontakten behöver en e-postadress.",
+      "Under <strong>Parter</strong> väljer du <strong>Välj vem som ska faktureras</strong>. Lägg till en betalare om någon annan betalar, och en leveranskontakt om du ska e-posta PDF-filen. Leveranskontakten behöver en e-postadress. Om resultatsidan har gått ut väljer du <strong>Försök igen</strong> för att gå tillbaka till första sidan. Om en kund inte är tillgänglig kan du välja en annan i samma fönster.",
       "För namnet på dokumentet skriver du det eller väljer <strong>Kopiera aktuellt namn till utkastet</strong>.",
       "Under <strong>Dokument</strong> kontrollerar du valuta, planerade utfärdande- och förfallodatum, betalningsvillkor och utfärdarens uppgifter.",
       "Under <strong>Lines</strong> väljer du <strong>Lägg till rad</strong>. Ge varje rad en beskrivning, ett antal, ett styckpris, rabatt (0 om det inte finns någon) och skattberäkning: <strong>Ingen skattberäkning</strong>, <strong>Moms läggs till nettopriset</strong> eller <strong>Moms ingår i priset</strong>.",
