@@ -8,7 +8,7 @@ import { useTabParam } from '../../../navigation/useTabParam'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useNow } from '../../../hooks/useNow'
 import { sessionCatalogPath } from '../../../lib/session-catalog'
-import { collectT3Sessions, partitionT3Sessions, t3EmptyReason } from '../../../lib/recent-t3-sessions'
+import { collectT3Sessions, partitionT3Sessions, t3EmptyReason, t3IncompleteHosts } from '../../../lib/recent-t3-sessions'
 import { sessionStatusSentence } from '../../../lib/status-sentences'
 import { TabBar } from '../../primitives/TabBar'
 import { DataTable } from '../../shared/DataTable'
@@ -55,6 +55,11 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
   const { query: localT3 } = useLocalT3Sessions(executorId)
   const untitled = t('localT3.untitled')
   const emptyT3 = t3EmptyReason(localT3.data ?? [])
+  const incompleteT3 = t3IncompleteHosts(localT3.data ?? [])
+  const showT3Notice = (source === 't3' || source === 'all') &&
+    (localT3.isError || Boolean(localT3.data && emptyT3 !== 'empty'))
+  const t3Status = localT3.isError ? t('sessions.error') : emptyT3 === 'off'
+    ? dev('nav.t3Off') : t(`localT3.${emptyT3}`)
 
   const t3All = useMemo(
     () => (localT3.data ? collectT3Sessions(localT3.data, now) : []),
@@ -155,13 +160,9 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
                 untitled={untitled}
                 onOpenSession={item => void navigate(localT3SessionPath(item.executorId, item.id))}
               />
-            ) : localT3.isError && !localT3.data ? (
-              <QueryState query={localT3} loadingLabel={t('sessions.loading')} errorLabel={t('sessions.error')}>
-                {() => null}
-              </QueryState>
-            ) : (
+            ) : showT3Notice ? null : (
               <p role="status" className="text-sm text-[color:var(--tx2)]">
-                {!localT3.data ? t('sessions.loading') : emptyT3 === 'off' ? dev('nav.t3Off') : t(`localT3.${emptyT3}`)}
+                {!localT3.data ? t('sessions.loading') : t('localT3.empty')}
               </p>
             )
           ) : source === 'all' && t3Partition && hasT3 ? (
@@ -172,8 +173,18 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
           ) : list.query.isPending || localT3.isPending ? (
             <p role="status" className="text-sm text-[color:var(--tx2)]">{t('sessions.loading')}</p>
           ) : (
-            <p className="text-sm text-[color:var(--tx2)]">{dev('home.nothing')}</p>
+            showT3Notice ? null : <p className="text-sm text-[color:var(--tx2)]">{dev('home.nothing')}</p>
           )}
+          {showT3Notice ? <div role="status" className="grid justify-items-start gap-2 text-sm">
+            <p>{t3Status}</p>
+            {incompleteT3.length ? <p>{incompleteT3.map(host => host.label).join(', ')}</p> : null}
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className="admin-button admin-button-secondary" disabled={localT3.isFetching}
+                onClick={() => { void localT3.refetch() }}>{t('catalog.t3.retry')}</button>
+              <button type="button" className="admin-button admin-button-secondary"
+                onClick={() => void navigate('/dev/machines')}>{dev('machines.title')}</button>
+            </div>
+          </div> : null}
           {list.hasMore && source !== 't3' ? (
             <button
               className="admin-button admin-button-secondary justify-self-start"
