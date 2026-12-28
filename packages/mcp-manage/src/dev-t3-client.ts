@@ -178,7 +178,7 @@ export class DevT3Client {
       const tools = await this.listsTools?.()
       const organize = Boolean(tools?.some(tool => tool.name === 't3_thread_organize'))
       const groups = Boolean(tools?.some(tool => tool.name === 't3_thread_group'))
-      const version = tools && !groups ? (await this.environment()).serverVersion : ''
+      const version = tools && !groups ? (await this.environment(5_000)).serverVersion : ''
       const [major = 0, minor = 0, patch = 0] = version.replace(/^v/u, '').split(/[.+-]/u).map(Number)
       const hasGroups = major > 0 || minor > 1 || (minor === 1 && patch >= 16)
       return { organize, groups, groupsAvailability: groups ? 'enabled' as const
@@ -230,7 +230,8 @@ export class DevT3Client {
     return parsed.data
   }
 
-  environment() { return this.request('t3_environment_read', {}, outputs.t3_environment_read) }
+  environment = (timeoutMs?: number) =>
+    this.request('t3_environment_read', {}, outputs.t3_environment_read, timeoutMs)
 
   capabilities() { return this.request('orchestrator_capabilities', {}, outputs.orchestrator_capabilities) }
 

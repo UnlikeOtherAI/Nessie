@@ -53,13 +53,13 @@ const cursorOf = (value: string) => {
 type Page = Awaited<ReturnType<DevT3Client['read']>>
 
 /** A group in a read is always current. A missing one may only mean that groups are off, so it decides nothing. */
-export function observedT3Group(link: Partial<Pick<DevThreadLink, 'groupState'>>, { threadId, group }: Page['thread']):
+export function observedT3Group(link: Partial<Pick<DevThreadLink, 'groupState'>>, { group, snoozed }: Page['thread']):
   DevT3GroupState | undefined {
   if (!group) return undefined
   const known = DevT3GroupStateSchema.safeParse(link.groupState).data
-  const same = known?.choice === 'grouped' && known.group.id === group.id ? known : undefined
-  return { choice: 'grouped', threadId, group, ...(same?.project ? { project: true } : {}),
-    ...(same?.joining && same.threadId === threadId ? { joining: true } : {}) }
+  const same = known && 'group' in known && known.group.id === group.id ? known : undefined
+  const wake = snoozed && (same?.choice === 'grouped' ? same.wake : same?.asked)
+  return { choice: 'grouped', group, ...(same?.project ? { project: true } : {}), ...(wake ? { wake } : {}) }
 }
 
 /**

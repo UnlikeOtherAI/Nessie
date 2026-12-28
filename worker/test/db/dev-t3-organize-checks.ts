@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { DevT3Client, readBackDevT3Organize, saveT3GroupState } from '@nessie/mcp-manage'
-import { carriedT3Group, projectGroupPending, projectT3Group, rememberMovedGroup } from '../../src/run/dev-project-group.js'
+import { carriedT3Group, projectGroupName, projectGroupPending, projectT3Group,
+  rememberMovedGroup } from '../../src/run/dev-project-group.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { bindFixtureDevHost } from './dev-verified-host.js'
 import { newTask, type seedTicketWork, ticketWorkToolContext } from './ticket-work-fixture.js'
@@ -43,7 +44,8 @@ async function linkedWriter(prisma: PrismaClient, seed: Seed, environmentId: str
 }
 
 export async function checkT3Organize(prisma: PrismaClient, seed: Seed, environmentId: string, secrets: Secrets) {
-  const { currentTask, baseline, context, threadId, link, remove } = await linkedWriter(prisma, seed, environmentId, secrets)
+  const { currentTask, baseline, context, threadId, link, remove } =
+    await linkedWriter(prisma, seed, environmentId, secrets)
   try {
     let writes = 0
     const client = new DevT3Client(async (tool, args) => {
@@ -93,12 +95,14 @@ export async function checkProjectGroup(prisma: PrismaClient, seed: Seed, enviro
   const { context, threadId, link, remove } = await linkedWriter(prisma, seed, environmentId, secrets)
   type Group = { id: string; name: string }
   const remote = { on: true, access: true, group: undefined as Group | undefined, writes: 0, lost: false,
-    groupAsleep: false, snoozed: false, stuck: false, settled: false }
+    groupAsleep: false, snoozed: false, stuck: false, refuse: false, settled: false, archived: false }
   const client = new DevT3Client(async (tool, args) => {
     const ok = (structuredContent: Record<string, unknown>) => ({ isError: false, content: [], structuredContent })
     if (tool === 't3_environment_read') return ok({ environmentId: 'env', label: 'Fixture', serverVersion: '0.1.40' })
     assert.equal(args.threadId, threadId)
     if (tool === 't3_thread_group') {
+      if (remote.refuse) return { isError: true, content: [], structuredContent: {
+        code: 'thread_not_writable', message: 'Not writable' } }
       remote.writes++
       remote.group = args.action === 'group' ? args.group as Group : undefined
       remote.snoozed ||= remote.groupAsleep
@@ -114,7 +118,7 @@ export async function checkProjectGroup(prisma: PrismaClient, seed: Seed, enviro
     assert.equal(tool, 't3_thread_read')
     if (remote.lost && remote.writes) throw new Error('Disconnected')
     return ok({ thread: { threadId, projectId: 'demo', title: 'Checkout', status: 'running', activeRunId: 'run',
-      archived: false, settled: remote.settled, snoozed: remote.snoozed, pendingRequestCount: 1, providerInstanceId: 'codex',
+      archived: remote.archived, settled: remote.settled, snoozed: remote.snoozed, pendingRequestCount: 1, providerInstanceId: 'codex',
       model: 'fixture', updatedAt: new Date().toISOString(),
       ...(remote.on && remote.group ? { group: remote.group } : {}) },
     items: [], nextPosition: null, hasMore: false })
@@ -137,8 +141,8 @@ export async function checkProjectGroup(prisma: PrismaClient, seed: Seed, enviro
     assert.equal(projectGroupPending(await row()), false)
     assert.equal(projectGroupPending(await row(), Date.now() + 86_500_000), true)
 
-    // A lost reply decides nothing. Trying again lands in the same group. The busy session waits on a person throughout.
-    // T3 Code snoozes what joins a group that is snoozed as a whole, and the next try still finds that out.
+    // A lost reply decides nothing. Trying again lands in the same group. The busy session waits on a person
+    // throughout. T3 Code snoozes what joins a group that is snoozed as a whole, and the next try still finds that out.
     remote.on = remote.lost = remote.groupAsleep = true
     await assert.rejects(join())
     const sent = remote.group!
@@ -164,6 +168,8 @@ export async function checkProjectGroup(prisma: PrismaClient, seed: Seed, enviro
     assert.notEqual((await projectT3Group(prisma, { ...link, teamId: randomUUID() }, [sent])).id, sent.id)
     await prisma.project.delete({ where: { id: twin.id } })
     assert.equal(id, link.projectId)
+    assert.deepEqual(['Web\u0007shop ', '\u0000', 'é'.repeat(90)].map(projectGroupName),
+      ['Web shop', 'Project', 'é'.repeat(80)])
 
     // Asking for a group with the project's name by hand is the same group.
     await decide(null)
@@ -193,7 +199,7 @@ export async function checkProjectGroup(prisma: PrismaClient, seed: Seed, enviro
     // A session that moved here takes its old group along, also when that is not the project's. If groups are off here,
     // it keeps that group in mind and tries again later. Too little access is not a setting to turn on.
     const group = { id: 'release', name: 'Release' }
-    await decide({ choice: 'grouped', threadId: 'before-the-move', group })
+    await decide({ choice: 'wanted', group })
     assert.equal(projectGroupPending(await row()), true)
     remote.on = false
     assert.equal((await join()).outcome, 'groups_disabled')
@@ -212,9 +218,34 @@ export async function checkProjectGroup(prisma: PrismaClient, seed: Seed, enviro
     const here = await row()
     assert.equal(projectGroupPending(here), false)
 
+    // Asleep for good: a person snoozed it. Joining the group is no reason to wake it.
+    await decide({ choice: 'wanted', group })
+    Object.assign(remote, { group: undefined, snoozed: true })
+    assert.equal((await join()).outcome, 'grouped')
+    assert.deepEqual([remote.snoozed, projectGroupPending(await row())], [true, false])
+    Object.assign(remote, { group: undefined, snoozed: false })
+
+    // Taken out again before Nessie could wake it, it stays out.
+    await decide({ choice: 'wanted', group })
+    remote.stuck = true
+    await assert.rejects(join())
+    assert.deepEqual((await row()).groupState, { choice: 'grouped', group, wake: true })
+    Object.assign(remote, { group: undefined, snoozed: false, stuck: false })
+    assert.equal((await join()).outcome, 'opted_out')
+    assert.deepEqual((await row()).groupState, { choice: 'none' })
+
+    // A refusal decides nothing, for this session or for the group of the project.
+    await decide(null)
+    Object.assign(remote, { groupAsleep: false, refuse: true })
+    await assert.rejects(join())
+    assert.equal((await row()).groupState, null)
+    remote.refuse = false
+    remote.group = group
+    await decide(here.groupState as Prisma.InputJsonObject)
+
     // Another change of the session that read it earlier keeps what was decided since.
     const { groupState } = await prisma.devThreadLink.update({ where: { id: link.id },
-      data: { groupState: { choice: 'grouped', threadId, group, project: true } } })
+      data: { groupState: { choice: 'grouped', group, project: true } } })
     await readBackDevT3Organize(prisma, client, { action: 'pin' }, { ...here, groupState: null }, null)
     assert.deepEqual((await row()).groupState, groupState)
     await decide(here.groupState as Prisma.InputJsonObject)
@@ -228,19 +259,26 @@ export async function checkProjectGroup(prisma: PrismaClient, seed: Seed, enviro
     assert.deepEqual([out.groupState, out.updatedAt], [{ choice: 'none' }, before.updatedAt])
     assert.deepEqual(await carriedT3Group(prisma, link.id), { choice: 'none' })
     // A read that started before that decision does not undo it.
-    await saveT3GroupState(prisma, here, { choice: 'grouped', threadId, group: { id: 'late', name: 'Late' } })
+    await saveT3GroupState(prisma, here, { choice: 'grouped', group: { id: 'late', name: 'Late' } })
     assert.deepEqual([(await row()).groupState, (await row()).updatedAt], [{ choice: 'none' }, out.updatedAt])
 
     // What this Computer could not do says nothing about the next one.
     await decide({ choice: 'unavailable', checkedAt: new Date().toISOString() })
     assert.equal(await carriedT3Group(prisma, link.id), Prisma.DbNull)
-    const kept = { choice: 'grouped', threadId, group, project: true }
-    await decide({ ...kept, joining: true, checkedAt: new Date().toISOString() })
+    const kept = { choice: 'wanted', group, project: true }
+    await decide({ ...kept, asked: true, checkedAt: new Date().toISOString() })
+    assert.deepEqual(await carriedT3Group(prisma, link.id), kept)
+    await decide({ ...kept, choice: 'grouped', wake: true })
     assert.deepEqual(await carriedT3Group(prisma, link.id), kept)
 
     // A session that is done stays where it is.
-    remote.settled = true
     writes = remote.writes
+    for (const done of ['settled', 'archived'] as const) {
+      remote[done] = true
+      await assert.rejects(join(), /open session/)
+      remote[done] = false
+    }
+    await prisma.devTicketWriter.update({ where: { id: link.id }, data: { releasedAt: new Date() } })
     await assert.rejects(join(), /open session/)
     assert.equal(remote.writes, writes)
   } finally { await remove() }

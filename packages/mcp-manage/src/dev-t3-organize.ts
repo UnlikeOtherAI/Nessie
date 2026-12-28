@@ -53,7 +53,9 @@ export async function readBackDevT3Organize(
     // Somebody took the session out of its group on purpose. The project default leaves it alone from now on.
     const decided = input.action === 'ungroup' && !failure && !next.thread.group
       ? { choice: 'none' as const } : groupState
-    if (input.action === 'group' && !failure && decided?.choice === 'grouped') delete decided.joining
+    // Whoever snoozes or wakes the session now means it.
+    if ((input.action === 'snooze' || input.action === 'unsnooze') && !failure
+      && decided?.choice === 'grouped') delete decided.wake
     await db.devThreadLink.updateMany({ where: { id: link.id, threadId, credentialDigest: link.credentialDigest,
       teamId: link.teamId, organizationId: link.organizationId }, data: {
       ...state, ...(decided ? { groupState: decided } : {}), title: link.title } })
