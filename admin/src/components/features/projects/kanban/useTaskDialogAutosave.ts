@@ -9,7 +9,7 @@ import {
   useMoveTask,
   useUpdateTask,
 } from '../../../../facades/tasks/hooks'
-import { type AutosaveState, useAutosave } from '../../../../hooks/useAutosave'
+import { useAutosave, useFailedFields } from '../../../../hooks/useAutosave'
 import type { SavedFields } from '../../../../hooks/usePatchQueue'
 import { taskAssignmentError } from './task-assignment-errors'
 import { taskAssignmentWasEdited, type PatchTaskDraft, type TaskDraft } from './task-dialog-draft'
@@ -90,7 +90,8 @@ export const useTaskDialogAutosave = ({ draft, patchDraft, task, taskColumnId }:
   const held = useRef<TaskDraft>(draft)
   const heldDelegated = useRef<boolean>(Boolean(task?.assigneeDelegated))
   const placedIn = useRef<string | null>(taskColumnId ?? null)
-  const [failed, setFailed] = useState<TaskFieldPatch | null>(null)
+  const failures = useFailedFields<TaskFieldPatch>()
+  const { failed, clear: clearFailures } = failures
   const savingTicket = useRef<string | null>(null)
   const [fieldRefusal, setFieldRefusal] = useState<TaskHierarchyRefusal | null>(null)
   const [message, setMessage] = useState<string | null>(null)
@@ -104,12 +105,7 @@ export const useTaskDialogAutosave = ({ draft, patchDraft, task, taskColumnId }:
     // requests, until a later edit to that same field lands or reverts it.
     const acknowledge = (...fields: TaskFieldKey[]) => {
       saved(...fields)
-      setFailed(previous => {
-        if (!previous || !fields.some(field => field in previous)) return previous
-        const remaining = { ...previous }
-        for (const field of fields) delete remaining[field]
-        return Object.keys(remaining).length ? remaining : null
-      })
+      failures.acknowledge(...fields)
     }
     const { columnId, assignee, assigneeTouched, ...edits } = patch
     const update = updateOf(current.id, held.current, edits)
@@ -153,19 +149,14 @@ export const useTaskDialogAutosave = ({ draft, patchDraft, task, taskColumnId }:
     if (savingTicket.current !== latest.current.task?.id) return
     const fields = Object.keys(patch) as TaskFieldKey[]
     const refusal = taskHierarchyRefusal(error, t)
+    failures.refuse(patch)
     if (refusal?.field === 'typeId' || refusal?.field === 'parentTaskId') {
       setFieldRefusal(refusal)
       // The hierarchy choice needs correcting on its field. Keep other
       // unsaved edits from this batch available separately on the save line.
-      setFailed(previous => {
-        const remaining = { ...previous, ...patch }
-        delete remaining.typeId
-        delete remaining.parentTaskId
-        return Object.keys(remaining).length ? remaining : null
-      })
+      failures.acknowledge('typeId', 'parentTaskId')
       setMessage(null)
     } else {
-      setFailed(previous => ({ ...previous, ...patch }))
       setMessage(refusal?.message
         ?? (error instanceof ApiClientError && error.code === 'SOURCE_MANAGED_COLUMN_REQUIRED'
           ? t('linearBoards.moveHelp') : null)
@@ -232,11 +223,11 @@ export const useTaskDialogAutosave = ({ draft, patchDraft, task, taskColumnId }:
     heldDelegated.current = Boolean(latest.current.task?.assigneeDelegated)
     placedIn.current = column
     savingTicket.current = null
-    setFailed(null)
+    clearFailures()
     setFieldRefusal(null)
     setMessage(null)
     setTitleHeld(false)
-  }, [])
+  }, [clearFailures])
 
   const retry = () => {
     if (!failed) return
@@ -251,8 +242,7 @@ export const useTaskDialogAutosave = ({ draft, patchDraft, task, taskColumnId }:
   }
 
   // Field-specific refusals are already explained next to Type or Epic.
-  const state: AutosaveState = autosave.state === 'saving' ? 'saving' : failed ? 'failed'
-    : fieldRefusal || autosave.state === 'failed' ? 'idle' : autosave.state
+  const state = failures.status(fieldRefusal && autosave.state === 'saved' ? 'idle' : autosave.state)
   return {
     change,
     commitTitle,

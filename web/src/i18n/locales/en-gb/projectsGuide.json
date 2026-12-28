@@ -126,7 +126,8 @@
   "general": {
     "title": "Name, description and picture",
     "text": [
-      "Change the project’s <strong>Name</strong>, <strong>Description</strong> or <strong>Project picture</strong> under <strong>Settings</strong> → <strong>General</strong>. The menu on the project’s row in <strong>Projects</strong> opens the same page with <strong>Project settings</strong>. Changes save as you make them."
+      "Change the project’s <strong>Name</strong>, <strong>Description</strong> or <strong>Project picture</strong> under <strong>Settings</strong> → <strong>General</strong>. The menu on the project’s row in <strong>Projects</strong> opens the same page with <strong>Project settings</strong>. Changes save as you make them.",
+      "On the web, <strong>Retry</strong> resends only the project changes that still need saving."
     ],
     "steps": [
       "Open the project's <strong>Settings</strong> → <strong>General</strong>.",

@@ -126,7 +126,8 @@
   "general": {
     "title": "Emri, përshkrimi dhe fotografia",
     "text": [
-      "Ndrysho <strong>Emrin</strong>, <strong>Përshkrimin</strong> ose <strong>Foton e projektit</strong> nën <strong>Cilësimet</strong> → <strong>Të përgjithshme</strong>. Menyja te rreshti i projektit në <strong>Projektet</strong> hap të njëjtën faqe me <strong>Cilësimet e projektit</strong>. Ndryshimet ruhen ndërsa i bën."
+      "Ndrysho <strong>Emrin</strong>, <strong>Përshkrimin</strong> ose <strong>Foton e projektit</strong> nën <strong>Cilësimet</strong> → <strong>Të përgjithshme</strong>. Menyja te rreshti i projektit në <strong>Projektet</strong> hap të njëjtën faqe me <strong>Cilësimet e projektit</strong>. Ndryshimet ruhen ndërsa i bën.",
+      "Në ueb, opsioni <strong>Provo përsëri</strong> ridërgon vetëm ndryshimet e projektit që ende nuk janë ruajtur."
     ],
     "steps": [
       "Hapni <strong>Cilësimet</strong> → <strong>Të përgjithshme</strong> të projektit.",

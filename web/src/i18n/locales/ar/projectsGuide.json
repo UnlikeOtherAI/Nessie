@@ -126,7 +126,8 @@
   "general": {
     "title": "الاسم والوصف والصورة",
     "text": [
-      "غيّر <strong>الاسم</strong> أو <strong>Description</strong> أو <strong>Project picture</strong> للمشروع من <strong>الإعدادات</strong> → <strong>General</strong>. تفتح القائمة في صف المشروع داخل <strong>المشاريع</strong> الصفحة نفسها عبر <strong>Project settings</strong>. تُحفظ التغييرات فور إجرائها."
+      "غيّر <strong>الاسم</strong> أو <strong>Description</strong> أو <strong>Project picture</strong> للمشروع من <strong>الإعدادات</strong> → <strong>General</strong>. تفتح القائمة في صف المشروع داخل <strong>المشاريع</strong> الصفحة نفسها عبر <strong>Project settings</strong>. تُحفظ التغييرات فور إجرائها.",
+      "في نسخة الويب، يُعيد خيار <strong>إعادة المحاولة</strong> إرسال تغييرات المشروع التي لم تُحفظ بعد فقط."
     ],
     "steps": [
       "افتح <strong>الإعدادات</strong> ← <strong>عام</strong> للمشروع.",

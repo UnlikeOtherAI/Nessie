@@ -126,7 +126,8 @@
   "general": {
     "title": "Ainm, cur síos agus pictiúr",
     "text": [
-      "Athraigh <strong>Ainm</strong>, <strong>Cur síos</strong> nó <strong>Pictiúr an tionscadail</strong> faoi <strong>Socruithe</strong> → <strong>Ginearálta</strong>. Osclaíonn an roghchlár ar líne an tionscadail i <strong>Tionscadail</strong> an leathanach céanna le <strong>Socruithe an tionscadail</strong>. Sábhálann athruithe iad féin de réir a dhéantar iad."
+      "Athraigh <strong>Ainm</strong>, <strong>Cur síos</strong> nó <strong>Pictiúr an tionscadail</strong> faoi <strong>Socruithe</strong> → <strong>Ginearálta</strong>. Osclaíonn an roghchlár ar líne an tionscadail i <strong>Tionscadail</strong> an leathanach céanna le <strong>Socruithe an tionscadail</strong>. Sábhálann athruithe iad féin de réir a dhéantar iad.",
+      "Ar an ngréasán, ní sheolann <strong>Bain triail eile as</strong> arís ach na hathruithe ar an tionscadal nach bhfuil sábháilte fós."
     ],
     "steps": [
       "Oscail <strong>Socruithe</strong> → <strong>Ginearálta</strong> an tionscadail.",

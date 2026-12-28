@@ -126,7 +126,8 @@
   "general": {
     "title": "Naam, beschrijving en afbeelding",
     "text": [
-      "Wijzig de <strong>Naam</strong>, <strong>Beschrijving</strong> of <strong>Projectafbeelding</strong> van het project onder <strong>Instellingen</strong> → <strong>Algemeen</strong>. Het menu op de rij van het project in <strong>Projecten</strong> opent dezelfde pagina met <strong>Projectinstellingen</strong>. Wijzigingen worden opgeslagen terwijl je ze maakt."
+      "Wijzig de <strong>Naam</strong>, <strong>Beschrijving</strong> of <strong>Projectafbeelding</strong> van het project onder <strong>Instellingen</strong> → <strong>Algemeen</strong>. Het menu op de rij van het project in <strong>Projecten</strong> opent dezelfde pagina met <strong>Projectinstellingen</strong>. Wijzigingen worden opgeslagen terwijl je ze maakt.",
+      "Op het web verstuurt <strong>Opnieuw proberen</strong> alleen de nog niet opgeslagen projectwijzigingen opnieuw."
     ],
     "steps": [
       "Open de <strong>Instellingen</strong> → <strong>Algemeen</strong> van het project.",

@@ -126,7 +126,8 @@
   "general": {
     "title": "Isem, deskrizzjoni u stampa",
     "text": [
-      "Ibdel l-<strong>Isem</strong>, id-<strong>Deskrizzjoni</strong> jew l-<strong>Istampa tal-proġett</strong> taħt <strong>Impostazzjonijiet</strong> → <strong>Ġenerali</strong>. Il-menu fuq ir-ringiela tal-proġett f’<strong>Proġetti</strong> jiftaħ l-istess paġna b’<strong>Impostazzjonijiet tal-proġett</strong>. Il-bidliet jinħażnu hekk kif tagħmilhom."
+      "Ibdel l-<strong>Isem</strong>, id-<strong>Deskrizzjoni</strong> jew l-<strong>Istampa tal-proġett</strong> taħt <strong>Impostazzjonijiet</strong> → <strong>Ġenerali</strong>. Il-menu fuq ir-ringiela tal-proġett f’<strong>Proġetti</strong> jiftaħ l-istess paġna b’<strong>Impostazzjonijiet tal-proġett</strong>. Il-bidliet jinħażnu hekk kif tagħmilhom.",
+      "Fuq il-web, <strong>Erġa’ pprova</strong> terġa’ tibgħat biss il-bidliet fil-proġett li għadhom ma ġewx issejvjati."
     ],
     "steps": [
       "Iftaħ l-<strong>Impostazzjonijiet</strong> → <strong>Ġenerali</strong> tal-proġett.",

@@ -7,7 +7,7 @@ import { FormField } from '../../../components/shared/FormField'
 import { Section } from '../../../components/shared/PageBody'
 import { SaveStatus } from '../../../components/shared/SaveStatus'
 import { useUpdateProject } from '../../../facades/projects/hooks'
-import { useAutosave } from '../../../hooks/useAutosave'
+import { useAutosave, useFailedFields } from '../../../hooks/useAutosave'
 import type { ProjectRecord } from '../../../lib/api-client'
 import { ProjectDeleteSection } from './ProjectDeleteSection'
 import { ProjectQualityReadinessSetting } from './ProjectQualityReadinessSetting'
@@ -31,6 +31,7 @@ type ProjectPatch = Partial<ProjectPicture> & {
 }
 
 const VISIBILITIES: ProjectVisibility[] = ['public', 'protected']
+const fieldsOf = (patch: ProjectPatch) => Object.keys(patch) as (keyof ProjectPatch)[]
 
 /**
  * Settings › General: what the project is called, what its ticket keys start
@@ -58,11 +59,12 @@ export const ProjectGeneralSection = ({ canModify, project }: ProjectGeneralSect
   const [visibility, setVisibility] = useState<ProjectVisibility>(savedVisibility)
   // The visibility this visit began with: a change of it is followed by what it means.
   const [openedVisibility] = useState(savedVisibility)
-  const [error, setError] = useState<string | null>(null)
+  const [refusals, setRefusals] = useState<Partial<Record<keyof ProjectPatch, string>>>({})
   // What the project holds, as far as this page knows: the project as read,
   // then every change that landed — so a name sent on Enter is not sent again
   // when the field is then left.
   const held = useRef(project)
+  const failures = useFailedFields<ProjectPatch>()
 
   const autosave = useAutosave<ProjectPatch>(async (patch) => {
     const stored = held.current
@@ -77,19 +79,21 @@ export const ProjectGeneralSection = ({ canModify, project }: ProjectGeneralSect
       ...(patch.visibility && patch.visibility !== (stored.visibility ?? 'public')
         ? { visibility: patch.visibility } : {}),
     }
-    if (Object.keys(changes).length === 0) return
-    await updateProject({ projectId: stored.id, ...changes })
-    held.current = { ...held.current, ...changes }
-    // A retried choice shows what it saved.
-    if (changes.visibility) setVisibility(changes.visibility)
-    if (changes.avatarAttachmentId !== undefined || changes.avatarEmoji !== undefined) {
-      setPicture({
-        avatarAttachmentId: changes.avatarAttachmentId ?? null,
-        avatarEmoji: changes.avatarEmoji ?? null,
-      })
+    const sent = Object.keys(changes).length > 0
+    if (sent) {
+      await updateProject({ projectId: stored.id, ...changes })
+      held.current = { ...held.current, ...changes }
     }
+    failures.acknowledge(...fieldsOf(patch))
+    return sent
   }, (patch, cause) => {
-    setError(projectChangeRefusal(cause))
+    failures.refuse(patch)
+    const message = projectChangeRefusal(cause)
+    setRefusals(previous => {
+      const next = { ...previous }
+      for (const field of fieldsOf(patch)) next[field] = message
+      return next
+    })
     // A refused choice goes back to what the project holds; typed words stay for Retry.
     const stored = held.current
     if (patch.visibility) setVisibility(stored.visibility ?? 'public')
@@ -97,29 +101,56 @@ export const ProjectGeneralSection = ({ canModify, project }: ProjectGeneralSect
       setPicture({ avatarAttachmentId: stored.avatarAttachmentId, avatarEmoji: stored.avatarEmoji })
     }
   })
-  const { flush, retry, save, saveAfterRest, state } = autosave
+  const { flush, save, saveAfterRest } = autosave
+  const state = failures.status(autosave.state)
   const disabled = !canModify
   const nameMissing = !name.trim()
 
   const typedAbbreviation = ProjectAbbreviationSchema.safeParse(abbreviation)
 
-  const commitAbbreviation = () => {
-    // One the rule refuses is held, with the rule on the field.
-    if (!canModify || !typedAbbreviation.success) return
-    setAbbreviation(typedAbbreviation.data)
-    save({ abbreviation: typedAbbreviation.data })
+  const commit = (field: 'name' | 'abbreviation', enter = false) => {
+    const value = field === 'name' ? name.trim() : typedAbbreviation.success ? typedAbbreviation.data : undefined
+    if (!canModify || !value) return
+    if (field === 'abbreviation') setAbbreviation(value)
+    // Leaving a field must not intercept a click on Retry. Enter can retry
+    // that field explicitly, and a pending change can still be undone.
+    const refused = failures.failed?.[field]
+    if (state !== 'saving' && value === (refused ?? held.current[field]) && !(enter && refused)) return
+    save({ [field]: value })
   }
 
-  const commitName = () => {
-    // An empty name is held, with its rule on the field.
-    if (canModify && !nameMissing) save({ name: name.trim() })
+  // Keep typed edits current. A held value must never send the earlier refusal.
+  const retryPatch = { ...failures.failed }
+  if (retryPatch.name !== undefined) {
+    if (nameMissing) delete retryPatch.name
+    else retryPatch.name = name.trim()
+  }
+  if (retryPatch.abbreviation !== undefined) {
+    if (!typedAbbreviation.success) delete retryPatch.abbreviation
+    else retryPatch.abbreviation = typedAbbreviation.data
+  }
+  if (retryPatch.description !== undefined) retryPatch.description = description.trim() || null
+  // A refused choice has rolled back on screen. Name what Retry will apply.
+  const messages = new Set(fieldsOf(failures.failed ?? {}).map(field => refusals[field]))
+  if (retryPatch.visibility) messages.add(`${t('createDialog.visibility')} · ${t(`createDialog.${retryPatch.visibility}`)}`)
+  if (retryPatch.avatarEmoji !== undefined) messages.add(t('projectSettings.picture'))
+  const retry = () => {
+    if (retryPatch.visibility) setVisibility(retryPatch.visibility)
+    if (retryPatch.avatarAttachmentId !== undefined || retryPatch.avatarEmoji !== undefined) {
+      setPicture({ avatarAttachmentId: retryPatch.avatarAttachmentId ?? null, avatarEmoji: retryPatch.avatarEmoji ?? null })
+    }
+    save(retryPatch)
   }
 
   return (
     <>
       <div className="grid gap-6">
         <div className="-mb-5 flex min-h-5 justify-end">
-          <SaveStatus error={error} onRetry={retry} state={state} />
+          <SaveStatus
+            error={[...messages].join(' ')}
+            onRetry={canModify && fieldsOf(retryPatch).length ? retry : undefined}
+            state={state}
+          />
         </div>
         <Section title={t('projectSettings.nameAndDescription')}>
           <FormField
@@ -130,9 +161,9 @@ export const ProjectGeneralSection = ({ canModify, project }: ProjectGeneralSect
             <Input
               autoComplete="off"
               disabled={disabled}
-              onBlur={commitName}
+              onBlur={() => commit('name')}
               onChange={(event) => setName(event.target.value)}
-              onKeyDown={(event) => { if (event.key === 'Enter') commitName() }}
+              onKeyDown={(event) => { if (event.key === 'Enter') commit('name', true) }}
               value={name}
             />
           </FormField>
@@ -152,9 +183,9 @@ export const ProjectGeneralSection = ({ canModify, project }: ProjectGeneralSect
                 className="max-w-40 uppercase"
                 disabled={disabled}
                 maxLength={PROJECT_ABBREVIATION_MAX}
-                onBlur={commitAbbreviation}
+                onBlur={() => commit('abbreviation')}
                 onChange={(event) => setAbbreviation(event.target.value)}
-                onKeyDown={(event) => { if (event.key === 'Enter') commitAbbreviation() }}
+                onKeyDown={(event) => { if (event.key === 'Enter') commit('abbreviation', true) }}
                 spellCheck={false}
                 value={abbreviation}
               />

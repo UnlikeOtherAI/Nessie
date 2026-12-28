@@ -126,7 +126,8 @@
   "general": {
     "title": "Nom, description et image",
     "text": [
-      "Modifiez le <strong>Nom</strong>, la <strong>Description</strong> ou l’<strong>Image du projet</strong> sous <strong>Réglages</strong> → <strong>Général</strong>. Le menu sur la ligne du projet dans <strong>Projets</strong> ouvre la même page avec <strong>Paramètres du projet</strong>. Les modifications sont enregistrées au fur et à mesure."
+      "Modifiez le <strong>Nom</strong>, la <strong>Description</strong> ou l’<strong>Image du projet</strong> sous <strong>Réglages</strong> → <strong>Général</strong>. Le menu sur la ligne du projet dans <strong>Projets</strong> ouvre la même page avec <strong>Paramètres du projet</strong>. Les modifications sont enregistrées au fur et à mesure.",
+      "Sur le Web, <strong>Réessayer</strong> renvoie uniquement les modifications du projet qui n’ont pas encore été enregistrées."
     ],
     "steps": [
       "Ouvrez les <strong>Réglages</strong> du projet → <strong>Général</strong>.",

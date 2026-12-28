@@ -126,7 +126,8 @@
   "general": {
     "title": "Nombre, descripción e imagen",
     "text": [
-      "Cambia el <strong>Nombre</strong>, la <strong>Descripción</strong> o la <strong>Imagen del proyecto</strong> en <strong>Ajustes</strong> → <strong>General</strong>. El menú de la fila del proyecto en <strong>Proyectos</strong> abre la misma página con <strong>Ajustes del proyecto</strong>. Los cambios se guardan a medida que los haces."
+      "Cambia el <strong>Nombre</strong>, la <strong>Descripción</strong> o la <strong>Imagen del proyecto</strong> en <strong>Ajustes</strong> → <strong>General</strong>. El menú de la fila del proyecto en <strong>Proyectos</strong> abre la misma página con <strong>Ajustes del proyecto</strong>. Los cambios se guardan a medida que los haces.",
+      "En la web, <strong>Reintentar</strong> solo vuelve a enviar los cambios del proyecto que aún no se han guardado."
     ],
     "steps": [
       "Abre los <strong>Ajustes</strong> → <strong>General</strong> del proyecto.",

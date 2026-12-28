@@ -126,7 +126,8 @@
   "general": {
     "title": "Nama, deskripsi, dan gambar",
     "text": [
-      "Ubah <strong>Nama</strong>, <strong>Deskripsi</strong> atau <strong>Gambar proyek</strong> di bawah <strong>Pengaturan</strong> → <strong>Umum</strong>. Menu di baris proyek pada <strong>Proyek</strong> membuka halaman yang sama dengan <strong>Pengaturan proyek</strong>. Perubahan disimpan saat Anda membuatnya."
+      "Ubah <strong>Nama</strong>, <strong>Deskripsi</strong> atau <strong>Gambar proyek</strong> di bawah <strong>Pengaturan</strong> → <strong>Umum</strong>. Menu di baris proyek pada <strong>Proyek</strong> membuka halaman yang sama dengan <strong>Pengaturan proyek</strong>. Perubahan disimpan saat Anda membuatnya.",
+      "Di web, <strong>Coba lagi</strong> hanya mengirim ulang perubahan proyek yang belum tersimpan."
     ],
     "steps": [
       "Buka <strong>Pengaturan</strong> → <strong>Umum</strong> proyek.",

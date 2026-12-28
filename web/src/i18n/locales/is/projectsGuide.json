@@ -126,7 +126,8 @@
   "general": {
     "title": "Heiti, lýsing og mynd",
     "text": [
-      "Breyttu <strong>Name</strong>, <strong>Description</strong> eða <strong>Project picture</strong> verkefnisins undir <strong>Stillingar</strong> → <strong>General</strong>. Valmyndin á línu verkefnisins undir <strong>Verkefni</strong> opnar sömu síðu með <strong>Project settings</strong>. Breytingar vistast jafnóðum og þú gerir þær."
+      "Breyttu <strong>Name</strong>, <strong>Description</strong> eða <strong>Project picture</strong> verkefnisins undir <strong>Stillingar</strong> → <strong>General</strong>. Valmyndin á línu verkefnisins undir <strong>Verkefni</strong> opnar sömu síðu með <strong>Project settings</strong>. Breytingar vistast jafnóðum og þú gerir þær.",
+      "Á vefnum sendir <strong>Reyna aftur</strong> aðeins aftur þær breytingar á verkefninu sem enn á eftir að vista."
     ],
     "steps": [
       "Opnaðu <strong>Stillingar</strong> → <strong>Almennt</strong> verkefnisins.",

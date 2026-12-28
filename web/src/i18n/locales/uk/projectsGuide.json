@@ -126,7 +126,8 @@
   "general": {
     "title": "Назва, опис і зображення",
     "text": [
-      "Змінити <strong>Назву</strong>, <strong>Опис</strong> або <strong>Зображення проєкту</strong> можна в <strong>Налаштування</strong> → <strong>Загальні</strong>. Меню в рядку проєкту в розділі <strong>Проєкти</strong> відкриває ту саму сторінку з пунктом <strong>Project settings</strong>. Зміни зберігаються одразу."
+      "Змінити <strong>Назву</strong>, <strong>Опис</strong> або <strong>Зображення проєкту</strong> можна в <strong>Налаштування</strong> → <strong>Загальні</strong>. Меню в рядку проєкту в розділі <strong>Проєкти</strong> відкриває ту саму сторінку з пунктом <strong>Project settings</strong>. Зміни зберігаються одразу.",
+      "У вебверсії кнопка <strong>Повторити</strong> повторно надсилає лише незбережені зміни проєкту."
     ],
     "steps": [
       "Відкрийте <strong>Налаштування</strong> проєкту → <strong>Загальні</strong>.",

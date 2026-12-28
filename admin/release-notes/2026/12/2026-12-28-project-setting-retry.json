@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry unsaved project settings",
+  "changes": [
+    "On the web, saving one project setting keeps Retry available for changes that failed. If a visibility change fails, the message shows which choice Retry will apply."
+  ]
+}

@@ -126,7 +126,8 @@
   "general": {
     "title": "Nimi, kirjeldus ja pilt",
     "text": [
-      "Muuda projekti <strong>Nimi</strong>, <strong>Kirjeldus</strong> või <strong>Projekti pilt</strong> jaotises <strong>Seaded</strong> → <strong>Üldine</strong>. Menüü projekti real jaotises <strong>Projektid</strong> avab sama lehe nimega <strong>Projekti seaded</strong>. Muudatused salvestuvad, kui neid teed."
+      "Muuda projekti <strong>Nimi</strong>, <strong>Kirjeldus</strong> või <strong>Projekti pilt</strong> jaotises <strong>Seaded</strong> → <strong>Üldine</strong>. Menüü projekti real jaotises <strong>Projektid</strong> avab sama lehe nimega <strong>Projekti seaded</strong>. Muudatused salvestuvad, kui neid teed.",
+      "Veebis saadab <strong>Proovi uuesti</strong> uuesti ainult projekti veel salvestamata muudatused."
     ],
     "steps": [
       "Ava projekti <strong>Seaded</strong> → <strong>Üldine</strong>.",

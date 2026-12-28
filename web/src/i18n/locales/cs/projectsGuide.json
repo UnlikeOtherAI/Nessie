@@ -126,7 +126,8 @@
   "general": {
     "title": "Název, popis a obrázek",
     "text": [
-      "Změňte <strong>Název</strong>, <strong>Popis</strong> nebo <strong>Obrázek projektu</strong> pod <strong>Nastavení</strong> → <strong>Obecné</strong>. Nabídka na řádku projektu v <strong>Projekty</strong> otevře stejnou stránku pod názvem <strong>Nastavení projektu</strong>. Změny se ukládají hned, jak je uděláte."
+      "Změňte <strong>Název</strong>, <strong>Popis</strong> nebo <strong>Obrázek projektu</strong> pod <strong>Nastavení</strong> → <strong>Obecné</strong>. Nabídka na řádku projektu v <strong>Projekty</strong> otevře stejnou stránku pod názvem <strong>Nastavení projektu</strong>. Změny se ukládají hned, jak je uděláte.",
+      "Na webu volba <strong>Zkusit znovu</strong> znovu odešle pouze dosud neuložené změny projektu."
     ],
     "steps": [
       "Otevřete <strong>Nastavení</strong> → <strong>Obecné</strong> projektu.",

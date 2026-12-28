@@ -126,7 +126,8 @@
   "general": {
     "title": "Név, leírás és kép",
     "text": [
-      "A projekt <strong>Nevét</strong>, <strong>Leírását</strong> vagy <strong>Projektképét</strong> a <strong>Beállítások</strong> → <strong>Általános</strong> alatt módosíthatja. A <strong>Projektek</strong> listában a projekt sorának menüje ugyanezt az oldalt nyitja meg, <strong>Projektbeállítások</strong> néven. A változások a módosítás közben mentődnek."
+      "A projekt <strong>Nevét</strong>, <strong>Leírását</strong> vagy <strong>Projektképét</strong> a <strong>Beállítások</strong> → <strong>Általános</strong> alatt módosíthatja. A <strong>Projektek</strong> listában a projekt sorának menüje ugyanezt az oldalt nyitja meg, <strong>Projektbeállítások</strong> néven. A változások a módosítás közben mentődnek.",
+      "A webes felületen az <strong>Újra</strong> gomb csak a projekt még nem mentett módosításait küldi el újra."
     ],
     "steps": [
       "Nyissa meg a projekt <strong>Beállítások</strong> → <strong>Általános</strong> részét.",

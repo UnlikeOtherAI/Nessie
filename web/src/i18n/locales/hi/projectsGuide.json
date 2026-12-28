@@ -126,7 +126,8 @@
   "general": {
     "title": "नाम, विवरण और तस्वीर",
     "text": [
-      "प्रोजेक्ट का <strong>नाम</strong>, <strong>विवरण</strong> या <strong>Project picture</strong> बदलें, <strong>सेटिंग्स</strong> → <strong>सामान्य</strong> के अंतर्गत। <strong>प्रोजेक्ट</strong> में प्रोजेक्ट की पंक्ति का मेन्यू वही पेज <strong>प्रोजेक्ट सेटिंग्स</strong> के साथ खोलता है। बदलाव आप करते ही सहेजे जाते हैं।"
+      "प्रोजेक्ट का <strong>नाम</strong>, <strong>विवरण</strong> या <strong>Project picture</strong> बदलें, <strong>सेटिंग्स</strong> → <strong>सामान्य</strong> के अंतर्गत। <strong>प्रोजेक्ट</strong> में प्रोजेक्ट की पंक्ति का मेन्यू वही पेज <strong>प्रोजेक्ट सेटिंग्स</strong> के साथ खोलता है। बदलाव आप करते ही सहेजे जाते हैं।",
+      "वेब पर <strong>फिर कोशिश करें</strong> चुनने से सिर्फ़ प्रोजेक्ट के वे बदलाव दोबारा भेजे जाते हैं जो अभी सेव नहीं हुए हैं।"
     ],
     "steps": [
       "प्रोजेक्ट की <strong>सेटिंग्स</strong> → <strong>सामान्य</strong> खोलिए।",

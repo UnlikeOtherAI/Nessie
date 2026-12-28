@@ -126,7 +126,8 @@
   "general": {
     "title": "Nome, descrizione e immagine",
     "text": [
-      "Cambia il <strong>Nome</strong>, la <strong>Descrizione</strong> o l’<strong>Immagine del progetto</strong> sotto <strong>Impostazioni</strong> → <strong>Generale</strong>. Il menu sulla riga del progetto in <strong>Progetti</strong> apre la stessa pagina con <strong>Impostazioni del progetto</strong>. Le modifiche si salvano man mano che le fai."
+      "Cambia il <strong>Nome</strong>, la <strong>Descrizione</strong> o l’<strong>Immagine del progetto</strong> sotto <strong>Impostazioni</strong> → <strong>Generale</strong>. Il menu sulla riga del progetto in <strong>Progetti</strong> apre la stessa pagina con <strong>Impostazioni del progetto</strong>. Le modifiche si salvano man mano che le fai.",
+      "Sul web, <strong>Riprova</strong> invia di nuovo solo le modifiche al progetto che non sono ancora state salvate."
     ],
     "steps": [
       "Apri le <strong>Impostazioni</strong> → <strong>Generale</strong> del progetto.",

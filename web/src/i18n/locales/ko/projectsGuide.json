@@ -126,7 +126,8 @@
   "general": {
     "title": "이름, 설명, 사진",
     "text": [
-      "<strong>설정</strong> → <strong>일반</strong>에서 프로젝트의 <strong>이름</strong>, <strong>설명</strong>, <strong>프로젝트 사진</strong>을 바꾸세요. <strong>프로젝트</strong>에서 프로젝트 행의 메뉴를 열면 같은 페이지가 <strong>프로젝트 설정</strong>으로 열립니다. 바꾼 내용은 입력하는 대로 저장됩니다."
+      "<strong>설정</strong> → <strong>일반</strong>에서 프로젝트의 <strong>이름</strong>, <strong>설명</strong>, <strong>프로젝트 사진</strong>을 바꾸세요. <strong>프로젝트</strong>에서 프로젝트 행의 메뉴를 열면 같은 페이지가 <strong>프로젝트 설정</strong>으로 열립니다. 바꾼 내용은 입력하는 대로 저장됩니다.",
+      "웹에서 <strong>다시 시도</strong>를 선택하면 아직 저장되지 않은 프로젝트 변경 사항만 다시 전송됩니다."
     ],
     "steps": [
       "프로젝트의 <strong>설정</strong> → <strong>일반</strong>을 여세요.",

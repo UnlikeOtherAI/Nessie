@@ -126,7 +126,8 @@
   "general": {
     "title": "Pavadinimas, aprašymas ir paveikslėlis",
     "text": [
-      "Projekto <strong>Pavadinimą</strong>, <strong>Aprašymą</strong> ar <strong>Projekto paveikslėlį</strong> keiskite skiltyje <strong>Nustatymai</strong> → <strong>Bendra</strong>. Meniu projekto eilutėje <strong>Projektai</strong> atveria tą patį puslapį su <strong>Projekto nustatymai</strong>. Pakeitimai išsaugomi, kai juos darote."
+      "Projekto <strong>Pavadinimą</strong>, <strong>Aprašymą</strong> ar <strong>Projekto paveikslėlį</strong> keiskite skiltyje <strong>Nustatymai</strong> → <strong>Bendra</strong>. Meniu projekto eilutėje <strong>Projektai</strong> atveria tą patį puslapį su <strong>Projekto nustatymai</strong>. Pakeitimai išsaugomi, kai juos darote.",
+      "Internetinėje versijoje pasirinkus <strong>Bandyti dar kartą</strong> iš naujo siunčiami tik dar neįrašyti projekto pakeitimai."
     ],
     "steps": [
       "Atidarykite projekto <strong>Nustatymai</strong> → <strong>Bendra</strong>.",

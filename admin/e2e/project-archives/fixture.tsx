@@ -49,6 +49,8 @@ const projects = [
   project(projectId, 'Website launch', '🌐', !params.has('reader'), params.has('archived') ? createdAt : null),
   project(otherId, 'Research', '🔍', false, null),
 ]
+if (params.get('view') === 'settings') projects[0]!.abbreviation = 'WEB'
+const projectEdits: unknown[] = []
 const writes: string[] = []
 const creates: unknown[] = []
 let releaseCreate: (() => void) | undefined
@@ -112,6 +114,8 @@ const get = async (path: string) => {
     return structuredClone(projects)
   }
   if (route === '/api/v1/identity/teams') return [team]
+  if (route === `/api/v1/tasks/projects/${projectId}`) return { access: 'full', project: structuredClone(projects[0]) }
+  if (route === `/api/v1/tasks/projects/${projectId}/quality-readiness`) return { checks: [], isSoftwareProject: false }
   if (route === `/api/v1/tasks/projects/${newProjectId}`) {
     return { access: 'full', project: projects.find((row) => row.id === newProjectId) }
   }
@@ -173,6 +177,18 @@ const get = async (path: string) => {
 const client = {
   get,
   getPage: async (path: string) => ({ data: await get(path), meta: { total: 1, hasMore: false } }),
+  patch: async (path: string, body: unknown) => {
+    writes.push(path)
+    const target = projects[0]
+    if (params.get('view') !== 'settings' || path !== `/api/v1/tasks/projects/${projectId}` || !target?.viewerCanWrite) {
+      throw new Error('Unexpected project edit')
+    }
+    projectEdits.push(structuredClone(body))
+    const failures = params.get('edits') === 'twice' ? 2 : params.get('edits') === 'once' ? 1 : 0
+    if (projectEdits.length <= failures) throw new ApiClientError('Temporary refusal', 'UNAVAILABLE', 503)
+    Object.assign(target, body)
+    return structuredClone(target)
+  },
   post: async (path: string, body: { name: string; visibility?: 'protected' | 'public' }) => {
     if (path === '/api/v1/messaging/alerts/clear') return { count: 0 }
     if (path === `/api/v1/knowledge/projects/${projectId}/documents`) return space()
@@ -205,7 +221,7 @@ const client = {
 Object.assign(window, { __projectArchivesFixture: {
   writes, projects, refuseNext: () => { refuse = true }, get failedRefreshes() { return failedRefreshes },
   get boardReads() { return boardReads },
-  creates, releaseCreate: () => releaseCreate?.(),
+  creates, projectEdits, releaseCreate: () => releaseCreate?.(),
 } })
 activateTeamContent({ apiOrigin: location.origin, userId, organizationId, teamId })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
@@ -221,7 +237,7 @@ const Surface = () => {
   const current = useLocation()
   const layout = useNavigationLayout()
   const documents = current.pathname.includes('/docs')
-  const work = current.pathname.includes('/board')
+  const work = current.pathname.includes('/board') || current.pathname.endsWith('/settings')
   const metrics = current.pathname.includes(`/dashboards/${dashboardId}`)
   const content = documents || work || metrics
   return <main className="flex h-screen bg-[var(--sb)]" data-path={current.pathname} data-search={current.search}>
@@ -244,6 +260,7 @@ const router = createMemoryRouter([
   { path: '/projects/:projectId/dashboards/:dashboardId/*', element },
   { path: '/projects/:projectId/*', element }, { path: '*', element },
 ], { initialEntries: [params.get('view') === 'board' ? `/projects/${projectId}/board`
+  : params.get('view') === 'settings' ? `/projects/${projectId}/settings`
   : params.get('view') === 'dashboard' ? `/projects/${projectId}/dashboards/${dashboardId}` : '/projects'] })
 void initializeLocalization().then(() => createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queries}><AuthSessionContext.Provider value={session}>
