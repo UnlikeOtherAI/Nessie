@@ -99,6 +99,13 @@ let refused = value("""
 precondition(DevSync.refresh(prior, refused, path: route)["bridgeErrorCode"].text == "t3_offline")
 precondition(DevSync.bridgeReason("t3_offline") == "native.bridge.offline")
 precondition(DevSync.bridgeReason("") == "native.bridge.failed")
+// A short gap leaves the session as it was read; a long one does not, and an answer starts the count again.
+var grace = DevGrace()
+let missed = Date(timeIntervalSince1970: 100)
+precondition(grace.covers(missed) && grace.covers(missed.addingTimeInterval(9.9)))
+precondition(!grace.covers(missed.addingTimeInterval(10)) && !grace.covers(missed.addingTimeInterval(14)))
+grace.end()
+precondition(grace.covers(missed.addingTimeInterval(20)))
 let changed = latest.devReplacing(["environmentId": .string("other")])
 precondition(DevSync.refresh(prior, changed, path: route) == changed)
 let earlier = DevSync.prepend(value("""

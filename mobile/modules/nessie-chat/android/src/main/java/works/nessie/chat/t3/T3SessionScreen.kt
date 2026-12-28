@@ -54,7 +54,7 @@ internal fun T3SessionScreen(session: PageSession, machine: String, thread: Stri
     }
     LaunchedEffect(read) { model.take(read) }
     DisposableEffect(model) { onDispose { model.leave() } }
-    val interval = if (model.failed) 5_000L else if (model.run != null) 3_500L else 30_000L
+    val interval = if (model.failed) 5_000L else if (model.retries || model.run != null) 3_500L else 30_000L
     RefreshVisiblePage(session, read.loading || model.busy, interval, actions::refresh)
     var drawer by remember(model) { mutableStateOf("") }
     var choosesModel by remember(model) { mutableStateOf(false) }

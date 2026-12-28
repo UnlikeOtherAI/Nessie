@@ -157,6 +157,7 @@ A thread opens at `/dev/t3/:executorId/:threadId` (`t3/T3SessionScreen`), drawn 
 - The bar's three buttons open T3's own sheets (`T3SessionSheet`): the terminal, the branch with its changed files, and the files. The folding, the search and the "Show more" steps of the last two are `packages/t3-feed/src/files.ts`. The computer lists the files and the difference itself and takes no path from a phone, so a folder unfolds only when its contents were listed.
 - The composer holds text, **+** (queue, files, changes, terminal), the model, dictation, and Send or Stop. Send steers a run at work; holding Send, or **+**, queues for the next turn.
 - The model picker shows T3's own catalogue: providers, accounts, favourites, hidden and unavailable models, and each model's options. The computer sends it only when asked: `GET …/t3-sessions/:threadId?catalog=<key held>` answers `catalogKey`, and `catalog` when the key differs. `PUT …/model` and `POST …/favorites` write to T3. `send` takes `options` and `runtimeMode`.
+- A missed read changes nothing for ten seconds (`DevGrace`): the turn at work, a waiting question and the text being typed stay, and the phone asks again every three seconds. After that the session is read-only and says why.
 - An older Nessie Computer sends no catalogue. The picker then offers the provider and model it reported, without stars or options, and the phone sends none of the new fields, since that computer would refuse the whole request.
 
 | Screen | SwiftUI | Compose |

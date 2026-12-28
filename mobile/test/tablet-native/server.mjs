@@ -71,7 +71,7 @@ async function readMe() {
   const request = { url: () => `http://127.0.0.1:${port}/api/auth/me`, method: () => 'GET', postData: () => null,
     postDataJSON: () => null, headers: () => ({ authorization: FIXTURE_BEARER }) }
   await answer({ request: () => request, fulfill: options => { me = structuredClone(recordOf(options).data) } }, request)
-  return me
+  return themed(me)
 }
 const signIn = createNativeSignIn({
   readMe,

@@ -43,6 +43,22 @@ extension ChatValue {
   }
 }
 
+/// A phone loses its signal often, and a computer misses an answer now and then. What was read last stays in use for a
+/// moment while it is asked for again, so the page does not change under the reader.
+struct DevGrace {
+  static let seconds: TimeInterval = 10
+  private var since: Date?
+
+  /// Whether what was read last still stands after another miss.
+  mutating func covers(_ now: Date = Date()) -> Bool {
+    let first = since ?? now
+    since = first
+    return now.timeIntervalSince(first) < Self.seconds
+  }
+
+  mutating func end() { since = nil }
+}
+
 enum DevSync {
   static func key(_ row: ChatValue) -> String {
     row.id.isEmpty ? row["sourceThreadId"].text + ":" + row["sourceItemId"].text : row.id

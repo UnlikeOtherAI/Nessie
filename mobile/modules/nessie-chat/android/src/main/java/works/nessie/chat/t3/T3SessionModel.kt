@@ -1,6 +1,7 @@
 package works.nessie.chat
 
 import android.content.Context
+import android.os.SystemClock
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -78,6 +79,11 @@ internal class T3SessionModel(
     internal var redraw = false
     internal var isDrawing = false
     private var last: JSONObject? = null
+    private val grace = DevGrace()
+
+    /** The last read missed, and what was read before it still stands. */
+    var retries by mutableStateOf(false)
+        private set
 
     val row: JSONObject get() = detail?.obj("session") ?: JSONObject()
     val title: String
@@ -124,7 +130,7 @@ internal class T3SessionModel(
             val name = "machine" to detail?.text("machineLabel").orEmpty()
             val bridge = detail?.text("bridgeError").orEmpty()
             return when {
-                failed -> session.dev("detail.historyFailed")
+                failed -> session.dev("native.bridge.failed")
                 bridge.isNotBlank() -> session.dev(devBridgeReason(detail?.text("bridgeErrorCode").orEmpty()))
                 canSend && agent.isNotEmpty() ->
                     session.dev("t3Session.steering.connectedWithAgent", name, "agent" to agent)
@@ -147,6 +153,13 @@ internal class T3SessionModel(
     fun take(read: Read<JSONObject>) {
         loading = read.loading
         if (read.accessLost) return withdraw()
+        // While it is asked for again, the answer before stands, and so does the word that it is out of reach.
+        if (read.loading && (detail != null || read.value == null)) return
+        val missed = read.failed || !read.value?.text("bridgeError").isNullOrEmpty()
+        if (!missed) grace.end()
+        // The turn at work, the questions and what is being typed stay as they are after a miss.
+        retries = missed && detail != null && currentRead && grace.covers(SystemClock.elapsedRealtime())
+        if (retries) return
         failed = read.failed
         val data = read.value ?: return
         if (data === last) return

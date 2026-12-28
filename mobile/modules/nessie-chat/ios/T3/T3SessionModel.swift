@@ -51,6 +51,7 @@ import SwiftUI
   @ObservationIgnored var drawnModels: ChatValue = .null
   @ObservationIgnored var redraw = false
   @ObservationIgnored var isDrawing = false
+  @ObservationIgnored private var grace = DevGrace()
 
   init(api: ChatAPI, executorID: String, threadID: String) {
     self.api = api
@@ -94,7 +95,7 @@ import SwiftUI
   /// What an empty conversation says: why the computer cannot be read, else what may be done here.
   var emptyMessage: String {
     let machine = ["machine": detail["machineLabel"].text]
-    if failed { return devText("detail.historyFailed") }
+    if failed { return devText("native.bridge.failed") }
     if !detail["bridgeError"].text.isEmpty { return devText(DevSync.bridgeReason(detail["bridgeErrorCode"].text)) }
     if canSend {
       let agent = detail["launchingAgent"]["name"].text
@@ -136,19 +137,29 @@ import SwiftUI
         let data = try await DevSnapshots.shared.fetch(api, path)
         try Task.checkCancellation()
         guard epoch == accessEpoch else { continue }
+        if data["bridgeError"].text.isEmpty { grace.end() } else if stands() {
+          try? await Task.sleep(for: .seconds(3))
+          continue
+        }
         idle = !failed && data == detail ? min(30, idle * 2) : 8
         take(data)
       } catch {
         guard !Task.isCancelled else { return }
         if let status = (error as? ChatFailure)?.status, [401, 403, 404, 410].contains(status) {
           withdraw()
+        } else if stands() {
+          try? await Task.sleep(for: .seconds(3))
+          continue
         } else { detail = detail.devDisplay.devReplacing(["bridgeReady": .flag(false), "runs": .array([])]) }
         failed = true
         draw()
       }
-      try? await Task.sleep(for: .seconds(run == nil ? idle : 3))
+      try? await Task.sleep(for: .seconds(run != nil ? 3 : failed ? 5 : idle))
     }
   }
+
+  /// Whether the session read last stays as it is after a miss: the turn at work, the questions, what is being typed.
+  private func stands() -> Bool { detail != .null && currentRead && grace.covers() }
 
   private func take(_ data: ChatValue) {
     if data["environmentId"] != detail["environmentId"] {
