@@ -119,8 +119,10 @@ const AppDetail = ({ missing, query }: { missing: boolean; query: ReturnType<typ
   const navigate = useOpenRoute()
   const app = missing ? undefined : query.data
   const phoneNavigation = usePhoneNavigation()
-  const { viewer, activeTab, selectTab, connectScope, setConnectScope, reconnecting,
-    setReconnecting, editOpen, setEditOpen, removeOpen, reviewRemoval, removeApp, closeRemove, remove } = useAppDetail(app)
+  const {
+    viewer, activeTab, selectTab, connectScope, setConnectScope, reconnecting, setReconnecting,
+    editOpen, setEditOpen, removeOpen, reviewRemoval, removeApp, closeRemove, remove,
+  } = useAppDetail(app)
   // Apps owns this detail's immediate parent, and every layout resolves Back
   // through the shell's one ledger-aware action (docs/navigation/overview.md
   // §4) — the labelled Apps doorway, an edge swipe and Android hardware Back

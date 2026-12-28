@@ -137,7 +137,10 @@ export const ProjectGeneralSection = ({ canModify, project }: ProjectGeneralSect
   const retry = () => {
     if (retryPatch.visibility) setVisibility(retryPatch.visibility)
     if (retryPatch.avatarAttachmentId !== undefined || retryPatch.avatarEmoji !== undefined) {
-      setPicture({ avatarAttachmentId: retryPatch.avatarAttachmentId ?? null, avatarEmoji: retryPatch.avatarEmoji ?? null })
+      setPicture({
+        avatarAttachmentId: retryPatch.avatarAttachmentId ?? null,
+        avatarEmoji: retryPatch.avatarEmoji ?? null,
+      })
     }
     save(retryPatch)
   }
