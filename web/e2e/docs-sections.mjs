@@ -24,6 +24,14 @@ server.stderr.on('data', (chunk) => { log += chunk })
 
 const pages = [
   {
+    ids: ['what-t3-code-is', 'organize-t3-sessions', 'connect-t3-code'],
+    paths: { cs: '/cs/dokumentace/dev', en: '/docs/dev' },
+  },
+  {
+    ids: ['where-you-stay-in-control', 'start'],
+    paths: { cs: '/cs/softwarova-dilna', en: '/software-factory' },
+  },
+  {
     ids: ['plan-your-days', 'plan-shifts', 'team-calendar', 'calendars-kept-in-nessie', 'supervised-members', 'mark-a-member-supervised', 'invite-a-supervised-member', 'read-their-conversations',
       'what-a-supervised-member-cannot-do', 'guidance-hours-and-agents', 'guidance', 'hours', 'agents-they-may-use',
       'alerts-about-a-supervised-member', 'safeguarding'],
@@ -70,6 +78,12 @@ try {
         await page.locator(`#${ids[0]}`).waitFor()
         for (const id of ids) {
           assert.equal(await page.locator(`h2#${id}, h3#${id}`).count(), 1, `${path} (${language}) has #${id}`)
+        }
+        if (ids.includes('what-t3-code-is')) {
+          await page.getByText(language === 'cs' ? 'zařadit do fronty na další tah' : 'queue a message for the next turn').waitFor()
+        }
+        if (ids.includes('where-you-stay-in-control')) {
+          await page.getByText(language === 'cs' ? 'Odpovědět v T3 Code' : 'Answer in T3 Code', { exact: true }).first().waitFor()
         }
         if (ids.includes('memories')) {
           await page.getByText(language === 'cs' ? 'Jev před sdílením' : 'Jev checks each version').waitFor()
