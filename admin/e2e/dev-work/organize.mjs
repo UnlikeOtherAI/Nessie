@@ -38,6 +38,7 @@ try {
         assert.equal(await main.getByText('Update cart', { exact: true }).count(), 0)
         assert.equal(await main.getByText('Check webhook logs', { exact: true }).count(), 1)
       }
+      await main.getByText('Check webhook logs', { exact: true }).evaluate(row => row.scrollIntoView({ block: 'end' }))
       await picture('folded')
       await main.locator(project).click()
       await main.getByText('Update cart', { exact: true }).waitFor()
