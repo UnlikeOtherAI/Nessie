@@ -223,29 +223,25 @@ assignment, Computer, repository, project, policy and credential. The inventory 
 that entry `archiveOnly` and `statusOnly`. This grants no transcript access or control
 over a replacement. Only explicit retirement by settlement is allowed. Nessie rechecks
 the archive, current grant, replacement, holds and live T3 state before it acts.
+T3 refuses to settle an archived thread. On an explicit settlement with
+`retire:true`, Nessie records the verified identity, restores the idle thread,
+settles it and archives it again. It rechecks the assignment, access, linked PRs,
+run and pending work between changes. A pinned thread is left alone. If the
+connection drops, the next check shows `retirementPending`. Repeat the same
+decision only after rechecking the ticket. Each step is reserved before the
+T3 call. A retry can confirm it and continue, but cannot repeat an ambiguous
+command or undo a reopening. Respect a reversed step and check with the owner.
+A replacement with the same verified grant can take over as proof. T3 can drop
+closed links between steps. Nessie rechecks the current links and branch each
+time and requires both archive and settlement on readback.
 
-Before replacing a verified Computer binding, Nessie records the original and destination
-in the same transaction. Later moves keep the earlier parent. The operator import below fills
-older gaps and is machine-only. Read the selected project's active, settled and archived T3 sessions.
-Match the Computer, remote project and thread to the original ticket writer. Follow exact move receipts
-and direct delegation parents, including cross-Computer delegations. Check completed standalone work
-against its original brief or the PRs it actually handled. A shared review can have several references.
-Do not infer a link from a name or branch. Hold out any uncertain match.
+The repository monitor leaves its last claim on a writer after a successful
+poll. For a confirmed merge, recovery locks the writer and checks the receipt
+and pending feedback again. Selecting a moved session for settlement or
+resuming a verified follow-up invalidates the old poll in that transaction.
+The previous merge and reviews stay on the original writer. This is a
+machine-only change to ticket recovery and the existing reminder.
 
-Build the workspace packages and set `DATABASE_URL` for the migrated database.
-Feed one JSON object on stdin to `pnpm --filter @nessie/worker exec tsx scripts/backfill-ticket-sessions.ts`
-after the migration. Supply `organizationId`, `teamId`, `projectId`, `boardId` and up to 5,000 `observations`.
-Each observation contains the Nessie `taskId`, the T3 `environmentId`, `projectId` and `threadId`,
-`source` (writer, import, child or historical), `writerId` (nullable Nessie writer UUID), `pr`
-(nullable number), `settled` (boolean) and `parent` (null or the immediate T3 environmentId and threadId).
-Include all ancestors per ticket. A session with no writer must already be settled.
-A verified move records the prior binding and the destination before updating the live link.
-A later inventory can start at that destination, even after another move. Nessie keeps the
-first parent. Only an actual binding can establish such a root or confirm a same-Computer move.
-For writer-backed entries, a changed PR number does not change the session's identity.
-Independent historical links still require their original PR evidence.
-
-Review the dry-run counts, then add `--apply` to record the same input. Repeat the dry run and verify
-zero remaining. Conflicts roll back the batch. Keep the input private. Only scoped fingerprints and
-relationships survive. A freshly authorized import lookup can label a matching prior link. The inventory
-cannot start a writer, release one, certify a settlement or reveal any private turns.
+For older records, use the [session history backfill](ticket-session-history.md).
+Match the original ticket to verified handoffs and delegations. A name or branch
+alone cannot prove a link. Backfilling history grants no control over a session.

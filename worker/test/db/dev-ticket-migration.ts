@@ -492,5 +492,6 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   await reconcileWithdrawnWriter(prisma, sessionId, ctx.mcpSecrets!.resolver, connect, routes, undefined, encryption)
   assert.ok((await readWriter(prisma, sessionId))?.releasedAt, 'unrelated offline Computer cannot hold a plain archive')
   hostA.setOffline(false)
-  await checkRecoveredPulls(ctx, seed, hostA, hostB, connect, routes, envA.env.id, choiceId(envA.env.id, 'codex'))
+  await checkRecoveredPulls(ctx, seed, hostA, hostB, connect, routes, envA.env.id, choiceId(envA.env.id, 'codex'),
+    [envA.machine.id, envB.machine.id])
 }

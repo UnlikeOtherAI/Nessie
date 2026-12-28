@@ -9,6 +9,10 @@ export type MockThread = {
   loseSettle?: boolean | 'disconnect'
   settledAt?: string
   loseReopen?: boolean
+  disconnectAfter?: 'unarchive' | 'archive'
+  refuseArchive?: boolean
+  beforeOrganize?: () => Promise<void>
+  pinned?: boolean
   movedTo?: { environmentId: string; threadId: string }
   threadId: string; projectId: string; branch: string; worktreePath: string; providerInstanceId: string; model: string
   options: { id: string; value: string | boolean }[]; status: 'running' | 'completed' | 'idle'
@@ -84,6 +88,7 @@ export function createMockHost(spec: {
         thread: { threadId: t.threadId, projectId: t.projectId, title: 'Ticket', status: t.status,
           pullRequests: t.pullRequests, pendingBackgroundTasks: t.background ? [{}] : [], movedTo: t.movedTo,
           archived: t.archived, settled: t.settled, settledAt: t.settledAt, pendingRequestCount: t.pending ?? 0,
+          pinned: t.pinned,
           ...(t.readOnly ? { readOnly: true } : {}),
           branch: t.branch, worktreePath: t.worktreePath, latestRunId: t.latestRunId, activeRunId: t.activeRunId,
           providerInstanceId: t.providerInstanceId, model: t.model, updatedAt: at,
@@ -121,6 +126,12 @@ export function createMockHost(spec: {
         questions: [{ id: '1', header: 'Process', question: 'Run tests?', options: [], initialAnswer: 'private' }] })
     }
     if (tool === 't3_thread_organize') {
+      await t.beforeOrganize?.()
+      if (t.archived && args.action !== 'unarchive') return err('orchestration_error', 'Thread is archived.')
+      if (args.action === 'unarchive') {
+        if (!t.archived) return err('orchestration_error', 'Thread is not archived.')
+        t.archived = false
+      }
       if (args.action === 'unsettle') {
         t.settled = false
         delete t.settledAt
@@ -135,7 +146,12 @@ export function createMockHost(spec: {
         if (t.loseSettle === 'disconnect') offline = true
         if (t.loseSettle) throw new Error('Lost reply')
       }
+      if (args.action === 'archive' && t.refuseArchive) return err('orchestration_error')
       if (args.action === 'archive') t.archived = true
+      if (t.disconnectAfter && args.action === t.disconnectAfter) {
+        offline = true
+        throw new Error('Lost archive reply')
+      }
       return ok({ sequence: ++seq })
     }
     if (tool === 't3_thread_interrupt') {

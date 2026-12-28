@@ -4,6 +4,19 @@ import { writerPullRequestUrl } from '../run/repository-feedback-changes.js'
 import { deliveryReceipt } from '../run/ticket-work-delivery.js'
 import { stateSchema } from './repository-feedback-records.js'
 
+// A completed poll leaves its token on the row. It fences late replies, it
+// isn't a lock. Take the writer lock after the ticket fence, recheck the
+// receipt (including the outbox), then invalidate the poll in the same
+// transaction as the decision. Never discard feedback or mint a receipt.
+export async function lockMergedWriterTarget(tx: Prisma.TransactionClient, writer: TicketWriter,
+  link: DevThreadLink, imported = false) {
+  const [locked] = await tx.$queryRaw<{ id: string }[]>`
+    SELECT id FROM dev_ticket_writers WHERE id = ${writer.id}::uuid AND work_id = ${writer.workId}::uuid
+      AND pr_head IS NOT DISTINCT FROM ${writer.prHead} AND publication IS NULL AND NOT no_work
+    FOR NO KEY UPDATE`
+  return locked ? mergedWriterTarget(tx, writer, link, imported) : undefined
+}
+
 export async function mergedWriterTarget(tx: Prisma.TransactionClient, writer: TicketWriter, link: DevThreadLink,
   imported = false) {
   const threadId = link.threadId

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { Prisma } from '@prisma/client'
+import { stateSchema } from '../../src/control/repository-feedback-records.js'
 import { checkTicketSession } from '../../src/control/ticket-session-check.js'
 import { settleTicketImport } from '../../src/control/ticket-import-settlement.js'
-import { ticketReferences } from '../../src/run/dev-ticket-references.js'
 import { backfillSessionHistory } from '../../src/control/ticket-session-history.js'
 import { redactDetectedSecrets } from '@nessie/schemas'
 import type { devT3Connection } from '@nessie/mcp-manage'
@@ -19,7 +19,7 @@ import { pullRequestMarker, readWriter } from '../../src/run/dev-ticket-writer.j
 import type { WorkspaceReader } from '../../src/run/dev-ticket-workspace.js'
 import type { createMockHost, MockThread } from './dev-ticket-migration-host.js'
 import { checkRetiredMove, checkSettledRetirement } from './dev-ticket-move-guards.js'
-import { checkLegacyRetirement } from './dev-ticket-legacy-retirement.js'
+import { checkRetiredSessions } from './dev-ticket-legacy-retirement.js'
 import { newTask, ticketWorkToolContext, type seedTicketWork } from './ticket-work-fixture.js'
 
 type Host = ReturnType<typeof createMockHost>
@@ -27,8 +27,12 @@ type Seed = Awaited<ReturnType<typeof seedTicketWork>>
 type Context = ReturnType<typeof ticketWorkToolContext>
 
 export async function checkRecoveredPulls(base: Context, seed: Seed, a: Host, b: Host, connect: typeof devT3Connection,
-  routes: WorkspaceReader, environmentId: string, choiceId: string) {
+  routes: WorkspaceReader, environmentId: string, choiceId: string, machineIds: [string, string]) {
   for (const scenario of ['pending', 'follow-up', 'retired'] as const) {
+    // These two simulated Computers have no daemon to renew their heartbeat between scenarios.
+    const now = new Date()
+    await base.prisma.executor.updateMany({ where: { id: { in: machineIds } },
+      data: { lastSeenAt: now, t3ConnectObservedAt: now } })
     await exerciseMove(base, seed, a, b, connect, routes, environmentId, choiceId, scenario)
   }
 }
@@ -215,51 +219,7 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
     return
   }
   const old = { url: 'https://github.com/acme/app/pull/20', state: 'open' }
-  const original = await db.devThreadLink.findUniqueOrThrow({ where: { id: sessionId } })
-  const earlier = { ...source, threadId: randomUUID(), archived: true, pending: 0, worktreePath: '/wt/retired',
-    pullRequests: [{ ...link(23), state: 'open' }] }
-  a.threads.set(earlier.threadId, earlier)
-  const retiredId = randomUUID()
-  const requestKey = randomUUID()
-  const { createdAt: writerAt } = await db.devTicketWriter.findUniqueOrThrow({
-    where: { id: sessionId }, select: { createdAt: true } })
-  const at = new Date(+writerAt - 60_000)
-  const info = { id: retiredId, organizationId, teamId: seed.teamId, projectId, taskId: task.id, agentId, requestKey }
-  await db.devThreadLink.create({ data: { ...info, environmentId, remoteProjectId: 'proj-a', requestDigest: 'old',
-    threadId: earlier.threadId, runId: ctx.run.id, role: 'implementer', state: 'closed', title: 'Earlier work',
-    credentialDigest: original.credentialDigest, fencedAt: at, organizeState: {
-      archived: true, archivedAt: at.toISOString(), settled: false, settledAt: null,
-      snoozed: false, snoozedUntil: null, group: null } } })
-  await db.devTicketWriter.create({ data: { ...info, workId: work.id, machineId: writer.machineId,
-    assignmentRevision: writer.assignmentRevision, generation: writer.generation, source: 't3',
-    sessionId: earlier.threadId, branch: writer.branch, worktree: earlier.worktreePath, lastRunId: earlier.latestRunId,
-    intent: writer.intent as Prisma.InputJsonValue, createdAt: at, withdrawnAt: at, releasedAt: at } })
-  const oldStatus = async () => (await ticketReferences(ctx, { references: true }))
-    .sessions.find(s => s.sessionId === retiredId)
-  const oldCheck = () => checkTicketSession(db, { ...seed, taskId: task.id, workId: work.id })
-  assert.match(await oldCheck(), /archived without settlement/)
-  const entry = await oldStatus()
-  assert.ok(entry?.archived && entry.superseded && entry.settled === false)
-  const settle = () => tool('dev_thread_organize', { sessionId: retiredId, action: 'settle', retire: true })
-  await db.agentTicketWork.update({ where: { id: work.id }, data: { awaitingAnswerAt: new Date() } })
-  await assert.rejects(settle())
-  await db.agentTicketWork.update({ where: { id: work.id }, data: { awaitingAnswerAt: null } })
-  earlier.pending = 1
-  await assert.rejects(settle())
-  earlier.pending = 0
-  earlier.queued = true
-  await assert.rejects(settle())
-  earlier.queued = false
-  earlier.pullRequests = [{ ...link(24), state: 'closed' }]
-  await assert.rejects(settle(), /linked pull/)
-  earlier.pullRequests = [{ ...link(23), state: 'open' }]
-  assert.equal(earlier.settled, false)
-  await settle()
-  await settle()
-  assert.equal(a.calls.filter(c => c.tool === 't3_thread_organize' && c.args.threadId === earlier.threadId).length, 1)
-  assert.equal((await oldStatus())?.settled, true)
-  assert.doesNotMatch(await oldCheck(), /archived without settlement/)
-  await checkLegacyRetirement(ctx, writer, writerAt, a, source, tool, routes, value => { openBranch = value })
+  await checkRetiredSessions(ctx, writer, a, source, tool, routes, value => { openBranch = value }, link)
   assert.equal(source.settled, false)
   source.pullRequests = [link(20), old]
   await assert.rejects(claim(), /ownership/)
@@ -296,6 +256,29 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
     data: { intent: { ...writer.intent, ...data } as Prisma.InputJsonValue } })
   const mergeState = () => db.devTicketWriter.findUniqueOrThrow({ where: { id: sessionId },
     select: { feedbackState: true, prNumber: true, prHead: true } })
+  // A successful poll leaves a token on the writer, including after the
+  // final merge wake. Its late replies must no longer match after recovery.
+  const poll = async (id: string) => {
+    const feedbackClaim = randomUUID()
+    await db.devTicketWriter.update({ where: { id }, data: { feedbackClaim, feedbackCheckedAt: new Date() } })
+    // Simulate a late observation using the same token fence as the monitor.
+    return async () => (await db.devTicketWriter.updateMany({ where: { id, feedbackClaim },
+      data: { feedbackCheckedAt: new Date() } })).count === 1
+  }
+  const pendingFeedback = async (action: () => Promise<unknown>) => {
+    const { feedbackState } = await mergeState()
+    const state = stateSchema.parse(feedbackState)
+    assert.ok(state.snapshot)
+    const outbox = { key: randomUUID(), historyId: randomUUID(), triggerId: randomUUID(), generation: randomUUID(),
+      launchRevision: 'revision', workRevision: 'work', message: 'Review pending',
+      snapshot: state.snapshot, deliveredSnapshot: state.snapshot }
+    const pending = stateSchema.parse({ ...state, outbox })
+    const where = { id: sessionId }
+    await db.devTicketWriter.update({ where, data: { feedbackState: pending } })
+    await assert.rejects(action())
+    assert.deepEqual((await mergeState()).feedbackState, pending)
+    await db.devTicketWriter.update({ where, data: { feedbackState: feedbackState as Prisma.InputJsonValue } })
+  }
   // The PR was linked on an earlier head. The confirmed merge record
   // and the live publisher, not that earlier publication, pin the decision.
   await db.devTicketWriter.update({ where: { id: sessionId }, data: { prHead: tip } })
@@ -304,6 +287,7 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
   await reconcile()
   assert.equal(source.settled, false, 'a private turn does not inherit authority from a recovered merge')
   await setIntent({ unconfirmedMoveRun: writer.lastRunId })
+  const firstPoll = await poll(sessionId)
   await reconcile()
   assert.equal(source.settled, false, 'a PR linked before a move needs an explicit decision too')
   await assert.rejects(tool('dev_thread_publish', { sessionId, head: tip, merged: true, pullRequestUrl: url(20) }),
@@ -312,7 +296,11 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
   assert.ok('settlementRef' in fresh && typeof fresh.settlementRef === 'string')
   await reconcile()
   assert.equal(source.settled, false, 'an unanswered selection prompt grants nothing')
+  const selection = fresh.settlementRef
+  await pendingFeedback(() => claim(selection))
+  assert.ok(await firstPoll())
   await claim(fresh.settlementRef)
+  assert.ok(!await firstPoll())
   assert.deepEqual(await mergeState(), receipt, 'selecting a linked writer must not rewrite the original PR')
   source.queued = true
   await reconcile()
@@ -428,9 +416,15 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
   await assert.rejects(reopen())
   b.threads.delete(competing.threadId)
   assert.ok(!b.calls.slice(before).some(c => c.tool === 't3_thread_organize'))
+  const mergePoll = await poll(sessionId)
+  const historical = await mergeState()
+  await pendingFeedback(reopen)
+  assert.ok(await mergePoll())
+  assert.ok(destination.settled)
   destination.loseReopen = true
   await assert.rejects(reopen())
   assert.equal(destination.settled, false)
+  assert.ok(await mergePoll(), 'a rollback must preserve the previous token')
   assert.equal((await readWriter(db, sessionId))!.intent.importSuccessor, undefined)
   assert.equal(await db.devTicketWriter.count({ where: { taskId: task.id, releasedAt: null } }), 0)
   b.setOffline(false)
@@ -445,6 +439,8 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
   const concurrent = await Promise.allSettled([resume(), resume()])
   const resumed = concurrent.filter(r => r.status === 'fulfilled')
   assert.equal(resumed.length, 1)
+  assert.ok(!await mergePoll())
+  assert.deepEqual(await mergeState(), historical, 'the successor cannot rewrite the original merge')
   const result = resumed[0]!.value
   assert.ok('resumed' in result && 'sessionId' in result && typeof result.sessionId === 'string')
   assert.notEqual(result.sessionId, sessionId)
@@ -477,6 +473,7 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
   await db.devTicketWriter.update({ where: { id: current.id },
     data: { feedbackState: { status: 'confirmed', snapshot, mergeWake: head } as Prisma.InputJsonValue } })
   await db.agentTicketWork.update({ where: { id: work.id }, data: { lastPrState: 'MERGED' } })
+  const finalPoll = await poll(current.id)
   const settleFollowUp = () => reconcileWithdrawnWriter(db, current.id, ctx.mcpSecrets!.resolver,
     connect, routes, async () => host, key)
   await settleFollowUp()
@@ -488,7 +485,9 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
   const offered = await decide()
   assert.ok('settlementRef' in offered && typeof offered.settlementRef === 'string')
   await assert.rejects(decide(fresh.settlementRef))
+  assert.ok(await finalPoll())
   await decide(offered.settlementRef)
+  assert.ok(!await finalPoll())
   assert.equal((await readWriter(db, current.id))!.prHead, later, 'prior publication is immutable')
   followUpMerged = false
   await settleFollowUp()
