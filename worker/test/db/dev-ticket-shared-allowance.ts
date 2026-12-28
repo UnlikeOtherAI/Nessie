@@ -84,8 +84,19 @@ export async function checkSharedAllowance(ctx: BuiltinToolRuntimeContext, conne
     await assert.rejects(runDevThread('dev_thread_configure', {
       sessionId, requestKey: randomUUID(), modelSelection: claude(source), selectionReason: 'Switch locally.',
     }, ctx, connect, routes), /No allowance remains/)
+    const selected = await prisma.executor.findUniqueOrThrow({ where: { id: destination.machineId } })
+    assert.equal(selected.monitorRequestedUntil, null, 'a pinned account and focused changes cannot refresh a peer')
+    const peerId = { id: destination.machineId }
+    await prisma.executor.update({ where: peerId, data: { devPausedAt: new Date() } })
+    try {
+      assert.equal(await status(focused), 'remaining', 'suspend the shared subscription with its Computer')
+    } finally {
+      await prisma.executor.update({ where: peerId, data: { devPausedAt: selected.devPausedAt } })
+    }
     const differentRepo = { ...destination, repository: { ...destination.repository, repositoryId: '4202' } }
     assert.equal(await status(focused, async () => [source, differentRepo]), 'remaining')
+    const renamed = { ...destination, repository: { ...destination.repository, repository: 'Acme/App' } }
+    assert.equal(await status(focused, async () => [source, renamed]), 'exhausted')
     await write(destination, 0, 'different-seat')
     assert.equal(await status(focused), 'remaining')
     await write(source, 0)

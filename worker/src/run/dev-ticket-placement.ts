@@ -55,8 +55,9 @@ export async function planTicketLaunch(ctx: BuiltinToolRuntimeContext, input: St
   const placement = DevPlacementSchema.parse(await prisma.devTicketPlacement.findUnique({
     where: { taskId: input.taskId }, select: { platform: true, pinnedMachineId: true },
   }) ?? { platform: null, pinnedMachineId: null })
+  const focused = workflowReview || input.modelSelection.pinAccount
   const { candidates, machines, all: readings } = await ticketAccountCapacity(ctx, input.taskId, route,
-    routes, placement, recovering ? 'recover' : workflowReview ? 'focused' : 'choose')
+    routes, placement, recovering ? 'recover' : focused ? 'focused' : 'choose')
   const places = []
   for (const candidate of candidates) {
     const { other } = candidate

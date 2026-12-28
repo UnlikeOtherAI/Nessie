@@ -33,7 +33,8 @@ export async function ticketAccountObserver(ctx: BuiltinToolRuntimeContext,
 export const sameAccountScope = (a: TicketWorkspace, b: TicketWorkspace) =>
   a.organizationId === b.organizationId && a.teamId === b.teamId && a.projectId === b.projectId
   && a.repository.provider === b.repository.provider && a.repository.host === b.repository.host
-  && a.repository.repositoryId === b.repository.repositoryId && a.repository.repository === b.repository.repository
+  && a.repository.repositoryId === b.repository.repositoryId
+  && a.repository.repository.toLowerCase() === b.repository.repository.toLowerCase()
   && a.repository.base === b.repository.base
 
 // An out-of-focus Computer can contribute a known zero, never a T3 account

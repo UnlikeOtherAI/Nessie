@@ -86,9 +86,9 @@ export const readDevAgentCapacity = async (db: Prisma.TransactionClient, encrypt
     // Runs on controls placement. Only registrations owned by the pairing owner may see subscriptions.
     const recipients = observations?.filter(row => environmentMachines.includes(machine.id)
       && row.machineId === machine.id && row.ownerId === machine.pairingOwnerUserId)
-    const planning = ticket && !!recipients?.length
+    const planning = ticket && !!recipients?.length && placementAllowed(machine)
     const sample = hardware.dev
-    if (planning && placementAllowed(machine) && load && sample?.t3Allowances) {
+    if (planning && load && sample?.t3Allowances) {
       const age = now.getTime() - Date.parse(sample.capturedAt)
       if (age >= -5_000 && age <= 30_000) {
         for (const recipient of recipients) recipient.observeT3?.(sample.t3Allowances)
