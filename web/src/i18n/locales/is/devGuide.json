@@ -276,7 +276,9 @@
   "organize": {
     "title": "Skipuleggja T3 Code-lotur",
     "text": "Í Dev → Work → T3 Sessions skaltu opna ⋯ til að festa, fresta, ljúka eða setja lotu í safn. Hópur getur innihaldið lotur frá fleiri en einni tölvu. Endurheimtu lotu úr safninu. Valmyndin er einnig í lotunni, verkbeiðninni og ferilskránni. Aðallotan er opin meðan unnið er að verkbeiðninni eða hún er í yfirferð.",
-    "availability": "Í valmynd verksins og annálsins má ljúka lotu, opna hana aftur, flokka hana, setja í safn eða endurheimta. Kveiktu á Thread Groups í T3 Code undir Stillingar → Labs."
+    "availability": "Í valmynd verksins og annálsins má ljúka lotu, opna hana aftur, flokka hana, setja í safn eða endurheimta. Kveiktu á Thread Groups í T3 Code undir Stillingar → Labs.",
+    "project": "Þegar umboðsmaður byrjar lotu fyrir verk fer hún í hóp með nafni verkefnisins. Þetta er sami hópurinn á öllum tölvum þar sem kveikt er á Thread Groups. Lotur sem voru þegar opnar bætast við næst þegar umboðsmaðurinn athugar þær. Umboðsmenn láta lotur í öðrum hópum þínum vera þar sem þær eru. Ef þú velur No group fyrir lotu verður hún áfram utan hópsins.",
+    "fold": "Ýttu á nafn hóps til að fella hann saman og aftur til að opna hann. Nessie man á hverju tæki hvað þú felldir saman, á vefnum og í iOS- og Android-forritunum. Samanfelldur hópur sýnir áfram loturnar sem bíða eftir þér."
   },
   "deepTest": {
     "title": "DeepTest",

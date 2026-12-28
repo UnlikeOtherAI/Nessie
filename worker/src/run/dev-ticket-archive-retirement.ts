@@ -72,7 +72,8 @@ export async function settleArchived(db: PrismaClient, client: DevT3Client, prio
       return db.$transaction(async tx => {
         const { link, page, retired } = await verify(tx)
         const saved = retired.intent.archiveRetirement
-        const { snapshot } = observeDevThread(saved ? { remoteProjectId: link.remoteProjectId } : link, page)
+        const { snapshot } = observeDevThread(saved
+          ? { remoteProjectId: link.remoteProjectId, groupState: link.groupState } : link, page)
         await tx.devThreadLink.update({ where: { id: link.id }, data: { ...snapshot, title: link.title } })
         if (saved) await tx.$executeRaw`UPDATE dev_ticket_writers SET intent = intent - 'archiveRetirement'
           WHERE id = ${link.id}::uuid`

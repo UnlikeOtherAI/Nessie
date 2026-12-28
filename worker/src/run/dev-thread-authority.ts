@@ -21,6 +21,10 @@ export class DevThreadDenied extends Error {}
 export const hasDevTicketLaunchTool = (resolvedToolIds: ReadonlySet<string> | null | undefined): boolean =>
   Boolean(resolvedToolIds?.has('dev_thread_start'))
 
+/** Placing a session in its project's group by default still takes the agent's own `dev_thread_group` grant. */
+export const mayGroupDevThreads = (resolvedToolIds: ReadonlySet<string> | null | undefined): boolean =>
+  Boolean(resolvedToolIds?.has('dev_thread_group'))
+
 export function devRunTeam(ctx: BuiltinToolRuntimeContext) {
   const teamId = resolveRunTeamId(ctx)
   if (ctx.actorContext.tenant.teamId && ctx.actorContext.tenant.teamId !== teamId) throw denied()

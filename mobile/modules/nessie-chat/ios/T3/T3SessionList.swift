@@ -15,8 +15,8 @@ struct T3SessionList: View {
   @State private var heights: [String: CGFloat] = [:]
   @State private var room: CGFloat = 0
 
-  /// The first folded shelf stands at the foot of a short list.
-  private var foot: String? { entries.first { $0.kind != "row" && $0.expanded != nil }?.id }
+  /// The first folded shelf stands at the foot of a short list. T3's groups stay with the open sessions.
+  private var foot: String? { entries.first { $0.kind == "header" && $0.expanded != nil }?.id }
   private var slack: CGFloat {
     guard entries.count <= 24, heights.count >= entries.count else { return 0 }
     return max(0, room - clearance - entries.reduce(0) { $0 + (heights[$1.id] ?? 0) })
@@ -24,12 +24,13 @@ struct T3SessionList: View {
 
   var body: some View {
     let slim = Self.slim(entries)
+    let places = T3GroupPlace.all(entries)
     List {
       ForEach(entries, id: \.id) { entry in
         if entry.id == foot, slack > 1 {
           look[.screen].frame(height: slack).modifier(T3ListRow()).accessibilityHidden(true)
         }
-        view(entry, slim: slim.contains(entry.id))
+        view(entry, slim: slim.contains(entry.id), place: places[entry.id])
           .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { heights[entry.id] = $0 }
           .modifier(T3ListRow())
       }
@@ -52,7 +53,7 @@ struct T3SessionList: View {
     })
   }
 
-  @ViewBuilder private func view(_ entry: MenuEntry, slim: Bool) -> some View {
+  @ViewBuilder private func view(_ entry: MenuEntry, slim: Bool, place: T3GroupPlace?) -> some View {
     if entry.kind == "filters" {
       T3ListFilters(entry: entry, searching: $searching, choose: command)
     } else if entry.kind == "more", let next = entry.commands.first {
@@ -62,10 +63,12 @@ struct T3SessionList: View {
           Text(entry.title).t3Text(.label, .regular, .muted).frame(maxWidth: .infinity, alignment: .leading)
         }.padding(.horizontal, T3SessionList.inset).frame(minHeight: 31.5).contentShape(Rectangle())
       }.buttonStyle(.nessieFade)
+    } else if entry.kind == "fold" {
+      T3GroupHeading(entry: entry, active: place?.active == true) { command($0, "") }
     } else if entry.expanded != nil {
       shelf(entry)
     } else if entry.kind == "row" {
-      T3SessionListRow(entry: entry, slim: slim) { command($0, "") }
+      T3SessionListRow(entry: entry, slim: slim, place: place) { command($0, "") }
     } else {
       VStack(spacing: 12) {
         Text(entry.title).t3Text(.label, .regular, .muted).multilineTextAlignment(.center)
@@ -106,6 +109,7 @@ private struct T3SessionListRow: View {
   @Environment(\.t3Look) private var look
   let entry: MenuEntry
   let slim: Bool
+  let place: T3GroupPlace?
   let press: (String) -> Void
   @State private var choosingTime = false
 
@@ -120,12 +124,16 @@ private struct T3SessionListRow: View {
     Button {
       if let first = entry.commands.first, !first.disabled { press(first.id) }
     } label: {
-      if slim { short } else { full }
+      if slim { short } else if place != nil { grouped } else { full }
     }
     .buttonStyle(.nessieFade)
+    .background(alignment: .leading) { if let place { T3GroupRail(place: place) } }
     .background(entry.selected == true ? look[.grouped] : .clear)
     .overlay(alignment: .bottom) {
-      if !slim { Rectangle().fill(look[.hairline]).frame(height: 1).padding(.leading, T3SessionList.inset) }
+      // A group's rows have a line only under the last one.
+      if !slim, place?.ends != false {
+        Rectangle().fill(look[.hairline]).frame(height: 1).padding(.leading, T3SessionList.inset)
+      }
     }
     .accessibilityLabel(entry.title)
     .accessibilityValue(([entry.hint ?? ""] + (entry.accessories ?? []).map(\.label)).joined(separator: ", "))
@@ -142,31 +150,86 @@ private struct T3SessionListRow: View {
       T3ProjectIcon(entry: entry).padding(.top, 1.5 * look.scale)
       VStack(alignment: .leading, spacing: 3.5) {
         HStack(alignment: .top, spacing: 7) {
-          Text(entry.title).t3Text(.body, entry.emphasized == true ? .medium : .regular).lineLimit(2)
-            .multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
+          title
           HStack(spacing: 5) {
-            if let pin = accessory("pin") {
-              T3Symbol("pin", 11).foregroundStyle(look[.muted]).accessibilityLabel(pin.label)
-            }
+            pin
             standing
           }.frame(minHeight: 23 * look.scale).layoutPriority(1)
         }
         HStack(spacing: 3.5) {
-          T3Symbol("macmini", 13, scales: true).foregroundStyle(look[.muted])
-          Text(entry.hint ?? "").t3Text(.small, .regular, .muted).lineLimit(1)
-            .frame(maxWidth: .infinity, alignment: .leading)
-          if let pulls = accessory("merge")?.text {
-            NessieBrandMark(.pullRequest, points: 12, tint: look[.emerald])
-            Text(pulls).t3Text(.small, .regular, .emerald, mono: true).padding(.trailing, 3.5)
-          }
-          if let provider = accessory("bot")?.label {
-            T3ProviderIcon(mark: T3Mark(driver: provider, label: provider), size: 14)
-          }
+          machine.frame(maxWidth: .infinity, alignment: .leading)
+          pulls
+          provider
         }.frame(minHeight: 19 * look.scale).padding(.leading, 1)
       }
     }
     .padding(.horizontal, T3SessionList.inset).padding(.vertical, 8.75).opacity(busy ? 0.55 : 1)
     .contentShape(Rectangle())
+  }
+
+  /// A row under its group's heading says only what its neighbours do not share with it: on the title's line, or on
+  /// a second one when there is more than one thing to say.
+  private var grouped: some View {
+    let detail = [entry.hint?.isEmpty == false, accessory("bot") != nil, accessory("merge") != nil]
+    let split = detail.filter(\.self).count > 1
+    return VStack(alignment: .leading, spacing: 3.5) {
+      HStack(alignment: .top, spacing: 7) {
+        if accessory("folder") != nil { T3ProjectIcon(entry: entry).padding(.top, 1.5 * look.scale) }
+        title
+        HStack(spacing: 5) {
+          pin
+          pulls
+          if !split {
+            if detail[0] { machine }
+            provider
+          }
+          standing
+        }.frame(minHeight: 23 * look.scale)
+      }
+      if split, detail[0] || detail[1] {
+        HStack(spacing: 3.5) {
+          if detail[0] { machine }
+          Spacer(minLength: 0)
+          provider
+        }.frame(minHeight: 19 * look.scale)
+      }
+    }
+    .opacity(busy ? 0.55 : 1).padding(.leading, 20 * look.scale + 7)
+    .padding(.horizontal, T3SessionList.inset).padding(.vertical, 8.75).frame(minHeight: 44)
+    .contentShape(Rectangle())
+  }
+
+  private var title: some View {
+    Text(entry.title).t3Text(.body, entry.emphasized == true ? .medium : .regular).lineLimit(2)
+      .multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
+  }
+
+  @ViewBuilder private var pin: some View {
+    if let pin = accessory("pin") {
+      T3Symbol("pin", 11).foregroundStyle(look[.muted]).accessibilityLabel(pin.label)
+    }
+  }
+
+  private var machine: some View {
+    HStack(spacing: 3.5) {
+      T3Symbol("macmini", 13, scales: true).foregroundStyle(look[.muted])
+      Text(entry.hint ?? "").t3Text(.small, .regular, .muted).lineLimit(1)
+    }
+  }
+
+  @ViewBuilder private var pulls: some View {
+    if let count = accessory("merge")?.text {
+      HStack(spacing: 3.5) {
+        NessieBrandMark(.pullRequest, points: 12, tint: look[.emerald])
+        Text(count).t3Text(.small, .regular, .emerald, mono: true)
+      }.padding(.trailing, 3.5)
+    }
+  }
+
+  @ViewBuilder private var provider: some View {
+    if let provider = accessory("bot")?.label {
+      T3ProviderIcon(mark: T3Mark(driver: provider, label: provider), size: 14)
+    }
   }
 
   @ViewBuilder private var standing: some View {
@@ -223,28 +286,6 @@ enum T3Standing {
     case "woke": ("alarm.fill", .sky)
     default: ("circle.dashed", .sky)
     }
-  }
-}
-
-/// A project's letters on their colour, its emoji, or a folder.
-private struct T3ProjectIcon: View {
-  @Environment(\.t3Look) private var look
-  let entry: MenuEntry
-
-  var body: some View {
-    let project = entry.accessories?.first { $0.icon == "folder" }?.label ?? ""
-    let side = 20 * look.scale
-    Group {
-      if let glyph = entry.glyph, !glyph.isEmpty {
-        let ink = entry.color.flatMap { devT3ProjectInk($0, project: project, dark: look.dark) }
-        Text(glyph).font(.system(size: side * (ink == nil ? 0.75 : 0.48), weight: .bold))
-          .foregroundStyle(ink ?? look[.foreground]).lineLimit(1).minimumScaleFactor(0.6)
-          .frame(width: side, height: side)
-          .background(ink?.opacity(0.15) ?? .clear, in: .rect(cornerRadius: 5))
-      } else {
-        T3Symbol("folder.fill", 20, scales: true).foregroundStyle(look[.muted]).frame(width: side, height: side)
-      }
-    }.accessibilityLabel(project)
   }
 }
 

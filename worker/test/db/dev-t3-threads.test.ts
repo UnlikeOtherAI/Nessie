@@ -3,7 +3,7 @@ import { registerTicketSpecialistTests } from './dev-ticket-specialist-turns.js'
 import { createWakeWriter, checkWithdrawnLaunch } from './dev-ticket-withdrawal.js'
 import { catalog, fixtureRoute, fixtureRead, fixtureStart, replayWriter } from './dev-ticket-writer.js'
 import { bindFixtureDevHost } from './dev-verified-host.js'
-import { checkT3Organize } from './dev-t3-organize-checks.js'
+import { checkProjectGroup, checkT3Organize } from './dev-t3-organize-checks.js'
 import { checkTicketMigration } from './dev-ticket-migration.js'
 import assert from 'node:assert/strict'
 import { observeTicketDeliveryLocks } from './ticket-delivery-locks.js'
@@ -373,6 +373,10 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
   it('organizes linked T3 sessions and protects the active main session', async () => {
     await grant(true)
     await checkT3Organize(prisma, seed, environmentId, ctx.mcpSecrets)
+  })
+  it('groups a bound session with its project once and leaves every other choice alone', async () => {
+    await grant(true)
+    await checkProjectGroup(prisma, seed, environmentId, ctx.mcpSecrets)
   })
   it('discovers only granted registrations in the selected team and honours the placement and pause', async () => {
     await grant(true)

@@ -276,7 +276,9 @@
   "organize": {
     "title": "T3 Code sesiju kārtošana",
     "text": "Sadaļā Dev → Work → T3 Sessions atveriet ⋯, lai piespraustu, atliktu, pabeigtu vai arhivētu sesiju. Grupā var apvienot sesijas no vairākiem datoriem. Atjaunojiet sesiju no arhīva. Izvēlne ir arī sesijā, uzdevumā un žurnālā. Galvenā sesija paliek atvērta, kamēr uzdevums tiek veikts vai pārskatīts.",
-    "availability": "Uzdevuma un žurnāla izvēlnē sesiju var pabeigt, atvērt no jauna, grupēt, arhivēt vai atjaunot. T3 Code iestatījumos atveriet Labs un ieslēdziet Thread Groups."
+    "availability": "Uzdevuma un žurnāla izvēlnē sesiju var pabeigt, atvērt no jauna, grupēt, arhivēt vai atjaunot. T3 Code iestatījumos atveriet Labs un ieslēdziet Thread Groups.",
+    "project": "Kad aģents sāk uzdevuma sesiju, tā nonāk grupā ar projekta nosaukumu. Tā ir viena un tā pati grupa katrā datorā, kurā ieslēgts Thread Groups. Jau atvērtās sesijas pievienojas, kad aģents tās nākamreiz pārbauda. Sesijas jūsu citās grupās aģenti atstāj savā vietā. Ja sesijai izvēlaties No group, tā paliek ārpus grupas.",
+    "fold": "Nospiediet grupas nosaukumu, lai to sakļautu, un vēlreiz, lai atvērtu. Nessie katrā ierīcē atceras, ko esat sakļāvis, gan tīmeklī, gan iOS un Android lietotnē. Sakļauta grupa joprojām rāda sesijas, kas gaida jūs."
   },
   "deepTest": {
     "title": "DeepTest",

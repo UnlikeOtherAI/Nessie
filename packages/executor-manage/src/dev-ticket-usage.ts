@@ -7,11 +7,11 @@ import { verifiedDevEnvironmentMachine } from './dev-environment-machine.js'
 
 type Db = Prisma.TransactionClient | PrismaClient
 
-/** Lists a ticket's T3 thread for usage. A repeated launch names the same thread and adds nothing. */
+/** Lists a ticket's T3 thread for usage. A repeated launch names the same thread, adds nothing and returns false. */
 export const trackDevUsageThread = async (db: Db, thread: {
   organizationId: string; teamId: string; projectId: string; taskId: string; environmentId: string
   threadId: string; role: DevSessionRole
-}) => { await db.devUsageThread.createMany({ data: thread, skipDuplicates: true }) }
+}) => (await db.devUsageThread.createMany({ data: thread, skipDuplicates: true })).count > 0
 
 const recordRun = (tx: Prisma.TransactionClient, thread: { id: string; taskId: string }, run: T3RunUsage, at: Date) =>
   // The key counts a run once however often it is read. A later, thinner read of a

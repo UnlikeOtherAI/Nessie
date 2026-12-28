@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { T3ThreadOrganizeStateSchema, T3ThreadOrganizeAccessSchema } from '@nessie/executor-protocol/t3-local-sessions'
+import { T3ThreadGroupSchema, T3ThreadOrganizeStateSchema, T3ThreadOrganizeAccessSchema } from '@nessie/executor-protocol/t3-local-sessions'
 import { DevBuildReportSchema } from './dev-builds.js'
 
 /**
@@ -60,6 +60,18 @@ export const DevWriterLineageSchema = z.object({
 }).strict()
 
 export const DevSessionOrganizeStateSchema = T3ThreadOrganizeStateSchema
+
+/** What Nessie last learned about the group of a ticket session. T3 Code leaves the group out of a read while
+ * Thread groups is off, so a missing group proves nothing without a capability check on that Computer. */
+export const DevT3GroupStateSchema = z.discriminatedUnion('choice', [
+  // `project` marks the group new sessions of the same team and project join by default.
+  z.object({ choice: z.literal('grouped'), threadId: z.string(), group: T3ThreadGroupSchema,
+    project: z.literal(true).optional() }),
+  z.object({ choice: z.literal('none') }),
+  z.object({ choice: z.literal('unavailable'), checkedAt: z.string().datetime() }),
+])
+export type DevT3GroupState = z.infer<typeof DevT3GroupStateSchema>
+
 export const DevSessionOrganizeSchema = DevSessionOrganizeStateSchema
   .extend(T3ThreadOrganizeAccessSchema.shape)
   .strict()

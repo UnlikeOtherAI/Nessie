@@ -4,6 +4,7 @@ import type { T3ThreadGroup } from '@nessie/schemas'
 import { isDesktopApp } from '../../../lib/desktop'
 import { knownT3ThreadGroups, t3NeedsYou, t3OpenGroups } from '../../../lib/t3-thread-groups'
 import type { T3DisplaySession, T3PartitionedSessions } from '../../../lib/recent-t3-sessions'
+import { useT3Folds } from '../../../hooks/useT3Folds'
 import { Icon } from '../../primitives/icons'
 import { Pill } from '../../primitives/Pill'
 import { useContextMenu } from '../../overlays/useContextMenu'
@@ -79,20 +80,24 @@ export const T3ListRow = ({ row, now, groups = [] }: {
   : <li data-nessie-private={row.privateContent ? "t3-session" : undefined} className="flex border-b border-[color:var(--sep)] last:border-b-0"><RowControl row={row} now={now} /></li>
 
 const PAGE_SIZE = 15
-function Shelf({ label, rows, children, defaultOpen = false, attention, leading, page = false }: {
+/** `groupKey` marks a T3 group: its fold is remembered, and a closed one still shows who waits for the person. */
+function Shelf({ label, rows, children, defaultOpen = false, groupKey, leading, page = false }: {
   label: string; rows: readonly T3DisplaySession[]; children: (row: T3DisplaySession) => ReactNode
-  defaultOpen?: boolean; attention?: number; leading?: ReactNode; page?: boolean
+  defaultOpen?: boolean; groupKey?: string; leading?: ReactNode; page?: boolean
 }) {
   const { t } = useTranslation('dev')
+  const folds = useT3Folds('list')
   const [pressed, setPressed] = useState<boolean | null>(null)
   const [limit, setLimit] = useState(PAGE_SIZE)
-  const open = pressed ?? defaultOpen
+  const open = groupKey ? folds.isOpen(groupKey, defaultOpen) : pressed ?? defaultOpen
+  const waiting = groupKey ? rows.filter(t3NeedsYou) : []
+  const shown = open ? page ? rows.slice(0, limit) : rows : waiting
   if (!rows.length) return null
   return <section className="min-w-0" data-nessie-private="t3-sessions">
-    <ShelfHeader label={label} leading={leading} attention={attention} expanded={open}
-      onToggle={() => setPressed(!open)}
-      count={attention !== undefined && open ? undefined : rows.length} />
-    {open ? <ul className="min-w-0">{(page ? rows.slice(0, limit) : rows).map(children)}</ul> : null}
+    <ShelfHeader label={label} leading={leading} attention={waiting.length} expanded={open}
+      onToggle={() => groupKey ? folds.setOpen(groupKey, !open, defaultOpen) : setPressed(!open)}
+      count={groupKey && open ? undefined : rows.length} />
+    {shown.length ? <ul className="min-w-0">{shown.map(children)}</ul> : null}
     {open && page && rows.length > limit ? <button type="button" className="text-xs text-[color:var(--tx3)]"
       onClick={() => setLimit(value => value + PAGE_SIZE)}>
       {t('t3Session.shelves.showMore', { count: Math.min(PAGE_SIZE, rows.length - limit) })}</button> : null}
@@ -114,10 +119,10 @@ export function T3PartitionedSessionList({ partition, now, untitled, onOpenSessi
     {mixedRows ? <UnifiedChronologicalSessionList rows={mixedRows} now={now} groups={groups} />
       : open.sections.length ? <>
         {open.sections.map(section => <Shelf key={section.key} label={section.group.name} rows={section.rows}
-          defaultOpen leading={<T3GroupMark group={section.group} />} attention={section.attention}>
+          defaultOpen leading={<T3GroupMark group={section.group} />} groupKey={section.key}>
           {row => render(row, false, true)}</Shelf>)}
         <Shelf label={t('t3Organize.noGroup')} rows={open.loose} defaultOpen
-          attention={open.loose.filter(t3NeedsYou).length} leading={<Icon name="layers" size="sm" />}>
+          groupKey="none" leading={<Icon name="layers" size="sm" />}>
           {row => render(row)}</Shelf>
       </> : <>
         {partition.active.length ? <ul>{partition.active.map(row => render(row))}</ul> : null}

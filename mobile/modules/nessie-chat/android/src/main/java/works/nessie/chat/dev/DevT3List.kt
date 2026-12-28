@@ -1,11 +1,13 @@
 package works.nessie.chat
 
+import android.content.SharedPreferences
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import org.json.JSONObject
 import works.nessie.ui.*
 import java.text.Collator
@@ -109,7 +111,23 @@ private fun devT3Empty(lists: List<JSONObject>): String {
 private class DevShelf(
     val id: String, val title: String?, val rows: List<DevLocalThread>, val startsOpen: Boolean = true,
     val slim: Boolean = false, val inGroup: Boolean = false,
-)
+) {
+    /** A group, or the sessions beside the groups. Its fold is remembered, and a closed one still shows who waits. */
+    val folds get() = inGroup || id == "loose"
+}
+
+/** The groups this person folded on this device, by their ids. */
+private class DevClosedGroups(private val store: SharedPreferences, private val key: String) {
+    private var closed by mutableStateOf(store.getString(key, null)?.split('\n').orEmpty())
+
+    fun isOpen(id: String) = id !in closed
+
+    fun set(id: String, open: Boolean) {
+        // Groups come and go with projects. The oldest choices leave first.
+        closed = (closed - id + if (open) emptyList() else listOf(id)).takeLast(200)
+        store.edit().putString(key, closed.joinToString("\n")).apply()
+    }
+}
 
 private fun devShelves(session: PageSession, threads: List<DevLocalThread>): List<DevShelf> {
     val open = threads.filter { it.open }
@@ -174,29 +192,39 @@ internal fun DevT3Rows(
     }
     read.value?.let { DevT3Doorway(session, it.rows("data"), machine, threads.isEmpty()) }
     val groups = remember(read.value) { devKnownGroups(read.value?.rows("data").orEmpty()) }
+    val context = LocalContext.current
+    val closed = remember(session.route.user) {
+        DevClosedGroups(PersonStore.preferences(context, PersonPreferences.DevReports),
+            PersonStore.key(session.route, "t3-closed-groups"))
+    }
     devShelves(session, threads).forEach { shelf ->
         key(shelf.id) {
             var expanded by remember { mutableStateOf<Boolean?>(null) }
             var limit by remember { mutableIntStateOf(15) }
-            val list: @Composable () -> Unit = {
-                val shown = shelf.rows.take(limit)
+            val rows: @Composable (List<DevLocalThread>) -> Unit = { shown ->
                 NessieSection {
                     shown.forEach { thread ->
                         key(thread.target) { DevT3Row(session, thread, shelf, groups, actions) }
                     }
                 }
+            }
+            val list: @Composable () -> Unit = {
+                val shown = shelf.rows.take(limit)
+                rows(shown)
                 if (shown.size < shelf.rows.size) NessieButton(
                     session.dev("t3Session.shelves.showMore", "count" to minOf(15, shelf.rows.size - limit)),
                     onClick = { limit += 15 })
             }
             val title = shelf.title
             if (title == null) list() else {
-                val open = expanded ?: shelf.startsOpen
-                val waiting = shelf.rows.count { it.needsYou }
-                NessieDisclosure(title, open, { expanded = it }, detail = devDetails(
-                    shelf.rows.size.toString(),
-                    if (!open && waiting > 0) session.devCount("t3Organize.needsYou", waiting) else "",
-                )) { list() }
+                val open = if (shelf.folds) closed.isOpen(shelf.id) else expanded ?: shelf.startsOpen
+                val waiting = shelf.rows.filter { it.needsYou }
+                NessieDisclosure(title, open, { if (shelf.folds) closed.set(shelf.id, it) else expanded = it },
+                    detail = devDetails(
+                        shelf.rows.size.toString(),
+                        if (!open && waiting.isNotEmpty()) session.devCount("t3Organize.needsYou", waiting.size) else "",
+                    )) { list() }
+                if (!open && shelf.folds && waiting.isNotEmpty()) rows(waiting)
             }
         }
     }

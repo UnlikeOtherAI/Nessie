@@ -276,7 +276,9 @@
   "organize": {
     "title": "Urejanje sej T3 Code",
     "text": "V Dev → Work → T3 Sessions odprite ⋯, da sejo pripnete, odložite, zaključite ali arhivirate. Skupine lahko združujejo seje iz več računalnikov. Arhivirano sejo lahko obnovite. Meni je tudi v seji, njeni nalogi in dnevniku. Glavna seja ostane odprta, dokler je naloga v delu ali pregledu.",
-    "availability": "V meniju opravila in dnevnika lahko sejo zaključite, znova odprete, združite v skupino, arhivirate ali obnovite. V T3 Code v Nastavitve → Labs vklopite Thread Groups."
+    "availability": "V meniju opravila in dnevnika lahko sejo zaključite, znova odprete, združite v skupino, arhivirate ali obnovite. V T3 Code v Nastavitve → Labs vklopite Thread Groups.",
+    "project": "Ko agent začne sejo za opravilo, se ta uvrsti v skupino z imenom projekta. To je ista skupina v vsakem računalniku, v katerem je vklopljena možnost Thread Groups. Že odprte seje se pridružijo, ko jih agent naslednjič preveri. Sej v vaših drugih skupinah agenti ne premikajo. Če za sejo izberete No group, ostane zunaj skupine.",
+    "fold": "Pritisnite ime skupine, da jo strnete, in znova, da jo odprete. Nessie si v vsaki napravi zapomni, kaj ste strnili, v spletu ter v aplikacijah za iOS in Android. Strnjena skupina še vedno prikazuje seje, ki čakajo na vas."
   },
   "deepTest": {
     "title": "DeepTest",

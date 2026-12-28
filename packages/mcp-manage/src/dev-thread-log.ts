@@ -1,9 +1,10 @@
 import { createHash } from 'node:crypto'
 import type { DevThreadLink, PrismaClient } from '@prisma/client'
 import { z } from 'zod'
-import { DevSessionOrganizeStateSchema, DevWorkSessionSchema, type DevSessionState, type DevSessionLog,
-  type DevSessionLogQuery } from '@nessie/schemas'
-import { DevT3Client, DevT3Error, t3WorkInFlight } from './dev-t3-client.js'
+import { DevSessionOrganizeStateSchema, DevT3GroupStateSchema, DevWorkSessionSchema, type DevT3GroupState,
+  type DevSessionState, type DevSessionLog, type DevSessionLogQuery } from '@nessie/schemas'
+import { DevT3Client, DevT3Error, t3TurnBusy, t3WorkInFlight } from './dev-t3-client.js'
+import { precedingWriter } from './dev-t3-subagents.js'
 
 export const t3State = (status: string): DevSessionState => {
   switch (status) {
@@ -48,8 +49,20 @@ const cursorOf = (value: string) => {
   return n
 }
 
+type Page = Awaited<ReturnType<DevT3Client['read']>>
+
+/** A group in a read is always current. A missing one may only mean that groups are off, so it decides nothing. */
+export function observedT3Group(link: Partial<Pick<DevThreadLink, 'groupState'>>, { threadId, group }: Page['thread']):
+  DevT3GroupState | undefined {
+  if (!group) return undefined
+  const known = DevT3GroupStateSchema.safeParse(link.groupState).data
+  const project = known?.choice === 'grouped' && known.project && known.group.id === group.id
+  return { choice: 'grouped', threadId, group, ...(project ? { project } : {}) }
+}
+
 /** The client has already excluded activity inherited from other threads. */
-export function observeDevThread(link: Pick<DevThreadLink, 'remoteProjectId'> & Partial<Pick<DevThreadLink, 'organizeState'>>,
+export function observeDevThread(link: Pick<DevThreadLink, 'remoteProjectId'>
+  & Partial<Pick<DevThreadLink, 'organizeState' | 'groupState'>>,
   page: Awaited<ReturnType<DevT3Client['read']>>) {
   if (page.thread.projectId !== link.remoteProjectId) throw new DevT3Error('invalid_response')
   const closed = page.thread.archived || page.thread.settled
@@ -67,7 +80,8 @@ export function observeDevThread(link: Pick<DevThreadLink, 'remoteProjectId'> & 
     ...(pinned === undefined ? {} : { pinned }), group: group ?? null,
     archivedAt: archived ? previous?.archivedAt ?? page.thread.updatedAt : null,
   }
-  const snapshot = { title: page.thread.title.slice(0, 300), organizeState,
+  const groupState = observedT3Group(link, page.thread)
+  const snapshot = { title: page.thread.title.slice(0, 300), organizeState, ...(groupState ? { groupState } : {}),
     state: closed ? 'closed' : waiting ? 'waiting' : t3WorkInFlight(page.thread) ? 'working' : t3State(page.thread.status),
     waitingKind: waiting ? kind ?? 'pending' : null,
     // The thread's current settings can change between turns. Never overwrite the launch configuration.
@@ -84,7 +98,8 @@ export async function ticketTimeline(db: PrismaClient, link: DevThreadLink,
       turns: { select: { runId: true, requestKey: true, receipt: true } },
       coordination: { where: { OR: [{ kind: 'session' }, { status: 'delivered', runId: { not: null } }] },
         select: { id: true, kind: true, runId: true, lineage: true } } } })
-  if (!writer) return { ...page, items: [], activeTurnVisible: false, latestTurnVisible: false, reviewerVisible: false }
+  if (!writer) return { ...page, items: [], activeTurnVisible: false, latestTurnVisible: false,
+    reviewerVisible: false, endedBeforeCancellation: null }
   if (writer.sessionId !== page.thread.threadId || writer.taskId !== link.taskId
     || writer.teamId !== link.teamId || writer.organizationId !== link.organizationId) {
     throw new DevT3Error('invalid_response')
@@ -109,7 +124,15 @@ export async function ticketTimeline(db: PrismaClient, link: DevThreadLink,
     }
     return allowed.has(item.runId) && !isQuestionToolActivity(item) ? [item] : []
   })
+  // The reviewer can finish without T3 starting another turn. Check the
+  // whole history window for held work that the header does not show.
+  const t = page.thread
+  const ended = t.activeRunId === null && !t.archived && !t.settled && !t.movedTo && !t.readOnly && !t3TurnBusy(t)
+    && page.recentRuns?.every(r =>
+      ['completed', 'cancelled', 'failed', 'interrupted', 'rolled_back'].includes(r.status))
+    ? precedingWriter(t.latestRunId, page.recentRuns) : undefined
   return { ...page, thread: { ...page.thread, title: link.title }, items,
+    endedBeforeCancellation: ended && allowed.has(ended.runId) ? ended.runId : null,
     reviewerVisible: !!page.thread.reviewerRunId && allowed.has(page.thread.reviewerRunId),
     latestTurnVisible: !!page.thread.latestRunId && allowed.has(page.thread.latestRunId),
     activeTurnVisible: !!page.thread.activeRunId && allowed.has(page.thread.activeRunId) }

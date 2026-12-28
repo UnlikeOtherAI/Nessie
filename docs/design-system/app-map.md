@@ -405,4 +405,4 @@ Native source files are indexed separately. This is not a count of native screen
 `desktop/src-tauri/src/local_inference/`: direct_host.rs, identity.rs, origins.rs
 `desktop/src-tauri/src/telemetry/`: tests.rs
 
-[Mobile native source map](mobile-source-map.md) (3157 native source files)
+[Mobile native source map](mobile-source-map.md) (3159 native source files)

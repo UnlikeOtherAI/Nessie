@@ -276,7 +276,9 @@
   "organize": {
     "title": "Organiziranje sesija T3 Code",
     "text": "U Dev → Work → T3 Sessions otvorite ⋯ da biste prikvačili, odgodili, zaključili ili arhivirali sesiju. Grupe mogu sadržavati sesije s više računala. Sesiju možete vratiti iz arhive. Izbornik je i na sesiji, njezinu zadatku i u zapisniku. Glavna sesija ostaje otvorena dok je zadatak u tijeku ili na pregledu.",
-    "availability": "U izborniku zadatka i zapisnika sesiju možete zaključiti, ponovno otvoriti, grupirati, arhivirati ili vratiti. Uključite Thread Groups u T3 Codeu pod Postavke → Labs."
+    "availability": "U izborniku zadatka i zapisnika sesiju možete zaključiti, ponovno otvoriti, grupirati, arhivirati ili vratiti. Uključite Thread Groups u T3 Codeu pod Postavke → Labs.",
+    "project": "Kad agent pokrene sesiju za zadatak, ona ulazi u grupu s nazivom projekta. To je ista grupa na svakom računalu na kojem je uključen Thread Groups. Sesije koje su već bile otvorene ulaze u nju kad ih agent sljedeći put provjeri. Agenti ne diraju sesije u vašim drugim grupama. Ako za sesiju odaberete No group, ona ostaje izvan grupe.",
+    "fold": "Pritisnite naziv grupe da biste je saželi, a ponovno da biste je otvorili. Nessie na svakom uređaju pamti što ste saželi, na webu i u aplikacijama za iOS i Android. Sažeta grupa i dalje prikazuje sesije koje čekaju na vas."
   },
   "deepTest": {
     "title": "DeepTest",

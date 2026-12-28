@@ -135,6 +135,7 @@ export async function checkPublication(db: PrismaClient, writer: TicketWriter, r
   await db.agentTicketWork.update({ where: { id: writer.workId }, data: { deliveryReceipt: {
     deliveryPolicy: { versionId: 'v1', provider: 'codex', model: 'reviewer' } } } })
   const confirmed = await publish(undefined, url.replace('demo/app', 'DEMO/App'))
+  const placed: unknown[] = []
   let wrong = true
   let key = ''
   let branch = ''
@@ -150,6 +151,10 @@ export async function checkPublication(db: PrismaClient, writer: TicketWriter, r
       return ok({ threadId: 'review-' + key, projectId: 'demo', modelSelection: args.modelSelection,
         runId: 'review-run', status: 'running' })
     }
+    if (name === 't3_thread_group') {
+      placed.push(args)
+      return ok({ sequence: 1 })
+    }
     assert.equal(name, 't3_thread_read')
     const now = new Date().toISOString()
     const threadId = 'review-' + key
@@ -163,12 +168,16 @@ export async function checkPublication(db: PrismaClient, writer: TicketWriter, r
           head: wrong ? 'e'.repeat(40) : state.head, verdict: 'approved', findings: [] }) }],
       nextPosition: 1, hasMore: false })
   }, async () => {})
-  const review = async () => reviewTicket(db, (await readWriter(db, writer.id))!, link, state.head, link.runId,
-    async () => [route], async () => {}, reviewer, async () => request)
+  const group = { id: 'fixture', name: 'Fixture' }
+  const beside = { ...link, groupState: { choice: 'grouped', threadId: writer.sessionId, group } }
+  const review = async () => reviewTicket(db, (await readWriter(db, writer.id))!, beside, state.head, link.runId,
+    async () => [route], async () => {}, reviewer, async () => request, undefined, true)
   await assert.rejects(review(), /policy changed/)
   wrong = false
   const first = await review()
   assert.ok(first.approved)
+  assert.deepEqual(placed, [{ threadId: 'review-' + key, action: 'group', group }],
+    'a separate reviewer starts in the group of its writer, once')
   assert.deepEqual(await db.devUsageThread.findMany({ where: { taskId: link.taskId, role: 'reviewer' },
     select: { teamId: true, projectId: true, environmentId: true } }),
   [{ teamId: link.teamId, projectId: link.projectId, environmentId: link.environmentId }],

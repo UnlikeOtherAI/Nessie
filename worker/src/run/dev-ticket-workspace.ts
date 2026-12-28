@@ -123,6 +123,7 @@ export const startArgs = z.object({
   workspaceStrategy: z.object({ type: z.literal('worktree') }).strict(),
   platform: DevPlatformSchema.optional(), requires: labels.default([]),
   coordination: z.enum(['ui', 'backend']).optional(), sourceDelegationIds: specialistSourceIds.optional(),
+  projectGroup: z.literal(false).optional(),
 }).strict()
 export type StartArgs = z.infer<typeof startArgs>
 export type Choice = z.infer<typeof writerSelection>
