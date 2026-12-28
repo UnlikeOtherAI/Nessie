@@ -91,14 +91,22 @@ export async function checkProjectTicketStatus(parent: Parent) {
 
     const skipOf = (report: typeof result) =>
       report.tickets.find((t: { taskId: string }) => t.taskId === skipped.id).lastSkip
-    const revokeBoardEdit = async () => {
-      await prisma.projectMember.deleteMany({ where: { projectId, userId: editorId } })
-      return f.routes()
-    }
-    // Depending on UUID order we lose membership before the skip read, or after it but before disclosure.
-    const raced = status(await setup(), {}, revokeBoardEdit)
-    if (skipped.id < f.task.id) await assert.rejects(raced, /requires current project/)
-    else assert.equal(skipOf(await raced), null)
+    // Revoke after the editor-only skip has been read, regardless of the two tasks' UUID order.
+    let revokedAfterRead = false
+    const raced = prisma.$extends({ query: { agentTrigger: { async count({ args, query }) {
+      const count = await query(args)
+      if (!revokedAfterRead && args.where?.id === triggerId && args.where.agentId === agentId
+        && args.where.scopeProjectId === projectId) {
+        assert.equal(count, 1)
+        const removed = await prisma.projectMember.deleteMany({ where: { projectId, userId: editorId } })
+        assert.equal(removed.count, 1)
+        revokedAfterRead = true
+      }
+      return count
+    } } } }) as unknown as typeof prisma
+    await assert.rejects(status({ ...await setup(), prisma: raced }), /requires current project/)
+    assert.equal(revokedAfterRead, true)
+    // A fresh request still reads the public assignment but has no board-edit details.
     assert.equal(skipOf(await status(await setup())), null)
     await prisma.projectMember.create({ data: { projectId, userId: editorId } })
 
