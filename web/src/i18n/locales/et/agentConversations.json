@@ -83,7 +83,7 @@
       "Et muuta, millised agentid võivad vastata, avab organisatsiooni omanik või admin <strong>Details</strong> → <strong>Agents</strong>. Erisõnumi inimesed jäävad samaks. Alustage kanal, kui peate viima rohkem inimesi arutelusse.",
       "Kui oled kanali liige, ava oma isikliku assistendi lisamiseks <strong>Details</strong> → <strong>Agents</strong> → <strong>Lisa minu assistent</strong>. Teised liikmed saavad assistendilt ühise vestluse kohta küsida. Sinu privaatsed dokumendid jäävad privaatseks. Assistendi kanalist eemaldamiseks vali tema kõrval <strong>Remove from channel</strong>. Kui ta vajab uut luba, eemalda ta ja lisa uuesti.",
       "Et vaikida kiiret vestlust, avage <strong>Details</strong> → <strong>Notifications</strong> ja lülitage sisse <strong>Mute this conversation</strong>. Mainimised sinu kohta ilmuvad endiselt hoiatustes.",
-      "Et anda vestlusele nimi, mida saab hiljem leida, vali <strong>Ümbernimetamine</strong> selle päises. See on saadaval selle alustajale ja inimestele, kes võivad selle kanali hallata. Kanali ise ümbernimetamiseks ava <strong>Detailid</strong> → <strong>Üldine</strong>."
+      "Et anda vestlusele nimi, mida saab hiljem leida, vali <strong>Ümbernimetamine</strong> selle päises. See on saadaval selle alustajale ja inimestele, kes võivad selle kanali hallata. Kanali ise ümbernimetamiseks ava <strong>Detailid</strong> → <strong>Üldine</strong>. Veebis vajuta vestluse pealkirja salvestamiseks sisestusklahvi või lahku väljalt. Esc tühistab salvestamata muudatused."
     ]
   },
   "direct": {

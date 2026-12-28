@@ -83,7 +83,7 @@
       "Per cambiare quali agenti possono rispondere, un proprietario o un amministratore dell'organizzazione apre <strong>Dettagli</strong> → <strong>Agenti</strong>. Le persone in un messaggio diretto restano le stesse. Avvia un canale se devi portare più persone nella discussione.",
       "Se fai parte del canale, apri <strong>Dettagli</strong> → <strong>Agenti</strong> → <strong>Aggiungi il mio assistente</strong> per aggiungere il tuo assistente personale. Gli altri membri possono fargli domande sulla conversazione condivisa. I tuoi documenti privati restano privati. Seleziona <strong>Rimuovi dal canale</strong> accanto all’assistente per rimuoverlo dal canale. Se serve una nuova autorizzazione, rimuovilo e aggiungilo di nuovo.",
       "Per silenziar una conversazione frenetica, apri <strong>Dettagli</strong> → <strong>Notifiche</strong> e attiva <strong>Silenzia questa conversazione</strong>. I menzioni di te compaiono ancora nei tuoi avvisi.",
-      "Per dare a una conversazione un nome che puoi trovare in seguito, scegli <strong>Rinomina</strong> nell'intestazione. È disponibile per la persona che l'ha avviata e per le persone che possono gestire il suo canale. Per rinominare il canale stesso, apri <strong>Dettagli</strong> → <strong>Generale</strong>."
+      "Per dare a una conversazione un nome che puoi trovare in seguito, scegli <strong>Rinomina</strong> nell'intestazione. È disponibile per la persona che l'ha avviata e per le persone che possono gestire il suo canale. Per rinominare il canale stesso, apri <strong>Dettagli</strong> → <strong>Generale</strong>. Sul web, premi Invio o esci dal campo del titolo della conversazione per salvarlo. Esc annulla le modifiche non salvate."
     ]
   },
   "direct": {

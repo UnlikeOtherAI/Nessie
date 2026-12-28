@@ -30,6 +30,8 @@ export const titleInputHandlers = (input: PageHeaderTitleInput) => ({
   maxLength: input.maxLength,
   onBlur: input.onCommit,
   onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => {
+    // The input method owns Enter and Escape until a candidate is settled.
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return
     if (event.key === 'Enter' && input.onCommit) {
       event.preventDefault()
       input.onCommit()

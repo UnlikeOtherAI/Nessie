@@ -103,13 +103,10 @@ export const renameConversationHeaderActions = (
 export const canSaveConversationTitle = ({
   current,
   next,
-  pending,
 }: {
   current: string
   next: string
-  pending: boolean
 }): boolean => {
-  if (pending) return false
   const trimmed = next.trim()
   if (trimmed.length === 0 || trimmed.length > CONVERSATION_TITLE_MAX_CHARS) return false
   return trimmed !== current.trim()
