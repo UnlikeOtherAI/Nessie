@@ -221,7 +221,9 @@ const Submission = ({ versionId }: { versionId: string | undefined }) => {
                   initialItemId={searchParams.get('item')}
                   items={data.items}
                   key={searchParams.get('item') ?? 'all'}
-                  renderBody={(item) => <SubmissionItemBody item={item} onRead={recordRead} versionId={data.versionId} />}
+                  renderBody={(item) => (
+                    <SubmissionItemBody item={item} onRead={recordRead} versionId={data.versionId} />
+                  )}
                   renderMark={(item) => (item.findings.length > 0 ? (
                     <Pill tone="warning" uppercase={false}>{item.findings.length}</Pill>
                   ) : null)}
