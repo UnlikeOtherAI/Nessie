@@ -49,7 +49,8 @@ const EvalsEditor = ({ canEdit, projectId, taskId }: Props) => {
   const [refusedAdd, setRefusedAdd] = useState(false)
   const newTitle = creation.draft.title ?? ''
   const liveEval = liveEvalFor(declaration)
-  const canAdd = canEdit && liveEval !== null && Boolean(newTitle.trim()) && !!data && data.evals.length < TASK_EVAL_LIMIT
+  const canAdd = canEdit && liveEval !== null && Boolean(newTitle.trim())
+    && !!data && data.evals.length < TASK_EVAL_LIMIT
   // Retry reads the current form, including corrections made after a refusal.
   const submitNew = async () => {
     if (!canAdd) return false

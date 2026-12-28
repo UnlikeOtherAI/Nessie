@@ -278,7 +278,9 @@ export const useAgentConversations = (
         }),
   })
   const conversations = useMemo(() => flattenAgentConversationPages(query.data), [query.data])
-  const pageFailure = useConversationPageFailure(queryOptions.queryKey, query, query.data?.pages.at(-1)?.meta?.nextCursor)
+  const pageFailure = useConversationPageFailure(
+    queryOptions.queryKey, query, query.data?.pages.at(-1)?.meta?.nextCursor,
+  )
   return { ...query, data: conversations, pageFailure }
 }
 

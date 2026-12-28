@@ -110,7 +110,9 @@ const SocialLinks = ({ pages: { add, change, error, remove, replacing, rows } }:
         return <div className="flex flex-wrap items-start gap-2" key={row.id}>
           <div className="w-40 shrink-0">
             <Select aria-label={t('designs.brand.network')}
-              onChange={(event) => change(row, { network: event.target.value as NewsletterSocialNetwork }, Boolean(url) || !!row.invalid)}
+              onChange={(event) => change(
+                row, { network: event.target.value as NewsletterSocialNetwork }, Boolean(url) || !!row.invalid,
+              )}
               value={network}>
               {NEWSLETTER_SOCIAL_NETWORKS.map((network) => (
                 <option key={network} value={network}>{name(network)}</option>
@@ -234,7 +236,9 @@ export const BrandSettings = ({ brand, picturesFolder }: {
 
   // Page tools (docs/standards/newsletter-agent-parity.md → "Current-page Site agent")
   // write through the same state and saves.
-  const view = { brand, pages: pages.rows.map(row => row.link), picking: ownPictures.picking, picturesFolder: !!picturesFolder }
+  const view = {
+    brand, pages: pages.rows.map(row => row.link), picking: ownPictures.picking, picturesFolder: !!picturesFolder,
+  }
   usePageTools(root, { ownPictures, pages, saveTrade, view }, (read, fence) => {
     const settled = async (saved: boolean) => {
       await fence.commit(() => undefined)
@@ -244,8 +248,10 @@ export const BrandSettings = ({ brand, picturesFolder }: {
       available: fence.available,
       view: () => {
         const active = root.current?.ownerDocument.activeElement
-        return { ...read().view, editing: read().pages.replacing || read().pages.rows.some(row => row.invalid || row.refusal)
-          || (!!active && !!root.current?.contains(active) && active.matches(TEXT_ENTRY)) }
+        const { view, pages } = read()
+        const editing = pages.replacing || pages.rows.some(row => row.invalid || row.refusal)
+          || (!!active && !!root.current?.contains(active) && active.matches(TEXT_ENTRY))
+        return { ...view, editing }
       },
       // A save refreshes the settings the panel is drawn from; the tool answers once that is on screen.
       trade: (industry) => read().saveTrade(industry ?? NONE).then(() => true, () => false).then(settled),
