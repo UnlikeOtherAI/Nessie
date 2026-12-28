@@ -13,7 +13,7 @@ import { knownT3ThreadGroups, t3NeedsYou, t3OpenGroups } from '../../../lib/t3-t
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useContextMenu } from '../../overlays/useContextMenu'
 import type { SidebarMenuCount, SidebarMenuGroup, SidebarMenuItem } from '../../shared/sidebar-menu'
-import { DEV_T3_GROUP } from './buildDevMenuModel'
+import { DEV_T3_GROUP, T3_GROUP_FOLD } from './buildDevMenuModel'
 import { t3OrganizeItems, toSidebarActions, type T3OrganizeSubject } from './t3-organize-items'
 import { localT3SessionPath, T3SessionRowContent, toUnifiedT3Row } from './T3SessionRow'
 import { T3RowOrganizeMenu, useT3OrganizeSubmit } from './useT3ThreadOrganize'
@@ -107,6 +107,9 @@ export const useT3SidebarGroup = ({ currentPath, hasComputers, now }: {
     rows.length ? [{
       children: { items: rows.slice(0, preview).map(row => rowItem(row, { inGroup, slim })), status: 'ready' },
       count: count(rows.length), id, kind: 'fold', label, startsOpen, unreadWhenCollapsed: needsYou(rows),
+      // Folding a project tidies the list. It never puts away a session that waits for the person.
+      staysWhenCollapsed: id.startsWith(T3_GROUP_FOLD)
+        ? rows.filter(t3NeedsYou).map(row => rowItem(row, { inGroup })) : [],
     }] : []
 
   const hasRows = Boolean(sessions?.all.some(row => row.section !== 'archived'))
@@ -130,8 +133,8 @@ export const useT3SidebarGroup = ({ currentPath, hasComputers, now }: {
       ...notices,
       ...(open.sections.length ? [
         ...open.sections.flatMap(section =>
-          fold(`t3-group-${section.key}`, section.group.name, section.rows, { inGroup: true, startsOpen: true })),
-        ...fold('t3-group-none', dev('t3Organize.noGroup'), open.loose, { startsOpen: true }),
+          fold(T3_GROUP_FOLD + section.key, section.group.name, section.rows, { inGroup: true, startsOpen: true })),
+        ...fold(T3_GROUP_FOLD + 'none', dev('t3Organize.noGroup'), open.loose, { startsOpen: true }),
       ] : [
         ...sessions.active.map(row => rowItem(row)),
         ...fold('t3-working', dev('sections.working'), sessions.working, { startsOpen: true }),

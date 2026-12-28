@@ -48,6 +48,8 @@ export async function readBackDevT3Organize(
     const state = observeDevThread(link, next).snapshot
     const pinned = Boolean(next.thread.pinned)
     if (input.action === 'pin' || input.action === 'unpin') state.organizeState.pinned = pinned
+    // Somebody took the session out of its group on purpose. The project default leaves it alone from now on.
+    if (input.action === 'ungroup' && !failure && !next.thread.group) state.groupState = { choice: 'none' }
     await db.devThreadLink.updateMany({ where: { id: link.id, threadId, credentialDigest: link.credentialDigest,
       teamId: link.teamId, organizationId: link.organizationId }, data: { ...state, title: link.title } })
     const row = { ...previous, ...state.organizeState, id: threadId,

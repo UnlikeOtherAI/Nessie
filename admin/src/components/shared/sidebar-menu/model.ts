@@ -223,6 +223,8 @@ export type SidebarMenuFold = {
   kind: 'fold'
   label: string
   startsOpen?: boolean
+  /** Rows of the fold that a closed one still shows, because they wait for the person. */
+  staysWhenCollapsed?: SidebarMenuItem[]
   testId?: string
   /** Unread items hidden while the fold is closed. */
   unreadWhenCollapsed?: SidebarMenuCount

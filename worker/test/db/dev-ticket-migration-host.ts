@@ -36,6 +36,7 @@ export async function computerHeartbeat(db: PrismaClient, ids: [string, string])
 
 type ProviderSpec = { instanceId: string; driver: string; models: { id: string; efforts?: string[] }[] }
 export type MockThread = {
+  group?: { id: string; name: string }
   queued?: boolean
   omitRuns?: boolean
   pullRequests?: { url: string; state: string | null }[]
@@ -57,8 +58,10 @@ export type MockThread = {
 }
 
 export function createMockHost(spec: {
-  projectId: string; remoteUrl: string; providers: ProviderSpec[]; rejectOriginBranch?: () => boolean
+  projectId: string; remoteUrl: string; providers: ProviderSpec[]; rejectOriginBranch?: () => boolean; groups?: boolean
 }) {
+  // Settings → Labs → Thread groups on this Computer. T3 hides the tool and the field while it is off.
+  const labs = { groups: spec.groups ?? false }
   const threads = new Map<string, MockThread>()
   const calls: Array<{ tool: string; args: Record<string, unknown> }> = []
   let seq = 0
@@ -69,6 +72,7 @@ export function createMockHost(spec: {
     const ok = (structuredContent: Record<string, unknown>) => ({ isError: false, content: [], structuredContent })
     const err = (code: string, message = code) => ({ isError: true, content: [], structuredContent: { code, message } })
     const at = new Date().toISOString()
+    if (tool === 't3_environment_read') return ok({ environmentId: 'env', label: 'Mock', serverVersion: '0.1.40' })
     if (tool === 't3_project_list') return ok({ projects: [{ id: spec.projectId, title: 'App' }], nextCursor: null })
     if (tool === 't3_project_read') {
       if (args.projectId !== spec.projectId) return err('invalid_request', 'The project was not found.')
@@ -123,7 +127,7 @@ export function createMockHost(spec: {
         thread: { threadId: t.threadId, projectId: t.projectId, title: 'Ticket', status: t.status,
           pullRequests: t.pullRequests, pendingBackgroundTasks: t.background ? [{}] : [], movedTo: t.movedTo,
           archived: t.archived, settled: t.settled, settledAt: t.settledAt, pendingRequestCount: t.pending ?? 0,
-          pinned: t.pinned,
+          pinned: t.pinned, ...(labs.groups && t.group ? { group: t.group } : {}),
           ...(t.readOnly ? { readOnly: true } : {}),
           branch: t.branch, worktreePath: t.worktreePath, latestRunId: t.latestRunId, activeRunId: t.activeRunId,
           providerInstanceId: t.providerInstanceId, model: t.model, updatedAt: at,
@@ -189,12 +193,19 @@ export function createMockHost(spec: {
       }
       return ok({ sequence: ++seq })
     }
+    if (tool === 't3_thread_group') {
+      if (!labs.groups) return err('capability_denied')
+      const group = args.group as MockThread['group']
+      if (args.action === 'group' && t.group && t.group.id !== group?.id) return err('invalid_request', 'Ungroup it first.')
+      t.group = args.action === 'group' ? group : undefined
+      return ok({ sequence: ++seq })
+    }
     if (tool === 't3_thread_interrupt') {
       t.activeRunId = null
       t.status = 'completed'
       return ok({ threadId: t.threadId, runId: t.latestRunId, status: 'completed' })
     }
     throw new Error('Unexpected mock tool: ' + tool)
-  }, async () => {})
-  return { client, threads, calls, setOffline: (value: boolean) => { offline = value } }
+  }, async () => {}, async () => [{ name: 't3_thread_organize' }, ...(labs.groups ? [{ name: 't3_thread_group' }] : [])])
+  return { client, threads, calls, labs, setOffline: (value: boolean) => { offline = value } }
 }

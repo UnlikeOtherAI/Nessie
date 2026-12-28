@@ -276,7 +276,9 @@
   "organize": {
     "title": "Seisiúin T3 Code a eagrú",
     "text": "In Dev → Work → T3 Sessions, oscail ⋯ chun seisiún a phionnáil, a chur ar athló, a chríochnú nó a chur sa chartlann. Is féidir le grúpa seisiúin ó roinnt ríomhairí a choinneáil. Cuir seisiún ar ais ón gcartlann. Tá an roghchlár ar an seisiún, ar an ticéad agus sa loga freisin. Fanann an príomhsheisiún ar oscailt fad atá an ticéad ar siúl nó faoi athbhreithniú.",
-    "availability": "Sa roghchlár ar an ticéad agus sa loga is féidir seisiún a chríochnú, a chur ar ais sa liosta gníomhach, a ghrúpáil, a chur sa chartlann nó a aischur. Cumasaigh Thread Groups in T3 Code faoi Socruithe → Labs."
+    "availability": "Sa roghchlár ar an ticéad agus sa loga is féidir seisiún a chríochnú, a chur ar ais sa liosta gníomhach, a ghrúpáil, a chur sa chartlann nó a aischur. Cumasaigh Thread Groups in T3 Code faoi Socruithe → Labs.",
+    "project": "Nuair a thosaíonn gníomhaire seisiún do thicéad, téann an seisiún isteach i ngrúpa a bhfuil ainm an tionscadail air. Is é an grúpa céanna é ar gach ríomhaire a bhfuil Thread Groups ar siúl air. Téann seisiúin a bhí oscailte cheana isteach ann an chéad uair eile a sheiceálann an gníomhaire iad. Fágann gníomhairí na seisiúin i do ghrúpaí eile mar atá siad. Má roghnaíonn tú No group do sheisiún, fanann sé amuigh.",
+    "fold": "Brúigh ainm grúpa chun é a fhilleadh, agus brúigh arís é chun é a oscailt. Cuimhníonn Nessie ar gach gléas ar na grúpaí a d’fhill tú, ar an ngréasán agus sna haipeanna iOS agus Android. Taispeánann grúpa fillte na seisiúin atá ag fanacht ort i gcónaí."
   },
   "deepTest": {
     "title": "DeepTest",

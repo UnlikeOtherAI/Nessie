@@ -14,6 +14,7 @@ import { fieldsOf, rowsOf, textOf } from '../read'
 import { threadFilters } from './dev-t3-filters'
 
 const SHELF_PAGE = 15
+const GROUP = 'dev-t3-group-'
 
 /** Every computer's last T3 list, keeping only what has the shape the web's partition reads. */
 export const t3ListsIn = (value: unknown): T3SessionList[] => rowsOf(value).flatMap(list => {
@@ -155,7 +156,11 @@ const shelf = (
     searching ? { ...input, expanded: () => true } : input)
   const header = folded[0]!
   if (searching) header.commands = []
-  if (!header.expanded) return folded
+  if (!header.expanded) {
+    // Folding a project tidies the list. It never puts away a session that waits for the person.
+    if (id.startsWith(GROUP)) folded.push(...rows.filter(t3NeedsYou).map(row => sessionRow(row, drawing, inGroup)))
+    return folded
+  }
   const limitKey = 'filter:' + id
   const limit = slim && !searching ? Number(input.filters?.get(limitKey)) || SHELF_PAGE : rows.length
   folded.push(...rows.slice(0, limit).map(row => sessionRow(row, drawing, inGroup, slim)))
@@ -173,9 +178,9 @@ const shelves = (sessions: T3PartitionedSessions, drawing: Drawing): MenuEntry[]
   const open = t3OpenGroups(sessions, drawing.input.locale)
   return [
     ...(open.sections.length ? [
-      ...open.sections.flatMap(section => shelf(`dev-t3-group-${section.key}`, section.group.name, section.rows,
+      ...open.sections.flatMap(section => shelf(GROUP + section.key, section.group.name, section.rows,
         drawing, { inGroup: true, startsOpen: true })),
-      ...shelf('dev-t3-group-none', words.organize.noGroup, open.loose, drawing, { startsOpen: true }),
+      ...shelf(GROUP + 'none', words.organize.noGroup, open.loose, drawing, { startsOpen: true }),
     ] : [
       ...sessions.active.map(row => sessionRow(row, drawing)),
       ...shelf('dev-t3-working', words.working, sessions.working, drawing, { startsOpen: true }),

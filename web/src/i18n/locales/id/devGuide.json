@@ -276,7 +276,9 @@
   "organize": {
     "title": "Mengatur sesi T3 Code",
     "text": "Di Dev → Work → T3 Sessions, buka ⋯ untuk menyematkan, menunda, menyelesaikan, atau mengarsipkan sesi. Grup dapat memuat sesi dari beberapa komputer. Pulihkan sesi dari arsip. Menu ini juga ada di sesi, tiket, dan log. Sesi utama tetap terbuka selama tiket dikerjakan atau ditinjau.",
-    "availability": "Menu tiket dan log memungkinkan Anda menuntaskan, membuka kembali, mengelompokkan, mengarsipkan, atau memulihkan sesi. Aktifkan Thread Groups di T3 Code melalui Pengaturan → Labs."
+    "availability": "Menu tiket dan log memungkinkan Anda menuntaskan, membuka kembali, mengelompokkan, mengarsipkan, atau memulihkan sesi. Aktifkan Thread Groups di T3 Code melalui Pengaturan → Labs.",
+    "project": "Saat agen memulai sesi untuk sebuah tiket, sesi itu masuk ke grup dengan nama proyek. Grupnya sama di setiap komputer yang mengaktifkan Thread Groups. Sesi yang sudah terbuka ikut masuk saat agen memeriksanya lagi. Agen membiarkan sesi di grup Anda yang lain tetap di tempatnya. Jika Anda memilih No group untuk sebuah sesi, sesi itu tetap di luar grup.",
+    "fold": "Tekan nama grup untuk melipatnya, lalu tekan lagi untuk membukanya. Nessie mengingat apa yang Anda lipat di setiap perangkat, di web serta di aplikasi iOS dan Android. Grup yang dilipat tetap menampilkan sesi yang membutuhkan Anda."
   },
   "deepTest": {
     "title": "DeepTest",

@@ -276,7 +276,9 @@
   "organize": {
     "title": "A T3 Code-munkamenetek rendezése",
     "text": "A Dev → Work → T3 Sessions alatt nyisd meg a ⋯ menüt a munkamenet rögzítéséhez, elhalasztásához, lezárásához vagy archiválásához. Egy csoportban több számítógép munkamenetei is lehetnek. Az archivált munkamenet visszaállítható. A menü a munkamenetnél, a feladatnál és a naplóban is elérhető. A fő munkamenet nyitva marad, amíg a feladat folyamatban vagy felülvizsgálat alatt van.",
-    "availability": "A jegy és a napló menüjében lezárhatod, újranyithatod, csoportosíthatod, archiválhatod vagy visszaállíthatod a munkamenetet. A Thread Groups beállítást a T3 Code Beállítások → Labs menüjében kapcsold be."
+    "availability": "A jegy és a napló menüjében lezárhatod, újranyithatod, csoportosíthatod, archiválhatod vagy visszaállíthatod a munkamenetet. A Thread Groups beállítást a T3 Code Beállítások → Labs menüjében kapcsold be.",
+    "project": "Amikor egy ügynök munkamenetet indít egy jegyhez, a munkamenet a projekt nevét viselő csoportba kerül. Ez ugyanaz a csoport minden számítógépen, amelyen a Thread Groups be van kapcsolva. A már nyitva lévő munkamenetek akkor kerülnek bele, amikor az ügynök legközelebb ellenőrzi őket. A többi csoportodban lévő munkameneteket az ügynökök a helyükön hagyják. Ha egy munkamenetnél a No group lehetőséget választod, az kívül marad.",
+    "fold": "Egy csoport összecsukásához nyomd meg a nevét, a kinyitásához nyomd meg újra. A Nessie minden eszközön megjegyzi, mit csuktál össze, a weben és az iOS- és Android-alkalmazásban is. Az összecsukott csoport továbbra is mutatja azokat a munkameneteket, amelyek rád várnak."
   },
   "deepTest": {
     "title": "DeepTest",
