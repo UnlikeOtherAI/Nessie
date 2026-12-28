@@ -99,8 +99,8 @@ struct DevThreads: View {
   @State private var projection = DevShelfProjection()
   @State private var shelfChoices: [String: Bool] = [:]
   @State private var limits: [String: Int] = [:]
-  /// Nil until a group is folded or opened here. Before that, what this person left on this device counts.
-  @State private var closedHere: [String]?
+  /// The groups each person folded or opened here. Before that, what they left on this device counts.
+  @State private var closedHere: [String: [String]] = [:]
 
   private var threads: [DevThread] {
     var seen = Set<String>()
@@ -112,7 +112,7 @@ struct DevThreads: View {
   }
 
   private var closedKey: String { PersonStore.key("dev.t3-closed-groups", user: api.userID) }
-  private var closed: [String] { closedHere ?? UserDefaults.standard.stringArray(forKey: closedKey) ?? [] }
+  private var closed: [String] { closedHere[closedKey] ?? UserDefaults.standard.stringArray(forKey: closedKey) ?? [] }
 
   private func isOpen(_ shelf: DevShelf) -> Bool {
     shelf.folds ? !closed.contains(shelf.id) : shelfChoices[shelf.id] ?? shelf.startsOpen
@@ -123,7 +123,7 @@ struct DevThreads: View {
     guard shelf.folds else { shelfChoices[shelf.id] = open; return }
     // Groups come and go with projects. The oldest choices leave first.
     let next = Array((closed.filter { $0 != shelf.id } + (open ? [] : [shelf.id])).suffix(200))
-    closedHere = next
+    closedHere[closedKey] = next
     UserDefaults.standard.set(next, forKey: closedKey)
   }
 
