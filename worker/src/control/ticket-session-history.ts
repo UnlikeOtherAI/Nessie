@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { boardTaskPoolWhere } from '@nessie/team-admin'
 import { z } from 'zod'
 import { digest } from '../run/dev-ticket-workspace.js'
 
@@ -50,14 +51,24 @@ export async function backfillSessionHistory(prisma: PrismaClient, input: unknow
     const project = await db.project.findFirst({ where: { id: projectId, organizationId,
       OR: [{ teamId }, { teamId: null, teams: { some: { id: teamId } } }],
       deletedAt: null, archivedAt: null }, select: { id: true } })
-    if (!project || await db.task.count({ where: { id: { in: taskIds }, organizationId, boardId, projectId } }) !== taskIds.length) {
-      throw invalid()
-    }
+    const board = await db.board.findFirst({ where: { id: boardId, organizationId, projectId },
+      select: { id: true, isDefault: true } })
+    if (!project || !board || await db.task.count({ where: {
+      organizationId, projectId, id: { in: taskIds }, ...boardTaskPoolWhere(board),
+    } }) !== taskIds.length) throw invalid()
     const computers = await db.devEnvironment.findMany({ where: { organizationId, teamId,
       remoteEnvironmentId: { in: environments }, machineId: { not: null }, instanceId: { not: null } },
       select: { id: true, remoteEnvironmentId: true } })
-    const routes = new Map(computers.map(e => [e.remoteEnvironmentId, e.id]))
-    if (routes.size !== environments.length || routes.size !== computers.length) throw invalid()
+    // One physical Computer can be registered by multiple team members.
+    // A writer must still point at its own local registration.
+    const routes = new Map<string, Set<string>>()
+    for (const { remoteEnvironmentId, id } of computers) {
+      if (!remoteEnvironmentId) continue
+      const ids = routes.get(remoteEnvironmentId) ?? new Set<string>()
+      ids.add(id)
+      routes.set(remoteEnvironmentId, ids)
+    }
+    if (routes.size !== environments.length) throw invalid()
     const links = await db.devThreadLink.findMany({ where: { ...scope, id: { in: writerIds } },
       select: { id: true, environmentId: true, remoteProjectId: true, taskId: true, threadId: true } })
     const writers = await db.devTicketWriter.findMany({ where: { ...scope, id: { in: writerIds }, source: 't3' },
@@ -68,7 +79,7 @@ export async function backfillSessionHistory(prisma: PrismaClient, input: unknow
       if (o.source === 'writer') {
         if (o.parent || !o.writerId || !writers.some(w => w.id === o.writerId && w.taskId === o.taskId
           && w.sessionId === o.threadId) || !links.some(l => l.id === o.writerId && l.taskId === o.taskId
-          && l.threadId === o.threadId && l.environmentId === routes.get(o.environmentId)
+          && l.threadId === o.threadId && routes.get(o.environmentId)?.has(l.environmentId)
           && l.remoteProjectId === o.projectId)) throw invalid()
       } else if (o.source === 'historical') {
         if (o.parent || o.writerId || !o.settled) throw invalid()

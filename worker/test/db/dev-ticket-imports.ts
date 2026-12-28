@@ -4,6 +4,7 @@ import { linkedThreadLog, setAgentToolPolicyForRegistryEntry, type devT3Connecti
 import { reconcileWithdrawnWriter } from '../../src/control/dev-ticket-reconcile.js'
 import { describeWakeEvent } from '../../src/control/ticket-work-events.js'
 import { checkTicketSession } from '../../src/control/ticket-session-check.js'
+import { backfillSessionHistory } from '../../src/control/ticket-session-history.js'
 import { settleTicketImport } from '../../src/control/ticket-import-settlement.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { truncateToolResult } from '../../src/run/tool-util.js'
@@ -140,6 +141,24 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
   const ambiguous = await inspect()
   assert.equal(ambiguous.status, 'ambiguous')
   assert.ok(!JSON.stringify(ambiguous).includes('import result'))
+  assert.ok(ambiguous.candidates.every(item => !item.previouslyLinked))
+  const { organizationId, teamId, projectId, taskId } = original
+  const link = await db.devThreadLink.findUniqueOrThrow({ where: { id: sessionId } })
+  const origin = await db.devEnvironment.findUniqueOrThrow({ where: { id: link.environmentId } })
+  const board = await db.board.findFirstOrThrow({ where: { organizationId, projectId, isDefault: true } })
+  const parent = { threadId: source.threadId, environmentId: origin.remoteEnvironmentId! }
+  const root = { ...parent, taskId, writerId: sessionId, projectId: source.projectId, source: 'writer',
+    parent: null, settled: true, pr: null }
+  const copy = { ...root, environmentId: 't3-env-linux-b', projectId: first.projectId, parent, settled: false }
+  await backfillSessionHistory(db, { organizationId, teamId, projectId, boardId: board.id, observations: [
+    root, { ...copy, threadId: first.threadId, source: 'import' },
+    { ...copy, threadId: second.threadId, source: 'child' },
+  ] }, true)
+  assert.equal((await readWriter(db, sessionId))?.intent.importBinding, undefined)
+  const labelled = await inspect()
+  assert.equal(labelled.status, 'ambiguous', 'history gives no authority to choose a copy')
+  assert.equal(labelled.candidates.find(c => c.threadId === first.threadId)?.previouslyLinked, true)
+  assert.equal(labelled.candidates.find(c => c.threadId === second.threadId)?.previouslyLinked, false)
   const token = ambiguous.candidates.find(c => c.threadId === first.threadId)!.importRef
   assert.equal((await inspect(token)).status, 'busy')
   const relink = () => runDevThread('dev_thread_recover', { sessionId, importRef: token }, ctx, connect, routes)

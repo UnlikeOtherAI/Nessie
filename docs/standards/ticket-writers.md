@@ -167,6 +167,7 @@ and direct delegation parents, including cross-Computer delegations. Check compl
 against its original brief or the PRs it actually handled. A shared review can have several references.
 Do not infer a link from a name or branch. Hold out any uncertain match.
 
+Build the workspace packages and set `DATABASE_URL` for the migrated database.
 Feed one JSON object on stdin to `pnpm --filter @nessie/worker exec tsx scripts/backfill-ticket-sessions.ts`
 after the migration. Supply `organizationId`, `teamId`, `projectId`, `boardId` and up to 5,000 `observations`.
 Each observation contains the Nessie `taskId`, the T3 `environmentId`, `projectId` and `threadId`,

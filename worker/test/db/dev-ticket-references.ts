@@ -38,6 +38,13 @@ export function referenceTests(fixture: () => { ctx: Parent; seed: TicketWorkSee
     const input = { ...scope, observations: [writer, moved, child, old, { ...old, taskId: b.task.id }] }
     const run = (apply: boolean) => backfillSessionHistory(prisma, input, apply)
     const count = () => prisma.devTicketSessionHistory.count({ where: { taskId: { in: [a.task.id, b.task.id] } } })
+    await prisma.task.update({ where: { id: b.task.id }, data: { boardId: null } })
+    await prisma.devEnvironment.update({ where: { id: b.environmentId },
+      data: { remoteEnvironmentId: origin.environmentId } })
+    const shared = await backfillSessionHistory(prisma, { ...scope, observations: [writer] }, false)
+    assert.equal(shared.remaining, 1)
+    await prisma.devEnvironment.update({ where: { id: b.environmentId },
+      data: { remoteEnvironmentId: remote.environmentId } })
     assert.equal((await run(false)).remaining, 5)
     assert.equal(await count(), 0)
     for (const bad of [
@@ -50,7 +57,9 @@ export function referenceTests(fixture: () => { ctx: Parent; seed: TicketWorkSee
         parent: { ...remote, threadId: child.threadId } }] },
     ]) await assert.rejects(backfillSessionHistory(prisma, bad, true))
     assert.equal(await count(), 0)
-    assert.deepEqual(await run(true), { memberships: 5, tickets: 2, sessions: 4, existing: 0, added: 5, remaining: 0 })
+    const prior = await backfillSessionHistory(prisma, { ...scope, observations: [writer, moved] }, true)
+    assert.equal(prior.added, 2)
+    assert.deepEqual(await run(true), { memberships: 5, tickets: 2, sessions: 4, existing: 2, added: 3, remaining: 0 })
     assert.equal((await run(true)).added, 0)
     await assert.rejects(backfillSessionHistory(prisma, { ...scope, observations: [{ ...old, pr: 5 }] }, true))
     assert.equal(await count(), 5)
