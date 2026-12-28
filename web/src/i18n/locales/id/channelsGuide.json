@@ -107,7 +107,7 @@
       "Tulis pesan Anda dan kirim. Percakapan muncul di bawah <strong>Pesan langsung</strong>."
     ],
     "items": [
-      "Di web, tekan Tab untuk beralih ke saran dan Enter untuk memilihnya. Kembali ke kolom penerima untuk melanjutkan pencarian.",
+      "Di web, tekan Tab untuk beralih ke saran dan Enter untuk memilihnya. Kembali ke kolom penerima untuk melanjutkan pencarian. Jika papan ketik menawarkan beberapa pilihan karakter, konfirmasikan karakter terlebih dahulu. Tekan Enter lagi untuk memilih penerima.",
       "Memilih agen dari menu @ tidak akan menandai orang dengan nama yang sama.",
       "Jika obrolan tidak bisa dibuka sebelum pesan dikirim, Anda masih bisa mengedit pesan dan mengubah penerimanya. Jika daftar penerima gagal dimuat, Anda bisa mencoba lagi tanpa kehilangan draf.",
       "Jika pengiriman belum terkonfirmasi, buka kembali <strong>Pesan baru</strong> di perangkat yang sama dan coba lagi. Penerimanya tetap sama.",

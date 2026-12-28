@@ -107,7 +107,7 @@
       "Mesajınızı yazıp gönderin. Sohbet <strong>Doğrudan mesajlar</strong> altında görünür."
     ],
     "items": [
-      "Web sürümünde bir öneriye gitmek için Tab, öneriyi seçmek için Enter tuşuna basın. Aramaya devam etmek için alıcı alanına dönün.",
+      "Web sürümünde bir öneriye gitmek için Tab, öneriyi seçmek için Enter tuşuna basın. Aramaya devam etmek için alıcı alanına dönün. Klavyeniz birden fazla karakter öneriyorsa önce karakteri onaylayın. Alıcıyı seçmek için Enter tuşuna tekrar basın.",
       "@ menüsünden bir ajan seçtiğinizde aynı adı taşıyan bir kişi etiketlenmez.",
       "Göndermeden önce sohbet açılmazsa mesajı düzenleyebilir ve alıcıları değiştirebilirsiniz. Alıcı listesi yüklenmezse taslağınızı kaybetmeden yeniden deneyebilirsiniz.",
       "Gönderim onaylanmazsa aynı cihazda <strong>Yeni mesaj</strong>’ı yeniden açıp tekrar deneyin. Alıcılar değişmez.",

@@ -107,7 +107,7 @@
       "Escriu el teu missatge i envia’l. La conversa apareix sota <strong>Missatges directes</strong>."
     ],
     "items": [
-      "Al web, prem Tab per anar a un suggeriment i Retorn per triar-lo. Torna al camp de destinataris per continuar la cerca.",
+      "Al web, prem Tab per anar a un suggeriment i Retorn per triar-lo. Torna al camp de destinataris per continuar la cerca. Si el teclat us proposa caràcters, confirmeu primer el caràcter i torneu a prémer Retorn per seleccionar el destinatari.",
       "Si tries un agent al menú @, no mencionaràs també una persona amb el mateix nom.",
       "Si el xat no s’obre abans de l’enviament, encara pots editar el missatge i els destinataris. Si la llista de destinataris no es carrega, pots tornar-ho a provar sense perdre l’esborrany.",
       "Si no es confirma l’enviament, torna a obrir «<strong>Nou missatge</strong>» al mateix dispositiu i torna-ho a provar. Els destinataris seran els mateixos.",

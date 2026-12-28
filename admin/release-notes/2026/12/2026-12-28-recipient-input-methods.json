@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Finish typing a name before choosing a recipient",
+  "changes": [
+    "In the web recipient picker, confirming or deleting a character with an input method no longer selects or removes a recipient."
+  ]
+}

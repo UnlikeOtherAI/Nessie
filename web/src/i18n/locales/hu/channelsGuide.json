@@ -107,7 +107,7 @@
       "Írja meg az üzenetét, és küldje el. A beszélgetés a <strong>Közvetlen üzenetek</strong> alatt jelenik meg."
     ],
     "items": [
-      "A webes felületen a Tab billentyűvel léphet egy javaslatra, az Enterrel pedig kiválaszthatja. A keresés folytatásához térjen vissza a címzettmezőbe.",
+      "A webes felületen a Tab billentyűvel léphet egy javaslatra, az Enterrel pedig kiválaszthatja. A keresés folytatásához térjen vissza a címzettmezőbe. Ha a billentyűzet több karaktert ajánl fel, először erősítse meg a karaktert. A címzett kiválasztásához nyomja meg újra az Entert.",
       "Ha az @ menüből választasz egy ügynököt, azzal nem jelölsz meg azonos nevű személyt.",
       "Ha a csevegés küldés előtt nem nyílik meg, továbbra is módosíthatod az üzenetet és a címzetteket. Ha a címzettek listája nem töltődik be, a piszkozat elvesztése nélkül újra próbálkozhatsz.",
       "Ha nem érkezik visszaigazolás a küldésről, nyissa meg újra az <strong>Új üzenet</strong> oldalt ugyanazon az eszközön, és próbálja meg újra. A címzettek változatlanok maradnak.",

@@ -107,7 +107,7 @@
       "Napišite poruku i pošaljite je. Razgovor se pojavljuje pod <strong>Izravne poruke</strong>."
     ],
     "items": [
-      "Na webu tipkom Tab prijeđite na prijedlog i odaberite ga tipkom Enter. Vratite se u polje za primatelje da biste nastavili pretraživanje.",
+      "Na webu tipkom Tab prijeđite na prijedlog i odaberite ga tipkom Enter. Vratite se u polje za primatelje da biste nastavili pretraživanje. Ako tipkovnica nudi znakove, prvo potvrdite znak pa ponovno pritisnite Enter da biste odabrali primatelja.",
       "Ako odaberete agenta u izborniku @, nećete označiti i osobu istog imena.",
       "Ako se razgovor ne otvori prije slanja, i dalje možete mijenjati poruku i primatelje. Ako se popis primatelja ne učita, možete pokušati ponovno bez gubitka skice.",
       "Ako slanje nije potvrđeno, ponovno otvorite „<strong>Nova poruka</strong>” na istom uređaju i pokušajte ponovno. Primatelji ostaju isti.",

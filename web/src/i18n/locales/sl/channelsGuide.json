@@ -107,7 +107,7 @@
       "Napišite sporočilo in ga pošljite. Pogovor se prikaže pod <strong>Neposredna sporočila</strong>."
     ],
     "items": [
-      "V spletni različici se s tipko Tab pomaknite na predlog in ga izberite s tipko Enter. Za nadaljevanje iskanja se vrnite v polje za prejemnike.",
+      "V spletni različici se s tipko Tab pomaknite na predlog in ga izberite s tipko Enter. Za nadaljevanje iskanja se vrnite v polje za prejemnike. Če tipkovnica ponudi več znakov, najprej potrdite znak. Za izbiro prejemnika znova pritisnite Enter.",
       "Če v meniju @ izberete agenta, s tem ne označite tudi osebe z enakim imenom.",
       "Če se klepet pred pošiljanjem ne odpre, lahko še vedno uredite sporočilo in spremenite prejemnike. Če se seznam prejemnikov ne naloži, lahko poskusite znova, ne da bi izgubili osnutek.",
       "Če pošiljanje ni potrjeno, v isti napravi znova odprite »<strong>Novo sporočilo</strong>« in poskusite še enkrat. Prejemniki ostanejo isti.",

@@ -107,7 +107,7 @@
       "Kirjoita viestisi ja lähetä se. Keskustelu näkyy kohdassa <strong>Yksityisviestit</strong>."
     ],
     "items": [
-      "Siirry verkossa ehdotuksen kohdalle sarkainnäppäimellä ja valitse se Enterillä. Jatka hakua palaamalla vastaanottajakenttään.",
+      "Siirry verkossa ehdotuksen kohdalle sarkainnäppäimellä ja valitse se Enterillä. Jatka hakua palaamalla vastaanottajakenttään. Jos näppäimistö ehdottaa merkkejä, vahvista ensin merkki. Valitse vastaanottaja painamalla Enteriä uudelleen.",
       "Kun valitset agentin @-valikosta, et samalla merkitse samannimistä henkilöä.",
       "Jos keskustelu ei avaudu ennen lähetystä, voit edelleen muokata viestiä ja vaihtaa vastaanottajia. Jos vastaanottajaluettelo ei lataudu, voit yrittää uudelleen menettämättä luonnosta.",
       "Jos lähetyksestä ei tule vahvistusta, avaa <strong>Uusi viesti</strong> uudelleen samalla laitteella ja yritä uudelleen. Vastaanottajat pysyvät samoina.",
