@@ -263,6 +263,10 @@ export const ApprovalGate = ({
       { id: gate.approvalId, resolution },
       {
         onError: (error) => {
+          if (error instanceof ApiClientError && error.code === 'PLATFORM_SKILL_CHANGED') {
+            pushToast({ title: t('child.approvalGate.statusExpired'), body: t('child.approvalGate.skillChanged') })
+            return
+          }
           if (error instanceof ApiClientError && error.code === 'DOCUMENT_REVIEW_REQUIRED') {
             pushToast({ title: t('child.approvalGate.statusExpired'), body: t('child.approvalGate.document.review_required') })
             return

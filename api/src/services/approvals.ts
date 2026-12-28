@@ -207,7 +207,8 @@ export const resolveApprovalRequest = async (
   // Check expiry. Guard the transition on `status === 'pending'` so a
   // concurrent resolve can't be clobbered, and skip writing if it already
   // moved off pending.
-  if (approval.expiresAt < new Date()) {
+  // Skill decisions expire the request and private card under the same signed authority.
+  if (!skillRequest && approval.expiresAt < new Date()) {
     // An MCP decision must pass its locked admission even when the request expired.
     // The normal expiry sweep will close it.
     if (paired) return { error: 'EXPIRED' as const, approval: mapApprovalRequest(approval) }

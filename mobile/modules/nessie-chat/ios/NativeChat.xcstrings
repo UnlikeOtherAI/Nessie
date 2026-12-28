@@ -25008,6 +25008,58 @@
         }
       }
     },
+    "This skill changed. Check the current version and request publication again.": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dovednost se změnila. Zkontrolujte aktuální verzi a znovu požádejte o zveřejnění."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Fähigkeit wurde geändert. Prüfen Sie die aktuelle Version und beantragen Sie die Veröffentlichung erneut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This skill changed. Check the current version and request publication again."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This skill changed. Check the current version and request publication again."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This skill changed. Check the current version and request publication again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta habilidad ha cambiado. Comprueba la versión actual y vuelve a solicitar su publicación."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette compétence a changé. Vérifiez la version actuelle et demandez à nouveau sa publication."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa competenza è cambiata. Controlla la versione attuale e richiedi di nuovo la pubblicazione."
+          }
+        }
+      }
+    },
     "Check the document and request a fresh review.": {
       "localizations": {
         "cs": {

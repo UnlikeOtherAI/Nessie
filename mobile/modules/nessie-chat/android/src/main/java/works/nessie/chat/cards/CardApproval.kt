@@ -52,6 +52,8 @@ internal fun CardApproval(card: ConversationCard) {
                 when {
                     error.refusalCode == "DOCUMENT_REVIEW_REQUIRED" ->
                         t("Check the document and request a fresh review.")
+                    error.refusalCode == "PLATFORM_SKILL_CHANGED" ->
+                        t("This skill changed. Check the current version and request publication again.")
                     batch -> outreachRefusal(card.session, error, outreachCopy(card.session, "r.review.sendFailed"))
                     else -> deepCrmRefusal(card, context.optJSONObject("deepCrm"), error.refusalCode)
                         ?: t("Could not resolve approval")
