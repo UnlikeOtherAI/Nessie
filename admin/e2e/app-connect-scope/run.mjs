@@ -8,6 +8,7 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { checkFixtureStorage, markFixtureStorage } from '../support/fixture-storage.mjs'
 import { verifyMandatoryApps } from './mandatory.mjs'
 import { verifyBoardSourcePicker } from './board-source.mjs'
+import { checkAppDetailRecovery } from './detail.mjs'
 
 const screenshotDirectory = 'e2e/screenshots/project-usability/app-connect-scope'
 const screenshots = resolve(REPO_ROOT, screenshotDirectory)
@@ -44,6 +45,7 @@ try {
   await context.addInitScript(() => { window.open = () => null })
   page = await context.newPage()
   await checkFixtureIsolation(page)
+  await checkAppDetailRecovery(page, ADMIN_URL)
   await page.goto(`${ADMIN_URL}/e2e/app-connect-scope/index.html`)
   await page.waitForFunction(() => getComputedStyle(document.documentElement).getPropertyValue('--layer-modal') === '70')
   const audience = page.getByLabel('Choose who this app connection is for')

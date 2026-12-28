@@ -9,7 +9,7 @@ import {
 import { ApiClientError, type ApiClient } from '@nessie/client-core'
 import { Route, Routes } from 'react-router-dom'
 import { NESSIE_APPS, nessieAppsPage, newAppTools, type FixtureConnector } from './nessie-apps-fixture'
-import { FixtureSession } from './FixtureSession'
+import { AppDetailFixture, FixtureSession } from './FixtureSession'
 import { BoardSourceFixture } from './BoardSourceFixture'
 import { mandatoryFixture } from './mandatory-fixture'
 import { MandatoryActionsDialog } from '../../src/components/features/apps/MandatoryActionsDialog'
@@ -438,6 +438,7 @@ const Fixture = () => {
   const [dialogOpen, setDialogOpen] = useState(!connectorView || connectorView === 'connect')
   const [connectorScope, setConnectorScope] = useState<AppConnectScopeChoice>('user')
   const [reconnecting, setReconnecting] = useState<AppConnectionSummaryRecord | null>(null)
+  if (connectorView === 'detail') return <AppDetailFixture client={apiClient} slug={connector} />
   return (
     <FixtureSession client={apiClient}>
       <main className="min-h-screen bg-[color:var(--bg)] p-4 text-[color:var(--tx)] sm:p-8">
