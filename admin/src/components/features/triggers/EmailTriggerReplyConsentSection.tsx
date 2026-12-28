@@ -78,11 +78,14 @@ export const EmailTriggerReplyConsentSection = ({ trigger, agentName }: {
         loadingLabel={t('loading')}>{() => <>
           {error ? <p role="alert" className="text-sm text-[color:var(--danger-text)]">
             {conflict ? t('conflict') : formErrorMessage(error, t('failed'))}
-            {reviewUrl ? <Link className="ml-2 underline" to={reviewUrl}>{t('reviewExisting')}</Link> : null}</p> : null}
-          {pending ? <p className="text-sm font-medium">{t('asked', { agent: agentName, sender: pending.scope.senderAddress })}</p>
+            {reviewUrl ? <Link className="ml-2 underline" to={reviewUrl}>{t('reviewExisting')}</Link> : null}
+          </p> : null}
+          {pending ? <p className="text-sm font-medium">
+            {t('asked', { agent: agentName, sender: pending.scope.senderAddress })}</p>
             : permission.data && !current ? <p className="text-sm text-[color:var(--tx3)]">{t('none')}</p> : null}
-          {from && to ? <p className="text-sm text-[color:var(--tx2)]">{t('scope', { agent: agentName, sender: to, account: from })}</p>
-            : null}
+          {from && to ? <p className="text-sm text-[color:var(--tx2)]">
+            {t('scope', { agent: agentName, sender: to, account: from })}
+          </p> : null}
           {rows.length ? <dl className="grid gap-2 text-sm">
             {rows.map(([key, value]) => <div className="grid gap-1 sm:grid-cols-[9rem_1fr]" key={key}>
               <dt className="text-[color:var(--tx3)]">{t(key)}</dt>
@@ -108,12 +111,15 @@ export const EmailTriggerReplyConsentSection = ({ trigger, agentName }: {
             onClick={press(() => action.mutate({ kind: 'revoke', consentId: current.id }))}>{t('stop')}</button> : null}
           {off && senderAccount && canApprove ? <div className="grid gap-3 sm:flex sm:items-end">
             <label className="grid gap-1.5"><span className={fieldLabelClass}>{t('project')}</span>
-              <select className="admin-input" disabled={busy} value={projectId} onChange={event => setProjectId(event.target.value)}>
+              <select className="admin-input" disabled={busy} value={projectId}
+                onChange={event => setProjectId(event.target.value)}>
                 <option value="">{t('noProject')}</option>
-                {(projects.data ?? []).map(project => <option value={project.id} key={project.id}>{project.name}</option>)}
+                {(projects.data ?? []).map(project =>
+                  <option value={project.id} key={project.id}>{project.name}</option>)}
               </select>
             </label>
-            <EmailReplyDurationSelect disabled={busy} id="email-reply-duration" onChange={setDuration} value={duration} />
+            <EmailReplyDurationSelect disabled={busy} id="email-reply-duration"
+              onChange={setDuration} value={duration} />
             <button className="admin-button admin-button-primary justify-self-start" disabled={busy} type="button"
               onClick={press(() => allow.mutate({ triggerId: trigger.id, senderAccount, duration,
                 ...(projectId ? { projectId } : {}) }))}>{t('allow')}</button>
