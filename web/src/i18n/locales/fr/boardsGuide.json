@@ -191,7 +191,7 @@
     "title": "Dépendances",
     "text": [
       "Une dépendance indique qu’un ticket en attend un autre. Un ticket peut dépendre de plusieurs autres et plusieurs peuvent dépendre de lui, y compris entre projets de votre équipe.",
-      "Les résultats de recherche indiquent la colonne du tableau où se trouve chaque ticket ou, à défaut, son statut."
+      "Les résultats de recherche indiquent la colonne du tableau où se trouve chaque ticket ou, à défaut, son statut. Si l’ajout d’une dépendance échoue, la recherche reste ouverte et indique pourquoi."
     ],
     "steps": [
       "Ouvrez le ticket et repérez <strong>Dépend de</strong>.",

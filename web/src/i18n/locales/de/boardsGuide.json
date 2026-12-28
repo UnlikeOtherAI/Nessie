@@ -191,7 +191,7 @@
     "title": "Abhängigkeiten",
     "text": [
       "Eine Abhängigkeit sagt, dass ein Ticket auf ein anderes wartet. Ein Ticket kann von mehreren anderen abhängen und mehrere können von ihm abhängen, auch über Projekte Ihres Teams hinweg.",
-      "Die Suchergebnisse zeigen für jedes Ticket die Spalte auf dem Board. Gehört es zu keiner Spalte, sehen Sie seinen Status."
+      "Die Suchergebnisse zeigen für jedes Ticket die Spalte auf dem Board. Gehört es zu keiner Spalte, sehen Sie seinen Status. Lässt sich eine Abhängigkeit nicht hinzufügen, bleibt die Suche offen und zeigt den Grund an."
     ],
     "steps": [
       "Öffnen Sie das Ticket und suchen Sie <strong>Hängt ab von</strong>.",

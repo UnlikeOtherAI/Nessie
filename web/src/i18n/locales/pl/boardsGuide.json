@@ -191,7 +191,7 @@
     "title": "Zależności",
     "text": [
       "Zależność mówi, że zgłoszenie czeka na inne. Zgłoszenie może zależeć od kilku innych i kilka może zależeć od niego, także między projektami Twojego zespołu.",
-      "W wynikach wyszukiwania przy każdym zgłoszeniu widać kolumnę na tablicy. Jeśli zgłoszenie nie należy do żadnej kolumny, widać jego status."
+      "W wynikach wyszukiwania przy każdym zgłoszeniu widać kolumnę na tablicy. Jeśli zgłoszenie nie należy do żadnej kolumny, widać jego status. Jeśli nie uda się dodać zależności, okno wyszukiwania pozostanie otwarte i zobaczysz przyczynę."
     ],
     "steps": [
       "Otwórz zgłoszenie i znajdź <strong>Zależy od</strong>.",

@@ -191,7 +191,7 @@
     "title": "Dipendenzi",
     "text": [
       "Dipendenza tgħid li biljett qed jistenna biljett ieħor. Biljett jista’ jiddependi fuq diversi oħrajn u diversi jistgħu jiddependu fuqu, anke bejn proġetti tat-tim tiegħek.",
-      "Ir-riżultati tat-tfittxija juru f’liema kolonna tal-bord jinsab kull biljett, jew l-istatus tiegħu jekk ma jkun fl-ebda kolonna."
+      "Ir-riżultati tat-tfittxija juru f’liema kolonna tal-bord jinsab kull biljett, jew l-istatus tiegħu jekk ma jkun fl-ebda kolonna. Jekk ma tkunx tista’ żżid dipendenza, it-tieqa tat-tiftix tibqa’ miftuħa u turi r-raġuni."
     ],
     "steps": [
       "Iftaħ il-biljett u sib <strong>Jiddependi fuq</strong>.",

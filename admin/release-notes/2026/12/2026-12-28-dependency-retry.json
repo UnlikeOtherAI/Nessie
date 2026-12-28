@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry a ticket dependency without searching again",
+  "changes": [
+    "If Nessie can’t add a dependency on the web, the search stays open with your results and explains why. Pick a ticket to try again."
+  ]
+}

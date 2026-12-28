@@ -5,6 +5,7 @@ import type { TaskSearchRecord } from '@nessie/schemas'
 
 import { ticketSearchNeedsText, useTicketSearch, type TicketSearch } from '../../../../facades/tasks/epic-hooks'
 import type { TaskRecord } from '../../../../facades/tasks/hooks'
+import { claimError } from '../../../../lib/claimed-errors'
 import { Popover } from '../../../overlays/Popover'
 import { Button } from '../../../primitives/Button'
 import { Icon } from '../../../primitives/icons'
@@ -33,7 +34,9 @@ type TicketSearchPickerProps = {
   unavailable?: (ticket: TaskRecord) => string | null
   /** The trigger's id, for the field label that names it. */
   id?: string
-  onPick: (ticket: TaskRecord | null) => void
+  /** A write keeps the search open until it succeeds. Local selections close immediately. */
+  onPick: (ticket: TaskRecord | null) => void | Promise<void>
+  pickErrorMessage?: (cause: unknown) => string
 }
 
 /** Open tickets first: a ticket someone is still working is the likelier choice. */
@@ -62,18 +65,23 @@ export const TicketSearchPicker = ({
   label,
   noneLabel,
   onPick,
+  pickErrorMessage,
   privateContent = false,
   search,
   triggerClassName,
   unavailable,
 }: TicketSearchPickerProps) => {
   const { t } = useTranslation('projects')
+  const { t: commonT } = useTranslation('common')
   const [open, setOpen] = useState(false)
+  const [picking, setPicking] = useState(false)
+  const [pickError, setPickError] = useState<string | null>(null)
   const [text, setText] = useState('')
   const [settled, setSettled] = useState('')
   const [highlight, setHighlight] = useState(0)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const pendingPick = useRef<Promise<void> | null>(null)
   const listboxId = useId()
   const typing = text !== settled
   const query = useTicketSearch(search, settled, open && !typing)
@@ -86,6 +94,7 @@ export const TicketSearchPicker = ({
 
   useEffect(() => {
     if (!open) return undefined
+    setPickError(null)
     setText('')
     setSettled('')
     setHighlight(0)
@@ -106,16 +115,41 @@ export const TicketSearchPicker = ({
   const refusalOf = (ticket: TaskRecord): string | null =>
     (!takesTickets(ticket, Boolean(search?.isEpic)) ? t('ticketPicker.closedEpic') : unavailable?.(ticket) ?? null)
 
-  const pick = (ticket: TaskRecord | null) => {
-    onPick(ticket)
+  const dismiss = () => {
+    // The overlay may still be mounted for its closing animation.
+    pendingPick.current = null
     setOpen(false)
+  }
+  const pick = async (ticket: TaskRecord | null) => {
+    if (disabled || picking || pendingPick.current) return
+    setPickError(null)
+    const write = onPick(ticket)
+    if (write) {
+      pendingPick.current = write
+      setPicking(true)
+      try {
+        await write
+        if (pendingPick.current !== write) return
+      } catch (cause) {
+        if (pendingPick.current === write && inputRef.current) {
+          claimError(cause)
+          setPickError(pickErrorMessage?.(cause) ?? commonT('forms.actionFailed'))
+          inputRef.current.focus()
+        }
+        return
+      } finally {
+        pendingPick.current = null
+        setPicking(false)
+      }
+    }
+    dismiss()
     triggerRef.current?.focus()
   }
 
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'Escape') {
       event.stopPropagation()
-      setOpen(false)
+      dismiss()
       triggerRef.current?.focus()
       return
     }
@@ -127,8 +161,8 @@ export const TicketSearchPicker = ({
       event.preventDefault()
       if (event.nativeEvent.isComposing) return
       const row = rows[highlight]
-      if (row === null) pick(null)
-      else if (row && !refusalOf(row)) pick(row)
+      if (row === null) void pick(null)
+      else if (row && !refusalOf(row)) void pick(row)
     }
   }
 
@@ -139,9 +173,9 @@ export const TicketSearchPicker = ({
         aria-haspopup="dialog"
         aria-label={label}
         className={triggerClassName ?? 'admin-input flex w-full min-w-0 max-w-full items-center gap-2 text-left disabled:opacity-60'}
-        disabled={disabled}
+        disabled={!open && (disabled || picking)}
         id={id}
-        onClick={() => setOpen((current) => !current)}
+        onClick={() => open ? dismiss() : setOpen(true)}
         ref={triggerRef}
         type="button"
       >
@@ -151,7 +185,7 @@ export const TicketSearchPicker = ({
         anchorRef={triggerRef}
         className="flex w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-lg border border-[color:var(--sep)] bg-[color:var(--panel)] shadow-lg"
         label={label}
-        onClose={() => setOpen(false)}
+        onClose={dismiss}
         onKeyDown={onKeyDown}
         open={open}
         placement="bottom-start"
@@ -164,14 +198,19 @@ export const TicketSearchPicker = ({
             aria-label={t('ticketPicker.search')}
             className="admin-input w-full"
             onChange={(event) => {
+              setPickError(null)
               setText(event.target.value)
               setHighlight(0)
             }}
             placeholder={t('ticketPicker.search')}
+            readOnly={picking}
             ref={inputRef}
             value={text}
           />
         </div>
+        {pickError ? (
+          <p className="px-3 py-2 text-sm text-[color:var(--danger-text)]" role="alert">{pickError}</p>
+        ) : null}
         {failed ? (
           <div className="flex items-center justify-between gap-2 px-3 py-2">
             <span className="text-sm text-[color:var(--danger-text)]" role="alert">{t('ticketPicker.error')}</span>
@@ -205,9 +244,9 @@ export const TicketSearchPicker = ({
                   index === highlight ? 'bg-[color:var(--overlay)] text-[color:var(--tx)]' : 'text-[color:var(--tx2)]',
                 ].join(' ')}
                 data-ticket-option={row?.id ?? 'none'}
-                disabled={refusal !== null}
+                disabled={disabled || picking || refusal !== null}
                 key={row?.id ?? 'none'}
-                onClick={() => pick(row)}
+                onClick={() => void pick(row)}
                 onMouseEnter={() => setHighlight(index)}
                 role="option"
                 title={refusal ?? undefined}

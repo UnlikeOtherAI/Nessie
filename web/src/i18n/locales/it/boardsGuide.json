@@ -191,7 +191,7 @@
     "title": "Dipendenze",
     "text": [
       "Una dipendenza dice che un ticket ne attende un altro. Un ticket può dipendere da più ticket e più ticket possono dipendere da esso, anche tra progetti diversi del tuo team.",
-      "I risultati di ricerca mostrano la colonna della bacheca in cui si trova ogni ticket o, se non è in nessuna colonna, il suo stato."
+      "I risultati di ricerca mostrano la colonna della bacheca in cui si trova ogni ticket o, se non è in nessuna colonna, il suo stato. Se non riesci ad aggiungere una dipendenza, la ricerca rimane aperta e ne indica il motivo."
     ],
     "steps": [
       "Apri il ticket e trova <strong>Dipende da</strong>.",

@@ -191,7 +191,7 @@
     "title": "Bağımlılıklar",
     "text": [
       "Bağımlılık, bir görevin başka bir görevi beklediğini belirtir. Bir görev birkaç göreve bağlı olabilir ve birkaç görev de ona bağlı olabilir; ekibinizin farklı projeleri arasında da.",
-      "Arama sonuçlarında her görevin panodaki sütunu gösterilir. Görev hiçbir sütunda değilse durumu görünür."
+      "Arama sonuçlarında her görevin panodaki sütunu gösterilir. Görev hiçbir sütunda değilse durumu görünür. Bağımlılık eklenemezse arama penceresi açık kalır ve nedeni gösterir."
     ],
     "steps": [
       "Görevi açın ve <strong>Şunlara bağlı</strong> bölümünü bulun.",

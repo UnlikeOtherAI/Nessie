@@ -191,7 +191,7 @@
     "title": "Afhankelijkheden",
     "text": [
       "Een afhankelijkheid zegt dat een ticket op een ander wacht. Een ticket kan van meerdere andere afhangen en meerdere kunnen ervan afhangen, ook tussen projecten in je team.",
-      "De zoekresultaten tonen in welke kolom van het bord elk ticket staat. Staat een ticket in geen enkele kolom, dan zie je de status."
+      "De zoekresultaten tonen in welke kolom van het bord elk ticket staat. Staat een ticket in geen enkele kolom, dan zie je de status. Als je een afhankelijkheid niet kunt toevoegen, blijft het zoekvenster open en zie je waarom."
     ],
     "steps": [
       "Open het ticket en zoek <strong>Hangt af van</strong>.",
