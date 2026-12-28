@@ -6,7 +6,8 @@ import type { MenuAccessory } from '../../../lib/interface/catalogue.generated'
 import { formatLocalWake } from '../../../lib/local-datetime'
 import { isReactNativeWebView } from '../../../lib/native-shell'
 import {
-  formatT3RelativeTime, formatT3WorkingDuration, partitionT3Sessions, t3EmptyReason, t3IncompleteHosts, type T3DisplaySession,
+  formatT3RelativeTime, formatT3WorkingDuration, partitionT3Sessions,
+  t3EmptyReason, t3IncompleteHosts, type T3DisplaySession,
 } from '../../../lib/recent-t3-sessions'
 import { knownT3ThreadGroups, t3NeedsYou, t3OpenGroups } from '../../../lib/t3-thread-groups'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'

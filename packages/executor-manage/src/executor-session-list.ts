@@ -73,6 +73,7 @@ export const catalogSessionPages = async (
   const access = await sessionAccessWhere(prisma, actor)
   return Promise.all(sources.map(async ({ source, cursor, preceding }) => ({
     source, preceding: cursor ? preceding : 0,
-    page: await sessionPage(prisma, actor, access, executorId, { limit, cursor, preceding, includeTotal: false }, source),
+    page: await sessionPage(prisma, actor, access, executorId,
+      { limit, cursor, preceding, includeTotal: false }, source),
   })))
 }

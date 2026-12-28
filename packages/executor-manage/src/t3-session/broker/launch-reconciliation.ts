@@ -73,7 +73,8 @@ export async function reconcileT3LaunchOperation(deps: T3BrokerDeps, input: {
       return unknownT3Launch(request, row.state === 'queued' || row.state === 'offered'
         ? 'pending' : 'reply_unavailable', evidence)
     }
-    if (!projection || !initial || !['responding', 'complete'].includes(row.state) || !row.final || !row.responseCiphertext
+    if (!projection || !initial || !['responding', 'complete'].includes(row.state)
+      || !row.final || !row.responseCiphertext
       || row.expiresAt <= new Date()) return unknown()
     requireT3(canonicalExecutorJson(row.authorityReference) === canonicalExecutorJson(initial.authorityReference),
       'T3_CORRELATION_CONFLICT')

@@ -74,7 +74,9 @@ export const T3_CATALOG_TOOL_OPERATIONS = ([
   {
     name: 't3_catalog_rpc_orchestration_getArchivedShellSnapshot', method: 'orchestration.getArchivedShellSnapshot',
     grantKey: 't3_session_rpc_orchestration_getArchivedShellSnapshot',
-    inputSchema: catalogTarget.extend({ view: z.literal('archive').default('archive'), cursor: catalogFields.cursor }).strict(),
+    inputSchema: catalogTarget.extend({
+      view: z.literal('archive').default('archive'), cursor: catalogFields.cursor,
+    }).strict(),
     description: 'Read a page of the original archived T3 shell catalog. Pass nextCursor to read more.',
   },
   {

@@ -3,7 +3,8 @@ import { z } from 'zod'
 import * as DateTime from 'effect/DateTime'
 import type { AuthorizedActionContext, T3SessionList, T3ThreadOrganizeState } from '@nessie/schemas'
 import { encodeExecutorT3LaneReply } from '@nessie/schemas/t3-session'
-import { T3_CATALOG_PAGE_BRIDGE_MAX_BYTES, T3CatalogQuerySchema, decodeT3CatalogReply, t3CatalogThreads, t3CatalogSequence,
+import { T3_CATALOG_PAGE_BRIDGE_MAX_BYTES, T3CatalogQuerySchema, decodeT3CatalogReply,
+  t3CatalogThreads, t3CatalogSequence,
   type T3CatalogPage, type T3CatalogQuery, type T3CatalogResult } from '@nessie/schemas/t3-session/catalog'
 import { consumeT3ActorReference } from './authorization/actor-operation-authority.js'
 import { readT3CatalogPageInTransaction } from './source-index/publication-read.js'

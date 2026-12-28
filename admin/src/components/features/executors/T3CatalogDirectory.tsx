@@ -99,7 +99,9 @@ export function environmentThreads(environment: Environment,
   joined: Extract<ReturnType<typeof joinT3CatalogPages>, { state: 'available' }>, search = '', sort: Sort = 'newest') {
   const environmentId = SourceContracts.EnvironmentId.make(environment.environmentId)
   const title = search.trim().toLocaleLowerCase()
-  const matching = title ? joined.threads.filter(thread => thread.title.toLocaleLowerCase().includes(title)) : joined.threads
+  const matching = title
+    ? joined.threads.filter(thread => thread.title.toLocaleLowerCase().includes(title))
+    : joined.threads
   const threads = matching.map(thread => Shell.scopeThreadShell(environmentId, thread))
     .sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt))
   if (sort === 'oldest') threads.reverse()
@@ -109,7 +111,8 @@ export function environmentThreads(environment: Environment,
   const items = buildThreadListV2ListItems({ ...layout, pendingTasks: [], workingShelfExpanded: true,
     snoozedShelfExpanded: true, settledShelfExpanded: true })
   const archives = first.kind === 'result' && first.method === 'orchestration.getArchivedShellSnapshot'
-    ? buildArchivedThreadGroups({ snapshots: [{ environmentId, snapshot: { ...first.result, threads: matching, projects: joined.projects } }],
+    ? buildArchivedThreadGroups({
+      snapshots: [{ environmentId, snapshot: { ...first.result, threads: matching, projects: joined.projects } }],
       environmentLabels: { [environmentId]: environment.label }, environmentId, searchQuery: '', sortOrder: sort }) : []
   return { environmentId, threads, items, archives }
 }
