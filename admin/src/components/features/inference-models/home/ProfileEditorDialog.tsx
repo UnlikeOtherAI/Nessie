@@ -77,7 +77,7 @@ export const ProfileEditorDialog = ({ editor, modelQuery, models, onClose, onSav
         </FormField>
         {!editor.multiStage && modelQuery && (modelQuery.isLoading || modelQuery.isError) ? (
           <QueryState className="py-2" errorLabel={t('plan.catalogueUnavailable')}
-            loadingLabel={t('plan.loading')} query={modelQuery}>
+            loadingLabel={t('plan.loading')} query={modelQuery} retryLabel={t('profiles.editor.reloadModels')}>
             {() => null}
           </QueryState>
         ) : (

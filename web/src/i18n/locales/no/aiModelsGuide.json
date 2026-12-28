@@ -54,7 +54,7 @@
     "title": "Modellprofiler",
     "text": [
       "Velg <strong>Ny profil</strong> under <strong>Superbrukere</strong> → <strong>Modellprofiler</strong>. Gi oppgaven et navn, velg en modell og trykk på <strong>Opprett profil</strong>.",
-      "Hvis modellisten ikke lastes inn, trykker du på <strong>Prøv igjen</strong>. Utkastet beholdes. Endringer i eksisterende profiler lagres automatisk. Når du har prøvd å lagre på nytt, kontrollerer du at bryteren for å tilby profilen står slik du valgte."
+      "Hvis modellisten ikke lastes inn, trykker du på <strong>Last inn modellene på nytt</strong>. Utkastet beholdes. Endringer i eksisterende profiler lagres automatisk. Når du har prøvd å lagre på nytt, kontrollerer du at bryteren for å tilby profilen står slik du valgte."
     ]
   },
   "prices": {

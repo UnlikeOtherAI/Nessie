@@ -135,6 +135,7 @@
       "name": "Nombre",
       "model": "Modelo",
       "modelHelp": "Se muestran todos los modelos que este Nessie puede ejecutar.",
+      "reloadModels": "Volver a cargar los modelos",
       "chooseModel": "Elige un modelo",
       "noModelMatches": "Ningún modelo coincide.",
       "multiStage": "Este perfil antiguo ejecuta varios modelos uno tras otro, así que su modelo no se puede cambiar aquí.",

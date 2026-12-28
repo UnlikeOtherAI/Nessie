@@ -54,7 +54,7 @@
     "title": "Profily modelů",
     "text": [
       "V nabídce <strong>Superuživatelé</strong> → <strong>Profily modelů</strong> zvolte <strong>Nový profil</strong>. Pojmenujte úlohu, vyberte model a stiskněte <strong>Vytvořit profil</strong>.",
-      "Pokud se seznam modelů nenačte, stiskněte <strong>Zkusit znovu</strong>. Rozepsané údaje zůstanou zachované. Změny stávajících profilů se ukládají automaticky. Po opakovaném uložení zkontrolujte nastavení přepínače Nabízet lidem."
+      "Pokud se seznam modelů nenačte, stiskněte <strong>Znovu načíst modely</strong>. Rozepsané údaje zůstanou zachované. Změny stávajících profilů se ukládají automaticky. Po opakovaném uložení zkontrolujte nastavení přepínače Nabízet lidem."
     ]
   },
   "prices": {

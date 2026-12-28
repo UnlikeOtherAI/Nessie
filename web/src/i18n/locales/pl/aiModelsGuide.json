@@ -54,7 +54,7 @@
     "title": "Profile modeli",
     "text": [
       "W sekcji <strong>Superużytkownicy</strong> → <strong>Profile modeli</strong> wybierz <strong>Nowy profil</strong>. Nazwij zadanie, wybierz model i naciśnij <strong>Utwórz profil</strong>.",
-      "Jeśli lista modeli się nie wczyta, naciśnij <strong>Spróbuj ponownie</strong>. Szkic pozostanie bez zmian. Istniejące profile zapisują się automatycznie. Po ponownej próbie zapisu sprawdź, czy przełącznik udostępniania profilu jest ustawiony zgodnie z Twoim wyborem."
+      "Jeśli lista modeli się nie wczyta, naciśnij <strong>Wczytaj modele ponownie</strong>. Szkic pozostanie bez zmian. Istniejące profile zapisują się automatycznie. Po ponownej próbie zapisu sprawdź, czy przełącznik udostępniania profilu jest ustawiony zgodnie z Twoim wyborem."
     ]
   },
   "prices": {

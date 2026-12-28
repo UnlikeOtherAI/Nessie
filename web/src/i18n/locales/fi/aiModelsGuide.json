@@ -54,7 +54,7 @@
     "title": "Malliprofiilit",
     "text": [
       "Valitse kohdassa <strong>Pääkäyttäjät</strong> → <strong>Malliprofiilit</strong> vaihtoehto <strong>Uusi profiili</strong>. Nimeä tehtävä, valitse malli ja paina <strong>Luo profiili</strong>.",
-      "Jos malliluettelo ei lataudu, paina <strong>Yritä uudelleen</strong>. Luonnos säilyy. Olemassa olevat profiilit tallentuvat automaattisesti. Kun olet yrittänyt tallentaa uudelleen, tarkista, että profiilin tarjoamista koskeva kytkin on valitsemassasi asennossa."
+      "Jos malliluettelo ei lataudu, paina <strong>Lataa mallit uudelleen</strong>. Luonnos säilyy. Olemassa olevat profiilit tallentuvat automaattisesti. Kun olet yrittänyt tallentaa uudelleen, tarkista, että profiilin tarjoamista koskeva kytkin on valitsemassasi asennossa."
     ]
   },
   "prices": {
