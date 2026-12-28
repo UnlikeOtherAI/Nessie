@@ -138,7 +138,8 @@ export const DEV_THREAD_TOOLS = [
     + 'their shareable work and pending questions. Pass importRef to inspect one copy. Check imports and merged '
     + 'evidence separately. In a project conversation use dev_t3_readiness with projectId and ticketStatus:true. '
     + 'In a ticket run, list its sessions and shared status references with references:true '
-    + 'and optional after from the previous page. Other modes require sessionId. Never steer a statusOnly reference.',
+    + 'and optional after from the previous page. Other modes require sessionId. Never steer a statusOnly reference. '
+    + 'An archiveOnly row lets the owner check settlement without opening a transcript.',
     { sessionId, references: { type: 'boolean', enum: [true] }, imports: { type: 'boolean' }, importRef, mergedEvidence: { type: 'boolean' },
       before: { type: 'string' }, after: { type: 'string' }, limit: { type: 'integer', minimum: 1, maximum: 100 } },
     [], true),
@@ -149,7 +150,8 @@ export const DEV_THREAD_TOOLS = [
     'Change an exact session of this ticket or work unit. Keep its main writer open through review. '
     + 'Use reference or unreference with sessionId and ticketId to share status with another active ticket '
     + 'under the same assignment rule. Only the owning ticket can manage the session. '
-    + 'Snooze requires snoozedUntil. Use retire only to settle or archive an explicitly superseded writer.',
+    + 'Snooze requires snoozedUntil. Use retire only to settle or archive an explicitly superseded writer. '
+    + 'For archiveOnly, verify its replacement and any holds, then use settle with retire:true and recheck references.',
     { sessionId, workUnitId: { type: 'string', format: 'uuid', description: 'Required when the session is linked to a work unit.' },
       ticketId: { type: 'string', format: 'uuid' },
       action: { type: 'string', enum: ['reference', 'unreference', 'pin', 'unpin', 'snooze', 'unsnooze', 'settle', 'unsettle', 'archive', 'unarchive'] },

@@ -211,6 +211,14 @@ request cursor, approval queue and settlement receipts alone. The verified links
 position commit together. A worker restart resumes at that position. A different parent starts
 at the first page. A completed pass becomes eligible again after an hour.
 
+An early writer may have recorded the launch rule's revision before a wording change.
+For a released, archived writer without a PR, the owning ticket can verify its original
+delivery against the unchanged tool grant and a later authorized writer on the same
+assignment, Computer, repository, project, policy and credential. The inventory marks
+that entry `archiveOnly` and `statusOnly`. This grants no transcript access or control
+over a replacement. Only explicit retirement by settlement is allowed. Nessie rechecks
+the archive, current grant, replacement, holds and live T3 state before it acts.
+
 Before replacing a verified Computer binding, Nessie records the original and destination
 in the same transaction. Later moves keep the earlier parent. The operator import below fills
 older gaps and is machine-only. Read the selected project's active, settled and archived T3 sessions.

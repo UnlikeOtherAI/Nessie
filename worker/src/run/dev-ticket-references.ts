@@ -2,6 +2,7 @@ import { DevSessionOrganizeStateSchema } from '@nessie/schemas'
 import { eligible, referenceEdges, supersededSession } from '../control/ticket-session-bindings.js'
 import { z } from 'zod'
 import { ticketWriterFence } from '@nessie/executor-manage'
+import { archiveAuthority } from './dev-ticket-archive.js'
 import { DevThreadDenied, authorizeDevThread, devCapacityTicket, devRunTeam, hasDevTicketLaunchTool } from './dev-thread-authority.js'
 import { endedWriter, readWriter, WriterWithdrawn } from './dev-ticket-writer.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
@@ -76,14 +77,21 @@ export async function ticketReferences(ctx: BuiltinToolRuntimeContext, raw: unkn
       throw error
     })
     if (auth?.workId !== work.id || auth.env.instanceId !== writer.intent.instanceId) continue
-    try { await endedWriter(prisma, writer, link) } catch (error) {
+    let archiveOnly = false
+    try {
+      if (owns && writer.releasedAt) archiveOnly = (await archiveAuthority(prisma, writer, link)).archiveOnly
+      else await endedWriter(prisma, writer, link)
+    } catch (error) {
       if (error instanceof WriterWithdrawn) continue
       throw error
     }
     const observed = owns ? DevSessionOrganizeStateSchema.safeParse(link.organizeState).data : undefined
-    sessions.push({ sessionId: id, ownerTicketId: writer.taskId, statusOnly: !owns, state: link.state,
+    sessions.push({ sessionId: id, ownerTicketId: writer.taskId, statusOnly: !owns || archiveOnly, state: link.state,
       checkedAt: link.lastCheckedAt, released: !!writer.releasedAt,
-      ...(owns ? { referencedBy: refs.filter(r => r.id === id).map(r => r.peer), pendingSend: !!writer.pendingTurn,
+      ...(archiveOnly ? { archiveOnly: true, notice: 'Earlier archived session. No transcript access. '
+        + 'Only the owning ticket can request settlement after checking its replacement and any holds.' } : {}),
+      ...(owns ? { referencedBy: archiveOnly ? [] : refs.filter(r => r.id === id).map(r => r.peer),
+        pendingSend: !!writer.pendingTurn,
         archived: observed?.archived ?? null, settled: observed?.settled ?? null,
         superseded: !!writer.releasedAt && await supersededSession(prisma, id),
         // This is an instruction to check, independent of whether a private copy even exists.

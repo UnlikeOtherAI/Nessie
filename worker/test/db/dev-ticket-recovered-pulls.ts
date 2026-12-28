@@ -19,6 +19,7 @@ import { pullRequestMarker, readWriter } from '../../src/run/dev-ticket-writer.j
 import type { WorkspaceReader } from '../../src/run/dev-ticket-workspace.js'
 import type { createMockHost, MockThread } from './dev-ticket-migration-host.js'
 import { checkSettledRetirement } from './dev-ticket-move-guards.js'
+import { checkLegacyRetirement } from './dev-ticket-legacy-retirement.js'
 import { newTask, ticketWorkToolContext, type seedTicketWork } from './ticket-work-fixture.js'
 
 type Host = ReturnType<typeof createMockHost>
@@ -253,6 +254,7 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
   assert.equal(a.calls.filter(c => c.tool === 't3_thread_organize' && c.args.threadId === earlier.threadId).length, 1)
   assert.equal((await oldStatus())?.settled, true)
   assert.doesNotMatch(await oldCheck(), /archived without settlement/)
+  await checkLegacyRetirement(ctx, writer, a, source, tool)
   assert.equal(source.settled, false)
   source.pullRequests = [link(20), old]
   await assert.rejects(claim(), /ownership/)

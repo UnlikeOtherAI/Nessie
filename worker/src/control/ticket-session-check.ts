@@ -110,7 +110,8 @@ async function comparison(db: Prisma.TransactionClient, scope: Scope) {
       AND w.delivery_receipt->>'deliveryPolicy' IS NULL`
   const visible: Facts[] = []
   for (const row of facts) {
-    if ((row.progressing || sessionCheckNote(row)) && await readableSession(db, row.id, scope.workId)) visible.push(row)
+    if ((row.progressing || sessionCheckNote(row))
+      && await readableSession(db, row.id, scope.workId, row.archivedUnsettled)) visible.push(row)
   }
   const notes = [...new Set(visible.map(sessionCheckNote).filter(Boolean))]
   if (await sharedSessionBlocked(db, scope.workId, fence.teamId)) {

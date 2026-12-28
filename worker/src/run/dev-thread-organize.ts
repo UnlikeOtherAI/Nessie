@@ -6,12 +6,13 @@ import { applyDevT3Organize, devT3Connection, devT3OrganizeError, readBackDevT3O
 import { DevSessionOrganizeStateSchema, isT3GroupAction, T3ThreadOrganizeSchema } from '@nessie/schemas'
 import { z } from 'zod'
 import { supersededSession } from '../control/ticket-session-bindings.js'
+import { archiveAuthority } from './dev-ticket-archive.js'
 import { identity, pendingRun, pullLinks } from './dev-ticket-import-proof.js'
 import { verifyRetiredPulls } from './dev-ticket-linked-pulls.js'
 import { publisher } from './dev-ticket-pull-request.js'
 import { canRecordMerge } from './dev-ticket-record-merge.js'
 import { ticketWorkspaces, type WorkspaceReader } from './dev-ticket-workspace.js'
-import { currentWorkspace, endedWriter, readWriter } from './dev-ticket-writer.js'
+import { currentWorkspace, readWriter } from './dev-ticket-writer.js'
 import { authorizeDevThread } from './dev-thread-authority.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
@@ -45,6 +46,11 @@ export async function runDevThreadOrganize(name: string, raw: unknown, ctx: Buil
   if ((before.writer?.workUnitId ?? undefined) !== workUnitId) throw denied()
   const preflight = checkT3Organize(requested, before, false)
   if (preflight) throw new Error(t3OrganizeFailureText(preflight))
+  const retired = before.writer?.releasedAt && !workUnitId && before.task.status !== 'done'
+    ? await readWriter(prisma, sessionId) : null
+  const archive = retired && await archiveAuthority(prisma, retired, link)
+  if (archive?.archiveOnly && (requested.action !== 'settle' || requested.retire !== true
+    || !before.retired || !retired || !await canRecordMerge(prisma, retired))) throw denied()
   const { client, credentialDigest } = await connect(
     prisma, mcpSecrets.resolver, organizationId, auth.env.instanceId, auth.triggerId,
   )
@@ -66,6 +72,8 @@ export async function runDevThreadOrganize(name: string, raw: unknown, ctx: Buil
   const settlingOld = requested.action === 'settle' && before.retired && before.writer?.releasedAt
     && !workUnitId && before.task.status !== 'done'
   const prior = settlingOld ? await client.read(threadId, { limit: 1 }, 50, 4_000) : null
+  if (archive?.archiveOnly && (!prior?.thread.archived || prior.thread.latestRunId !== retired?.lastRunId
+    || prior.thread.movedTo || prior.thread.snoozed || prior.thread.readOnly)) throw denied()
   if (prior?.thread.archived && !prior.thread.settled) {
     const writer = await readWriter(prisma, sessionId)
     if (!writer || writer.workId !== auth.workId || writer.prNumber || writer.pendingTurn || writer.publication
@@ -74,8 +82,8 @@ export async function runDevThreadOrganize(name: string, raw: unknown, ctx: Buil
       || prior.thread.movedTo || prior.thread.snoozed || prior.thread.readOnly
       || pendingRun(prior) || t3TurnBusy(prior.thread) || !await supersededSession(prisma, sessionId)
       || !await canRecordMerge(prisma, writer)) throw denied()
-    await endedWriter(prisma, writer, link)
-    const route = await currentWorkspace(prisma, writer, link, routes)
+    if (!archive) throw denied()
+    const route = await currentWorkspace(prisma, archive.writer, archive.link, routes)
     await verifyRetiredPulls(writer, prior.thread.pullRequests ?? [], await host(route))
   }
   const { input, failure } = await prisma.$transaction(async tx => {
@@ -90,6 +98,9 @@ export async function runDevThreadOrganize(name: string, raw: unknown, ctx: Buil
     if (page.thread.threadId !== threadId || page.thread.projectId !== link.remoteProjectId) throw denied()
     const refusal = checkT3Organize(requested, policy, t3TurnBusy(page.thread) || pendingRun(page))
     if (refusal) throw new Error(t3OrganizeFailureText(refusal))
+    if (archive?.archiveOnly && (!policy.retired || !policy.writer?.releasedAt || policy.task.status === 'done'
+      || !page.thread.archived || page.thread.latestRunId !== retired?.lastRunId || page.thread.movedTo
+      || page.thread.snoozed || page.thread.readOnly)) throw denied()
     if (retiresT3Thread(requested) && policy.retired && policy.task.status !== 'done'
       && (!('retire' in requested) || requested.retire !== true)) {
       throw new Error('Set retire to true to retire this superseded session.')
@@ -103,7 +114,9 @@ export async function runDevThreadOrganize(name: string, raw: unknown, ctx: Buil
         || pullLinks(prior.thread) !== pullLinks(page.thread) || !writer || writer.lastRunId !== page.thread.latestRunId
         || writer.prNumber || writer.pendingTurn || writer.publication || writer.intent.importWatch
         || !await supersededSession(tx, sessionId) || !await canRecordMerge(tx, writer)) throw denied()
-      await endedWriter(tx, writer, policy.link)
+      const checked = await archiveAuthority(tx, writer, policy.link)
+      if (!archive || checked.writer.id !== archive.writer.id || checked.archiveOnly !== archive.archiveOnly) throw denied()
+      if (checked.archiveOnly) await currentWorkspace(tx, checked.writer, checked.link, routes)
     }
     const refreshed = await authorizeDevThread(ctx, link.environmentId, link.taskId, true)
     if (refreshed.workId !== auth.workId || refreshed.env.instanceId !== auth.env.instanceId
