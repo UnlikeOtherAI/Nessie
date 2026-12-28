@@ -122,6 +122,16 @@ must never appear. A space with no supported files shows an empty state.
 The directory cases in `mobile/test/tables-native/import-directory.swift`
 and `TableImportDirectoryTest.kt` cover request order, retry and file kinds.
 
+Repeat on both native apps from **Tables → Import** and an existing table's
+**Import rows**. Hold the preview of a workbook after choosing a worksheet.
+Dismiss the sheet, reopen it and preview a different CSV. Release the old
+workbook preview after the CSV columns appear. The CSV name, source, columns
+and destination must remain unchanged. Repeat with a refused preview and a
+delayed upload. There must be no old error or busy indicator in the new
+sheet. Tap two worksheets in rapid succession in a fresh import. Only the
+first selection should request a preview and its name must match the source
+submitted with the mapping. Dismissing a preview must never start an import.
+
 - It starts the admin's Vite dev server, or reuses one already on the admin
   port; set a free `NAV_E2E_ADMIN_PORT` to keep it off another worktree's.
 - A built preview (`NAV_E2E_ADMIN_MODE=preview`) needs

@@ -37,7 +37,7 @@
         "Importēšanas laikā varat aiziet no lapas. Ja zaudēsiet piekļuvi komandai, importēšana tiks pārtraukta. Jau importētās rindas paliks tabulā."
       ],
       "after": [
-        "Ja dokumentu telpas vai tajās esošie faili netiek ielādēti, mēģiniet vēlreiz tajā pašā izvēles logā. Kad imports pabeigts, pārbaudiet, cik rindu importēts vai izlaists, un pēc tam izvēlieties <strong>Atvērt tabulu</strong>. Ja neizdodas ielādēt priekšskatījumu, mērķa tabulu vai importēšanas gaitu, mēģiniet vēlreiz. Tas nesāks jaunu importēšanu."
+        "Ja dokumentu telpas vai tajās esošie faili netiek ielādēti, mēģiniet vēlreiz tajā pašā izvēles logā. Kad imports pabeigts, pārbaudiet, cik rindu importēts vai izlaists, un pēc tam izvēlieties <strong>Atvērt tabulu</strong>. Ja neizdodas ielādēt priekšskatījumu, mērķa tabulu vai importēšanas gaitu, mēģiniet vēlreiz. Tas nesāks jaunu importēšanu. Ja mobilajā lietotnē aizverat priekšskatījumu un vēlreiz atverat importēšanu, izvēlieties failu no jauna."
       ]
     },
     "retryImport": {

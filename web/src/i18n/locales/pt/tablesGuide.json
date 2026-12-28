@@ -37,7 +37,7 @@
         "Pode sair da página durante a importação. Se perder o acesso à equipa, a importação para. As linhas já importadas permanecem na tabela."
       ],
       "after": [
-        "Se os espaços de documentos ou os respetivos ficheiros não carregarem, tente novamente na mesma janela de seleção. Quando a importação terminar, confira quantas linhas foram importadas ou ignoradas e escolha <strong>Abrir tabela</strong>. Se a prévia, a tabela de destino ou o progresso da importação não carregar, tente novamente. Isso não iniciará outra importação."
+        "Se os espaços de documentos ou os respetivos ficheiros não carregarem, tente novamente na mesma janela de seleção. Quando a importação terminar, confira quantas linhas foram importadas ou ignoradas e escolha <strong>Abrir tabela</strong>. Se a prévia, a tabela de destino ou o progresso da importação não carregar, tente novamente. Isso não iniciará outra importação. Na aplicação móvel, se fechar a pré-visualização e voltar a abrir a importação, escolha novamente o ficheiro."
       ]
     },
     "retryImport": {

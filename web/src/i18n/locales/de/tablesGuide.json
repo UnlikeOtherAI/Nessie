@@ -37,7 +37,7 @@
         "Sie können die Seite während des Imports verlassen. Wenn Sie den Zugriff auf das Team verlieren, stoppt der Import. Bereits importierte Zeilen bleiben in der Tabelle."
       ],
       "after": [
-        "Wenn die Dokumentbereiche oder ihre Dateien nicht geladen werden, versuche es direkt in der Dateiauswahl erneut. Prüfen Sie nach Abschluss des Imports, wie viele Zeilen importiert oder übersprungen wurden, und wählen Sie dann <strong>Tabelle öffnen</strong>. Falls die Vorschau, die Zieltabelle oder der Importfortschritt nicht geladen wird, versuchen Sie es erneut. Dadurch startet kein zweiter Import."
+        "Wenn die Dokumentbereiche oder ihre Dateien nicht geladen werden, versuche es direkt in der Dateiauswahl erneut. Prüfen Sie nach Abschluss des Imports, wie viele Zeilen importiert oder übersprungen wurden, und wählen Sie dann <strong>Tabelle öffnen</strong>. Falls die Vorschau, die Zieltabelle oder der Importfortschritt nicht geladen wird, versuchen Sie es erneut. Dadurch startet kein zweiter Import. Wenn Sie in der mobilen App die Vorschau schließen und den Import erneut öffnen, wählen Sie die Datei noch einmal aus."
       ]
     },
     "retryImport": {

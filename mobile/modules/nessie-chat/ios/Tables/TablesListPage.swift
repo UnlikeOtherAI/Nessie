@@ -13,7 +13,7 @@ struct TablesListPage: View {
   /// `?create=1`: Documents' "New table" arrives here.
   var opensCreate = false
 
-  @StateObject private var importer = TableImportModel()
+  @State private var importer = TableImportModel()
   @State private var showImport = false
   /// The address's import opens once, not again on the way back from a table.
   @State private var importAsked = false
@@ -207,7 +207,7 @@ struct TablesListPage: View {
   private func openImport() {
     var limit = TableLimits.shipped.maxRows
     if case .loaded(let state) = model.phase { limit = state.limits.maxRows }
-    importer.start(into: nil, projectID: projectID, maxRows: limit)
+    importer = TableImportModel(projectID: projectID, maxRows: limit)
     showImport = true
   }
 

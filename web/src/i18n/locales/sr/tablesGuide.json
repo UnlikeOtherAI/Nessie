@@ -37,7 +37,7 @@
         "Možete da napustite stranicu dok uvoz traje. Ako izgubite pristup timu, uvoz se zaustavlja. Već uvezeni redovi ostaju u tabeli."
       ],
       "after": [
-        "Ako se prostori za dokumente ili datoteke u njima ne učitaju, pokušajte ponovo u istom prozoru za izbor. Kada se uvoz završi, proverite koliko je redova uvezeno ili preskočeno, pa izaberite <strong>Otvori tabelu</strong>. Ako se pregled, odredišna tabela ili napredak uvoza ne učita, pokušajte ponovo. Time nećete pokrenuti drugi uvoz."
+        "Ako se prostori za dokumente ili datoteke u njima ne učitaju, pokušajte ponovo u istom prozoru za izbor. Kada se uvoz završi, proverite koliko je redova uvezeno ili preskočeno, pa izaberite <strong>Otvori tabelu</strong>. Ako se pregled, odredišna tabela ili napredak uvoza ne učita, pokušajte ponovo. Time nećete pokrenuti drugi uvoz. Ako u mobilnoj aplikaciji zatvorite pregled i ponovo otvorite uvoz, ponovo izaberite datoteku."
       ]
     },
     "retryImport": {
