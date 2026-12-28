@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { Prisma } from '@prisma/client'
 import { claimDevThreadChecks } from '../../src/control/dev-thread-requests.js'
 import { checkTicketSession } from '../../src/control/ticket-session-check.js'
-import { readWriter } from '../../src/run/dev-ticket-writer.js'
+import { readWriter, type TicketWriter } from '../../src/run/dev-ticket-writer.js'
 import type { MockThread } from './dev-ticket-migration-host.js'
 import type { seedTicketWork, ticketWorkToolContext } from './ticket-work-fixture.js'
 
@@ -14,8 +14,37 @@ export async function checkPausedMove(db: Context['prisma'], workId: string, ses
   reconcile: () => Promise<unknown>, expected: string) {
   await withPausedGoal(db, workId, async () => {
     await reconcile()
-    assert.equal((await readWriter(db, sessionId))!.pendingTurn, expected, 'a paused goal cannot resume a move')
+    const held = (await readWriter(db, sessionId))!
+    assert.equal(held.pendingTurn, expected, 'a paused goal cannot resume a move')
+    assert.equal(held.withdrawnAt, null, 'pausing keeps the current assignment')
   })
+}
+
+// Retirement revokes the launch grant. Unlike a pause, it withdraws this
+// writer permanently, even if someone later restores the trigger.
+export async function checkRetiredMove({ prisma: db }: Context, seed: Seed, source: TicketWriter, pending: string,
+  destination: MockThread, reconcile: () => Promise<unknown>, sends: () => number) {
+  destination.settled = false
+  delete destination.settledAt
+  destination.pullRequests = []
+  const before = sends()
+  const sessionId = source.id
+  const check = async () => {
+    await reconcile()
+    const held = (await readWriter(db, sessionId))!
+    assert.ok(held.withdrawnAt)
+    assert.equal(held.releasedAt, null, 'the moved destination has not been retired')
+    assert.equal(held.pendingTurn, pending)
+    assert.equal(held.sessionId, source.sessionId)
+    assert.equal(sends(), before)
+    assert.equal(await db.devTicketTurn.count({ where: { writerId: sessionId, requestKey: pending } }), 0)
+  }
+  const where = { id: seed.triggerId }
+  await db.agentTrigger.update({ where, data: { retiredAt: new Date() } })
+  try { await check() } finally {
+    await db.agentTrigger.update({ where, data: { retiredAt: null } })
+  }
+  await check()
 }
 
 export async function withPausedGoal(db: Context['prisma'], workId: string, check: () => Promise<void>) {

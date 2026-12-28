@@ -18,7 +18,7 @@ import type { Request } from '../../src/run/dev-ticket-pull-request.js'
 import { pullRequestMarker, readWriter } from '../../src/run/dev-ticket-writer.js'
 import type { WorkspaceReader } from '../../src/run/dev-ticket-workspace.js'
 import type { createMockHost, MockThread } from './dev-ticket-migration-host.js'
-import { checkSettledRetirement } from './dev-ticket-move-guards.js'
+import { checkRetiredMove, checkSettledRetirement } from './dev-ticket-move-guards.js'
 import { checkLegacyRetirement } from './dev-ticket-legacy-retirement.js'
 import { newTask, ticketWorkToolContext, type seedTicketWork } from './ticket-work-fixture.js'
 
@@ -28,12 +28,13 @@ type Context = ReturnType<typeof ticketWorkToolContext>
 
 export async function checkRecoveredPulls(base: Context, seed: Seed, a: Host, b: Host, connect: typeof devT3Connection,
   routes: WorkspaceReader, environmentId: string, choiceId: string) {
-  await exerciseMove(base, seed, a, b, connect, routes, environmentId, choiceId, 'pending')
-  await exerciseMove(base, seed, a, b, connect, routes, environmentId, choiceId, 'follow-up')
+  for (const scenario of ['pending', 'follow-up', 'retired'] as const) {
+    await exerciseMove(base, seed, a, b, connect, routes, environmentId, choiceId, scenario)
+  }
 }
 
 async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect: typeof devT3Connection,
-  routes: WorkspaceReader, environmentId: string, choiceId: string, scenario: 'pending' | 'follow-up') {
+  routes: WorkspaceReader, environmentId: string, choiceId: string, scenario: 'pending' | 'follow-up' | 'retired') {
   const { prisma: db, executorCommandEncryptionSecret: key } = base
   const task = await newTask(db, seed)
   const { agentId, projectId, organizationId, triggerId } = seed
@@ -128,7 +129,7 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
     assert.equal(await canRecordMerge(db, writer), undefined)
   }
   await db.agentTicketWork.update({ where: { id: work.id }, data: { deliveryReceipt: Prisma.DbNull } })
-  if (scenario === 'pending') {
+  if (scenario !== 'follow-up') {
     // A real send first observes and pins the worktree. A launch receipt
     // alone has no path, so it cannot prove the source of a later import.
     await tool('dev_thread_read', { sessionId })
@@ -144,6 +145,9 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
     const count = (id: string, action: string) => [...a.calls, ...b.calls]
       .filter(c => c.args.threadId === id && c.tool === 't3_thread_organize' && c.args.action === action).length
     const sends = () => [...a.calls, ...b.calls].filter(c => c.tool === 't3_thread_send').length
+    const reconcile = () => reconcileWithdrawnWriter(db, sessionId, ctx.mcpSecrets!.resolver,
+      connect, routes, async () => host, key)
+    if (scenario === 'retired') return checkRetiredMove(ctx, seed, writer, pendingTurn, destination, reconcile, sends)
     const before = sends()
     assert.match(await checkTicketSession(db, { ...seed, taskId: task.id, workId: work.id }), /imports:true/)
     await assert.rejects(claim(), 'no permission to organize')
@@ -195,8 +199,6 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
     assert.equal(rebound.prNumber, 20)
     const receipt = await db.devTicketTurn.findFirstOrThrow({ where: { writerId: sessionId, requestKey: pendingTurn } })
     assert.equal((receipt.receipt as Prisma.JsonObject).delivery, 'unknown')
-    const reconcile = () => reconcileWithdrawnWriter(db, sessionId, ctx.mcpSecrets!.resolver,
-      connect, routes, async () => host, key)
     await checkSettledRetirement(ctx, seed, task.id, work.id, sessionId, head, decision, destination, reconcile)
     const done = await db.devTicketWriter.findUniqueOrThrow({ where: { id: sessionId } })
     assert.equal((done.feedbackState as Prisma.JsonObject).settledMerge, head)
