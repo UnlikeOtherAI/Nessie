@@ -23,17 +23,34 @@ async function currentOperator(tx: Prisma.TransactionClient, actor: AuthorizedAc
 
 // Recheck the requester's stored grant independently of the signed-in person's
 // current authority. In particular, a paired app may not decide its own request.
-async function currentGrant(tx: Prisma.TransactionClient, actor: AuthorizedActionContext, request: ApprovalRequest) {
+type GrantLocks = { custody?: Set<string> }
+async function currentGrant(tx: Prisma.TransactionClient, actor: AuthorizedActionContext,
+  request: ApprovalRequest, locks: GrantLocks) {
   const { agentAccessCredentialId: credentialId, projectId, teamId } = request
   if (!credentialId || !projectId || !teamId) return false
   const operator = await currentOperator(tx, actor)
   if (!operator) return false
-  await tx.$queryRaw`SELECT id FROM agent_access_credentials WHERE id = ${credentialId}::uuid FOR SHARE`
-  await tx.$queryRaw`SELECT team_id FROM agent_access_credential_teams WHERE credential_id = ${credentialId}::uuid
-    AND team_id = ${teamId}::uuid FOR SHARE`
-  const grant = await tx.agentAccessCredential.findUnique({ where: { id: credentialId },
+  const read = () => tx.agentAccessCredential.findUnique({ where: { id: credentialId },
     select: { userId: true, uoaIdentity: true, teamId: true, allTeams: true,
       teams: { where: { teamId }, select: { uoaIdentity: true } } } })
+  if (!locks.custody) {
+    const before = await read()
+    if (!before || before.userId !== actor.actor.actorId) return false
+    // Revocation locks UOA custody before the paired credential. Lock both
+    // possible proofs in order, then resolve the selected grant again.
+    const ids = [before.uoaIdentity, before.teams[0]?.uoaIdentity]
+      .flatMap(value => replayableUoaIdentity(value)?.assuranceCredentialId ?? [])
+    locks.custody = new Set<string>()
+    for (const proofId of [...new Set(ids)].sort()) {
+      const rows = await tx.$queryRaw<Array<{ id: string }>>`SELECT id FROM uoa_assurance_credentials
+        WHERE id = ${proofId}::uuid FOR SHARE`
+      if (rows.length) locks.custody.add(proofId)
+    }
+    await tx.$queryRaw`SELECT id FROM agent_access_credentials WHERE id = ${credentialId}::uuid FOR SHARE`
+    await tx.$queryRaw`SELECT team_id FROM agent_access_credential_teams WHERE credential_id = ${credentialId}::uuid
+      AND team_id = ${teamId}::uuid FOR SHARE`
+  }
+  const grant = await read()
   if (!grant || grant.userId !== actor.actor.actorId) return false
   const selected = actor.actionContext.uoaIdentity
   const origin = replayableUoaIdentity(grant.uoaIdentity)
@@ -45,13 +62,10 @@ async function currentGrant(tx: Prisma.TransactionClient, actor: AuthorizedActio
     proofs.push(standingTeamIdentity(origin, selected.organizationId, selected.teamId))
   }
   for (const proof of proofs) {
-    if (!proof || selected?.subject !== proof.subject) continue
-    // A standing connection and a team override can have different custody.
-    // Serialize publication with revocation of the proof actually being tried.
-    if (proof.assuranceCredentialId) {
-      await tx.$queryRaw`SELECT id FROM uoa_assurance_credentials
-        WHERE id = ${proof.assuranceCredentialId}::uuid FOR SHARE`
-    }
+    // Local teams have no UOA identity on either side. A UOA proof
+    // introduced while waiting for the credential is never used unlocked.
+    if (selected?.subject !== proof?.subject) continue
+    if (proof?.assuranceCredentialId && !locks.custody.has(proof.assuranceCredentialId)) continue
     const requester = AuthorizedActionContextSchema.safeParse({ ...operator, tenant: { ...operator.tenant, projectId },
       actionContext: { ...operator.actionContext, agentCredentialId: credentialId, uoaIdentity: proof } })
     if (!requester.success) continue
@@ -89,10 +103,11 @@ export async function decideSkillPublication(prisma: PrismaClient, row: Approval
       if (!result.count) return result
       if (row.expiresAt <= new Date()) throw new PlatformSkillError(409, 'Request expired.')
       if (data.status !== 'approved' && data.status !== 'rejected') throw new PlatformSkillError(403, 'Invalid decision.')
+      const locks: GrantLocks = {}
       if (data.status === 'approved') {
         const published = await applyPlatformSkillPublication(tx, actor.actor.actorId, skillId, revision,
           { ...pins, recheck: async current => {
-            if (!await currentGrant(current, actor, row)) throw new PlatformSkillError(403, 'Access changed.')
+            if (!await currentGrant(current, actor, row, locks)) throw new PlatformSkillError(403, 'Access changed.')
           } })
         await tx.approvalRequest.update({ where: { id: row.id },
           data: { context: { ...parsed.data, releasedId: published.releaseId } } })
@@ -100,7 +115,7 @@ export async function decideSkillPublication(prisma: PrismaClient, row: Approval
       await updateApprovalCardsStatus(tx, { approvalId: row.id, status: data.status })
       // Even the final user, page or card write may wait past the operator's
       // admission. A refusal rolls the claim, card and any release back together.
-      if (data.status === 'approved' && !await currentGrant(tx, actor, row)) {
+      if (data.status === 'approved' && !await currentGrant(tx, actor, row, locks)) {
         throw new PlatformSkillError(403, 'Access changed.')
       }
       if (!await currentOperator(tx, actor)) throw new PlatformSkillError(403, 'Sign in again.')

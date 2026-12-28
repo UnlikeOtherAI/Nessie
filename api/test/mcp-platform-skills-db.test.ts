@@ -346,10 +346,16 @@ dbTest('a standing UOA connection publishes from the selected team only with liv
       pending = decide()
       await waitForBlockedWriter(tx)
       await tx.uoaAssuranceCredential.update({ where: { id: proof.id }, data: { revokedAt: new Date() } })
+      // The feed takes the paired credential after custody. The blocked
+      // decision must not own a conflicting lock on that second row.
+      await tx.agentAccessCredential.update({ where: { id: agentCredentialId }, data: { revokedAt: new Date() } })
     })
     const revoked = await pending!
     assert.ok(revoked && 'error' in revoked && revoked.error === 'APPROVER_REQUIRED')
     assert.equal(await prisma.platformSkillRelease.count({ where: { skillId } }), 0)
+    await prisma.agentAccessCredential.update({ where: { id: agentCredentialId }, data: { revokedAt: null } })
+    const custodyOnly = await decide()
+    assert.ok(custodyOnly && 'error' in custodyOnly && custodyOnly.error === 'APPROVER_REQUIRED')
     await custody(null)
     const approved = await decide()
     assert.ok(approved && !('error' in approved))
