@@ -9,7 +9,9 @@ export const goalAllowsTicketWake = (id: string, status: string, metadata: Prism
 
 // A personal assignment is never taken over. Only the active ticket run can
 // reconcile the session the assigned person started for their own ticket.
-export async function reconciliationWork(tx: Prisma.TransactionClient, writer: TicketWriter) {
+type TicketScope = Pick<TicketWriter, 'workId' | 'taskId' | 'agentId' | 'organizationId' | 'projectId'>
+
+export async function reconciliationWork(tx: Prisma.TransactionClient, writer: TicketScope) {
   const { taskId, agentId, organizationId, projectId } = writer
   const work = await tx.agentTicketWork.findFirst({ where: {
     id: writer.workId, taskId, agentId, organizationId, projectId, status: 'active', endedAt: null,

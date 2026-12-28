@@ -411,7 +411,7 @@ const pendingBatchSweepInterval = setInterval(async () => {
   pendingBatchSweepInFlight = true
   try {
     await recoverClosedLocalRuns(prisma, encryptionKeyRing)
-    await sweepPendingThreadMessages(prisma, { limit: 20 })
+    await sweepPendingThreadMessages(prisma, { limit: 20 }, encryptionKeyRing)
   } catch (error) {
     console.error('[worker.pending-batch-sweep] failed', error)
   } finally {

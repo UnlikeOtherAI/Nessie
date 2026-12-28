@@ -1,8 +1,16 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { test } from 'node:test'
+import { PrismaClient } from '@prisma/client'
 import { ticketTimeline } from '@nessie/mcp-manage'
+import { QueueRetryAfterError } from '@nessie/runtime'
+import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
 import { settleMergedWriter } from '../../src/control/ticket-merge-reconciliation.js'
+import { fixtureAtRestKeyRing as ring } from '../../src/run/at-rest-key-ring.fixture.js'
+import { loadCrashCheckpoint, persistCrashCheckpoint } from '../../src/run/execute/crash-checkpoint.js'
+import { claimRunForExecution, withRunExecutorFence } from '../../src/run/execute/lifecycle.js'
+import { guardTicketRedelivery, recoverDrainedTicketRuns } from '../../src/run/ticket-drain-recovery.js'
+import { drainTicketJobs, move, newTask, seedTicketWork } from './ticket-work-fixture.js'
 import { withheldTurn } from '../../src/run/dev-ticket-follow.js'
 import { readWriter } from '../../src/run/dev-ticket-writer.js'
 import { writerPullRequestUrl } from '../../src/run/repository-feedback-changes.js'
@@ -10,6 +18,71 @@ import { HEAD } from './repository-feedback-host-fixture.js'
 import { feedbackRoutingFixture } from './repository-feedback-routing-fixture.js'
 
 const dbOnly = { skip: !process.env.DATABASE_URL }
+
+test('a ticket keeps its queue delivery across a drain and resumes a lost delivery only once', dbOnly, async t => {
+  const db = new PrismaClient()
+  const s = await seedTicketWork(db)
+  t.after(async () => { await s.cleanup(); await db.$disconnect() })
+  const task = await newTask(db, s)
+  await move(db, s, task.id, s.columns.inProgress)
+  await drainTicketJobs(db, s, new Set())
+  const work = await db.agentTicketWork.findFirstOrThrow({ where: { triggerId: s.triggerId, taskId: task.id } })
+  const run = await db.run.findFirstOrThrow({ where: { ticketWorkId: work.id } })
+  const runId = run.id
+  const job = await db.queueJob.findFirstOrThrow({ where: { runId, topic: 'run.execute' } })
+  const input = RunExecuteJobPayloadSchema.parse(job.payload)
+  const result = { toolName: 'dev_thread_send', inputSummary: 'wait for review', output: 'sent once', success: true }
+  await withRunExecutorFence(runId, async () => {
+    const claim = await claimRunForExecution(db, runId)
+    assert.ok(claim.token)
+    assert.equal(await persistCrashCheckpoint(db, { agentId: s.agentId, organizationId: s.organizationId,
+      rootMessageId: null, runId, threadId: work.threadId, taskId: input.taskId }, claim.token, {
+      budgetRecoveryAttempted: false, compactionAttempts: 0, compactionLastIteration: null, elapsedMs: 500,
+      invocations: [], iterations: 1, lastAssistantText: '', outputFinalizationPending: false,
+      outputFinalizationReason: null, outputFinalizationUsed: false, messages: [{ role: 'user', content: 'check' }],
+      pendingToolCalls: null, retriesUsed: 0, signatureCounts: {}, toolCallsUsed: 1, toolFailureCounts: {},
+      toolMs: 5, toolResults: { once: result }, woundDown: false,
+    }, ring), 1)
+  })
+  const retry = await db.queueJob.update({ where: { id: job.id }, data: {
+    status: 'processing', attempt: 2, errorMessage: 'worker_drain_timeout', lockedUntil: new Date(Date.now() + 60_000),
+  } })
+  await assert.rejects(guardTicketRedelivery(db, retry, runId), (error: unknown) =>
+    error instanceof QueueRetryAfterError && error.delayMs > 60_000)
+  await guardTicketRedelivery(db, { ...retry, attempt: 3 }, runId)
+
+  // Simulate an older worker acknowledging the retry inside the heartbeat window.
+  await db.$executeRaw`UPDATE queue_jobs SET status = 'done', locked_until = NULL, completed_at = now()
+    WHERE id = ${job.id}::uuid`
+  const recover = () => recoverDrainedTicketRuns(db, ring)
+  assert.equal(await recover(), 0, 'never take over a live executor')
+  await db.run.update({ where: { id: runId }, data: { executorHeartbeatAt: new Date(0) } })
+  await db.agentTicketWork.update({ where: { id: work.id }, data: { awaitingAnswerAt: new Date() } })
+  assert.equal(await recover(), 0, 'a human decision is pending')
+  await db.agentTicketWork.update({ where: { id: work.id }, data: { awaitingAnswerAt: null } })
+  const bind = (message: string) => db.$executeRaw`UPDATE queue_jobs
+    SET payload = jsonb_set(payload, '{messageId}', to_jsonb(${message}::text)) WHERE id = ${job.id}::uuid`
+  await bind(randomUUID())
+  assert.equal(await recover(), 0, 'different trigger message')
+  await bind(input.messageId)
+  const checkpoint = await db.runCheckpoint.findUniqueOrThrow({ where: { runId } })
+  assert.ok(checkpoint.crashStateArchive)
+  await db.runCheckpoint.update({ where: { runId }, data: { crashStateArchive: new Uint8Array([0]) } })
+  assert.equal(await recover(), 0, 'never restart from the prompt if the checkpoint cannot be read')
+  await db.runCheckpoint.update({ where: { runId }, data: { crashStateArchive: checkpoint.crashStateArchive } })
+  assert.deepEqual((await Promise.all([recover(), recover()])).sort(), [0, 1])
+  assert.equal(await recover(), 0)
+  const again = await db.queueJob.findMany({ where: { runId, topic: 'run.execute', status: 'pending' } })
+  assert.equal(again.length, 1)
+  assert.deepEqual(RunExecuteJobPayloadSchema.parse(again[0]!.payload), input)
+  await withRunExecutorFence(runId, async () => {
+    const takeover = await claimRunForExecution(db, runId)
+    assert.ok(takeover.claimed)
+    assert.equal(takeover.priorStatus, 'running')
+    assert.deepEqual((await loadCrashCheckpoint(db, runId, ring))?.toolResults, { once: result })
+  })
+  assert.equal(await db.run.count({ where: { ticketWorkId: work.id } }), 1)
+})
 
 for (const origin of ['project', 'private', 'other project', 'queued', 'lost receipt', 'hold during send'] as const) {
   test(`a PR notice only shares a fresh reply on a visible project turn: ${origin}`, dbOnly, async t => {

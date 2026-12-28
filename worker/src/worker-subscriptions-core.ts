@@ -1,4 +1,5 @@
 import { WORKFLOW_REPOSITORY_TOPIC } from '@nessie/schemas'
+import { guardTicketRedelivery } from './run/ticket-drain-recovery.js'
 import { dispatchRepositoryWorkflow } from './control/workflow-repository-events.js'
 import { processUntrustedInput } from './control/untrusted-input.js'
 import { INITIAL_TRIGGER_LAUNCH_REVISION } from '@nessie/db'
@@ -166,6 +167,7 @@ subscribe(
       { attempt: job.attempt, maxAttempts: job.maxAttempts },
       { signal },
     )
+    await guardTicketRedelivery(prisma, job, payload.runId)
   },
   { concurrency: runConcurrency, signal: abortSignal },
 )
