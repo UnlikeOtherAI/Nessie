@@ -46,6 +46,9 @@ const pages = [
   { ids: ['where', 'types', 'manage'], paths: {
     cs: '/cs/dokumentace/spoustece-a-automatizace', en: '/docs/agent-automations',
   } },
+  { ids: ['draw-a-workflow', 'export-and-import'], paths: {
+    cs: '/cs/dokumentace/pracovni-postupy', en: '/docs/workflows',
+  } },
 ]
 
 let browser
@@ -91,10 +94,10 @@ try {
         if (ids.includes('where-to-find-it')) {
           await page.getByText(language === 'cs' ? 'Na iOS a Androidu vyberte tým' : 'On iOS and Android, choose your team').waitFor()
         }
-        if (ids.includes('where')) {
-          const file = language === 'cs' ? 'Vyberte soubor s příponou .workflow.json' : 'Choose a .workflow.json file'
-          await page.getByText(file).waitFor()
-          await page.getByText(language === 'cs' ? 'klepněte na výstup prvního' : 'tap the output of the first step').waitFor()
+        if (ids.includes('export-and-import')) {
+          await page.getByText('.workflow.json', { exact: true }).first().waitFor()
+          await page.getByText(language === 'cs' ? 'a vyberte soubor. Přijde jako návrh.' : 'pick the file. It arrives as a draft.').waitFor()
+          await page.getByText(language === 'cs' ? 'klepněte na výstup prvního' : 'tap the output of the first').waitFor()
         }
         // A section's picture is there and loads (the Calendar's, in the People guide).
         const broken = await page.evaluate(() => [...document.images].filter((image) => image.complete && image.naturalWidth === 0).map((image) => image.src))
