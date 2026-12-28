@@ -27,12 +27,14 @@ const params = new URLSearchParams(location.search)
 const levels = params.get('levels') ?? 'three'
 let refuseLevels = params.get('level-error') === 'once'
 let refusePrivateModels = params.get('private-error') === 'once'
+let refuseCatalogue = params.get('catalogue') === 'once'
 const superAdmin = params.get('super') !== '0'
 const staleGrant = { model: 'kimi-for-coding', provider: 'subscription/kimi', displayName: 'Kimi for Coding',
   providerDisplayName: 'Kimi for Coding', source: 'subscription' as const,
   modelSubscriptionId: '99999999-1111-4111-8111-999999999999', selectionDisabled: true }
 const builtin = params.get('builtin') === '1'
 const savedComputer = '71000000-0000-4000-8000-000000000009'
+const savedPersonal = '71000000-0000-4000-8000-000000000007'
 const codex = { provider: 'local/ollama', model: 'cli:codex', displayName: 'Codex', providerDisplayName: 'Codex',
   source: 'local', localCliEngine: 'codex', ownCodex: true, localManifestDigest: 'd'.repeat(64),
   contextWindowTokens: 100_000 }
@@ -49,7 +51,7 @@ const state = {
     } : {}),
     ...(params.get('current') === 'personal' ? {
       model: personalModel.model, provider: personalModel.provider, visibility: 'private' as const,
-      localInferenceBindingId: '71000000-0000-4000-8000-000000000007',
+      localInferenceBindingId: savedPersonal,
       channelIds: ['71000000-0000-4000-8000-000000000006'],
       homeChannelId: '71000000-0000-4000-8000-000000000006',
       ...(params.get('effort') === 'none' ? { effort: 'none' as const } : {}),
@@ -120,8 +122,13 @@ const get = async (path: string): Promise<unknown> => {
         }
         return params.get('personal') ? [personalModel] : []
       }
-      if (url.searchParams.has('agentId') && params.get('personal')) return [personalModel]
-      if (params.get('catalogue') === 'unavailable') throw new Error('The ordinary model catalogue is unavailable.')
+      if (refuseCatalogue || params.get('catalogue') === 'unavailable') {
+        refuseCatalogue = false
+        throw new Error('The ordinary model catalogue is unavailable.')
+      }
+      if (url.searchParams.has('agentId') && params.get('personal')) {
+        return [{ ...personalModel, localInferenceBindingId: savedPersonal }]
+      }
       return [...modelOptions(), ...(state.funding.current ? [state.funding.current] : [])]
     case '/api/v1/inference/local/hosts': return { hosts: params.get('personal') ? [personalHost] : [] }
     case `/api/v1/agents/${AGENT_ID}/model-funding`: return state.funding

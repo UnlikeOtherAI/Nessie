@@ -36,6 +36,7 @@ import SwiftUI
   @Published private(set) var tiers: AdminAgentTiers?
   @Published private(set) var tiersSettled = false
   @Published private(set) var retryingLevels = false
+  @Published private(set) var retryingCatalogue = false
   @Published private(set) var catalogueSettled = false
   @Published private(set) var modelProblem: String?
   @Published private(set) var toolCatalog: AdminAgentToolCatalog?
@@ -143,7 +144,10 @@ extension AdminAgentForm {
   }
   var personalPlan: Bool { draft.model.provider == "executor/chatgpt" }
   var privateModelsFailed: Bool { privateCreate && privateRead == .failed }
-  var privateModelsUnread: Bool { privateCreate && privateRead != .ready }
+  var catalogueFailure: String? { !privateCreate && catalogue.isEmpty ? modelProblem : nil }
+  var modelListUnread: Bool {
+    privateCreate ? privateRead != .ready : !catalogueSettled || catalogueFailure != nil
+  }
   var loadingModels: Bool {
     let waiting = privateCreate ? privateRead == .loading : !catalogueSettled
     return !tiersSettled || waiting && options.isEmpty
@@ -269,6 +273,14 @@ extension AdminAgentForm {
     catalogueSettled = true
   }
 
+  func retryCatalogue() async {
+    guard catalogueFailure != nil, !retryingCatalogue else { return }
+    retryingCatalogue = true
+    defer { retryingCatalogue = false }
+    await loadCatalogue()
+    if !Task.isCancelled { await checkComputer() }
+  }
+
   private func loadTiers() async {
     let path = AdminAgentPath.query("/api/v1/inference/tiers", [("agentId", agent?.id ?? "")])
     if let answer = try? await session.get(path) { tiers = AdminAgentTiers(answer) }
@@ -322,6 +334,7 @@ extension AdminAgentForm {
   private func checkComputer() async {
     guard let agent, let selected, selected.usesComputer else { return }
     let reason = try? await session.get(AdminAgentPath.agent(agent.id, "/availability"))["reason"].text
+    guard !Task.isCancelled, self.selected?.key == selected.key else { return }
     needsReselect =
       reason == "needs_reauthorization" || (selected.teamCodex || selected.ownCodex) && reason == "policy_denied"
   }
@@ -335,10 +348,8 @@ extension AdminAgentForm {
     }
   }
 
-  /// What stopped the models from being offered, when that leaves nothing to choose.
-  var modelRefusal: String? {
-    if modelOnly, funding == .null { return adminText("settingsConnections.funding.failed") }
-    return !privateCreate && options.isEmpty ? modelProblem : nil
+  var fundingRefusal: String? {
+    modelOnly && funding == .null ? adminText("settingsConnections.funding.failed") : nil
   }
 }
 
