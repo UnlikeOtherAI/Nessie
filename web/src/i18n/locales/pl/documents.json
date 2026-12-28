@@ -180,7 +180,7 @@
       "steps": [
         "Naciśnij <strong>Przetwórz wiersze</strong>, aby utworzyć zadanie wsadowe, które przechodzi przez plik. Zobacz <taskSets>zadania wsadowe</taskSets>.",
         "Naciśnij <strong>Połącz arkusz postępu</strong> i wybierz spreadsheet, w którym agenci zapisują badania. Jego pierwszy arkusz potrzebuje kolumn <strong>Wiersz źródłowy</strong> i <strong>Status badania</strong> oraz zapisanej wersji. Potrzebujesz uprawnienia do edycji pliku. Jeśli zmienisz przestrzeń w aplikacji internetowej, przed połączeniem wybierz arkusz z nowej przestrzeni.",
-        "Naciśnij <strong>Odśwież postęp</strong>, aby odczytać najnowszą zapisaną wersję. Podgląd pokazuje status przy każdym wierszu. Postęp widać tylko w połączonym arkuszu. W tym arkuszu wybierz <strong>Połącz arkusz postępu</strong>, a następnie <strong>Odłącz postęp</strong>. Połączenie można usunąć nawet wtedy, gdy arkusz kalkulacyjny jest niedostępny. Jeśli plik się zmienił, otwórz go ponownie i sprawdź powiązanie przed kolejną próbą."
+        "Naciśnij <strong>Odśwież postęp</strong>, aby odczytać najnowszą zapisaną wersję. Podgląd pokazuje status przy każdym wierszu. Postęp widać tylko w połączonym arkuszu. W tym arkuszu wybierz <strong>Połącz arkusz postępu</strong>, a następnie <strong>Odłącz postęp</strong>. Połączenie można usunąć nawet wtedy, gdy arkusz kalkulacyjny jest niedostępny. Jeśli plik się zmienił, otwórz go ponownie i sprawdź powiązanie przed kolejną próbą. Jeśli w wersji internetowej pojawi się błąd, naciśnij Escape, aby wrócić do arkusza."
       ],
       "items": [
         "<strong>Wiersz źródłowy</strong> to numer wiersza w oryginalnym pliku Excel, przy czym nagłówek liczy się jako wiersz 1.",

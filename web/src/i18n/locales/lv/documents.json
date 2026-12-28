@@ -180,7 +180,7 @@
       "steps": [
         "Nospiediet <strong>Apstrādāt rindas</strong>, lai izveidotu paketes darbu, kas apstrādā failu. Skatiet <taskSets>paketes darbi</taskSets>.",
         "Nospiediet <strong>Saistīt progresa izklājlapu</strong> un izvēlieties izklājlapu, kurā jūsu aģenti reģistrē savu pētījumu. Tās pirmajai lapai vajadzīgas kolonnas <strong>Avota rinda</strong> un <strong>Pētījuma statuss</strong>, un tai jābūt saglabātai versijai. Jums vajadzīga atļauja rediģēt failu. Ja tīmekļa lietotnē maināt vietu, pirms saistīšanas izvēlieties izklājlapu jaunajā vietā.",
-        "Nospiediet <strong>Atsvaidzināt progresu</strong>, lai nolasītu jaunāko saglabāto versiju. Priekšskatījumā katras rindas statuss ir redzams blakus. Progress ir redzams tikai saistītajā darblapā. Šajā darblapā izvēlieties <strong>Saistīt progresa izklājlapu</strong> un pēc tam <strong>Atsaistīt progresu</strong>. Saiti var noņemt arī tad, ja izklājlapa nav pieejama. Ja fails ir mainīts, pirms nākamā mēģinājuma atveriet to vēlreiz un pārbaudiet saiti."
+        "Nospiediet <strong>Atsvaidzināt progresu</strong>, lai nolasītu jaunāko saglabāto versiju. Priekšskatījumā katras rindas statuss ir redzams blakus. Progress ir redzams tikai saistītajā darblapā. Šajā darblapā izvēlieties <strong>Saistīt progresa izklājlapu</strong> un pēc tam <strong>Atsaistīt progresu</strong>. Saiti var noņemt arī tad, ja izklājlapa nav pieejama. Ja fails ir mainīts, pirms nākamā mēģinājuma atveriet to vēlreiz un pārbaudiet saiti. Ja tīmeklī parādās kļūda, nospiediet taustiņu Escape, lai atgrieztos darblapā."
       ],
       "items": [
         "<strong>Avota rinda</strong> ir rindas numurs sākotnējā Excel failā, skaitot galveni kā 1. rindu.",

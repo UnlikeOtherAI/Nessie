@@ -180,7 +180,7 @@
       "steps": [
         "Stiskněte <strong>Zpracovat řádky</strong> a nastavte dávkovou úlohu, která soubor projde. Viz <taskSets>dávkové úlohy</taskSets>.",
         "Stiskněte <strong>Propojit spreadsheet postupu</strong> a zvolte spreadsheet, do kterého vaši agenti zapisují svůj výzkum. Jeho první list potřebuje sloupce <strong>Řádek zdroje</strong> a <strong>Stav průzkumu</strong> a potřebuje uloženou verzi. K úpravě souboru potřebujete oprávnění. Pokud ve webové aplikaci změníte prostor, před propojením vyberte tabulku v novém prostoru.",
-        "Stiskněte <strong>Obnovit postup</strong>, abyste načetli poslední uloženou verzi. Náhled ukazuje stav u každého řádku. Průběh se zobrazí jen na listu, který jste propojili. Na tomto listu zvolte <strong>Propojit spreadsheet postupu</strong> a potom <strong>Zrušit propojení</strong>. Propojení můžete zrušit, i když tabulka není dostupná. Pokud se soubor změnil, před dalším pokusem ho znovu otevřete a zkontrolujte propojení."
+        "Stiskněte <strong>Obnovit postup</strong>, abyste načetli poslední uloženou verzi. Náhled ukazuje stav u každého řádku. Průběh se zobrazí jen na listu, který jste propojili. Na tomto listu zvolte <strong>Propojit spreadsheet postupu</strong> a potom <strong>Zrušit propojení</strong>. Propojení můžete zrušit, i když tabulka není dostupná. Pokud se soubor změnil, před dalším pokusem ho znovu otevřete a zkontrolujte propojení. Pokud se na webu zobrazí chyba, stisknutím klávesy Escape se vrátíte na list."
       ],
       "items": [
         "<strong>Řádek zdroje</strong> je číslo řádku v původním souboru Excel, přičemž záhlaví je řádek 1.",
