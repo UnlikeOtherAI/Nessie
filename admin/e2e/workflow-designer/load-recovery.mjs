@@ -61,9 +61,19 @@ export async function checkWorkflowSaveRetry(context) {
     const mode = answer === 'retry' ? 'retry' : 'changed'
     await page.goto(`${ADMIN_URL}/e2e/workflow-designer/index.html?scenario=saved&save=${mode}`)
     await page.locator('[data-workflow-node-id="fetch"] [data-workflow-node-card]').first().waitFor()
+    const original = await title.inputValue()
     await title.fill('Review at noon')
     await alert.waitFor()
     assert.equal(await title.inputValue(), 'Review at noon')
+    if (answer !== 'keep') {
+      const reason = await alert.innerText()
+      await title.fill(original)
+      await alert.waitFor({ state: 'hidden' })
+      await title.fill('Review at noon')
+      await alert.waitFor()
+      assert.equal(await alert.innerText(), reason, 'the same rejected edit still explains how to retry')
+      assert.equal(await page.evaluate(() => window.__workflowDesignerFixture.writes.length), 1)
+    }
     await alert.getByRole('button', { name: 'Retry', exact: true }).click()
     await page.waitForFunction(() => window.__workflowDesignerFixture.writes.length >= 2)
     await alert.waitFor({ state: 'hidden' })

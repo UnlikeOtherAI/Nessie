@@ -120,8 +120,9 @@ export const useWorkflowGraphIo = ({
   const lastFailedSignatureRef = useRef<string | null>(null)
 
   const [saveMessage, setSaveMessage] = useState<string | null>(null)
-  const [saveError, setSaveError] = useState<string | null>(null)
-  const [retryableSignature, setRetryableSignature] = useState<string | null>(null)
+  const [failure, setFailure] = useState<{
+    message: string; signature?: string; retryable?: boolean
+  } | null>(null)
 
   const workflowSignature = useMemo(
     () =>
@@ -154,7 +155,7 @@ export const useWorkflowGraphIo = ({
     lastFailedSignatureRef.current = null
     setVersionConflict(false)
     setSaveMessage(null)
-    setSaveError(null)
+    setFailure(null)
     setConnections(draft.connections)
     setNodes(draft.nodes)
     setWorkflowName(draft.workflowName)
@@ -187,8 +188,7 @@ export const useWorkflowGraphIo = ({
     setReloading(false)
     expectedVersionRef.current = record.version
     lastFailedSignatureRef.current = null
-    setSaveError(null)
-    setRetryableSignature(null)
+    setFailure(null)
     setSaveMessage(null)
     setVersionConflict(false)
     setConnections(parsedWorkflow.connections)
@@ -229,13 +229,12 @@ export const useWorkflowGraphIo = ({
       }
       if (!hasWorkflowToSave) {
         if (mode !== 'auto') {
-          setSaveError(i18n.t('testRunNeedsStep', { ns: 'workflows' }))
+          setFailure({ message: i18n.t('testRunNeedsStep', { ns: 'workflows' }), signature: workflowSignature })
         }
         return null
       }
 
-      setSaveError(null)
-      setRetryableSignature(null)
+      setFailure(null)
 
       // Validate step config + W11 canvas structure locally before any request.
       let payload
@@ -252,7 +251,7 @@ export const useWorkflowGraphIo = ({
       } catch (error) {
         lastFailedSignatureRef.current = workflowSignature
         const message = extractWorkflowSaveError(error, i18n.t('saveError', { ns: 'workflows' }))
-        setSaveError(message)
+        setFailure({ message, signature: workflowSignature })
         if (mode !== 'auto' && error instanceof WorkflowCanvasStructureError && error.nodeId) {
           setSelectedNodeId(error.nodeId)
         }
@@ -286,9 +285,12 @@ export const useWorkflowGraphIo = ({
         // Surface server-side validation (400 WORKFLOW_TEMPLATE_INVALID etc.)
         // in the designer's alert banner instead of dying as an unhandled rejection.
         lastFailedSignatureRef.current = workflowSignature
-        setSaveError(extractWorkflowSaveError(error, i18n.t('saveError', { ns: 'workflows' })))
-        if (workflowTemplateId && mode !== 'overwrite' && expectedVersionRef.current !== null
-          && retryableWorkflowSave(error)) setRetryableSignature(workflowSignature)
+        setFailure({
+          message: extractWorkflowSaveError(error, i18n.t('saveError', { ns: 'workflows' })),
+          signature: workflowSignature,
+          retryable: !!workflowTemplateId && mode !== 'overwrite' && expectedVersionRef.current !== null
+            && retryableWorkflowSave(error),
+        })
         // The banner owns this failure; the app-wide toast would repeat it.
         claimError(error)
         throw error
@@ -300,7 +302,7 @@ export const useWorkflowGraphIo = ({
       expectedVersionRef.current = savedWorkflow.version
       lastFailedSignatureRef.current = null
       setVersionConflict(false)
-      setSaveError(null)
+      setFailure(null)
       lastSavedWorkflowSignatureRef.current = JSON.stringify({
         connections,
         nodes,
@@ -352,15 +354,9 @@ export const useWorkflowGraphIo = ({
     ],
   )
 
-  useEffect(() => {
-    if (
-      saveError
-      && lastFailedSignatureRef.current
-      && workflowSignature !== lastFailedSignatureRef.current
-    ) {
-      setSaveError(null)
-    }
-  }, [saveError, workflowSignature])
+  // Autosave skips the rejected graph until it is explicitly retried. Keep
+  // its explanation available if an undo restores that exact edit.
+  const visibleFailure = failure?.signature && failure.signature !== workflowSignature ? null : failure
 
   useEffect(() => {
     if (!saveMessage) {
@@ -425,7 +421,7 @@ export const useWorkflowGraphIo = ({
     if (!isCurrentTeamContent(contentContext)) return
     if (result.isError || !result.data || result.data.id !== workflowTemplateId) {
       setReloading(false)
-      setSaveError(i18n.t('loadWorkflowsError', { ns: 'workflows' }))
+      setFailure({ message: i18n.t('loadWorkflowsError', { ns: 'workflows' }) })
       return
     }
     adoptTemplate(result.data)
@@ -438,14 +434,14 @@ export const useWorkflowGraphIo = ({
 
   return {
     template,
-    retrySave: ready && saveError && retryableSignature === workflowSignature
+    retrySave: ready && visibleFailure?.retryable
       ? () => { void persistWorkflow('manual').catch(() => undefined) } : undefined,
     reloading,
     restored: !workflowTemplateId || restoredId === workflowTemplateId,
     keepMyWorkflow,
     takeTheirWorkflow,
     versionConflict,
-    saveError,
+    saveError: visibleFailure?.message ?? null,
     saveMessage,
     workflowSignature,
     workflowTemplateId,

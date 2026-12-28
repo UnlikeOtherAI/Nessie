@@ -41,7 +41,8 @@
     ],
     "after": [
       "If somebody else saves the same workflow while you are editing, the header says <strong>Somebody else saved this workflow — your canvas is kept</strong>. Choose <strong>Keep mine</strong> to save yours, or <strong>Take theirs</strong> to load theirs. Both choices appear in the warning. Keeping your edits replaces the newer version. If a saved workflow fails to load, choose Retry to open its steps. Loading their version replaces your edits with the workflow name and steps they saved.",
-      "You can also ask your Personal Assistant to draft a workflow and then open it here."
+      "You can also ask your Personal Assistant to draft a workflow and then open it here.",
+      "On the web, if you undo an edit that failed to save and then restore it, Retry appears again."
     ]
   },
   "kinds": {

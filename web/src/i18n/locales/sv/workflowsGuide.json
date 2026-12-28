@@ -41,7 +41,8 @@
     ],
     "after": [
       "Om någon annan sparar samma arbetsflöde medan du redigerar, står det i sidhuvudet <strong>Någon annan sparade det här arbetsflödet — din arbetsyta behålls</strong>. Välj <strong>Behåll mitt</strong> för att spara ditt, eller <strong>Ta deras</strong> för att läsa in deras. Båda alternativen visas i varningen. Om du behåller dina ändringar skriver du över den nyare versionen. Om ett sparat arbetsflöde inte läses in kan du försöka igen för att se stegen. När du läser in den andras version ersätts dina ändringar av arbetsflödets namn och steg som den andra personen sparade.",
-      "Du kan också be din personliga assistent skriva ett utkast till ett arbetsflöde och sedan öppna det här."
+      "Du kan också be din personliga assistent skriva ett utkast till ett arbetsflöde och sedan öppna det här.",
+      "Om du på webben ångrar en ändring som inte kunde sparas och sedan gör om den visas Försök igen på nytt."
     ]
   },
   "kinds": {

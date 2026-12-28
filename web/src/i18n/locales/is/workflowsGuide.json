@@ -41,7 +41,8 @@
     ],
     "after": [
       "Ef einhver annar vistar sama vinnuflæði meðan þú breytir því, segir hausinn <strong>Einhver annar vistaði þetta vinnuflæði — teikniborðið þitt er geymt</strong>. Veldu <strong>Halda mínu</strong> til að vista þitt, eða <strong>Taka þeirra</strong> til að hlaða þeirra útgáfu. Báðir valkostirnir birtast í viðvöruninni. Ef þú heldur breytingunum þínum skrifarðu yfir nýrri útgáfuna. Ef vistað verkflæði hleðst ekki skaltu reyna aftur til að sjá skrefin. Þegar þú hleður útgáfu hins notandans koma heiti og skref verkflæðisins úr þeirri útgáfu í stað breytinganna þinna.",
-      "Þú getur líka beðið Persónulega aðstoðarmanninn þinn um að semja vinnuflæði og opnað það síðan hér."
+      "Þú getur líka beðið Persónulega aðstoðarmanninn þinn um að semja vinnuflæði og opnað það síðan hér.",
+      "Ef þú afturkallar breytingu á vefnum sem ekki tókst að vista og endurheimtir hana síðan birtist Reyna aftur á ný."
     ]
   },
   "kinds": {

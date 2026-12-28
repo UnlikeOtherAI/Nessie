@@ -41,7 +41,8 @@
     ],
     "after": [
       "Ako netko drugi spremi isti tijek rada dok ga uređujete, zaglavlje kaže <strong>Netko drugi je spremio ovaj tijek rada — vaše platno je sačuvano</strong>. Odaberite <strong>Zadrži moje</strong> da spremite svoje ili <strong>Uzmi njihov</strong> da učitate njihov. Upozorenje prikazuje obje mogućnosti. Ako zadržite svoje izmjene, one će zamijeniti noviju verziju. Ako se spremljeni tijek rada ne učita, pokušajte ponovno da biste vidjeli njegove korake. Kad učitate tuđu verziju, naziv tijeka rada i koraci iz te verzije zamjenjuju vaše izmjene.",
-      "Također možete zamoliti svog osobnog asistenta da nacrta tijek rada, a zatim ga otvorite ovdje."
+      "Također možete zamoliti svog osobnog asistenta da nacrta tijek rada, a zatim ga otvorite ovdje.",
+      "Ako na webu poništite izmjenu koju nije bilo moguće spremiti pa je vratite, ponovno se prikazuje mogućnost ponovnog spremanja."
     ]
   },
   "kinds": {

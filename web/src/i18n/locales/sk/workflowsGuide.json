@@ -41,7 +41,8 @@
     ],
     "after": [
       "Ak niekto iný uloží ten istý pracovný postup, kým ho upravujete, hlavička zobrazí <strong>Niekto iný tento pracovný postup uložil — vaše plátno sa zachová</strong>. Vyberte <strong>Ponechať moje</strong>, aby sa uložilo vaše, alebo <strong>Vziať ich</strong>, aby sa načítalo ich. V upozornení nájdete obe možnosti. Ak si ponecháte svoje zmeny, prepíšete novšiu verziu. Ak sa uložený pracovný postup nenačíta, skúste to znova, aby ste videli jeho kroky. Keď načítate verziu druhého používateľa, názov a kroky pracovného postupu z tejto verzie nahradia vaše úpravy.",
-      "Môžete tiež požiadať svojho osobného asistenta, aby pripravil pracovný postup, a potom ho tu otvorte."
+      "Môžete tiež požiadať svojho osobného asistenta, aby pripravil pracovný postup, a potom ho tu otvorte.",
+      "Ak na webe vrátite späť zmenu, ktorú sa nepodarilo uložiť, a potom ju obnovíte, znova sa zobrazí možnosť Skúsiť znova."
     ]
   },
   "kinds": {

@@ -41,7 +41,8 @@
     ],
     "after": [
       "Siz düzenlerken başka biri aynı iş akışını kaydederse üst bilgide <strong>Bir başkası bu iş akışını kaydetti — tuvaliniz korunuyor</strong> yazısı çıkar. Kendi sürümünüzü kaydetmek için <strong>Benimkini koru</strong>, onlarınkini yüklemek için <strong>Onlarınkini al</strong> seçeneğini seçin. Uyarıda iki seçenek de görünür. Değişikliklerinizi korursanız daha yeni sürümün üzerine yazılır. Kayıtlı bir iş akışı yüklenmezse adımlarını görmek için tekrar deneyin. Diğer kişinin sürümünü yüklediğinizde, kaydettiği iş akışı adı ve adımlar sizin değişikliklerinizin yerini alır.",
-      "Kişisel Asistanınızdan bir iş akışı taslağı hazırlamasını isteyip, ardından onu burada açabilirsiniz."
+      "Kişisel Asistanınızdan bir iş akışı taslağı hazırlamasını isteyip, ardından onu burada açabilirsiniz.",
+      "Web’de kaydedilemeyen bir değişikliği geri alıp yeniden uygularsanız Yeniden dene seçeneği tekrar görünür."
     ]
   },
   "kinds": {

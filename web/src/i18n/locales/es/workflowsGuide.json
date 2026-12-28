@@ -41,7 +41,8 @@
     ],
     "after": [
       "Si otra persona guarda el mismo flujo de trabajo mientras editas, el encabezado dice <strong>Otra persona guardó este workflow. Se conserva tu lienzo.</strong> Elige <strong>Quedarme con la mía</strong> para guardar la tuya, o <strong>Usar su versión</strong> para cargar la suya. El aviso muestra ambas opciones. Si conservas tus cambios, sustituirán a la versión más reciente. Si un flujo de trabajo guardado no se carga, vuelve a intentarlo para ver sus pasos. Al cargar la versión de la otra persona, el nombre y los pasos del flujo de trabajo que guardó sustituyen tus cambios.",
-      "También puedes pedir a tu Asistente personal que redacte un flujo de trabajo y luego abrirlo aquí."
+      "También puedes pedir a tu Asistente personal que redacte un flujo de trabajo y luego abrirlo aquí.",
+      "En la web, si deshaces un cambio que no se guardó y luego lo recuperas, vuelve a aparecer Reintentar."
     ]
   },
   "kinds": {
