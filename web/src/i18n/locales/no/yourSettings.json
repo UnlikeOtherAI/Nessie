@@ -415,7 +415,7 @@
       "title": "Dine tilkoblede kontoer",
       "text": [
         "<strong>Tilkoblede kontoer</strong> lister innloggingene du har hos andre tjenester, med én fane for hvert formål. Google har sin egen side, <strong>Google</strong>; se <googleGuide>Koble til Google Workspace</googleGuide>.",
-        "Hvis en tjeneste ber om en nøkkel eller et token, oppgir du det når du kobler til kilden i tavleinnstillingene. Kontoen vises deretter her."
+        "Hvis en tjeneste ber om en nøkkel eller et token, oppgir du det når du kobler til kilden i tavleinnstillingene. Kontoen vises deretter her. Hvis en liste ikke lastes inn, velger du Prøv igjen ved siden av feilmeldingen. Du kan fortsatt åpne kontoer som er lastet inn."
       ],
       "terms": [
         {

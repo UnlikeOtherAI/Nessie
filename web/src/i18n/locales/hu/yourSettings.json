@@ -415,7 +415,7 @@
       "title": "Csatlakoztatott fiókjai",
       "text": [
         "A <strong>Csatlakoztatott fiókok</strong> felsorolja azokat a bejelentkezéseket, amelyek más szolgáltatásoknál vannak, egy fület minden célra. A Google-nak saját oldala van, a <strong>Google</strong>; lásd: <googleGuide>Google Workspace csatlakoztatása</googleGuide>.",
-        "Ha a szolgáltatás kulcsot vagy tokent kér, adja meg a tábla beállításaiban a forrás csatlakoztatásakor. A fiók ezután itt jelenik meg."
+        "Ha a szolgáltatás kulcsot vagy tokent kér, adja meg a tábla beállításaiban a forrás csatlakoztatásakor. A fiók ezután itt jelenik meg. Ha egy lista nem töltődik be, válaszd a hibaüzenet melletti újrapróbálkozási lehetőséget. A már betöltött fiókokat továbbra is megnyithatod."
       ],
       "terms": [
         {

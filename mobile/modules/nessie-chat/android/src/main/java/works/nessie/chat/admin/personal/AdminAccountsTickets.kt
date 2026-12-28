@@ -43,7 +43,8 @@ internal fun AdminAccountsTickets(session: AdminSession, parent: PageActions) {
     AdminPersonalHint(session.adminText("settingsConnections.projectTools.description"))
     AdminPersonalLoad(
         session, "admin-board-providers", 0,
-        load = { adminPersonalList(session, "$ADMIN_BOARD_PATH/providers") }, failure = failed,
+        load = { adminPersonalList(session, "$ADMIN_BOARD_PATH/providers") },
+        failure = session.adminText("settingsConnections.projectTools.loadError"),
     ) { entries ->
         val keyOnly = entries.filter { !adminOffersOauth(it) && !it.isNull("apiKeyForm") }
         if (keyOnly.isNotEmpty()) {

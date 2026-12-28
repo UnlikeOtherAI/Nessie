@@ -415,7 +415,7 @@
       "title": "Dine forbundne konti",
       "text": [
         "<strong>Forbundne konti</strong> lister de logins, du har hos andre tjenester, med én fane for hvert formål. Google har sin egen side, <strong>Google</strong>; se <googleGuide>Forbind Google Workspace</googleGuide>.",
-        "Hvis en tjeneste kræver en nøgle eller et token, skal du indtaste det, når du forbinder kilden i tavlens indstillinger. Kontoen vises derefter her."
+        "Hvis en tjeneste kræver en nøgle eller et token, skal du indtaste det, når du forbinder kilden i tavlens indstillinger. Kontoen vises derefter her. Hvis en liste ikke indlæses, skal du vælge Prøv igen ved fejlmeddelelsen. Du kan stadig åbne de konti, der er indlæst."
       ],
       "terms": [
         {

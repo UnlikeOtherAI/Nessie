@@ -1,8 +1,8 @@
-import type { AccountRecord } from '@nessie/schemas'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { AccountsList } from '../../../components/features/accounts/AccountsList'
+import { PersonalAccountsList, type PersonalAccounts } from './PersonalAccountsList'
+import { QueryState } from '../../../components/shared/QueryState'
 import { EmptyState } from '../../../components/shared/EmptyState'
 import { FormError } from '../../../components/shared/FormActions'
 import {
@@ -14,7 +14,8 @@ import {
 
 export const useProjectConnections = () => {
   const { t } = useTranslation('settingsConnections')
-  const { data: providers = [] } = useBoardSourceProviders()
+  const providerQuery = useBoardSourceProviders()
+  const providers = providerQuery.isError ? [] : providerQuery.data ?? []
   const startConnection = useStartConnection()
   const [error, setError] = useState<string | null>(null)
 
@@ -36,7 +37,7 @@ export const useProjectConnections = () => {
   const signInProviders = providers.filter((entry) => entry.methods.includes('oauth'))
   const keyOnly = providers.filter((entry) => !entry.methods.includes('oauth') && entry.apiKeyForm)
 
-  return { t, error, startConnection, connect, signInProviders, keyOnly }
+  return { t, error, providerQuery, startConnection, connect, signInProviders, keyOnly }
 }
 
 /**
@@ -48,14 +49,8 @@ export const useProjectConnections = () => {
  * but the authority is the person's, so it is managed here beside their other
  * connected accounts rather than inside somebody's project.
  */
-export const ProjectToolConnections = ({
-  accounts,
-  loading,
-}: {
-  accounts: AccountRecord[]
-  loading: boolean
-}) => {
-  const { t, error, startConnection, connect, signInProviders, keyOnly } = useProjectConnections()
+export const ProjectToolConnections = ({ accounts, query }: PersonalAccounts) => {
+  const { t, error, providerQuery, startConnection, connect, signInProviders, keyOnly } = useProjectConnections()
   return (
     <section className="grid gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -70,30 +65,35 @@ export const ProjectToolConnections = ({
             </p>
           ) : null}
         </div>
-        <div className="flex flex-wrap gap-2">
-          {signInProviders.map(({ provider }) => (
-            <button
-              className="admin-button admin-button-compact"
-              disabled={startConnection.isPending}
-              key={provider}
-              onClick={() => connect(provider)}
-              type="button"
-            >
-              {t('projectTools.connect', { provider: PROVIDER_LABEL[provider] })}
-            </button>
-          ))}
-        </div>
+        <QueryState query={providerQuery} errorLabel={t('projectTools.loadError')}
+          loadingLabel={t('projectTools.title')}>
+          {() => (
+            <div className="flex flex-wrap gap-2">
+              {signInProviders.map(({ provider }) => (
+                <button
+                  className="admin-button admin-button-compact"
+                  disabled={startConnection.isPending}
+                  key={provider}
+                  onClick={() => connect(provider)}
+                  type="button"
+                >
+                  {t('projectTools.connect', { provider: PROVIDER_LABEL[provider] })}
+                </button>
+              ))}
+            </div>
+          )}
+        </QueryState>
       </div>
 
       <FormError>{error ?? undefined}</FormError>
 
-      <AccountsList
+      <PersonalAccountsList
         accounts={accounts}
         empty={(
           <EmptyState title={t('projectTools.emptyTitle')}>{t('projectTools.emptyBody')}</EmptyState>
         )}
         label={t('table.label')}
-        loading={loading}
+        query={query}
       />
     </section>
   )

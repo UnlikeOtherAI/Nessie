@@ -231,6 +231,7 @@
     "emptyBody": "Nothing is syncing yet. Connecting an account here does not change any board on its own — a member of a project points it at that project afterwards.",
     "removeBody": "Any project still syncing under this account will refuse the removal and name itself, so nothing stops updating without somebody deciding it should.",
     "removeTitle": "Remove your {{provider}} account?",
+    "loadError": "Could not load the list of project tools.",
     "connectError": "Could not start the sign-in",
     "removeError": "Could not remove the connection",
     "keyOnly": "For {{providers}}, enter your key or token when you connect the source on the board. The account then appears here."
@@ -238,7 +239,7 @@
   "subscription": {
     "title": "Personal model subscriptions",
     "description": "Link your own AI plan and assign it to an agent. Your connection stays private; others may use the assigned agent or replace its model, but cannot manage or reuse your connection.",
-    "loadError": "Could not load your subscriptions.",
+    "loadError": "Could not load the list of supported AI plans.",
     "loading": "Loading subscriptions…",
     "notAvailable": "Not available on this deployment",
     "vaultNotice": "Personal subscriptions need a credential vault, which this deployment has not configured. Ask an administrator to set one up.",

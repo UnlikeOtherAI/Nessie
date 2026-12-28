@@ -415,7 +415,7 @@
       "title": "Your connected accounts",
       "text": [
         "<strong>Connected accounts</strong> lists the logins you hold at other services, one tab for each purpose. Google has its own page, <strong>Google</strong>; see <googleGuide>Connect Google Workspace</googleGuide>.",
-        "If a board service asks for a key or token, enter it when you connect the source in Board settings. The account then appears here."
+        "If a board service asks for a key or token, enter it when you connect the source in Board settings. The account then appears here. If a list fails to load, choose Retry beside the error. You can still open accounts that loaded successfully."
       ],
       "terms": [
         {

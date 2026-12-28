@@ -415,7 +415,7 @@
       "title": "Twoje połączone konta",
       "text": [
         "<strong>Połączone konta</strong> wymieniają loginy, które masz w innych usługach, z jedną kartą na każdy cel. Google ma własną stronę, <strong>Google</strong>; zobacz <googleGuide>Podłącz Google Workspace</googleGuide>.",
-        "Jeśli usługa wymaga klucza lub tokenu, podaj go podczas podłączania źródła w ustawieniach tablicy. Konto pojawi się tutaj."
+        "Jeśli usługa wymaga klucza lub tokenu, podaj go podczas podłączania źródła w ustawieniach tablicy. Konto pojawi się tutaj. Jeśli lista się nie wczyta, wybierz Spróbuj ponownie obok komunikatu o błędzie. Nadal możesz otwierać już wczytane konta."
       ],
       "terms": [
         {

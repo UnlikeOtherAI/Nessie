@@ -415,7 +415,7 @@
       "title": "Jūsų prijungtos paskyros",
       "text": [
         "<strong>Prijungtos paskyros</strong> išvardija prisijungimus kituose paslaugose, kiekvienam tikslui po skirtuką. Google turi savo puslapį <strong>Google</strong>; žr. <googleGuide>Prijungti Google Workspace</googleGuide>.",
-        "Jei paslauga prašo rakto ar prieigos žetono, įveskite jį jungdami šaltinį lentos nustatymuose. Tada paskyra bus rodoma čia."
+        "Jei paslauga prašo rakto ar prieigos žetono, įveskite jį jungdami šaltinį lentos nustatymuose. Tada paskyra bus rodoma čia. Jei sąrašo įkelti nepavyko, šalia klaidos pranešimo pasirinkite parinktį bandyti dar kartą. Jau įkeltas paskyras vis tiek galite atidaryti."
       ],
       "terms": [
         {

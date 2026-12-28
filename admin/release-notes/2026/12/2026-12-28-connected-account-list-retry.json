@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry a failed list in Connected accounts",
+  "changes": [
+    "If your accounts fail to load, Project tools and AI plans offer Retry. If only the list of services you can connect fails, you can still open your existing accounts."
+  ]
+}

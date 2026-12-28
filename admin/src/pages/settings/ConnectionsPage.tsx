@@ -8,12 +8,11 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router-dom'
 
-import { AccountsList } from '../../components/features/accounts/AccountsList'
+import { PersonalAccountsList } from './connections/PersonalAccountsList'
 import { MailboxConnectionForm } from '../../components/features/mailbox-connections/MailboxConnectionForm'
 import { TabBar } from '../../components/primitives/TabBar'
 import { EmptyState } from '../../components/shared/EmptyState'
 import { PaginationFooter } from '../../components/shared/PaginationFooter'
-import { QueryState } from '../../components/shared/QueryState'
 import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
 import { createListPageStore } from '../../components/shared/list-page-state'
@@ -166,16 +165,15 @@ const ConnectedAccounts = () => {
       : []
 
   const list = (label: string, empty: string) => (
-    <QueryState errorLabel={t('page.accountListError')} loadingLabel={t('page.accountListLoading')} query={accounts}>
-      {() => <AccountsList accounts={pagination.pageRows} empty={<EmptyState>{empty}</EmptyState>} label={label} />}
-    </QueryState>
+    <PersonalAccountsList accounts={pagination.pageRows} query={accounts} empty={<EmptyState>{empty}</EmptyState>}
+      label={label} />
   )
 
   return (
     <SettingsPanel
       actions={actions}
       eyebrow={settingsT('security.yourSettings')}
-      footer={rows.length > 0 && (tab === 'mail' || tab === 'chat' || tab === 'apps') ? (
+      footer={!accounts.isError && rows.length > 0 && (tab === 'mail' || tab === 'chat' || tab === 'apps') ? (
         <PaginationFooter
           canNext={pagination.canNext}
           canPrevious={pagination.canPrevious}
@@ -221,7 +219,7 @@ const ConnectedAccounts = () => {
           ? list(t('page.chatAccountsLabel'), t('page.slackEmpty'))
           : null}
 
-        {tab === 'tickets' ? <ProjectToolConnections accounts={rows} loading={accounts.isLoading} /> : null}
+        {tab === 'tickets' ? <ProjectToolConnections accounts={rows} query={accounts} /> : null}
 
         {/* The session's team is passed down so a lock set by the team — not
             only one set by the organisation — greys the control and says so.
@@ -239,7 +237,7 @@ const ConnectedAccounts = () => {
 
         {tab === 'ai' ? (
           <>
-            <ModelSubscriptionSection accounts={rows} loading={accounts.isLoading} />
+            <ModelSubscriptionSection accounts={rows} query={accounts} />
             <PersonalChatgptSection />
             <LocalOllamaSection />
           </>

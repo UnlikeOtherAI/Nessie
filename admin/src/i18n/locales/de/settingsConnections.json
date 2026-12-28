@@ -231,6 +231,7 @@
     "emptyBody": "Es wird noch nichts synchronisiert. Wenn Sie hier ein Konto verknüpfen, ändert sich dadurch kein Forum allein – ein Mitglied eines Projekts weist es anschließend auf dieses Projekt hin.",
     "removeBody": "Ein Projekt, das noch über dieses Konto synchronisiert, verhindert das Entfernen und nennt seinen Namen. So wird keine Synchronisierung unbemerkt beendet.",
     "removeTitle": "Ihr {{provider}}-Konto entfernen?",
+    "loadError": "Die Liste der Projekttools konnte nicht geladen werden.",
     "connectError": "Die Verbindung konnte nicht gestartet werden.",
     "removeError": "Die Verbindung konnte nicht entfernt werden",
     "keyOnly": "Gib für {{providers}} beim Verbinden der Quelle auf dem Board deinen Schlüssel oder dein Token ein. Das Konto erscheint dann hier."
@@ -238,7 +239,7 @@
   "subscription": {
     "title": "Persönliche Modellabos",
     "description": "Verbinden Sie Ihren eigenen KI-Tarif und weisen Sie ihn einem Agenten zu. Ihre Verbindung bleibt privat; andere dürfen den zugewiesenen Agenten nutzen oder sein Modell ersetzen, Ihre Verbindung aber weder verwalten noch anderweitig nutzen.",
-    "loadError": "Ihre Abos konnten nicht geladen werden.",
+    "loadError": "Die Liste der unterstützten KI-Abos konnte nicht geladen werden.",
     "loading": "Abos werden geladen…",
     "notAvailable": "In dieser Bereitstellung nicht verfügbar",
     "vaultNotice": "Für persönliche Abos ist ein Tresor für Zugangsdaten nötig, der in dieser Bereitstellung nicht eingerichtet ist. Bitten Sie eine zuständige Person, ihn einzurichten.",

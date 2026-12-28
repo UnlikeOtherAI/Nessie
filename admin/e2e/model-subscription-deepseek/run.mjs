@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { checkPersonalAccounts } from './account-recovery.mjs'
 
 const screenshots = process.env.NESSIE_MODEL_PRIVACY_PROOF_DIR
   ?? resolve(REPO_ROOT, 'e2e/screenshots/model-subscription-deepseek')
@@ -17,6 +18,7 @@ page.on('console', (message) => {
 })
 
 try {
+  await checkPersonalAccounts(page, ADMIN_URL)
   // This worktree's own admin (NAV_E2E_ADMIN_PORT or its resolved dev port),
   // never whichever server happens to hold the default port.
   await page.goto(`${ADMIN_URL}/e2e/model-subscription-deepseek/index.html`)

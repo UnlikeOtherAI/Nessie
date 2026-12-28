@@ -415,7 +415,7 @@
       "title": "Vaše připojené účty",
       "text": [
         "<strong>Připojené účty</strong> vypisují přihlášení, která máte u jiných služeb, s jednou kartou pro každý účel. Google má vlastní stránku, <strong>Google</strong>; viz <googleGuide>Připojte Google Workspace</googleGuide>.",
-        "Pokud služba vyžaduje klíč nebo token, zadejte ho při připojování zdroje v nastavení tabule. Účet se pak zobrazí zde."
+        "Pokud služba vyžaduje klíč nebo token, zadejte ho při připojování zdroje v nastavení tabule. Účet se pak zobrazí zde. Pokud se některý seznam nenačte, zvolte u chyby možnost Zkusit znovu. Načtené účty můžete dál otevírat."
       ],
       "terms": [
         {

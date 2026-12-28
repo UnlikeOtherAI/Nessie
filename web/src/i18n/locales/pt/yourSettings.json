@@ -415,7 +415,7 @@
       "title": "As suas contas ligadas",
       "text": [
         "As <strong>Contas ligadas</strong> listam os inícios de sessão que tem noutros serviços, com um separador para cada fim. A Google tem página própria, <strong>Google</strong>; veja <googleGuide>Ligar o Google Workspace</googleGuide>.",
-        "Se um serviço pedir uma chave ou um token, introduza esse dado ao ligar a fonte nas definições do quadro. A conta aparece aqui em seguida."
+        "Se um serviço pedir uma chave ou um token, introduza esse dado ao ligar a fonte nas definições do quadro. A conta aparece aqui em seguida. Se uma lista não carregar, escolha Tentar novamente ao lado do erro. Você ainda pode abrir as contas que já foram carregadas."
       ],
       "terms": [
         {
