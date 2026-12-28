@@ -415,7 +415,7 @@
     ],
     "steps": [
       "Atveriet datoru, izvēlieties <strong>Sessions</strong> un izvēlieties <strong>T3 execution permission</strong>.",
-      "Sadaļā <strong>Atļaut T3 darboties šajā datorā</strong> pie pieejamā pieprasījuma izvēlieties <strong>Pārskatīt pieprasījumu</strong>.",
+      "Atveriet atļauju, lai redzētu, vai tā ir apstiprināta, tās termiņš ir beidzies vai tā ir atsaukta. Lai izietu no statusa skata, izvēlieties <strong>Aizvērt</strong>. Jaunam pieprasījumam izvēlieties <strong>Pārskatīt pieprasījumu</strong>.",
       "Apstipriniet pieprasījumu aizsargātajā Nessie Computer dialogā datorā un pēc tam atsvaidziniet lapu.",
       "Ievadiet pierakstīšanās kodu un izvēlieties <strong>Apstiprināt šai komandai</strong>. Atļauja ir spēkā līdz 24 stundām. <strong>Revoke permission</strong> to beidz, bet neatsauc jau izpildīto darbu.",
       "Lai pārnestu iepriekšējās T3 sesijas, datora īpašnieks izvēlas <strong>Importēt T3 vēsturi</strong>, tad <strong>Pieprasīt atļauju</strong> avotam, ko dators piedāvā, tad <strong>Pārskatīt atļauju</strong> un apstiprina ar pierakstīšanās kodu. Pēc tam nosūtiet pieprasījumu <strong>Importēt saglabāto T3 vēsturi</strong> un apstipriniet to Nessie Computer."

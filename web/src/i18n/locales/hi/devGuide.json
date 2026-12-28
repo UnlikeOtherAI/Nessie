@@ -415,7 +415,7 @@
     ],
     "steps": [
       "कंप्यूटर खोलें, <strong>Sessions</strong> चुनें और <strong>T3 execution permission</strong> चुनें।",
-      "<strong>इस कंप्यूटर पर T3 को चलने दें</strong> के अंतर्गत, किसी उपलब्ध अनुरोध पर <strong>Review request</strong> चुनें।",
+      "अनुमति खोलकर देखें कि वह मंज़ूर हुई है, उसकी अवधि खत्म हुई है या उसे वापस ले लिया गया है। स्थिति देखने के बाद <strong>Close</strong> चुनें। नए अनुरोध के लिए <strong>Review request</strong> चुनें।",
       "कंप्यूटर पर सुरक्षित Nessie Computer संवाद में अनुरोध की पुष्टि करें, फिर पेज रिफ़्रेश करें।",
       "साइन इन कोड डालें और <strong>Approve for this team</strong> चुनें। अनुमति 24 घंटे तक चलती है। <strong>Revoke permission</strong> इसे खत्म करता है, पर जो काम पहले चल चुका है उसे वापस नहीं करता।",
       "पुराने T3 सेशन लाने के लिए, कंप्यूटर का मालिक <strong>Import T3 history</strong> चुनता है, फिर कंप्यूटर द्वारा दिए गए स्रोत के लिए <strong>Request permission</strong>, फिर <strong>Review permission</strong> और साइन इन कोड से मंज़ूरी देता है। इसके बाद <strong>Import retained T3 history</strong> अनुरोध भेजें और उसकी पुष्टि Nessie Computer में करें।"

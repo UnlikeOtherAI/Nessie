@@ -415,7 +415,7 @@
     ],
     "steps": [
       "Otwórz komputer, wybierz <strong>Sessions</strong> i wybierz <strong>Zgoda na wykonanie T3</strong>.",
-      "W sekcji <strong>Zezwól T3 na działanie na tym komputerze</strong> wybierz <strong>Przejrzyj prośbę</strong> przy dostępnej prośbie.",
+      "Otwórz uprawnienie, aby sprawdzić, czy zostało zatwierdzone, wygasło lub zostało cofnięte. Wybierz <strong>Zamknij</strong>, aby wyjść z widoku stanu. W przypadku nowej prośby wybierz <strong>Przejrzyj prośbę</strong>.",
       "Potwierdź prośbę w chronionym oknie Nessie Computer na komputerze, a potem odśwież stronę.",
       "Wpisz kod logowania i wybierz <strong>Zatwierdź dla tego zespołu</strong>. Zgoda obowiązuje do 24 godzin. <strong>Cofnij zgodę</strong> ją kończy i nie cofa pracy już wykonanej.",
       "Aby przenieść wcześniejsze sesje T3, właściciel komputera wybiera <strong>Zaimportuj historię T3</strong>, a potem <strong>Poproś o zgodę</strong> dla źródła, które komputer oferuje, następnie <strong>Przejrzyj zgodę</strong> i zatwierdza kodem logowania. Potem wyślij prośbę <strong>Zaimportuj zachowaną historię T3</strong> i potwierdź ją w Nessie Computer."

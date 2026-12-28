@@ -415,7 +415,7 @@
     ],
     "steps": [
       "Obre l’ordinador, tria <strong>Sessions</strong> i tria <strong>Permís d’execució de T3</strong>.",
-      "Sota <strong>Permet que T3 s’executi en aquest ordinador</strong>, tria <strong>Revisa la sol·licitud</strong> en una sol·licitud disponible.",
+      "Si el permís s’ha aprovat, ha caducat o s’ha revocat, en veureu l’estat. Trieu <strong>Tanca</strong> per sortir. Per a una sol·licitud nova, trieu <strong>Revisa la sol·licitud</strong>.",
       "Confirma la sol·licitud al diàleg protegit de Nessie Computer a l’ordinador, i després actualitza la pàgina.",
       "Introdueix el codi d’inici de sessió i tria <strong>Aprova per a aquest equip</strong>. El permís dura fins a 24 hores. <strong>Revoca el permís</strong> l’acaba i no desfà el treball ja executat.",
       "Per portar sessions de T3 anteriors, el propietari de l’ordinador tria <strong>Importa l’historial de T3</strong>, després <strong>Sol·licita el permís</strong> per a una font que ofereixi l’ordinador, després <strong>Revisa el permís</strong> i aprova amb el codi d’inici de sessió. Després, envia la sol·licitud <strong>Importa l’historial de T3 conservat</strong> i confirma-la a Nessie Computer."

@@ -415,7 +415,7 @@
     ],
     "steps": [
       "Ouvrez l’ordinateur, choisissez <strong>Sessions</strong> puis <strong>Autorisation d’exécution T3</strong>.",
-      "Sous <strong>Autoriser T3 sur cet ordinateur</strong>, choisissez <strong>Examiner la demande</strong> sur une demande disponible.",
+      "Ouvrez une autorisation pour voir si elle a été accordée, a expiré ou a été révoquée. Choisissez <strong>Fermer</strong> pour quitter cette vue. Pour une nouvelle demande, choisissez <strong>Examiner la demande</strong>.",
       "Confirmez la demande dans la boîte de dialogue protégée de Nessie Computer sur l’ordinateur, puis actualisez la page.",
       "Saisissez le code de connexion et choisissez <strong>Approuver pour cette équipe</strong>. L’autorisation dure jusqu’à 24 heures. <strong>Révoquer l’autorisation</strong> y met fin, sans annuler le travail déjà exécuté.",
       "Pour reprendre d’anciennes sessions T3, le propriétaire de l’ordinateur choisit <strong>Importer l’historique T3</strong>, puis <strong>Demander l’autorisation</strong> pour une source que l’ordinateur propose, puis <strong>Examiner l’autorisation</strong> et approuve avec le code de connexion. Ensuite, envoyez la demande <strong>Importer l’historique T3 conservé</strong> et confirmez-la dans Nessie Computer."

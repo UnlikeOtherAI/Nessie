@@ -415,7 +415,7 @@
     ],
     "steps": [
       "Deschideți computerul, alegeți <strong>Sessions</strong> și alegeți <strong>Permisiunea de execuție T3</strong>.",
-      "Sub <strong>Permite T3 să ruleze pe acest computer</strong>, alegeți <strong>Revizuiește cererea</strong> la o cerere disponibilă.",
+      "Deschide o permisiune pentru a vedea dacă a fost aprobată, a expirat sau a fost revocată. Alege <strong>Închide</strong> pentru a ieși din ecranul de stare. Pentru o cerere nouă, alege <strong>Revizuiește cererea</strong>.",
       "Confirmați cererea în caseta protejată Nessie Computer de pe computer, apoi reîmprospătați pagina.",
       "Introduceți codul de conectare și alegeți <strong>Aprobă pentru această echipă</strong>. Permisiunea durează până la 24 de ore. <strong>Revocă permisiunea</strong> o oprește și nu anulează lucrul deja rulat.",
       "Ca să aduceți sesiunile T3 mai vechi, proprietarul computerului alege <strong>Importă istoricul T3</strong>, apoi <strong>Cere permisiunea</strong> pentru o sursă pe care o oferă computerul, apoi <strong>Revizuiește permisiunea</strong> și aprobă cu codul de conectare. După aceea, trimiteți cererea <strong>Importă istoricul T3 păstrat</strong> și confirmați-o în Nessie Computer."

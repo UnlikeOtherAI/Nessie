@@ -415,7 +415,7 @@
     ],
     "steps": [
       "Åbn computeren, vælg <strong>Sessioner</strong>, og vælg <strong>T3-kørselstilladelse</strong>.",
-      "Under <strong>Tillad T3 at køre på denne computer</strong> vælges <strong>Gennemgå anmodning</strong> ved en tilgængelig anmodning.",
+      "Du kan se status for godkendte, udløbne og tilbagekaldte tilladelser. Vælg <strong>Luk</strong> for at gå tilbage. Ved en ny anmodning skal du vælge <strong>Gennemgå anmodning</strong>.",
       "Bekræft anmodningen i den beskyttede Nessie Computer-dialog på computeren, og opdater derefter siden.",
       "Indtast login-koden, og vælg <strong>Godkend for dette team</strong>. Tilladelsen gælder op til 24 timer. <strong>Tilbagekald tilladelse</strong> afslutter den og fortryder ikke arbejde, der allerede er kørt.",
       "For at hente tidligere T3-sessioner vælger computerens ejer <strong>Importér T3-historik</strong>, derefter <strong>Anmod om tilladelse</strong> for en kilde, computeren tilbyder, derefter <strong>Gennemgå tilladelse</strong> og godkender med login-koden. Derefter sendes anmodningen <strong>Importér gemt T3-historik</strong>, og den bekræftes i Nessie Computer."

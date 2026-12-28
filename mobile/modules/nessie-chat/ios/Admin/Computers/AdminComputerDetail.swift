@@ -110,7 +110,7 @@ struct AdminComputerDetail: View {
         if change["action"].text == "remove" { session.open("/admin/computers") }
       }
     }
-    .nessieSheet(adminText("executors.executionIssuer.title"), isPresented: $executionSheet, size: .large) {
+    .nessieSheet(adminText("executors.executionIssuer.doorway"), isPresented: $executionSheet, size: .large) {
       AdminComputerExecutionKeys(
         session: session, computerID: computerID,
         enrollmentID: session.query["executionEnrollment"] ?? "")

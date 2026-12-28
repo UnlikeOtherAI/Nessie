@@ -415,7 +415,7 @@
     ],
     "steps": [
       "Atidarykite kompiuterį, pasirinkite <strong>Sessions</strong> ir pasirinkite <strong>T3 vykdymo leidimas</strong>.",
-      "Skiltyje <strong>Leisti T3 veikti šiame kompiuteryje</strong> prie pasiekiamos užklausos pasirinkite <strong>Peržiūrėti užklausą</strong>.",
+      "Atverkite leidimą ir patikrinkite, ar jis patvirtintas, nebegalioja ar panaikintas. Norėdami išeiti iš būsenos rodinio, pasirinkite <strong>Uždaryti</strong>. Jei užklausa nauja, pasirinkite <strong>Peržiūrėti užklausą</strong>.",
       "Kompiuteryje patvirtinkite užklausą apsaugotame Nessie Computer dialoge, tada atnaujinkite puslapį.",
       "Įveskite prisijungimo kodą ir pasirinkite <strong>Patvirtinti šiai komandai</strong>. Leidimas galioja iki 24 valandų. <strong>Panaikinti leidimą</strong> jį nutraukia, bet neatšaukia jau atliktų darbų.",
       "Norėdami perkelti ankstesnius T3 seansus, kompiuterio savininkas pasirenka <strong>Importuoti T3 istoriją</strong>, tada <strong>Prašyti leidimo</strong> šaltiniui, kurį kompiuteris siūlo, tada <strong>Peržiūrėti leidimą</strong> ir patvirtina prisijungimo kodu. Po to išsiųskite užklausą <strong>Importuoti išsaugotą T3 istoriją</strong> ir patvirtinkite ją Nessie Computer."

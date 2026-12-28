@@ -415,7 +415,7 @@
     ],
     "steps": [
       "Buka komputer, pilih <strong>Sesi</strong>, lalu pilih <strong>Izin eksekusi T3</strong>.",
-      "Di bawah <strong>Izinkan T3 berjalan di komputer ini</strong>, pilih <strong>Tinjau permintaan</strong> pada permintaan yang tersedia.",
+      "Buka izin untuk melihat apakah izin telah disetujui, kedaluwarsa, atau dicabut. Pilih <strong>Tutup</strong> untuk keluar dari tampilan status. Untuk permintaan baru, pilih <strong>Tinjau permintaan</strong>.",
       "Konfirmasi permintaan di dialog Nessie Computer yang dilindungi di komputer, lalu muat ulang halaman.",
       "Masukkan kode masuk dan pilih <strong>Setujui untuk tim ini</strong>. Izin berlaku hingga 24 jam. <strong>Cabut izin</strong> mengakhirinya dan tidak membatalkan pekerjaan yang sudah dijalankan.",
       "Untuk membawa sesi T3 sebelumnya, pemilik komputer memilih <strong>Impor riwayat T3</strong>, lalu <strong>Minta izin</strong> untuk sumber yang ditawarkan komputer, lalu <strong>Tinjau izin</strong> dan menyetujui dengan kode masuk. Setelah itu, kirim permintaan <strong>Impor riwayat T3 yang disimpan</strong> dan konfirmasi di Nessie Computer."

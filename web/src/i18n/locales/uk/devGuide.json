@@ -415,7 +415,7 @@
     ],
     "steps": [
       "Відкрийте комп’ютер, виберіть <strong>Sessions</strong> і виберіть <strong>T3 execution permission</strong>.",
-      "У розділі <strong>Дозволити T3 запускатися на цьому комп’ютері</strong> виберіть <strong>Review request</strong> для доступного запиту.",
+      "Відкрийте дозвіл, щоб перевірити, чи його схвалено, чи минув строк дії або чи його відкликано. Щоб вийти з перегляду стану, виберіть <strong>Close</strong>. Для нового запиту виберіть <strong>Review request</strong>.",
       "Підтвердіть запит у захищеному діалозі Nessie Computer на комп’ютері, а потім оновіть сторінку.",
       "Введіть код входу і виберіть <strong>Approve for this team</strong>. Дозвіл діє до 24 годин. <strong>Revoke permission</strong> його припиняє і не скасовує вже виконану роботу.",
       "Щоб перенести раніше створені сесії T3, власник комп’ютера вибирає <strong>Import T3 history</strong>, потім <strong>Request permission</strong> для джерела, яке пропонує комп’ютер, потім <strong>Review permission</strong> і схвалює кодом входу. Після цього надішліть запит <strong>Import retained T3 history</strong> і підтвердьте його в Nessie Computer."

@@ -75,6 +75,22 @@ and `EXECUTION_ISSUER_REVISION`; run `pnpm --filter @nessie/admin
 test:e2e:execution-issuer-render`. It captures 1280/390 px pending-local,
 pending-human, code, active, expired, revoked, revoke-confirmation, error and busy
 states. It calls no API and performs no genuine approval.
+For each of `?status=active`, `?status=expired` and `?status=revoked`, expect
+**T3 permission status**, the exact outcome, **Studio PC**, **Design**, the
+expiry and the permission's scope. Expand verification details to inspect the
+references. The footer says **Close** and offers no approval. **Close** only
+dismisses the review. A pending request still offers **Cancel**. The separate
+web revocation confirmation retains **Cancel** and **Confirm revocation**.
+The read-only states in this fixture do not prove that a task can run.
+
+For the installed iOS and Android screens, use the tablet-native fixture with
+`ADMIN_NATIVE_FIXTURE=1`, `CLIENTS_NATIVE_FIXTURE=0` and
+`ADMIN_NATIVE_COMPUTER_RECOVERY=execution`. In **Computers → Studio PC →
+Sessions → T3 execution permission**, open the approved, expired and revoked
+rows in turn. Each shows the status heading and scope, with **Close** returning
+to the list. Check the computer, team, expiry and service details. No request
+or verification is needed. The fixture has no offers and refuses changes.
+
 The 390px context enables actual touch/mobile emulation, checks the shared 44px
 control targets and scrolls the last action into view. A CSS-only preview resize
 does not establish those touch-media behaviors.

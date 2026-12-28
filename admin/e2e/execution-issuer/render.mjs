@@ -14,6 +14,11 @@ const browser = await launchBrowser()
 const output = resolve(evidence)
 await mkdir(output, { recursive: true })
 const results = []
+const statuses = {
+  active: 'Permission approved. This does not mean a task or source is ready to run.',
+  expired: 'This request or permission has expired. Start a new request.',
+  revoked: 'Permission revoked. This key can no longer authorise new execution checks.',
+}
 try {
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ viewport: { width, height: 900 }, locale: 'en-GB',
@@ -25,11 +30,31 @@ try {
       'active&revoke=1', 'pending-human&error=1', 'pending-human&pending=1']) {
       await page.goto(`${target}?status=${state}`, { waitUntil: 'domcontentloaded' })
       const dialog = page.getByRole('dialog')
-      await dialog.getByTestId('execution-issuer-review').waitFor()
-      await dialog.getByRole('button', { name: 'Close', exact: true }).click({ trial: true })
+      const review = dialog.getByTestId('execution-issuer-review')
+      await review.waitFor()
+      assert.equal(await review.getAttribute('data-execution-issuer-status'), state.split('&')[0])
+      const headerClose = dialog.locator('button[aria-label="Close"]')
+      const busy = state.includes('pending=1')
+      assert.equal(await headerClose.isDisabled(), busy)
+      if (!busy) await headerClose.click({ trial: true })
+      const statusOnly = Object.hasOwn(statuses, state)
+      const title = statusOnly ? 'T3 permission status' : state.includes('revoke=1')
+        ? 'Revoke T3 execution permission' : 'Allow T3 to run on this computer'
+      await dialog.getByRole('heading', { name: title, exact: true }).waitFor()
+      const actions = dialog.locator('[data-nessie-private="human-approval"]')
+      const dismiss = actions.getByRole('button', { name: statusOnly ? 'Close' : 'Cancel', exact: true })
+      assert.equal(await dismiss.isDisabled(), busy)
+      if (statusOnly) {
+        assert.equal(await review.getByRole('status').innerText(), statuses[state])
+        assert.doesNotMatch(await review.innerText(), /Give this protected computer service permission/)
+        assert.match(await review.innerText(), /run T3 tasks for you in this team/)
+        assert.deepEqual((await review.locator('dd').allTextContents()).slice(0, 2), ['Studio PC', 'Design'])
+        assert.equal(await actions.getByRole('button', { name: 'Cancel', exact: true }).count(), 0)
+        assert.equal(await actions.getByRole('button', { name: 'Revoke permission' }).count(), state === 'revoked' ? 0 : 1)
+      }
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no horizontal overflow')
       assert.equal(await dialog.locator('input:not([disabled])').count(), state.includes('code=1') ? 2 : 0)
-      if (state === 'pending-local' || state === 'expired' || state === 'revoked') {
+      if (!state.startsWith('pending-human')) {
         assert.equal(await dialog.getByRole('button', { name: 'Approve for this team', exact: true }).count(), 0)
       }
       if (state.includes('code=1')) assert.equal(await dialog.getByRole('button', { name: 'Approve for this team' }).isDisabled(), true)
@@ -48,6 +73,11 @@ try {
       }
       const name = state.replaceAll('&', '-').replaceAll('=', '-')
       await page.screenshot({ path: resolve(output, `${width}-${name}.png`), fullPage: true, animations: 'disabled' })
+      if (statusOnly) {
+        await dismiss.click()
+        await dialog.waitFor({ state: 'hidden' })
+        assert.equal(await page.getByTestId('fixture-outcome').innerText(), '')
+      }
       results.push({ width, state, evidence: `${width}-${name}.png`, authority: 'synthetic-presentation-only' })
     }
     assert.deepEqual(errors, [])

@@ -415,7 +415,7 @@
     ],
     "steps": [
       "Odprite računalnik, izberite <strong>Seje</strong> in izberite <strong>Dovoljenje za izvajanje T3</strong>.",
-      "Pod <strong>Dovoli T3, da teče na tem računalniku</strong> izberite <strong>Preglej zahtevo</strong> pri razpoložljivi zahtevi.",
+      "Odprite dovoljenje, da preverite, ali je bilo odobreno, je poteklo ali je bilo preklicano. Za izhod iz prikaza stanja izberite <strong>Zapri</strong>. Za novo zahtevo izberite <strong>Preglej zahtevo</strong>.",
       "Potrdite zahtevo v zaščitenem pogovornem oknu Nessie Computer na računalniku in nato osvežite stran.",
       "Vnesite kodo za prijavo in izberite <strong>Odobri za to ekipo</strong>. Dovoljenje velja do 24 ur. <strong>Prekliči dovoljenje</strong> ga konča, vendar ne razveljavi dela, ki je že bilo opravljeno.",
       "Če želite prenesti prejšnje seje T3, lastnik računalnika izbere <strong>Uvozi zgodovino T3</strong>, nato <strong>Zahtevaj dovoljenje</strong> za vir, ki ga računalnik ponudi, nato <strong>Preglej dovoljenje</strong> in odobri s kodo za prijavo. Nato pošljite zahtevo <strong>Uvozi shranjeno zgodovino T3</strong> in jo potrdite v Nessie Computer."

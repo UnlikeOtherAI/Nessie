@@ -415,7 +415,7 @@
     ],
     "steps": [
       "Bilgisayarı açın, <strong>Sessions</strong> sekmesini seçin ve <strong>T3 çalıştırma izni</strong> seçeneğini seçin.",
-      "<strong>Bu bilgisayarda T3'ün çalışmasına izin ver</strong> altında, uygun bir istekte <strong>İsteği gözden geçir</strong> seçeneğini seçin.",
+      "İznin onaylanıp onaylanmadığını, süresinin dolup dolmadığını veya iptal edilip edilmediğini görmek için izni açın. Durum ekranından çıkmak için <strong>Kapat</strong> seçeneğini belirleyin. Yeni bir istek için <strong>İsteği gözden geçir</strong> seçeneğini belirleyin.",
       "Bilgisayardaki korumalı Nessie Computer iletişim kutusunda isteği onaylayın, ardından sayfayı yenileyin.",
       "Oturum açma kodunu girin ve <strong>Bu takım için onayla</strong> seçeneğini seçin. İzin 24 saate kadar sürer. <strong>İzni iptal et</strong> bu izni sonlandırır, ancak zaten çalıştırılmış işleri geri almaz.",
       "Daha önceki T3 oturumlarını aktarmak için bilgisayarın sahibi <strong>T3 geçmişini içe aktar</strong> seçeneğini seçer, ardından bilgisayarın sunduğu bir kaynak için <strong>İzin iste</strong>, sonra <strong>İzni gözden geçir</strong> seçeneğini seçer ve oturum açma koduyla onaylar. Bundan sonra <strong>Saklanan T3 geçmişini içe aktar</strong> isteğini gönderin ve Nessie Computer'da onaylayın."

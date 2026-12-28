@@ -21,15 +21,19 @@ export const ExecutionIssuerReview = ({ review, computer, team, now, pending, er
 }) => {
   const { t, i18n } = useTranslation('executors')
   const { t: common } = useTranslation('common')
-  const cancel = useRef<HTMLButtonElement>(null)
+  const dismiss = useRef<HTMLButtonElement>(null)
   const status = executionReviewStatus(review, now)
+  const request = status === 'pending-local' || status === 'pending-human'
+  const confirming = revoking && status !== 'revoked'
+  const title = confirming ? 'executionIssuer.revokeTitle'
+    : request ? 'executionIssuer.title' : 'executionIssuer.statusTitle'
   const expiry = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })
     .format(new Date(review.expiresAt))
-  return <Dialog open title={t(revoking ? 'executionIssuer.revokeTitle' : 'executionIssuer.title')}
-    initialFocusRef={cancel} onClose={onClose} dismissDisabled={pending}
+  return <Dialog open title={t(title)}
+    initialFocusRef={dismiss} onClose={onClose} dismissDisabled={pending}
     footer={<div data-nessie-private="human-approval"><FormActions className="px-4 pb-4 [&>div]:flex-wrap">
-      <button ref={cancel} type="button" className="admin-button admin-button-secondary" disabled={pending}
-        onClick={revoking ? onCancelRevoke : onClose}>{common('cancel')}</button>
+      <button ref={dismiss} type="button" className="admin-button admin-button-secondary" disabled={pending}
+        onClick={confirming ? onCancelRevoke : onClose}>{common(request || confirming ? 'cancel' : 'close')}</button>
       {status !== 'revoked' ? <button type="button" className="admin-button admin-button-danger"
         disabled={pending} onClick={onRevoke}>{t(revoking ? 'executionIssuer.confirmRevoke' : 'executionIssuer.revoke')}</button>
         : null}
@@ -40,13 +44,15 @@ export const ExecutionIssuerReview = ({ review, computer, team, now, pending, er
     </FormActions></div>}>
     <div className="grid gap-4" data-testid="execution-issuer-review" data-execution-issuer-status={status}
       data-nessie-private="human-approval">
-      <p>{t(revoking ? 'executionIssuer.revokeExplanation' : 'executionIssuer.explanation')}</p>
+      {confirming || request
+        ? <p>{t(confirming ? 'executionIssuer.revokeExplanation' : 'executionIssuer.explanation')}</p> : null}
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
         <dt>{t('retainedImport.computer')}</dt><dd className="break-words">{computer}</dd>
         <dt>{t('retainedImport.team')}</dt><dd className="break-words">{team}</dd>
         <dt>{t('retainedImport.expires')}</dt><dd>{expiry}</dd>
       </dl>
       <p role="status">{t(`executionIssuer.status.${status}`)}</p>
+      {!confirming && !request ? <p>{t('executionIssuer.scope')}</p> : null}
       {!revoking && status === 'pending-local' ? <p>{t('executionIssuer.localStep', { computer })}</p> : null}
       {!revoking && status === 'pending-human' ? verification : null}
       <details className="text-sm">

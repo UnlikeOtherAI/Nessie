@@ -415,7 +415,7 @@
     ],
     "steps": [
       "Abra o computador, escolha <strong>Sessions</strong> e escolha <strong>Permissão de execução do T3</strong>.",
-      "Em <strong>Permitir que o T3 corra neste computador</strong>, escolha <strong>Rever pedido</strong> num pedido disponível.",
+      "Abra uma permissão para ver se foi aprovada, expirou ou foi revogada. Selecione <strong>Fechar</strong> para sair da vista de estado. Para um novo pedido, selecione <strong>Rever pedido</strong>.",
       "Confirme o pedido na caixa protegida do Nessie Computer no computador e, depois, atualize a página.",
       "Introduza o código de início de sessão e escolha <strong>Aprovar para esta equipa</strong>. A permissão dura até 24 horas. <strong>Revogar permissão</strong> termina-a e não anula o trabalho já executado.",
       "Para trazer sessões anteriores do T3, o proprietário do computador escolhe <strong>Importar histórico do T3</strong>, depois <strong>Pedir permissão</strong> para uma origem que o computador ofereça, depois <strong>Rever permissão</strong> e aprova com o código de início de sessão. Depois disso, envie o pedido <strong>Importar histórico do T3 retido</strong> e confirme-o no Nessie Computer."

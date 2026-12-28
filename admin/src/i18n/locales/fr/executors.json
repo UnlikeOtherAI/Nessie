@@ -311,6 +311,8 @@
     "doorway": "Autorisation d’exécution T3",
     "title": "Autoriser T3 sur cet ordinateur",
     "explanation": "Autorisez le service protégé de cet ordinateur à exécuter des tâches T3 pour vous dans l’équipe sélectionnée pendant 24 heures au maximum. L’accès reste vérifié séparément pour chaque tâche.",
+    "statusTitle": "État de l’autorisation T3",
+    "scope": "Le service protégé de cet ordinateur a besoin d’une autorisation active pour exécuter des tâches T3 pour vous dans cette équipe. L’autorisation est valable pendant 24 heures au maximum. L’accès est vérifié séparément pour chaque tâche.",
     "candidates": "Demandes disponibles",
     "candidate": "Service protégé en attente de votre examen",
     "request": "Examiner la demande",

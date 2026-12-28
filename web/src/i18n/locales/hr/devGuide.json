@@ -415,7 +415,7 @@
     ],
     "steps": [
       "Otvorite računalo, odaberite <strong>Sesije</strong> i odaberite <strong>Dopuštenje za izvršavanje T3</strong>.",
-      "Pod <strong>Dopusti T3 da radi na ovom računalu</strong> odaberite <strong>Pregledaj zahtjev</strong> uz dostupan zahtjev.",
+      "Otvorite dozvolu da biste vidjeli je li odobrena, istekla ili opozvana. Za izlaz iz prikaza statusa odaberite <strong>Zatvori</strong>. Za novi zahtjev odaberite <strong>Pregledaj zahtjev</strong>.",
       "Potvrdite zahtjev u zaštićenom dijalogu Nessie Computera na računalu, pa osvježite stranicu.",
       "Unesite kôd za prijavu i odaberite <strong>Odobri za ovaj tim</strong>. Dopuštenje traje do 24 sata. <strong>Opozovi dopuštenje</strong> ga završava i ne poništava rad koji je već izvršen.",
       "Da biste prenijeli ranije sesije T3, vlasnik računala odabire <strong>Uvezi T3 povijest</strong>, zatim <strong>Zatraži dopuštenje</strong> za izvor koji računalo nudi, pa <strong>Pregledaj dopuštenje</strong> i odobrava kodom za prijavu. Nakon toga pošaljite zahtjev <strong>Uvezi sačuvanu T3 povijest</strong> i potvrdite ga u Nessie Computeru."

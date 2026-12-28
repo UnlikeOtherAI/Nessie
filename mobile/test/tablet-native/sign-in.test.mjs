@@ -127,6 +127,23 @@ test('a reused computer keeps its admin while the pending person is retried', as
   assert.deepEqual((await (await read()).json()).data.people.map(p => p.role), ['admin', 'use'])
 })
 
+test('the native T3 status fixture lists only completed permissions for the selected computer', async t => {
+  const origin = await startFixture(t, {
+    CLIENTS_NATIVE_FIXTURE: '0', ADMIN_NATIVE_FIXTURE: '1', ADMIN_NATIVE_COMPUTER_RECOVERY: 'execution',
+  })
+  const { token } = (await (await signInWithCode(origin)).json()).data
+  const get = path => fetch(origin + '/api/v1/executors' + path, { headers: { authorization: 'Bearer ' + token } })
+  const [row] = (await (await get('?index=1')).json()).data
+  assert.equal(row.platformFacts.platform.os, 'windows')
+  const query = '?executorId=' + row.id
+  assert.deepEqual((await (await get('/t3/execution/issuer-offers' + query)).json()).data, [])
+  const path = '/t3/execution/issuer-enrollments'
+  const reviews = (await (await get(path + query)).json()).data
+  assert.deepEqual(reviews.map(item => item.status), ['active', 'expired', 'revoked'])
+  assert.ok(reviews.every(item => item.descriptor.executorId === row.id && !item.challenge))
+  assert.equal((await get(path + '?executorId=other')).status, 404)
+})
+
 for (const mode of ['unchecked', 'sessions']) {
   test('the installed computer fixture distinguishes unreported and external sessions: ' + mode, async t => {
     const origin = await startFixture(t, {
