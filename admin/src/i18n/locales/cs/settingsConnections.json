@@ -231,6 +231,7 @@
     "emptyBody": "Zatím se nic nesynchronizuje. Připojení účtu zde samo o sobě nezmění žádnou nástěnku – člen projektu jej následně na tento projekt nasměruje.",
     "removeBody": "Projekt, který stále synchronizuje data přes tento účet, odebrání odmítne a oznámí svůj název. Synchronizace se tak nezastaví bez upozornění.",
     "removeTitle": "Odebrat svůj účet {{provider}}?",
+    "loadError": "Seznam projektových nástrojů se nepodařilo načíst.",
     "connectError": "Připojení se nepodařilo spustit.",
     "removeError": "Připojení se nepodařilo odstranit",
     "keyOnly": "Pro {{providers}} zadejte klíč nebo token při připojování zdroje na tabuli. Účet se pak zobrazí zde."
@@ -238,7 +239,7 @@
   "subscription": {
     "title": "Osobní předplatná modelů",
     "description": "Připojte svůj AI tarif a přiřaďte jej agentovi. Vaše připojení zůstává soukromé; ostatní mohou používat přiřazeného agenta nebo nahradit jeho model, ale nemohou spravovat ani znovu použít vaše připojení.",
-    "loadError": "Osobní předplatná se nepodařilo načíst.",
+    "loadError": "Seznam podporovaných tarifů AI se nepodařilo načíst.",
     "loading": "Načítání předplatných…",
     "notAvailable": "V tomto nasazení není k dispozici",
     "vaultNotice": "Osobní předplatná vyžadují trezor na přihlašovací údaje, který v tomto nasazení není nastaven. Požádejte správce o jeho nastavení.",

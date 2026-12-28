@@ -415,7 +415,7 @@
       "title": "Vos comptes connectés",
       "text": [
         "<strong>Comptes connectés</strong> liste les identifiants que vous détenez auprès d’autres services, avec un onglet par usage. Google a sa propre page, <strong>Google</strong> ; voir <googleGuide>Connecter Google Workspace</googleGuide>.",
-        "Si un service demande une clé ou un jeton, saisissez-le lors de la connexion de la source dans les paramètres du tableau. Le compte apparaîtra ici."
+        "Si un service demande une clé ou un jeton, saisissez-le lors de la connexion de la source dans les paramètres du tableau. Le compte apparaîtra ici. Si une liste ne se charge pas, choisissez Réessayer à côté de l’erreur. Vous pouvez toujours ouvrir les comptes déjà chargés."
       ],
       "terms": [
         {

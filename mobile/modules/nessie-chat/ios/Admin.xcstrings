@@ -352769,6 +352769,58 @@
         }
       }
     },
+    "settingsConnections.projectTools.loadError": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not load the list of project tools."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seznam projektových nástrojů se nepodařilo načíst."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Liste der Projekttools konnte nicht geladen werden."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not load the list of project tools."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not load the list of project tools."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo cargar la lista de herramientas de proyecto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de charger la liste des outils de projet."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile caricare l’elenco degli strumenti di progetto."
+          }
+        }
+      }
+    },
     "settingsConnections.projectTools.reconnect": {
       "localizations": {
         "en": {
@@ -355062,49 +355114,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not load your subscriptions."
+            "value": "Could not load the list of supported AI plans."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Osobní předplatná se nepodařilo načíst."
+            "value": "Seznam podporovaných tarifů AI se nepodařilo načíst."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ihre Abos konnten nicht geladen werden."
+            "value": "Die Liste der unterstützten KI-Abos konnte nicht geladen werden."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not load your subscriptions."
+            "value": "Could not load the list of supported AI plans."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not load your subscriptions."
+            "value": "Could not load the list of supported AI plans."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se pudieron cargar las suscripciones."
+            "value": "No se pudo cargar la lista de planes de IA compatibles."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de charger vos abonnements."
+            "value": "Impossible de charger la liste des abonnements IA pris en charge."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossibile caricare gli abbonamenti."
+            "value": "Impossibile caricare l’elenco dei piani di IA supportati."
           }
         }
       }

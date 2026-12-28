@@ -415,7 +415,7 @@
       "title": "Vaši povezani računi",
       "text": [
         "<strong>Povezani računi</strong> navodi prijave koje imate kod drugih usluga, s jednom karticom za svrhu. Google ima vlastitu stranicu, <strong>Google</strong>; pogledajte <googleGuide>Povežite Google Workspace</googleGuide>.",
-        "Ako usluga zahtijeva ključ ili token, unesite ga pri povezivanju izvora u postavkama ploče. Račun će se zatim prikazati ovdje."
+        "Ako usluga zahtijeva ključ ili token, unesite ga pri povezivanju izvora u postavkama ploče. Račun će se zatim prikazati ovdje. Ako se popis ne učita, odaberite mogućnost ponovnog pokušaja uz poruku o pogrešci. I dalje možete otvoriti već učitane račune."
       ],
       "terms": [
         {

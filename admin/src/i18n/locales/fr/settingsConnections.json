@@ -231,6 +231,7 @@
     "emptyBody": "Rien n'est encore synchronisé. Connecter un compte ici ne modifie aucun tableau en soi : un membre d'un projet le dirige ensuite vers ce projet.",
     "removeBody": "Tout projet qui synchronise encore des données avec ce compte empêchera sa suppression et indiquera son nom. La synchronisation ne sera donc pas interrompue à votre insu.",
     "removeTitle": "Supprimer votre compte {{provider}} ?",
+    "loadError": "Impossible de charger la liste des outils de projet.",
     "connectError": "Impossible de démarrer la connexion.",
     "removeError": "Impossible de supprimer la connexion",
     "keyOnly": "Pour {{providers}}, saisissez votre clé ou votre jeton en connectant la source dans le tableau. Le compte apparaîtra ici."
@@ -238,7 +239,7 @@
   "subscription": {
     "title": "Abonnements personnels aux modèles",
     "description": "Connectez votre abonnement IA et attribuez-le à un agent. Votre connexion reste privée ; les autres peuvent utiliser cet agent ou remplacer son modèle, mais ne peuvent ni gérer ni réutiliser votre connexion.",
-    "loadError": "Impossible de charger vos abonnements.",
+    "loadError": "Impossible de charger la liste des abonnements IA pris en charge.",
     "loading": "Chargement des abonnements…",
     "notAvailable": "Indisponible dans ce déploiement",
     "vaultNotice": "Les abonnements personnels nécessitent un coffre-fort pour les identifiants, qui n’est pas configuré dans ce déploiement. Demandez à un administrateur de le configurer.",

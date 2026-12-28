@@ -231,6 +231,7 @@
     "emptyBody": "Nada se está sincronizando todavía. Conectar una cuenta aquí no cambia ningún tablero por sí solo: un miembro de un proyecto lo dirige a ese proyecto posteriormente.",
     "removeBody": "Un proyecto que aún sincronice datos con esta cuenta impedirá que la elimines e indicará su nombre. Así no se detendrá ninguna sincronización sin avisarte.",
     "removeTitle": "¿Eliminar tu cuenta de {{provider}}?",
+    "loadError": "No se pudo cargar la lista de herramientas de proyecto.",
     "connectError": "No se pudo iniciar la conexión.",
     "removeError": "No se pudo eliminar la conexión",
     "keyOnly": "Para {{providers}}, introduce tu clave o token al conectar la fuente en el tablero. La cuenta aparecerá aquí."
@@ -238,7 +239,7 @@
   "subscription": {
     "title": "Suscripciones personales de modelos",
     "description": "Conecta tu plan de IA y asígnalo a un agente. Tu conexión sigue siendo privada; los demás pueden usar el agente asignado o sustituir su modelo, pero no pueden gestionar ni reutilizar tu conexión.",
-    "loadError": "No se pudieron cargar las suscripciones.",
+    "loadError": "No se pudo cargar la lista de planes de IA compatibles.",
     "loading": "Cargando suscripciones…",
     "notAvailable": "No disponible en esta implementación",
     "vaultNotice": "Las suscripciones personales necesitan una bóveda de credenciales que no está configurada en esta implementación. Pide a un administrador que la configure.",

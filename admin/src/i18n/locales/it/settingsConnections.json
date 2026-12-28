@@ -231,6 +231,7 @@
     "emptyBody": "Non è ancora stato sincronizzato nulla. Collegare un account qui non modifica alcuna bacheca in sé: un membro di un progetto la indirizza successivamente a quel progetto.",
     "removeBody": "Un progetto che sincronizza ancora dati con questo account impedirà la rimozione e ne mostrerà il nome. La sincronizzazione non verrà interrotta senza avviso.",
     "removeTitle": "Rimuovere il tuo account {{provider}}?",
+    "loadError": "Impossibile caricare l’elenco degli strumenti di progetto.",
     "connectError": "Impossibile avviare la connessione.",
     "removeError": "Impossibile rimuovere la connessione",
     "keyOnly": "Per {{providers}}, inserisci la chiave o il token quando colleghi la fonte nella bacheca. L’account apparirà qui."
@@ -238,7 +239,7 @@
   "subscription": {
     "title": "Abbonamenti personali ai modelli",
     "description": "Collega il tuo piano IA e assegnalo a un agente. La tua connessione resta privata; gli altri possono usare l’agente assegnato o sostituirne il modello, ma non possono gestire o riutilizzare la tua connessione.",
-    "loadError": "Impossibile caricare gli abbonamenti.",
+    "loadError": "Impossibile caricare l’elenco dei piani di IA supportati.",
     "loading": "Caricamento degli abbonamenti…",
     "notAvailable": "Non disponibile in questa distribuzione",
     "vaultNotice": "Gli abbonamenti personali richiedono un archivio credenziali non configurato in questa distribuzione. Chiedi a un amministratore di configurarlo.",

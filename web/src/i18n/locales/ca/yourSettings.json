@@ -415,7 +415,7 @@
       "title": "Els teus comptes connectats",
       "text": [
         "<strong>Comptes connectats</strong> enumera els inicis de sessió que tens a altres serveis, amb una pestanya per a cada finalitat. Google té la seva pròpia pàgina, <strong>Google</strong>; mira <googleGuide>Connecta Google Workspace</googleGuide>.",
-        "Si un servei us demana una clau o un testimoni, introduïu-lo en connectar la font a la configuració del tauler. El compte apareixerà aquí."
+        "Si un servei us demana una clau o un testimoni, introduïu-lo en connectar la font a la configuració del tauler. El compte apareixerà aquí. Si una llista no es carrega, prem el botó per tornar-ho a provar al costat de l’error. Pots obrir els comptes que ja s’han carregat."
       ],
       "terms": [
         {

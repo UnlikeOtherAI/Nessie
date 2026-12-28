@@ -415,7 +415,7 @@
       "title": "Conturile dvs. conectate",
       "text": [
         "<strong>Conturi conectate</strong> listează conectările pe care le aveți la alte servicii, cu câte o filă pentru fiecare scop. Google are propria pagină, <strong>Google</strong>; vedeți <googleGuide>Conectați Google Workspace</googleGuide>.",
-        "Dacă un serviciu solicită o cheie sau un token, introduceți-l când conectați sursa în setările panoului. Contul va apărea aici."
+        "Dacă un serviciu solicită o cheie sau un token, introduceți-l când conectați sursa în setările panoului. Contul va apărea aici. Dacă o listă nu se încarcă, alege Reîncearcă lângă mesajul de eroare. Poți deschide în continuare conturile deja încărcate."
       ],
       "terms": [
         {

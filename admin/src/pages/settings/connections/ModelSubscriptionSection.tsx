@@ -1,8 +1,7 @@
-import type { AccountRecord } from '@nessie/schemas'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { AccountsList } from '../../../components/features/accounts/AccountsList'
+import { PersonalAccountsList, type PersonalAccounts } from './PersonalAccountsList'
 import { Button } from '../../../components/primitives/Button'
 import { EmptyState } from '../../../components/shared/EmptyState'
 import { FormDialog } from '../../../components/shared/FormDialog'
@@ -110,17 +109,11 @@ export const ModelSubscriptionLinkDialog = ({
   ? <DeviceLinkDialog onClose={onClose} provider={provider} {...(subscriptionId ? { subscriptionId } : {})} />
   : <ModelSubscriptionKeyDialog onClose={onClose} provider={provider} {...(subscriptionId ? { subscriptionId } : {})} />
 
-export const ModelSubscriptionSection = ({
-  accounts,
-  loading,
-}: {
-  accounts: AccountRecord[]
-  loading: boolean
-}) => {
+export const ModelSubscriptionSection = ({ accounts, query }: PersonalAccounts) => {
   const { t } = useTranslation('settingsConnections')
   const providers = useModelSubscriptionProviders()
   const [linking, setLinking] = useState<ModelSubscriptionProviderOption | null>(null)
-  const available = providers.data?.available ?? false
+  const available = !providers.isError && providers.data?.available
   const linkButtons = (primary: boolean) => (
     // Wraps: the row grows with every adapter that registers, and five
     // already overflow a phone on one line.
@@ -144,33 +137,21 @@ export const ModelSubscriptionSection = ({
         loadingLabel={t('subscription.loading')}
         query={providers}
       >
-        {() => !available ? (
-          // Said plainly rather than discovered through a failed link: with no
-          // vault there is nowhere safe to keep the credential. A plan linked
-          // before stays listed, in its own status words, so nobody loses
-          // sight of an account they hold.
-          <div className="grid gap-4">
-            <EmptyState title={t('subscription.notAvailable')}>{t('subscription.vaultNotice')}</EmptyState>
-            {accounts.length > 0 ? (
-              <AccountsList accounts={accounts} empty={null} label={t('subscription.title')} loading={loading} />
-            ) : null}
-          </div>
-        ) : (
-          <div className="grid gap-4">
-            <AccountsList
-              accounts={accounts}
-              empty={(
-                <EmptyState action={linkButtons(true)} title={t('subscription.noneTitle')}>
-                  {t('subscription.noneBody')}
-                </EmptyState>
-              )}
-              label={t('subscription.title')}
-              loading={loading}
-            />
-            {accounts.length > 0 ? linkButtons(false) : null}
-          </div>
+        {() => available ? null : (
+          <EmptyState title={t('subscription.notAvailable')}>{t('subscription.vaultNotice')}</EmptyState>
         )}
       </QueryState>
+      <PersonalAccountsList
+        accounts={accounts}
+        query={query}
+        label={t('subscription.title')}
+        empty={available ? (
+          <EmptyState action={linkButtons(true)} title={t('subscription.noneTitle')}>
+            {t('subscription.noneBody')}
+          </EmptyState>
+        ) : null}
+      />
+      {available && (accounts.length > 0 || query.isError) ? linkButtons(false) : null}
       {linking ? <ModelSubscriptionLinkDialog onClose={() => setLinking(null)} provider={linking} /> : null}
     </section>
   )
