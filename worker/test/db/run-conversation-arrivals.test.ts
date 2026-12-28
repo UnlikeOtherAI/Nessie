@@ -339,7 +339,9 @@ for (const sameThread of [false, true]) {
     assert.equal(await h.prisma.runBasisScope.count({ where: {
       runId: started.runId, scopeType: DEV_SECTION_SCOPE, scopeId: teamId,
     } }), Number(sameThread))
-    const edit = await h.prisma.toolCall.findFirstOrThrow({ where: { runId: started.runId, toolName: 'ticket_update' } })
+    const edit = await h.prisma.toolCall.findFirstOrThrow({
+      where: { runId: started.runId, toolName: 'ticket_update' },
+    })
     assert.equal(edit.success, !sameThread)
     const updated = await h.prisma.task.findUniqueOrThrow({ where: { id: ticket.id } })
     assert.equal(updated.detail, sameThread ? 'Original brief' : detail)

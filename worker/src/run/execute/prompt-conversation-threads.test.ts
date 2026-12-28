@@ -43,7 +43,7 @@ const projectDevHistory = () => {
     viewer: { kind: 'user' as const, userId: 'person', scopes: basisScopes },
   }
   const blocked = () => blocksExactSpaceEgress({ context: reader, toolName: 'ticket_update', isExternal: false })
-  return { answer, blocked, dev, prisma, reader }
+  return { answer: { ...answer, threadId: reader.threadId }, blocked, dev, prisma, reader }
 }
 
 test('a separate project discussion can update tickets without inheriting a past build answer', async () => {
