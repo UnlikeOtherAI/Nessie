@@ -69,6 +69,10 @@ failed reads, preserve the project's filter and reveal the recovered rows
 without a create, restore or delete request. To repeat by hand use
 `?recover=both`, `?recover=list&project=events`, `?recover=bin` and
 `?recover=bin&page=deleted&admin=1` on the Tables fixture.
+After the bin retry, restore **Old leads** once and return to Tables. Check
+that it appears once, the empty bin link is gone and opening the restored
+table reads its 640 rows under the original ID. Expect one restore and one
+records query for `old_leads` in this synthetic journey.
 
 At `?list=failed&project=public&create=refused`, Try again opens New table
 with Public sector selected. Refusing the submission keeps the name. Cancel

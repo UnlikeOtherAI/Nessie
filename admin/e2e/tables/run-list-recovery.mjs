@@ -33,12 +33,37 @@ export async function checkListRecovery(page, fixture) {
       else await text('Suppliers').waitFor()
     }
     assert.deepEqual(await page.evaluate(() => window.tablesFixture.readActivity()), { list, bin, mutations: [] }, query)
+    if (inBin) await checkRestoredTable(page)
   }
   await checkSetupRecovery(page, fixture)
   await checkRowRecovery(page, fixture)
   await checkHistoryRecovery(page, fixture)
   await checkImportRecovery(page, fixture)
   await checkPreviewRecovery(page, fixture)
+}
+
+/** Continue after the refused bin read. The restored table must outlive the bin screen. */
+async function checkRestoredTable(page) {
+  const id = '7b000000-0000-4000-8000-000000000005'
+  const restored = `POST /api/v1/tables/${id}/restore`
+  const activity = () => page.evaluate(() => window.tablesFixture.readActivity())
+  await page.getByRole('button', { name: 'Restore', exact: true }).click()
+  await page.getByText('No table has been deleted in the last 30 days.', { exact: true }).waitFor()
+  assert.deepEqual(await activity(), { list: 0, bin: 3, mutations: [restored] })
+  await page.getByRole('button', { name: 'Back to Tables', exact: true }).click()
+  const lead = page.getByText('Old leads', { exact: true })
+  await lead.waitFor()
+  assert.equal(await lead.count(), 1)
+  assert.equal(await page.getByRole('link', { name: 'Recently deleted', exact: true }).count(), 0)
+  assert.deepEqual((await activity()).mutations, [restored])
+  await lead.click()
+  await page.getByTestId('table-bar').getByText('640 rows', { exact: true }).waitFor()
+  await page.getByText('The Copper Kettle', { exact: true }).first().waitFor()
+  assert.equal(await page.locator('main').getAttribute('data-fixture-path'), `/knowledge-base/tables/${id}`)
+  assert.deepEqual((await activity()).mutations, [restored, `POST /api/v1/tables/${id}/query`])
+  assert.deepEqual(await page.evaluate(() => window.tablesFixture.rowActivity().rowQueries), [
+    { version: '0', mode: 'records', from: 'old_leads', take: 200 },
+  ])
 }
 
 async function checkPreviewRecovery(page, fixture) {
