@@ -19,8 +19,9 @@ internal class TableTransfersState(session: PageSession) {
         showImport = true
     }
 
-    fun openExport(model: TablePageModel, target: TableExportTarget? = null) {
-        export.prepare(model.parts.offersViewExport, target)
+    fun openExport(model: TablePageModel, search: String, target: TableExportTarget? = null) {
+        val detail = model.detail ?: return
+        export.prepare(TableExportView(detail.table.key, model.parts, search, model.liveKeys), target)
         showExport = true
     }
 }
@@ -34,7 +35,7 @@ internal fun transferMenu(
     val detail = model.detail ?: return emptyList()
     if (detail.table.deletedAt != null) return emptyList()
     val export = NessieMenuItem(session.tables("page.export"), icon = NessieIconName.Download) {
-        transfers.openExport(model)
+        transfers.openExport(model, search)
     }
     val history = NessieMenuItem(session.tables("page.history"), icon = NessieIconName.History) {
         transfers.showHistory = true
@@ -96,17 +97,18 @@ internal fun TableTransferSheets(
             isLoading = export.busy,
         ) {
             scope.launch {
-                val file = export.run(detail, model.query(), context.cacheDir) ?: return@launch
+                val file = export.run(detail, context.cacheDir) ?: return@launch
                 transfers.showExport = false
                 if (session.active()) context.shareTableFile(file, tableExportMime(export.format))
             }
         },
     ) {
+        val view = export.view ?: return@NessieSheet
         TableExportForm(
             session, export, detail,
-            offersViewExport = model.parts.offersViewExport,
-            total = model.total,
-            summarised = model.parts.summary != null,
+            offersViewExport = view.parts.offersViewExport,
+            total = model.exportTotal(view),
+            summarised = view.parts.summary != null,
         )
     }
 }

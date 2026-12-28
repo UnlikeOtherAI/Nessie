@@ -135,7 +135,7 @@
     "export": {
       "title": "Exporter",
       "steps": [
-        "Ouvrez le menu <strong>Plus</strong> du tableau et choisissez <strong>Exporter</strong>, ou appuyez sur <strong>Exporter ces lignes</strong> après une question.",
+        "Ouvrez le menu <strong>Plus</strong> du tableau et choisissez <strong>Exporter</strong>, ou appuyez sur <strong>Exporter ces lignes</strong> après une question. Pour exporter les lignes affichées, Nessie utilise la recherche et les filtres actifs à l’ouverture de la fenêtre d’exportation.",
         "Choisissez les lignes affichées ou le tableau entier, et Excel ou CSV. Choisissez les lignes affichées pour conserver l’ordre de tri et exclure les colonnes masquées.",
         "Appuyez sur <strong>Exporter</strong>. Le fichier se télécharge ; un gros fichier affiche d’abord <strong>Préparation de votre fichier…</strong>."
       ]

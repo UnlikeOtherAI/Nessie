@@ -135,7 +135,7 @@
     "export": {
       "title": "Ekspor",
       "steps": [
-        "Buka menu <strong>Lainnya</strong> tabel dan pilih <strong>Ekspor</strong>, atau tekan <strong>Ekspor baris ini</strong> setelah sebuah pertanyaan.",
+        "Buka menu <strong>Lainnya</strong> tabel dan pilih <strong>Ekspor</strong>, atau tekan <strong>Ekspor baris ini</strong> setelah sebuah pertanyaan. Untuk mengekspor baris yang ditampilkan, Nessie menggunakan pencarian dan filter yang aktif saat Anda membuka jendela ekspor.",
         "Pilih baris yang ditampilkan atau seluruh tabel, lalu Excel atau CSV. Pilih baris yang ditampilkan untuk mempertahankan urutan dan mengecualikan kolom tersembunyi.",
         "Tekan <strong>Ekspor</strong>. Berkas diunduh; berkas besar menampilkan <strong>Menyiapkan berkas Anda…</strong> terlebih dahulu."
       ]

@@ -216,6 +216,10 @@ final class TablePageModel: ObservableObject {
     parts.order = tableKeptOrder(parts.order, available: liveKeys)
   }
 
+  func exportTotal(_ view: TableExportView) -> Int? {
+    shownParts == view.parts && !rowsLoading && rowsFailure == nil ? total : nil
+  }
+
   func canSelectRows(search: String) -> Bool {
     parts.summary == nil && search == parts.search && shownParts == parts
       && !rowsLoading && rowsFailure == nil && !rows.isEmpty

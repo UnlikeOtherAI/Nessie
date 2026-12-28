@@ -189,6 +189,48 @@ const importChoices = async (page) => {
   await look(page, '3,000 rows were imported before it stopped; they stay in the table.')
 }
 
+/** Hold the debounce so the bar and the last read deliberately disagree. */
+const exportPendingSearch = async page => {
+  await page.goto(`${fixture}?page=table&view=${VIEW}`)
+  await look(page, '3,255 of 4,340 rows')
+  await page.clock.install()
+  await page.clock.pauseAt(new Date(Date.now() + 5000))
+  const dialog = page.getByTestId('table-export')
+  const filtered = { version: '0', mode: 'records', from: 'venues', take: 200, search: 'Gull',
+    where: { kind: 'predicate', field: 'researched', op: 'eq', value: false } }
+  const send = async () => {
+    const download = page.waitForEvent('download')
+    await dialog.getByRole('button', { name: 'Export', exact: true }).dispatchEvent('click')
+    await download
+  }
+  try {
+    await page.getByPlaceholder('Search this table').fill('Gull')
+    await page.getByRole('button', { name: 'Export these rows', exact: true }).dispatchEvent('click')
+    await dialog.getByText('The rows showing', { exact: true }).waitFor()
+    assert.equal(await dialog.getByText('The rows showing (3,255)').count(), 0)
+    await send()
+    const { rowQueries } = await page.evaluate(() => window.tablesFixture.rowActivity())
+    assert.ok(rowQueries.length > 0 && rowQueries.every(query => !query.search))
+    assert.deepEqual((await transfer(page)).exports, [{ format: 'xlsx', query: filtered }])
+  } finally {
+    await page.clock.resume()
+  }
+  await dialog.waitFor({ state: 'detached' })
+  await look(page, '543 of 4,340 rows')
+  await page.getByRole('button', { name: 'Export these rows', exact: true }).click()
+  await dialog.getByText('The rows showing (543)', { exact: true }).waitFor()
+  await page.evaluate(async id => {
+    window.tablesFixture.remoteRemoveView(id)
+    await window.tablesFixture.refreshVenues()
+  }, VIEW)
+  await page.getByRole('tab', { name: 'To research', exact: true, includeHidden: true }).waitFor({ state: 'detached' })
+  await dialog.getByText('The rows showing', { exact: true }).waitFor()
+  await send()
+  assert.deepEqual((await transfer(page)).exports, [
+    { format: 'xlsx', query: filtered }, { format: 'xlsx', query: filtered },
+  ])
+}
+
 /** A sort changes the output even when all 4,340 rows match. Hiding a column does too. */
 const exportViewJourney = async (page, width) => {
   const rows = page.getByRole('button', { name: 'Export these rows', exact: true })
@@ -326,6 +368,7 @@ export const transferJourneys = async (browser, { attempt, fixturePage, output }
     await attempt(`journey-export-view-${width}`, page, () => exportViewJourney(page, width))
     await attempt(`journey-history-${width}`, page, () => historyJourney(page, output, width))
     await attempt(`journey-off-${width}`, page, () => offJourney(page))
+    await attempt(`journey-export-search-${width}`, page, () => exportPendingSearch(page))
     await attempt(`page-errors-transfer-${width}`, null, async () => {
       assert.deepEqual(errors, [], `page errors in the transfer journeys at ${width}px`)
     })

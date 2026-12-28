@@ -20,6 +20,15 @@ func checkGrid(_ columns: [TableColumn], english: Locale, czech: Locale) {
   checkOverlay()
   checkShape(columns)
   checkRowDeletion()
+  checkExportView()
+}
+
+private func checkExportView() {
+  let parts = TableQueryParts(search: "Earlier")
+  let view = TableExportView(tableKey: "venues", parts: parts, search: " Gull ", liveKeys: ["name", "email"])
+  check(view.parts.offersViewExport && view.query.search == "Gull", "export captures the text before debounce")
+  let cleared = TableExportView(tableKey: "venues", parts: view.parts, search: "", liveKeys: ["name", "email"])
+  check(!cleared.parts.offersViewExport && cleared.query.search == nil, "clearing the field retires the old search")
 }
 
 private func checkRowDeletion() {

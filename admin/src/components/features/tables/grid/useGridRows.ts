@@ -21,11 +21,13 @@ export const useGridRows = (detail: TableDetailResponse, state: TableQueryState)
     if (pending !== added) setAdded((current) => current === added ? pending : current)
   }, [added, pending])
   const total = pages.data?.pages[0]?.total ?? null
+  const confirmed = pages.isPlaceholderData || pages.isError ? null : total
+  const records = query !== null
   const { setResult } = state
 
   useEffect(() => {
-    if (total !== null) setResult({ mode: 'records', total })
-  }, [setResult, total])
+    if (records) setResult(confirmed === null ? null : { mode: 'records', total: confirmed })
+  }, [confirmed, records, setResult])
 
   // A query change starts the list again; rows added under the old one are in the new read or not shown by it.
   const queryKey = JSON.stringify([detail.table.id, query])

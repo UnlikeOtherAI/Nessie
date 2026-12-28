@@ -135,7 +135,7 @@
     "export": {
       "title": "Vienti",
       "steps": [
-        "Avaa tietotaulun <strong>Lisää</strong>-valikko ja valitse <strong>Vie</strong>, tai paina kysymyksen jälkeen <strong>Vie nämä rivit</strong>.",
+        "Avaa tietotaulun <strong>Lisää</strong>-valikko ja valitse <strong>Vie</strong>, tai paina kysymyksen jälkeen <strong>Vie nämä rivit</strong>. Kun viet näkyvät rivit, Nessie käyttää vienti-ikkunan avaamishetkellä voimassa olleita hakuehtoja ja suodattimia.",
         "Valitse näkyvät rivit tai koko tietotaulu, ja Excel tai CSV. Valitse näkyvät rivit, jos haluat säilyttää lajittelujärjestyksen ja jättää piilotetut sarakkeet pois.",
         "Paina <strong>Vie</strong>. Tiedosto latautuu; suuri tiedosto näyttää ensin <strong>Valmistellaan tiedostoasi…</strong>."
       ]

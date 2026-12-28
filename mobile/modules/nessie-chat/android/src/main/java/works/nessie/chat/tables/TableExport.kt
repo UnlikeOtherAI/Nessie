@@ -40,17 +40,20 @@ internal class TableExportModel(private val session: PageSession) {
     /** The rows a selection or an answer named; null from the menu. */
     var target by mutableStateOf<TableExportTarget?>(null)
         private set
+    var view by mutableStateOf<TableExportView?>(null)
+        private set
     var format by mutableStateOf("xlsx")
     var busy by mutableStateOf(false)
         private set
     var problem by mutableStateOf<String?>(null)
         private set
 
-    fun prepare(offersViewExport: Boolean, target: TableExportTarget? = null) {
+    fun prepare(view: TableExportView, target: TableExportTarget?) {
+        this.view = view
         this.target = target
         what = when {
             target != null -> TableExportWhat.CHOSEN
-            offersViewExport -> TableExportWhat.SHOWING
+            view.parts.offersViewExport -> TableExportWhat.SHOWING
             else -> TableExportWhat.WHOLE
         }
         format = "xlsx"
@@ -58,15 +61,16 @@ internal class TableExportModel(private val session: PageSession) {
     }
 
     /** Fetches the file; null when it could not be, with the reason in `problem`. */
-    suspend fun run(detail: TableDetail, showing: TableQueryDocument?, cache: File): File? {
+    suspend fun run(detail: TableDetail, cache: File): File? {
         if (busy) return null
-        busy = true
-        problem = null
+        val showing = view?.query ?: return null
         val query = when (what) {
             TableExportWhat.WHOLE -> null
             TableExportWhat.SHOWING -> showing
-            TableExportWhat.CHOSEN -> target?.document(detail.table.key, showing)
+            TableExportWhat.CHOSEN -> target?.document(detail.table.key, showing) ?: return null
         }
+        busy = true
+        problem = null
         return try {
             session.exportTable(
                 detail.table.id, format, query, cache,

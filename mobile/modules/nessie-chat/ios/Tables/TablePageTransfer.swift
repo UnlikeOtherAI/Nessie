@@ -9,8 +9,15 @@ extension TablePage {
   }
 
   func openExport(_ target: TableExportTarget? = nil) {
-    export.prepare(offersViewExport: model.parts.offersViewExport, target: target)
-    showExport = true
+    showExport = prepareExport(target)
+  }
+
+  func prepareExport(_ target: TableExportTarget?) -> Bool {
+    guard let detail = model.detail else { return false }
+    let view = TableExportView(
+      tableKey: detail.table.key, parts: model.parts, search: search, liveKeys: detail.liveColumns.map(\.key))
+    export.prepare(view, target: target)
+    return true
   }
 
   var exportConfirm: NessieSheetAction {
@@ -21,10 +28,10 @@ extension TablePage {
   }
 
   @ViewBuilder var exportForm: some View {
-    if let detail = model.detail {
+    if let detail = model.detail, let view = export.view {
       TableExportForm(
-        export: export, detail: detail, offersViewExport: model.parts.offersViewExport, total: model.total,
-        summarised: model.parts.summary != nil)
+        export: export, detail: detail, offersViewExport: view.parts.offersViewExport,
+        total: model.exportTotal(view), summarised: view.parts.summary != nil)
     }
   }
 
@@ -48,7 +55,7 @@ extension TablePage {
   /// The share sheet cannot open while the export sheet is still up, so that one closes first.
   @MainActor private func runExport() async {
     guard let detail = model.detail else { return }
-    guard await export.run(client, detail: detail, showing: model.document) else { return }
+    guard await export.run(client, detail: detail) else { return }
     showExport = false
     if askingExport { sheet = nil }
     askingExport = false

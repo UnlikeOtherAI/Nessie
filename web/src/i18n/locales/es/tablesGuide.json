@@ -135,7 +135,7 @@
     "export": {
       "title": "Exportar",
       "steps": [
-        "Abre el menú <strong>Más</strong> de la tabla y elige <strong>Exportar</strong>, o pulsa <strong>Exportar estas filas</strong> después de una pregunta.",
+        "Abre el menú <strong>Más</strong> de la tabla y elige <strong>Exportar</strong>, o pulsa <strong>Exportar estas filas</strong> después de una pregunta. Para exportar las filas visibles, Nessie usa la búsqueda y los filtros activos al abrir la ventana de exportación.",
         "Elige las filas que se muestran o la tabla entera, y Excel o CSV. Elige las filas que se muestran para conservar el orden y omitir las columnas ocultas.",
         "Pulsa <strong>Exportar</strong>. El archivo se descarga; si es grande, primero aparece <strong>Preparando tu archivo…</strong>."
       ]

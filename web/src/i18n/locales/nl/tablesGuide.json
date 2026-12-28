@@ -135,7 +135,7 @@
     "export": {
       "title": "Exporteren",
       "steps": [
-        "Open het menu <strong>Meer</strong> van de tabel en kies <strong>Exporteren</strong>, of druk na een vraag op <strong>Deze rijen exporteren</strong>.",
+        "Open het menu <strong>Meer</strong> van de tabel en kies <strong>Exporteren</strong>, of druk na een vraag op <strong>Deze rijen exporteren</strong>. Voor de weergegeven rijen gebruikt Nessie de zoekopdracht en filters die actief waren toen je het exportvenster opende.",
         "Kies de rijen die worden getoond of de hele tabel, en Excel of CSV. Kies de weergegeven rijen om de sorteervolgorde te behouden en verborgen kolommen weg te laten.",
         "Druk op <strong>Downloaden</strong>. Het bestand wordt gedownload; een groot bestand toont eerst <strong>Je bestand wordt voorbereid…</strong>."
       ]

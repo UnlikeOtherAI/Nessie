@@ -44,7 +44,8 @@ export const useTableCount = (detail: TableDetailResponse, state: TableQueryStat
     const groups = state.result?.mode === 'aggregate' ? state.result.total : null
     return groups === null ? '' : t('bar.groups', { count: groups, formatted: formatCount(groups) })
   }
-  if (state.narrowed && state.result?.mode === 'records') {
+  if (state.narrowed) {
+    if (state.result?.mode !== 'records') return ''
     return t('bar.rowsOf', { count: total, formatted: formatCount(total), shown: formatCount(state.result.total) })
   }
   return t('bar.rows', { count: total, formatted: formatCount(total) })

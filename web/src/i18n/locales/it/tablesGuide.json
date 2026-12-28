@@ -135,7 +135,7 @@
     "export": {
       "title": "Esporta",
       "steps": [
-        "Apri il menu <strong>Altro</strong> della tabella e scegli <strong>Esporta</strong>, oppure premi <strong>Esporta queste righe</strong> dopo una domanda.",
+        "Apri il menu <strong>Altro</strong> della tabella e scegli <strong>Esporta</strong>, oppure premi <strong>Esporta queste righe</strong> dopo una domanda. Per esportare le righe visualizzate, Nessie usa la ricerca e i filtri attivi all’apertura della finestra di esportazione.",
         "Scegli le righe visualizzate o l’intera tabella, e Excel o CSV. Scegli le righe visualizzate per mantenere l’ordinamento ed escludere le colonne nascoste.",
         "Premi <strong>Esporta</strong>. Il file viene scaricato; se è grande, prima compare <strong>Preparazione del file…</strong>."
       ]

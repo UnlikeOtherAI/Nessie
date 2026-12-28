@@ -26,6 +26,17 @@ class TableGridLogicTest {
     )
 
     @Test
+    fun exportCapturesTheSearchBeforeTheNextRead() {
+        val parts = TableQueryParts(search = "Earlier")
+        val view = TableExportView("venues", parts, " Gull ", listOf("name", "email"))
+        assertTrue(view.parts.offersViewExport)
+        assertEquals("Gull", view.query.search)
+        val cleared = TableExportView("venues", view.parts, "", listOf("name", "email"))
+        assertFalse(cleared.parts.offersViewExport)
+        assertNull(cleared.query.search)
+    }
+
+    @Test
     fun deletionNeedsTheSameViewSearchAndSelection() {
         val first = TableQueryParts(search = "Gull")
         val second = TableQueryParts(search = "Bay")

@@ -1,3 +1,16 @@
+/// Export keeps the search as typed and the columns and order at the time the sheet opened.
+struct TableExportView {
+  let parts: TableQueryParts
+  let query: TableQueryDocument
+
+  init(tableKey: String, parts: TableQueryParts, search: String, liveKeys: [String]) {
+    var requested = parts
+    requested.search = search
+    self.parts = requested
+    query = tableQueryDocument(tableKey: tableKey, parts: requested, liveKeys: liveKeys)
+  }
+}
+
 /// The rows picked on the page: some by id, or every row the bar's filter and search match.
 enum TableRowSelection: Equatable {
   case ids(Set<String>)

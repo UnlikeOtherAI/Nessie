@@ -132,7 +132,7 @@ private fun TablePageScreen(
                 TableExportTarget.Matching(model.parts.filter, model.parts.trimmedSearch, selected)
             null -> return
         }
-        transfers.openExport(model, target)
+        transfers.openExport(model, search, target)
     }
 
     /** A new empty row, which opens to be filled in: its first cell in the grid, its own page elsewhere. */
@@ -219,7 +219,8 @@ private fun TablePageScreen(
                     if (model.parts.offersViewExport) {
                         NessiePageMargin {
                             NessieButton(
-                                session.tables("transfer.export.theseRows"), onClick = { transfers.openExport(model) },
+                                session.tables("transfer.export.theseRows"),
+                                onClick = { transfers.openExport(model, search) },
                                 icon = NessieIconName.Download, size = NessieButtonSize.Compact,
                             )
                         }
@@ -283,7 +284,7 @@ private fun TablePageScreen(
 
     TableGridMenus(session, model, state, sheets, failed)
     TableRenameSheet(session, model, rename)
-    if (detail != null) TableSheets(session, model, sheets) { transfers.openExport(model, it) }
+    if (detail != null) TableSheets(session, model, sheets) { transfers.openExport(model, search, it) }
     TableSchemaSheets(session, model, sheets, projectId)
     if (detail != null) TableTransferSheets(session, model, transfers, projectId)
 
