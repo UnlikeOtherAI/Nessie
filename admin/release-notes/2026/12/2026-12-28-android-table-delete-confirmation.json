@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "android",
+  "title": "Confirm the rows you selected",
+  "changes": [
+    "If your table search, view or selection changes before you confirm a deletion, Nessie closes the prompt. Select the rows again after the results load."
+  ]
+}

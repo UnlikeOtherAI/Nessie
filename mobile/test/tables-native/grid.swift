@@ -19,6 +19,30 @@ func checkGrid(_ columns: [TableColumn], english: Locale, czech: Locale) {
   checkLiveEdit()
   checkOverlay()
   checkShape(columns)
+  checkRowDeletion()
+}
+
+private func checkRowDeletion() {
+  let first = TableQueryParts(search: "Gull")
+  let second = TableQueryParts(search: "Bay")
+  func target(
+    _ parts: TableQueryParts, _ selection: TableRowSelection?, view: String? = nil,
+    shown: TableQueryParts? = nil, search: String? = nil
+  ) -> TableRowDeletion? {
+    TableRowDeletion(
+      viewID: view, parts: parts, shown: shown ?? parts, search: search ?? parts.search,
+      selection: selection, total: 75)
+  }
+  let pending = target(first, .all)
+  check(pending?.count == 75, "confirm all results of the current query")
+  check(target(first, .all, search: "Bay") == nil, "a pending search blocks deletion")
+  check(target(second, nil, shown: first) == nil, "the last result cannot authorise a menu delete")
+  check(target(first, .all, view: "another") != pending, "a different view needs confirmation")
+  check(target(second, .all) != pending, "two searches with 75 matches need separate confirmations")
+  check(target(first, nil) != pending, "clearing the ticks cannot turn a confirmation into a menu delete")
+  check(target(first, .ids(["r1"])) != target(first, .ids(["r2"])), "the same count can name other rows")
+  check(target(.empty, nil) == nil, "All rows needs a selection")
+  check(target(.empty, .ids(["r1"]))?.count == 1, "a tick names a single row on All rows")
 }
 
 private func checkClipboard() {

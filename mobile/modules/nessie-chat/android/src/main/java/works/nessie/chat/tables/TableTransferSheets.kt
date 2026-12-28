@@ -29,7 +29,7 @@ internal class TableTransfersState(session: PageSession) {
  * `showAsTable` is the item of a page too narrow to show the grid by itself. */
 internal fun transferMenu(
     session: PageSession, model: TablePageModel, transfers: TableTransfersState, projectId: String?,
-    showAsTable: NessieMenuItem?, selectAll: () -> Unit,
+    showAsTable: NessieMenuItem?, search: String, selectAll: () -> Unit,
 ): List<List<NessieMenuItem>> {
     val detail = model.detail ?: return emptyList()
     if (detail.table.deletedAt != null) return emptyList()
@@ -39,7 +39,7 @@ internal fun transferMenu(
     val history = NessieMenuItem(session.tables("page.history"), icon = NessieIconName.History) {
         transfers.showHistory = true
     }
-    val picking = if (model.parts.summary != null || model.rows.isEmpty()) emptyList() else listOf(
+    val picking = if (!model.canSelectRows(search)) emptyList() else listOf(
         NessieMenuItem(session.tables("selection.all"), icon = NessieIconName.Check, onClick = selectAll),
     )
     val showing = listOfNotNull(showAsTable)
