@@ -4,12 +4,15 @@ import SwiftUI
 /// A program that signs in through the browser, such as ChatGPT or Claude: the decision, then the further teams,
 /// then the way back to it. The server keeps the steps, so closing this never loses them.
 struct AdvancedAuthorizeProgram: View {
+  private enum Cancellation { case pending, retry, ended }
+
   let session: AdminSession
   let request: String
   let close: () -> Void
   @StateObject private var actions = AdvancedActions()
   @StateObject private var consent = AdvancedConsent()
   @State private var returning: String?
+  @State private var cancellation: Cancellation?
 
   var body: some View {
     VStack(alignment: .leading, spacing: NessieSpace.s16) {
@@ -19,6 +22,16 @@ struct AdvancedAuthorizeProgram: View {
           adminText("settings.pairedAgents.openCallback", ["host": URL(string: returning)?.host ?? returning])
         ) { session.openExternal(returning) }
         done
+      } else if let cancellation {
+        AdvancedOutcome(actions: actions)
+        if cancellation == .ended {
+          done
+        } else {
+          AdvancedButton(
+            cancellation == .pending
+              ? adminText("settings.pairedAgents.cancelling") : adminText("settings.pairedAgents.retryCancel"),
+            variant: .primary, loading: actions.busy != nil, action: cancel)
+        }
       } else {
         AdvancedRead(
           key: "authorization-" + request, version: actions.version,
@@ -84,7 +97,7 @@ struct AdvancedAuthorizeProgram: View {
       AdvancedOutcome(actions: actions)
       AdvancedButton(
         adminText("settings.pairedAgents.done"), variant: .primary, loading: actions.busy == "finish"
-      ) { finish("finish") }
+      ) { finish() }
     } else if remaining.contains(where: { isHere($0) }) {
       if mail {
         AdvancedMailChoices(
@@ -100,8 +113,8 @@ struct AdvancedAuthorizeProgram: View {
     }
     if !remaining.isEmpty {
       AdvancedButton(
-        adminText("settings.pairedAgents.cancelConnecting"), variant: .plain, loading: actions.busy == "cancel"
-      ) { finish("cancel") }
+        adminText("settings.pairedAgents.cancelConnecting"), variant: .plain, disabled: actions.busy != nil,
+        action: cancel)
     }
   }
 
@@ -159,15 +172,40 @@ struct AdvancedAuthorizeProgram: View {
     }
   }
 
-  private func finish(_ id: String) {
-    write(id) {
+  private func finish() {
+    write("finish") {
       let answer = try await session.post(
-        AdvancedProgramRules.base + "authorization/" + id, ["requestId": request])
+        AdvancedProgramRules.base + "authorization/finish", ["requestId": request])
       guard let address = answer["redirectTo"].text.advancedFilled else {
         throw ChatFailure(message: "", status: 0)
       }
       leave(address)
     }
+  }
+
+  /// A lost answer may mean the request already ended. Never resume adding teams after Cancel.
+  private func cancel() {
+    guard actions.busy == nil else { return }
+    cancellation = .pending
+    actions.run("cancel", recover: { error in
+      switch (error as? ChatFailure)?.code {
+      case "PAIRING_ALREADY_DECIDED", "AUTHORIZATION_REQUEST_INVALID":
+        cancellation = .ended
+        return adminText("settings.pairedAgents.invalidAuthorization")
+      default:
+        cancellation = .retry
+        return adminText("settings.pairedAgents.cancelFailed")
+      }
+    }, work: {
+      let answer = try await session.post(
+        AdvancedProgramRules.base + "authorization/cancel", ["requestId": request])
+      guard let address = answer["redirectTo"].text.advancedFilled else {
+        cancellation = .ended
+        actions.error = adminText("settings.pairedAgents.invalidAuthorization")
+        return
+      }
+      leave(address)
+    })
   }
 
   private func leave(_ address: String) {

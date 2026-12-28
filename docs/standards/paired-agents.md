@@ -75,6 +75,7 @@ Applies to OAuth clients and device clients requesting `refresh: true` (idle 90 
   1. `POST /api/v1/integrations/mcp/agent-access/authorization/decide` (`additionalTeams`) holds `pending` + `pendingTeams` + `approvedByUserId`.
   2. Switch team and `POST …/authorization/teams` (or `skip` / `POST …/authorization/cancel`).
   3. `POST …/authorization/finish` mints code → writes `AgentAccessCredentialTeam`. Resume across remounts via `GET …/authorization/in-progress` (10 min window, `authorization-team-steps.ts`).
+- During a further team’s review, **Cancel** ends the whole connection request. If the response is lost, the open review offers **Retry cancellation**. It posts only the same request ID to `…/authorization/cancel` on an explicit press. Never continue to add, skip or finish from that state. If the server reports that the request already ended, dismiss the review. The recorded `mail-programs` fixture covers both the mailbox choice and an unavailable team.
 - `nessie_team_list` reports verified teams + `teamAccess` (`all`\|`selected`\|`fixed`); public-name lookup outages fall back rather than failing; partial team IdP timeouts keep other verified teams. Pass `teamId` per call/runner. Device grant is single-team.
 
 ### RFC 8628 device authorization grant — CLI agents with no browser

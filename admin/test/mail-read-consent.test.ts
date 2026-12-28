@@ -60,6 +60,7 @@ for (const locale of ['en-GB', 'en-US', 'cs', 'de', 'es', 'fr', 'it']) {
     const settings = JSON.parse(readFileSync(new URL(`../src/i18n/locales/${locale}/settings.json`, import.meta.url), 'utf8'))
     const mail = JSON.parse(readFileSync(new URL(`../src/i18n/locales/${locale}/mailConnections.json`, import.meta.url), 'utf8'))
     const paired = settings.pairedAgents
+    for (const key of ['cancelFailed', 'cancelling', 'retryCancel']) assert.ok(paired[key], key)
     for (const field of ['label', 'detail']) assert.ok(paired.scopes.mail_read[field])
     for (const key of [
       'chooseTitle', 'chooseAgain', 'automatic', 'retention', 'noneToChoose', 'loadFailed', 'loading', 'personal', 'shared', 'later',

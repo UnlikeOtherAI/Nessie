@@ -7,6 +7,15 @@ import org.junit.Test
 
 class AdvancedConsentTest {
     @Test
+    fun cancellationOnlyRetriesWhileTheRequestMightStillBeOpen() {
+        assertEquals(ProgramCancellation.Retry, ProgramCancellation.afterFailure(IllegalStateException()))
+        for (code in listOf("PAIRING_ALREADY_DECIDED", "AUTHORIZATION_REQUEST_INVALID")) {
+            val ended = PageFailure("conflict", JSONObject().put("code", code))
+            assertEquals(ProgramCancellation.Ended, ProgramCancellation.afterFailure(ended))
+        }
+    }
+
+    @Test
     fun retryKeepsChoicesUnlessTheMailboxSelectionWasRefused() {
         val request = JSONObject("""{"requestedScopes":["mail_read","approvals_write"]}""")
         val review = AdvancedConsent()

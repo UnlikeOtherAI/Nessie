@@ -1121,6 +1121,9 @@
     "skipTeamMail": "Skip mailbox access in {{team}}. Other permissions still apply.",
     "continueWithout": "Continue without {{team}}",
     "cancelConnecting": "Cancel",
+    "cancelFailed": "Nessie couldn’t confirm that the connection request was canceled.",
+    "cancelling": "Canceling…",
+    "retryCancel": "Retry cancellation",
     "superUserTemplates": "As a platform super user, you also let it save working copies of Nessie's agent templates. Publishing one stays with you, in the admin.",
     "mail": {
       "chooseTitle": "Mailboxes it can read in {{team}}",

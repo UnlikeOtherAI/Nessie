@@ -1123,6 +1123,9 @@
     "skipTeamMail": "Ignorer l’accès aux boîtes mail de {{team}}. Les autres autorisations restent valables.",
     "continueWithout": "Continuer sans {{team}}",
     "cancelConnecting": "Annuler",
+    "cancelFailed": "Nessie n’a pas pu confirmer l’annulation de la demande de connexion.",
+    "cancelling": "Annulation…",
+    "retryCancel": "Réessayer d’annuler",
     "superUserTemplates": "En tant que superutilisateur de la plateforme, vous lui permettez aussi d’enregistrer des copies de travail des modèles d’agents de Nessie. La publication reste de votre ressort, dans l’administration.",
     "mail": {
       "chooseTitle": "Boîtes mail qu’il peut lire dans {{team}}",
