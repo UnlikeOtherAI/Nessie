@@ -27,7 +27,8 @@
       "Hvis udbyderens vindue blev blokeret, skal du vælge <strong>Åbn login ↗</strong> i forbindelsesdialogen. Log ind med den konto, du ville forbinde.",
       "Hvis forbindelsen siger <strong>Skal forbindes igen</strong>, skal du åbne den på appsiden og vælge <strong>Forbind igen</strong>. Gennemfør udbyderens login, eller angiv en ny nøgle, hvis du bliver bedt om det.",
       "Hvis forbindelseskortet i chatten ikke opdateres, skal du vælge <strong>Prøv igen</strong> for at se status. Det sender ikke nøglen eller genoptager rutinerne igen.",
-      "Hvis du vil stoppe fremtidig brug af kontoen gennem appen, skal du åbne forbindelsen og vælge <strong>Afbryd</strong>."
+      "Hvis du vil stoppe fremtidig brug af kontoen gennem appen, skal du åbne forbindelsen og vælge <strong>Afbryd</strong>.",
+      "Gennemgå listen, før du bekræfter <strong>Fjern alle konti</strong>. Hvis listen ændres, lukker bekræftelsesvinduet. Hvis nogle konti stadig er tilsluttet, så tjek dem, før du prøver igen."
     ]
   },
   "outbound": {

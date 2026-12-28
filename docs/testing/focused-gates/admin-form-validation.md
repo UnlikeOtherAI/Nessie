@@ -53,6 +53,24 @@ also leaves a failed Connect link for another app and checks no review follows.
 On iOS and Android check the existing detail error and retry states for a failed
 initial read, and the empty state after a 404.
 
+For **Remove all accounts**, use only the in-memory fixture at
+`?view=detail&connector=asana&accounts=partial`. The first removal succeeds
+and the second fails. The confirmation closes. Only Waiting project account
+remains, with an error. Confirm again. The two attempts together must send
+exactly three DELETEs, for the first account, the second and the second again.
+With `accounts=stale` the intervening read fails once. **Retry** only reads
+the list. With `accounts=replaced` or `accounts=restricted`, refresh the
+fixture while the confirmation is open. The account or its permissions
+change. The confirmation must close without a write and stay closed when
+the original list returns.
+
+On installed iOS and Android, use the local tablet fixture with
+`CLIENTS_NATIVE_FIXTURE=0 ADMIN_NATIVE_FIXTURE=1 ADMIN_NATIVE_ACCOUNT_RECOVERY=1`
+at `/admin/apps/studio-accounts?tab=accounts`. Confirm removal of Design and
+Studio. Only Studio should remain after the refusal, even before a manual
+refresh. Confirm again. The Accounts tab should disappear. The fixture
+refuses any repeated removal of Design with 404.
+
 In the same journey, `?view=board-source&fail=projects`, `members` and `boards`
 refuse one read in the Apps board picker. Open **Use GitHub as a project board
 source**. **Retry** repeats only the failed read. No boards are fetched for a

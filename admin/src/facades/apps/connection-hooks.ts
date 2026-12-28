@@ -94,6 +94,10 @@ export const useRefreshAppConnectionCapabilities = () =>
 /** Disconnect every account an app currently exposes, preserving per-scope DELETE authorization. */
 export const useRemoveAppConnections = () =>
   useApiMutation({
+    // Some DELETEs can succeed before a different account refuses removal.
+    // Reconcile the list before offering another confirmation.
+    invalidateOnSettled: APPS_INVALIDATE,
+    waitForInvalidation: true,
     mutationFn: async (api, connectionIds: readonly string[]) => {
       const results = await Promise.allSettled(
         connectionIds.map((connectionId) => api.delete(connectionPath(connectionId))),
@@ -101,8 +105,5 @@ export const useRemoveAppConnections = () =>
       if (results.some((result) => result.status === 'rejected')) {
         throw new Error(appText('detail.disconnectError'))
       }
-    },
-    onSettled: (_d, _e, _v, { queryClient }) => {
-      void queryClient.invalidateQueries({ queryKey: APPS_QUERY_KEY })
     },
   })

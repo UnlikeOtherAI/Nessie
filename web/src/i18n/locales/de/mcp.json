@@ -27,7 +27,8 @@
       "Wenn das Fenster des Anbieters blockiert wurde, wählen Sie im Verbindungsdialog <strong>Anmeldung öffnen ↗</strong>. Melden Sie sich mit dem Konto an, das Sie verbinden wollten.",
       "Wenn bei der Verbindung <strong>Erneut verbinden erforderlich</strong> angezeigt wird, öffnen Sie sie auf der App-Seite und wählen Sie <strong>Erneut verbinden</strong>. Schließen Sie die Anmeldung beim Anbieter ab oder geben Sie bei Aufforderung einen neuen Schlüssel ein.",
       "Wenn sich die Verbindungskarte im Chat nicht aktualisiert, wähle <strong>Erneut versuchen</strong>, um den Status zu prüfen. Dabei wird der Schlüssel nicht erneut gesendet und deine Routinen werden nicht noch einmal fortgesetzt.",
-      "Um die künftige Verwendung des Kontos über die App zu beenden, öffnen Sie die Verbindung und wählen Sie <strong>Verbindung trennen</strong>."
+      "Um die künftige Verwendung des Kontos über die App zu beenden, öffnen Sie die Verbindung und wählen Sie <strong>Verbindung trennen</strong>.",
+      "Prüfe die Liste, bevor du <strong>Alle Konten entfernen</strong> bestätigst. Ändert sich die Liste, schließt sich das Bestätigungsfenster. Prüfe vor einem neuen Versuch, welche Konten noch verbunden sind."
     ]
   },
   "outbound": {

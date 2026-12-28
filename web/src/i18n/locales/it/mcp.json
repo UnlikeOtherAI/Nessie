@@ -27,7 +27,8 @@
       "Se la finestra del fornitore è stata bloccata, seleziona <strong>Apri l'accesso ↗</strong> nella finestra di connessione. Accedi con l'account che intendevi connettere.",
       "Se la connessione indica <strong>Richiede riconnessione</strong>, aprila nella pagina dell'app e seleziona <strong>Riconnetti</strong>. Completa l'accesso del fornitore o fornisci una nuova chiave se richiesto.",
       "Se la scheda di connessione nella chat non si aggiorna, scegli <strong>Riprova</strong> per verificarne lo stato. La chiave non verrà inviata di nuovo e le routine non riprenderanno una seconda volta.",
-      "Per interrompere l'uso futuro dell'account tramite l'app, apri la connessione e scegli <strong>Disconnetti</strong>."
+      "Per interrompere l'uso futuro dell'account tramite l'app, apri la connessione e scegli <strong>Disconnetti</strong>.",
+      "Controlla l’elenco prima di confermare <strong>Rimuovi tutti gli account</strong>. Se l’elenco cambia, la finestra di conferma si chiude. Se alcuni account restano collegati, controllali prima di riprovare."
     ]
   },
   "outbound": {

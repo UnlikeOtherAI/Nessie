@@ -27,7 +27,8 @@
       "Ako je prozor pružatelja blokiran, u dijalogu veze odaberite <strong>Otvori prijavu ↗</strong>. Prijavite se računom koji ste namjeravali povezati.",
       "Ako za vezu piše <strong>Potrebno je ponovno povezivanje</strong>, otvorite je na stranici aplikacije i odaberite <strong>Ponovno poveži</strong>. Dovršite prijavu kod pružatelja ili unesite novi ključ ako se to zatraži.",
       "Ako se kartica veze u razgovoru ne osvježi, odaberite <strong>Pokušaj ponovno</strong> da biste provjerili stanje. Time nećete ponovno poslati ključ ni nastaviti rutine.",
-      "Da biste zaustavili buduće korištenje računa putem aplikacije, otvorite vezu i odaberite <strong>Prekini vezu</strong>."
+      "Da biste zaustavili buduće korištenje računa putem aplikacije, otvorite vezu i odaberite <strong>Prekini vezu</strong>.",
+      "Pregledajte popis prije nego što potvrdite <strong>Ukloni sve račune</strong>. Ako se popis promijeni, prozor za potvrdu se zatvara. Prije ponovnog pokušaja provjerite koji su računi i dalje povezani."
     ]
   },
   "outbound": {

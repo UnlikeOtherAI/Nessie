@@ -14,6 +14,8 @@ struct AppAccountsTab: View {
   @State private var disconnecting: ChatValue?
   @State private var confirmingDisconnect = false
   @State private var confirmingRemove = false
+  @State private var removeTargets: [String] = []
+  @State private var removed: Set<String> = []
   @State private var refreshed: [String: String] = [:]
   @State private var refreshFailed: [String: String] = [:]
   @StateObject private var write = AppsWrite()
@@ -23,7 +25,7 @@ struct AppAccountsTab: View {
     "85f03a95-58ce-48db-848d-c8728e24ec85", "a752c238-2e4e-4ba4-9e12-90a5e288888b",
   ]
 
-  private var connections: [ChatValue] { app["connections"].items }
+  private var connections: [ChatValue] { app["connections"].items.filter { !removed.contains($0.id) } }
   private var available: Bool { app["availableForNewConnections"].appsBool != false }
   private var removable: Bool {
     !connections.isEmpty && connections.allSatisfy { $0["canDisconnect"].yes }
@@ -53,10 +55,12 @@ struct AppAccountsTab: View {
       }
       if removable {
         AppsAction(title: adminText("apps.detail.removeAllAccounts"), destructive: true, disabled: write.busy) {
+          removeTargets = connections.map(\.id)
           confirmingRemove = true
         }
       }
     }
+    .onChange(of: removable ? Set(connections.map(\.id)) : []) { _, _ in confirmingRemove = false }
     .nessieSheet(adminText("apps.audience.edit"), isPresented: $showingEditor, size: .large) {
       if let editing, showingEditor {
         AppAudienceEditor(session: session, connection: editing) {
@@ -176,12 +180,16 @@ struct AppAccountsTab: View {
   }
 
   private func removeAll() {
-    let ids = connections.map(\.id)
+    let ids = removeTargets
+    guard removable, Set(ids) == Set(connections.map(\.id)) else { return }
     write.run(session, fallback: adminText("apps.detail.removeError")) {
+      // A later refusal does not undo earlier removals. Keep an old read
+      // from offering those IDs again while we reload the remaining accounts.
+      defer { onChanged() }
       for id in ids {
         try await session.delete("/api/v1/integrations/app-connections/\(adminSegment(id))")
+        removed.insert(id)
       }
-      onChanged()
     }
   }
 }

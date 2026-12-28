@@ -61,12 +61,15 @@ export function createNativeAdminFixtures() {
   const schedule = process.env.ADMIN_NATIVE_STATUS_RECOVERY === '1'
     ? scheduleRecovery(id, user, date) : null
   const transport = process.env.ADMIN_NATIVE_TRANSPORT_RECOVERY === '1' ? transportRecovery(id(83)) : null
+  const accounts = process.env.ADMIN_NATIVE_ACCOUNT_RECOVERY === '1' ? accountRecovery(id, user) : null
   const respond = (route, request) => {
     const { pathname, searchParams } = new URL(request.url())
     const reject = (status, code, message) => route.fulfill({ status, json: { error: { code, message } } })
     const result = (data, meta) => route.fulfill({ json: { data, meta } })
     const transportResponse = transport?.(request, result, reject)
     if (transportResponse) return transportResponse
+    const accountResponse = accounts?.(request, result, reject, route)
+    if (accountResponse) return accountResponse
     const computerResponse = pairing?.(request, result, reject, identity?.context) ?? computer?.(request, result, reject)
     if (computerResponse) return computerResponse
     const scheduleResponse = schedule?.(request, result, reject)
@@ -298,6 +301,36 @@ function transportRecovery(id) {
     if (writes === 2) return reject(400, 'BAD_REQUEST', 'Retry the last choice.')
     transport = 'sse'
     return result(entry())
+  }
+}
+
+// /admin/apps/studio-accounts?tab=accounts. Only these synthetic rows can be removed.
+function accountRecovery(id, user) {
+  const root = '/api/v1/integrations/'
+  const connections = ['Design', 'Studio'].map((displayName, index) => ({
+    id: id(86 + index), displayName, status: 'connected', scopeType: 'user', scopeId: user,
+    canDisconnect: true, canReconnect: false, canRefreshCapabilities: false,
+  }))
+  let refused = false
+  return (request, result, reject, route) => {
+    const path = new URL(request.url()).pathname
+    if (request.method() === 'GET' && path === root + 'apps/studio-accounts') {
+      return result({
+        id: id(85), slug: 'studio-accounts', name: 'studio-accounts', displayName: 'Studio accounts',
+        availableForNewConnections: false, appSource: 'custom', connections, agentsWithAccess: [],
+        connectionCount: connections.length, state: connections.length ? 'connected' : 'available',
+        locks: [], lockScopes: [], capabilities: { tools: [] },
+      })
+    }
+    if (request.method() !== 'DELETE' || !path.startsWith(root + 'app-connections/')) return
+    const index = connections.findIndex(row => path === root + 'app-connections/' + row.id)
+    if (index < 0) return reject(404, 'NOT_FOUND', 'Account missing.')
+    if (!refused && connections.length === 1) {
+      refused = true
+      return reject(409, 'CONFLICT', 'Account removal refused.')
+    }
+    connections.splice(index, 1)
+    return route.fulfill({ status: 204 })
   }
 }
 
