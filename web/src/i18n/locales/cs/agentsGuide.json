@@ -83,7 +83,7 @@
       "Agent od Nessie může přijít s vlastními podřízenými agenty. Jeho karta říká, kolik jich je, a jeho najmutím se vytvoří všichni, rovnou s ním propojení. Najdete je na jeho kartě <strong>Podřízení agenti</strong>.",
       "Agent může přijít s poznámkami pro začátek. Pokud ano, vaše konverzace s ním se otevře hned po najmutí a on s vámi tyto poznámky projde: co připojit a jaké plány nastavit. Plán nastaví, až když s tím souhlasíte. Obě poznámky zůstanou v jeho dokumentech jako <strong>INSTALL.md</strong> a <strong>IMPORT.md</strong>.",
       "Šablona může omezit vestavěné nástroje podle kategorií. Omezení platí, i když šablona uvádí také nástroje aplikací.",
-      "Při úpravě šablony agenta uložte změny, než přejdete na jinou kartu. Zveřejní se jen uložené změny. Než budete v úpravách pokračovat, počkejte na potvrzení, že se obě poznámky uložily."
+      "Při úpravě šablony agenta uložte změny, než přejdete na jinou kartu. Zveřejní se jen uložené změny. Než budete v úpravách pokračovat, počkejte na potvrzení, že se obě poznámky uložily. Pokud se šablona nenačte, zkuste to znovu na stejné stránce."
     ],
     "access": {
       "title": "Co si najatý agent vyžádá",

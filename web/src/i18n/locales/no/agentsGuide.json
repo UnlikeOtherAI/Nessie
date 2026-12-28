@@ -83,7 +83,7 @@
       "En agent som Nessie leverer, kan komme med egne underagenter. Kortet viser hvor mange, og når du ansetter agenten, opprettes alle sammen, allerede koblet til den. Du finner dem under agentens fane <strong>Underagenter</strong>.",
       "En agent kan komme med notater for å komme i gang. Når den gjør det, åpnes samtalen med den så snart du ansetter den, og den går gjennom dem med deg: hva som skal kobles til, og hvilke planer som skal settes opp. Den setter bare opp en plan etter at du har godtatt det. Begge notatene blir liggende i dens dokumenter som <strong>INSTALL.md</strong> og <strong>IMPORT.md</strong>.",
       "En mal kan begrense de innebygde verktøyene etter kategori. Begrensningene gjelder også når malen inneholder verktøy fra apper.",
-      "Når du redigerer en agentmal, må du lagre endringene før du bytter fane. Bare lagrede endringer publiseres. Vent på bekreftelse på at begge notatene er lagret før du fortsetter å redigere."
+      "Når du redigerer en agentmal, må du lagre endringene før du bytter fane. Bare lagrede endringer publiseres. Vent på bekreftelse på at begge notatene er lagret før du fortsetter å redigere. Hvis en mal ikke lastes inn, kan du prøve igjen på samme side."
     ],
     "access": {
       "title": "Hva en ansatt agent ber om",

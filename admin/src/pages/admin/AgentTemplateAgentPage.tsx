@@ -1,10 +1,9 @@
-import { ApiClientError } from '@nessie/client-core'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
 
 import { TemplateAgentForm } from '../../components/features/agent-templates/TemplateAgentForm'
+import { TemplateReadState } from '../../components/features/agent-templates/TemplateReadState'
 import { agentTemplatePath } from '../../components/features/agent-templates/agent-template-view'
-import { Skeleton } from '../../components/primitives/Skeleton'
 import { PageBody } from '../../components/shared/PageBody'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import { useIsSuperAdmin } from '../../components/shared/SuperAdminGate'
@@ -25,7 +24,7 @@ export const AgentTemplateAgentPage = () => {
   const isSuperAdmin = useIsSuperAdmin()
   const { key = '', memberId } = useParams<{ key?: string; memberId?: string }>()
   const template = useAgentTemplate(key, isSuperAdmin)
-  const detail = template.data
+  const detail = isSuperAdmin ? template.data : undefined
   const agent = memberId ? detail?.draft.agents.find((candidate) => candidate.id === memberId) : undefined
   const parent = agentTemplatePath(key)
 
@@ -46,9 +45,7 @@ export const AgentTemplateAgentPage = () => {
       <ScreenHeader onBack={back} title={title} />
       <PageBody>
         {!isSuperAdmin ? message(t('templates.notSuperUser'), 'templates-not-superuser')
-          : !detail ? (template.isPending ? <Skeleton variant="detail" /> : message(
-            t(template.error instanceof ApiClientError && template.error.status === 404
-              ? 'templates.notFound' : 'templates.loadError'), 'template-missing'))
+          : !detail ? <TemplateReadState query={template} />
             : memberId && !agent ? message(t('templates.agent.notFound'), 'template-agent-missing') : (
               <div className="grid gap-4">
                 <p className="text-sm text-[color:var(--tx2)]">

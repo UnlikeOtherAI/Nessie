@@ -136,6 +136,11 @@ Any failure invokes `removeUnfinishedAgentInstall` and returns error. Store hire
 - `…/:key/agents/:id`, `…/:key/add-agent`: edit name, job, links, 2 texts, level, simple tools/skill (exact tools, skills, settings, docs, checklists, portraits are read-only here).
 - Agent page: **Advanced → Download as a package**.
 
+When the list, a template or a member form cannot load, Retry repeats
+the read on that page. A missing template has its own message. A viewer
+without platform access sees the gate, including when an earlier visit
+left a template in the cache. Header titles and actions follow the gate.
+
 ## Not in this version
 
 Export editor; non-text document files (PDF, image, spreadsheet); inline editing of template docs/checklists/exact tools; direct team import without superuser publish; rewriting team table/board/channel ids referenced in text; family UI listing newly added non-builtin template keys (hardcoded 8 keys); updating already-hired agents on republish.
@@ -146,6 +151,10 @@ Export editor; non-text document files (PDF, image, spreadsheet); inline editing
 - `packages/team-admin/test/agent-templates-db.test.ts` (`DATABASE_URL`: auth, draft isolation, publish lock gate, atomic hire/rollback, withdraw/discard, full upload→publish→hire→re-export)
 - `api/test/agent-templates-api.test.ts` (ZIP round trip/refusals, MCP auth)
 - `admin/test/agent-template-view.test.ts` (UI state/edits)
+- The browser fixture accepts `read=once` for the first failed read. Repeat
+  on the list, a template with `?tab=listing`, an existing agent and Add an
+  agent. Retry must retain the selected route and send no writes. Check a
+  missing key separately and `superAdmin=0&cached=1` on Researcher.
 
 Command: `DATABASE_URL=… pnpm exec turbo run test:agent-templates --filter=@nessie/team-admin --filter=@nessie/api --concurrency=1`. E2E: local headless `test:e2e:agent-templates`.
 Set `NESSIE_AGENT_TEMPLATES_REUSE_SERVER=1` to use the shared admin serving

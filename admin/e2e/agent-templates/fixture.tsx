@@ -22,6 +22,7 @@ import { AgentTemplatesPage } from '../../src/pages/admin/AgentTemplatesPage'
 import { AgentPackageDownload } from '../../src/components/features/agents/page/AgentPackageDownload'
 import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
 import { createAdminQueryClient } from '../../src/providers/QueryProvider'
+import { agentTemplateKeys } from '../../src/facades/agent-templates/keys'
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import { useTeamContentContext } from '../../src/providers/useTeamContentContext'
 import { installAgentFixtureFetch } from '../support/agent-fixture-fetch'
@@ -36,7 +37,8 @@ import '../../src/providers/notifications.css'
  * teams get, a check is bound to the content it read, and only clean content
  * publishes. `?at=` is the address to open, `?superAdmin=0` the refused
  * reader, `?check=` what the next safety check says, `?upload=invalid` a
- * package that is refused. Every write lands on `window.__agentTemplates.calls`.
+ * package that is refused. `?read=once` fails the first list or detail read.
+ * Every write lands on `window.__agentTemplates.calls`.
  */
 
 const params = new URLSearchParams(location.search)
@@ -44,6 +46,7 @@ const superAdmin = params.get('superAdmin') !== '0'
 const checkVerdict = params.get('check') ?? 'clean'
 const uploadMood = params.get('upload') ?? 'ok'
 const holdSaves = params.get('save') === 'held'
+let failRead = params.get('read') === 'once'
 let settleSave: ((accepted: boolean) => void) | undefined
 
 const agent = (id: string, name: string, role: string, extra: Record<string, unknown> = {}) => ({
@@ -224,6 +227,10 @@ const startCheck = (row: Row) => {
 const route = (method: string, path: string, body?: unknown): unknown => {
   if (method !== 'GET') calls.push({ body, method, path })
   if (!superAdmin) throw new ApiClientError('Platform superuser access required', 'SUPERUSER_REQUIRED', 403)
+  if (failRead && method === 'GET' && path.startsWith('/api/v1/agents/agent-templates')) {
+    failRead = false
+    throw new ApiClientError('Agent templates unavailable', 'UNAVAILABLE', 503)
+  }
   if (path === '/api/v1/agents/agent-templates') {
     const added = [...rows.keys()].filter((key) => !builtInOf(key))
     return { templates: [...BUILT_INS.map((pkg) => pkg.key), ...added].map(summaryOf) }
@@ -382,6 +389,7 @@ const root = document.querySelector('#root')
 if (!(root instanceof HTMLElement)) throw new Error('Agent templates fixture root is missing.')
 const queryClient = holdSaves ? createAdminQueryClient() : new QueryClient()
 queryClient.setDefaultOptions({ queries: { retry: false } })
+if (params.get('cached') === '1') queryClient.setQueryData(agentTemplateKeys.detail('researcher'), detailOf('researcher'))
 
 await initializeLocalization()
 document.documentElement.lang = i18n.language

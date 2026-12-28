@@ -83,7 +83,7 @@
       "A Nessie által biztosított ügynök érkezhet saját al-ügynökökkel. A kártyája megmondja, hányat, és a felvételekor mindet létrehozza a rendszer, már hozzá kapcsolva. Az ügynök <strong>Al-ügynökök</strong> lapján találja őket.",
       "Egy ügynök kezdeti jegyzetekkel is érkezhet. Ilyenkor a vele folytatott beszélgetés már a felvételkor megnyílik, és az ügynök ezeken végigvezeti Önt: mit kell összekapcsolni és milyen ütemezéseket kell beállítani. Ütemezést csak az Ön jóváhagyása után állít be. Mindkét jegyzet az ügynök dokumentumai között marad <strong>INSTALL.md</strong> és <strong>IMPORT.md</strong> néven.",
       "A sablon kategóriánként korlátozhatja a beépített eszközöket. A korlátozások akkor is érvényesek, ha a sablon alkalmazások eszközeit is felsorolja.",
-      "Az ügynöksablon szerkesztésekor mentsd a módosításokat, mielőtt másik lapra váltasz. Csak a mentett módosítások jelennek meg közzétételkor. A további szerkesztés előtt várja meg a visszajelzést arról, hogy mindkét jegyzetet sikerült menteni."
+      "Az ügynöksablon szerkesztésekor mentsd a módosításokat, mielőtt másik lapra váltasz. Csak a mentett módosítások jelennek meg közzétételkor. A további szerkesztés előtt várja meg a visszajelzést arról, hogy mindkét jegyzetet sikerült menteni. Ha egy sablon nem töltődik be, ugyanazon az oldalon próbálkozhatsz újra."
     ],
     "access": {
       "title": "Mit kér egy felvett ügynök",

@@ -51278,49 +51278,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Agent templates could not be loaded. Try again."
+            "value": "Agent templates could not be loaded."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Šablony agentů se nepodařilo načíst. Zkuste to znovu."
+            "value": "Šablony agentů se nepodařilo načíst."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Agentenvorlagen konnten nicht geladen werden. Versuchen Sie es erneut."
+            "value": "Die Agentenvorlagen konnten nicht geladen werden."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Agent templates could not be loaded. Try again."
+            "value": "Agent templates could not be loaded."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Agent templates could not be loaded. Try again."
+            "value": "Agent templates could not be loaded."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se pudieron cargar las plantillas de agentes. Inténtalo de nuevo."
+            "value": "No se pudieron cargar las plantillas de agentes."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de charger les modèles d’agents. Réessayez."
+            "value": "Impossible de charger les modèles d’agents."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossibile caricare i modelli di agente. Riprova."
+            "value": "Impossibile caricare i modelli di agente."
           }
         }
       }

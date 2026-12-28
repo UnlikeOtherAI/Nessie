@@ -83,7 +83,7 @@
       "Nessie pakutav agent võib tulla oma alamagentidega. Tema kaart ütleb, mitu neid on, ja palkamisel luuakse nad kõik, juba temaga ühendatud. Leiad nad agendi vahekaardilt <strong>Alamagendid</strong>.",
       "Agent võib tulla kaasa alustamisjuhistega. Kui nii on, avaneb sinu vestlus agendiga kohe, kui sa ta palkad, ja agent käib juhistest koos sinuga läbi: mida ühendada ja milliseid ajastusi seadistada. Ajastuse seadistab ta alles pärast sinu nõusolekut. Mõlemad juhised jäävad tema dokumentidesse nimedega <strong>INSTALL.md</strong> ja <strong>IMPORT.md</strong>.",
       "Mall võib piirata sisseehitatud tööriistu kategooria järgi. Piirangud kehtivad ka siis, kui mallis on loetletud ka rakenduste tööriistad.",
-      "Agendi malli muutes salvesta muudatused enne vahelehe vahetamist. Avaldatakse ainult salvestatud muudatused. Enne muutmise jätkamist oota kinnitust, et mõlemad märkmed on salvestatud."
+      "Agendi malli muutes salvesta muudatused enne vahelehe vahetamist. Avaldatakse ainult salvestatud muudatused. Enne muutmise jätkamist oota kinnitust, et mõlemad märkmed on salvestatud. Kui mall ei laadi, saad samal lehel uuesti proovida."
     ],
     "access": {
       "title": "Mida palgatud agent küsib",

@@ -83,7 +83,7 @@
       "Un agent fourni par Nessie peut venir avec ses propres sous-agents. Sa fiche indique combien il y en a, et l’embaucher les crée tous, déjà connectés à lui. Vous les trouvez dans l’onglet <strong>Sous-agents</strong> de l’agent.",
       "Un agent peut arriver avec des notes de démarrage. Dans ce cas, votre conversation avec lui s’ouvre dès que vous l’embauchez, et il les parcourt avec vous : quoi connecter et quelles planifications mettre en place. Il ne configure une planification qu’après votre accord. Les deux notes restent dans ses documents sous les noms <strong>INSTALL.md</strong> et <strong>IMPORT.md</strong>.",
       "Un modèle peut limiter les outils intégrés par catégorie. Ces limites s’appliquent même si le modèle inclut aussi des outils d’applications.",
-      "Lorsque vous modifiez un modèle d’agent, enregistrez vos modifications avant de changer d’onglet. Seules les modifications enregistrées sont publiées. Attendez la confirmation de l’enregistrement des deux notes avant de les modifier à nouveau."
+      "Lorsque vous modifiez un modèle d’agent, enregistrez vos modifications avant de changer d’onglet. Seules les modifications enregistrées sont publiées. Attendez la confirmation de l’enregistrement des deux notes avant de les modifier à nouveau. Si un modèle ne se charge pas, vous pouvez réessayer sur la même page."
     ],
     "access": {
       "title": "Ce que demande un agent recruté",

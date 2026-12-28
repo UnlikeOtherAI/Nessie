@@ -169,9 +169,43 @@ const checkCategoryEdits = async (viewport) => {
   await page.close()
 }
 
+const checkReadRecovery = async (viewport) => {
+  for (const [path, destination] of [
+    [LIST, 'agent-templates-page'],
+    [`${LIST}/researcher?tab=listing`, 'template-listing'],
+    [`${LIST}/researcher/agents/researcher`, 'template-agent-form'],
+    [`${LIST}/researcher/add-agent`, 'template-agent-form'],
+  ]) {
+    const page = await open(viewport, path, { read: 'once' })
+    await page.getByText('Agent templates could not be loaded.').waitFor()
+    assert.equal(await page.getByTestId('template-missing').count(), 0)
+    const retry = page.getByRole('button', { name: 'Retry', exact: true })
+    await retry.click()
+    await page.getByTestId(destination).waitFor()
+    assert.equal(await retry.count(), 0)
+    const location = await page.evaluate(() => window.__agentTemplatesRouter.state.location)
+    assert.equal(location.pathname + location.search, path)
+    assert.deepEqual(await calls(page), [])
+    await page.close()
+  }
+  const missing = await open(viewport, `${LIST}/missing-template`)
+  await missing.getByTestId('template-missing').waitFor()
+  assert.equal(await missing.getByRole('button', { name: 'Retry', exact: true }).count(), 0)
+  await missing.close()
+  for (const path of [`${LIST}/researcher`, `${LIST}/researcher/agents/researcher`]) {
+    const gated = await open(viewport, path, { cached: '1', superAdmin: '0' })
+    await gated.getByTestId('templates-not-superuser').waitFor()
+    assert.equal(await gated.getByRole('heading', { name: 'Researcher', exact: true }).count(), 0)
+    assert.equal(await gated.getByRole('button', { name: 'Publish', exact: true }).count(), 0)
+    assert.equal(await gated.getByTestId('template-agent-form').count(), 0)
+    await gated.close()
+  }
+}
+
 try {
   await mkdir(screenshots, { recursive: true })
   for (const viewport of [DESKTOP, PHONE]) {
+    await checkReadRecovery(viewport)
     await checkCategoryEdits(viewport)
     await checkListingAndNotes(viewport)
     await checkPendingNotes(viewport)
