@@ -148,7 +148,7 @@ private struct T3SessionPage: View {
   @ViewBuilder private var waiting: some View {
     if model.failed || model.drawFailed {
       VStack(spacing: 12) {
-        Text(devText("work.loadError")).t3Text(.label, .regular, .muted).multilineTextAlignment(.center)
+        Text(devText("native.bridge.failed")).t3Text(.label, .regular, .muted).multilineTextAlignment(.center)
         Button { model.drawFailed = false; model.revision += 1 } label: {
           Text(devText("monitor.retry")).t3Text(.label, .medium).padding(.horizontal, 20).frame(minHeight: 44)
             .background(look[.grouped], in: Capsule())

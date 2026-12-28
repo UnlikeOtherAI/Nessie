@@ -104,7 +104,7 @@ private fun T3Waiting(model: T3SessionModel) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         if (!model.failed && !model.drawFailed) return@Box T3Spinner(24.dp)
         Column(Modifier.padding(32.dp), Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally) {
-            T3Text(session.dev("work.loadError"), ink = T3Ink.Muted, align = TextAlign.Center)
+            T3Text(session.dev("native.bridge.failed"), ink = T3Ink.Muted, align = TextAlign.Center)
             NessiePressable({
                 model.drawFailed = false
                 model.actions.refresh()

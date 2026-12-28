@@ -77,6 +77,9 @@ export class Models {
     this.favorites = favorites
   }
 
+  /** A Nessie Computer older than the catalogue neither saves stars nor takes options with a message. */
+  private get isHeld(): boolean { return this.providers.catalog.settings.favorites !== null }
+
   private isApplied({ selection }: ModelOption): boolean {
     const now = this.request.selection
     return selection.instanceId === now?.instanceId && selection.model === now.model
@@ -203,7 +206,7 @@ export class Models {
         })),
       }
     })
-    if (!runtimeMode) return rows
+    if (!runtimeMode || !this.isHeld) return rows
     const modes = runtimeModeChoicesForSupportedModes(this.applied?.supportedRuntimeModes)
     const mode = compatibleRuntimeModeForChoices(runtimeMode, modes)
     const current = modes.find((choice) => choice.mode === mode)
@@ -218,16 +221,17 @@ export class Models {
   picker(): ModelPicker {
     const { say } = this.words
     const { query = '', selection } = this.request
-    const known = [FAVORITES, ...this.groups.map(({ providerKey }) => providerKey)]
-    const rail = known.find((key) => key === this.request.rail)
+    const starred = this.isHeld ? [{ key: FAVORITES, label: say(phrases.favorites()) }] : []
+    const known = this.groups.map(({ providerKey }) => providerKey)
+    const rail = [...starred.map(({ key }) => key), ...known].find((key) => key === this.request.rail)
       ?? (favoriteCatalogModels(this.groups, this.favorites).length ? FAVORITES
-        : known.slice(1).find((key) => key === selection?.instanceId) ?? known[1] ?? FAVORITES)
+        : known.find((key) => key === selection?.instanceId) ?? known[0] ?? FAVORITES)
     const rows = this.rows(rail, query.trim())
     const listed = rows.some((row) => row.kind === 'model' && row.selected)
     return {
       button: this.button(), rail, rows, find: say(phrases.findModel()),
-      stars: this.providers.catalog.settings.favorites !== null,
-      tabs: [{ key: FAVORITES, label: say(phrases.favorites()) }, ...this.groups.map(({ models, ...group }) => ({
+      stars: this.isHeld,
+      tabs: [...starred, ...this.groups.map(({ models, ...group }) => ({
         key: group.providerKey, label: group.providerLabel,
         ...(models[0] ? { mark: this.providers.mark(models[0]) } : {}),
       }))],

@@ -147,12 +147,14 @@ test('picking a model gives it the options the session has for it, and a star na
 })
 
 test('a computer older than the catalogue still lists its models, without stars or options', async () => {
-  const picker = (await open()).models({ selection: { instanceId: 'codex', model: 'gpt-6.3-astra' } }, {
+  const selection = { instanceId: 'codex', model: 'gpt-6.3-astra' }
+  const picker = (await open()).models({ selection, runtimeMode: 'full-access' }, {
     providers: [
       { provider: 'codex', models: ['gpt-6.3-astra'] }, { provider: 'claudeAgent', models: ['claude-opus-5-6'] },
     ],
   }).picker()
   assert.equal(picker.stars, false)
+  assert.equal(picker.tabs.some(({ key }) => key === 'favorites'), false)
   assert.equal(picker.rail, 'codex')
   assert.equal(picker.options.rows.length, 0)
   assert.equal(picker.button.driver, 'codex')
