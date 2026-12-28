@@ -190,7 +190,8 @@
   "dependencies": {
     "title": "Függőségek",
     "text": [
-      "A függőség azt jelzi, hogy egy jegy egy másikra vár. Egy jegy több másiktól függhet, és több jegy függhet tőle, a csapat projektjei között is."
+      "A függőség azt jelzi, hogy egy jegy egy másikra vár. Egy jegy több másiktól függhet, és több jegy függhet tőle, a csapat projektjei között is.",
+      "A keresési találatoknál látható, hogy a jegy a tábla melyik oszlopában van. Ha egyikben sincs, a jegy állapota jelenik meg."
     ],
     "steps": [
       "Nyissa meg a jegyet, és keresse meg a <strong>Függ ettől</strong> részt.",

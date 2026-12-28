@@ -65,6 +65,7 @@ test('one digit is a search for that number; one letter still waits for more', (
   assert.equal(ticketSearchText('ERP-42'), 'ERP-42')
   assert.equal(ticketSearchText('a'), undefined)
   assert.equal(ticketSearchNeedsText({}, 'a'), true)
+  assert.equal(ticketSearchNeedsText({ includeColumn: true }, ''), true)
   assert.equal(ticketSearchNeedsText({}, '7'), false)
   assert.equal(ticketSearchNeedsText({ restingBoardId: 'board' }, ''), false)
   assert.equal(ticketSearchNeedsText({ restingBoardId: 'board' }, 'a'), true)

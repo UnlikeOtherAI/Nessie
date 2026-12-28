@@ -190,7 +190,8 @@
   "dependencies": {
     "title": "Spleáchais",
     "text": [
-      "Deir spleáchas go bhfuil ticéad ag fanacht le ticéad eile. Is féidir le ticéad brath ar roinnt ticéad eile, agus is féidir le roinnt acu brath air, fiú idir tionscadail i d’fhoireann."
+      "Deir spleáchas go bhfuil ticéad ag fanacht le ticéad eile. Is féidir le ticéad brath ar roinnt ticéad eile, agus is féidir le roinnt acu brath air, fiú idir tionscadail i d’fhoireann.",
+      "Sna torthaí cuardaigh feictear colún gach ticéid ar an gclár, nó a stádas mura bhfuil sé i gcolún ar bith."
     ],
     "steps": [
       "Oscail an ticéad agus aimsigh <strong>Depends on</strong>.",

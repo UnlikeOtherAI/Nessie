@@ -165,6 +165,7 @@ internal fun TicketSearchResults(
 @Composable
 internal fun TicketSearchRows(
     session: PageSession, filter: String, text: String, exclude: Set<String>,
+    includeColumn: Boolean = false,
     row: @Composable (JSONObject) -> Unit,
 ) {
     val query = projTicketSearchText(text)
@@ -173,13 +174,16 @@ internal fun TicketSearchRows(
         return
     }
     var retries by remember { mutableIntStateOf(0) }
-    var found by remember(filter, text, retries) { mutableStateOf<List<JSONObject>?>(null) }
-    var failed by remember(filter, text, retries) { mutableStateOf(false) }
-    LaunchedEffect(filter, text, retries) {
+    var found by remember(filter, text, retries, includeColumn) { mutableStateOf<List<JSONObject>?>(null) }
+    var failed by remember(filter, text, retries, includeColumn) { mutableStateOf(false) }
+    LaunchedEffect(filter, text, retries, includeColumn) {
         if (query != null) delay(250)
         try {
             val base = "/api/v1/tasks/search?limit=25" + if (filter.isEmpty()) "" else "&$filter"
-            val uri = Uri.parse(base).buildUpon().apply { query?.let { appendQueryParameter("query", it) } }.build()
+            val uri = Uri.parse(base).buildUpon().apply {
+                if (includeColumn) appendQueryParameter("includeColumn", "true")
+                query?.let { appendQueryParameter("query", it) }
+            }.build()
             found = session.projRows(uri.toString())
         } catch (cancelled: CancellationException) {
             throw cancelled

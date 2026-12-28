@@ -190,7 +190,8 @@
   "dependencies": {
     "title": "Riippuvuudet",
     "text": [
-      "Riippuvuus kertoo, että tiketti odottaa toista tikettiä. Tiketti voi riippua useasta muusta ja useat voivat riippua siitä, myös tiimisi eri projektien välillä."
+      "Riippuvuus kertoo, että tiketti odottaa toista tikettiä. Tiketti voi riippua useasta muusta ja useat voivat riippua siitä, myös tiimisi eri projektien välillä.",
+      "Hakutuloksissa näkyy kunkin tiketin sarake taululla. Jos tiketti ei ole missään sarakkeessa, näet sen tilan."
     ],
     "steps": [
       "Avaa tiketti ja etsi <strong>Riippuu tiketeistä</strong>.",

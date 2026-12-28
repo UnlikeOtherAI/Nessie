@@ -190,7 +190,8 @@
   "dependencies": {
     "title": "Sõltuvused",
     "text": [
-      "Sõltuvus ütleb, et pilet ootab teist piletit. Pilet võib sõltuda mitmest teisest ja mitu piletit võib sõltuda temast, ka sinu meeskonna eri projektide vahel."
+      "Sõltuvus ütleb, et pilet ootab teist piletit. Pilet võib sõltuda mitmest teisest ja mitu piletit võib sõltuda temast, ka sinu meeskonna eri projektide vahel.",
+      "Otsingutulemustes näed iga pileti veergu tahvlil. Kui pilet ei ole üheski veerus, näed selle olekut."
     ],
     "steps": [
       "Ava pilet ja leia <strong>Depends on</strong>.",

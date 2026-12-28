@@ -1,6 +1,7 @@
 import { Skeleton } from '../../../primitives/Skeleton'
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { TaskSearchRecord } from '@nessie/schemas'
 
 import { ticketSearchNeedsText, useTicketSearch, type TicketSearch } from '../../../../facades/tasks/epic-hooks'
 import type { TaskRecord } from '../../../../facades/tasks/hooks'
@@ -9,7 +10,8 @@ import { Button } from '../../../primitives/Button'
 import { Icon } from '../../../primitives/icons'
 import { TaskTypeMarkOrPlain } from '../../../shared/TaskTypeMark'
 import { taskTypeName } from '../../../shared/task-type-presentation'
-import { isArchivedStatus, statusLabel } from './kanban-config'
+import { isArchivedStatus } from './kanban-config'
+import { ticketColumnLabel } from './ticket-column-label'
 
 type TicketSearchPickerProps = {
   /** The trigger's accessible name and the list's: "Epic", "Add existing tickets". */
@@ -100,7 +102,7 @@ export const TicketSearchPicker = ({
     ? query.data.filter((ticket) => !excluded.has(ticket.id)).sort(openFirst) : []
   // Enter on a pending or empty search must never clear an existing epic.
   const canClear = noneLabel && !text.trim() && !typing && query.isSuccess
-  const rows: (TaskRecord | null)[] = [...tickets, ...(canClear ? [null] : [])]
+  const rows: (TaskSearchRecord | null)[] = [...tickets, ...(canClear ? [null] : [])]
   const refusalOf = (ticket: TaskRecord): string | null =>
     (!takesTickets(ticket, Boolean(search?.isEpic)) ? t('ticketPicker.closedEpic') : unavailable?.(ticket) ?? null)
 
@@ -192,7 +194,7 @@ export const TicketSearchPicker = ({
           {rows.map((row, index) => {
             const refusal = row ? refusalOf(row) : null
             const facts = row
-              ? [row.key, refusal ?? statusLabel(row.status, t), row.type ? taskTypeName(row.type, t) : null]
+              ? [row.key, refusal ?? ticketColumnLabel(row, t), row.type ? taskTypeName(row.type, t) : null]
               : []
             return (
               <button

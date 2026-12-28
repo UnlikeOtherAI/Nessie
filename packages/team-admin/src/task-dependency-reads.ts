@@ -4,7 +4,7 @@ import {
   type TaskDependencies, type TaskDependencyTicket,
 } from '@nessie/schemas'
 
-import { readTaskBoardLocations } from './board-placement.js'
+import { withTaskBoardColumns } from './board-placement.js'
 import { mapTaskTypeSummary, taskTypeSummarySelect } from './project-task-records.js'
 import type { TicketReadable } from './task-hierarchy-reads.js'
 
@@ -46,8 +46,7 @@ export const readDependencyTickets = async (
     select: ticketSelect,
   })
   const readable = await Promise.all(found.map(reader.isReadable))
-  const rows = found.filter((_, index) => readable[index])
-  const locations = await readTaskBoardLocations(db, rows)
+  const rows = await withTaskBoardColumns(db, found.filter((_, index) => readable[index]))
   return new Map(rows.map((row) => [row.id, {
     id: parseTaskId(row.id),
     key: ticketKey(row.project?.abbreviation, row.number),
@@ -58,8 +57,8 @@ export const readDependencyTickets = async (
     archivedAt: row.archivedAt?.toISOString() ?? null,
     projectId: row.projectId ? parseProjectId(row.projectId) : null,
     projectName: row.project?.name ?? null,
-    columnName: row.archivedAt ? null : locations.get(row.id)?.column ?? null,
-    columnSystemNameKey: row.archivedAt ? null : locations.get(row.id)?.columnSystemNameKey ?? null,
+    columnName: row.columnName,
+    columnSystemNameKey: row.columnSystemNameKey,
   }]))
 }
 

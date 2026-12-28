@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "See the board column when choosing a dependency",
+  "changes": [
+    "On the web, iOS and Android, a ticket now shows the same board column in search and after you link it. If it has no column, you see its status."
+  ]
+}

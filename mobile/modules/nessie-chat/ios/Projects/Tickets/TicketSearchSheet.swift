@@ -60,6 +60,7 @@ struct TicketSearchRows<Row: View>: View {
   let text: String
   let exclude: Set<String>
   var forceNetwork = false
+  var includeColumn = false
   let row: (ChatValue) -> Row
 
   @State private var phase: NessieLoadPhase<[ChatValue]> = .loading
@@ -70,9 +71,12 @@ struct TicketSearchRows<Row: View>: View {
     let filter: String
     let text: String
     let retries: Int
+    let includeColumn: Bool
   }
 
-  private var request: Search { Search(filter: filter, text: text, retries: retries) }
+  private var request: Search {
+    Search(filter: filter, text: text, retries: retries, includeColumn: includeColumn)
+  }
 
   var body: some View {
     let input = request
@@ -96,6 +100,7 @@ struct TicketSearchRows<Row: View>: View {
 
   private func search(_ input: Search, query: String?) async {
     var path = "/api/v1/tasks/search?limit=25"
+    if input.includeColumn { path += "&includeColumn=true" }
     if !input.filter.isEmpty { path += "&" + input.filter }
     if let query { path += "&query=" + ClientsLink.segment(query) }
     do {

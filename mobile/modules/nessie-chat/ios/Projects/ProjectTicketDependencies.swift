@@ -87,16 +87,13 @@ struct ProjectTicketDependencies: View {
   }
 
   private func ticketRow(_ ticket: ChatValue) -> some View {
-    let column = projectsColumnName(.object([
-      "name": ticket["columnName"], "systemNameKey": ticket["columnSystemNameKey"],
-    ]))
     let elsewhere = ticket["projectId"].text != projectID
     return NessieListRow(
       projectsTicketTitle(ticket),
       subtitle: projectsDetails(
         ticket["key"].text,
         elsewhere ? ticket["projectName"].text : "",
-        column.isEmpty ? projectsStatusLabel(ticket["status"].text) : column,
+        dependencyColumnLabel(ticket),
         projectsTypeName(ticket["type"])
       ),
       leading: projectsTicketMark(ticket["type"])
@@ -149,6 +146,13 @@ struct ProjectTicketDependencies: View {
   }
 }
 
+private func dependencyColumnLabel(_ ticket: ChatValue) -> String {
+  let column = projectsColumnName(.object([
+    "name": ticket["columnName"], "systemNameKey": ticket["columnSystemNameKey"],
+  ]))
+  return column.isEmpty ? projectsStatusLabel(ticket["status"].text) : column
+}
+
 /// The search inside *Add dependency*: a title, a number or a key finds any ticket of the team.
 private struct ProjectTicketPicker: View {
   let api: ChatAPI
@@ -176,7 +180,9 @@ private struct ProjectTicketPicker: View {
       if let refusal {
         NessieNotice(refusal, tone: .danger).nessiePageMargin()
       }
-      TicketSearchRows(api: api, filter: restingFilter, text: text, exclude: exclude, forceNetwork: true) {
+      TicketSearchRows(
+        api: api, filter: restingFilter, text: text, exclude: exclude, forceNetwork: true, includeColumn: true
+      ) {
         option($0)
       }
     }
@@ -188,7 +194,7 @@ private struct ProjectTicketPicker: View {
       projectsTicketTitle(ticket),
       subtitle: projectsDetails(
         ticket["key"].text,
-        alreadyWaits ? projectsText("taskDependencies.alreadyWaits") : projectsStatusLabel(ticket["status"].text),
+        alreadyWaits ? projectsText("taskDependencies.alreadyWaits") : dependencyColumnLabel(ticket),
         projectsTypeName(ticket["type"])
       ),
       leading: projectsTicketMark(ticket["type"]),

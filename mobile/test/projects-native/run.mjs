@@ -156,14 +156,21 @@ function sources() {
   // Epic and dependency pickers must withdraw the prior rows before the next read settles.
   const searches = [
     [join(ios, 'Projects/Tickets/TicketSearchSheet.swift'), join(ios, 'Projects/ProjectTicketDependencies.swift'),
-      /completed == input \? phase : \.loading/, /Search\(filter: filter, text: text, retries: retries\)/],
+      /completed == input \? phase : \.loading/, /Search\(filter: filter, text: text, retries: retries, includeColumn: includeColumn\)/,
+      /if input\.includeColumn .*&includeColumn=true/],
     [join(android, 'projects/tickets/TicketParts.kt'), join(android, 'projects/ProjectTicketDependencies.kt'),
-      /found by remember\(filter, text, retries\)/, /LaunchedEffect\(filter, text, retries\)/],
+      /found by remember\(filter, text, retries, includeColumn\)/, /LaunchedEffect\(filter, text, retries, includeColumn\)/,
+      /if \(includeColumn\) appendQueryParameter\("includeColumn", "true"\)/],
   ]
-  for (const [file, dependency, current, request] of searches) {
+  for (const [file, dependency, current, request, includeColumn] of searches) {
     const source = readFileSync(file, 'utf8')
-    if (!current.test(source) || !request.test(source) || !readFileSync(dependency, 'utf8').includes('TicketSearchRows(')) {
+    const links = readFileSync(dependency, 'utf8')
+    if (!current.test(source) || !request.test(source) || !links.includes('TicketSearchRows(')) {
       problems.push(`${file}: only the current search may offer tickets to pick`)
+    }
+    if (!includeColumn.test(source) || !/includeColumn(: | = )true/.test(links)
+        || links.match(/dependencyColumnLabel\(ticket\)/g)?.length !== 2) {
+      problems.push(`${dependency}: show the same board column before and after linking a ticket`)
     }
     if (!source.includes('selectingEpic && TicketBoardModel.isArchived(ticket)')
         || !source.includes('"taskHierarchy.parentClosed"')) {
