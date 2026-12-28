@@ -78,6 +78,10 @@ move to the message and check that **No matches** disappears immediately. Return
 to **To** to see the same search. Edit the message and search for an emoji.
 The recipient notice stays closed. Tab from **To** onto a matching suggestion,
 pause and press Enter. The new chip appears and focus returns to **To**.
+Also keep a second tab in front with browser focus emulation off. In the
+background tab, activate **To** and search for Taylor, then an unknown name.
+Both the suggestion and the empty result must work without CSS focus. Activating
+or editing the message still dismisses the recipient notice.
 
 Open the same fixture with `?failStart=1`. Select Taylor and send a draft.
 The first room lookup fails before any message is posted. The address and
