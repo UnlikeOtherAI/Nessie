@@ -51,5 +51,10 @@ Separate repositories such as [Deep Agent](https://github.com/UnlikeOtherAI/deep
 and [Nessie Computer](https://github.com/UnlikeOtherAI/nessie-computer)
 and third-party packages have their own terms. The admin bundle includes
 [the MIT notice for Ionic Core](../admin/public/licenses/ionic.txt).
+The phone apps show coding sessions with rules taken from
+[T3 Code](https://github.com/pingdotgg/t3code), under
+[its MIT licence](../packages/t3-feed/upstream/LICENSE). The Android app draws
+those screens in DM Sans, under
+[the SIL Open Font License](../mobile/modules/nessie-chat/android/licenses/dm-sans.txt).
 
 This summary is for guidance. The [full licence](../LICENSE) governs.

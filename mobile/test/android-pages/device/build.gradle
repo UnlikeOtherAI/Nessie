@@ -4,13 +4,15 @@ plugins {
     id 'org.jetbrains.kotlin.plugin.compose'
 }
 android {
-    namespace 'works.nessie.pagesprobe'
+    // The module's own name, so that its code finds its fonts here too. The app keeps an ID of its own.
+    namespace 'works.nessie.chat'
     compileSdk 36
     defaultConfig { applicationId 'works.nessie.pagesprobe'; minSdk 26; targetSdk 36; versionCode 1; versionName '1' }
     buildFeatures { compose true }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = '17' }
     sourceSets.main.java.srcDir '../../../modules/nessie-chat/android/src/main/java'
+    sourceSets.main.res.srcDir '../../../modules/nessie-chat/android/src/main/res'
     sourceSets.test.java.srcDirs '../../../modules/nessie-chat/android/src/test/java', '../../docs-native/kotlin'
     testOptions.unitTests.all {
         systemProperty 'docs.cases', project.file('../../docs-native/cases.txt').path

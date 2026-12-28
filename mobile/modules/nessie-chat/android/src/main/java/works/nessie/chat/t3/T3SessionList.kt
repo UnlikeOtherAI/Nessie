@@ -301,9 +301,9 @@ private fun T3ListFilters(entry: JSONObject, copy: PageCopy, choose: (String, St
     val search = commands.firstOrNull { it.text("role") == "search" }
     var query by remember { mutableStateOf(entry.text("hint")) }
     var searching by remember { mutableStateOf(query.isNotEmpty()) }
-    val write = { text: String ->
+    val write: (String) -> Unit = { text ->
         query = text
-        search?.let { choose(it.id, text) }
+        if (search != null) choose(search.id, text)
     }
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), Arrangement.spacedBy(8.dp),
         Alignment.CenterVertically) {

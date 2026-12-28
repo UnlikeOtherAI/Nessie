@@ -128,6 +128,15 @@ Wrap root once:
   - Live drafts: conflated 1-at-a-time (`DocsNewest`, `conflate`); blank draft never replaces existing page.
 - HTML source editing (`DocsHTMLEdit`, `DocsHtmlEdit`): keep autosave/merge/conflict aligned w/ `html-session.ts`, `html-merge.ts`, `useHtmlAutosave.ts`.
 
+## Coding sessions
+
+A T3 session looks like T3 Code's own app, at the developer's request (28 December 2026): the same letters, sizes, colours, spacing, folding, composer and model picker. This is the one exception to rule 1.
+
+- The screens are `ios/T3/` and `works/nessie/chat/t3/`. Colours and type come from `T3Look` in each, and nothing outside those folders may use it. iOS writes in the system font, Android in DM Sans, as T3 does.
+- What a session shows is not decided in Swift or Kotlin. `packages/t3-feed` runs T3's own feed and model picker rules, taken from one pinned commit by `scripts/extract.mjs`, and answers with rows. The phones draw rows.
+- To follow a newer T3: run the extraction at the new commit, then the package's tests, then compare both phones with T3's app.
+- Marks and icons still come from `tokens/marks.json` and `tokens/icons.json`, sheets and swipe actions from the library.
+
 ## What is not in it
 
 Code editors, drag-and-drop boards and the terminal keep the native renderers they have; none is a web page. Raise gaps under rule 2. New native screens use shared SwiftUI + Compose components from day one.

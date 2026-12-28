@@ -149,14 +149,20 @@ Owner drives local bridge from CTO chat via `executor_mcp_call` (`server: t3-cod
 
 Matcher `packages/screen-bar/src/dev.ts`; SwiftUI `DevRoute`, Compose `DevPage` (`nativeDev` legacy). Phone `/dev` menu; tablet Work beside menu; tab switch replaces entry.
 
-When there are T3 sessions, **T3 Sessions** opens at the top of Dev. Fold it to reach **Work and tools** and tickets. Each row shows the session status beside its title, or the last activity time when there is no status to show. Its search covers the authorised snapshot, including folded groups, settled and archived threads. Filter by computer or project. Filters belong to the current sign-in and team. With no sessions the page links stay in place. The Work list and menu use the same thread label. For project initials use the icon’s colour, then the reported project colour, then T3’s project name calculation for older snapshots. Emoji keep their own colours.
+**Sessions** stands under **Machines** in the Dev menu with T3 Code's mark, and opens `/dev/sessions` (`dev-sessions` menu, `t3/T3SessionList`). Back returns to the menu. A badge counts the sessions that wait for an answer. The list has T3's order: filters by computer and project, a search over the authorised snapshot (folded, settled and archived threads too), open sessions, then the folded shelves at the foot. Swipe or hold a row to organise it. Filters belong to the current sign-in and team. For project initials use the icon’s colour, then the reported project colour, then T3’s project name calculation for older snapshots. Emoji keep their own colours.
 
-Open a thread at `/dev/t3/:executorId/:threadId`. The header shows the session status beside the project and computer and opens the terminal options, changes and files. The transcript keeps the reading position when earlier messages arrive. The down arrow returns to the end. Tap the provider icon next to the message to choose a model. While a local run is active, the clock beside a non-empty draft queues it for the next turn. Send steers the current run. **Stop** interrupts the current run and keeps the draft.
+A thread opens at `/dev/t3/:executorId/:threadId` (`t3/T3SessionScreen`), drawn as [T3 Code draws it](mobile-design-system.md#coding-sessions):
+
+- Rows come from `packages/t3-feed` through `mobile/src/core/services/t3-sessions.ts` (`drawing` service, action `session`). Finished turns fold to "Worked for …", tool calls between messages stay in one closed line, and a press opens them. A run the computer only summarised loads when it is opened.
+- The composer holds text, **+** (queue, files, changes, terminal), the model, dictation, and Send or Stop. Send steers a run at work; holding Send, or **+**, queues for the next turn.
+- The model picker shows T3's own catalogue: providers, accounts, favourites, hidden and unavailable models, and each model's options. The computer sends it only when asked: `GET …/t3-sessions/:threadId?catalog=<key held>` answers `catalogKey`, and `catalog` when the key differs. `PUT …/model` and `POST …/favorites` write to T3. `send` takes `options` and `runtimeMode`.
+- An older Nessie Computer sends no catalogue. The picker then offers the provider and model it reported, without stars or options, and the phone sends none of the new fields, since that computer would refuse the whole request.
 
 | Screen | SwiftUI | Compose |
 |---|---|---|
 | Work / catalog | `DevWorkPage`, `DevCatalog` | `DevWork`, `DevCatalog` |
-| Ticket / log / local T3 | `DevTicketPage`, `DevSessionLogPage`, `DevT3SessionDetailPage` | `DevTicket`, `DevLog`, `DevT3` |
+| Ticket / log | `DevTicketPage`, `DevSessionLogPage` | `DevTicket`, `DevLog` |
+| T3 sessions / one session | `T3SessionList`, `T3SessionScreen` | `T3SessionList`, `T3SessionScreen` |
 | Computer / new session | `DevComputerSession`, `DevStart` | `DevComputerSession`, `DevStart` |
 | Capacity / machine / monitor | `DevMachinesPage`, `DevMachinePage`, `DevMonitor` | `DevMachines`, `DevMachine`, `DevMonitor` |
 | Builds / detail | `DevBuilds`, `DevBuildDetail` | `DevBuilds`, `DevBuildDetail` |
