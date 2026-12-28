@@ -138,7 +138,12 @@ with unknown prior outcome. The exchange closes only a relay it acquired;
 the gateway does not cancel a prior attempt merely because a denied retry used
 the same reader. Closed, expired or ambiguous attempts cannot reopen a reader.
 `t3LaunchReconciliationToolResult` serializes a freshly projected terminal reply
-through the original finite-result serializer. Unknown returns only canonical
+through the original finite-result serializer during the original mailbox
+lease. An expired inspection that never produced a graph or dispatch returns
+`not_dispatched` with `start_new_command`. For an unknown outcome, follow
+`reconcile_same_command` with the original input. Known availability errors
+may also direct the caller to the execution key approval, Nessie Computer
+connection or T3 runtime. Unknown returns only canonical
 safe receipt evidence, reason, original command/correlation and optional
 `statusRead`; its MCP error bit remains true. Neither `admitted` nor
 `provider_observed` is terminal success. `statusRead` names the separate original

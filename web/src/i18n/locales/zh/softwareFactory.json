@@ -22,7 +22,7 @@
       },
       {
         "title": "审批",
-        "text": "你在 T3 Code 或 Dev 中回答它的问题。"
+        "text": "如果有会话在等你，顶部会有提示。对于 T3 Code 会话，按 Answer in T3 Code（在 T3 Code 中回复）并在那里回复。对于 Nessie Computer 会话，按 Answer it（回复）在 Dev 中它的页面上回复。"
       },
       {
         "title": "审阅",
@@ -151,7 +151,7 @@
       "<strong>模型。</strong>你的团队按工作类型为模型排序，例如架构用强力模型，小任务用快速模型，评审用另一种模型，每种都有各自的推理强度。智能体从你已连接电脑实际提供的模型中选择。"
     ],
     "after": [
-      "编程会话在 T3 Code（许多开发者已在使用的开源应用）中运行，或直接在 Nessie Computer 中运行。它们使用该机器上登录的编程账户。你可以在 Dev 中跟踪每个会话，并在办公桌前或手机上回复它。"
+      "如果有会话在等你，顶部会有提示。对于 T3 Code 会话，按 <strong>Answer in T3 Code</strong>（在 T3 Code 中回复）并在那里回复。对于 Nessie Computer 会话，按 <strong>Answer it</strong>（回复）在 Dev 中它的页面上回复。"
     ]
   },
   "example": {

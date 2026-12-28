@@ -46,6 +46,7 @@ export const DevGuidePage = () => {
       <p>{t3.intro}</p>
       <Items items={t3.items} />
       <Para text={t3.native} />
+      <Para text={t3.personal} />
 
       <h2 id="work">{work.title}</h2>
       <Para text={work.intro} />

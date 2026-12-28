@@ -45,6 +45,7 @@ const open = async page => {
 try {
   for (const width of [1280, 390]) {
     const page = await browser.newPage({ locale: 'en-GB', viewport: { width, height: 900 } })
+    page.on('pageerror', error => console.error('Catalog fixture', width, error.message))
     const operations = await open(page)
     // This controlled answer repeats its cursor even on the older page.
     // The list stops there, while a caller can still request the exact

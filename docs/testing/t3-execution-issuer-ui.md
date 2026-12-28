@@ -33,8 +33,10 @@ retire late successes and errors. Mutation preflights must finish in the same
 scope before POST/DELETE; writes receive the combined AbortSignal. Cancellation
 after dispatch does not establish whether the server committed. Settled outcomes
 invalidate permission/catalog reads; automatic retries are disabled. No durable
-identity/approval material is stored. The bounded request map lasts only while
-the list is mounted; returning owners use the canonical enrollment list.
+identity/approval material is stored. The request map lasts only while the list
+is mounted. It drops expired offers and retains the request ID of a live offer
+even when a discovery refresh temporarily omits it. Returning owners use the
+canonical enrollment list.
 
 Pending-local directs the person to the protected Nessie Computer dialog; the
 page cannot confirm it. Details show exact key/enrollment/origin/release/service
@@ -42,6 +44,11 @@ references, without nonce, public key or proof bytes. The canonical server binds
 verification to actionDigest, never a browser-generated consent token.
 
 ## Parent qualification
+
+Exercise offer rotation in the same open dialog. Submit two rapid clicks and
+verify one POST. Drop its response, temporarily omit the offer from discovery,
+then restore it and verify the retry sends the same request ID. After 64
+distinct attempts have expired, verify a newly discovered offer still submits.
 
 SOURCE/TINY: fixtures and journeys are authored but unrun. Builtin non-evaluating
 syntax probes do not qualify TSX, types, authority or installed execution.

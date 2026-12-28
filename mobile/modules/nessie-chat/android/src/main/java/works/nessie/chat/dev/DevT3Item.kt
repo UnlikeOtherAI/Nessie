@@ -183,8 +183,10 @@ private fun DevT3Prompt(session: PageSession, item: JSONObject, request: String,
     var feedback by remember { mutableStateOf("") }
     fun response() = cardJson("kind" to "respond", "requestId" to request)
     NessieCard {
+        val approval = item.text("type") == "approval_request"
+        NessieCardHeader(session.dev(if (approval) "t3Session.requests.approvalTitle" else "t3Session.requests.questionTitle"))
         CardText(devDetails(item.text("prompt"), item.text("reason")))
-        if (item.text("type") == "approval_request") {
+        if (approval) {
             val labels = mapOf("accept" to "approve", "acceptForSession" to "approveSession", "decline" to "decline")
             val options = item.rows("options").ifEmpty { labels.keys.map { cardJson("decision" to it) } }
             NessieTextField(feedback, { feedback = it }, session.dev("t3Session.requests.feedbackPlaceholder"))
@@ -205,9 +207,20 @@ private fun DevT3Prompt(session: PageSession, item: JSONObject, request: String,
                 val multi = question.optBoolean("multiSelect")
                 question.rows("options").forEach { option ->
                     val value = option.text("value").ifBlank { option.text("label") }
-                    NessieChoiceRow(option.text("label"), isSelected = value in current, onClick = {
-                        answers[question.id] = if (!multi) listOf(value) else if (value in current) current - value else current + value
-                    })
+                    NessieChoiceRow(
+                        option.text("label"),
+                        isSelected = value in current,
+                        detail = option.text("description"),
+                        kind = if (multi) NessieChoiceKind.Multiple else NessieChoiceKind.Single,
+                        enabled = enabled,
+                        onClick = {
+                            answers[question.id] = when {
+                                !multi -> listOf(value)
+                                value in current -> current - value
+                                else -> current + value
+                            }
+                        },
+                    )
                 }
                 if (!multi || question.rows("options").isEmpty()) {
                     NessieTextField(current.firstOrNull().orEmpty(), { answers[question.id] = listOf(it) },

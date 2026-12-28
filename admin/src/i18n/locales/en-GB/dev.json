@@ -1050,6 +1050,7 @@
     "copyMessage": "Copy message",
     "copyThreadId": "Copy thread ID",
     "idCopied": "ID copied",
+    "queue": "Queue",
     "send": "Send",
     "chooseProvider": "Choose provider",
     "availableProviders": "Available providers",

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "android",
+  "title": "Find T3 sessions and older tickets in Dev",
+  "changes": [
+    "Open a T3 session from the Dev menu or tablet sidebar and load more tickets in Open and Done.",
+    "See question headings and option descriptions before answering. When a launch is interrupted, Retry uses the original request."
+  ]
+}

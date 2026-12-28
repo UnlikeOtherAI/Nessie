@@ -1,6 +1,9 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import org.json.JSONObject
 import works.nessie.ui.*
 
@@ -101,7 +104,7 @@ private fun DevStartFields(
     sending: Boolean, stale: Boolean, send: (JSONObject) -> Unit,
 ) {
     val roots = data.cardStrings("rootNames")
-    val root = form.folder
+    val root = form.attempt?.takeUnless { form.editable }?.text("root") ?: form.folder
     val missing = root !in roots
     val unavailable = data.text("unavailable")
     val choices = DevStartChoices(data.optJSONObject("modelCatalog"), form.agent, form.model, form.effort)
@@ -120,13 +123,15 @@ private fun DevStartFields(
         DevChoice(session.dev("newSession.folder"), root, folders.map { it to it }, editable && roots.isNotEmpty()) {
             form.folder = it
         }
-        NessieSectionHeader(session.dev("newSession.path"))
+        val pathLabel = session.dev("newSession.path")
+        val promptLabel = session.dev("newSession.prompt")
+        NessieSectionHeader(pathLabel)
         NessieTextField(form.path, { form.path = it }, session.dev("newSession.pathPlaceholder"),
-            enabled = editable)
-        NessieListRow(title = session.dev("newSession.pathHint", "folder" to root), subtitleLines = 3)
-        NessieSectionHeader(session.dev("newSession.prompt"))
+            modifier = Modifier.semantics { contentDescription = pathLabel }, enabled = editable)
+        NessieText(session.dev("newSession.pathHint", "folder" to root), role = NessieTextRole.Footnote)
+        NessieSectionHeader(promptLabel)
         NessieTextArea(form.prompt, { form.prompt = it.take(32_000) }, session.dev("newSession.promptPlaceholder"),
-            minLines = 4, enabled = editable)
+            modifier = Modifier.semantics { contentDescription = promptLabel }, minLines = 4, enabled = editable)
         if (busy) NessieNotice(session.dev("newSession.starting", "computer" to computer))
         DevStartOutcome(session, machine, root, form)
         val attempt = form.attempt

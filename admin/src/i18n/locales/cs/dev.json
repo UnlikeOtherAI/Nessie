@@ -1056,6 +1056,7 @@
     "copyMessage": "Kopírovat zprávu",
     "copyThreadId": "Kopírovat ID vlákna",
     "idCopied": "ID zkopírováno",
+    "queue": "Zařadit do fronty",
     "send": "Odeslat",
     "chooseProvider": "Vybrat poskytovatele",
     "availableProviders": "Dostupní poskytovatelé",

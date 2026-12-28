@@ -213,3 +213,37 @@ func checkChatReadCacheAndDiskPersistence() {
 checkGoldenVectors()
 checkPolicy()
 checkChatReadCacheAndDiskPersistence()
+
+func checkSharedReadCancellation() async {
+  let first = UUID()
+  let second = UUID()
+  let operation = Task<Int, Error> { 7 }
+  let shared = ChatReadTask(operation, reader: first)
+  precondition(shared.join(second))
+
+  let departed = Task {
+    withUnsafeCurrentTask { $0?.cancel() }
+    return try await shared.value(for: first)
+  }
+  if case .success = await departed.result { preconditionFailure("A canceled reader received a value") }
+  precondition(!operation.isCancelled, "A remaining reader keeps the operation alive")
+  let received = try? await shared.value(for: second)
+  precondition(received == 7)
+
+  let onlyReader = UUID()
+  let abandonedOperation = Task<Int, Error> {
+    try await Task.sleep(for: .seconds(1))
+    return 9
+  }
+  let abandoned = ChatReadTask(abandonedOperation, reader: onlyReader)
+  let canceled = Task {
+    withUnsafeCurrentTask { $0?.cancel() }
+    return try await abandoned.value(for: onlyReader)
+  }
+  if case .success = await canceled.result { preconditionFailure("The last canceled reader received a value") }
+  precondition(abandonedOperation.isCancelled, "The last reader cancels the underlying operation")
+  if case .success = await abandonedOperation.result { preconditionFailure("The abandoned operation completed") }
+  precondition(!abandoned.join(UUID()), "A new reader must start a fresh operation")
+}
+
+await checkSharedReadCancellation()

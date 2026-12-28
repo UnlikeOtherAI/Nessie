@@ -2,7 +2,10 @@ import type { T3ProjectedTurnItemRow as Row } from './T3TurnItemRow'
 
 export const rowKey = (row: Row) => `${row.sourceThreadId}:${row.sourceItemId}`
 
+export type HistoryGap = { after: string; cursor: string }
+
 type Timeline = {
+  historyGaps?: HistoryGap[]
   items: Row[]
   hasMoreHistory: boolean
   historyCursor?: string | null
@@ -36,16 +39,46 @@ export function refreshTimeline<T extends Timeline>(previous: T | undefined, cur
     || !current.hasMoreHistory || !current.items.length) return current
   const first = rowKey(current.items[0]!)
   const start = previous.items.findIndex(row => rowKey(row) === first)
-  if (start < 0) return current
+  if (start < 0) {
+    const last = previous.items.at(-1)
+    if (!last || !current.historyCursor) return current
+    return {
+      ...current,
+      items: join(previous.items, current.items),
+      historyCursor: previous.historyCursor,
+      hasMoreHistory: previous.hasMoreHistory,
+      historyGaps: [...(previous.historyGaps ?? []), { after: rowKey(last), cursor: current.historyCursor }],
+    }
+  }
   return {
     ...current,
     items: join(previous.items.slice(0, start), current.items),
     historyCursor: previous.historyCursor,
+    historyGaps: previous.historyGaps?.filter(gap =>
+      previous.items.slice(0, start).some(row => rowKey(row) === gap.after)),
     hasMoreHistory: previous.hasMoreHistory,
   }
 }
 
 export function prependPage<T extends Timeline>(current: T, cursor: string, page: Page): T {
+  const gaps = current.historyGaps ?? []
+  const gap = gaps.at(-1)
+  if (gap?.cursor === cursor) {
+    const split = current.items.findIndex(row => rowKey(row) === gap.after) + 1
+    if (!split) return current
+    const earlier = current.items.slice(0, split)
+    const later = current.items.slice(split)
+    const boundary = page.items.findIndex(row => rowKey(row) === gap.after)
+    const remaining = gaps.slice(0, -1)
+    if (boundary < 0 && page.hasMoreHistory && page.nextCursor && page.nextCursor !== cursor) {
+      remaining.push({ ...gap, cursor: page.nextCursor })
+    }
+    return {
+      ...current,
+      items: join(earlier, join(page.items.slice(boundary + 1), later)),
+      historyGaps: remaining,
+    }
+  }
   if (current.historyCursor !== cursor) return current
   return {
     ...current,

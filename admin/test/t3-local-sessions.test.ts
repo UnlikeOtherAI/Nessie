@@ -8,6 +8,7 @@ import {
   partitionT3Sessions,
   recentT3Sessions,
   t3EmptyReason,
+  t3IncompleteHosts,
 } from '../src/lib/recent-t3-sessions'
 
 const row = (
@@ -133,6 +134,8 @@ test('an empty T3 list says why nothing is shown', () => {
   assert.equal(t3EmptyReason([{ ...quiet, enabled: false }]), 'off')
   assert.equal(t3EmptyReason([{ ...quiet, serviceOnly: true }]), 'serviceOnly')
   assert.equal(t3EmptyReason([ready, quiet]), 'waiting')
-  assert.equal(t3EmptyReason([ready, { ...quiet, available: false }]), 'empty')
+  const offline = { ...quiet, available: false }
+  assert.equal(t3EmptyReason([ready, offline]), 'paused')
+  assert.deepEqual(t3IncompleteHosts([ready, quiet, offline]), [quiet, offline])
   assert.equal(t3EmptyReason([{ ...quiet, available: false }]), 'paused')
 })

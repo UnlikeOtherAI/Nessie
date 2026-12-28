@@ -1050,6 +1050,7 @@
     "copyMessage": "Copier le message",
     "copyThreadId": "Copier l’ID du fil",
     "idCopied": "ID copié",
+    "queue": "Mettre en attente",
     "send": "Envoyer",
     "chooseProvider": "Choisir le fournisseur",
     "availableProviders": "Fournisseurs disponibles",

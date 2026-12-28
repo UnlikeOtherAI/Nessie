@@ -159,6 +159,10 @@ dbTest('local T3 session bridge streams bounded history, paginates, loads items 
     assert.equal(refusedRes.statusCode, 200, refusedRes.body)
     assert.equal(refusedRes.json().data.bridgeReady, false)
     assert.equal(refusedRes.json().data.bridgeErrorCode, 't3_offline')
+    assert.equal(refusedRes.json().data.canSend, false)
+    const denied = await driveBridge(app.inject({ url: base }), () => null,
+      { status: 403, code: 'forbidden', error: 'This session is no longer available.' })
+    assert.equal(denied.statusCode, 404, denied.body)
 
     // 2. Paginated history read -> returns older page and nextCursor.
     const historyRes = await driveBridge(
@@ -242,6 +246,19 @@ dbTest('local T3 session bridge streams bounded history, paginates, loads items 
       },
     )
     assert.equal(start.statusCode, 200, start.body)
+
+    const queued = await driveBridge(
+      app.inject({ url: base + '/send', method: 'POST',
+        payload: { mode: 'queue', message: 'Check the build next', clientActionId: 'queue-test' } }),
+      req => {
+        assert.equal(req.operation.kind, 'dispatch')
+        assert.equal(req.operation.command.type, 'message.dispatch')
+        assert.deepEqual(req.operation.command.dispatchMode, { type: 'queue_after_active' })
+        assert.equal(req.operation.command.commandId, 'nessie-queue-test')
+        return { sequence: 45 }
+      },
+    )
+    assert.equal(queued.statusCode, 200, queued.body)
 
     // 5. Respond to pending approval & interrupt active run.
     const respondRes = await driveBridge(

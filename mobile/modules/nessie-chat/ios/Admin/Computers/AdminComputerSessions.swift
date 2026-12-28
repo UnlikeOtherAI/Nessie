@@ -44,7 +44,8 @@ struct AdminComputerSessionsPage: View {
           .listRowInsets(EdgeInsets())
         }
       }
-      DevCatalog(api: session.api, machine: nil, revision: revision, navigate: { session.open($0) })
+      DevCatalog(
+        api: session.api, machine: nil, revision: revision, navigate: { session.open($0) }, ownsDiscover: false)
     }
     .nessieSheet(adminText("executors.retainedImport.computer"), isPresented: $choosing, size: .large) {
       AdminComputerRetainedChooser(session: session) { id in
@@ -129,7 +130,8 @@ struct AdminComputerSessionsTab<Header: View>: View {
         }
       }
       DevCatalog(
-        api: session.api, machine: data.id, revision: actions.revision, navigate: { session.open($0) })
+        api: session.api, machine: data.id, revision: actions.revision, navigate: { session.open($0) },
+        ownsDiscover: false)
     }
   }
 }

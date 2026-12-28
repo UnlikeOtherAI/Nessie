@@ -14,6 +14,7 @@ export type T3LaunchReceiptEvidence =
 type Identity = { commandId: string; correlationId: string }
 export type T3LaunchReconciliation = Identity & (
   | { outcome: 'terminal'; reply: T3LaunchReply }
+  | { outcome: 'not_dispatched'; reason: 'inspection_expired'; retry: 'start_new_command' }
   | { outcome: 'unknown'; evidence: T3LaunchReceiptEvidence | null
     reason: 'transport_unavailable' | 'reply_unavailable' | 'pending'
     retry: 'reconcile_same_command'

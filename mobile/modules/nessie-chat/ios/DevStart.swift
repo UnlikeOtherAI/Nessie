@@ -37,7 +37,7 @@ struct DevStart: View {
               request: options, content: { data in
         if data != .null { doorway(data) }
       })
-    }
+    }.task(id: status.id) { await follow() }
   }
 
   /// Anyone but the owner is told the computer does not exist: no doorway, no error.
@@ -48,7 +48,7 @@ struct DevStart: View {
 
   @ViewBuilder private func doorway(_ data: ChatValue) -> some View {
     let unavailable = data["unavailable"].text
-    if !unavailable.isEmpty && !expanded {
+    if !unavailable.isEmpty && !expanded && attempt == nil {
       NessieNotice(devWord("newSession.unavailable", unavailable))
     } else {
       NessieButton(devText("newSession.action")) {
@@ -56,7 +56,6 @@ struct DevStart: View {
         if agent.isEmpty { agent = DevStartChoices.offered(data["modelCatalog"]).first ?? "codex" }
         expanded.toggle()
       }
-      .task(id: status.id) { await follow() }
       .task { await name() }
       if expanded { form(data) }
     }

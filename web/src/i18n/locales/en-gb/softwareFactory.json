@@ -22,7 +22,7 @@
       },
       {
         "title": "Approval",
-        "text": "You answer its questions in T3 Code or Dev."
+        "text": "If a session is waiting for you, a notice at the top says so. For a T3 Code session, press Answer in T3 Code and answer it there. For a Nessie Computer session, press Answer it to answer on its page in Dev."
       },
       {
         "title": "Review",
@@ -151,7 +151,7 @@
       "<strong>Models.</strong> Your team orders its models by kind of work, for example a strong one for architecture, a quick one for tiny jobs and a different one for review, each with its own effort level. Agents choose from what your connected computers really offer."
     ],
     "after": [
-      "Coding sessions run in T3 Code, the open-source app many developers already use, or in Nessie Computer itself. They use the coding accounts signed in on that machine. You can follow every session in Dev, and answer it from your desk or your phone."
+      "If a session is waiting for you, a notice at the top says so. For a T3 Code session, press <strong>Answer in T3 Code</strong> and answer it there. For a Nessie Computer session, press <strong>Answer it</strong> to answer on its page in Dev."
     ]
   },
   "example": {

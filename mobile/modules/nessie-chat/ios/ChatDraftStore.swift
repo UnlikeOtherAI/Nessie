@@ -70,6 +70,15 @@ struct ChatMessageAddress: Codable, Equatable {
   var body: [String: [String]] { ["userIds": people.keys.sorted(), "agentIds": agents.keys.sorted()] }
 }
 
+/// The run and model can change while a Dev message is awaiting confirmation.
+struct DevMessageDispatch: Codable, Equatable {
+  enum Mode: String, Codable { case start, steer, queue }
+  let mode: Mode
+  let targetRunId: String?
+  let provider: String?
+  let model: String?
+}
+
 /// What survives a restart for one composer: its words, the files already uploaded, who was picked, and an
 /// unresolved send. A draft holding a detected credential is never stored.
 struct ChatStoredDraft: Codable, Equatable {
@@ -81,6 +90,7 @@ struct ChatStoredDraft: Codable, Equatable {
   var attempt: ChatSendAttempt?
   var conversationKey: UUID?
   var address: ChatMessageAddress?
+  var devDispatch: DevMessageDispatch?
 
   /// Nothing worth keeping: no words, no files and no send waiting on an answer.
   var isEmpty: Bool {

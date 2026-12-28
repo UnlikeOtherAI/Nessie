@@ -33,7 +33,8 @@
       "V razdelku Dev odprite lokalno sejo T3 Code, da preberete prejšnja sporočila, pošljete navodila ali ustavite izvajanje. Ponovna prijava ni potrebna. Ko se v seji T3 Code pomaknete navzgor, se starejša sporočila samodejno naložijo.",
       "<strong>Nit, ki jo Nessie zažene za nalogo, je običajna nit v T3 Code.</strong> Vidna je v aplikacijah T3 Code ob drugih razvijalčevih nitih in se imenuje po projektu in delu, na primer <strong>Spletno mesto: Popravi obrazec za prijavo</strong>. Ena nit opravi celotno nalogo: kodo, teste in pregled spremembe. V zahtevku vidite delovno vejo in model zadnjega zagona. Po prekinitvi povezave nadaljujte isto sejo. Po vsakem pošiljanju sprememb je potreben nov pregled. Lastnik računalnika odobri vsako zahtevo za nastavitev posebej. V razdelku Dev lahko pogovore o zahtevkih samo berete."
     ],
-    "native": "Dev prikazuje seje T3 Code. Programerske seje, ki jih Nessie Computer poganja sam, delujejo kot prej: odprite jih iz njihove naloge ali iz pogovora, ki jih je začel. Če se seja v spletni različici ne osveži, pred odgovorom izberi <strong>Poskusi znova</strong>."
+    "native": "Dev prikazuje seje T3 Code. Programerske seje, ki jih Nessie Computer poganja sam, delujejo kot prej: odprite jih iz njihove naloge ali iz pogovora, ki jih je začel. Če se seja v spletni različici ne osveži, pred odgovorom izberi <strong>Poskusi znova</strong>.",
+    "personal": "Odprite osebno sejo v Dev → Delo → Seje T3. Med izvajanjem postavite sporočilo v čakalno vrsto za naslednji korak ali usmerite trenutnega. Če se zagon prekine, ponovite prvotno zahtevo. Brez povezave lahko berete shranjeno zgodovino. Po ponovni povezavi osvežite seznam."
   },
   "work": {
     "title": "Poglejte, katere naloge se razvijajo",

@@ -64,6 +64,26 @@ private struct DevShelf: Identifiable {
   var inGroup = false
 }
 
+/// The source rows rarely change between polls. Reuse the grouping and sorting until the
+/// rows, locale or next snooze deadline changes.
+private final class DevShelfProjection {
+  private var lists: [ChatValue]?
+  private var locale: Locale?
+  private var expires = Date.distantPast
+  private var projected: [DevShelf] = []
+
+  func shelves(for lists: [ChatValue], build: () -> [DevShelf]) -> [DevShelf] {
+    let locale = chatLocale()
+    if self.lists != lists || self.locale != locale || expires <= Date() {
+      self.lists = lists
+      self.locale = locale
+      projected = build()
+      expires = projected.first(where: { $0.id == "snoozed" })?.rows.first?.snoozedUntil ?? .distantFuture
+    }
+    return projected
+  }
+}
+
 struct DevThreads: View {
   let api: ChatAPI
   let lists: [ChatValue]
@@ -73,7 +93,9 @@ struct DevThreads: View {
   let machine: String?
   let navigate: (String) -> Void
   let refresh: () -> Void
-  @State private var toggled: Set<String> = []
+  var ownsDiscover = true
+  @State private var projection = DevShelfProjection()
+  @State private var shelfChoices: [String: Bool] = [:]
   @State private var limits: [String: Int] = [:]
 
   private var threads: [DevThread] {
@@ -105,7 +127,9 @@ struct DevThreads: View {
       if let machine, let list = lists.first(where: { $0["executorId"].text == machine }), !list["enabled"].yes {
         NessieButton(devText("executors.localT3.show"), variant: .plain, size: .compact) { navigate(target) }
       }
-      NessieButton(devText("executors.retainedImport.discover"), variant: .plain, size: .compact) { navigate(target) }
+      if ownsDiscover {
+        NessieButton(devText("executors.retainedImport.discover"), variant: .plain, size: .compact) { navigate(target) }
+      }
     }
   }
 
@@ -156,16 +180,18 @@ struct DevThreads: View {
   }
 
   var body: some View {
-    let threads = self.threads
+    let shelves = projection.shelves(for: lists) { self.shelves(threads) }
     let groups = devKnownGroups(lists)
-    if titled {
+    if titled || shelves.isEmpty {
       Section {
-        if threads.isEmpty { NessieNotice(devText(emptyKey)) }
-      } header: { Text(devText("nav.t3Sessions")) }
+        if shelves.isEmpty { NessieNotice(devText(emptyKey)) }
+      } header: {
+        if titled { Text(devText("nav.t3Sessions")) }
+      }
     }
-    Section { doorway(empty: threads.isEmpty) }
-    ForEach(shelves(threads)) { shelf in
-      let open = toggled.contains(shelf.id) ? !shelf.startsOpen : shelf.startsOpen
+    Section { doorway(empty: shelves.isEmpty) }
+    ForEach(shelves) { shelf in
+      let open = shelfChoices[shelf.id] ?? shelf.startsOpen
       Section {
         if open {
           let limit = shelf.paged ? limits[shelf.id] ?? 15 : shelf.rows.count
@@ -187,7 +213,7 @@ struct DevThreads: View {
             title + " (" + String(shelf.rows.count) + ")",
             !open && waiting > 0 ? devCount("t3Organize.needsYou", waiting) : ""
           )) {
-            if !toggled.insert(shelf.id).inserted { toggled.remove(shelf.id) }
+            shelfChoices[shelf.id] = !open
           }
         }
       }

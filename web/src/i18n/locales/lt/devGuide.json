@@ -33,7 +33,8 @@
       "Skiltyje „Dev“ atverkite vietinį „T3 Code“ seansą, kad galėtumėte skaityti ankstesnius pranešimus, siųsti nurodymus ar sustabdyti vykdymą. Dar kartą prisijungti nereikia. Slenkant aukštyn „T3 Code“ seanse, senesnės žinutės įkeliamos automatiškai.",
       "<strong>Gija, kurią Nessie pradeda užduočiai, yra įprasta T3 Code gija.</strong> Ji rodoma T3 Code programėlėse šalia kitų kūrėjo gijų ir vadinasi pagal projektą ir darbą, pavyzdžiui, <strong>Svetainė: Pataisyti prisijungimo formą</strong>. Visą užduotį atlieka viena gija: kodą, testus ir pakeitimo peržiūrą. Užduotyje matysite darbinę šaką ir paskutinį kartą naudotą modelį. Nutrūkus ryšiui, tęskite tą patį seansą. Išsiuntus pakeitimus, ankstesnė peržiūra nebegalioja. Kompiuterio savininkas kiekvieną sąrankos užklausą patvirtina atskirai. Skiltyje „Dev“ užduočių pokalbius galima tik skaityti."
     ],
-    "native": "Dev rodo T3 Code seansus. Kodavimo seansai, kuriuos vykdo pati Nessie Computer, veikia kaip anksčiau: atverkite vieną iš jo užduoties arba iš pokalbio, kuris jį pradėjo. Jei žiniatinklyje nepavyksta atnaujinti seanso, prieš atsakydami pasirinkite <strong>Bandyti dar kartą</strong>."
+    "native": "Dev rodo T3 Code seansus. Kodavimo seansai, kuriuos vykdo pati Nessie Computer, veikia kaip anksčiau: atverkite vieną iš jo užduoties arba iš pokalbio, kuris jį pradėjo. Jei žiniatinklyje nepavyksta atnaujinti seanso, prieš atsakydami pasirinkite <strong>Bandyti dar kartą</strong>.",
+    "personal": "Atidarykite asmeninį seansą per Dev → Darbas → T3 seansai. Kol jis vyksta, įtraukite pranešimą į kito ėjimo eilę arba nukreipkite dabartinį ėjimą. Jei paleidimas nutrūksta, pakartokite tą pačią užklausą. Neprisijungę galite skaityti išsaugotą istoriją. Atkūrę ryšį atnaujinkite sąrašą."
   },
   "work": {
     "title": "Pamatykite, kurios užduotys kuriamos",

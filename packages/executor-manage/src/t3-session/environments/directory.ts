@@ -74,15 +74,20 @@ const environmentView = (row: T3EnvironmentRow, publicOrigin: string, now: Date)
 /** Whole-source grants only. A shared session is discovered through the canonical session index. */
 export const listT3Environments = async (
   prisma: T3EnvironmentDb, actor: AuthorizedActionContext, publicOrigin: string, now = new Date(),
+  executorId?: string,
 ) => {
   const human = await requireT3EnvironmentHuman(prisma, actor)
   const rows = await prisma.executorT3Environment.findMany({
-    where: { executor: await recipientWhere(prisma, human, now) },
+    where: { ...(executorId ? { executorId } : {}), executor: await recipientWhere(prisma, human, now) },
     select: t3EnvironmentSelect, orderBy: [{ createdAt: 'asc' }, { routeKey: 'asc' }],
   })
   const granted: T3EnvironmentRow[] = []
-  for (const row of rows) {
-    if (await hasWholeSourceGrant(prisma, human, row)) granted.push(row)
+  // Limit concurrent grant checks and keep the directory in source order.
+  const batchSize = 4
+  for (let index = 0; index < rows.length; index += batchSize) {
+    const batch = rows.slice(index, index + batchSize)
+    const allowed = await Promise.all(batch.map(row => hasWholeSourceGrant(prisma, human, row)))
+    granted.push(...batch.filter((_, position) => allowed[position]))
   }
   // Discovery is not admission. Connect consumes the current grant under transaction locks.
   await requireT3EnvironmentHuman(prisma, human)

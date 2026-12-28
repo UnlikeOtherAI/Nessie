@@ -33,7 +33,8 @@
       "Avaa paikallinen T3 Code -istunto Dev-osiossa. Voit lukea aiempia viestejä, lähettää ohjeita tai pysäyttää suorituksen kirjautumatta uudelleen. Kun vierität T3 Code -istuntoa ylöspäin, vanhemmat viestit latautuvat automaattisesti.",
       "<strong>Säie, jonka Nessie aloittaa tikettiä varten, on tavallinen T3 Code -säie.</strong> Se näkyy T3 Coden omissa sovelluksissa kehittäjän muiden säikeiden rinnalla, ja se on nimetty projektin ja työn mukaan, esimerkiksi <strong>Verkkosivusto: Korjaa kirjautumislomake</strong>. Yksi säie hoitaa koko tiketin: koodin, testit ja muutoksen tarkistuksen. Tehtävässä näkyvät työhaara ja viimeisimmässä ajossa käytetty malli. Jos yhteys katkeaa, jatka samaa istuntoa. Jokainen lähetetty muutos vaatii uuden tarkistuksen. Tietokoneen omistaja hyväksyy kunkin asetuspyynnön erikseen. Dev-näkymässä tikettien viestiketjuja voi vain lukea."
     ],
-    "native": "Dev listaa T3 Code -istunnot. Nessie Computerin itse ajamat koodausistunnot toimivat kuten ennenkin: avaa ne tiketistään tai keskustelusta, joka sai ne alkamaan. Jos istunto ei päivity verkkoversiossa, valitse <strong>Yritä uudelleen</strong> ennen kuin vastaat."
+    "native": "Dev listaa T3 Code -istunnot. Nessie Computerin itse ajamat koodausistunnot toimivat kuten ennenkin: avaa ne tiketistään tai keskustelusta, joka sai ne alkamaan. Jos istunto ei päivity verkkoversiossa, valitse <strong>Yritä uudelleen</strong> ennen kuin vastaat.",
+    "personal": "Avaa henkilökohtainen istuntosi kohdasta Dev → Työ → T3-istunnot. Lisää viesti jonoon seuraavalle vuorolle tai ohjaa käynnissä olevaa vuoroa. Jos käynnistys keskeytyy, yritä samaa pyyntöä uudelleen. Tallennetun historian voi lukea ilman yhteyttä. Päivitä luettelo yhteyden palattua."
   },
   "work": {
     "title": "Katso, mitä tikettejä kehitetään",

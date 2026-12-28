@@ -33,7 +33,8 @@
       "A Dev, obre la sessió local de T3 Code per llegir missatges anteriors, enviar instruccions o aturar una execució. No cal tornar a iniciar la sessió. Desplaceu-vos cap amunt a la sessió de T3 Code per carregar automàticament els missatges anteriors.",
       "<strong>Un fil que Nessie inicia per a un tiquet és un fil normal de T3 Code.</strong> Apareix a les aplicacions de T3 Code al costat dels altres fils del desenvolupador, amb el nom del projecte i de la feina, per exemple <strong>Lloc web: Corregeix el formulari d’inici de sessió</strong>. Un sol fil fa tot el tiquet: el codi, les proves i la revisió del canvi. El tiquet mostra la branca de treball i el model de l’última execució. Després d’una desconnexió, reprèn la mateixa sessió. Cada enviament de canvis requereix una nova revisió. El propietari de l’ordinador aprova cada sol·licitud de configuració per separat. A Dev, els fils dels tiquets són de només lectura."
     ],
-    "native": "Dev llista les sessions de T3 Code. Les sessions de programació que executa el mateix Nessie Computer funcionen com abans: obre-n’una des del seu tiquet o des de la conversa que l’ha iniciada. Si la sessió no s’actualitza al web, tria <strong>Torna-ho a provar</strong> abans de respondre."
+    "native": "Dev llista les sessions de T3 Code. Les sessions de programació que executa el mateix Nessie Computer funcionen com abans: obre-n’una des del seu tiquet o des de la conversa que l’ha iniciada. Si la sessió no s’actualitza al web, tria <strong>Torna-ho a provar</strong> abans de respondre.",
+    "personal": "Obriu la sessió personal a Dev → Feina → Sessions de T3. Mentre s’executa, poseu el missatge a la cua per al torn següent o guieu el torn actual. Si l’inici s’interromp, torneu a provar la mateixa sol·licitud. Sense connexió podeu llegir l’historial desat. Actualitzeu la llista en reconnectar-vos."
   },
   "work": {
     "title": "Veure quins tiquets s’estan desenvolupant",
