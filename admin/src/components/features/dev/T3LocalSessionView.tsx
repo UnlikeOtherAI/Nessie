@@ -385,7 +385,7 @@ const T3LocalSessionViewInner = ({
       hasMoreHistory={hasMoreHistory}
       loadingEarlier={loadingEarlier}
       historyError={historyError}
-      onLoadEarlier={hasMoreHistory ? () => { void loadHistoryPage() } : undefined}
+      onLoadEarlier={live && data?.bridgeReady && hasMoreHistory ? () => { void loadHistoryPage() } : undefined}
       onLoadItem={live && data?.bridgeReady ? loadItem : undefined}
       onLoadWork={live && data?.bridgeReady ? loadHistoryPage : undefined}
       onRespond={canControl ? async payload => { await respond.mutateAsync(payload) } : undefined}
@@ -406,9 +406,11 @@ const T3LocalSessionViewInner = ({
       draft={draft}
       onDraftChange={value => {
         setSendError(null)
+        if (pendingAction && pendingAction.message !== value.trim()) setPendingAction(null)
         setDraft(value)
       }}
       sending={send.isPending}
+      retrying={pendingAction?.message === draft.trim()}
       onBack={onBack}
       onOpenExternal={handleOpenExternal}
       onOpenComputer={() => void openRoute(`/dev/computers/${encodeURIComponent(executorId)}`)}

@@ -34,7 +34,7 @@ export const catalogToolPage = (input: T3CatalogQuery, title = 'Unsorted origina
     ? { ...common, kind: 'http-result', endpoint: 'shellSnapshot', status: 200, headers: {}, body }
     : { ...common, kind: 'result', method: operation.method, result: input.view === 'archive'
       ? { schemaVersion: 2, snapshotSequence: 42, threads: threads.map(row => ({ ...row, archivedAt: now })), projects }
-      : { snapshotSequence: 42, threads, ...(input.cursor ? { counts: [] } : {}) } }
+      : { snapshotSequence: 42, threads, ...(input.view === 'active' && input.cursor ? { counts: [] } : {}) } }
   return T3CatalogPageSchema.parse({ state: 'available', ...catalogTarget,
     executorId: input.executorId, environmentId: input.environmentId,
     publicationId: catalogTarget.executorId, captureGeneration: 'capture', selectionKey: 'whole-source',

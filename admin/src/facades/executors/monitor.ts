@@ -43,11 +43,14 @@ export const useExecutorMonitor = (executorId: string, enabled = true) => {
   return { ...query, data: monitorDataAfterError(query.data, query.error) }
 }
 
-export const useExecutorMonitors = (computers: readonly { id: string; live: boolean }[], enabled = true) => {
+export const monitorIsLive = (status: string) => status === 'online' || status === 'draining'
+
+export const useExecutorMonitors = (computers: readonly { id: string; status: string }[], enabled = true) => {
   const api = useApiClient()
   const foreground = useMonitorForeground()
   // Inventory presence restores the live cadence. A slower offline check keeps
   // last readings and access current if a presence event is missed.
-  return useQueries({ queries: computers.map(({ id, live }) => monitorOptions(api, id, enabled && foreground, live)) })
+  return useQueries({ queries: computers.map(({ id, status }) =>
+    monitorOptions(api, id, enabled && foreground, monitorIsLive(status))) })
     .map(query => ({ ...query, data: monitorDataAfterError(query.data, query.error) }))
 }
