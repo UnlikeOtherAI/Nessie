@@ -405,7 +405,7 @@
       "Wählen Sie <strong>Aktualisieren</strong>, um die Prüfungen erneut zu lesen."
     ],
     "after": [
-      "Die Auswahl der Repositorys, die Grenze und die Sortierung werden auf dem Gerät gespeichert, das Sie verwenden. Wenn manche Ergebnisse nicht gelesen werden konnten, zeigt die Seite an, dass die Liste unvollständig sein kann, und stuft diese Ergebnisse nicht als bestanden ein."
+      "Die Auswahl der Repositorys, die Grenze und die Sortierung werden auf dem Gerät gespeichert, das Sie verwenden. Wenn manche Ergebnisse nicht gelesen werden konnten, zeigt die Seite an, dass die Liste unvollständig sein kann, und stuft diese Ergebnisse nicht als bestanden ein. Wenn die Suche nach Repositorys fehlschlägt oder unvollständige Ergebnisse liefert, kannst du sie wiederholen. Deine Auswahl bleibt erhalten."
     ]
   },
   "t3Permissions": {

@@ -405,7 +405,7 @@
       "Pilih <strong>Muat ulang</strong> untuk membaca pemeriksaan lagi."
     ],
     "after": [
-      "Pilihan repositori, batas, dan urutan disimpan di perangkat yang Anda pakai. Jika sebagian hasil tidak dapat dibaca, halaman menyatakan bahwa daftar mungkin tidak lengkap dan tidak melaporkannya sebagai lulus."
+      "Pilihan repositori, batas, dan urutan disimpan di perangkat yang Anda pakai. Jika sebagian hasil tidak dapat dibaca, halaman menyatakan bahwa daftar mungkin tidak lengkap dan tidak melaporkannya sebagai lulus. Jika pencarian repositori gagal atau hasilnya tidak lengkap, coba lagi tanpa mengubah pilihan Anda."
     ]
   },
   "t3Permissions": {

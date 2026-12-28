@@ -17,7 +17,7 @@ import { DevBuilderellaPage } from '../../src/pages/DevBuilderellaPage'
 import { builderellaFixture } from './builderella-fixture'
 import { DevCiPage } from '../../src/pages/DevCiPage'
 import { DevComputerPage } from '../../src/pages/DevComputerPage'
-import { answerGithubCi } from './ci-fixture'
+import { answerGithubCi, createCiFixture } from './ci-fixture'
 import { MONITORS } from './monitors'
 import { dashboardFixture } from './dashboard-fixture'
 import { DevMachinesPage } from '../../src/pages/DevMachinesPage'
@@ -72,6 +72,8 @@ import '../../src/providers/notifications.css'
  */
 
 const params = new URLSearchParams(window.location.search)
+const githubCiFixture = createCiFixture(params)
+Object.assign(window, { githubCiFixture })
 const dashboard = ['full', 'providers'].includes(params.get('dashboard') ?? '')
   ? dashboardFixture(COMPUTERS, MONITORS, params.get('dashboard') === 'providers') : null
 const state = params.get('state') ?? 'some'
@@ -220,7 +222,7 @@ const devAnswer = createDevWorkAnswers({
 const answer = (url: string, init?: RequestInit): unknown => {
   const builds = answerBuilds(url, init, params)
   if (builds !== undefined) return builds
-  const githubCi = answerGithubCi(url, init)
+  const githubCi = answerGithubCi(githubCiFixture, url, init)
   if (githubCi !== undefined) return githubCi
   const attentionAnswer = answerAttention(url, init)
   if (attentionAnswer !== undefined) return attentionAnswer

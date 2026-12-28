@@ -405,7 +405,7 @@
       "Choose <strong>Refresh</strong> to read the checks again."
     ],
     "after": [
-      "The choice of repositories, the limit and the sort order are saved on the device you use. If some results could not be read, the page says the list may be incomplete and does not report them as passing."
+      "The choice of repositories, the limit and the sort order are saved on the device you use. If some results could not be read, the page says the list may be incomplete and does not report them as passing. If a repository search fails or returns incomplete results, retry without changing your selections."
     ]
   },
   "t3Permissions": {

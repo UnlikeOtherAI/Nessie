@@ -405,7 +405,7 @@
       "Välj <strong>Uppdatera</strong> för att läsa kontrollerna igen."
     ],
     "after": [
-      "Valet av förråd, gränsen och sorteringsordningen sparas på enheten du använder. Om vissa resultat inte kunde läsas, säger sidan att listan kan vara ofullständig och redovisar dem inte som godkända."
+      "Valet av förråd, gränsen och sorteringsordningen sparas på enheten du använder. Om vissa resultat inte kunde läsas, säger sidan att listan kan vara ofullständig och redovisar dem inte som godkända. Om sökningen efter kodförråd misslyckas eller ger ofullständiga resultat kan du försöka igen utan att ändra dina val."
     ]
   },
   "t3Permissions": {

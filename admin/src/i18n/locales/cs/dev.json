@@ -435,7 +435,7 @@
     "searchError": "Repozitáře na GitHubu se nepodařilo vyhledat.",
     "searching": "Hledání repozitářů…",
     "noRepositories": "Žádné repozitáře nebyly nalezeny. Zkuste zadat vlastníka a název repozitáře.",
-    "searchIncomplete": "Odpovídá více repozitářů. Upřesněte hledání.",
+    "searchIncomplete": "GitHub vrátil neúplné výsledky. Zkuste hledání upřesnit.",
     "done": "Hotovo",
     "perRepository": "Pull requestů na repozitář",
     "sort": "Řadit podle",

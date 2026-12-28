@@ -1,0 +1,38 @@
+import assert from 'node:assert/strict'
+
+/** Run on the ready Failing CI fixture with ciSearch=recovery and no saved preferences. */
+export const checkRepositorySearch = async page => {
+  await page.getByRole('button', { name: /Choose repositories/ }).click()
+  const picker = page.getByRole('dialog', { name: 'Repositories', exact: true })
+  const search = picker.getByRole('searchbox')
+  const retry = picker.getByRole('button', { name: 'Retry', exact: true })
+  const incomplete = picker.getByText('GitHub returned incomplete results. Try a more specific search.')
+  const empty = picker.getByText('No repositories found. Try an owner/repository name.')
+  const selected = picker.getByRole('checkbox', { name: 'UnlikeOtherAI/Nessie', exact: true })
+  await search.fill('UnlikeOtherAI')
+  await incomplete.waitFor()
+  assert.equal(await empty.count(), 0)
+  assert.equal(await picker.getByRole('checkbox').count(), 0)
+  await retry.click()
+  await picker.getByText('Could not search GitHub repositories.', { exact: false }).waitFor()
+  assert.equal(await incomplete.count(), 0)
+  await retry.click()
+  await incomplete.waitFor()
+  await selected.check()
+  await retry.click()
+  await picker.getByRole('checkbox', { name: 'UnlikeOtherAI/nessie-computer', exact: true }).waitFor()
+  assert.equal(await selected.isChecked(), true)
+  assert.equal(await incomplete.count(), 0)
+  assert.equal(await search.inputValue(), 'UnlikeOtherAI')
+  await search.fill('absent')
+  await empty.waitFor()
+  assert.equal(await selected.isChecked(), true)
+  assert.equal(await picker.getByRole('checkbox').count(), 1)
+  assert.equal(await retry.count(), 0)
+  const queries = await page.evaluate(() => window.githubCiFixture.reads
+    .filter(read => read.path.endsWith('/repositories')).map(read => read.body.query))
+  assert.deepEqual(queries, [...Array(4).fill('UnlikeOtherAI'), 'absent'])
+  await selected.click()
+  await picker.getByRole('button', { name: 'Done', exact: true }).click()
+  await page.getByText('Choose repositories to follow', { exact: true }).waitFor()
+}

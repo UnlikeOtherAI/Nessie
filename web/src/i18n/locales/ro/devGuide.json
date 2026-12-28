@@ -405,7 +405,7 @@
       "Alegeți <strong>Reîmprospătați</strong> ca să citiți din nou verificările."
     ],
     "after": [
-      "Alegerea depozitelor, limita și ordinea de sortare sunt salvate pe dispozitivul pe care îl folosiți. Dacă unele rezultate nu au putut fi citite, pagina spune că lista poate fi incompletă și nu le arată ca trecute."
+      "Alegerea depozitelor, limita și ordinea de sortare sunt salvate pe dispozitivul pe care îl folosiți. Dacă unele rezultate nu au putut fi citite, pagina spune că lista poate fi incompletă și nu le arată ca trecute. Dacă nu reușești să cauți depozite sau rezultatele sunt incomplete, încearcă din nou. Selecția se păstrează."
     ]
   },
   "t3Permissions": {

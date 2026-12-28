@@ -28,10 +28,9 @@ private struct DevRepositories: View {
   let scope: String
   let revision: Int
   @State private var query = ""
-  @State private var matches: [String] = []
-  @State private var failed = false
-  /// The last search answered, and whether GitHub had more matches than it sent.
-  @State private var searched: (query: String, incomplete: Bool)?
+  @State private var searchAttempt = 0
+  @State private var failedTerm: String?
+  @State private var searched: (query: String, matches: [String], incomplete: Bool)?
   @State private var options: DevCIOptions?
   private var key: String { "dev.ci." + scope }
   private let root = devRoot + "/github-ci"
@@ -42,6 +41,7 @@ private struct DevRepositories: View {
       Text(devText("ciPage.repositoryHint"))
       search
       if let selected = options {
+        let matches = searched?.query == term ? searched?.matches ?? [] : []
         ForEach(Array(Set(selected.repositories + matches)).sorted(), id: \.self) { name in
           let chosen = selected.repositories.contains(name)
           NessieChoiceRow(name, kind: .multiple, isSelected: chosen) {
@@ -67,18 +67,23 @@ private struct DevRepositories: View {
     .onChange(of: options) { _, value in
       if let value { UserDefaults.standard.set(try? JSONEncoder().encode(value), forKey: key) }
     }
-    .task(id: query) { await find() }
+    .task(id: [term, String(searchAttempt)]) { await find() }
   }
 
   private var term: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
 
   @ViewBuilder private var search: some View {
     if term.count >= 2 {
-      if failed {
-        NessieNotice(devText("ciPage.searchError"), tone: .danger)
+      if failedTerm == term {
+        NessieErrorState(devText("ciPage.searchError"), layout: .inline) { searchAttempt += 1 }
       } else if let searched, searched.query == term {
-        if matches.isEmpty { NessieNotice(devText("ciPage.noRepositories")) }
-        if searched.incomplete { NessieNotice(devText("ciPage.searchIncomplete")) }
+        if searched.incomplete {
+          NessieNotice(devText("ciPage.searchIncomplete")) {
+            NessieButton(devText("monitor.retry"), variant: .secondary) { searchAttempt += 1 }
+          }
+        } else if searched.matches.isEmpty {
+          NessieNotice(devText("ciPage.noRepositories"))
+        }
       } else {
         ProgressView(devText("ciPage.searching"))
       }
@@ -87,17 +92,15 @@ private struct DevRepositories: View {
 
   private func find() async {
     let asked = term
-    matches = []
-    failed = false
+    failedTerm = nil
     searched = nil
     guard asked.count >= 2 else { return }
     do {
       try await Task.sleep(for: .milliseconds(300))
       let result = try await api.get(root + "/repositories", "POST", ["query": asked])
       guard !Task.isCancelled else { return }
-      matches = result["repositories"].items.map(\.text)
-      searched = (asked, result["incomplete"].yes)
-    } catch { if !Task.isCancelled { failed = true } }
+      searched = (asked, result["repositories"].items.map(\.text), result["incomplete"].yes)
+    } catch { if !Task.isCancelled { failedTerm = asked } }
   }
 
   private func report(_ selected: DevCIOptions) -> some View {

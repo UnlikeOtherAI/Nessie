@@ -405,7 +405,7 @@
       "Veldu <strong>Endurnýja</strong> til að lesa yfirferðirnar aftur."
     ],
     "after": [
-      "Valið á geymslum, mörkin og röðunin eru vistuð á tækinu sem þú notar. Ef sumar niðurstöður náðust ekki að lesa segir síðan að listinn gæti verið ófullkominn og telur þær ekki standast."
+      "Valið á geymslum, mörkin og röðunin eru vistuð á tækinu sem þú notar. Ef sumar niðurstöður náðust ekki að lesa segir síðan að listinn gæti verið ófullkominn og telur þær ekki standast. Ef leit að kóðasöfnum mistekst eða niðurstöður eru ófullnægjandi geturðu reynt aftur án þess að breyta valinu."
     ]
   },
   "t3Permissions": {

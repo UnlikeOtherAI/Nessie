@@ -405,7 +405,7 @@
       "Velg <strong>Oppdater</strong> for å lese kontrollene på nytt."
     ],
     "after": [
-      "Valget av repositorier, grensen og sorteringen lagres på enheten du bruker. Hvis noen resultater ikke kunne leses, sier siden at listen kan være ufullstendig, og viser dem ikke som godkjent."
+      "Valget av repositorier, grensen og sorteringen lagres på enheten du bruker. Hvis noen resultater ikke kunne leses, sier siden at listen kan være ufullstendig, og viser dem ikke som godkjent. Hvis søket etter kodelagre mislykkes eller gir ufullstendige resultater, kan du prøve på nytt uten å endre valgene dine."
     ]
   },
   "t3Permissions": {

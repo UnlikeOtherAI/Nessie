@@ -405,7 +405,7 @@
       "Vali <strong>Värskenda</strong>, et kontrollid uuesti lugeda."
     ],
     "after": [
-      "Repositooriumide valik, piirang ja sorteerimise järjekord salvestatakse seadmesse, mida kasutad. Kui mõnda tulemust ei õnnestunud lugeda, ütleb leht, et loend võib olla poolik, ega märgi neid läbitutena."
+      "Repositooriumide valik, piirang ja sorteerimise järjekord salvestatakse seadmesse, mida kasutad. Kui mõnda tulemust ei õnnestunud lugeda, ütleb leht, et loend võib olla poolik, ega märgi neid läbitutena. Kui hoidlate otsing nurjub või tulemused on puudulikud, proovige uuesti. Teie valikud jäävad alles."
     ]
   },
   "t3Permissions": {

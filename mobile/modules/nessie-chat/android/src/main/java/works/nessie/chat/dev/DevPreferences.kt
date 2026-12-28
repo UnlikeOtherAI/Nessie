@@ -39,12 +39,14 @@ private fun DevRepositories(session: PageSession, actions: PageActions, scope: S
         NessieTextField(query, { query = it }, session.dev("ciPage.searchPlaceholder"))
         NessieListRow(title = session.dev("ciPage.repositoryHint"), subtitleLines = 3)
         val term = query.trim()
-        val matches = if (term.length >= 2) readPage(term, actions.version) {
+        var searchAttempt by remember(term) { mutableIntStateOf(0) }
+        val matches = if (term.length >= 2) readPage(scope to term, actions.version + searchAttempt) {
             delay(300)
             session.post("$root/repositories", cardJson("query" to term))
         } else null
-        matches?.let { DevSearchState(session, it) }
-        (repositories + matches?.value?.cardStrings("repositories").orEmpty()).distinct().forEach { name ->
+        matches?.let { DevSearchState(session, it) { searchAttempt++ } }
+        val choices = matches?.takeUnless { it.failed }?.value?.cardStrings("repositories").orEmpty()
+        (repositories + choices).distinct().forEach { name ->
             val chosen = name in repositories
             NessieChoiceRow(name, isSelected = chosen, onClick = {
                 if (chosen) repositories = repositories - name
@@ -83,14 +85,16 @@ private fun DevRepositories(session: PageSession, actions: PageActions, scope: S
 }
 
 @Composable
-private fun DevSearchState(session: PageSession, read: Read<JSONObject>) {
+private fun DevSearchState(session: PageSession, read: Read<JSONObject>, retry: () -> Unit) {
     val found = read.value
     when {
-        read.failed -> NessieNotice(session.dev("ciPage.searchError"))
+        read.failed -> NessieErrorState(session.dev("ciPage.searchError"), onRetry = retry,
+            layout = NessieStateLayout.Inline)
         found == null -> NessieSpinner(label = session.dev("ciPage.searching"))
-        else -> {
-            if (found.cardStrings("repositories").isEmpty()) NessieNotice(session.dev("ciPage.noRepositories"))
-            if (found.optBoolean("incomplete")) NessieNotice(session.dev("ciPage.searchIncomplete"))
+        found.optBoolean("incomplete") -> NessieNotice(session.dev("ciPage.searchIncomplete")) {
+            NessieButton(session.dev("monitor.retry"), variant = NessieButtonVariant.Secondary,
+                enabled = !read.loading, onClick = retry)
         }
+        found.cardStrings("repositories").isEmpty() -> NessieNotice(session.dev("ciPage.noRepositories"))
     }
 }

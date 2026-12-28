@@ -430,7 +430,7 @@
     "searchError": "GitHub-Repositorys konnten nicht gesucht werden.",
     "searching": "Repositorys werden gesucht…",
     "noRepositories": "Keine Repositorys gefunden. Versuche es mit Inhaber/Repository.",
-    "searchIncomplete": "Es gibt weitere Treffer. Grenze die Suche ein.",
+    "searchIncomplete": "Die Suchergebnisse von GitHub sind unvollständig. Grenze die Suche ein.",
     "done": "Fertig",
     "perRepository": "Pull Requests pro Repository",
     "sort": "Sortieren nach",

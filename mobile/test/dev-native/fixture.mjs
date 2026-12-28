@@ -5,6 +5,7 @@ import { isDeepStrictEqual } from 'node:util'
 import { createTabletNavigationFixtures } from '../../../admin/e2e/navigation/tablet-sidebar-fixtures.mjs'
 import { createDevWorkAnswers } from '../../../admin/e2e/dev/work-answers.ts'
 import { devMachines } from '../../../admin/e2e/dev/work-data.ts'
+import { answerGithubCi, createCiFixture } from '../../../admin/e2e/dev/ci-fixture.ts'
 
 const TOKEN = 'Bearer connected-mail-e2e-token'
 const ORGANIZATION = '22222222-0000-4000-8000-000000000001'
@@ -18,8 +19,13 @@ export function createNativeDevFixture() {
   let starts = createStartRecovery(machines.machines[0])
   /** Every write the app or the page made, newest last: method and address only. */
   let writes = []
-  const answers = () => createDevWorkAnswers({ empty: () => empty, machines: () => machines.machines,
-    noT3: false, otherSessions: exerciseStarts || process.env.DEV_NATIVE_SESSION_FILTERS === '1' })
+  const answers = () => {
+    const work = createDevWorkAnswers({ empty: () => empty, machines: () => machines.machines,
+      noT3: false, otherSessions: exerciseStarts || process.env.DEV_NATIVE_SESSION_FILTERS === '1' })
+    if (process.env.DEV_NATIVE_CI_RECOVERY !== '1') return work
+    const ci = createCiFixture(new URLSearchParams('ciSearch=recovery'))
+    return (url, init) => answerGithubCi(ci, url, init) ?? work(url, init)
+  }
   let answer = answers()
 
   const control = (method, action) => {

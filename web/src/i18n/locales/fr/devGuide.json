@@ -405,7 +405,7 @@
       "Choisissez <strong>Actualiser</strong> pour relire les contrôles."
     ],
     "after": [
-      "Le choix des dépôts, la limite et l’ordre de tri sont enregistrés sur l’appareil que vous utilisez. Si certains résultats n’ont pas pu être lus, la page indique que la liste est peut-être incomplète et ne les signale pas comme réussis."
+      "Le choix des dépôts, la limite et l’ordre de tri sont enregistrés sur l’appareil que vous utilisez. Si certains résultats n’ont pas pu être lus, la page indique que la liste est peut-être incomplète et ne les signale pas comme réussis. Si la recherche de dépôts échoue ou renvoie des résultats incomplets, réessayez sans modifier votre sélection."
     ]
   },
   "t3Permissions": {

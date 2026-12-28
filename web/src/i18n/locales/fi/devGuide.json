@@ -405,7 +405,7 @@
       "Valitse <strong>Päivitä</strong> lukeaksesi tarkistukset uudelleen."
     ],
     "after": [
-      "Repositorioiden valinta, raja ja lajittelujärjestys tallennetaan käyttämällesi laitteelle. Jos joitakin tuloksia ei voitu lukea, sivu kertoo, että luettelo voi olla puutteellinen, eikä merkitse niitä onnistuneiksi."
+      "Repositorioiden valinta, raja ja lajittelujärjestys tallennetaan käyttämällesi laitteelle. Jos joitakin tuloksia ei voitu lukea, sivu kertoo, että luettelo voi olla puutteellinen, eikä merkitse niitä onnistuneiksi. Jos tietovarastojen haku epäonnistuu tai tulokset ovat puutteellisia, voit yrittää uudelleen. Valintasi säilyvät."
     ]
   },
   "t3Permissions": {

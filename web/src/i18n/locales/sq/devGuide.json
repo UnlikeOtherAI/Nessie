@@ -405,7 +405,7 @@
       "Zgjidhni <strong>Rifresko</strong> për t’i lexuar kontrollet sërish."
     ],
     "after": [
-      "Zgjedhja e depove, limiti dhe renditja ruhen në pajisjen që përdorni. Nëse disa rezultate nuk u lexuan, faqja thotë se lista mund të jetë e paplotë dhe nuk i raporton si të kaluara."
+      "Zgjedhja e depove, limiti dhe renditja ruhen në pajisjen që përdorni. Nëse disa rezultate nuk u lexuan, faqja thotë se lista mund të jetë e paplotë dhe nuk i raporton si të kaluara. Nëse kërkimi i depove dështon ose jep rezultate të paplota, provo sërish pa ndryshuar përzgjedhjen."
     ]
   },
   "t3Permissions": {
