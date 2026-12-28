@@ -1,6 +1,7 @@
 {
   "title": "Respuestas automáticas",
   "loading": "Cargando permiso…",
+  "readFailed": "No se pudo comprobar el permiso.",
   "failed": "No se pudo comprobar o guardar el permiso. Inténtalo de nuevo.",
   "project": "Información del proyecto",
   "noProject": "Sin información adicional del proyecto",

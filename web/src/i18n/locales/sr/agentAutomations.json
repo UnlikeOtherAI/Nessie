@@ -43,7 +43,7 @@
       "Otvorite povezani nalog e-pošte. U odeljku <strong>Radnje za fascikle</strong> izaberite jednog ili više agenata pod <strong>Čitaoci dolazne pošte</strong>.",
       "Ako prijemno sanduče nasleđuje radnju, svaki izabrani agent čita nove poruke kojima ima pristup. Radnja posebno podešena za prijemno sanduče ima prednost. Ispraznite listu da vratite podrazumevanu radnju poštanskog sandučeta.",
       "Vlasnik privatnog sandučeta bira njegove čitaoce. Administratori tima biraju čitaoce zajedničkog sandučeta.",
-      "Za automatske odgovore potrebna je posebna dozvola. Za promenu agenta koji odgovara na privatnu poštu zaustavite automatske odgovore trenutnog okidača i odobrite zamenski. U Clients preuzmite razgovor da odgovorite sami, pa nastavite odgovore da ga vratite agentu."
+      "Za automatske odgovore potrebna je posebna dozvola. Za promenu agenta koji odgovara na privatnu poštu zaustavite automatske odgovore trenutnog okidača i odobrite zamenski. U Clients preuzmite razgovor da odgovorite sami, pa nastavite odgovore da ga vratite agentu. Ako provera dozvole ne uspe, možete pokušati ponovo bez promene dozvole."
     ]
   },
   "schedule": {

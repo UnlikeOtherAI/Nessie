@@ -234,7 +234,11 @@ import Foundation
     let pending = live?["state"].text == "pending" ? live : nil
     let scope = live?["scope"] ?? .null
     var items: [AutoItem] = [.heading("consent", adminText("emailTriggerReplies.title"))]
-    if permission.pending { items.append(.loading("consent-pending", adminText("emailTriggerReplies.loading"))) }
+    if permission.pending { return items + [.loading("consent-pending", adminText("emailTriggerReplies.loading"))] }
+    if let failure = permission.failure {
+      let message = session.errorMessage(failure, fallback: adminText("emailTriggerReplies.readFailed"))
+      return items + (permission.state(session, message, prefix: "consent-") ?? [])
+    }
     items += trouble(session)
     if let pending {
       items.append(.notice("asked", adminText("emailTriggerReplies.asked", [
@@ -264,7 +268,7 @@ import Foundation
   }
 
   private func trouble(_ session: AdminSession) -> [AutoItem] {
-    guard let failure = error ?? permission.failure else { return [] }
+    guard let failure = error else { return [] }
     let refusal = failure as? ChatFailure
     let conflict = refusal?.code == "EMAIL_REPLY_PERMISSION_EXISTS"
     let words = (failure as? AutoFormRefusal)?.message

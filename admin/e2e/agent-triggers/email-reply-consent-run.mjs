@@ -9,6 +9,8 @@ const repliesSection = (page) => page.locator('section', {
   has: page.getByRole('heading', { name: 'Automatic replies', exact: true }),
 })
 const writes = (page) => page.evaluate(() => window.__emailReplyConsentWrites)
+const reads = (page) => page.evaluate(() => window.__emailReplyConsentReads)
+const retryRead = (page) => repliesSection(page).getByRole('button', { name: 'Retry', exact: true })
 const shoot = (page, name, width) => page.screenshot({ path: resolve(SHOTS, `${name}-${width}.png`) })
 
 /**
@@ -76,10 +78,15 @@ export const emailReplyConsentFlow = async (browser, { name, options }) => {
     assert.deepEqual(asked.errors, [])
   } finally { await asked.context.close() }
 
-  const declined = await openPage(browser, options, 'email-consent&permission=pending')
+  const declined = await openPage(browser, options, 'email-consent&permission=pending&refuse=refresh')
   try {
     const section = repliesSection(declined.page)
     await section.getByRole('button', { name: 'Decline', exact: true }).click()
+    // A failed refresh must not let the old pending request be approved or declined again.
+    await retryRead(declined.page).waitFor()
+    assert.equal(await section.getByText(ASKED, { exact: true }).count(), 0)
+    assert.equal(await section.getByRole('button', { name: /^(Allow|Decline)$/ }).count(), 0)
+    await retryRead(declined.page).click()
     await section.getByText('Stopped', { exact: true }).waitFor()
     const sent = await writes(declined.page)
     assert.deepEqual(sent.map(write => write.path.split('/').at(-1)), ['revoke'])
@@ -105,10 +112,27 @@ export const emailReplyConsentFlow = async (browser, { name, options }) => {
   const denied = await openPage(browser, options, 'email-consent&refuse=1')
   try {
     await denied.page.getByRole('alert').filter({ hasText: 'Permission could not be checked' }).waitFor()
+    await retryRead(denied.page).click()
+    await denied.page.waitForFunction(() => window.__emailReplyConsentReads === 2)
+    await retryRead(denied.page).waitFor()
     assert.equal(await denied.page.getByRole('button', { name: 'Allow automatic replies', exact: true }).count(), 0)
+    assert.deepEqual(await writes(denied.page), [])
     await shoot(denied.page, 'email-reply-denied', width)
     assert.deepEqual(denied.errors, [])
   } finally { await denied.context.close() }
+
+  const interrupted = await openPage(browser, options, 'email-consent&permission=pending&refuse=once&owner=0')
+  try {
+    const section = repliesSection(interrupted.page)
+    await retryRead(interrupted.page).click()
+    await section.getByText(ASKED, { exact: true }).waitFor()
+    await section.getByRole('button', { name: 'Decline', exact: true }).waitFor()
+    assert.equal(await section.getByRole('button', { name: 'Allow', exact: true }).count(), 0)
+    assert.equal(await section.getByRole('combobox', { name: 'Allow for' }).count(), 0)
+    assert.equal(await reads(interrupted.page), 2)
+    assert.deepEqual(await writes(interrupted.page), [])
+    assert.deepEqual(interrupted.errors, [])
+  } finally { await interrupted.context.close() }
 
   const refusedWrite = await openPage(browser, options, 'email-consent&permission=pending&refuseWrite=1')
   try {

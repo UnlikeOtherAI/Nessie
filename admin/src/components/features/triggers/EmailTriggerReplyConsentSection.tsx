@@ -1,4 +1,4 @@
-import { Skeleton } from '../../primitives/Skeleton'
+import { QueryState } from '../../shared/QueryState'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -73,48 +73,53 @@ export const EmailTriggerReplyConsentSection = ({ trigger, agentName }: {
     useReplyConsent(trigger)
   return <section className="grid gap-3" aria-labelledby="email-reply-permission-title">
     <SectionLabel as="h2" id="email-reply-permission-title">{t('title')}</SectionLabel>
-    {permission.isPending ? <Skeleton label={t('loading')} variant="list" /> : null}
-    {permission.error || error ? <p role="alert" className="text-sm text-[color:var(--danger-text)]">
-      {conflict ? t('conflict') : formErrorMessage(error ?? permission.error, t('failed'))}
-      {reviewUrl ? <Link className="ml-2 underline" to={reviewUrl}>{t('reviewExisting')}</Link> : null}</p> : null}
-    {pending ? <p className="text-sm font-medium">{t('asked', { agent: agentName, sender: pending.scope.senderAddress })}</p>
-      : permission.data && !current ? <p className="text-sm text-[color:var(--tx3)]">{t('none')}</p> : null}
-    {from && to ? <p className="text-sm text-[color:var(--tx2)]">{t('scope', { agent: agentName, sender: to, account: from })}</p>
-      : null}
-    {rows.length ? <dl className="grid gap-2 text-sm">
-      {rows.map(([key, value]) => <div className="grid gap-1 sm:grid-cols-[9rem_1fr]" key={key}>
-        <dt className="text-[color:var(--tx3)]">{t(key)}</dt>
-        <dd className="min-w-0 break-words">{value}</dd>
-      </div>)}
-    </dl> : null}
-    {instructions ? <details><summary className="cursor-pointer text-sm">{t('instructions')}</summary>
-      <p className="mt-2 whitespace-pre-wrap text-sm text-[color:var(--tx2)]">{instructions}</p>
-    </details> : null}
-    {pending ? <div className="grid gap-3 sm:flex sm:items-end">
-      {canApprove ? <EmailReplyDurationSelect disabled={busy} id="email-reply-duration" onChange={setDuration}
-        value={duration} /> : null}
-      <div className="flex flex-wrap gap-2">
-        {canApprove ? <button className="admin-button admin-button-primary" disabled={busy} type="button"
-          onClick={press(() => action.mutate({ kind: 'approve', consentId: pending.id, duration }))}>
-          {t('allowRequest')}</button> : null}
-        <button className="admin-button admin-button-secondary" disabled={busy} type="button"
-          onClick={press(() => action.mutate({ kind: 'revoke', consentId: pending.id }))}>{t('decline')}</button>
-      </div>
-    </div> : null}
-    {current && ['active', 'unavailable'].includes(current.state) ? <button type="button"
-      className="admin-button admin-button-secondary justify-self-start" disabled={busy}
-      onClick={press(() => action.mutate({ kind: 'revoke', consentId: current.id }))}>{t('stop')}</button> : null}
-    {off && senderAccount && canApprove ? <div className="grid gap-3 sm:flex sm:items-end">
-      <label className="grid gap-1.5"><span className={fieldLabelClass}>{t('project')}</span>
-        <select className="admin-input" disabled={busy} value={projectId} onChange={event => setProjectId(event.target.value)}>
-          <option value="">{t('noProject')}</option>
-          {(projects.data ?? []).map(project => <option value={project.id} key={project.id}>{project.name}</option>)}
-        </select>
-      </label>
-      <EmailReplyDurationSelect disabled={busy} id="email-reply-duration" onChange={setDuration} value={duration} />
-      <button className="admin-button admin-button-primary justify-self-start" disabled={busy} type="button"
-        onClick={press(() => allow.mutate({ triggerId: trigger.id, senderAccount, duration,
-          ...(projectId ? { projectId } : {}) }))}>{t('allow')}</button>
-    </div> : null}
+    <div className="grid gap-3" role={permission.isError ? 'alert' : undefined}>
+      <QueryState query={permission} errorLabel={formErrorMessage(permission.error, t('readFailed'))}
+        loadingLabel={t('loading')}>{() => <>
+          {error ? <p role="alert" className="text-sm text-[color:var(--danger-text)]">
+            {conflict ? t('conflict') : formErrorMessage(error, t('failed'))}
+            {reviewUrl ? <Link className="ml-2 underline" to={reviewUrl}>{t('reviewExisting')}</Link> : null}</p> : null}
+          {pending ? <p className="text-sm font-medium">{t('asked', { agent: agentName, sender: pending.scope.senderAddress })}</p>
+            : permission.data && !current ? <p className="text-sm text-[color:var(--tx3)]">{t('none')}</p> : null}
+          {from && to ? <p className="text-sm text-[color:var(--tx2)]">{t('scope', { agent: agentName, sender: to, account: from })}</p>
+            : null}
+          {rows.length ? <dl className="grid gap-2 text-sm">
+            {rows.map(([key, value]) => <div className="grid gap-1 sm:grid-cols-[9rem_1fr]" key={key}>
+              <dt className="text-[color:var(--tx3)]">{t(key)}</dt>
+              <dd className="min-w-0 break-words">{value}</dd>
+            </div>)}
+          </dl> : null}
+          {instructions ? <details><summary className="cursor-pointer text-sm">{t('instructions')}</summary>
+            <p className="mt-2 whitespace-pre-wrap text-sm text-[color:var(--tx2)]">{instructions}</p>
+          </details> : null}
+          {pending ? <div className="grid gap-3 sm:flex sm:items-end">
+            {canApprove ? <EmailReplyDurationSelect disabled={busy} id="email-reply-duration" onChange={setDuration}
+              value={duration} /> : null}
+            <div className="flex flex-wrap gap-2">
+              {canApprove ? <button className="admin-button admin-button-primary" disabled={busy} type="button"
+                onClick={press(() => action.mutate({ kind: 'approve', consentId: pending.id, duration }))}>
+                {t('allowRequest')}</button> : null}
+              <button className="admin-button admin-button-secondary" disabled={busy} type="button"
+                onClick={press(() => action.mutate({ kind: 'revoke', consentId: pending.id }))}>{t('decline')}</button>
+            </div>
+          </div> : null}
+          {current && ['active', 'unavailable'].includes(current.state) ? <button type="button"
+            className="admin-button admin-button-secondary justify-self-start" disabled={busy}
+            onClick={press(() => action.mutate({ kind: 'revoke', consentId: current.id }))}>{t('stop')}</button> : null}
+          {off && senderAccount && canApprove ? <div className="grid gap-3 sm:flex sm:items-end">
+            <label className="grid gap-1.5"><span className={fieldLabelClass}>{t('project')}</span>
+              <select className="admin-input" disabled={busy} value={projectId} onChange={event => setProjectId(event.target.value)}>
+                <option value="">{t('noProject')}</option>
+                {(projects.data ?? []).map(project => <option value={project.id} key={project.id}>{project.name}</option>)}
+              </select>
+            </label>
+            <EmailReplyDurationSelect disabled={busy} id="email-reply-duration" onChange={setDuration} value={duration} />
+            <button className="admin-button admin-button-primary justify-self-start" disabled={busy} type="button"
+              onClick={press(() => allow.mutate({ triggerId: trigger.id, senderAccount, duration,
+                ...(projectId ? { projectId } : {}) }))}>{t('allow')}</button>
+          </div> : null}
+        </>}
+      </QueryState>
+    </div>
   </section>
 }

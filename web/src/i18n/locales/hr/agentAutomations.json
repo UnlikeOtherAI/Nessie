@@ -43,7 +43,7 @@
       "Otvorite povezani račun e-pošte. U odjeljku <strong>Radnje za mape</strong> odaberite jednog ili više agenata pod <strong>Čitači dolazne pošte</strong>.",
       "Ako ulazna mapa nasljeđuje radnju, svaki odabrani agent čita nove poruke kojima ima pristup. Posebno zadana radnja ulazne mape ima prednost. Ispraznite popis za vraćanje zadane radnje sandučića.",
       "Vlasnik privatnog sandučića bira njegove čitače. Administratori tima biraju čitače zajedničkog sandučića.",
-      "Za automatske odgovore potrebno je posebno dopuštenje. Za promjenu agenta koji odgovara na privatnu poštu zaustavite automatske odgovore trenutačnog okidača i dopustite ih njegovoj zamjeni. U Clients preuzmite razgovor da odgovorite sami te nastavite odgovore kad ga želite vratiti agentu."
+      "Za automatske odgovore potrebno je posebno dopuštenje. Za promjenu agenta koji odgovara na privatnu poštu zaustavite automatske odgovore trenutačnog okidača i dopustite ih njegovoj zamjeni. U Clients preuzmite razgovor da odgovorite sami te nastavite odgovore kad ga želite vratiti agentu. Ako provjera dopuštenja ne uspije, možete pokušati ponovno bez promjene dopuštenja."
     ]
   },
   "schedule": {
