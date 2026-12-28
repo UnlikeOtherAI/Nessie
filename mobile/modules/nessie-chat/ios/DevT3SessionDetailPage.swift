@@ -8,6 +8,7 @@ struct DevT3SessionDetailPage: View {
   let executorID: String
   let threadID: String
   let navigate: (String) -> Void
+  @Environment(\.nessiePalette) private var palette
   @Environment(\.scenePhase) private var phase
   @Environment(\.nativeClientsPageVisible) private var visible
   @State private var detail: ChatValue
@@ -169,9 +170,9 @@ struct DevT3SessionDetailPage: View {
         .nessieText(.footnote, .inkMuted).lineLimit(2)
         .frame(maxWidth: .infinity, alignment: .leading)
       Group {
-        NessieIconButton(.folder, label: devText("t3Session.drawers.workspace")) { drawer = "workspace" }
-        NessieIconButton(.merge, label: devText("t3Session.drawers.branches")) { drawer = "branches" }
         NessieIconButton(.terminal, label: devText("t3Session.drawers.terminal")) { drawer = "terminal" }
+        NessieIconButton(.merge, label: devText("t3Session.drawers.branches")) { drawer = "branches" }
+        NessieIconButton(.folder, label: devText("t3Session.drawers.workspace")) { drawer = "workspace" }
       }.disabled(busy || !currentRead)
       if session["canOrganize"].yes && currentRead {
         DevOrganizeMenu(
@@ -246,28 +247,30 @@ struct DevT3SessionDetailPage: View {
           }
         }
       }
-      HStack(spacing: NessieSpace.s8) {
-        if run != nil && text.isEmpty { NessiePill(devText("t3Session.status.working"), tone: .info) }
-        if draft.devDispatch != nil {
-          NessieButton(devText("newSession.retry"), size: .compact) { send() }.disabled(!sendable)
-        } else if let selected = current {
-          LeadingPicker(
-            title: devText("t3Session.chooseProvider"), value: selected,
-            options: choices.map { providerOption($0) }, compact: true, onPick: { selection = $0 }
-          ).disabled(busy)
-        }
-        Spacer(minLength: NessieSpace.s0)
-        if let stop, !text.isEmpty {
-          if detail["bridgeReady"].yes && draft.devDispatch == nil {
-            NessieButton(devText("t3Session.queue"), size: .compact) { send(queue: true) }.disabled(!sendable)
+      if draft.devDispatch != nil {
+        NessieButton(devText("newSession.retry"), size: .compact) { send() }.disabled(!sendable)
+      } else if stop != nil && !text.isEmpty && detail["bridgeReady"].yes {
+        NessieButton(devText("t3Session.queue"), size: .compact) { send(queue: true) }
+          .disabled(!sendable).frame(maxWidth: .infinity, alignment: .trailing)
+      }
+      HStack(alignment: .bottom, spacing: NessieSpace.s8) {
+        HStack(alignment: .bottom, spacing: NessieSpace.s0) {
+          if draft.devDispatch == nil, let selected = current {
+            LeadingPicker(
+              title: devText("t3Session.chooseProvider"), value: selected,
+              options: choices.map { providerOption($0) }, compact: true, onPick: { selection = $0 }
+            ).disabled(busy).padding(.leading, NessieSpace.s8)
           }
-          NessieIconButton(stop.icon, label: stop.label, action: stop.action).disabled(busy)
+          NessieComposer(text: Binding(get: { draft.text }, set: { if !busy { draft.text = $0 } }),
+                         placeholder: placeholder, isBusy: busy,
+                         canSend: sendable && draft.devDispatch == nil, onSend: { send() })
+        }
+        .background(palette.surfaceRaised, in: .rect(cornerRadius: NessieRadius.xxl))
+        if let stop {
+          NessieButton(stop.label, variant: .tinted, size: .compact, destructive: true, action: stop.action)
+            .disabled(busy)
         }
       }
-      NessieComposer(text: Binding(get: { draft.text }, set: { if !busy { draft.text = $0 } }),
-                     placeholder: placeholder, isBusy: busy,
-                     canSend: sendable && draft.devDispatch == nil,
-                     trailing: text.isEmpty ? stop : nil, onSend: { send() })
     } else if !failed && detail["bridgeError"].text.isEmpty {
       NessieNotice(placeholder)
     }

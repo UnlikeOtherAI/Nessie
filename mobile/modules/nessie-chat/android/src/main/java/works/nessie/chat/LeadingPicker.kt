@@ -19,16 +19,15 @@ internal fun <T> LeadingPicker(
     var picking by remember { mutableStateOf(false) }
     val current = options.firstOrNull { it.value == value }
     if (compact && current != null) {
-        val name = current.detail ?: current.name
-        NessiePressable({ picking = true }, enabled = enabled, label = "$title, ${current.name}, $name") {
-            Row(Modifier.heightIn(min = NessieSize.touchTarget), verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(NessieSpace.s6)) {
+        NessiePressable({ picking = true }, enabled = enabled, label = devDetails(title, current.name, current.detail.orEmpty())) {
+            Row(Modifier.sizeIn(minWidth = NessieSize.touchTarget, minHeight = NessieSize.touchTarget),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
                 when (val leading = current.leading) {
                     is NessieRowLeading.Mark -> NessieBrandMark(leading.name, size = NessieIconSize.Sm)
                     is NessieRowLeading.Icon -> NessieIcon(leading.name, size = NessieIconSize.Sm)
                     else -> Unit
                 }
-                NessieText(name, Modifier.weight(1f, fill = false), role = NessieTextRole.Footnote, maxLines = 1)
+                Spacer(Modifier.width(NessieSpace.s6))
                 if (enabled) NessieIcon(NessieIconName.ChevronDown, size = NessieIconSize.Sm)
             }
         }

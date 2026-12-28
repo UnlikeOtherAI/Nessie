@@ -175,9 +175,13 @@ struct DevT3Bubble: View {
           let caption = devDetails(DevTime.clock(when), note)
           if !caption.isEmpty { Text(caption).nessieText(.caption, .inkMuted) }
           if !text.isEmpty {
-            NessieIconButton(copied ? .check : .copy,
-                             label: devText(copied ? "t3Session.copied" : "t3Session.copyMessage"),
-                             size: .compact, action: copy)
+            Button(action: copy) {
+              NessieIcon(copied ? .check : .copy, size: .sm, role: .inkMuted)
+                .frame(minWidth: NessieSize.touchTarget, minHeight: NessieSize.touchTarget)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.nessieFade)
+            .accessibilityLabel(devText(copied ? "t3Session.copied" : "t3Session.copyMessage"))
           }
         }
       }
