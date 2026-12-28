@@ -84,7 +84,7 @@ export async function ticketTimeline(db: PrismaClient, link: DevThreadLink,
       turns: { select: { runId: true, requestKey: true, receipt: true } },
       coordination: { where: { OR: [{ kind: 'session' }, { status: 'delivered', runId: { not: null } }] },
         select: { id: true, kind: true, runId: true, lineage: true } } } })
-  if (!writer) return { ...page, items: [], activeTurnVisible: false, latestTurnVisible: false }
+  if (!writer) return { ...page, items: [], activeTurnVisible: false, latestTurnVisible: false, reviewerVisible: false }
   if (writer.sessionId !== page.thread.threadId || writer.taskId !== link.taskId
     || writer.teamId !== link.teamId || writer.organizationId !== link.organizationId) {
     throw new DevT3Error('invalid_response')
@@ -110,17 +110,20 @@ export async function ticketTimeline(db: PrismaClient, link: DevThreadLink,
     return allowed.has(item.runId) && !isQuestionToolActivity(item) ? [item] : []
   })
   return { ...page, thread: { ...page.thread, title: link.title }, items,
+    reviewerVisible: !!page.thread.reviewerRunId && allowed.has(page.thread.reviewerRunId),
     latestTurnVisible: !!page.thread.latestRunId && allowed.has(page.thread.latestRunId),
     activeTurnVisible: !!page.thread.activeRunId && allowed.has(page.thread.activeRunId) }
 }
 
 // T3's newest run can be an unstarted message behind the running writer.
-// This exception applies only to observations of the visible active turn.
+// A cancelled queue can also hide a waiting writer. Only observe that
+// writer's reviewers. Do not replace latestRunId or grant a new active turn.
 export function queuedBehindWriter(page: Awaited<ReturnType<typeof ticketTimeline>>, runId: string | null) {
   const t = page.thread
-  return !!runId && page.activeTurnVisible && t.activeRunId === runId && !!t.latestRunId
-    && t.latestRunId !== runId && !t.archived && !t.settled && !t.movedTo
-    && !!page.recentRuns?.some(r => r.runId === t.latestRunId && r.status === 'queued' && r.startedAt === null)
+  if (!runId || !t.latestRunId || t.latestRunId === runId || t.archived || t.settled || t.movedTo) return false
+  if (t.activeRunId === null) return page.reviewerVisible && t.reviewerRunId === runId
+  return page.activeTurnVisible && t.activeRunId === runId && !!page.recentRuns?.some(r =>
+    r.runId === t.latestRunId && (r.status === 'queued' || r.status === 'cancelled') && r.startedAt === null)
 }
 
 // Never answer a superseding run or a hidden turn. A proven unstarted follow-up
@@ -138,9 +141,11 @@ export async function ticketChildApprovals(client: DevT3Client, page: Awaited<Re
   const t = page.thread
   if (!lastRunId || t.archived || t.settled || t.movedTo
     || (t.latestRunId !== lastRunId && !queuedBehindWriter(page, lastRunId))) return []
+  const prior = page.reviewerVisible && t.reviewerRunId === lastRunId && t.activeRunId === null
   const supervising = t.activeRunId ? page.activeTurnVisible && t.activeRunId === lastRunId
-    : page.latestTurnVisible && (t.pendingBackgroundTasks || t.blockedOnThreadWait)
-  return supervising ? client.childApprovalKeys(t, incomplete, remember).catch(() => {
+    : prior || page.latestTurnVisible && (t.pendingBackgroundTasks || t.blockedOnThreadWait)
+  const parent = prior ? { ...t, latestRunId: lastRunId } : t
+  return supervising ? client.childApprovalKeys(parent, incomplete, remember).catch(() => {
     incomplete?.()
     return []
   }) : []
