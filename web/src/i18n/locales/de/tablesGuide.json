@@ -153,7 +153,7 @@
       "steps": [
         "Öffnen Sie in <strong>Docs</strong> die <strong>Tabellen</strong> und geben Sie bei <strong>Tabelle nach Namen suchen</strong> etwas ein, dann öffnen Sie die Tabelle.",
         "Um sie umzubenennen, klicken Sie oben auf ihren Namen, tippen den neuen ein und drücken die Eingabetaste. Der Name lässt sich auch unter <strong>Mehr</strong> → <strong>Tabelleneinstellungen</strong> ändern.",
-        "Um jemandem einen Link zu schicken, wählen Sie <strong>Mehr</strong> → <strong>Link kopieren</strong>. Die Person braucht trotzdem Zugriff auf die Tabelle, um sie zu öffnen.",
+        "Um jemandem einen Link zu schicken, wählen Sie <strong>Mehr</strong> → <strong>Link kopieren</strong>. Die Person braucht trotzdem Zugriff auf die Tabelle, um sie zu öffnen. Der Link öffnet die ausgewählte gespeicherte Ansicht in den Tabellen des Teams. Nicht gespeicherte Suchanfragen und Filteränderungen bleiben außen vor.",
         "Um sie zu löschen, wählen Sie <strong>Mehr</strong> → <strong>Tabelle löschen</strong> und bestätigen Sie."
       ],
       "after": [

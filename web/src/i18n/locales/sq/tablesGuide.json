@@ -153,7 +153,7 @@
       "steps": [
         "Te <strong>Dokumentet</strong>, hapni <strong>Tabelat</strong> dhe shkruani te <strong>Gjej një tabelë sipas emrit</strong>, pastaj hapni tabelën.",
         "Për ta riemëruar, klikoni emrin e saj lart, shkruani të ri dhe shtypni Enter. Emri mund të ndryshohet edhe te <strong>Më shumë</strong> → <strong>Cilësimet e tabelës</strong>.",
-        "Për ta dërguar dikë te ajo, zgjidhni <strong>Më shumë</strong> → <strong>Kopjo lidhjen</strong>. Ai ende ka nevojë për qasje në tabelë për ta hapur.",
+        "Për ta dërguar dikë te ajo, zgjidhni <strong>Më shumë</strong> → <strong>Kopjo lidhjen</strong>. Ai ende ka nevojë për qasje në tabelë për ta hapur. Lidhja hap pamjen e ruajtur që keni zgjedhur në tabelat e ekipit. Kërkimet dhe ndryshimet e filtrave që nuk i keni ruajtur nuk përfshihen.",
         "Për ta fshirë, zgjidhni <strong>Më shumë</strong> → <strong>Fshi tabelën</strong> dhe konfirmoni."
       ],
       "after": [

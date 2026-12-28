@@ -153,7 +153,7 @@
       "steps": [
         "<strong>Belgeler</strong> bölümünde <strong>Tablolar</strong>'ı açın, <strong>Ada göre tablo bul</strong> alanına yazın ve tabloyu açın.",
         "Adını değiştirmek için üstteki adına basın, yenisini yazın ve Enter tuşuna basın. Ad, <strong>Daha fazla</strong> → <strong>Tablo ayarları</strong> bölümünden de değiştirilebilir.",
-        "Birini oraya göndermek için <strong>Daha fazla</strong> → <strong>Bağlantıyı kopyala</strong> seçeneğini seçin. Açmak için yine de tabloya erişimi olması gerekir.",
+        "Birini oraya göndermek için <strong>Daha fazla</strong> → <strong>Bağlantıyı kopyala</strong> seçeneğini seçin. Açmak için yine de tabloya erişimi olması gerekir. Bağlantı, ekibin tablolarında seçtiğiniz kayıtlı görünümü açar. Kaydetmediğiniz aramalar ve filtre değişiklikleri bağlantıya dahil edilmez.",
         "Silmek için <strong>Daha fazla</strong> → <strong>Tabloyu sil</strong> seçeneğini seçin ve onaylayın."
       ],
       "after": [

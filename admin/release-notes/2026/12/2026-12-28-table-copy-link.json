@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Copy a link to a saved table view",
+  "changes": [
+    "Copy link now uses the team’s table address and the selected saved view, even when you open the table from a project. Nessie tells you if your browser can’t copy the link."
+  ]
+}

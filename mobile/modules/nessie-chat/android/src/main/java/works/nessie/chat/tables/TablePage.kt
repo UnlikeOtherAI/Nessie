@@ -162,7 +162,7 @@ private fun TablePageScreen(
                     transferMenu(session, model, transfers, projectId, showAsTable) {
                         selection = TableRowSelection.All
                     } +
-                    tablePageMenu(session, model, rename) { copyTableLink(context, session, model, projectId) },
+                    tablePageMenu(session, model, rename) { scope.launch { copyTableLink(context, session, model) } },
                 primary = NessieBarAction(
                     NessieIconName.Plus, session.tables("page.addRow"), enabled = model.canAdd,
                 ) { addRow() },

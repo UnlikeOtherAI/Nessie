@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { internalDocumentLink } from '../src/lib/document-link'
+import { configureTeamPath } from '../src/lib/team-path'
 import { NAV_ITEMS } from '../src/navigation/nav-items'
 import { surfaceParent, surfaceScreen } from '../src/navigation/surface-lookup'
 import { matchSurface } from '../src/navigation/surfaces'
@@ -60,6 +62,16 @@ test('the screen decides which list its links go back to', () => {
   // Recently deleted is the team's wherever it is opened from, and a link always names the team address.
   assert.equal(project.deleted, TEAM_TABLES_PATHS.deleted)
   assert.equal(tablePagePath(TABLE), `/knowledge-base/tables/${TABLE}`)
+})
+
+test('a copied table link retains the selected team and saved view', () => {
+  configureTeamPath('/sales')
+  try {
+    assert.equal(internalDocumentLink(tablePagePath(TABLE)), `/sales/knowledge-base/tables/${TABLE}`)
+    assert.equal(internalDocumentLink(tablePagePath(TABLE, 'view/a')), `/sales/knowledge-base/tables/${TABLE}?view=view%2Fa`)
+  } finally {
+    configureTeamPath('')
+  }
 })
 
 test("Docs' first column offers Tables only where the deployment has them on", () => {

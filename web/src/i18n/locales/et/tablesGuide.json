@@ -153,7 +153,7 @@
       "steps": [
         "Jaotises <strong>Dokumendid</strong> ava <strong>Andmetabelid</strong> ja kirjuta väljale <strong>Otsi andmetabelit nime järgi</strong>, seejärel ava tabel.",
         "Et seda ümber nimetada, vajuta selle nimele üleval, kirjuta uus nimi ja vajuta Enter. Nime saab muuta ka menüüs <strong>Veel</strong> → <strong>Tabeli seaded</strong>.",
-        "Et kellegi sinna suunata, vali <strong>Veel</strong> → <strong>Kopeeri link</strong>. Avamiseks vajab ta siiski juurdepääsu tabelile.",
+        "Et kellegi sinna suunata, vali <strong>Veel</strong> → <strong>Kopeeri link</strong>. Avamiseks vajab ta siiski juurdepääsu tabelile. Link avab meeskonna tabelites valitud salvestatud vaate. Salvestamata otsinguid ja filtrimuudatusi link ei sisalda.",
         "Et see kustutada, vali <strong>Veel</strong> → <strong>Kustuta andmetabel</strong> ja kinnita."
       ],
       "after": [

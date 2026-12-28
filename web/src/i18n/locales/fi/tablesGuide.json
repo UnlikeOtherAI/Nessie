@@ -153,7 +153,7 @@
       "steps": [
         "Avaa <strong>Dokumentit</strong>-kohdasta <strong>Tietotaulut</strong>, kirjoita kohtaan <strong>Etsi tietotaulu nimellä</strong> ja avaa taulu.",
         "Nimetäksesi taulun uudelleen paina sen nimeä yläreunassa, kirjoita uusi nimi ja paina Enter. Nimen voi vaihtaa myös kohdassa <strong>Lisää</strong> → <strong>Taulun asetukset</strong>.",
-        "Lähettääksesi jollekulle linkin tauluun valitse <strong>Lisää</strong> → <strong>Kopioi linkki</strong>. Hänellä on silti oltava pääsy tauluun, jotta hän voi avata sen.",
+        "Lähettääksesi jollekulle linkin tauluun valitse <strong>Lisää</strong> → <strong>Kopioi linkki</strong>. Hänellä on silti oltava pääsy tauluun, jotta hän voi avata sen. Linkki avaa valitun tallennetun näkymän tiimin taulukoissa. Tallentamattomat haut ja suodatinmuutokset eivät sisälly linkkiin.",
         "Poistaaksesi taulun valitse <strong>Lisää</strong> → <strong>Poista taulu</strong> ja vahvista."
       ],
       "after": [

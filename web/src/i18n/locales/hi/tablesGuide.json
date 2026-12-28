@@ -153,7 +153,7 @@
       "steps": [
         "<strong>दस्तावेज़</strong> में <strong>टेबल</strong> खोलें, <strong>Find a table by name</strong> में लिखें, फिर टेबल खोलें।",
         "नाम बदलने के लिए ऊपर उसके नाम को दबाएँ, नया नाम लिखें और Enter दबाएँ। नाम <strong>More</strong> → <strong>Table settings</strong> में भी बदला जा सकता है।",
-        "किसी को उसके पास भेजने के लिए <strong>More</strong> → <strong>Copy link</strong> चुनें। खोलने के लिए उन्हें अब भी टेबल की पहुँच चाहिए।",
+        "किसी को उसके पास भेजने के लिए <strong>More</strong> → <strong>Copy link</strong> चुनें। खोलने के लिए उन्हें अब भी टेबल की पहुँच चाहिए। लिंक टीम की टेबल में चुना हुआ सेव किया गया व्यू खोलता है। इसमें वे खोजें और फ़िल्टर के बदलाव शामिल नहीं होते जिन्हें आपने सेव नहीं किया है।",
         "हटाने के लिए <strong>More</strong> → <strong>Delete table</strong> चुनें और पुष्टि करें।"
       ],
       "after": [

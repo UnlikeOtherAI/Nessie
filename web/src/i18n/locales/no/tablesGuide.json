@@ -153,7 +153,7 @@
       "steps": [
         "I <strong>Dokumenter</strong> åpner du <strong>Tabeller</strong>, skriver i <strong>Finn en tabell etter navn</strong> og åpner tabellen.",
         "For å gi den nytt navn, trykk på navnet øverst, skriv det nye og trykk Enter. Navnet kan også endres under <strong>Mer</strong> → <strong>Tabellinnstillinger</strong>.",
-        "For å sende noen dit, velg <strong>Mer</strong> → <strong>Kopier lenke</strong>. De trenger fortsatt tilgang til tabellen for å åpne den.",
+        "For å sende noen dit, velg <strong>Mer</strong> → <strong>Kopier lenke</strong>. De trenger fortsatt tilgang til tabellen for å åpne den. Lenken åpner den valgte lagrede visningen i teamets tabeller. Søk og filterendringer du ikke har lagret, følger ikke med.",
         "For å slette den, velg <strong>Mer</strong> → <strong>Slett tabell</strong> og bekreft."
       ],
       "after": [

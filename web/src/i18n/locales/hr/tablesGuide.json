@@ -153,7 +153,7 @@
       "steps": [
         "U <strong>Dokumentima</strong> otvorite <strong>Tablice podataka</strong>, upišite <strong>Pronađi tablicu po nazivu</strong> i otvorite tablicu.",
         "Da je preimenujete, pritisnite njezin naziv na vrhu, upišite novi i pritisnite Enter. Naziv se može promijeniti i u <strong>Više</strong> → <strong>Postavke tablice</strong>.",
-        "Da nekoga uputite na nju, odaberite <strong>Više</strong> → <strong>Kopiraj poveznicu</strong>. Osobi je i dalje potreban pristup tablici da bi je otvorila.",
+        "Da nekoga uputite na nju, odaberite <strong>Više</strong> → <strong>Kopiraj poveznicu</strong>. Osobi je i dalje potreban pristup tablici da bi je otvorila. Poveznica otvara odabrani spremljeni prikaz u tablicama tima. Ne uključuje nespremljena pretraživanja ni promjene filtara.",
         "Da je obrišete, odaberite <strong>Više</strong> → <strong>Obriši tablicu</strong> i potvrdite."
       ],
       "after": [

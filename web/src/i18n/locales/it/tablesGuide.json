@@ -153,7 +153,7 @@
       "steps": [
         "In <strong>Docs</strong>, apri <strong>Tabelle</strong> e scrivi in <strong>Trova una tabella per nome</strong>, poi apri la tabella.",
         "Per rinominarla, premi il suo nome in alto, scrivi quello nuovo e premi Invio. Il nome si può cambiare anche in <strong>Altro</strong> → <strong>Impostazioni della tabella</strong>.",
-        "Per mandare qualcuno alla tabella, scegli <strong>Altro</strong> → <strong>Copia link</strong>. Per aprirla deve comunque avere accesso alla tabella.",
+        "Per mandare qualcuno alla tabella, scegli <strong>Altro</strong> → <strong>Copia link</strong>. Per aprirla deve comunque avere accesso alla tabella. Il link apre la vista salvata selezionata nelle tabelle del team. Non include le ricerche e le modifiche ai filtri non salvate.",
         "Per eliminarla, scegli <strong>Altro</strong> → <strong>Elimina tabella</strong> e conferma."
       ],
       "after": [

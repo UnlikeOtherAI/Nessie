@@ -322,6 +322,15 @@ for (name, isRight) in notePlaces where !isRight {
   failures += 1
   print("FAIL note: \(name)")
 }
+for path in ["/knowledge-base/tables/t?view=v", "/knowledge-base/spaces/a%2Fb?folder=p"] {
+  for (origin, prefix) in [("https://example.test/sales/?from=home#top", "/sales"), ("https://example.test", "")] {
+    let link = URL(string: origin).flatMap { DocsPlace.teamLink(home: $0, path: path) }
+    if link != "https://example.test" + prefix + path {
+      failures += 1
+      print("FAIL copied team link \(origin) \(path)")
+    }
+  }
+}
 let addresses = CommandLine.arguments.count > 2 ? CommandLine.arguments[2] : "mobile/test/docs-native/addresses.txt"
 for line in ((try? String(contentsOfFile: addresses, encoding: .utf8)) ?? "").components(separatedBy: "\n") {
   let pair = line.components(separatedBy: "\t")

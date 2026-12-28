@@ -288,11 +288,39 @@ const queryJourneys = async (page) => {
   await page.getByRole('button', { name: 'See what changed' }).click()
 }
 
+/** A project visit can copy the saved view's team address. Never use the system clipboard here. */
+const copyView = async page => {
+  const table = '7b000000-0000-4000-8000-000000000001'
+  for (const refused of [true, false]) {
+    await page.goto(`${FIXTURE}?page=table&project=events&view=${VIEW}&open=More`)
+    const item = page.getByRole('menuitem', { name: 'Copy link', exact: true })
+    await item.waitFor()
+    await page.evaluate(refuse => {
+      window.copiedLinks = []
+      Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+        writeText: async link => {
+          window.copiedLinks.push(link)
+          if (refuse) throw new DOMException('Clipboard unavailable', 'NotAllowedError')
+        },
+      } })
+    }, refused)
+    await item.click()
+    await see(page, refused ? 'Couldn’t copy the link.' : 'Link copied')
+    if (refused) assert.equal(await page.getByText('Link copied', { exact: true }).count(), 0)
+    assert.deepEqual(await page.evaluate(() => window.copiedLinks), [
+      `${new URL(FIXTURE).origin}/knowledge-base/tables/${table}?view=${VIEW}`,
+    ])
+    assert.match(await page.locator('main').getAttribute('data-fixture-path'), /^\/projects\/[^/]+\/docs\/tables\//)
+    assert.deepEqual(await page.evaluate(() => window.tablesFixture.viewUpdates()), [])
+  }
+}
+
 /** Ask a question in its full-height sheet, and a filter in the bar, at 390 px. */
 const phoneQueryJourneys = async (browser) => {
   const context = await browser.newContext({ hasTouch: true, locale: 'en-GB', viewport: { height: 844, width: 390 } })
   const page = await context.newPage()
   await reopenView(page)
+  await copyView(page)
   await ask(page, 'count')
   await see(page, 'This will count the rows where Category is Food and Email is filled in.')
   await page.getByTestId('ask-run').click()
@@ -326,6 +354,7 @@ export const queryRuns = async (browser, page, options) => {
   await attempt('journey-save-view', page, () => saveViewJourney(page))
   await attempt('journey-reopen-view', page, () => reopenView(page))
   await attempt('journey-edit-view', page, () => editView(page))
+  await attempt('journey-copy-view', page, () => copyView(page))
   await attempt('journey-full', page, () => fullJourney(page))
   await attempt('journey-phone-query', null, () => phoneQueryJourneys(browser))
 }

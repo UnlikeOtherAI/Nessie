@@ -153,7 +153,7 @@
       "steps": [
         "In <strong>Docs</strong>, open <strong>Tables</strong> and type in <strong>Find a table by name</strong>, then open the table.",
         "To rename it, press its name at the top, type the new one and press Enter. The name can also be changed in <strong>More</strong> → <strong>Table settings</strong>.",
-        "To send someone to it, choose <strong>More</strong> → <strong>Copy link</strong>. They still need access to the table to open it.",
+        "To send someone to it, choose <strong>More</strong> → <strong>Copy link</strong>. They still need access to the table to open it. The link opens the selected saved view in the team’s tables. It leaves out unsaved searches and filter changes.",
         "To delete it, choose <strong>More</strong> → <strong>Delete table</strong> and confirm."
       ],
       "after": [

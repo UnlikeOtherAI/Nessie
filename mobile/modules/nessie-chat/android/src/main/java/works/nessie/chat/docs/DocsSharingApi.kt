@@ -91,18 +91,17 @@ internal suspend fun DocsApi.deleteSpace(session: PageSession, spaceId: String) 
 internal suspend fun DocsApi.storage(session: PageSession, scope: String, spaceId: String = ""): JSONObject =
     session.get(docsQuery("/api/v1/knowledge/storage-usage", "scopeType" to scope, "scopeId" to spaceId))
 
-/**
- * A link that opens the page for whoever already has access to it. The shared address names no team, so where
- * the team has its own address the link uses that one, as the web's does when copied there.
- */
 internal suspend fun DocsApi.internalLink(session: PageSession, page: DocsPage): String {
+    val key = if (page.isFolder) "folder" else "pageId"
+    return internalLink(session, docsQuery("/knowledge-base/spaces/${segment(page.spaceId)}", key to page.id))
+}
+
+/** Preserve the active team's URL prefix when sharing a page or table. */
+internal suspend fun DocsApi.internalLink(session: PageSession, path: String): String {
     val team = session.get("/api/auth/me").rows("uoaTeams")
         .firstOrNull { it.optBoolean("active") }?.text("teamId").orEmpty()
     val address = if (team.isEmpty()) "" else {
         session.get(docsQuery("/api/hosts/address", "teamId" to team, "shape" to "path")).text("url")
     }
-    return Uri.parse(address.ifEmpty { session.route.adminOrigin }).buildUpon()
-        .appendEncodedPath("knowledge-base/spaces/${segment(page.spaceId)}")
-        .appendQueryParameter(if (page.isFolder) "folder" else "pageId", page.id)
-        .build().toString()
+    return DocsPlace.teamLink(address.ifEmpty { session.route.adminOrigin }, path)
 }

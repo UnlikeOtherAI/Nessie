@@ -153,7 +153,7 @@
       "steps": [
         "Em <strong>Docs</strong>, abra <strong>Tabelas</strong> e escreva em <strong>Procurar uma tabela pelo nome</strong>, depois abra a tabela.",
         "Para lhe mudar o nome, carregue no nome no topo, escreva o novo e carregue em Enter. O nome também pode ser alterado em <strong>Mais</strong> → <strong>Definições da tabela</strong>.",
-        "Para enviar alguém para ela, escolha <strong>Mais</strong> → <strong>Copiar ligação</strong>. Essa pessoa continua a precisar de acesso à tabela para a abrir.",
+        "Para enviar alguém para ela, escolha <strong>Mais</strong> → <strong>Copiar ligação</strong>. Essa pessoa continua a precisar de acesso à tabela para a abrir. A ligação abre a vista guardada selecionada nas tabelas da equipa. Não inclui pesquisas nem alterações de filtros que não tenha guardado.",
         "Para a eliminar, escolha <strong>Mais</strong> → <strong>Eliminar tabela</strong> e confirme."
       ],
       "after": [

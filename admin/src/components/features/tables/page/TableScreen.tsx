@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TableDetailResponse } from '@nessie/schemas'
+import { copyInternalLink, internalDocumentLink } from '../../../../lib/document-link'
 import { useNavigationLayout } from '../../../../navigation/mobile-shell'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useTabParam } from '../../../../navigation/useTabParam'
@@ -14,7 +15,7 @@ import { TableGridSlot } from '../grid/TableGridSlot'
 import { TableHistoryDrawer } from '../history/TableHistoryDrawer'
 import { TablesMark } from '../TablesIcon'
 import { isTableFull } from '../page-state'
-import { useTablesPaths } from '../paths'
+import { tablePagePath, useTablesPaths } from '../paths'
 import { TableQueryPanelSlot } from '../query/TableQueryPanelSlot'
 import { TableExportDialog } from '../transfer/TableExportDialog'
 import { useTableQueryState } from '../useTableQueryState'
@@ -31,6 +32,7 @@ import { ALL_ROWS_TAB, TableViewsStrip } from './TableViewsStrip'
  */
 export const TableScreen = ({ detail }: { detail: TableDetailResponse }) => {
   const { t } = useTranslation('tables')
+  const { t: finder } = useTranslation('knowledgeFinder')
   const openRoute = useOpenRoute()
   const paths = useTablesPaths()
   const backToList = () => void openRoute(paths.list)
@@ -70,8 +72,10 @@ export const TableScreen = ({ detail }: { detail: TableDetailResponse }) => {
     setExportRows(target)
     setOverlay('export')
   }
-  const copyLink = () => {
-    void navigator.clipboard?.writeText(window.location.href).then(() => pushToast({ body: '', title: t('page.linkCopied') }))
+  const copyLink = async () => {
+    const copied = await copyInternalLink(internalDocumentLink(tablePagePath(table.id, view?.id)))
+    pushToast(copied ? { body: '', title: t('page.linkCopied') }
+      : { body: finder('pleaseTryAgain'), title: finder('linkCopyFailed') })
   }
   const menu: PageHeaderMenuItem[] = [
     { disabled: full, href: paths.importInto(table.id), icon: 'upload', id: 'import-rows',

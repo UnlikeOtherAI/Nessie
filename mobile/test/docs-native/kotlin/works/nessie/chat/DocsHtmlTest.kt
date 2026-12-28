@@ -10,6 +10,14 @@ import java.io.File
  * (`mobile/test/docs-native/cases.txt`). `run.mjs` adds this folder to the module's unit tests.
  */
 class DocsHtmlTest {
+    @Test fun copiedLinksKeepTeamPathAndOnlyTheItemsOwnQuery() {
+        val home = "https://example.test/sales/?from=home#top"
+        for (path in listOf("/knowledge-base/tables/t?view=v", "/knowledge-base/spaces/a%2Fb?folder=p")) {
+            assertEquals("https://example.test/sales$path", DocsPlace.teamLink(home, path))
+            assertEquals("https://example.test$path", DocsPlace.teamLink("https://example.test", path))
+        }
+    }
+
     /** A change made before writing: to the line at [line] of the editor, or to its characters [from] to [to]. */
     private data class Edit(val verb: String, val line: Int, val from: Int, val to: Int, val words: String)
 

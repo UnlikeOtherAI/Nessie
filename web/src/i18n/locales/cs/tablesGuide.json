@@ -153,7 +153,7 @@
       "steps": [
         "V části <strong>Dokumenty</strong> otevřete <strong>Tabulky</strong>, napište do pole <strong>Najít tabulku podle názvu</strong> a tabulku otevřete.",
         "Chcete-li ji přejmenovat, klikněte na její název nahoře, napište nový a stiskněte Enter. Název lze změnit také v části <strong>Více</strong> → <strong>Nastavení tabulky</strong>.",
-        "Chcete-li na ni někoho poslat, zvolte <strong>Více</strong> → <strong>Kopírovat odkaz</strong>. Aby ji mohl otevřít, potřebuje stále přístup k tabulce.",
+        "Chcete-li na ni někoho poslat, zvolte <strong>Více</strong> → <strong>Kopírovat odkaz</strong>. Aby ji mohl otevřít, potřebuje stále přístup k tabulce. Odkaz otevře vybrané uložené zobrazení v tabulkách týmu. Nezahrnuje neuložená hledání ani neuložené změny filtrů.",
         "Chcete-li ji smazat, zvolte <strong>Více</strong> → <strong>Smazat tabulku</strong> a potvrďte."
       ],
       "after": [

@@ -153,7 +153,7 @@
       "steps": [
         "U <strong>Dokumenti</strong>, otvorite <strong>Tabele</strong>, upišite u <strong>Pronađi tabelu po nazivu</strong>, pa otvorite tabelu.",
         "Da je preimenujete, pritisnite njen naziv na vrhu, upišite novi i pritisnite Enter. Naziv se može promeniti i u <strong>Više</strong> → <strong>Podešavanja tabele</strong>.",
-        "Da nekoga pošaljete do nje, izaberite <strong>Više</strong> → <strong>Kopiraj link</strong>. I dalje su im potrebna prava pristupa tabeli da bi je otvorili.",
+        "Da nekoga pošaljete do nje, izaberite <strong>Više</strong> → <strong>Kopiraj link</strong>. I dalje su im potrebna prava pristupa tabeli da bi je otvorili. Veza otvara izabrani sačuvani prikaz u tabelama tima. Ne uključuje nesačuvane pretrage ni izmene filtera.",
         "Da je obrišete, izaberite <strong>Više</strong> → <strong>Obriši tabelu</strong> i potvrdite."
       ],
       "after": [

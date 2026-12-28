@@ -153,7 +153,7 @@
       "steps": [
         "A <strong>Dokumentumok</strong> részben nyissa meg az <strong>Adattáblák</strong> részt, írja be a <strong>Adattábla keresése név szerint</strong> mezőbe a nevet, majd nyissa meg a táblát.",
         "Az átnevezéshez nyomja meg a nevét a tetején, írja be az újat, és nyomja meg az Enter billentyűt. A név a <strong>Továbbiak</strong> → <strong>Tábla beállításai</strong> menüpontban is módosítható.",
-        "Ha valakit a táblához szeretne irányítani, válassza a <strong>Továbbiak</strong> → <strong>Hivatkozás másolása</strong> lehetőséget. A megnyitáshoz továbbra is szüksége van a tábla eléréséhez.",
+        "Ha valakit a táblához szeretne irányítani, válassza a <strong>Továbbiak</strong> → <strong>Hivatkozás másolása</strong> lehetőséget. A megnyitáshoz továbbra is szüksége van a tábla eléréséhez. A hivatkozás a kiválasztott mentett nézetet nyitja meg a csapat táblázataiban. A nem mentett kereséseket és szűrőmódosításokat nem tartalmazza.",
         "A törléshez válassza a <strong>Továbbiak</strong> → <strong>Tábla törlése</strong> lehetőséget, és erősítse meg."
       ],
       "after": [
