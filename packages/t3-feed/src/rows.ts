@@ -24,8 +24,9 @@ export type SessionRow = { readonly id: string } & (
   | { readonly kind: 'agent'; readonly at: string; readonly title: string
     readonly summary: string; readonly thread?: string; readonly scheduled?: true } & Prose
   | { readonly kind: 'assistant'; readonly at: string; readonly done: boolean } & Prose
+  /** A turn's work. While it runs without agents it only counts: nothing is folded in it yet. */
   | { readonly kind: 'fold'; readonly run: string; readonly label: string; readonly open: boolean
-    readonly since?: string; readonly agents?: string; readonly loads?: readonly string[] }
+    readonly opens: boolean; readonly since?: string; readonly agents?: string; readonly loads?: readonly string[] }
   | { readonly kind: 'tools'; readonly group: string; readonly label: string; readonly open: boolean
     readonly icon: RowIcon; readonly failed: boolean; readonly live: boolean; readonly thought?: string }
   /** Tool calls, thoughts or agents under each other. An opened group scrolls in a box of its own. */
@@ -189,11 +190,13 @@ export const drawRows = (feed: readonly FeedEntry[], context: RowContext): Sessi
           })),
         }]
       case 'run-fold': {
+        // This row only leads to T3's list of agents, which Nessie does not have.
+        if (entry.agentsOnly) return []
         const { active = 0, total = 0 } = entry.expanded ? {} : entry.agents ?? {}
-        const agents = entry.agentsOnly ? entry.label
-          : active ? say(phrases.activeAgents(active)) : total ? say(phrases.agents(total)) : ''
+        const agents = active ? say(phrases.activeAgents(active)) : total ? say(phrases.agents(total)) : ''
         return [{
-          kind: 'fold', id, run: entry.runId ?? '', label: entry.agentsOnly ? '' : entry.label, open: entry.expanded,
+          kind: 'fold', id, run: entry.runId ?? '', label: entry.label, open: entry.expanded,
+          opens: !entry.workingSince || entry.agents !== undefined,
           ...(entry.workingSince ? { since: entry.workingSince } : {}), ...(agents ? { agents } : {}),
           ...(entry.deferredWorkItemIds?.length ? { loads: entry.deferredWorkItemIds } : {}),
         }]

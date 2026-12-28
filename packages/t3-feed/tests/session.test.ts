@@ -22,6 +22,9 @@ test('finished work is one line until a person opens it', async () => {
   const fold = find(closed, 'fold')
   assert.equal(fold.label, 'Worked for 10m 0s')
   assert.equal(fold.agents, '1 agent')
+  // A turn at work with nothing folded in it yet only counts its seconds.
+  const folds = closed.flatMap(row => row.kind === 'fold' ? [[row.opens, row.since !== undefined]] : [])
+  assert.deepEqual(folds, [[true, false], [false, true]])
 
   const opened = await rowsOf({ open: ['run-1'] })
   assert.deepEqual(kinds(opened).slice(1, 6), ['fold', 'assistant', 'tools', 'list', 'assistant'])

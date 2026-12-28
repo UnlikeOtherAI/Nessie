@@ -43,6 +43,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -113,7 +114,8 @@ private fun T3RailTab(tab: T3Picker.Tab, selected: Boolean, press: () -> Unit) {
         .background(if (selected) T3Ink.Grouped.color else Color.Transparent), NessieFeedback.Fade,
         label = tab.label, isSelected = selected, contentAlignment = Alignment.Center) {
         if (tab.mark == null) T3Symbol(T3Glyph.StarFill, 20.dp, if (selected) T3Ink.Foreground else T3Ink.Muted)
-        else T3ProviderIcon(tab.mark, Modifier.alpha(if (selected) 1f else 0.72f), 24.dp,
+        // A layer of its own does not cut the initials that hang below the icon, as `alpha` would.
+        else T3ProviderIcon(tab.mark, Modifier.graphicsLayer(alpha = if (selected) 1f else 0.72f), 24.dp,
             if (selected) T3Ink.Grouped else T3Ink.Screen)
     }
 }

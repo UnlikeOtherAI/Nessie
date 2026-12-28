@@ -69,7 +69,7 @@ private suspend fun T3SessionModel.drawOnce() {
         drawnDetail = content
         drawnModels = models
         items = rows.associateBy { it.text("sourceItemId") }
-        if (drawing != answer) {
+        if (drawing == answer) keeper.release() else {
             keeper.show(answer.rows)
             drawing = answer
             T3Drawings[key] = answer

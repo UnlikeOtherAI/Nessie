@@ -430,7 +430,16 @@ internal class T3ScrollKeeper {
         if (place >= 0) state.requestScrollToItem(rows.size - place + 1, -(row.offset + row.size))
     }
 
-    fun end() = state.requestScrollToItem(0)
+    /** Nothing came of what was pressed, so nothing is held still for a later change. */
+    fun release() {
+        held = ""
+        revealed = ""
+    }
+
+    fun end() {
+        release()
+        state.requestScrollToItem(0)
+    }
 }
 
 /**

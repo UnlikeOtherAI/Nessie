@@ -148,12 +148,10 @@ private class T3Line(
 
     private fun chip(file: T3FileChip) {
         icon(file.icon)
-        // The name stays on one line, and what follows stands five points off.
-        val name = file.label.replace(' ', '\u00a0')
-        builder.withStyle(SpanStyle(T3Ink.File.of(dark), fontWeight = FontWeight.Medium)) {
-            append(name.dropLast(1))
-            withStyle(SpanStyle(letterSpacing = 5.sp)) { append(name.takeLast(1)) }
-        }
+        // The name stays on one line, and what follows stands about five points off. Spacing the last letter instead
+        // would open a gap before it as well: Android 15 puts half of a letter's spacing on each side.
+        val name = file.label.replace(' ', '\u00a0') + '\u00a0'
+        builder.withStyle(SpanStyle(T3Ink.File.of(dark), fontWeight = FontWeight.Medium)) { append(name) }
     }
 
     private fun write(words: String) {

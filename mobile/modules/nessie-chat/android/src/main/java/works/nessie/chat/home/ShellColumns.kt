@@ -29,12 +29,13 @@ internal fun ShellColumn(
     NessieScope(NessieScopeKind.Navigation) {
         Column(Modifier.fillMaxSize().background(NessieTheme.palette.surface)) {
             // Only a list that fills the screen brings a bar of its own.
-            palette["menuTitle"]?.takeIf(String::isNotEmpty)?.let {
-                MenuBar(it, palette["menuLeading"] != "back", copy, choose)
-            }
+            val title = palette["menuTitle"].orEmpty()
+            val root = palette["menuLeading"] != "back"
             if (model.id == "dev-sessions") return@Column T3Surface {
+                if (title.isNotEmpty()) T3ListBar(title, root, copy, choose)
                 T3SessionList(entries, copy, Modifier.weight(1f), choose)
             }
+            if (title.isNotEmpty()) MenuBar(title, root, copy, choose)
             LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
                 if (width != null && minimum != null && minimum < 40) item("resize") {
                     val label = copy("Resize sidebar")

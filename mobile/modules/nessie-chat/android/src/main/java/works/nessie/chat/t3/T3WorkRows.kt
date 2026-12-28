@@ -55,18 +55,19 @@ import works.nessie.ui.NessiePressable
 internal fun T3Fold(row: T3Row, model: T3SessionModel) {
     val edge = T3Ink.Border.color
     val agents = row["agents"]
-    NessiePressable({ model.toggle(row.run, row.id, if (row.open) emptyList() else row.loads) },
-        Modifier.padding(bottom = 4.dp).fillMaxWidth().drawBehind {
-            drawLine(edge, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx())
-        }, NessieFeedback.Fade, isSelected = row.open) {
-        Row(Modifier.fillMaxWidth().heightIn(min = if (agents.isEmpty()) 38.5.dp else 44.dp)
+    val opens = row.yes("opens")
+    val look = Modifier.padding(bottom = 4.dp).fillMaxWidth().drawBehind {
+        drawLine(edge, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx())
+    }
+    val line = @Composable {
+        Row(Modifier.fillMaxWidth().heightIn(min = if (opens && agents.isEmpty()) 38.5.dp else 44.dp)
             .padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically) {
             val since = row["since"]
             if (since.isNotEmpty()) T3Working(since, row.label, model)
-            else if (row.label.isNotEmpty()) T3Text(row.label, weight = FontWeight.Medium, ink = T3Ink.Muted,
-                maxLines = 1, digits = true)
-            if (row.run in model.loadingRuns) T3Spinner(13.dp) else T3Chevron(row.open, 15.dp, sideways = true)
+            else T3Text(row.label, weight = FontWeight.Medium, ink = T3Ink.Muted, maxLines = 1, digits = true)
+            if (row.run in model.loadingRuns) T3Spinner(13.dp)
+            else if (opens) T3Chevron(row.open, 15.dp, sideways = true)
             Box(Modifier.weight(1f))
             if (agents.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically) {
@@ -75,6 +76,9 @@ internal fun T3Fold(row: T3Row, model: T3SessionModel) {
             }
         }
     }
+    if (!opens) return Box(look) { line() }
+    NessiePressable({ model.toggle(row.run, row.id, if (row.open) emptyList() else row.loads) }, look,
+        NessieFeedback.Fade, isSelected = row.open) { line() }
 }
 
 @Composable

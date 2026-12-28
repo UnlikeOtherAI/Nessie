@@ -4,18 +4,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -30,21 +25,15 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import works.nessie.ui.NessieBarLeading
 import works.nessie.ui.NessieFeedback
-import works.nessie.ui.NessieMoreButton
 import works.nessie.ui.NessiePressable
 
 /**
@@ -88,26 +77,14 @@ internal fun T3SessionScreen(session: PageSession, machine: String, thread: Stri
     }
 }
 
-/** T3's header: a bold title with the project and computer under it, and the session's tools beside it. */
+/** The session's project and computer under its title, and the session's tools beside it. */
 @Composable
 private fun T3SessionBar(model: T3SessionModel, openDrawer: (String) -> Unit) {
     val session = model.session
-    val edge = T3Ink.Border.color
     // Where a session is the first screen beside a list, the button offers the team, as on every such screen.
     val root = LocalShellRoot.current?.takeIf { LocalPagePalette.current["stackRoot"] == "true" }
     val leading = root?.let { teamLeading(it.copy, it.ask) } ?: NessieBarLeading.Back { session.emit("back") }
-    val team = leading as? NessieBarLeading.Menu
-    Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).drawBehind {
-        drawLine(edge, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx())
-    }.heightIn(min = 56.dp).padding(start = 4.dp, end = 4.dp, bottom = 7.dp),
-        verticalAlignment = Alignment.CenterVertically) {
-        T3BarButton(if (team == null) T3Glyph.ArrowLeft else T3Glyph.Line3Horizontal,
-            team?.label ?: session.copy("Back"), 48, press = leading.onClick)
-        Column(Modifier.weight(1f).padding(horizontal = 4.dp).semantics(mergeDescendants = true) { heading() }) {
-            T3Text(model.title, size = T3Size.Title, weight = FontWeight.Bold, maxLines = 1)
-            if (model.subtitle.isNotEmpty()) T3Text(model.subtitle, size = T3Size.Small, ink = T3Ink.Muted,
-                maxLines = 1)
-        }
+    T3Bar(model.title, leading, session.copy, model.subtitle) {
         for ((kind, glyph) in listOf("terminal" to T3Glyph.Terminal,
             "branches" to T3Glyph.PointTopleftDownCurvedtoPointBottomrightUp, "workspace" to T3Glyph.Folder)) {
             T3BarButton(glyph, session.dev("t3Session.drawers.$kind"), enabled = model.currentRead) { openDrawer(kind) }
@@ -116,18 +93,9 @@ private fun T3SessionBar(model: T3SessionModel, openDrawer: (String) -> Unit) {
         if (model.row.optBoolean("canOrganize") && model.currentRead) {
             val label = model.detail?.text("machineLabel").orEmpty()
             DevOrganizeMenu(session, DevOrganizeSubject.thread(model.machine, model.row, label, model.title),
-                model.actions, more = more, moved = model.actions::refresh)
-        } else if (more.isNotEmpty()) NessieMoreButton(listOf(more))
+                model.actions, more = more, button = { T3MoreButton(it, session.copy) }, moved = model.actions::refresh)
+        } else if (more.isNotEmpty()) T3MoreButton(listOf(more), session.copy)
     }
-}
-
-@Composable
-private fun T3BarButton(
-    glyph: T3Glyph, label: String, width: Int = 40, enabled: Boolean = true, press: () -> Unit,
-) {
-    NessiePressable(press, Modifier.size(width.dp, 48.dp).clip(CircleShape)
-        .alpha(if (enabled) 1f else 0.4f), NessieFeedback.Fade, enabled, label = label,
-        contentAlignment = Alignment.Center) { T3Symbol(glyph, 24.dp, T3Ink.Foreground) }
 }
 
 @Composable

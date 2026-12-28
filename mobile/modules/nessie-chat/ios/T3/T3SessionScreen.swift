@@ -180,6 +180,8 @@ private struct T3SessionPage: View {
       Color.clear.frame(height: 12)
     }
     .id(model.detail["environmentId"].text)
+    // Whoever writes from further up goes to what they wrote, as in T3.
+    .onChange(of: model.sent.count) { before, now in if now > before { jump.go() } }
     .overlay(alignment: .bottom) {
       T3FloatingStatus(
         agents: drawing.agents, showsEnd: above, label: drawing.labels.end,

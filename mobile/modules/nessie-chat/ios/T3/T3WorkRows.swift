@@ -15,7 +15,7 @@ struct T3Fold: View {
         } else if row.label?.isEmpty == false {
           Text(row.label ?? "").t3Text(.label, .medium, .muted).monospacedDigit().lineLimit(1)
         }
-        if model.loadingRuns.contains(row.run ?? "") { ProgressView().controlSize(.mini) } else {
+        if model.loadingRuns.contains(row.run ?? "") { ProgressView().controlSize(.mini) } else if row.opens == true {
           T3Chevron(open: open, size: 15, sideways: true)
         }
         Spacer(minLength: 8)
@@ -26,11 +26,13 @@ struct T3Fold: View {
           }
         }
       }
-      .padding(.horizontal, 8).frame(minHeight: row.agents == nil ? 38.5 : 44).contentShape(Rectangle())
+      .padding(.horizontal, 8).frame(minHeight: row.agents == nil && row.opens == true ? 38.5 : 44)
+      .contentShape(Rectangle())
     }
-    .buttonStyle(.nessieFade)
+    .buttonStyle(.nessieFade).allowsHitTesting(row.opens == true)
     .overlay(alignment: .bottom) { Rectangle().fill(look[.border]).frame(height: 0.5) }
     .padding(.bottom, 4)
+    .accessibilityRemoveTraits(row.opens == true ? [] : .isButton)
     .accessibilityAddTraits(open ? .isSelected : [])
   }
 }

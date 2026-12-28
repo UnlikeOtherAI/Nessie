@@ -14,7 +14,7 @@ const NAMES = [
   'alarm.fill', 'arrow.down.right.and.arrow.up.left', 'arrow.left', 'arrow.left.arrow.right', 'arrow.right', 'arrow.up',
   'arrow.up.right', 'arrow.triangle.pull', 'bolt.circle', 'brain', 'bubble.left', 'calendar.badge.clock', 'checkmark',
   'checkmark.circle.fill', 'chevron.down', 'chevron.left.forwardslash.chevron.right', 'chevron.right', 'circle.dashed',
-  'circle.dashed.inset.filled', 'desktopcomputer', 'doc', 'doc.on.doc', 'exclamationmark.circle',
+  'circle.dashed.inset.filled', 'desktopcomputer', 'doc', 'doc.on.doc', 'ellipsis', 'exclamationmark.circle',
   'exclamationmark.circle.fill', 'exclamationmark.shield.fill', 'eye', 'folder', 'globe',
   'hammer', 'iphone', 'line.3.horizontal', 'lock', 'macmini', 'magnifyingglass', 'mic', 'person.2',
   'person.crop.circle.badge.exclamationmark.fill', 'person.fill', 'photo', 'pin', 'plus',

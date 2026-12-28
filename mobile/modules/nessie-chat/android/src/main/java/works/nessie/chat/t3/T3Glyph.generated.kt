@@ -110,6 +110,11 @@ internal enum class T3Glyph(val paths: String, val filled: Boolean = false) {
         "-2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666M4.012 16.737a2.005 2.005 0 0 1 -1.012 -" +
         "1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1",
     ),
+    /** ellipsis */
+    Ellipsis(
+        "M4 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M18 12a1 1 0 1 0 2 0a1 1 0 1 0 " +
+        "-2 0",
+    ),
     /** exclamationmark.circle */
     ExclamationmarkCircle(
         "M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0M12 8v4M12 16h.01",

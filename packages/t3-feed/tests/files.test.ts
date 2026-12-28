@@ -8,7 +8,8 @@ const tree = new FileTree([
   { path: 'src/pages/login.tsx', kind: 'file' },
 ])
 const drawn = (open: string[], find?: string) => tree.lines(new Set(open), find)
-  .map(({ depth, name, open: unfolded }) => '  '.repeat(depth) + name + (unfolded === undefined ? '' : unfolded ? ' v' : ' >'))
+  .map(({ depth, name, open: unfolded }) =>
+    '  '.repeat(depth) + name + (unfolded === undefined ? '' : unfolded ? ' v' : ' >'))
 
 test('folders come first, and unfold one at a time', () => {
   assert.deepEqual(drawn([]), ['node_modules', 'src >', 'README.md'])

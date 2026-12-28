@@ -69,7 +69,9 @@ export class FileTree {
 }
 
 /** `at` is the line's number after the change, or before it for a line that went. A `gap` stands between two places. */
-export type ChangeLine = { readonly kind: 'added' | 'removed' | 'same' | 'gap'; readonly text: string; readonly at?: number }
+export type ChangeLine = {
+  readonly kind: 'added' | 'removed' | 'same' | 'gap'; readonly text: string; readonly at?: number
+}
 export type ChangedFile = {
   readonly id: string
   readonly name: string
