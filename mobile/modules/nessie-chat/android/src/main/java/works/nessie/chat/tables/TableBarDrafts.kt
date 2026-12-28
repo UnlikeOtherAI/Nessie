@@ -102,15 +102,14 @@ internal class TableSaveViewDraft {
         problem = null
     }
 
-    /** Saves what the bar shows, without its search: a search is a lookup, not something to keep.
-     * Answers the view when it was saved. */
-    suspend fun save(session: PageSession, model: TablePageModel): TableView? {
+    /** A search alone never offers Save as a view. An explicit save keeps the full query. */
+    suspend fun save(session: PageSession, model: TablePageModel, search: String): TableView? {
         val detail = model.detail ?: return null
         val trimmed = name.trim()
         problem = if (trimmed.isEmpty()) session.tables("query.saveView.needsName") else null
         if (problem != null || saving) return null
         saving = true
-        val document = tableQueryDocument(detail.table.key, model.parts.copy(search = ""), model.liveKeys)
+        val document = tableViewQuery(detail.table.key, model.parts, search)
         val layout = TableViewLayout(hiddenColumns = model.parts.hidden, widths = emptyMap(), footer = emptyMap())
         return try {
             session.saveTableView(model.tableId, trimmed, document, layout)

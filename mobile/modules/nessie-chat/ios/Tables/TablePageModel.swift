@@ -28,8 +28,7 @@ final class TablePageModel: ObservableObject {
 
   /// Which read of the rows is the current one; an answer to an older one is dropped.
   private var read = 0
-  /// The open view and when it last changed; a view changed since is opened again from itself.
-  private var viewStamp = ""
+  private var openedView: TableViewSource?
   /// The parts the rows on screen answer.
   private var shownParts: TableQueryParts?
 
@@ -56,10 +55,11 @@ final class TablePageModel: ObservableObject {
     if detail == nil {
       if let kept = client.keptDetail(tableID) { show(kept, view: view) } else { phase = .loading }
     }
+    let selected = viewID
     do {
       let detail = try await client.detail(tableID)
       guard !Task.isCancelled, client.api.isActive else { return }
-      show(detail, view: view)
+      show(detail, view: selected == viewID ? view : viewID)
     } catch {
       guard !Task.isCancelled, client.api.isActive else { return }
       let sentence = tablesRefusalMessage(tablesRefusalRead(of: error))
@@ -88,35 +88,22 @@ final class TablePageModel: ObservableObject {
     total = nil
     paging = .finished
     rowsLoading = false
-    viewStamp = ""
+    openedView = nil
     phase = .failed(sentence)
   }
 
   private func adopt(_ detail: TableDetail, view routeView: String?) {
-    let wanted = detail.views.first { $0.id == routeView }
-    let next = stamp(of: wanted)
-    guard next != viewStamp else { return }
-    viewStamp = next
-    viewID = wanted?.id
-    parts = tablePartsFromView(wanted)
-  }
-
-  private func stamp(of view: TableView?) -> String {
-    view.map { $0.id + ":" + $0.updatedAt } ?? "all"
+    let next = TableViewSource(detail.views.first { $0.id == routeView })
+    guard next != openedView else { return }
+    openedView = next
+    viewID = next.id
+    parts = next.parts
   }
 
   /// Opens a view, or All rows for nil: its query is what shows.
   func select(view id: String?) {
     guard let detail, id != viewID else { return }
-    viewID = id
-    let wanted = detail.views.first { $0.id == id }
-    viewStamp = stamp(of: wanted)
-    parts = tablePartsFromView(wanted)
-  }
-
-  /// A view whose layout alone changed here: the bar keeps what it has set.
-  func keptLayout(_ view: TableView) {
-    viewStamp = stamp(of: view)
+    adopt(detail, view: id)
   }
 
   /// The query document the parts describe on this table.

@@ -126,7 +126,7 @@ extension TablePage {
 
   /// Saves the view, then shows it: the table's views are read again and the new one opened.
   @MainActor private func saveView() async {
-    guard let view = await saveDraft.save(model, client: client, tableID: tableID) else { return }
+    guard let view = await saveDraft.save(model, client: client, tableID: tableID, search: search) else { return }
     await model.load(client, tableID: tableID, view: view.id)
     model.select(view: view.id)
     sheet = nil

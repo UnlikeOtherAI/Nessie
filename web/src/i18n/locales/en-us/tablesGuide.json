@@ -129,7 +129,7 @@
       "title": "Save a view",
       "text": [
         "When a filter, sort or summary is on, <strong>Save as a view</strong> appears in the bar. Give the view a name, for example “To research”. It appears as a tab above the grid, beside <strong>All rows</strong>, for everyone who can see the table. A view's menu renames it, updates it with what is showing, or deletes it. Deleting a view never deletes rows. Switch to another tab and back to restore the view’s saved filters and search.",
-        "On the web, your search, filters, and sort stay in place when you rename the view, resize a column, or add a total."
+        "Your search, filters, and sort stay in place when you rename the view, resize a column, or add a total. When you save or update a view, anyone who can open the table can see the saved search."
       ]
     },
     "export": {

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "android",
+  "title": "Keep your search in a table view",
+  "changes": [
+    "Renaming a view keeps your current search and filters in place. When you save or update a view, everyone who can open the table can see the saved search."
+  ]
+}

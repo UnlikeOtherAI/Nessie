@@ -63,7 +63,13 @@ private fun TablePageScreen(
     val grid = state.rows
     val failed = { sentence: String -> say(NessieToast(sentence)) }
 
-    LaunchedEffect(model, model.revision, routeView) { model.load(model.viewId ?: routeView) }
+    var openedRoute by remember(tableId) { mutableStateOf<String?>(null) }
+    LaunchedEffect(model, model.revision, routeView) {
+        // All rows is a deliberate null selection, including after opening a saved-view link.
+        val wanted = if (model.detail == null || openedRoute != routeView) routeView else model.viewId
+        openedRoute = routeView
+        model.load(wanted)
+    }
     // Other parts, or a refresh, run the query again from the first page.
     LaunchedEffect(model, model.revision, model.detail?.table?.key, model.parts) {
         if (model.detail != null) model.run()
@@ -213,7 +219,7 @@ private fun TablePageScreen(
                             )
                         }
                     }
-                    TableViewsStrip(session, model)
+                    TableViewsStrip(session, model, search)
                     TableSearchRow(session, search, { search = it }) { sheets.show(TableSheet.ASK, model) }
                     TableBar(session, model) { sheets.show(it, model) }
                     if (model.parts.offersViewExport) {
@@ -284,7 +290,7 @@ private fun TablePageScreen(
 
     TableGridMenus(session, model, state, sheets, failed)
     TableRenameSheet(session, model, rename)
-    if (detail != null) TableSheets(session, model, sheets) { transfers.openExport(model, search, it) }
+    if (detail != null) TableSheets(session, model, sheets, search) { transfers.openExport(model, search, it) }
     TableSchemaSheets(session, model, sheets, projectId)
     if (detail != null) TableTransferSheets(session, model, transfers, projectId)
 

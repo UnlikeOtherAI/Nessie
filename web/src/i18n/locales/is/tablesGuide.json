@@ -129,7 +129,7 @@
       "title": "Vista sýn",
       "text": [
         "Þegar sía, röðun eða samantekt er virk birtist <strong>Vista sem sýn</strong> í stikunni. Gefðu sýninni heiti, til dæmis „Á að rannsaka“. Hún birtist sem flipi fyrir ofan reitanetið, við hliðina á <strong>Allar raðir</strong>, fyrir alla sem geta séð töfluna. Valmynd sýnarinnar endurnefnir hana, uppfærir hana með því sem er sýnilegt, eða eyðir henni. Að eyða sýn eyðir aldrei röðum. Farðu á annan flipa og til baka til að endurheimta vistaðar síur og leit í yfirlitinu.",
-        "Í vefútgáfunni haldast leit, síur og röðun óbreytt þegar þú breytir heiti sýnar eða breidd dálks eða bætir við samtölu."
+        "Á vefnum og í öppunum haldast leit, síur og röðun óbreytt þegar þú breytir heiti sýnar eða breidd dálks eða bætir við samtölu. Þegar þú vistar eða uppfærir sýn geta allir sem hafa aðgang að töflunni séð vistuðu leitina."
       ]
     },
     "export": {

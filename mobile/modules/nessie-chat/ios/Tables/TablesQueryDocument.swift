@@ -249,6 +249,25 @@ func tableQueryDocument(tableKey: String, parts: TableQueryParts, liveKeys: [Str
     search: search.isEmpty ? nil : search, order: parts.order, take: TableQueryLimit.pageRows, cursor: nil))
 }
 
+/// Only a different tab or a change to what it shows replaces a draft.
+struct TableViewSource: Equatable {
+  let id: String?
+  let parts: TableQueryParts
+
+  init(_ view: TableView?) {
+    id = view?.id
+    parts = tablePartsFromView(view)
+  }
+}
+
+/// Save the current search with the query. Column visibility belongs to the layout.
+func tableViewQuery(tableKey: String, parts: TableQueryParts, search: String) -> TableQueryDocument {
+  var saved = parts
+  saved.hidden = []
+  saved.search = search
+  return tableQueryDocument(tableKey: tableKey, parts: saved, liveKeys: [])
+}
+
 /// Whether two sets of parts show the same thing (`sameTableQueryParts`).
 func tablePartsMatch(_ left: TableQueryParts, _ right: TableQueryParts) -> Bool {
   left.filter == right.filter && left.order == right.order && left.hidden == right.hidden

@@ -129,7 +129,7 @@
       "title": "Spara en vy",
       "text": [
         "När ett filter, en sortering eller en sammanfattning är på visas <strong>Spara som vy</strong> i raden. Ge vyn ett namn, till exempel ”Att undersöka”. Den visas som en flik ovanför tabellen, bredvid <strong>Alla rader</strong>, för alla som kan se tabellen. En vys meny byter namn på den, uppdaterar den med det som visas, eller tar bort den. Att ta bort en vy tar aldrig bort rader. Byt till en annan flik och gå tillbaka för att återställa vyns sparade filter och sökning.",
-        "På webben behålls sökningen, filtren och sorteringen när du byter namn på vyn, ändrar kolumnbredden eller lägger till en summa."
+        "Sökningen, filtren och sorteringen behålls när du byter namn på vyn, ändrar kolumnbredden eller lägger till en summa. När du sparar eller uppdaterar en vy kan alla som kan öppna tabellen se den sparade sökningen."
       ]
     },
     "export": {

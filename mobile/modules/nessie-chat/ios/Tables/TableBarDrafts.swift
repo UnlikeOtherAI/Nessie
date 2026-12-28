@@ -99,18 +99,14 @@ final class TableSaveViewDraft: ObservableObject {
     problem = nil
   }
 
-  /// Saves what the bar shows, without its search: a search is a lookup, not something to keep.
-  /// Answers the view when it was saved.
-  func save(_ model: TablePageModel, client: TablesClient, tableID: String) async -> TableView? {
+  /// A search alone never offers Save as a view. An explicit save keeps the full query.
+  func save(_ model: TablePageModel, client: TablesClient, tableID: String, search: String) async -> TableView? {
     guard let detail = model.detail else { return nil }
     problem = trimmed.isEmpty ? tablesText("query.saveView.needsName") : nil
     guard problem == nil, !saving else { return nil }
     saving = true
     defer { saving = false }
-    var kept = model.parts
-    kept.search = ""
-    let liveKeys = detail.liveColumns.map(\.key)
-    let document = tableQueryDocument(tableKey: detail.table.key, parts: kept, liveKeys: liveKeys)
+    let document = tableViewQuery(tableKey: detail.table.key, parts: model.parts, search: search)
     let layout = TableViewLayout(hiddenColumns: model.parts.hidden, widths: [:], footer: [:])
     do {
       return try await client.saveView(tableID, name: trimmed, query: document, layout: layout)

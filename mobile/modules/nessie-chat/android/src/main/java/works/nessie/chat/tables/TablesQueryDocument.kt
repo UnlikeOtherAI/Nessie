@@ -213,6 +213,15 @@ internal fun tableQueryDocument(tableKey: String, parts: TableQueryParts, liveKe
     )
 }
 
+/** Only a different tab or a change to what it shows replaces a draft. */
+internal data class TableViewSource(val id: String?, val parts: TableQueryParts) {
+    constructor(view: TableView?) : this(view?.id, tablePartsFromView(view))
+}
+
+/** Save the current search with the query. Column visibility belongs to the layout. */
+internal fun tableViewQuery(tableKey: String, parts: TableQueryParts, search: String): TableQueryDocument =
+    tableQueryDocument(tableKey, parts.copy(search = search, hidden = emptyList()), emptyList())
+
 /** Whether two sets of parts show the same thing (`sameTableQueryParts`). */
 internal fun tablePartsMatch(left: TableQueryParts, right: TableQueryParts): Boolean =
     left.filter == right.filter && left.order == right.order && left.hidden == right.hidden

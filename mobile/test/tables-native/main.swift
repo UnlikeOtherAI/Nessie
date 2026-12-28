@@ -127,6 +127,7 @@ guard case .records(let viewQuery) = view.query else {
 }
 check(viewQuery.order == [TableOrder(field: "name", direction: "asc")], "the view's sort")
 check(view.layout.hiddenColumns == ["done"] && view.layout.footer["spend"] == "sum", "the view's layout")
+checkSavedTableView(view)
 
 let name = TableQueryField(key: "name", name: "Name", style: detail.columns[0].style, reserved: false)
 let email = TableQueryField(key: "email", name: "Email", style: detail.columns[1].style, reserved: false)
