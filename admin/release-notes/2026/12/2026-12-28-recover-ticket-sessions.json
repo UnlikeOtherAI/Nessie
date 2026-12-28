@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Resume a follow-up after the first pull request merges",
+  "changes": [
+    "A completed pull request check no longer blocks the ticket agent from resuming a verified follow-up on another Computer.",
+    "The ticket agent can settle an older archived session after verifying its replacement. If the connection drops, Nessie checks which steps succeeded before continuing."
+  ]
+}

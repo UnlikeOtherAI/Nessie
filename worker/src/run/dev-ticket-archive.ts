@@ -27,7 +27,8 @@ export async function archiveAuthority(db: Prisma.TransactionClient, writer: Tic
     || writer.intent.importBinding || writer.intent.importSuccessor || writer.intent.transfer
     || writer.intent.importAttempt || writer.intent.importToken || writer.intent.importSettlement
     || writer.intent.importCleanup || writer.intent.unconfirmedMoveRun || writer.intent.settledMoveAt
-    || !link.fencedAt || !state?.archived || state.snoozed || link.role !== 'implementer'
+    || !link.fencedAt || !state || (!state.archived && !writer.intent.archiveRetirement)
+    || state.snoozed || link.role !== 'implementer'
     || link.id !== writer.id || link.threadId !== writer.sessionId || link.taskId !== writer.taskId
     || link.agentId !== writer.agentId || link.teamId !== writer.teamId || link.projectId !== writer.projectId
     || link.organizationId !== writer.organizationId || link.environmentId !== writer.intent.environmentId

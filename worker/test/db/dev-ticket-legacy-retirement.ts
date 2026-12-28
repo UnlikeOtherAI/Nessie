@@ -11,7 +11,63 @@ import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import type { createMockHost, MockThread } from './dev-ticket-migration-host.js'
 import { withPausedGoal } from './dev-ticket-move-guards.js'
 
-export async function checkLegacyRetirement(ctx: BuiltinToolRuntimeContext, writer: TicketWriter, writerAt: Date,
+export async function checkRetiredSessions(ctx: BuiltinToolRuntimeContext, writer: TicketWriter,
+  a: ReturnType<typeof createMockHost>, source: MockThread,
+  tool: (name: string, args: object, routes?: WorkspaceReader) => Promise<unknown>,
+  routes: WorkspaceReader, openBranch: (open: boolean) => void, link: (n: number) => { url: string }) {
+  const db = ctx.prisma
+  const { organizationId, projectId, taskId, teamId, agentId, workId, id: sessionId } = writer
+  const { environmentId } = writer.intent
+  const original = await db.devThreadLink.findUniqueOrThrow({ where: { id: sessionId } })
+  const earlier = { ...source, threadId: randomUUID(), archived: true, pending: 0, worktreePath: '/wt/retired',
+    pullRequests: [{ ...link(23), state: 'open' }] }
+  a.threads.set(earlier.threadId, earlier)
+  const retiredId = randomUUID()
+  const requestKey = randomUUID()
+  const { createdAt: writerAt } = await db.devTicketWriter.findUniqueOrThrow({
+    where: { id: sessionId }, select: { createdAt: true } })
+  const at = new Date(+writerAt - 60_000)
+  const info = { id: retiredId, organizationId, teamId, projectId, taskId, agentId, requestKey }
+  await db.devThreadLink.create({ data: { ...info, environmentId, remoteProjectId: 'proj-a', requestDigest: 'old',
+    threadId: earlier.threadId, runId: ctx.run.id, role: 'implementer', state: 'closed', title: 'Earlier work',
+    credentialDigest: original.credentialDigest, fencedAt: at, organizeState: {
+      archived: true, archivedAt: at.toISOString(), settled: false, settledAt: null,
+      snoozed: false, snoozedUntil: null, group: null } } })
+  await db.devTicketWriter.create({ data: { ...info, workId, machineId: writer.machineId,
+    assignmentRevision: writer.assignmentRevision, generation: writer.generation, source: 't3',
+    sessionId: earlier.threadId, branch: writer.branch, worktree: earlier.worktreePath, lastRunId: earlier.latestRunId,
+    intent: writer.intent as Prisma.InputJsonValue, createdAt: at, withdrawnAt: at, releasedAt: at } })
+  const oldStatus = async () => (await ticketReferences(ctx, { references: true }))
+    .sessions.find(s => s.sessionId === retiredId)
+  const oldCheck = () => checkTicketSession(db, writer)
+  assert.match(await oldCheck(), /archived without settlement/)
+  const entry = await oldStatus()
+  assert.ok(entry?.archived && entry.superseded && entry.settled === false)
+  const settle = () => tool('dev_thread_organize', { sessionId: retiredId, action: 'settle', retire: true })
+  await db.agentTicketWork.update({ where: { id: workId }, data: { awaitingAnswerAt: new Date() } })
+  await assert.rejects(settle())
+  await db.agentTicketWork.update({ where: { id: workId }, data: { awaitingAnswerAt: null } })
+  earlier.pending = 1
+  await assert.rejects(settle())
+  earlier.pending = 0
+  earlier.queued = true
+  await assert.rejects(settle())
+  earlier.queued = false
+  earlier.pullRequests = [{ ...link(24), state: 'closed' }]
+  await assert.rejects(settle(), /linked pull/)
+  earlier.pullRequests = [{ ...link(23), state: 'open' }]
+  assert.equal(earlier.settled, false)
+  await settle()
+  await settle()
+  const actions = a.calls.filter(c => c.tool === 't3_thread_organize' && c.args.threadId === earlier.threadId)
+  assert.deepEqual(actions.map(c => c.args.action), ['unarchive', 'settle', 'archive'])
+  assert.ok(earlier.archived && earlier.settled)
+  assert.equal((await oldStatus())?.settled, true)
+  assert.doesNotMatch(await oldCheck(), /archived without settlement/)
+  await checkLegacyRetirement(ctx, writer, writerAt, a, source, tool, routes, openBranch)
+}
+
+async function checkLegacyRetirement(ctx: BuiltinToolRuntimeContext, writer: TicketWriter, writerAt: Date,
   host: ReturnType<typeof createMockHost>, source: MockThread,
   tool: (name: string, args: object, routes?: WorkspaceReader) => Promise<unknown>,
   routes: WorkspaceReader, openBranch: (open: boolean) => void) {
@@ -177,9 +233,51 @@ export async function checkLegacyRetirement(ctx: BuiltinToolRuntimeContext, writ
   old.settled = false
   assert.equal(writes(), 0)
   assert.equal(old.settled, false)
-  await settle()
-  await settle()
+  old.pinned = true
+  await assert.rejects(settle())
+  old.pinned = false
+  old.disconnectAfter = 'unarchive'
+  await assert.rejects(settle())
+  assert.equal(old.archived, false)
   assert.equal(writes(), 1)
+  host.setOffline(false)
+  delete old.disconnectAfter
+  assert.equal((await status())?.retirementPending, true)
+  assert.match(await check(), /archived without settlement/)
+  await forbiddenActions()
+  const originalRun = old.latestRunId
+  old.latestRunId = randomUUID()
+  await assert.rejects(settle())
+  old.latestRunId = originalRun
+  old.queued = true
+  await assert.rejects(settle())
+  old.queued = false
+  openBranch(true)
+  await assert.rejects(settle())
+  openBranch(false)
+  await withPausedGoal(db, workId, () => assert.rejects(settle()))
+  assert.equal(writes(), 1, 'an interrupted cleanup must check authority before resuming')
+  old.loseSettle = 'disconnect'
+  await assert.rejects(settle())
+  assert.equal(old.settled, true)
+  assert.equal(old.archived, false)
+  host.setOffline(false)
+  delete old.loseSettle
+  old.background = true
+  await assert.rejects(settle())
+  old.background = false
+  assert.equal(writes(), 2, 'never archive over a new background task')
+  old.disconnectAfter = 'archive'
+  await assert.rejects(settle())
+  assert.ok(old.archived && old.settled)
+  host.setOffline(false)
+  delete old.disconnectAfter
+  await settle()
+  await settle()
+  assert.deepEqual(host.calls.filter(c => c.tool === 't3_thread_organize' && c.args.threadId === old.threadId)
+    .map(c => c.args.action), ['unarchive', 'settle', 'archive'])
+  assert.ok(!(await status())?.retirementPending)
+  assert.equal((await status())?.archived, true)
   assert.equal((await status())?.settled, true)
   assert.doesNotMatch(await check(), /archived without settlement/)
   assert.equal(source.settled, false)

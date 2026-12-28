@@ -6,12 +6,10 @@ import { applyDevT3Organize, devT3Connection, devT3OrganizeError, readBackDevT3O
 import { DevSessionOrganizeStateSchema, isT3GroupAction, T3ThreadOrganizeSchema } from '@nessie/schemas'
 import type { DevThreadLink, Prisma } from '@prisma/client'
 import { z } from 'zod'
-import { supersededSession } from '../control/ticket-session-bindings.js'
 import { archiveAuthority } from './dev-ticket-archive.js'
-import { identity, pendingRun, pullLinks } from './dev-ticket-import-proof.js'
-import { verifyRetiredPulls } from './dev-ticket-linked-pulls.js'
+import { settleArchived } from './dev-ticket-archive-retirement.js'
+import { pendingRun } from './dev-ticket-import-proof.js'
 import { publisher } from './dev-ticket-pull-request.js'
-import { canRecordMerge } from './dev-ticket-record-merge.js'
 import { ticketWorkspaces, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { currentWorkspace, readWriter } from './dev-ticket-writer.js'
 import { authorizeDevThread } from './dev-thread-authority.js'
@@ -28,8 +26,9 @@ async function releasedPermission(db: Prisma.TransactionClient, link: DevThreadL
   const retired = await readWriter(db, link.id)
   if (!retired?.releasedAt || retired.workId !== policy.writer.workId || retired.workUnitId) throw denied()
   const archive = await archiveAuthority(db, retired, link)
-  if (archive.archiveOnly && (requested.action !== 'settle' || requested.retire !== true
-    || !policy.retired || policy.task?.status === 'done' || archive.awaitingAnswer)) throw denied()
+  if ((archive.archiveOnly || retired.intent.archiveRetirement)
+    && (requested.action !== 'settle' || requested.retire !== true || !policy.retired
+      || policy.task?.status === 'done' || archive.awaitingAnswer)) throw denied()
   return { ...archive, retired }
 }
 
@@ -82,21 +81,9 @@ export async function runDevThreadOrganize(name: string, raw: unknown, ctx: Buil
   const settlingOld = requested.action === 'settle' && before.retired && before.writer?.releasedAt
     && !workUnitId && before.task.status !== 'done'
   const prior = settlingOld ? await client.read(threadId, { limit: 1 }, 50, 4_000) : null
-  if (archive?.archiveOnly && (!prior?.thread.archived || prior.thread.latestRunId !== archive.retired.lastRunId
-    || prior.thread.movedTo || prior.thread.snoozed || prior.thread.readOnly)) throw denied()
-  if (prior?.thread.archived) {
-    const writer = archive?.retired
-    if (!writer || writer.workId !== auth.workId || writer.prNumber || writer.pendingTurn || writer.publication
-      || writer.intent.importWatch || !writer.lastRunId || writer.lastRunId !== prior.thread.latestRunId
-      || prior.thread.threadId !== threadId || prior.thread.projectId !== link.remoteProjectId
-      || prior.thread.movedTo || prior.thread.snoozed || prior.thread.readOnly
-      || pendingRun(prior) || t3TurnBusy(prior.thread) || !await supersededSession(prisma, sessionId)
-      || !await canRecordMerge(prisma, writer)) throw denied()
-    if (!archive) throw denied()
-    const route = await currentWorkspace(prisma, archive.writer, archive.link, routes)
-    await verifyRetiredPulls(writer, prior.thread.pullRequests ?? [], await host(route))
-  }
-  const { input, failure } = await prisma.$transaction(async tx => {
+  const cleanup = prior && archive && (archive.archiveOnly || prior.thread.archived
+    || archive.retired.intent.archiveRetirement || DevSessionOrganizeStateSchema.safeParse(link.organizeState).data?.archived)
+  const locked = async (tx: Prisma.TransactionClient) => {
     await lockT3PhysicalThread(tx, threadId)
     const page = await client.read(threadId, { limit: 1 }, 50, 4_000)
     const all = await physicalT3OrganizePolicy(tx, physical, { lock: true })
@@ -118,22 +105,26 @@ export async function runDevThreadOrganize(name: string, raw: unknown, ctx: Buil
       && (!('retire' in requested) || requested.retire !== true)) {
       throw new Error('Set retire to true to retire this superseded session.')
     }
-    const settlingArchive = requested.action === 'settle' && checked && policy.retired
-      && policy.task.status !== 'done' && (page.thread.archived || prior?.thread.archived)
-    if (settlingArchive) {
-      const writer = checked.retired
-      if (!prior?.thread.archived || !page.thread.archived || page.thread.snoozed
-        || prior.thread.settled !== page.thread.settled
-        || page.thread.movedTo || page.thread.readOnly || identity(prior.thread) !== identity(page.thread)
-        || pullLinks(prior.thread) !== pullLinks(page.thread) || writer.lastRunId !== page.thread.latestRunId
-        || writer.prNumber || writer.pendingTurn || writer.publication || writer.intent.importWatch
-        || !await supersededSession(tx, sessionId) || !await canRecordMerge(tx, writer)) throw denied()
+    if (cleanup) {
+      if (!checked || !policy.retired || policy.task.status === 'done' || checked.awaitingAnswer) throw denied()
       await currentWorkspace(tx, checked.writer, checked.link, routes)
-    }
+    } else if (settlingOld && (page.thread.archived || checked?.retired.intent.archiveRetirement)) throw denied()
     const refreshed = await authorizeDevThread(ctx, link.environmentId, link.taskId, true)
     if (refreshed.workId !== auth.workId || refreshed.env.instanceId !== auth.env.instanceId
       || !await verifiedDevEnvironmentMachine(tx, auth.env, auth.env.instanceId, executorId)) throw denied()
-    if (settlingArchive && page.thread.settled) return { input: requested, failure: null }
+    return { page, policy, checked }
+  }
+  if (cleanup && archive && prior) {
+    if (requested.action !== 'settle' || !requested.retire) throw denied()
+    const route = await currentWorkspace(prisma, archive.writer, archive.link, routes)
+    return settleArchived(prisma, client, { ...archive, link, page: prior }, await host(route), async tx => {
+      const { page, policy, checked } = await locked(tx)
+      if (!checked) throw denied()
+      return { ...checked, link: policy.link, page }
+    })
+  }
+  const { input, failure } = await prisma.$transaction(async tx => {
+    const { policy, page } = await locked(tx)
     const input = await reserveT3GroupCreation(tx, requested, creator, [page.thread.group, ...visible.map(row =>
       DevSessionOrganizeStateSchema.safeParse(row.organizeState).data?.group)])
     return { input, failure: await applyDevT3Organize(client, input, page, policy.link) }

@@ -1,6 +1,6 @@
 import type { DevThreadLink, Prisma } from '@prisma/client'
 import { lockT3PhysicalThread } from '@nessie/executor-manage'
-import { mergedWriterTarget } from '../control/verified-writer-merge.js'
+import { lockMergedWriterTarget } from '../control/verified-writer-merge.js'
 import { reconciliationWork } from '../control/ticket-work-eligibility.js'
 import { projectTurn } from './dev-ticket-follow.js'
 import { idlePage, identity, importReference, pullLinks, type Page } from './dev-ticket-import-proof.js'
@@ -72,7 +72,7 @@ export async function recordTicketMerge(ctx: BuiltinToolRuntimeContext, writer: 
     }
     const visible = await projectTurn(tx, writer)
     if (linked) {
-      const prior = await mergedWriterTarget(tx, writer, link)
+      const prior = await lockMergedWriterTarget(tx, writer, link)
       if (visible || prior?.sha !== mergeCommit || prior.head !== input.head || prior.triggerId !== triggerId) {
         throw refused()
       }
@@ -87,12 +87,12 @@ export async function recordTicketMerge(ctx: BuiltinToolRuntimeContext, writer: 
     if (linked) {
       if (!selected) throw refused()
       const pinned = await tx.$executeRaw`UPDATE dev_ticket_writers
-        SET intent = intent || ${JSON.stringify({ approvedMoveSettlement: selected })}::jsonb
+        SET feedback_claim = NULL, intent = intent || ${JSON.stringify({ approvedMoveSettlement: selected })}::jsonb
         WHERE id = ${writer.id}::uuid AND session_id = ${threadId} AND last_run_id = ${runId}
           AND pr_number = ${number} AND pr_head IS NOT DISTINCT FROM ${writer.prHead}
           AND feedback_state#>>'{snapshot,head}' = ${input.head} AND feedback_state->>'mergeWake' = ${mergeCommit}
           AND feedback_state->>'settledMerge' IS NULL AND feedback_state->>'outbox' IS NULL
-          AND feedback_claim IS NULL AND pending_turn IS NULL AND publication IS NULL
+          AND pending_turn IS NULL AND publication IS NULL
           AND withdrawn_at IS NULL AND released_at IS NULL`
       if (pinned !== 1) throw refused()
       return { recorded: true, state: 'merged', number, head: input.head, mergeCommit, published: false,
