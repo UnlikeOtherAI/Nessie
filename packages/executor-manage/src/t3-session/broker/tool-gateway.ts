@@ -13,7 +13,8 @@ import { executeT3Operation, type T3BrokerContext, type T3FiniteRequest } from '
 import { cancelT3Reader } from './reader.js'
 import { snapshotT3ToolInput, snapshotT3ToolRequest, t3CodingSessionToolResult,
   t3LaunchReconciliationToolResult } from './tool-codec.js'
-import { requireT3 } from './validation.js'
+import { requireT3, T3BrokerError } from './validation.js'
+import { T3EnvironmentError } from '../authorization/errors.js'
 import { t3ToolLaunchIdentity } from './tool-launch-identity.js'
 import { reconcileT3LaunchToolOperation } from './launch-tool-reconciliation.js'
 import { consumeT3ActorToolGrant } from '../authorization/actor-tool-grant.js'
@@ -119,16 +120,22 @@ function createFiniteGateway(deps: T3CodingSessionToolGatewayServices,
         // with a deterministic reader must not cancel an earlier admitted attempt.
         if (!launch) await cancelT3Reader(broker, readerId)
       }
-    } catch {
+    } catch (error) {
       if (implemented.get(operation.name)?.method !== 'orchestration.launchThread') {
         return refused(caller?.aborted ? 'CODING_SESSION_CALL_CANCELLED' : 'CODING_SESSION_READ_UNAVAILABLE')
       }
       // A rejection of this invocation proves nothing about an earlier attempt
       // with the same command ID. Never manufacture a failed-effect receipt.
+      const code = error instanceof T3BrokerError || error instanceof T3EnvironmentError ? error.code : undefined
+      const remediation = code === 'T3_EXECUTION_ISSUER_UNAVAILABLE' ? 'renew_execution_key_approval'
+        : code === 'T3_ENVIRONMENT_OFFLINE' || code === 'T3_LANE_OFFLINE' ? 'check_nessie_computer_connection'
+        : !dispatched && code === 'T3_INSPECTION_RUNTIME_UNAVAILABLE' ? 'check_t3_on_selected_computer'
+        : undefined
       return { content: [{ type: 'text', text: JSON.stringify({
         error: dispatched ? 'CODING_SESSION_OUTCOME_UNKNOWN' : 'CODING_SESSION_EXECUTION_UNAVAILABLE',
         outcome: 'unknown', commandId: decoded?.commandId ?? null,
         correlationId: transport?.correlationId ?? null, retry: 'reconcile_same_command',
+        ...(remediation ? { remediation } : {}),
       }) }], isError: true }
     }
   }

@@ -38,9 +38,11 @@ const open = async page => {
   if (native) assert.equal(await page.evaluate(() => window.sessionWebMcpFixture.nativeAvailable), true,
     'Native conformance requires the real installed document.modelContext; no substitute is installed')
   const tab = page.getByRole('tab', { name: 'Computer sessions', exact: true })
+  const picker = page.getByRole('button', { name: 'Computer view', exact: true })
+  await tab.or(picker).first().waitFor()
   if (await tab.isVisible()) await tab.click()
   else {
-    await page.getByRole('button', { name: 'Computer view', exact: true }).click()
+    await picker.click()
     await page.getByRole('option', { name: 'Computer sessions', exact: true }).click()
   }
   await page.locator('main [data-t3-catalog-state="available"]').waitFor()
@@ -58,6 +60,7 @@ const source = async (page, name) => {
 try {
   for (const width of [1280, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 900 } })
+    page.on('pageerror', error => console.error('Catalog fixture', width, error.message))
     const operations = await open(page)
     for (const operation of operations) {
       const result = await invoke(page, operation)

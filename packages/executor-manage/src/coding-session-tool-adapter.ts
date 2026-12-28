@@ -77,6 +77,7 @@ export const codingSessionToolDescription = (operation: ExecutorT3ToolOperation)
     : 'Retain commandId on retry; unknown delivery is not permission to start a replacement operation. ')
   + (operation.method === 'orchestration.launchThread'
     ? 'Repeat the exact original input and commandId to reconcile a recorded attempt without dispatching again. '
+      + 'If reconciliation returns not_dispatched and start_new_command, use a new commandId after fixing the launch issue. '
       + 'Receipt observation and an optional status read do not prove launch success. '
     : '')
   + 'A native Codex or Claude conversation is a separate source, even when T3 uses that provider.'

@@ -16,7 +16,7 @@ import { fieldsOf, rowsOf, textOf } from '../read'
 const SETTLED_PREVIEW = 15
 
 /** Every computer's last T3 list, keeping only what has the shape the web's partition reads. */
-export const t3ListsIn = (value: unknown): T3SessionList[] => rowsOf(fieldsOf(value).items).flatMap(list => {
+export const t3ListsIn = (value: unknown): T3SessionList[] => rowsOf(value).flatMap(list => {
   if (!textOf(list.executorId)) return []
   const snapshot = fieldsOf(list.snapshot)
   const rows = rowsOf(snapshot.rows).filter(row => textOf(row.id) && textOf(row.updatedAt))

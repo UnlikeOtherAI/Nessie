@@ -22,7 +22,7 @@
       },
       {
         "title": "Jóváhagyás",
-        "text": "A kérdéseire a T3 Code-ban vagy a Devben válaszol."
+        "text": "Ha egy munkamenet Önre vár, felül értesítés jelzi. T3 Code-munkamenetnél nyomja meg a Válasz a T3 Code-ban gombot, és ott válaszoljon. Nessie Computer-munkamenetnél a Megválaszolás gombbal a Devben, a munkamenet oldalán válaszolhat."
       },
       {
         "title": "Ellenőrzés",
@@ -151,7 +151,7 @@
       "<strong>Modellek.</strong> A csapata munkatípusonként rendezi a modelljeit: például egy erősebbet az architektúrához, egy gyorsat az apró feladatokhoz, és egy másikat az átnézéshez, mindegyiknek saját erőfeszítési szinttel. Az ügynökök a csatlakoztatott gépeken valóban elérhető modellek közül választanak."
     ],
     "after": [
-      "A kódolási munkamenetek a T3 Code-ban futnak, a nyílt forráskódú alkalmazásban, amelyet sok fejlesztő már használ, vagy magában a Nessie Computerben. Az adott gépen bejelentkezett kódolási fiókokat használják. Minden munkamenetet követhet a Devben, és válaszolhat rájuk az asztalánál vagy a telefonján."
+      "Ha egy munkamenet Önre vár, felül értesítés jelzi. T3 Code-munkamenetnél nyomja meg a <strong>Válasz a T3 Code-ban</strong> gombot, és ott válaszoljon. Nessie Computer-munkamenetnél a <strong>Megválaszolás</strong> gombbal a Devben, a munkamenet oldalán válaszolhat."
     ]
   },
   "example": {

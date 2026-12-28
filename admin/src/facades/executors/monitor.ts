@@ -13,6 +13,7 @@ const subscribeVisibility = (changed: () => void) => {
 }
 const visible = () => document.visibilityState !== 'hidden'
 const useMonitorForeground = () => useSyncExternalStore(subscribeVisibility, visible, () => false)
+const OFFLINE_MONITOR_RECHECK_MS = 60_000
 
 /** Network outages retain last readings; an authoritative access denial retires them immediately. */
 export const monitorAccessDenied = (error: unknown): boolean =>
@@ -22,12 +23,14 @@ export const monitorDataAfterError = (
 ) => monitorAccessDenied(error) ? undefined : data
 
 /** One query contract for the fleet board and the individual computer page. */
-const monitorOptions = (api: ReturnType<typeof useApiClient>, executorId: string, enabled: boolean) => ({
+const monitorOptions = (
+  api: ReturnType<typeof useApiClient>, executorId: string, enabled: boolean, live = true,
+) => ({
     queryKey: executorKeys.monitor(executorId),
     enabled: enabled && Boolean(executorId),
     placeholderData: undefined,
     queryFn: () => api.get(`/api/v1/executors/${executorId}/monitor`, ExecutorMonitorViewSchema),
-    refetchInterval: EXECUTOR_MONITOR_UPLOAD_INTERVAL_MS,
+    refetchInterval: live ? EXECUTOR_MONITOR_UPLOAD_INTERVAL_MS : OFFLINE_MONITOR_RECHECK_MS,
     refetchIntervalInBackground: false,
     staleTime: 0,
     ...devSnapshot(executorKeys.monitor(executorId), ExecutorMonitorViewSchema, row => ({ ...row, stale: true })),
@@ -40,9 +43,14 @@ export const useExecutorMonitor = (executorId: string, enabled = true) => {
   return { ...query, data: monitorDataAfterError(query.data, query.error) }
 }
 
-export const useExecutorMonitors = (executorIds: readonly string[], enabled = true) => {
+export const monitorIsLive = (status: string) => status === 'online' || status === 'draining'
+
+export const useExecutorMonitors = (computers: readonly { id: string; status: string }[], enabled = true) => {
   const api = useApiClient()
   const foreground = useMonitorForeground()
-  return useQueries({ queries: executorIds.map(id => monitorOptions(api, id, enabled && foreground)) })
+  // Inventory presence restores the live cadence. A slower offline check keeps
+  // last readings and access current if a presence event is missed.
+  return useQueries({ queries: computers.map(({ id, status }) =>
+    monitorOptions(api, id, enabled && foreground, monitorIsLive(status))) })
     .map(query => ({ ...query, data: monitorDataAfterError(query.data, query.error) }))
 }

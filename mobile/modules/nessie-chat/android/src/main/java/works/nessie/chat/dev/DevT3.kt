@@ -2,10 +2,8 @@ package works.nessie.chat
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
 import org.json.JSONObject
 import works.nessie.ui.*
 import java.time.Instant
@@ -20,35 +18,56 @@ private data class DevSteer(
 internal fun DevT3(session: PageSession, machine: String, thread: String) {
     val path = "/api/v1/executors/${segment(machine)}/t3-sessions/${segment(thread)}"
     val store = rememberClientDraftStore(session, "dev/steer/$path")
-    RestoredClientRequest(session, store) { saved -> DevSession(session, machine, thread, path, store, saved) }
+    DevSession(session, machine, thread, path, store)
 }
 
 @Composable
 private fun DevSession(
-    session: PageSession, machine: String, thread: String, path: String, store: ClientDraftStore, saved: JSONObject?,
+    session: PageSession, machine: String, thread: String, path: String, store: ClientDraftStore,
 ) {
     val actions = rememberActions()
-    val read = devRead(session, path, actions) { value ->
-        val live = setOf("preparing", "running", "starting", "queued", "waiting")
-        if (value.rows("runs").any { it.text("status") in live }) 3_500L else 8_000L
+    val snapshot = devSnapshotRead(session, path, actions.version) { session.get(path) }
+    var withdrawn by remember(session.route.owner, path) { mutableStateOf<JSONObject?>(null) }
+    LaunchedEffect(snapshot) {
+        if (!snapshot.loading && !snapshot.failed && snapshot.value !== withdrawn) withdrawn = null
     }
-    var earlierDetail by remember(session.route.owner, path) { mutableStateOf<JSONObject?>(null) }
-    LaunchedEffect(read.value) { if (read.value != null) earlierDetail = null }
-    val detail = earlierDetail ?: read.value
+    val read = if (withdrawn != null) Read<JSONObject>(loading = snapshot.loading, failed = true, accessLost = true) else snapshot
+    val live = read.value
+    val interval = when {
+        read.failed -> 5_000L
+        live?.rows("runs").orEmpty().any {
+            it.text("status") in setOf("preparing", "running", "starting", "queued", "waiting")
+        } -> 3_500L
+        else -> 30_000L
+    }
+    RefreshVisiblePage(session, read.loading || actions.busy != null, interval, actions::refresh)
+    var earlierDetail by remember(session.route.owner, path, read.value) { mutableStateOf<JSONObject?>(null) }
+    val detail = if (read.accessLost || live == null) null else earlierDetail ?: live
     val current = detail?.obj("session")
-    val run = detail?.rows("runs")?.lastOrNull {
+    val run = live?.rows("runs")?.lastOrNull {
         it.text("status") in setOf("preparing", "starting", "running", "waiting")
     }?.id?.takeIf { it.isNotBlank() }
     val context = androidx.compose.ui.platform.LocalContext.current
+    fun withdraw(failure: PageFailure) {
+        withdrawn = snapshot.value
+        DevSnapshots.withdraw(context, session, path, failure)
+        actions.refresh()
+    }
     val title = detail?.obj("thread")?.text("title")?.ifBlank { null }
         ?: current?.text("title")?.ifBlank { null } ?: session.dev("t3Session.defaultTitle")
-    val canSend = detail?.optBoolean("canSend") == true && !read.failed
+    val ownerLocal = live?.optBoolean("bridgeReady") == true
+    val currentRead = live != null && !read.failed && !read.accessLost &&
+        !live.optBoolean("restored") && live.text("bridgeError").isBlank()
+    val canSend = currentRead && live?.optBoolean("canSend") == true
+    val activeRun = run.takeIf { ownerLocal && canSend }
+    val defaultMode = when {
+        activeRun != null -> "steer"
+        ownerLocal -> "start"
+        else -> ""
+    }
     val launching = detail?.obj("launchingAgent")?.text("name").orEmpty()
-    var draft by remember { mutableStateOf(saved?.text("message").orEmpty()) }
-    var selection by remember { mutableStateOf(saved?.let { it.text("provider") to it.text("model") }) }
-    var drawer by remember { mutableStateOf("") }
-    var sent by remember { mutableStateOf(emptyList<DevSteer>()) }
-    var attempt by remember { mutableStateOf(saved) }
+    var drawer by remember(path, read.accessLost, live?.text("environmentId")) { mutableStateOf("") }
+    var sent by remember(path, read.accessLost, live?.text("environmentId")) { mutableStateOf(emptyList<DevSteer>()) }
     val providers = detail?.rows("providers").orEmpty().flatMap { row ->
         val provider = row.text("provider")
         row.cardStrings("models").filter(String::isNotBlank).ifEmpty { listOf("") }.map { provider to it }
@@ -56,86 +75,111 @@ private fun DevSession(
     val model = detail?.obj("thread")?.obj("modelSelection")
     val initial = current?.let { model?.text("instanceId").orEmpty().ifEmpty { it.text("provider") } to
         model?.text("model").orEmpty().ifEmpty { it.text("model") } }
-    val chosen = selection?.takeIf { it in providers } ?: initial?.takeIf {
-        it.first.isNotBlank() && (providers.isEmpty() || it in providers)
-    } ?: providers.firstOrNull() ?: if (canSend) "" to "" else null
-    val pendingChoice = attempt?.takeIf { it.has("model") }?.let { it.text("provider") to it.text("model") }
-    val enabled = canSend && actions.busy == null && chosen != null && (pendingChoice == null || chosen == pendingChoice)
-    fun discardAttempt() {
-        if (attempt == null) return
-        attempt = null
-        store.enqueueEdit(JSONObject())
-    }
     NessieScreen(scrolls = false, topBar = {
         PageTopBar(title = title, leading = NessieBarLeading.Back { session.emit("back") })
     }, bottomBar = {
-        if (detail != null) NessieCard {
-            if (providers.isNotEmpty() && chosen != null) {
-                val options = providers.map { value ->
-                    val label = detail.rows("providers").firstOrNull { it.text("provider") == value.first }
-                        ?.text("label").orEmpty()
-                    LeadingOption(value, t3ProviderName(value.first, label), t3ProviderLeading(value.first),
-                        value.second.ifBlank { null })
-                }
-                LeadingPicker(session.copy("dev.t3.provider"), chosen, options, canSend && actions.busy == null) {
-                    selection = it
-                    if (pendingChoice != selection) discardAttempt()
-                }
+        RestoredClientRequest(session, store) { saved ->
+            var draft by remember { mutableStateOf(saved?.text("message").orEmpty()) }
+            var selection by remember { mutableStateOf(saved?.let { it.text("provider") to it.text("model") }) }
+            var attempt by remember { mutableStateOf(saved) }
+            val chosen = selection?.takeIf { it in providers } ?: initial?.takeIf {
+                it.first.isNotBlank() && (providers.isEmpty() || it in providers)
+            } ?: providers.firstOrNull() ?: if (canSend) "" to "" else null
+            val enabled = canSend && !read.loading && actions.busy == null && (chosen != null || attempt != null)
+            fun discardAttempt() {
+                if (attempt == null) return
+                attempt = null
+                store.enqueueEdit(JSONObject())
             }
-            if (canSend && run != null) NessieButton(session.copy("Stop"), onClick = {
-                actions.submit("stop", session.copy("dev.t3.sendError")) {
-                    session.post("$path/interrupt", cardJson("runId" to run))
-                    actions.refresh()
-                }
-            })
-            NessieComposer(draft, { value ->
-                if (canSend && actions.busy == null) {
-                    if (value.trim() != attempt?.text("message")) discardAttempt()
-                    draft = value
-                }
-            },
-                session.dev("t3Session." + when {
-                    canSend -> if (run == null) "askAnything" else "steerPlaceholder"
-                    detail.optBoolean("bridgeReady") -> "ticketPlaceholder"
-                    else -> "readOnlyPlaceholder"
-                }),
-                canSend = enabled && draft.isNotBlank() && draft.trim().length <= 32_000, isBusy = actions.busy != null, onSend = {
-                if (!enabled || draft.isBlank() || draft.trim().length > 32_000) return@NessieComposer
-                val choice = chosen ?: return@NessieComposer
+            fun send(mode: String) {
+                val choice = chosen ?: ("" to "")
                 val text = draft.trim()
-                val payload = attempt ?: cardJson("message" to text, "steer" to (run != null),
-                    "clientActionId" to UUID.randomUUID().toString()).apply {
-                    if (run != null) put("targetRunId", run)
+                if (!enabled || text.isEmpty() || text.length > 32_000) return
+                val target = if (mode == "steer") activeRun.orEmpty() else ""
+                val payload = attempt ?: cardJson("message" to text, "clientActionId" to UUID.randomUUID().toString()).apply {
+                    if (mode.isNotBlank()) put("mode", mode)
+                    if (target.isNotBlank()) put("targetRunId", target)
                     if (choice.first.isNotBlank()) put("provider", choice.first)
-                    if (selection != null && choice.second.isNotBlank()) put("model", choice.second)
+                    if (choice.second.isNotBlank()) put("model", choice.second)
                 }
                 val actionId = payload.text("clientActionId")
                 attempt = payload
                 actions.submit("send", session.copy("dev.t3.sendError")) {
                     store.save(payload)
-                    val result = session.post("$path/send", payload)
-                    if (!result.optBoolean("delivered")) throw PageFailure("STEER_NOT_DELIVERED")
-                    store.clear()
-                    sent = sent + DevSteer("nessie-$actionId", text, result.text("steeredAt"),
-                        payload.text("targetRunId").isNotEmpty(), result.optInt("notifiedAgents") > 0)
-                    draft = ""
-                    attempt = null
-                    actions.refresh()
+                    try {
+                        val result = session.post("$path/send", payload)
+                        if (!result.optBoolean("delivered")) throw PageFailure("STEER_NOT_DELIVERED")
+                        store.clear()
+                        sent = sent + DevSteer("nessie-$actionId", text, result.text("steeredAt"),
+                            (payload.text("targetRunId").isNotEmpty() || payload.optBoolean("steer")),
+                            result.optInt("notifiedAgents") > 0)
+                        draft = ""
+                        attempt = null
+                    } finally {
+                        actions.refresh()
+                    }
                 }
-            })
+            }
+            if (canSend && detail != null) NessieCard {
+                if (providers.isNotEmpty() && chosen != null) {
+                    val options = providers.map { value ->
+                        val label = detail.rows("providers").firstOrNull { it.text("provider") == value.first }
+                            ?.text("label").orEmpty()
+                        LeadingOption(value, t3ProviderName(value.first, label), t3ProviderLeading(value.first),
+                            value.second.ifBlank { null })
+                    }
+                    LeadingPicker(session.copy("dev.t3.provider"), chosen, options, canSend && actions.busy == null) {
+                        selection = it
+                        discardAttempt()
+                    }
+                }
+                if (activeRun != null) NessieButton(session.copy("Stop"), enabled = !read.loading && actions.busy == null, onClick = {
+                    actions.submit("stop", session.copy("dev.t3.sendError")) {
+                        session.post("$path/interrupt", cardJson("runId" to activeRun))
+                        actions.refresh()
+                    }
+                })
+                val sendable = enabled && draft.isNotBlank() && draft.trim().length <= 32_000
+                NessieComposer(draft, { value ->
+                    if (actions.busy == null) {
+                        if (value.trim() != attempt?.text("message")) discardAttempt()
+                        draft = value
+                    }
+                },
+                    session.dev(if (activeRun == null) "t3Session.askAnything" else "t3Session.steerPlaceholder"),
+                    canSend = sendable && attempt == null, isBusy = actions.busy != null,
+                    onSend = { if (attempt == null) send(defaultMode) },
+                    accessory = {
+                        if (attempt != null) {
+                            NessieButton(session.dev("chat.retry"), enabled = sendable,
+                                onClick = { send(defaultMode) })
+                        } else if (activeRun != null) {
+                            NessieButton(session.dev("t3Session.queue"), enabled = sendable,
+                                onClick = { send("queue") })
+                        }
+                    })
+            }
         }
     }) {
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
-        val effectiveRead = if (earlierDetail != null) read.copy(value = earlierDetail) else read
+        val effectiveRead = read.copy(value = detail)
+        live?.takeIf { !read.accessLost && it.text("bridgeError").isNotBlank() }?.let {
+            NessieNotice(session.dev(devBridgeReason(it.text("bridgeErrorCode"))))
+        }
         DevReadResult(session, effectiveRead, actions, "log.loadError") { data ->
             val item = data.obj("session")
             val label = data.text("machineLabel")
             val environment = data.text("environmentId")
-            val cursor = if (data.optBoolean("hasMoreHistory")) data.text("historyCursor") else ""
+            val cursor = if (currentRead && data.optBoolean("hasMoreHistory")) data.text("historyCursor") else ""
             val earlier = {
                 actions.submit("history", session.dev("log.loadError")) {
-                    val updated = DevSnapshots.earlier(context, session, path, cursor, environment)
-                    if (updated != null) earlierDetail = updated else actions.refresh()
+                    try {
+                        val updated = DevSnapshots.earlier(context, session, path, cursor, environment)
+                        if (updated != null) earlierDetail = updated else actions.refresh()
+                    } catch (failure: PageFailure) {
+                        if (failure.accessLost) withdraw(failure)
+                        throw failure
+                    }
                 }
             }
             val messages = data.rows("messages")
@@ -144,7 +188,7 @@ private fun DevSession(
             }
             var extras by remember(environment, path) { mutableStateOf(data.obj("expandedItems")) }
             val items = devExpandedRows(data, extras)
-            val requests = if (canSend && data.optBoolean("bridgeReady")) data.rows("runtimeRequests")
+            val requests = if (canSend && ownerLocal) live?.rows("runtimeRequests").orEmpty()
                 .filter { it.text("status") == "pending" }.map { it.id }.toSet() else emptySet()
             val received = items.map { it.obj("item").text("messageId") }.toSet()
             key(path, environment) {
@@ -157,8 +201,15 @@ private fun DevSession(
                     if (items.isNotEmpty()) items(items.asReversed(), key = ::devItemKey) { row ->
                         DevT3Item(session, path, row, requests, actions, extras.obj(devItemKey(row))) { cursor ->
                             actions.submit("expand", session.dev("detail.historyFailed")) {
-                                val result = DevSnapshots.expand(context, session, path, environment, row, cursor)
-                                extras = devExpand(extras, row, cursor, result)
+                                try {
+                                    val result = DevSnapshots.expand(context, session, path, environment, row, cursor)
+                                    extras = devExpand(extras, row, cursor, result)
+                                } catch (failure: PageFailure) {
+                                    if (failure.accessLost && (failure.code != "HTTP_404" || cursor.isNotEmpty())) {
+                                        withdraw(failure)
+                                    }
+                                    throw failure
+                                }
                             }
                         }
                     }
@@ -182,7 +233,7 @@ private fun DevSession(
                             CardText(devDetails(item.text("projectTitle"),
                                 session.dev("t3Session.drawers.onMachine", "machine" to label),
                                 devStanding(session, item)))
-                            if (item.optBoolean("canOrganize") && !read.failed) DevOrganizeMenu(
+                            if (live?.obj("session")?.optBoolean("canOrganize") == true && !read.failed && !read.accessLost) DevOrganizeMenu(
                                 session, DevOrganizeSubject.thread(machine, item, label, title), actions,
                                 moved = actions::refresh)
                             NessieButtonRow {
@@ -214,7 +265,7 @@ private fun DevSession(
                                         CardLink(session, session.copy("dev.t3.openFiles"), external)
                                     }
                                 }
-                                if (data.optBoolean("bridgeReady") && !data.optBoolean("restored") &&
+                                if (ownerLocal && currentRead &&
                                     (drawer == "branches" || drawer == "workspace" && data.obj("thread").text("worktreePath").isNotBlank())) {
                                     DevInspect(session, path, drawer == "branches", actions)
                                 }
@@ -258,7 +309,6 @@ private fun devEmptyThread(session: PageSession, data: JSONObject, canSend: Bool
     val agent = data.obj("launchingAgent").text("name")
     return when {
         failed -> session.dev("detail.historyFailed")
-        data.text("bridgeError").isNotEmpty() -> session.dev(devBridgeReason(data.text("bridgeErrorCode")))
         canSend && agent.isNotEmpty() ->
             session.dev("t3Session.steering.connectedWithAgent", machine, "agent" to agent)
         canSend -> session.dev("t3Session.steering.connected", machine)

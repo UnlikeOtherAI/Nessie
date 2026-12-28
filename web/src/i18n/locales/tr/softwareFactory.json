@@ -22,7 +22,7 @@
       },
       {
         "title": "Onay",
-        "text": "Sorularını T3 Code’da ya da Dev’de yanıtlarsınız."
+        "text": "Bir oturum sizi bekliyorsa üstteki bir bildirim bunu söyler. T3 Code oturumu için Answer in T3 Code (T3 Code’da yanıtla) düğmesine basıp orada yanıtlayın. Nessie Computer oturumu için Dev’deki sayfasında yanıtlamak üzere Answer it’e (Yanıtla) basın."
       },
       {
         "title": "İnceleme",
@@ -151,7 +151,7 @@
       "<strong>Modeller.</strong> Ekibiniz modellerini iş türüne göre sıralar: örneğin mimari için güçlü bir model, küçük işler için hızlı bir model ve inceleme için başka bir model; her birinin kendi çaba düzeyi vardır. Ajanlar, bağlı bilgisayarlarınızın gerçekten sunduklarından seçim yapar."
     ],
     "after": [
-      "Kodlama oturumları, birçok geliştiricinin zaten kullandığı açık kaynaklı uygulama T3 Code’da ya da doğrudan Nessie Computer’da çalışır. Bu makinede oturum açılmış kodlama hesaplarını kullanırlar. Her oturumu Dev’de takip edebilir ve masanızdan ya da telefonunuzdan yanıtlayabilirsiniz."
+      "Bir oturum sizi bekliyorsa üstteki bir bildirim bunu söyler. T3 Code oturumu için <strong>Answer in T3 Code</strong> (T3 Code’da yanıtla) düğmesine basıp orada yanıtlayın. Nessie Computer oturumu için Dev’deki sayfasında yanıtlamak üzere <strong>Answer it</strong>’e (Yanıtla) basın."
     ]
   },
   "example": {

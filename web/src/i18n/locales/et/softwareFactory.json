@@ -22,7 +22,7 @@
       },
       {
         "title": "Kinnitus",
-        "text": "Vastad tema küsimustele T3 Code'is või Devis."
+        "text": "Kui mõni seanss ootab sind, ütleb seda teade üleval. T3 Code'i seansi puhul vajuta Answer in T3 Code (Vasta T3 Code'is) ja vasta seal. Nessie Computeri seansi puhul vajuta Answer it (Vasta sellele), et vastata selle lehel Devis."
       },
       {
         "title": "Ülevaatus",
@@ -151,7 +151,7 @@
       "<strong>Mudelid.</strong> Sinu meeskond järjestab oma mudelid tööliigi järgi, näiteks tugev mudel arhitektuurile, kiire mudel väikestele töödele ja teine mudel ülevaatamiseks, igaühel oma pingutustase. Agendid valivad ainult sellest, mida sinu ühendatud arvutid tegelikult pakuvad."
     ],
     "after": [
-      "Kodeerimisseansid käivad T3 Codes, avatud lähtekoodiga rakenduses, mida paljud arendajad juba kasutavad, või Nessie Computeris endas. Need kasutavad sellel arvutil sisselogitud kodeerimiskontosid. Iga seanssi näed jaotises Dev ja saad sellele vastata oma laualt või telefonist."
+      "Kui mõni seanss ootab sind, ütleb seda teade üleval. T3 Code'i seansi puhul vajuta <strong>Answer in T3 Code</strong> (Vasta T3 Code'is) ja vasta seal. Nessie Computeri seansi puhul vajuta <strong>Answer it</strong> (Vasta sellele), et vastata selle lehel Devis."
     ]
   },
   "example": {

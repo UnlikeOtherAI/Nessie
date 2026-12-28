@@ -26,7 +26,7 @@ struct DevStart: View {
   private var state: String { status["state"].text }
   private var busy: Bool { sending || state == "starting" }
   private var editable: Bool {
-    attempt == nil || state == "unavailable" || sendError != nil
+    attempt == nil || state == "unavailable" || sendError == "newSession.sendRefused"
       || state == "refused" && status["code"].text != "outcome_unknown"
   }
 
@@ -37,7 +37,7 @@ struct DevStart: View {
               request: options, content: { data in
         if data != .null { doorway(data) }
       })
-    }
+    }.task(id: status.id) { await follow() }
   }
 
   /// Anyone but the owner is told the computer does not exist: no doorway, no error.
@@ -48,11 +48,10 @@ struct DevStart: View {
 
   @ViewBuilder private func doorway(_ data: ChatValue) -> some View {
     let unavailable = data["unavailable"].text
-    if !unavailable.isEmpty && !expanded {
+    if !unavailable.isEmpty && !expanded && attempt == nil {
       NessieNotice(devWord("newSession.unavailable", unavailable))
     } else {
       NessieButton(devText("newSession.action")) { expanded.toggle() }
-        .task(id: status.id) { await follow() }
         .task { await name() }
       if expanded { form(data) }
     }

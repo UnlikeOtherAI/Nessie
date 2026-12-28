@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -36,7 +37,7 @@ internal fun DevT3History(
 
             fun check(continuing: Boolean) {
                 val token = currentCursor
-                if (token.isBlank() || token == requested || actions.busy != null || actions.error != null) return
+                if (token.isBlank() || token == requested || actions.busy != null) return
                 val info = state.layoutInfo
                 val visible = info.visibleItemsInfo
                 val top = visible.lastOrNull() ?: return
@@ -63,9 +64,17 @@ internal fun DevT3History(
                 val delta = available.y / density
                 speed = if (elapsed in 1..400) speed * 0.6f +
                     (delta * 1000 / maxOf(elapsed, 8L)).coerceIn(-8000f, 8000f) * 0.4f else 0f
-                if (delta < -1f) consecutive = 0
+                if (delta < -1f) {
+                    consecutive = 0
+                    if (actions.tried == "history" && actions.error != null) requested = ""
+                }
                 if (delta > 0f) check(false)
                 return Offset.Zero
+            }
+
+            override suspend fun onPreFling(available: Velocity): Velocity {
+                if (actions.tried == "history" && actions.error != null) requested = ""
+                return Velocity.Zero
             }
         }
     }

@@ -1,5 +1,5 @@
 import { ApiClientError } from '@nessie/client-core'
-import { T3_CATALOG_TOOL_OPERATIONS, projectT3CatalogToolResult } from '@nessie/schemas/t3-session/catalog'
+import { T3_CATALOG_PAGE_BRIDGE_MAX_BYTES, T3_CATALOG_TOOL_OPERATIONS, projectT3CatalogToolResult } from '@nessie/schemas/t3-session/catalog'
 import { zodToJsonSchema } from 'zod-to-json-schema'
 import type { SiteAgentCapabilityDefinition } from '@nessie/site-agent-browser'
 import type { T3CatalogTransport } from './catalog'
@@ -13,7 +13,7 @@ type Page = {
 const bytes = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).length
 // The shared projector owns the canonical 128 KiB ceiling. The existing page
 // bridge has a smaller envelope budget; refuse explicitly before it overflows.
-const PAGE_RESULT_BYTES = 24_000
+const PAGE_RESULT_BYTES = T3_CATALOG_PAGE_BRIDGE_MAX_BYTES
 
 export const createT3CatalogSiteAgentCapabilities = (
   transport: T3CatalogTransport, page: Page,

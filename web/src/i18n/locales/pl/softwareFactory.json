@@ -22,7 +22,7 @@
       },
       {
         "title": "Zatwierdzenie",
-        "text": "Odpowiadasz na jego pytania w T3 Code lub w Dev."
+        "text": "Jeśli jakaś sesja na ciebie czeka, mówi o tym komunikat u góry. W sesji T3 Code naciśnij Answer in T3 Code (Odpowiedz w T3 Code) i odpowiedz tam. W sesji Nessie Computer naciśnij Answer it (Odpowiedz), aby odpowiedzieć na jej stronie w Dev."
       },
       {
         "title": "Przegląd",
@@ -151,7 +151,7 @@
       "<strong>Modele.</strong> Zespół porządkuje swoje modele według rodzaju pracy, na przykład mocny do architektury, szybki do drobnych zadań i inny do przeglądu, każdy z własnym poziomem wysiłku. Agenci wybierają spośród tego, co naprawdę oferują podłączone komputery."
     ],
     "after": [
-      "Sesje programistyczne działają w T3 Code, aplikacji open source, z której korzysta już wielu programistów, albo w samym Nessie Computer. Korzystają z kont programistycznych zalogowanych na tej maszynie. Każdą sesję widzisz w Dev i możesz na nią odpowiedzieć przy biurku albo w telefonie."
+      "Jeśli jakaś sesja na ciebie czeka, mówi o tym komunikat u góry. W sesji T3 Code naciśnij <strong>Answer in T3 Code</strong> (Odpowiedz w T3 Code) i odpowiedz tam. W sesji Nessie Computer naciśnij <strong>Answer it</strong> (Odpowiedz), aby odpowiedzieć na jej stronie w Dev."
     ]
   },
   "example": {

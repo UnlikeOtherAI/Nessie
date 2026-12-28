@@ -48,26 +48,34 @@ export async function readT3RelayFrame(deps: T3BrokerDeps, identity: ExecutorT3R
   })
 }
 
-export async function acknowledgeT3RelayFrame(deps: T3BrokerDeps, identity: ExecutorT3Relay, ordinal: number) {
+export async function acknowledgeT3RelayFrame(deps: T3BrokerDeps, identity: ExecutorT3Relay, ordinal: number,
+  retainFinalLaunch = false) {
   await deps.prisma.$transaction(async tx => {
     await lockExecutorConnection(tx, identity.executorId)
     const row = await tx.executorT3Relay.findUniqueOrThrow({ where: t3RelayKey(identity) })
     requireT3(row.readerId === identity.readerId && row.responseOrdinal === ordinal, 'T3_LANE_CORRELATION')
     if (row.acknowledgedOrdinal === ordinal) return
     requireT3(row.state === 'responding', 'T3_LANE_CLOSED')
+    const retain = retainFinalLaunch && row.final && row.commandId && row.responseCiphertext
     await tx.executorT3Relay.update({ where: t3RelayKey(row), data: { acknowledgedOrdinal: ordinal,
-      responseCiphertext: null, responseBytes: 0,
-      ...(row.final ? { state: 'complete', requestCiphertext: null } : {}),
+      ...(retain ? {} : { responseCiphertext: null, responseBytes: 0 }),
+      ...(row.final ? { state: 'complete', ...(retain ? {} : { requestCiphertext: null }) } : {}),
     } })
     if (row.final) await eraseT3Attempt(tx, row)
   })
 }
 
-export async function cancelT3Relay(deps: T3BrokerDeps, identity: ExecutorT3Relay) {
+export async function cancelT3Relay(deps: T3BrokerDeps, identity: ExecutorT3Relay, retainFinalLaunch = false) {
   await deps.prisma.$transaction(async tx => {
     await lockExecutorConnection(tx, identity.executorId)
     const row = await tx.executorT3Relay.findUnique({ where: t3RelayKey(identity) })
     if (!row || row.readerId !== identity.readerId || ['complete', 'cancelled', 'expired'].includes(row.state)) return
+    if (retainFinalLaunch && row.state === 'responding' && row.commandId && row.final && row.responseCiphertext) {
+      await tx.executorT3Relay.update({ where: t3RelayKey(row), data: { state: 'complete',
+        acknowledgedOrdinal: row.responseOrdinal } })
+      await eraseT3Attempt(tx, row)
+      return
+    }
     await retireT3Relay(tx, row)
   })
 }

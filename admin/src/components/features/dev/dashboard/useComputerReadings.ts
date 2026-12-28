@@ -1,6 +1,6 @@
 import { useExecutors } from '../../../../facades/executors/hooks'
 import { useComputerNavigation } from '../../../../facades/executors/navigation'
-import { monitorAccessDenied, useExecutorMonitors } from '../../../../facades/executors/monitor'
+import { monitorAccessDenied, monitorIsLive, useExecutorMonitors } from '../../../../facades/executors/monitor'
 import { useOverlayLayerCovered } from '../../../../navigation/overlay-layer'
 import type { DashboardReading } from './dashboard-model'
 
@@ -9,10 +9,10 @@ export const useComputerReadings = (computerId?: string): DashboardReading[] => 
   const computers = useComputerNavigation()
   const covered = useOverlayLayerCovered()
   const selected = (computers.data ?? []).filter(computer => !computerId || computer.id === computerId)
-  const monitors = useExecutorMonitors(selected.map(computer => computer.id), !covered)
+  const monitors = useExecutorMonitors(selected, !covered)
   return selected.map((computer, index) => ({
     computer, snapshot: monitors[index]?.data?.snapshot,
-    online: monitors[index]?.data?.online ?? ['online', 'draining'].includes(computer.status),
+    online: monitors[index]?.data?.online ?? monitorIsLive(computer.status),
     stale: (monitors[index]?.data?.stale ?? true) || Boolean(monitors[index]?.isError),
     loading: monitors[index]?.isPending ?? true,
     error: monitors[index]?.isError ?? false,

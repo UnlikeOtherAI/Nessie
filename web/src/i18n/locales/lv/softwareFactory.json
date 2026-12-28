@@ -22,7 +22,7 @@
       },
       {
         "title": "Apstiprinājums",
-        "text": "Jūs atbildat uz tā jautājumiem T3 Code vai Dev."
+        "text": "Ja sesija gaida jūs, par to vēsta paziņojums augšā. T3 Code sesijai nospiediet Answer in T3 Code (Atbildēt T3 Code) un atbildiet tur. Nessie Computer sesijai nospiediet Answer it (Atbildēt tai), lai atbildētu tās lapā sadaļā Dev."
       },
       {
         "title": "Pārskatīšana",
@@ -151,7 +151,7 @@
       "<strong>Modeļi.</strong> Jūsu komanda sakārto modeļus pēc darba veida, piemēram, spēcīgu modeli arhitektūrai, ātru sīkiem darbiem un citu pārskatīšanai, katram ar savu piepūles līmeni. Aģenti izvēlas no tā, ko jūsu pieslēgtie datori tiešām piedāvā."
     ],
     "after": [
-      "Kodēšanas sesijas darbojas T3 Code, atvērtā koda lietotnē, ko jau lieto daudzi izstrādātāji, vai pašā Nessie Computer. Tās izmanto kodēšanas kontus, kuros attiecīgajā mašīnā ir pierakstīšanās. Katru sesiju varat sekot sadaļā Dev un atbildēt uz to no sava galda vai tālruņa."
+      "Ja sesija gaida jūs, par to vēsta paziņojums augšā. T3 Code sesijai nospiediet <strong>Answer in T3 Code</strong> (Atbildēt T3 Code) un atbildiet tur. Nessie Computer sesijai nospiediet <strong>Answer it</strong> (Atbildēt tai), lai atbildētu tās lapā sadaļā Dev."
     ]
   },
   "example": {

@@ -22,7 +22,7 @@
       },
       {
         "title": "Patvirtinimas",
-        "text": "Į jo klausimus atsakote T3 Code arba Dev."
+        "text": "Jei seansas jūsų laukia, apie tai praneša įspėjimas viršuje. T3 Code seanso atveju spauskite Atsakyti T3 Code ir atsakykite ten. Nessie Computer seanso atveju spauskite Atsakyti ir atsakykite jo puslapyje skiltyje Dev."
       },
       {
         "title": "Peržiūra",
@@ -151,7 +151,7 @@
       "<strong>Modeliai.</strong> Jūsų komanda surikiuoja modelius pagal darbo tipą, pavyzdžiui, stiprų architektūrai, greitą smulkiems darbams ir kitą peržiūrai, kiekvieną su savo pastangų lygiu. Agentai renkasi iš to, ką iš tikrųjų siūlo jūsų prijungti kompiuteriai."
     ],
     "after": [
-      "Kodavimo seansai vykdomi T3 Code – atvirojo kodo programoje, kurią jau naudoja daug kūrėjų – arba pačioje Nessie Computer. Jie naudoja tame kompiuteryje prisijungtas kodavimo paskyras. Kiekvieną seansą galite stebėti skiltyje Dev ir atsakyti į jį nuo savo stalo ar telefonu."
+      "Jei seansas jūsų laukia, apie tai praneša įspėjimas viršuje. T3 Code seanso atveju spauskite <strong>Atsakyti T3 Code</strong> ir atsakykite ten. Nessie Computer seanso atveju spauskite <strong>Atsakyti</strong> ir atsakykite jo puslapyje skiltyje Dev."
     ]
   },
   "example": {

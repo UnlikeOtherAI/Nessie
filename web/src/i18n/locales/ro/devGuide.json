@@ -32,7 +32,8 @@
       "În Dev, deschide sesiunea locală T3 Code pentru a citi mesajele anterioare, a trimite instrucțiuni sau a opri o execuție. Nu trebuie să te autentifici din nou. Derulează în sus într-o sesiune T3 Code pentru a încărca automat mesajele mai vechi.",
       "<strong>Un fir pe care Nessie îl pornește pentru un tichet este un fir T3 Code obișnuit.</strong> Apare în aplicațiile T3 Code lângă celelalte fire ale dezvoltatorului și poartă numele proiectului și al lucrării, de exemplu <strong>Site web: Repară formularul de conectare</strong>. Un singur fir face tot tichetul: codul, testele și verificarea modificării. Tichetul arată ramura de lucru și modelul folosit la ultima rulare. Dacă se întrerupe conexiunea, reia aceeași sesiune. Fiecare trimitere de modificări invalidează verificarea anterioară. Proprietarul computerului aprobă separat fiecare solicitare de configurare. În Dev, conversațiile asociate tichetelor pot fi doar citite."
     ],
-    "native": "Dev afișează sesiunile T3 Code. Sesiunile de programare pe care le rulează însuși Nessie Computer funcționează ca înainte: deschideți-o din tichetul ei sau din conversația care a pornit-o."
+    "native": "Dev afișează sesiunile T3 Code. Sesiunile de programare pe care le rulează însuși Nessie Computer funcționează ca înainte: deschideți-o din tichetul ei sau din conversația care a pornit-o.",
+    "personal": "Deschide sesiunea personală din Dev → Lucru → Sesiuni T3. Cât timp rulează, pune mesajul în coadă pentru runda următoare sau îndrumă runda în curs. Dacă pornirea este întreruptă, reîncearcă solicitarea inițială. Offline poți citi istoricul salvat. Actualizează lista după reconectare."
   },
   "work": {
     "title": "Vedeți ce tichete sunt în dezvoltare",

@@ -390,3 +390,41 @@ final class ChatReadCache: @unchecked Sendable {
     }
   }
 }
+
+/// A shared request stays alive until its last reader leaves.
+final class ChatReadTask<Value: Sendable>: @unchecked Sendable {
+  private let lock = NSLock()
+  private let task: Task<Value, Error>
+  private var readers: Set<UUID>
+
+  init(_ task: Task<Value, Error>, reader: UUID) {
+    self.task = task
+    readers = [reader]
+  }
+
+  func join(_ reader: UUID) -> Bool {
+    lock.withLock {
+      guard !readers.isEmpty, !task.isCancelled else { return false }
+      readers.insert(reader)
+      return true
+    }
+  }
+
+  func cancel() { task.cancel() }
+
+  func value(for reader: UUID) async throws -> Value {
+    let value = try await withTaskCancellationHandler {
+      defer { leave(reader) }
+      return try await task.value
+    } onCancel: {
+      self.leave(reader)
+    }
+    try Task.checkCancellation()
+    return value
+  }
+
+  private func leave(_ reader: UUID) {
+    let lastReader = lock.withLock { readers.remove(reader) != nil && readers.isEmpty }
+    if lastReader { task.cancel() }
+  }
+}

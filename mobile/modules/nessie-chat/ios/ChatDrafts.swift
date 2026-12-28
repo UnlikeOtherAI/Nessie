@@ -17,11 +17,13 @@ struct ChatDraftScope: Equatable {
     didSet {
       if text != oldValue {
         conversationKey = nil
+        devDispatch = nil
         changed()
       }
     }
   }
   private(set) var conversationKey: UUID?
+  private(set) var devDispatch: DevMessageDispatch?
   var alsoSend = false { didSet { if alsoSend != oldValue { changed() } } }
   var attachments: [ChatDraftFile] = [] { didSet { if attachments != oldValue { changed() } } }
   /// Agents picked from the `@` list, by id. Only an agent still named in the text is addressed.
@@ -44,7 +46,7 @@ struct ChatDraftScope: Equatable {
 
   var stored: ChatStoredDraft {
     ChatStoredDraft(text: text, alsoSend: alsoSend, attachments: attachments, agents: agents, people: people,
-      attempt: attempt, conversationKey: conversationKey)
+      attempt: attempt, conversationKey: conversationKey, devDispatch: devDispatch)
   }
 
   /// Attaches the draft to its file and fills it with what that file holds.
@@ -58,6 +60,7 @@ struct ChatDraftScope: Equatable {
       people = saved.people
       attempt = saved.attempt
       conversationKey = saved.conversationKey
+      devDispatch = saved.devDispatch
     }
     restoring = false
     persist = { store.write(destination, $0) }
@@ -82,9 +85,10 @@ struct ChatDraftScope: Equatable {
 
   /// Each destination keeps its own submission key until the text changes
   /// or the send is confirmed. A retry after relaunch reuses the saved key.
-  func beginSubmission() throws -> UUID {
+  func beginSubmission(dispatch: DevMessageDispatch? = nil) throws -> UUID {
     let key = conversationKey ?? UUID()
     conversationKey = key
+    if devDispatch == nil { devDispatch = dispatch }
     // A failed checkpoint leaves the key in memory. A retry must persist it
     // before the first request, even if the text is unchanged.
     guard checkpoint() else { throw CocoaError(.fileWriteUnknown) }
@@ -101,6 +105,7 @@ struct ChatDraftScope: Equatable {
     people.removeAll()
     attempt = nil
     conversationKey = nil
+    devDispatch = nil
     restoring = false
     flush()
   }

@@ -38,7 +38,9 @@ export function useT3HistoryScroll<T extends HTMLElement>(
   const request = (count: number) => {
     const el = ref.current
     if (!el || !load || loading || pending.current || (count && failed)) return
-    const row = el.querySelector('[data-t3-row]')
+    const top = el.getBoundingClientRect().top
+    const row = Array.from(el.querySelectorAll('[data-t3-row]'))
+      .find(candidate => candidate.getBoundingClientRect().bottom > top) ?? null
     pending.current = { boundary, row, offset: row ? rowOffset(el, row) : 0, count }
     follow.current = false
     load()

@@ -30,14 +30,14 @@ const names = (id: string, root: string): MenuSource => defineMenu<string[]>({
   ] }),
 })
 
-const setUp = (read: (path: string) => Promise<unknown>) => {
+const setUp = (read: (path: string) => Promise<unknown>, dev = names('dev', '/dev')) => {
   const { report, messages } = faults()
   const opened: string[] = []
   const folds = new Map<string, boolean>()
   let tick: (() => void) | null = null
   const menus = new MenuController({
     sources: {
-      '/comms': names('comms', '/comms'), '/dev': names('dev', '/dev'),
+      '/comms': names('comms', '/comms'), '/dev': dev,
       '/admin': names('admin', '/admin'), '/settings': names('settings', '/settings'),
     },
     folds: {
@@ -189,8 +189,24 @@ const T3_LIST = {
 }
 
 const devRead = (lists: unknown[]) => Object.assign(
-  (path: string) => Promise.resolve(path.endsWith('/t3-sessions') ? { items: lists } : {}),
+  (path: string) => readData(() => Promise.resolve(answer(path.endsWith('/t3-sessions') ? lists : {})), path),
   { total: () => Promise.resolve(0) })
+
+test('the Dev menu opens a T3 session from the API on phone and tablet', async t => {
+  for (const besideList of [false, true]) {
+    await t.test(besideList ? 'tablet sidebar' : 'phone menu', async () => {
+      const target = '/dev/t3/m1/ask'
+      const { menus, opened } = setUp(devRead([T3_LIST]), devMenu)
+      menus.show({ ...SCENE, besideList, current: '/dev' }, ['/dev'])
+      await settled()
+      const row = (id: string) => menus.drawn('/dev')?.model.entries.find(entry => entry.id === id)
+      assert.equal(row('dev-t3-m1/ask'), undefined)
+      assert.equal(menus.press('/dev', row('dev-t3')?.commands[0]?.id ?? ''), true)
+      assert.equal(menus.press('/dev', row('dev-t3-m1/ask')?.commands[0]?.id ?? ''), true)
+      assert.deepEqual(opened, [target])
+    })
+  }
+})
 
 test('the Dev list folds T3 sessions, counts who waits, and offers the row changes', async () => {
   const input = { ...INPUT, expanded: () => true }

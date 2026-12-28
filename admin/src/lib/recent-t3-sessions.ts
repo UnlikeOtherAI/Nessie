@@ -131,10 +131,12 @@ export const partitionT3Sessions = (
 export const t3EmptyReason = (lists: readonly T3SessionList[]) => {
   const on = lists.filter(list => list.enabled && !list.serviceOnly)
   if (!on.length) return lists.some(list => list.enabled) ? 'serviceOnly' as const : 'off' as const
-  const answering = on.filter(list => list.available)
-  if (answering.some(list => !list.snapshot)) return 'waiting' as const
-  return answering.length ? 'empty' as const : 'paused' as const
+  if (on.some(list => !list.available)) return 'paused' as const
+  return on.some(list => !list.snapshot) ? 'waiting' as const : 'empty' as const
 }
+
+export const t3IncompleteHosts = (lists: readonly T3SessionList[]) =>
+  lists.filter(list => list.enabled && !list.serviceOnly && (!list.available || !list.snapshot))
 
 export const recentT3Sessions = (lists: readonly T3SessionList[], limit = 10) =>
   collectT3Sessions(lists).slice(0, limit)

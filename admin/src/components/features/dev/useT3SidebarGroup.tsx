@@ -6,7 +6,8 @@ import type { MenuAccessory } from '../../../lib/interface/catalogue.generated'
 import { formatLocalWake } from '../../../lib/local-datetime'
 import { isReactNativeWebView } from '../../../lib/native-shell'
 import {
-  formatT3RelativeTime, formatT3WorkingDuration, partitionT3Sessions, t3EmptyReason, type T3DisplaySession,
+  formatT3RelativeTime, formatT3WorkingDuration, partitionT3Sessions,
+  t3EmptyReason, t3IncompleteHosts, type T3DisplaySession,
 } from '../../../lib/recent-t3-sessions'
 import { knownT3ThreadGroups, t3NeedsYou, t3OpenGroups } from '../../../lib/t3-thread-groups'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
@@ -111,17 +112,22 @@ export const useT3SidebarGroup = ({ currentPath, hasComputers, now }: {
   const hasRows = Boolean(sessions?.all.some(row => row.section !== 'archived'))
   const items = (): SidebarMenuItem[] => {
     if (!sessions || !query.data) return []
-    if (!hasRows) {
+    const incomplete = t3IncompleteHosts(query.data)
+    const notices: SidebarMenuItem[] = []
+    if (query.isError || !hasRows || incomplete.length) {
       const reason = t3EmptyReason(query.data)
-      return [{
+      notices.push({
         id: 't3-empty', kind: 'note', tone: 'quiet',
-        text: reason === 'off' ? dev('nav.t3Off') : t(`localT3.${reason}`),
-        action: reason === 'empty' ? undefined
+        text: query.isError ? t('sessions.error') : reason === 'off' ? dev('nav.t3Off') : t(`localT3.${reason}`),
+        action: query.isError ? { label: common('retry'), onPress: () => { void query.refetch() } }
+          : reason === 'empty' ? undefined
           : { label: dev('machines.title'), onPress: () => void openRoute('/dev/machines') },
-      }]
+      })
     }
+    if (!hasRows) return notices
     const open = t3OpenGroups(sessions, i18n.language)
     return [
+      ...notices,
       ...(open.sections.length ? [
         ...open.sections.flatMap(section =>
           fold(`t3-group-${section.key}`, section.group.name, section.rows, { inGroup: true, startsOpen: true })),

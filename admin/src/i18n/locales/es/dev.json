@@ -1047,6 +1047,7 @@
     "copyMessage": "Copiar mensaje",
     "copyThreadId": "Copiar ID del hilo",
     "idCopied": "ID copiado",
+    "queue": "Poner en cola",
     "send": "Enviar",
     "chooseProvider": "Elegir proveedor",
     "availableProviders": "Proveedores disponibles",
