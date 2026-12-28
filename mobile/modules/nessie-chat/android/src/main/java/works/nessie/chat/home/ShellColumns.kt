@@ -32,6 +32,9 @@ internal fun ShellColumn(
             palette["menuTitle"]?.takeIf(String::isNotEmpty)?.let {
                 MenuBar(it, palette["menuLeading"] != "back", copy, choose)
             }
+            if (model.id == "dev-sessions") return@Column T3Surface {
+                T3SessionList(entries, copy, Modifier.weight(1f), choose)
+            }
             LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
                 if (width != null && minimum != null && minimum < 40) item("resize") {
                     val label = copy("Resize sidebar")
@@ -86,10 +89,6 @@ private fun ShellMenuRow(entry: JSONObject, copy: PageCopy, focus: Boolean, choo
         entry.rows("context")).distinctBy { it.id }, choose) + entry.obj("reorder").rows("actions").map {
             NessieMenuItem(it.text("label")) { choose(entry.id, it.text("target")) }
         }
-    if (entry.text("kind") == "filters") return DevT3Filters(entry, choose)
-    if (entry.text("kind") == "row" && entry.id.startsWith("dev-t3-")) {
-        return DevT3MenuRow(entry, options, choose)
-    }
     val more = commands.firstOrNull { it.text("role") == "more" }
     if (more != null) return NessieLoadMore(
         NessiePagingState.More, { choose(more.id, entry.text("count")) }, title = title)

@@ -51,6 +51,14 @@ extension T3SessionModel {
     draw()
   }
 
+  /// Opens the last finished turn that agents worked in, and says which row it is. While they work there is none.
+  func openAgents() -> String? {
+    guard let fold = drawing?.rows.last(where: { $0.kind == "fold" && $0.agents != nil }), let run = fold.run
+    else { return nil }
+    if !open.contains(run) { toggle(run, loads: fold.loads ?? []) }
+    return fold.id
+  }
+
   func hold() {
     holds = true
     Task { @MainActor in

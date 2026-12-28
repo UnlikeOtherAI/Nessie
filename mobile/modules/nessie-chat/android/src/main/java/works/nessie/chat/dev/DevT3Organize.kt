@@ -88,12 +88,14 @@ private suspend fun devOrganize(
 
 /**
  * The one organize menu: what the web's menu offers, for a list row, a session page and a session log.
- * `groups` null reads them when the menu appears. A ticket's screen offers no pin and no snooze.
+ * `groups` null reads them when the menu appears. `more` stands under a line at the end. A ticket's screen offers
+ * no pin and no snooze.
  */
 @Composable
 internal fun DevOrganizeMenu(
     session: PageSession, subject: DevOrganizeSubject, actions: PageActions,
-    groups: List<JSONObject>? = null, ticketScope: Boolean = false, moved: () -> Unit,
+    groups: List<JSONObject>? = null, ticketScope: Boolean = false, more: List<NessieMenuItem> = emptyList(),
+    moved: () -> Unit,
 ) {
     var read by remember(subject.path) { mutableStateOf(emptyList<JSONObject>()) }
     var refusal by remember(subject.path) { mutableStateOf<DevOrganizeRefusal?>(null) }
@@ -193,7 +195,7 @@ internal fun DevOrganizeMenu(
         add(groupItems())
         if (subject.state.optBoolean("supportsArchive")) add(listOf(item("archive", "archive", blocked = blocked)))
     }
-    Box { NessieMoreButton(sections) }
+    Box { NessieMoreButton(if (more.isEmpty()) sections else sections + listOf(more)) }
 
     val past = !moment.after(Date())
     val trimmed = name.trim()

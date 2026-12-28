@@ -44,13 +44,21 @@ internal fun PageTopBar(
     // The library's bar draws two actions. What does not fit goes under More: a tab root's Alerts first.
     for (action in listOfNotNull(shell?.alerts, assistantDoorway())) {
         if (drawn.size < 2) drawn = drawn + action
-        else more += listOf(NessieMenuItem(
-            if (action.badge > 0) "${action.label} · ${action.badge}" else action.label,
-            action.icon, onClick = action.onClick))
+        else more += listOf(barItem(action))
     }
     NessieTopBar(title, modifier, subtitle, root?.let { teamLeading(it.copy, it.ask) } ?: leading, actions = drawn,
         overflow = more, primary = primary)
 }
+
+/** What a [PageTopBar] adds to a page's own controls, for a page whose bar has no room beside them. */
+@Composable
+internal fun pageBarItems(): List<NessieMenuItem> {
+    val shell = shellControls()
+    return listOfNotNull(shell?.alerts, assistantDoorway()).map(::barItem) + listOfNotNull(shell?.recents)
+}
+
+private fun barItem(action: NessieBarAction) = NessieMenuItem(
+    if (action.badge > 0) "${action.label} · ${action.badge}" else action.label, action.icon, onClick = action.onClick)
 
 /** Whether a [PageTopBar] draws the button here. */
 @Composable

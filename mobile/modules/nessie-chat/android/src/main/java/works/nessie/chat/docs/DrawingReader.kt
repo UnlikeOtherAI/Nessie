@@ -39,7 +39,11 @@ internal object DrawingReader {
     }
 
     /** Null when there is nothing to answer about. A page that could not be read throws [DrawingFailure]. */
-    suspend fun <T : Any> ask(request: JSONObject, read: (JSONObject) -> T): T? {
+    suspend fun <T : Any> ask(request: JSONObject, read: (JSONObject) -> T): T? =
+        exchange(request.toString()) { (it as? JSONObject)?.let(read) }
+
+    /** The same for a request its caller has written out, and for an answer that may be a list. */
+    suspend fun <T : Any> exchange(request: String, read: (Any) -> T?): T? {
         // A screen that a notification opens may be here before JavaScript is.
         withTimeoutOrNull(10_000) { connected.first { it } } ?: throw DrawingFailure()
         val out = send ?: throw DrawingFailure()
@@ -47,7 +51,7 @@ internal object DrawingReader {
         val answer = CompletableDeferred<String>()
         waiting[id] = answer
         val json = try {
-            out(mapOf("id" to id, "request" to request.toString()))
+            out(mapOf("id" to id, "request" to request))
             withTimeoutOrNull(60_000) { answer.await() }
         } finally {
             waiting.remove(id)
@@ -55,7 +59,7 @@ internal object DrawingReader {
         if (json == null || json == "{}") throw DrawingFailure()
         return withContext(Dispatchers.Default) {
             try {
-                JSONObject(json).optJSONObject("value")?.let(read)
+                JSONObject(json).opt("value")?.takeUnless { it == JSONObject.NULL }?.let(read)
             } catch (_: JSONException) {
                 throw DrawingFailure()
             }

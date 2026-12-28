@@ -1,0 +1,336 @@
+package works.nessie.chat
+
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import org.json.JSONObject
+import works.nessie.ui.NessieFeedback
+import works.nessie.ui.NessieIconName
+import works.nessie.ui.NessiePressable
+import works.nessie.ui.NessieSwipeAction
+import works.nessie.ui.NessieSwipeRow
+import works.nessie.ui.NessieTone
+
+private val slimShelves = setOf("dev-t3-snoozed", "dev-t3-settled", "dev-t3-archived")
+
+/** Rows on the Snoozed, Settled and Archived shelves take one line. */
+private fun slimRows(entries: List<JSONObject>): Set<String> {
+    var inside = false
+    return entries.mapNotNull { entry ->
+        val row = entry.text("kind") == "row" && !entry.has("expanded")
+        if (!row) inside = entry.id in slimShelves
+        entry.id.takeIf { row && inside }
+    }.toSet()
+}
+
+/**
+ * The sessions of T3 Code, laid out as T3's own list: filters, what is open, then folded shelves at the foot.
+ * The app core works out the rows (`mobile/src/core/navigation/menus/dev-t3.ts`).
+ */
+@Composable
+internal fun T3SessionList(
+    entries: List<JSONObject>, copy: PageCopy, modifier: Modifier = Modifier, choose: (String, String) -> Unit,
+) {
+    val slim = remember(entries) { slimRows(entries) }
+    // The first folded shelf stands at the foot of a short list.
+    val foot = remember(entries) {
+        entries.firstOrNull { it.text("kind") != "row" && it.has("expanded") }?.id
+    }
+    val heights = remember { mutableStateMapOf<String, Int>() }
+    var room by remember { mutableIntStateOf(0) }
+    val shown by rememberUpdatedState(entries)
+    val slack by remember {
+        derivedStateOf {
+            val known = shown.mapNotNull { heights[it.id] }
+            if (shown.size > 24 || known.size < shown.size) 0 else (room - known.sum()).coerceAtLeast(0)
+        }
+    }
+    LazyColumn(modifier.fillMaxWidth().background(T3Ink.Screen.color).onSizeChanged { room = it.height }) {
+        for (entry in entries) {
+            if (entry.id == foot && slack > 1) item("t3-slack") {
+                Spacer(Modifier.animateItem().height(with(LocalDensity.current) { slack.toDp() }))
+            }
+            item(entry.id, entry.text("kind")) {
+                Box(Modifier.animateItem().fillMaxWidth().onSizeChanged { heights[entry.id] = it.height }) {
+                    T3ListEntry(entry, entry.id in slim, copy, choose)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun T3ListEntry(entry: JSONObject, slim: Boolean, copy: PageCopy, choose: (String, String) -> Unit) {
+    val commands = entry.rows("commands")
+    val title = entry.text("title")
+    when {
+        entry.text("kind") == "filters" -> T3ListFilters(entry, copy, choose)
+        entry.text("kind") == "more" && commands.isNotEmpty() -> NessiePressable(
+            { choose(commands.first().id, entry.text("count")) }, Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            NessieFeedback.Fade, contentAlignment = Alignment.Center) {
+            T3Text(title, size = T3Size.Small, weight = FontWeight.Medium, ink = T3Ink.Muted)
+        }
+        entry.has("expanded") -> T3Shelf(entry, choose)
+        entry.text("kind") == "row" -> T3SessionRow(entry, slim, choose)
+        else -> Column(Modifier.fillMaxWidth().padding(32.dp), Arrangement.spacedBy(12.dp),
+            Alignment.CenterHorizontally) {
+            T3Text(title, ink = T3Ink.Muted, align = TextAlign.Center)
+            for (next in commands.filter { it.text("label").isNotEmpty() }) {
+                NessiePressable({ choose(next.id, "") }, Modifier.clip(CircleShape).background(T3Ink.Grouped.color),
+                    NessieFeedback.Fade, enabled = !next.optBoolean("disabled")) {
+                    Box(Modifier.heightIn(min = 48.dp).padding(horizontal = 20.dp), Alignment.Center) {
+                        T3Text(next.text("label"), weight = FontWeight.Medium)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun T3Shelf(entry: JSONObject, choose: (String, String) -> Unit) {
+    val first = entry.rows("commands").firstOrNull()
+    val open = entry.optBoolean("expanded")
+    NessiePressable({ first?.let { choose(it.id, "") } }, Modifier.fillMaxWidth().semantics { heading() },
+        NessieFeedback.Fade, enabled = first != null && !first.optBoolean("disabled"), isSelected = open) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 20.dp),
+            Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+            T3Text(entry.text("title"), Modifier.weight(1f), T3Size.Small, FontWeight.Medium, T3Ink.Muted,
+                maxLines = 1)
+            val badge = entry.text("badge")
+            if (badge.isNotEmpty()) T3Text(badge, Modifier.semantics {
+                contentDescription = entry.text("badgeLabel").ifEmpty { badge }
+            }, T3Size.Small, FontWeight.Medium, T3Ink.Indigo, digits = true)
+            val count = entry.text("count")
+            if (count.isNotEmpty()) T3Text(count, size = T3Size.Small, weight = FontWeight.Medium, ink = T3Ink.Muted,
+                digits = true)
+            if (first != null) T3Chevron(open, 12.dp, sideways = true)
+        }
+    }
+}
+
+private fun JSONObject.accessory(icon: String) = rows("accessories").firstOrNull { it.text("icon") == icon }
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun T3SessionRow(entry: JSONObject, slim: Boolean, choose: (String, String) -> Unit) {
+    val first = entry.rows("commands").firstOrNull()?.takeUnless { it.optBoolean("disabled") }
+    val actions = entry.rows("context")
+    val snooze = actions.firstOrNull {
+        it.text("icon") == "clock" && !it.optBoolean("disabled") && it.rows("items").isNotEmpty()
+    }
+    var menu by remember(entry.id) { mutableStateOf(false) }
+    var choosingTime by remember(entry.id) { mutableStateOf(false) }
+    val chosen = entry.optBoolean("selected")
+    val title = entry.text("title")
+    val spoken = (listOf(title, entry.text("hint")) + entry.rows("accessories").map { it.text("label") })
+        .filter(String::isNotEmpty).joinToString(", ")
+    val edge = T3Ink.Hairline.color
+    NessieSwipeRow(trailing = swipes(actions, snooze, { choosingTime = true }) { choose(it, "") }) {
+        Box(Modifier.fillMaxWidth().background((if (chosen) T3Ink.Grouped else T3Ink.Screen).color)) {
+            // The row speaks as one: its title, where it runs and how it stands.
+            Box(Modifier.fillMaxWidth().combinedClickable(enabled = first != null, role = Role.Button,
+                onLongClick = { menu = actions.isNotEmpty() }) { first?.let { choose(it.id, "") } }
+                .clearAndSetSemantics {
+                    contentDescription = spoken
+                    selected = chosen
+                }.drawBehind {
+                    if (!slim) drawLine(edge, Offset(20.dp.toPx(), size.height), Offset(size.width, size.height),
+                        1.dp.toPx())
+                }) { if (slim) T3SlimRow(entry) else T3FullRow(entry) }
+            T3Popover(menu, actions.map { t3ListAction(it) { id -> choose(id, "") } }) { menu = false }
+            T3Popover(choosingTime, snooze?.rows("items").orEmpty().map {
+                t3ListAction(it) { id -> choose(id, "") }
+            }) { choosingTime = false }
+        }
+    }
+}
+
+private fun t3ListAction(item: JSONObject, press: (String) -> Unit): T3MenuItem = T3MenuItem(
+    item.text("label"), icon = menuIcon(item.text("icon")), enabled = !item.optBoolean("disabled"),
+    danger = item.optBoolean("danger"), items = item.rows("items").map { t3ListAction(it, press) },
+) { press(item.id) }
+
+private fun swipes(
+    actions: List<JSONObject>, snooze: JSONObject?, askTime: () -> Unit, press: (String) -> Unit,
+): List<NessieSwipeAction> {
+    val ready = actions.filterNot { it.optBoolean("disabled") }
+    val first = ready.firstOrNull { it.text("icon") == "clock" && it.rows("items").isEmpty() }
+        ?: ready.firstOrNull { it.text("icon") in setOf("check", "refresh") }
+    return listOfNotNull(
+        first?.let {
+            NessieSwipeAction(it.text("label"), menuIcon(it.text("icon")) ?: NessieIconName.Check) { press(it.id) }
+        },
+        snooze?.let { NessieSwipeAction(it.text("label"), NessieIconName.Clock, NessieTone.Warning, askTime) },
+    )
+}
+
+@Composable
+private fun T3FullRow(entry: JSONObject) {
+    val busy = entry.text("tone") in setOf("preparing", "working", "waiting") && !entry.optBoolean("selected")
+    Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp).alpha(if (busy) 0.55f else 1f),
+        Arrangement.spacedBy(8.dp)) {
+        Box(Modifier.padding(top = 1.dp)) { T3ProjectIcon(entry) }
+        Column(Modifier.weight(1f), Arrangement.spacedBy(4.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                T3Text(entry.text("title"), Modifier.weight(1f), T3Size.Body,
+                    if (entry.optBoolean("emphasized")) FontWeight.Medium else FontWeight.Normal, maxLines = 2)
+                Row(Modifier.padding(top = 2.dp), Arrangement.spacedBy(5.dp), Alignment.CenterVertically) {
+                    if (entry.accessory("pin") != null) T3Icon(NessieIconName.Pin, 13.dp)
+                    T3Standing(entry)
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+                T3Icon(NessieIconName.Computer, 14.dp)
+                T3Text(entry.text("hint"), Modifier.weight(1f), T3Size.Small, ink = T3Ink.Muted, maxLines = 1)
+                entry.accessory("merge")?.text("text")?.takeIf(String::isNotEmpty)?.let {
+                    T3Icon(NessieIconName.Merge, 14.dp, T3Ink.Emerald)
+                    T3Text(it, Modifier.padding(end = 4.dp), T3Size.Small, ink = T3Ink.Emerald, digits = true)
+                }
+                entry.accessory("bot")?.text("label")?.let { T3ProviderIcon(T3Mark(it, it), size = 14.dp) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun T3SlimRow(entry: JSONObject) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 20.dp, vertical = 8.dp),
+        Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+        Box(Modifier.alpha(0.4f)) { T3ProjectIcon(entry) }
+        T3Text(entry.text("title"), Modifier.weight(1f), T3Size.Body, ink = T3Ink.Muted, maxLines = 1)
+        T3Text(entry.accessory("clock")?.text("label").orEmpty(), size = T3Size.Label, ink = T3Ink.Tertiary,
+            maxLines = 1, digits = true)
+    }
+}
+
+/** How a session stands, with the symbol and colour T3 gives each way, or when it last moved. */
+@Composable
+private fun T3Standing(entry: JSONObject) {
+    val status = entry.accessory("") ?: entry.accessory("circleAlert")
+    if (status == null) return T3Text(entry.accessory("clock")?.text("label").orEmpty(), size = T3Size.Small,
+        ink = T3Ink.Muted, maxLines = 1, digits = true)
+    val (icon, ink) = when (entry.text("tone")) {
+        "approval" -> NessieIconName.ShieldAlert to T3Ink.Warning
+        "input" -> NessieIconName.CircleHelp to T3Ink.Indigo
+        "action" -> NessieIconName.Person to T3Ink.Indigo
+        "request" -> NessieIconName.Person to T3Ink.Fuchsia
+        "waiting" -> null to T3Ink.Muted
+        "failed" -> NessieIconName.CircleAlert to T3Ink.Danger
+        "limited" -> NessieIconName.CircleAlert to T3Ink.Warning
+        "done" -> NessieIconName.CheckCircle to T3Ink.Emerald
+        "woke" -> NessieIconName.CalendarClock to T3Ink.Sky
+        else -> null to T3Ink.Sky
+    }
+    if (icon != null) T3Icon(icon, 15.dp, ink) else {
+        val color = ink.color
+        val filled = entry.text("tone") == "waiting"
+        Box(Modifier.size(t3Scaled(13.dp)).drawBehind {
+            val line = 1.5.dp.toPx()
+            val turn = Math.PI.toFloat() * (size.width - line) / 16
+            drawCircle(color, (size.width - line) / 2,
+                style = Stroke(line, pathEffect = PathEffect.dashPathEffect(floatArrayOf(turn, turn))))
+            if (filled) drawCircle(color, size.width / 4)
+        })
+    }
+    T3Text(status.text("label"), size = T3Size.Small, weight = FontWeight.Bold, ink = ink, maxLines = 1, digits = true)
+}
+
+/** A project's letters on their colour, its emoji, or a folder. */
+@Composable
+private fun T3ProjectIcon(entry: JSONObject) {
+    val side = t3Scaled(20.dp)
+    val glyph = entry.text("glyph")
+    if (glyph.isEmpty()) return Box(Modifier.size(side), Alignment.Center) { T3Icon(NessieIconName.Folder, 18.dp) }
+    val project = entry.accessory("folder")?.text("label").orEmpty()
+    val ink = entry.text("color").takeIf(String::isNotEmpty)?.let { devT3ProjectInk(it, project, LocalT3Dark.current) }
+    val letters = with(LocalDensity.current) { (side * if (ink == null) 0.75f else 0.48f).toSp() }
+    val ground = ink?.copy(alpha = 0.15f) ?: T3Ink.Screen.color
+    Box(Modifier.size(side).background(ground, RoundedCornerShape(5.dp)), Alignment.Center) {
+        BasicText(glyph, maxLines = 1, softWrap = false,
+            style = t3Style(letters, letters * 1.2f, FontWeight.Bold).copy(color = ink ?: T3Ink.Foreground.color))
+    }
+}
+
+/** "All environments", "All projects", and the round search button that becomes a field. */
+@Composable
+private fun T3ListFilters(entry: JSONObject, copy: PageCopy, choose: (String, String) -> Unit) {
+    val commands = entry.rows("commands")
+    val search = commands.firstOrNull { it.text("role") == "search" }
+    var query by remember { mutableStateOf(entry.text("hint")) }
+    var searching by remember { mutableStateOf(query.isNotEmpty()) }
+    val write = { text: String ->
+        query = text
+        search?.let { choose(it.id, text) }
+    }
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), Arrangement.spacedBy(8.dp),
+        Alignment.CenterVertically) {
+        if (searching && search != null) return@Row T3SearchField(query, entry.text("title"),
+            clear = copy("Cancel"), focused = query.isEmpty(), close = {
+                write("")
+                searching = false
+            }, write = write)
+        Row(Modifier.weight(1f), Arrangement.spacedBy(8.dp)) {
+            for (filter in commands.filter { it.text("role") == "menu" }) T3Menu(filter.rows("items").map { item ->
+                T3MenuItem(item.text("label"), selected = item.text("icon") == "check") { choose(item.id, "") }
+            }, filter.text("label"), Modifier.weight(1f, fill = false)) {
+                Box(Modifier.heightIn(min = 48.dp), Alignment.Center) {
+                    Row(Modifier.clip(CircleShape).background(T3Ink.Grouped.color).heightIn(min = 34.dp)
+                        .padding(horizontal = 12.dp), Arrangement.spacedBy(4.dp), Alignment.CenterVertically) {
+                        T3Text(filter.text("label"), Modifier.weight(1f, fill = false), weight = FontWeight.Medium,
+                            ink = T3Ink.Muted, maxLines = 1)
+                        T3Icon(NessieIconName.ChevronDown, 15.dp)
+                    }
+                }
+            }
+        }
+        if (search != null) NessiePressable({ searching = true }, Modifier.size(48.dp), NessieFeedback.Fade,
+            label = entry.text("title"), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(44.dp).background(T3Ink.Grouped.color, CircleShape), Alignment.Center) {
+                T3Icon(NessieIconName.Search, 20.dp, T3Ink.Foreground)
+            }
+        }
+    }
+}

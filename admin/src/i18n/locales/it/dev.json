@@ -1142,7 +1142,8 @@
     "errors": {
       "sendUndelivered": "Impossibile recapitare il messaggio alla sessione T3. La bozza è stata conservata.",
       "sendFailed": "Impossibile inviare il messaggio. La bozza è stata conservata.",
-      "interruptFailed": "Impossibile interrompere il turno in corso."
+      "interruptFailed": "Impossibile interrompere il turno in corso.",
+      "favoriteFailed": "Impossibile salvare il preferito. Riprova."
     }
   },
   "modelPreferences": {

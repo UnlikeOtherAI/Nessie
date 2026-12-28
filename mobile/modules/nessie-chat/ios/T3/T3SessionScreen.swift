@@ -108,7 +108,7 @@ private struct T3SessionPage: View {
   let openDrawer: (String) -> Void
   let openThread: (String) -> Void
   @State private var above = false
-  @State private var end = 0
+  @State private var jump = T3Jump()
 
   var body: some View {
     Group {
@@ -137,7 +137,7 @@ private struct T3SessionPage: View {
     T3History(
       cursor: model.drawnCursor, anchor: model.anchor,
       enabled: !model.busy && !model.failed && !model.detail["restored"].yes, retry: model.historyRetry,
-      follows: !model.holds, end: end, aboveLatest: $above, earlier: model.earlier
+      follows: !model.holds, jump: jump, aboveLatest: $above, earlier: model.earlier
     ) {
       if !model.drawnCursor.isEmpty {
         ProgressView().controlSize(.small).opacity(model.busy ? 1 : 0).frame(maxWidth: .infinity, minHeight: 32)
@@ -156,7 +156,8 @@ private struct T3SessionPage: View {
     .id(model.detail["environmentId"].text)
     .overlay(alignment: .bottom) {
       T3FloatingStatus(
-        agents: drawing.agents, showsEnd: above, label: drawing.labels.end, toAgents: { end += 1 }, toEnd: { end += 1 }
+        agents: drawing.agents, showsEnd: above, label: drawing.labels.end,
+        toAgents: { jump.go(to: model.openAgents()) }, toEnd: { jump.go() }
       ).padding(.bottom, 4)
     }
   }

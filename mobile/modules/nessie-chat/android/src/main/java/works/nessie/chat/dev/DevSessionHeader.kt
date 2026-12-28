@@ -2,6 +2,9 @@ package works.nessie.chat
 
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
+import kotlinx.coroutines.delay
 import org.json.JSONObject
 import works.nessie.ui.*
 
@@ -58,7 +61,7 @@ internal fun DevTranscriptEntry(
     when (kind) {
         "turn_started", "turn_ended" -> NessieText(
             session.dev("chat.transcript.$kind", "turn" to turn), role = NessieTextRole.Caption)
-        "message", "text", "" -> DevT3Message(session, text, at, role == "user", "", channel = true)
+        "message", "text", "" -> DevLogMessage(session, text, at, role == "user")
         else -> {
             var expanded by remember { mutableStateOf(false) }
             NessieDisclosure(devDetails(session.devWord("chat.part", kind), name), expanded, { expanded = it }) {
@@ -66,4 +69,26 @@ internal fun DevTranscriptEntry(
             }
         }
     }
+}
+
+/** A message in the log of a session a computer runs: a person's words as typed, the agent's drawn as Markdown. */
+@Composable
+internal fun DevLogMessage(session: PageSession, text: String, at: String, user: Boolean) {
+    val author = session.dev(if (user) "chat.role.user" else "chat.role.assistant")
+    val clipboard = LocalClipboardManager.current
+    var copied by remember(text) { mutableStateOf(false) }
+    LaunchedEffect(copied) {
+        if (copied) {
+            delay(1_500L)
+            copied = false
+        }
+    }
+    NessieMessageRow(author, session.copy.date(at), avatar = { NessieAvatar(author) }, content = {
+        if (user) SelectionContainer { NessieText(text) } else CardProse(session, text)
+        if (text.isNotEmpty()) NessieButton(session.dev(if (copied) "t3Session.copied" else "t3Session.copy"),
+            variant = NessieButtonVariant.Plain, size = NessieButtonSize.Compact, onClick = {
+                clipboard.setText(AnnotatedString(text))
+                copied = true
+            })
+    })
 }

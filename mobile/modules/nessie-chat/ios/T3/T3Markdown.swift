@@ -38,7 +38,7 @@ enum T3Link: Equatable {
   }
 
   static func symbol(_ name: String) -> String {
-    switch (name.lowercased() as NSString).pathExtension.prefix { $0.isLetter || $0.isNumber } {
+    switch (name.lowercased() as NSString).pathExtension.prefix(while: { $0.isLetter || $0.isNumber }) {
     case "png", "jpg", "jpeg", "gif", "webp", "svg", "heic", "ico": "photo"
     case "mp4", "mov", "webm": "film"
     case "mp3", "wav", "m4a": "waveform"

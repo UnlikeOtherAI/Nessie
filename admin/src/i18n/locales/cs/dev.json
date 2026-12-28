@@ -1148,7 +1148,8 @@
     "errors": {
       "sendUndelivered": "Zprávu se nepodařilo doručit do relace T3. Koncept byl zachován.",
       "sendFailed": "Zprávu nelze odeslat. Koncept byl zachován.",
-      "interruptFailed": "Běžící krok se nepodařilo zastavit."
+      "interruptFailed": "Běžící krok se nepodařilo zastavit.",
+      "favoriteFailed": "Oblíbený model se nepodařilo uložit. Zkuste to znovu."
     }
   },
   "modelPreferences": {

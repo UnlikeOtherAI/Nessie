@@ -86,6 +86,17 @@ private struct T3Follow: ViewModifier {
   }
 }
 
+/// Asks a conversation for one of its rows, or for its end.
+struct T3Jump: Equatable {
+  private(set) var count = 0
+  private(set) var row: String?
+
+  mutating func go(to row: String? = nil) {
+    count += 1
+    self.row = row
+  }
+}
+
 struct T3History<Content: View>: View {
   let cursor: String
   let anchor: DevHistoryAnchor
@@ -93,8 +104,7 @@ struct T3History<Content: View>: View {
   let retry: Int
   /// False while something was just opened, so that it opens where it stands.
   let follows: Bool
-  /// Counts up to ask for the end.
-  let end: Int
+  let jump: T3Jump
   @Binding var aboveLatest: Bool
   let earlier: () -> Void
   @ViewBuilder let content: () -> Content
@@ -119,10 +129,12 @@ struct T3History<Content: View>: View {
         }
         .modifier(T3Follow(follows: follows && !aboveLatest))
         .scrollDismissesKeyboard(.interactively)
-        .onChange(of: end) {
+        .onChange(of: jump) {
           motion.tracking = false
           motion.consecutive = 0
-          withAnimation(reduceMotion ? nil : .default) { proxy.scrollTo(bottom, anchor: .bottom) }
+          withAnimation(reduceMotion ? nil : .default) {
+            if let row = jump.row { proxy.scrollTo(row, anchor: .top) } else { proxy.scrollTo(bottom, anchor: .bottom) }
+          }
         }
         .onPreferenceChange(DevHistoryRows.self) { rows in
           anchor.observe(rows, viewport: viewport.size.height, scrollable: motion.height > viewport.size.height)

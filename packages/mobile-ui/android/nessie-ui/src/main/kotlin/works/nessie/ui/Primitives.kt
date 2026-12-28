@@ -124,13 +124,22 @@ fun NessieIcon(
     color: NessieColorRole = NessieColorRole.Ink,
     tint: Color = Color.Unspecified,
     label: String? = null,
+) = NessieIcon(name, size.dp, tint.takeOrElse { LocalNessiePalette.current[color] }, modifier, label)
+
+/** The icon at an exact size, where it stands in a line of text and has to match its letters. */
+@Composable
+fun NessieIcon(
+    name: NessieIconName,
+    points: Dp,
+    tint: Color,
+    modifier: Modifier = Modifier,
+    label: String? = null,
 ) {
-    val palette = LocalNessiePalette.current
     val glyph = remember(name) { String(Character.toChars(name.glyph)) }
     // An icon is a measurement, not text: it does not grow with the reader's text size.
-    val fontSize = with(LocalDensity.current) { size.dp.toSp() }
+    val fontSize = with(LocalDensity.current) { points.toSp() }
     val style = TextStyle(
-        color = tint.takeOrElse { palette[color] },
+        color = tint,
         fontSize = fontSize,
         lineHeight = fontSize,
         fontFamily = iconFont,
@@ -139,7 +148,7 @@ fun NessieIcon(
     )
     Box(
         modifier
-            .size(size.dp)
+            .size(points)
             .clearAndSetSemantics {
                 if (label != null) {
                     contentDescription = label
