@@ -168,7 +168,8 @@
       "Sending stops if Nessie has a record that a recipient unsubscribed from all the team’s newsletters or their address is permanently invalid.",
       "Words wrong? <strong>Send back to agent…</strong> with a note. The agent reads it with <strong>Read The Outbox</strong> and returns a rewrite marked <strong>Rewritten</strong>.",
       "Evidence wrong, such as the wrong row or the wrong company? A rewrite changes the subject, text and reason. To replace the evidence, press <strong>Don’t send</strong> and ask the agent for a replacement in a new request. Ask it to name the old message in its reason. The old request already holds that address, and the old draft stays under <strong>Won’t send</strong>.",
-      "When the customer replies, open their conversation in <strong>Clients</strong> to <followUp>prepare your follow-up in the Outbox</followUp>."
+      "When the customer replies, open their conversation in <strong>Clients</strong> to <followUp>prepare your follow-up in the Outbox</followUp>.",
+      "Ask the agent to check sent emails against replies and delivery failures. For invalid addresses, ask it to verify the business and find a current contact. To log each email once in HubSpot, it needs separate access to the mailbox and the correct HubSpot account."
     ],
     "figure": {
       "alt": "The Outbox: prepared emails to review on the left, one open on the right with the email first, then why the agent chose that person, what it found and its evidence.",

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Fix two DeepTest lint errors",
+  "changes": [
+    "Wrapped the report query schema and pagination helper to meet the line length limit. Report filters and pagination behave as before."
+  ]
+}

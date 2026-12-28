@@ -168,7 +168,8 @@
       "Utskicket stoppas om Nessie har registrerat att en mottagare har avregistrerat sig från alla teamets nyhetsbrev eller att adressen är permanent ogiltig.",
       "Orden fel? <strong>Skicka tillbaka till agenten…</strong> med en anteckning. Agenten läser den med <strong>Read The Outbox</strong> och returnerar en omskrivning markerad <strong>Omskriven</strong>.",
       "Är beviset fel, till exempel fel rad eller företag? En omskrivning ändrar ämne, text och orsak. Om du vill ersätta beviset trycker du på <strong>Skicka inte</strong> och ber agenten om ett ersättningsförslag i en ny begäran. Be den nämna det gamla meddelandet i orsaken. Den gamla begäran innehåller redan adressen och det gamla utkastet finns under <strong>Skickas inte</strong>.",
-      "När kunden svarar öppnar du konversationen i <strong>Klienter</strong> för att <followUp>förbereda din uppföljning i utkorgen</followUp>."
+      "När kunden svarar öppnar du konversationen i <strong>Klienter</strong> för att <followUp>förbereda din uppföljning i utkorgen</followUp>.",
+      "Be agenten jämföra skickade mejl med svar och meddelanden om misslyckad leverans. Om adressen är ogiltig ber du agenten kontrollera om företaget fortfarande är verksamt och hitta en aktuell kontakt. För att registrera varje mejl bara en gång i HubSpot behöver agenten separat åtkomst till brevlådan och rätt HubSpot-konto."
     ],
     "figure": {
       "alt": "Utkorgen: förberedda e-postmeddelanden att granska till vänster, ett öppet till höger med e-postmeddelandet först, sedan varför agenten valde den personen, vad den hittade och dess underlag.",

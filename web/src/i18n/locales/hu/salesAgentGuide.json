@@ -168,7 +168,8 @@
       "A küldés leáll, ha a Nessie nyilvántartása szerint valamelyik címzett leiratkozott a csapat összes hírleveléről, vagy a címe végleg érvénytelen.",
       "Nem jó? <strong>Visszaküldés az ügynöknek…</strong> megjegyzéssel. Az ügynök a <strong>Read The Outbox</strong> eszközzel elolvassa, és <strong>Átírva</strong> jelzéssel átírást ad vissza.",
       "Hibás bizonyíték, például rossz sor vagy vállalkozás? Az átírás módosítja a tárgyat, a szöveget és az indokot. A bizonyíték cseréjéhez nyomd meg a <strong>Ne küldje el</strong> gombot, és kérj cserét az ügynöktől új kérésben. Kérd meg, hogy az indokban nevezze meg a régi üzenetet. A régi kérés már tartalmazza azt a címet, a régi piszkozat pedig a <strong>Nem lesz elküldve</strong> alatt marad.",
-      "Amikor az ügyfél válaszol, nyisd meg a beszélgetését az <strong>Ügyfelek</strong> részben, hogy <followUp>elkészítsd az utánkövetést a Kimenő üzenetekben</followUp>."
+      "Amikor az ügyfél válaszol, nyisd meg a beszélgetését az <strong>Ügyfelek</strong> részben, hogy <followUp>elkészítsd az utánkövetést a Kimenő üzenetekben</followUp>.",
+      "Kérje meg az ügynököt, hogy párosítsa az elküldött leveleket a válaszokkal és a sikertelen kézbesítésről szóló értesítésekkel. Érvénytelen cím esetén ellenőrizze, hogy működik-e még a vállalkozás, és keressen aktuális elérhetőséget. Ahhoz, hogy minden levelet csak egyszer rögzítsen a HubSpotban, külön hozzáférés kell a postafiókhoz és a megfelelő HubSpot-fiókhoz."
     ],
     "figure": {
       "alt": "A Kimenő üzenetek: átnézésre váró előkészített e-mailek a bal oldalon, a jobb oldalon egy megnyitott, elöl az e-maillel, utána azzal, miért választotta az ügynök azt a személyt, mit talált és a bizonyítékai.",

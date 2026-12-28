@@ -168,7 +168,8 @@
       "Nessie kayıtlarına göre alıcılardan biri ekibin tüm bültenlerinden çıkmışsa veya adresi kalıcı olarak geçersizse gönderim durur.",
       "Sözler yanlış mı? Bir notla <strong>Ajana geri gönder…</strong>. Ajan bunu <strong>Read The Outbox</strong> ile okur ve <strong>Yeniden yazıldı</strong> işaretli bir yeniden yazım döndürür.",
       "Evidence wrong, such as wrong row veya wrong company? A rewrite changes subject, metin ve reason. To replace evidence, press <strong>Gönderme</strong> ve ask ajan for bir replacement içinde bir yeni istek. Ask it içiçinde ad eski mesaj içinde its reason. The eski istek already holds that address, ve eski draft stays under <strong>Gönderilmeyecek</strong>.",
-      "Ne zaman customer replies, open their konuşma içinde <strong>Clients</strong> içiçinde <followUp>prepare sizin follow-up içinde Outbox</followUp>."
+      "Ne zaman customer replies, open their konuşma içinde <strong>Clients</strong> içiçinde <followUp>prepare sizin follow-up içinde Outbox</followUp>.",
+      "Ajandan gönderilen e-postaları yanıtlar ve teslim edilemedi bildirimleriyle eşleştirmesini isteyin. Geçersiz adresler için işletmenin hâlâ faal olup olmadığını kontrol etmesini ve güncel iletişim bilgilerini bulmasını isteyin. Her e-postayı HubSpot’a yalnızca bir kez kaydetmek için ajanın posta kutusuna ve doğru HubSpot hesabına ayrı ayrı erişmesi gerekir."
     ],
     "figure": {
       "alt": "Outbox: solda incelenecek hazırlanmış e-postalar, sağda açık olan bir tanesi; önce e-posta, ardından ajanın o kişiyi neden seçtiği, neyi bulduğu ve kanıtı.",

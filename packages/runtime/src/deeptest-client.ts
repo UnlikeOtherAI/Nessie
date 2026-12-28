@@ -374,7 +374,11 @@ export const createDeepTestClient = (
    * Every row of a paged list. A review of a large repository holds more findings than one page,
    * and a reader that stopped there would show and import only the worst of them.
    */
-  const everyPage = async <T>(ctx: DeepTestClientCallContext, path: string, query: Record<string, string>): Promise<T[]> => {
+  const everyPage = async <T>(
+    ctx: DeepTestClientCallContext,
+    path: string,
+    query: Record<string, string>,
+  ): Promise<T[]> => {
     const items: T[] = []
     const seen = new Set<string>()
     let cursor: string | null = null
