@@ -175,7 +175,7 @@
       "title": "Seuraa tutkimusta Excel-tiedostosta rivi riviltä",
       "text": [
         "Kun lataat .xlsx-tiedoston painikkeella <strong>Lataa…</strong>, siitä tulee spreadsheet. Excel-tiedosto, joka on vielä tiedosto, esimerkiksi keskustelusta tallennettu, avautuu <strong>Työkirjan esikatseluna</strong>. Valitse <strong>Laskentataulukko</strong>, tai kirjoita numero kenttään <strong>Siirry riviin</strong> ja paina <strong>Siirry</strong>. Alkuperäinen tiedosto pysyy muuttumattomana.",
-        "Verkkoversiossa uusi yritys tilapäisen latausvirheen jälkeen avaa saman laskentataulukon samalta riviltä. Jos linkki osoittaa viimeisen rivin jälkeiseen kohtaan, valitse Edellinen päästäksesi viimeiselle sivulle."
+        "Uusi yritys tilapäisen latausvirheen jälkeen avaa saman laskentataulukon samalta riviltä. Voit siirtyä toiselle riville, vaikka nykyinen alue olisi tyhjä. Jos linkki osoittaa viimeisen rivin jälkeiseen kohtaan, valitse Edellinen päästäksesi viimeiselle sivulle."
       ],
       "steps": [
         "Paina <strong>Käsittele rivit</strong> luodaksesi eräajon, joka käy tiedoston läpi. Katso <taskSets>eräajot</taskSets>.",

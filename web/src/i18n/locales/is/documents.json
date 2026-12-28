@@ -175,7 +175,7 @@
       "title": "Fylgstu með rannsókn í Excel skrá línu fyrir línu",
       "text": [
         "Þegar .xlsx skrá er hlaðið upp með <strong>Hlaða upp…</strong> verður hún að spreadsheet. Excel skrá sem er enn skrá, til dæmis vistuð úr samtali, opnast sem <strong>Forskoðun vinnubókar</strong>. Veldu <strong>Vinnublað</strong>, eða skrifaðu númer í <strong>Fara á línu</strong> og ýttu á <strong>Fara</strong>. Upprunalega skráin helst óbreytt.",
-        "Í vefútgáfunni opnast sama vinnublað við sömu röð þegar þú reynir aftur eftir tímabundna hleðsluvillu. Ef tengill vísar út fyrir síðustu röð skaltu ýta á Fyrri til að opna síðustu síðu."
+        "Sama vinnublað opnast við sömu röð þegar þú reynir aftur eftir tímabundna hleðsluvillu. Þú getur farið í aðra röð þótt svæðið sem sést sé tómt. Ef tengill vísar út fyrir síðustu röð skaltu ýta á Fyrri til að opna síðustu síðu."
       ],
       "steps": [
         "Ýttu á <strong>Vinna úr línum</strong> til að setja upp hópverk sem vinnur í gegnum skrána. Sjá <taskSets>hópverk</taskSets>.",

@@ -175,7 +175,7 @@
       "title": "Sledování výzkumu v souboru Excel řádek po řádku",
       "text": [
         "Nahrání souboru .xlsx tlačítkem <strong>Nahrát…</strong> ho udělá spreadsheetem. Soubor Excel, který je stále jen souborem, například uložený z konverzace, se otevře jako <strong>Náhled sešitu</strong>. Zvolte <strong>List</strong>, nebo zadejte číslo do pole <strong>Přejít na řádek</strong> a stiskněte <strong>Přejít</strong>. Původní soubor zůstane beze změny.",
-        "Na webu po dočasné chybě načítání otevře další pokus stejný list na stejném řádku. Pokud odkaz míří za poslední řádek, tlačítko Předchozí otevře poslední stránku."
+        "Po dočasné chybě načítání otevře další pokus stejný list na stejném řádku. Na jiný řádek můžete přejít i z prázdného rozsahu. Pokud odkaz míří za poslední řádek, tlačítko Předchozí otevře poslední stránku."
       ],
       "steps": [
         "Stiskněte <strong>Zpracovat řádky</strong> a nastavte dávkovou úlohu, která soubor projde. Viz <taskSets>dávkové úlohy</taskSets>.",

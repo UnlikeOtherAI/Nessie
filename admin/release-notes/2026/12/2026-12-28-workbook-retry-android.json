@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "android",
+  "title": "Keep your place in a workbook",
+  "changes": [
+    "Retry keeps the worksheet and row after a temporary loading failure. You can use Go to row even when the current range has no data."
+  ]
+}

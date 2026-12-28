@@ -175,7 +175,7 @@
       "title": "Jälgi Exceli faili uurimistööd rea kaupa",
       "text": [
         "Kui laadid .xlsx-faili üles nupuga <strong>Laadi üles…</strong>, saab sellest spreadsheet. Excelifail, mis on veel tavaline fail, näiteks vestlusest salvestatud, avaneb <strong>Töövihiku eelvaade</strong>na. Vali <strong>Tööleht</strong> või sisesta number kasti <strong>Mine reale</strong> ja vajuta <strong>Mine</strong>. Algne fail jääb muutmata.",
-        "Veebis avab uus katse pärast ajutist laadimisviga sama töölehe samal real. Kui link osutab viimase rea taha, vajuta viimase lehe avamiseks nuppu Eelmine."
+        "Uus katse pärast ajutist laadimisviga avab sama töölehe samal real. Saad liikuda teisele reale ka siis, kui praegune vahemik on tühi. Kui link osutab viimase rea taha, vajuta viimase lehe avamiseks nuppu Eelmine."
       ],
       "steps": [
         "Vajuta <strong>Töötle read</strong>, et seadistada partiitöö, mis läbib faili. Vaata <taskSets>partiitöid</taskSets>.",

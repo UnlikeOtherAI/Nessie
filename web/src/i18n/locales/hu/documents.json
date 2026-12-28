@@ -175,7 +175,7 @@
       "title": "Excel-fájl követése sorról sorra a kutatáshoz",
       "text": [
         "Ha egy .xlsx fájlt a <strong>Upload…</strong> gombbal tölt fel, táblázat lesz belőle. Az Excel-fájl, amely még fájlként van meg, például egy beszélgetésből mentve, <strong>Munkafüzet előnézete</strong> néven nyílik meg. Válasszon egy <strong>Munkalap</strong> munkalapot, vagy írjon számot a <strong>Go to row</strong> mezőbe, és nyomja meg a <strong>Ugrás</strong> gombot. Az eredeti fájl nem változik.",
-        "A webes felületen átmeneti betöltési hiba után az újrapróbálkozás ugyanazt a munkalapot nyitja meg ugyanannál a sornál. Ha a hivatkozás az utolsó sor utánra mutat, az Előző gombbal az utolsó oldalra jutsz."
+        "Átmeneti betöltési hiba után az újrapróbálkozás ugyanazt a munkalapot nyitja meg ugyanannál a sornál. Akkor is másik sorra ugorhatsz, ha az aktuális tartomány üres. Ha a hivatkozás az utolsó sor utánra mutat, az Előző gombbal az utolsó oldalra jutsz."
       ],
       "steps": [
         "A <strong>Sorok feldolgozása</strong> gombbal kötegelt feladatot állíthat be, amely végigdolgozza a fájlt. Lásd: <taskSets>kötegelt feladatok</taskSets>.",

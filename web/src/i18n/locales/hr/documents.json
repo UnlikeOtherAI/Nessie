@@ -175,7 +175,7 @@
       "title": "Pratite istraživanje u Excel datoteci redak po redak",
       "text": [
         "Učitavanje .xlsx datoteke s <strong>Učitaj…</strong> pretvara je u spreadsheet. Excel datoteka koja je još datoteka, na primjer ona spremljena iz razgovora, otvara se kao <strong>Pregled radne knjige</strong>. Odaberite <strong>List</strong> ili upišite broj u <strong>Idi na redak</strong> i pritisnite <strong>Idi</strong>. Izvorna datoteka ostaje nepromijenjena.",
-        "Na webu ponovni pokušaj nakon privremene pogreške pri učitavanju otvara isti radni list na istom retku. Ako poveznica vodi iza zadnjeg retka, pritisnite Prethodno za odlazak na zadnju stranicu."
+        "Ponovni pokušaj nakon privremene pogreške pri učitavanju otvara isti radni list na istom retku. Na drugi redak možete prijeći i ako je trenutačni raspon prazan. Ako poveznica vodi iza zadnjeg retka, pritisnite Prethodno za odlazak na zadnju stranicu."
       ],
       "steps": [
         "Pritisnite <strong>Obradi retke</strong> da postavite serijski posao koji prolazi kroz datoteku. Pogledajte <taskSets>serijske poslove</taskSets>.",

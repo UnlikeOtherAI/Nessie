@@ -3,3 +3,25 @@
 func docsWorkbookHasProgress(_ state: String) -> Bool {
   state == "ready" || state == "unavailable"
 }
+
+let docsWorkbookRows = 25
+
+/// The sheet and row page belong to one read, including a retry after a temporary failure.
+struct DocsWorkbookRange: Equatable {
+  var sheet = ""
+  var firstRow = 1
+
+  func retry(status: Int?) -> Self {
+    if !sheet.isEmpty, status == 400 || status == 413 { return Self() }
+    return self
+  }
+
+  func jump(to row: Int, total: Int) -> Self? {
+    guard row > 0, row <= (total > 0 ? total : 1_048_576) else { return nil }
+    return Self(sheet: sheet, firstRow: (row - 1) / docsWorkbookRows * docsWorkbookRows + 1)
+  }
+
+  func isEmpty(rowCount: Int, hasMore: Bool) -> Bool {
+    firstRow == 1 && rowCount == 0 && !hasMore
+  }
+}

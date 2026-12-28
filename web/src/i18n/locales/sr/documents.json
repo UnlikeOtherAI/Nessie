@@ -175,7 +175,7 @@
       "title": "Pratite istraživanje u Excel datoteci red po red",
       "text": [
         "Otpremanje .xlsx datoteke pomoću <strong>Otpremi…</strong> pretvara je u tabelu. Excel datoteka koja je i dalje datoteka, na primer sačuvana iz razgovora, otvara se kao <strong>Pregled radne sveske</strong>. Izaberite <strong>Radni list</strong>, ili unesite broj u <strong>Idi na red</strong> i pritisnite <strong>Idi</strong>. Originalna datoteka ostaje nepromenjena.",
-        "Na vebu se pri ponovnom pokušaju nakon privremene greške pri učitavanju otvara isti radni list na istom redu. Ako veza vodi iza poslednjeg reda, pritisnite Prethodno da otvorite poslednju stranicu."
+        "Pri ponovnom pokušaju nakon privremene greške pri učitavanju otvara se isti radni list na istom redu. Na drugi red možete preći i kada je trenutni opseg prazan. Ako veza vodi iza poslednjeg reda, pritisnite Prethodno da otvorite poslednju stranicu."
       ],
       "steps": [
         "Pritisnite <strong>Obradi redove</strong> da napravite serijski posao koji prolazi kroz datoteku. Pogledajte <taskSets>serijske poslove</taskSets>.",

@@ -175,7 +175,7 @@
       "title": "Urmăriți cercetarea într-un fișier Excel rând cu rând",
       "text": [
         "Încărcarea unui fișier .xlsx cu <strong>Încărcați…</strong> îl transformă într-un spreadsheet. Un fișier Excel care este încă doar fișier, de exemplu unul salvat dintr-o conversație, se deschide ca o <strong>Previzualizarea registrului de lucru</strong>. Alegeți o <strong>Foaie de calcul</strong> sau introduceți un număr în <strong>Mergi la rând</strong> și apăsați <strong>Mergi</strong>. Fișierul original rămâne neschimbat.",
-        "Pe web, dacă încerci din nou după o eroare temporară de încărcare, se deschide aceeași foaie la același rând. Dacă un link trimite dincolo de ultimul rând, apasă Înapoi pentru a deschide ultima pagină."
+        "Dacă încerci din nou după o eroare temporară de încărcare, se deschide aceeași foaie la același rând. Poți trece la alt rând chiar dacă intervalul curent este gol. Dacă un link trimite dincolo de ultimul rând, apasă Înapoi pentru a deschide ultima pagină."
       ],
       "steps": [
         "Apăsați <strong>Procesați rândurile</strong> ca să configurați o sarcină în lot care parcurge fișierul. Vedeți <taskSets>sarcinile în lot</taskSets>.",

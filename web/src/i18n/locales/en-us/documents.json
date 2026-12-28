@@ -175,7 +175,7 @@
       "title": "Track research on an Excel file row by row",
       "text": [
         "Uploading an .xlsx file with <strong>Upload…</strong> makes it a spreadsheet. An Excel file that is still a file, such as one saved from a conversation, opens as a <strong>Workbook preview</strong>. Choose a <strong>Worksheet</strong>, or enter a number in <strong>Go to row</strong> and press <strong>Go</strong>. The original file stays unchanged.",
-        "On the web, retrying after a temporary loading error opens the same worksheet at the same row. If a link points past the last row, press Previous to open the last page."
+        "Retrying after a temporary loading error opens the same worksheet at the same row. You can jump to another row even when the current range is empty. If a link points past the last row, press Previous to open the last page."
       ],
       "steps": [
         "Press <strong>Process rows</strong> to set up a batch job that works through the file. See <taskSets>batch jobs</taskSets>.",

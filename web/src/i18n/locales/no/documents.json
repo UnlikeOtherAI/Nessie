@@ -175,7 +175,7 @@
       "title": "Følg research i en Excel-fil rad for rad",
       "text": [
         "Når du laster opp en .xlsx-fil med <strong>Last opp…</strong>, blir den et regneark. En Excel-fil som fortsatt er en fil, for eksempel en som er lagret fra en samtale, åpnes som en <strong>Forhåndsvisning av arbeidsbok</strong>. Velg et <strong>Regneark</strong>, eller skriv et tall i <strong>Gå til rad</strong> og trykk <strong>Gå</strong>. Originalfilen forblir uendret.",
-        "På nett åpnes det samme regnearket på samme rad når du prøver igjen etter en midlertidig lastefeil. Hvis en lenke peker forbi siste rad, trykker du på Forrige for å åpne siste side."
+        "Det samme regnearket åpnes på samme rad når du prøver igjen etter en midlertidig lastefeil. Du kan gå til en annen rad selv om området som vises, er tomt. Hvis en lenke peker forbi siste rad, trykker du på Forrige for å åpne siste side."
       ],
       "steps": [
         "Trykk <strong>Behandle rader</strong> for å sette opp en batchjobb som går gjennom filen. Se <taskSets>batchjobber</taskSets>.",

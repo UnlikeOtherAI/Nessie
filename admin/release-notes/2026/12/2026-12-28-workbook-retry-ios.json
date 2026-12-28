@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "ios",
+  "title": "Keep your place in a workbook",
+  "changes": [
+    "Retry keeps the worksheet and row after a temporary loading failure. You can jump away from a blank range, and jumping within the current page keeps the rows on screen."
+  ]
+}
