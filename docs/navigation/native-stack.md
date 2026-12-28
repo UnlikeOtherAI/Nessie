@@ -53,6 +53,10 @@ Run `NativeTabletTests` on iPhone simulator (upper/lower leading/middle/trailing
 
 ## Back
 
+Keep the last admitted view and scroll position while a returning page checks for changes. Scope retained data to the signed-in user, organisation, team and generation. A renewed transport restarts the reader. A definitive refusal clears the protected content. Keep the existing exclusions for sensitive screens and the memory-pressure limits.
+
+Conversation tabs occupy the top of the page through access checks, loading and errors. Only an uncached transcript enters from above over 200 ms, respecting reduced motion. A cached transcript, including an empty one, uses its sync timestamp for the next delta. A missing timestamp or overflow needs a fresh page. Keep paginated lists visible during revalidation and reserve loading indicators for first reads and explicit paging.
+
 Follows core history. iOS pops immediately → `popped`; iOS 26 swipe-anywhere except horizontal scrollers. Android: `PageBackHandler` → Admin internal step → screen. Unsaved work prompts.
 
 ## Opening a conversation

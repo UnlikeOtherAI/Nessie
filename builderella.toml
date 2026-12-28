@@ -39,7 +39,7 @@ description = "Repository lint rules and workspace package lint"
 hosts = ["any"]
 cpu = 2
 memory = "6GiB"
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   ".github",
   ".gitignore",
@@ -91,7 +91,7 @@ run = "git add --intent-to-add -- . ':(exclude)executor'"
 [[recipes.lint.steps]]
 name = "install"
 needs = ["files"]
-run = "pnpm install --frozen-lockfile"
+run = ["node", "scripts/builderella-install.mjs"]
 
 [[recipes.lint.steps]]
 name = "prisma"
@@ -633,7 +633,7 @@ description = "Run @nessie/admin non-UI unit tests"
 hosts = ["any"]
 cpu = 2
 memory = "8GiB"
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -679,7 +679,8 @@ inputs = [
   "infrastructure/docker",
 ]
 
-# Three of these tests list Admin's files with `git ls-files`, and a job's copy has no repository.
+# Some tests use `git ls-files` in the snapshot. Intent-to-add entries give
+# them the file paths without reading and staging every file's contents.
 [[recipes.admin-unit-test.steps]]
 name = "repository"
 run = "git init -q"
@@ -687,12 +688,12 @@ run = "git init -q"
 [[recipes.admin-unit-test.steps]]
 name = "files"
 needs = ["repository"]
-run = "git add -A -- admin"
+run = "git add --intent-to-add -- admin"
 
 [[recipes.admin-unit-test.steps]]
 name = "install"
 needs = ["files"]
-run = "pnpm install --frozen-lockfile"
+run = ["node", "scripts/builderella-install.mjs"]
 
 [[recipes.admin-unit-test.steps]]
 name = "prisma"
@@ -1742,8 +1743,9 @@ requires = ["docker", "node>=22", "pnpm"]
 hosts = ["any"]
 cpu = 2
 memory = "8GiB"
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
+  "scripts/builderella-install.mjs",
   "scripts/agent-permissions/suite-database.mjs",
   "package.json",
   "pnpm-lock.yaml",
@@ -1791,7 +1793,7 @@ NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-m
 
 [[recipes.worker-test-db-sessions.steps]]
 name = "install"
-run = "pnpm install --frozen-lockfile"
+run = ["node", "scripts/builderella-install.mjs"]
 
 [[recipes.worker-test-db-sessions.steps]]
 name = "prisma"
@@ -1875,7 +1877,7 @@ hosts = ["any"]
 cpu = 2
 # The worker build (a heap of up to 5 GB) and the API check (up to 6 GB) can run together.
 memory = "14GiB"
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 # Uncached, this checks 80 packages; two runs hit the default 45m on busy machines with no error found.
 timeout = "95m"
 inputs = [
@@ -1912,13 +1914,14 @@ inputs = [
   "api/tsconfig.build.json",
   "api/patches",
   "api/scripts",
+  "scripts/builderella-install.mjs",
   "api/prisma",
   "api/src",
 ]
 
 [[recipes.api-typecheck.steps]]
 name = "install"
-run = "pnpm install --frozen-lockfile"
+run = ["node", "scripts/builderella-install.mjs"]
 
 [[recipes.api-typecheck.steps]]
 name = "prisma"
@@ -3074,13 +3077,13 @@ kind = "test"
 run = "pnpm --filter @nessie/admin test:e2e:dev-work && mkdir -p dev-work-pictures && cp $HOME/.nessie/testing/dev-work/ticket-*.png dev-work-pictures/"
 
 [recipes.dev-t3-db]
-description = "Build and typecheck API and worker, then run Dev T3 environment and ticket suites on disposable Postgres"
-timeout = "90m"
+description = "Build and typecheck API and worker, then check ticket sessions and skill publication on disposable Postgres"
+timeout = "180m"
 requires = ["docker", "node>=22", "pnpm"]
 hosts = ["any"]
 cpu = 4
 memory = "12GiB"
-caches = [{ name = "node-modules", path = "node_modules", scope = "project" }, { name = "turbo", path = ".turbo", scope = "project" }]
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
   "pnpm-lock.yaml",
@@ -3112,6 +3115,7 @@ inputs = [
   "packages",
   "docs/platform-skills",
   "docs/plans/2026-11-17-supported-apps",
+  "scripts/builderella-install.mjs",
   "scripts/dev-t3-db.mjs",
   "scripts/agent-permissions/suite-database.mjs",
   "api/package.json",
@@ -3131,7 +3135,7 @@ NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-m
 
 [[recipes.dev-t3-db.steps]]
 name = "install"
-run = "pnpm install --frozen-lockfile"
+run = ["node", "scripts/builderella-install.mjs"]
 
 [[recipes.dev-t3-db.steps]]
 name = "prisma"

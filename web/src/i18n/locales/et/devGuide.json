@@ -9,7 +9,7 @@
       "Avage jaotises Dev töövaade ja valige töövood. Alustage mallist või tühjalt lõuendilt. Muutmiseks puudutage sammu. Salvestage mustand ja avaldage versioon. Pileti plaani saate muuta selle sõltuvuste all.",
       "Ava põhikülgribal <strong>Dev</strong>, jaotise <strong>Projects</strong> (Projektid) all. See avaneb lehel <strong>Work</strong> (Töö).",
       "Dev-i menüüs on kuus lehte: <strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> ja <strong>Model preferences</strong>. Järel on <strong>Needs you</strong> ja <strong>Tickets in progress</strong>, kumbki ühe reaga iga ticketi kohta. Sinu T3 Code seansid on nende all jaotises <strong>T3 Sessions</strong>. Loendi avamiseks või sulgemiseks vajuta seda.",
-      "Telefonis avaneb Dev menüüga. Vali sealt <strong>Work</strong> või pilet.",
+      "Ava iOS-is või Androidis Dev. T3 seansid on menüü ülaosas. Kui sul on T3 seansse, leiad valiku Work jaotisest <strong>Work and tools</strong>. Otsi seansse või filtreeri neid arvuti või projekti järgi. Seansis puuduta allanoolt, et naasta uusima sõnumi juurde. Mudeli valimiseks puuduta sõnumi kõrval olevat ikooni. Kui agent töötab, kirjuta sõnum ja puuduta kella, et lisada sõnum järgmiseks vooruks järjekorda.",
       "Masina leht avaneb selle realt lehel <strong>Machines</strong>. Sellel on vahekaardid <strong>Monitor</strong> (Seire), <strong>Computer sessions</strong> (Arvutiseansid) ja <strong>Availability</strong> (Saadavus) ning üleval <strong>Pause all work</strong> (Peata kogu töö). <strong>Monitor</strong> näitab graafikul protsessori ja graafikakaardi kasutust viimase 60 sekundi jooksul; telefoni- ja tahvlirakendustes puuduta graafikut, et näha kindla hetke väärtust."
     ]
   },
@@ -280,8 +280,8 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Ava <strong>Dev → DeepTest</strong>, et lasta repositooriumi kood üle vaadata turvanõrkuste suhtes. Enne esimest ülevaatust kinnitad oma isikut ja sinu organisatsioon kirjutab alla DeepTesti lepingule.",
-    "access": "<deepTest>Repositooriumi turvaülevaatuse tegemine</deepTest> selgitab iga sammu, kuidas leide lugeda ja kes neid näha saavad."
+    "preview": "Ava <strong>Dev → DeepTest</strong>, et lasta repositooriumi kood üle vaadata turvanõrkuste suhtes. Enne esimest turvaülevaatust kinnitad oma isikut ja su organisatsioon kirjutab alla DeepTesti lepingule. Arhitektuuri ülevaatus ei nõua kumbagi ning töötab igas projektis jaotises <strong>Arhitektuur</strong>.",
+    "access": "<deepTest>Vaata repositooriumi DeepTestiga üle</deepTest> selgitab iga sammu, seda, kuidas leide lugeda, ja seda, kes neid näha saavad."
   },
   "dashboard": {
     "title": "Jälgi arvuti koormust ja konto limiite",

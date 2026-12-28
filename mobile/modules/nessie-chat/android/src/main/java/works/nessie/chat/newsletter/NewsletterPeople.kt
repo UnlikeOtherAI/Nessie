@@ -61,7 +61,7 @@ private fun NewsletterPeoplePage(
         outreachPages(session, clientMarketingQuery(base, "filter" to filter, "q" to query), "rows", pages)
     }
     if (read.failed) NessieErrorState(formsCopy(session, "loadFailedOne"), onRetry = { actions.refresh() })
-    if (read.loading) NessieSpinner(label = session.copy("Loading…"))
+    if (read.initialLoading) NessieSpinner(label = session.copy("Loading…"))
     if (read.accessLost) {
         LaunchedEffect(Unit) {
             pages = 1

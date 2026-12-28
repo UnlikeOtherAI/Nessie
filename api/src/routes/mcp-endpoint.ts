@@ -43,6 +43,7 @@ import { MCP_ATTACHMENT_MAX_BYTES } from '../mcp/tools/task-activity.js'
 import { admitAgentTeam, agentConnectionTeams, type AgentConnectionTeam } from '../services/mcp-agent/agent-teams.js'
 import { checkPolicy } from '../services/policy.js'
 import { resolveAdminOrigin } from '../lib/public-admin-origin.js'
+import { deepTestServiceDeps } from '../services/deeptest-deps.js'
 import { getTask } from '../services/tasks.js'
 import { createKnowledgeReader, type KnowledgeAccess } from '../services/knowledge-reader.js'
 import type { McpToolContext } from '../mcp/tool-context.js'
@@ -311,6 +312,7 @@ export const registerMcpEndpointRoutes = (
             deps.personDisplays,
           ) as never
         },
+        codeReviews: deepTestServiceDeps({ ...deps, realtime: deps.realtimeHub }, teamActor),
         isProjectAccessibleToActor,
         taskVisibilityFor: deps.taskVisibilityFor,
         knowledge,

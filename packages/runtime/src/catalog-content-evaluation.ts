@@ -1,3 +1,4 @@
+import { JEV_MODEL_ID } from '@nessie/schemas'
 import { CatalogSourceSchema, detectSecrets, type CatalogContentSnapshot } from '@nessie/schemas'
 import {
   DecisionInputLimitError, serializeDecisionRequest, type DecisionModelClient, type DecisionQuestion,
@@ -10,7 +11,7 @@ import {
 import { detectHiddenMarkup, detectWireFormat } from './instruction-markup.js'
 
 export const CATALOG_CONTENT_SAFE_PROBABILITY = 0.99
-export const CATALOG_CONTENT_REVIEW_MODEL = 'typesafe-ai/jev'
+export const CATALOG_CONTENT_REVIEW_MODEL = JEV_MODEL_ID
 export type ContentCheckUnit = { path: string; state: string; criterion?: string; start?: number; end?: number }
 export type ContentEvaluation = {
   state: 'clean' | 'blocked' | 'uncertain' | 'oversized'; units: ContentCheckUnit[];

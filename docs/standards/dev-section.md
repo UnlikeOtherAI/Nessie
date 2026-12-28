@@ -125,7 +125,7 @@ Returns `DevUseNow` w/ first code + next change (executor row lock at delivery; 
 | Tool | Purpose |
 |---|---|
 | `dev_thread_start`, `dev_thread_recover` | Launch (commits receipt pre-dispatch as `clientRequestId`) / recover by ticket+env+key |
-| `dev_thread_review`, `dev_thread_publish`, `dev_thread_provision` | Separate PR-head review for a delivery policy or workflow / reconcile branch and PR / owner setup approval. In ordinary ticket work, the session starts its own reviewer ([one session per ticket](ticket-writers.md#one-session-per-ticket)). |
+| `dev_thread_review`, `dev_thread_publish`, `dev_thread_provision` | Separate PR-head review for a delivery policy or workflow / reconcile branch and PR / owner setup approval. In ordinary ticket work, the session starts its own reviewer ([one controlling ticket per session](ticket-writers.md#one-controlling-ticket-per-session)). |
 | `dev_thread_coordinate` | Coordinate specialists; answer/escalate eligible questions |
 | `dev_thread_send`, `dev_thread_configure`, `dev_thread_move`, `dev_thread_interrupt`, `dev_thread_read`, `dev_thread_wait` | Message / switch provider or model via `t3_thread_configure` / move stock session to another Computer / interrupt / read log / wait ≤30 s |
 | `dev_machines` / `dev_t3_readiness` | Capacity + granted envs/projects + pin / dry-run selection check |
@@ -148,6 +148,10 @@ Owner drives local bridge from CTO chat via `executor_mcp_call` (`server: t3-cod
 ## In the phone apps
 
 Matcher `packages/screen-bar/src/dev.ts`; SwiftUI `DevRoute`, Compose `DevPage` (`nativeDev` legacy). Phone `/dev` menu; tablet Work beside menu; tab switch replaces entry.
+
+When there are T3 sessions, **T3 Sessions** opens at the top of Dev. Fold it to reach **Work and tools** and tickets. Each row shows the session status beside its title, or the last activity time when there is no status to show. Its search covers the authorised snapshot, including folded groups, settled and archived threads. Filter by computer or project. Filters belong to the current sign-in and team. With no sessions the page links stay in place. The Work list and menu use the same thread label.
+
+Open a thread at `/dev/t3/:executorId/:threadId`. The header shows the session status beside the project and computer and opens the terminal options, changes and files. The transcript keeps the reading position when earlier messages arrive. The down arrow returns to the end. Tap the provider icon next to the message to choose a model. While a local run is active, the clock beside a non-empty draft queues it for the next turn. Send steers the current run. **Stop** interrupts the current run and keeps the draft.
 
 | Screen | SwiftUI | Compose |
 |---|---|---|

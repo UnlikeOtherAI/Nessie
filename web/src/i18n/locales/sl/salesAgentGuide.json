@@ -168,7 +168,8 @@
       "Pošiljanje se ustavi, če je v aplikaciji Nessie zabeleženo, da se je prejemnik odjavil od vseh novic ekipe ali da je njegov naslov trajno neveljaven.",
       "Besedila niso prava? <strong>Pošlji nazaj agentu…</strong> z opombo. Agent jo prebere z <strong>Read The Outbox</strong> in vrne prepis, označen z <strong>Prepisano</strong>.",
       "Napačni dokazi, na primer napačna vrstica ali napačno podjetje? Pri prepisu se spremenijo zadeva, besedilo in razlog. Če želite zamenjati dokaz, pritisnite <strong>Ne pošiljajte</strong> in v novi zahtevi prosite agenta za zamenjavo. Prosite ga, naj v razlogu poimenuje staro sporočilo. Stara zahteva že vsebuje ta naslov, stari osnutek pa ostane pod <strong>Ne bo poslano</strong>.",
-      "Ko stranka odgovori, odprite njen pogovor v <strong>Stranke</strong>, da <followUp>pripravite nadaljnje sporočilo v odhodni pošti</followUp>."
+      "Ko stranka odgovori, odprite njen pogovor v <strong>Stranke</strong>, da <followUp>pripravite nadaljnje sporočilo v odhodni pošti</followUp>.",
+      "Agenta prosite, naj poslana e-poštna sporočila poveže z odgovori in obvestili o neuspešni dostavi. Če naslov ni veljaven, naj preveri, ali podjetje še posluje, in poišče aktualne kontaktne podatke. Za enkraten vpis vsakega sporočila v HubSpot potrebuje ločen dostop do nabiralnika in pravega računa HubSpot."
     ],
     "figure": {
       "alt": "Odhodni nabiralnik: pripravljena e-poštna sporočila za pregled na levi, eno odprto na desni z najprej e-pošto, nato razlogom, zakaj je agent izbral to osebo, kaj je našel in njegovimi dokazi.",

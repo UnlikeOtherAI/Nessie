@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Add Cohere Transcribe 2 local dictation models",
+  "changes": [
+    "Desktop dictation now uses transcribe-cpp 0.6.0 and includes Cohere Transcribe 2 and Cohere Transcribe 2 Nano in the local model catalogue.",
+    "The shared Cloudflare model catalogue records each model's minimum engine version so older desktop apps safely skip models that need the newer engine."
+  ]
+}

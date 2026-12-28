@@ -2,19 +2,40 @@
   "purpose": {
     "title": "Për çfarë shërben DeepTest",
     "text": [
-      "DeepTest shqyrton kodin e një depoje për dobësi sigurie dhe tregon kodin pas secilës prej tyre. Lidh një depo, modelet e AI të DeepTest e lexojnë, dhe një shqyrtues i dytë AI, i pavarur, sfidon gjetjet serioze përpara se t'i shohësh. DeepTest nuk e ndryshon kurrë kodin tënd."
+      "DeepTest shqyrton kodin në një depo. Ti e lidh depon, modelet AI të DeepTest e lexojnë, dhe një shqyrtues i dytë, i pavarur me AI sfidon gjetjet serioze përpara se t'u besosh. DeepTest kurrë nuk e ndryshon kodin tënd.",
+      "Ka dy lloje shqyrtimi. Shqyrtimi i arkitekturës gjen çfarë e bën softuerin të vështirë për t'u ndryshuar ose të prishet lehtë, dhe funksionon në çdo projekt. Shqyrtimi i sigurisë gjen dobësi që dikush mund t'i përdorë kundër teje, dhe funksionon vetëm në një projekt sigurie, që pak njerëz mund ta hapin."
     ]
   },
   "where": {
     "title": "Ku e gjeni",
     "items": [
-      "Zgjidh <strong>Dev</strong>, pastaj <strong>DeepTest</strong>.",
+      "Për një shqyrtim arkitekture, hap një projekt te <strong>Projektet</strong> dhe zgjidh <strong>Arkitektura</strong>.",
+      "Për një shqyrtim sigurie, zgjidh <strong>Dev</strong>, pastaj <strong>DeepTest</strong>.",
       "Projektet e sigurisë listohen gjithashtu në menynë <strong>Projektet</strong>, të shënuara me një trekëndësh paralajmërimi. Një bravë tregon që identiteti yt nuk është verifikuar ende.",
-      "Në iPhone dhe Android, DeepTest është nën <strong>Më shumë</strong>, pastaj <strong>Dev</strong>."
+      "Në iPhone dhe Android, DeepTest është nën <strong>Më shumë</strong>, pastaj <strong>Dev</strong>. <strong>Arkitektura</strong> është një nga skedat në krye të një projekti."
     ]
   },
+  "architecture": {
+    "title": "Shqyrto arkitekturën e një projekti",
+    "text": [
+      "Kushdo që mund të ndryshojë një projekt mund ta nisë një. Nuk kërkon verifikim identiteti as marrëveshje, dhe kushdo që mund ta hapë projektin sheh çfarë gjen."
+    ],
+    "steps": [
+      "Hap projektin, zgjidh <strong>Arkitektura</strong> dhe pastaj <strong>Fillo shqyrtimin</strong>.",
+      "Herën e parë, thuaj ku është kodi: <strong>GitHub</strong>, <strong>GitLab</strong> ose <strong>Një server tjetër Git</strong>, <strong>Adresën e depos</strong> dhe <strong>Degën</strong>. Një depo private kërkon edhe një <strong>Shenjë qasjeje vetëm për lexim</strong>.",
+      "Shëno deklaratën se organizata jote e zotëron kodin, ose ka leje me shkrim nga zotëruesi për ta shqyrtuar.",
+      "Zgjidh <strong>Fillo shqyrtimin</strong>. Gjetjet shfaqen në faqe ndërsa DeepTest i konfirmon ato."
+    ],
+    "after": [
+      "Një shqyrtim arkitekture mund të gjejë edhe dobësi sigurie. Nëse vetëm disa njerëz duhet t'i shohin, shqyrto arkitekturën në një projekt sigurie: zgjidh <strong>Arkitektura</strong> ndër gjurmët e shqyrtimit të tij."
+    ],
+    "figure": {
+      "alt": "Faqja Arkitektura e një projekti: 38 gjetje, lista Për t'u vendosur me kërkim dhe ashpërsi, dhe gjetjet e para me ashpërsinë, skedarin dhe besueshmërinë e tyre.",
+      "caption": "Gjetjet e një shqyrtimi arkitekture, që presin një vendim."
+    }
+  },
   "before": {
-    "title": "Para se të filloni",
+    "title": "Para shqyrtimit të parë të sigurisë",
     "text": [
       "Një listë e pikave të dobëta të softuerit tënd është e rrezikshme në duar të gabuara. DeepTest prandaj kontrollon kush e përdor, dhe organizata jote pranon për çfarë mund të përdoret. Duhet të jesh i identifikuar me UnlikeOtherAI Authenticator, dhe DeepTest duhet të jetë konfiguruar në serverin tënd Nessie.",
       "Deri sa të kesh qasje, faqja ofron <strong>Hap shembullin e raportit</strong>: një shqyrtim i përfunduar i një shërbimi shembull pagesash të shpikur, me shtatë gjetje, që të shohësh si duket një shqyrtim."
@@ -50,24 +71,25 @@
   "review": {
     "title": "Ndiq një shqyrtim",
     "steps": [
-      "Hap projektin. Statusi lart tregon ku është shqyrtimi.",
+      "Hap projektin dhe zgjidh <strong>Arkitektura</strong> ose, në një projekt sigurie, <strong>Siguria</strong>. Statusi në krye tregon ku ndodhet shqyrtimi.",
       "Ndërsa një shqyrtim po zhvillohet, shiko <strong>Kontrollet e kryera</strong> për të parë sa ka përparuar. Gjetjet shfaqen më poshtë ndërsa DeepTest i konfirmon.",
       "Largohu nga faqja nëse dëshiron. Shqyrtimi vazhdon, dhe shqyrtimi i një depoje të madhe mund të zgjasë orë.",
-      "Kur një shqyrtim ka përfunduar, zgjidh <strong>Shqyrto sërish</strong> për të nisur një tjetër. Zgjidh <strong>Vlerësimet</strong> për të parë çdo shqyrtim të depos, kur filloi, rezultatin e tij dhe sa gjetje pati."
+      "<strong>Pauzo</strong> e mban shqyrtimin të pezulluar derisa dikush të zgjedhë <strong>Rifillo</strong>. <strong>Ndalo</strong> e mbyll përfundimisht: ajo që ka gjetur deri atëherë mbetet, dhe vazhdimi do të thotë një shqyrtim i ri.",
+      "Kur një shqyrtim të ketë përfunduar, zgjidh <strong>Shqyrto sërish</strong> për të nisur një tjetër. Për të kontrolluar vetëm ndryshimet, zgjidh <strong>Shqyrtim i pjesshëm</strong> nën <strong>Fushëveprimi i shqyrtimit</strong> dhe shkruaj commit-in ose degën me të cilën të krahasohet.",
+      "Zgjidh <strong>Vlerësimet</strong> për të parë çdo shqyrtim, kur ka filluar, rezultatin e tij dhe sa gjetje pati. Zgjidh një për të lexuar gjetjet e tij."
     ],
     "after": [
       "Faqja kryesore e DeepTest ka një skedë <strong>Projektet</strong> që liston çdo projekt sigurie me shqyrtimin e fundit, sa pjesë e depos u kontrollua dhe gjetjet e hapura."
     ]
   },
   "tracks": {
-    "title": "Zgjidh çfarë shqyrtohet",
+    "title": "Zgjidh çfarë shqyrton shqyrtimi i një projekti sigurie",
     "text": [
-      "Një shqyrtim ekzekuton deri në tri drejtime njëherësh. I zgjidh kur krijon një projekt ose nis një shqyrtim."
+      "Një shqyrtim i një projekti sigurie funksionon deri në tri gjurmë njëkohësisht. Zgjidh cilëndo kur krijon projektin ose nis një shqyrtim."
     ],
     "steps": [
       "Zgjidh <strong>Nis një shqyrtim</strong> ose <strong>Shqyrto sërish</strong>, shëno drejtimet te <strong>Drejtimet e shqyrtimit</strong> dhe nise shqyrtimin.",
-      "Për të kontrolluar vetëm ndryshimet, zgjidh <strong>Shqyrtim i pjesshëm</strong> dhe shkruaj commit-in ose degën me të cilën krahasohet.",
-      "Çdo drejtim ka kartën e vet me ecurinë dhe gjetjet. <strong>Pauzë</strong>, <strong>Vazhdo</strong>, <strong>Provo sërish</strong> dhe <strong>Anulo</strong> veprojnë vetëm mbi atë drejtim."
+      "Çdo gjurmë ka kartelën e vet me progresin dhe gjetjet. <strong>Pauzo</strong>, <strong>Rifillo</strong>, <strong>Provo përsëri</strong> dhe <strong>Ndalo</strong> veprojnë vetëm mbi atë gjurmë."
     ],
     "terms": [
       {
@@ -76,24 +98,40 @@
       },
       {
         "term": "Arkitektura",
-        "meaning": "Lexon si përshtaten pjesët e sistemit dhe çfarë varet nga çfarë."
+        "meaning": "Lexon se si lidhen pjesët e sistemit dhe çfarë varet nga çfarë. Është i njëjti shqyrtim që mund të ketë një projekt i zakonshëm."
       },
       {
         "term": "Decepticon",
         "meaning": "Sulmon një sistem në punë për të parë çfarë lëshon. Punon vetëm aty ku DeepTest është konfiguruar për këtë dhe vetëm kundër objektivave që mbulojnë rregullat e miratuara. Përndryshe drejtimi dështon dhe tregon pse."
       }
+    ]
+  },
+  "inference": {
+    "title": "Ku punon AI",
+    "text": [
+      "Kur nis një shqyrtim, <strong>Ku punon AI</strong> tregon çfarë ndodh me kodin tënd."
     ],
-    "after": [
-      "Sa kohë faqja tregon <strong>Drejtpërdrejt</strong>, ecuria dhe gjetjet e reja shfaqen menjëherë. Drejtimet, ecuria e drejtpërdrejtë dhe raportet për tani janë vetëm në aplikacionin web."
+    "terms": [
+      {
+        "term": "Inferencë e jashtme",
+        "meaning": "Kodi yt dërgohet te ofruesit e AI jashtë Nessie."
+      },
+      {
+        "term": "Inferencë Nessie",
+        "meaning": "Kodi yt qëndron në makinat e vetë Nessie. Kjo nuk është ende e disponueshme, prandaj nuk mund të zgjidhet."
+      }
     ]
   },
   "findings": {
     "title": "Lexo gjetjet",
+    "text": [
+      "Shkallët e ashpërsisë më poshtë janë ato të një shqyrtimi sigurie. Në një shqyrtim arkitekture ato tregojnë sa larg arrin një problem: Critical prek të gjithë sistemin, High pjesën më të madhe të tij, Medium lidh disa pjesë me njëra-tjetrën, dhe Low e bën një pjesë më të vështirë për t'u ndryshuar."
+    ],
     "steps": [
-      "Hap projektin dhe zgjidh <strong>Gjetjet</strong>. Çdo rresht ka një ashpërsi, gjetjen, sa i sigurt është DeepTest dhe biletën e vet.",
-      "Zgjidhni një gjetje. Faqja fillon me atë që është e gabuar, pastaj <strong>Ku</strong>, <strong>Rregulloje deri më</strong>, <strong>Gjetur</strong> dhe <strong>Rregulli i thyer</strong>.",
+      "Hap shqyrtimin dhe zgjidh <strong>Gjetjet</strong>. Çdo rresht ka një ashpërsi, gjetjen, vendndodhjen dhe sa i sigurt është DeepTest.",
+      "Zgjidh një gjetje. Faqja fillon me atë që nuk shkon, pastaj <strong>Ku</strong>, <strong>Gjetur</strong> dhe <strong>Rregulli i shkelur</strong>. Një gjetje sigurie ka edhe një datë deri në të cilën duhet rregulluar.",
       "Lexo <strong>Çfarë gjeti DeepTest</strong> dhe <strong>Provat</strong>, kodin mbi të cilin mbështetet gjetja. Thotë nëse kodi përputhet me commit-in e shqyrtuar ose nuk mund të krahasohej me të.",
-      "Lexo <strong>Pse ka rëndësi</strong> dhe <strong>Si ta rregullosh</strong>.",
+      "Lexo <strong>Pse ka rëndësi</strong> dhe <strong>Si ta rregullosh</strong>, kur DeepTest i ka shkruar.",
       "Kontrollo <strong>Mendimin e dytë</strong>. Gjetjet nën High nuk dërgohen te një shqyrtues i dytë."
     ],
     "terms": [
@@ -128,25 +166,35 @@
     ]
   },
   "tickets": {
-    "title": "Kthe një gjetje në bilet",
+    "title": "Vendos cilat gjetje bëhen kartela",
     "text": [
-      "Një gjetje nuk bëhet bilet derisa dikush ta kërkojë."
+      "Asgjë nuk arrin në një tabelë derisa ti ta thuash. Çdo gjetje fillon nën <strong>Për t'u vendosur</strong>. Listat e tjera janë <strong>Me kartelë</strong>, <strong>Të injoruara</strong> dhe <strong>Të gjitha</strong>. Mund të vendosësh edhe ndërsa shqyrtimi vazhdon."
     ],
     "steps": [
-      "Hap gjetjen.",
-      "Zgjidh <strong>Biletë</strong> në krye. Nessie krijon një biletë në tabelën e projektit të sigurisë dhe hap tabelën te ajo bilete.",
-      "Më vonë, zgjidh <strong>Hap biletën</strong> te e njëjta gjetje për t'u kthyer te ajo."
+      "Për të ngushtuar një listë të gjatë, kërko në të ose zgjidh një ashpërsi. Për ta marrë grup-grup, zgjidh <strong>Grupuar sipas ashpërsisë</strong>, <strong>Grupuar sipas rregullit</strong> ose <strong>Grupuar sipas dosjes</strong>.",
+      "Shëno gjetjet, ose grupet e tëra, që i përkasin njëra-tjetrës. Në telefon, zgjidh së pari <strong>Zgjidh</strong>.",
+      "Zgjidh <strong>Injoro</strong> për t'i lënë mënjanë. Shqyrtimet e mëvonshme të të njëjtit kod nuk do të pyesin më për to.",
+      "Zgjidh <strong>Krijo kartela</strong> për t'i vendosur në tabelë. Nëse nuk është shënuar asgjë, butoni krijon një kartelë për çdo gjetje në listë.",
+      "Nën <strong>Epikat</strong>, zgjidh si t'i renditësh kartelat: një epikë për çdo ashpërsi, çdo rregull ose çdo dosje, një për gjithë shqyrtimin, ose asnjë.",
+      "Zgjidh <strong>Tabelën</strong> dhe krijo kartelat. Çdo kartelë thotë çfarë është e gabuar dhe ku ndodhet në kod.",
+      "Zgjidh <strong>Hap tabelën</strong> për t'i parë ato."
     ],
     "after": [
-      "Kolona e biletave shfaq <strong>Ende pa biletë</strong> deri atëherë, dhe më pas <strong>Për të bërë</strong>, <strong>Në punë</strong> ose <strong>Rregulluar, pa u rikontrolluar</strong>."
-    ]
+      "Për të vendosur për një gjetje, hape dhe zgjidh <strong>Krijo kartelë</strong> ose <strong>Injoro</strong>. Kur ka një kartelë, butoni hap atë kartelë.",
+      "Për të rikthyer një gjetje të injoruar, shëno nën <strong>Të injoruara</strong> dhe zgjidh <strong>Ndalo injorimin</strong>.",
+      "Një gjetje mban një kartelë, për aq kohë sa kartela është e hapur: kur një shqyrtim i mëvonshëm gjen të njëjtën gjë, shfaq atë kartelë dhe nuk krijon një tjetër. Pasi kartela të jetë e përfunduar, një shqyrtim që ende e gjen problemin e kthen gjetjen nën <strong>Për t'u vendosur</strong>. Lista tregon gjendjen e punës: <strong>Për t'u bërë</strong>, <strong>Në punë</strong> ose <strong>E rregulluar, pa u rishqyrtuar</strong>."
+    ],
+    "figure": {
+      "alt": "Dritarja Krijo 35 kartela: shtatë gjetje High, 21 Medium dhe shtatë Low, të renditura në një epikë për çdo ashpërsi, dhe tabela ku shkojnë.",
+      "caption": "Përpara se çdo gjë të arrijë në tabelë, sheh sa kartela krijon dhe në cilat epika hyjnë."
+    }
   },
   "coverage": {
     "title": "Shiko çfarë u kontrollua",
     "steps": [
-      "Hap projektin dhe zgjidh <strong>Çfarë u kontrollua</strong>.",
+      "Hap shqyrtimin dhe zgjidh <strong>Çfarë u kontrollua</strong>.",
       "Lexo <strong>Skedarët</strong>. <strong>Të kontrolluara</strong> janë skedarë burimi mbi të cilët u zbatua çdo rregull, <strong>Lexuar për kontekst</strong> mbulon konfigurimin, dokumentacionin dhe testet, dhe <strong>Të lënë jashtë</strong> mbulon varësitë, kodin e gjeneruar, imazhet dhe skedarët e tjerë pa asgjë për të shqyrtuar.",
-      "Lexo <strong>Rregullat</strong>. Për çdo rregull tregon vendet e kontrolluara, të kaluara, të dështuara dhe të pavendosura.",
+      "Lexo <strong>Rregullat</strong>. Për çdo rregull tregon vendet e kontrolluara: të kaluara, të dështuara dhe të paqarta.",
       "Lexo <strong>Çfarë nuk mund të të tregojë ky shqyrtim</strong> përpara se ta trajtosh një rezultat të pastër si provë."
     ]
   },
@@ -154,15 +202,15 @@
     "title": "Merr një raport",
     "steps": [
       "Hape projektin dhe zgjidh <strong>Raportet</strong>. DeepTest krijon një raport HTML dhe një JSON sa herë që përfundon një drejtim.",
-      "Për të krijuar një tjetër, zgjidh një drejtim dhe një format (HTML, JSON, Markdown ose PDF), pastaj <strong>Krijo raport</strong>.",
-      "Kur shkruan <strong>Gati</strong>, zgjidh <strong>Shiko</strong> për ta lexuar ose <strong>Shkarko</strong> për ta ruajtur. Një PDF vetëm mund të shkarkohet."
+      "Zgjidh një format (PDF, HTML, Markdown ose JSON) dhe më pas <strong>Krijo raport</strong>. Në një projekt sigurie me disa gjurmë, zgjidh edhe gjurmën.",
+      "Kur raporti është gati, zgjidh <strong>Shkarko</strong> për ta ruajtur. Një raport HTML, Markdown ose JSON mund të lexohet edhe në Nessie me <strong>Pamja</strong>."
     ],
     "after": [
       "Një raport rendit të njëjtat pika të dobëta si gjetjet, prandaj ndaje me të njëjtin kujdes."
     ]
   },
   "people": {
-    "title": "Zgjidh kush mund ta hapë një projekt",
+    "title": "Zgjidh kush mund të hapë një projekt sigurie",
     "steps": [
       "Hap projektin dhe shtyp butonin <strong>Anëtarët</strong>, që tregon sa janë.",
       "Për të shtuar dikë, gjeje te <strong>Personat që mund ta hapin</strong> dhe zgjidh <strong>Shto në projekt</strong>.",
@@ -202,7 +250,7 @@
       },
       {
         "term": "Ndaluar",
-        "meaning": "Shqyrtimi u ndal."
+        "meaning": "Dikush e ndaloi shqyrtimin. Gjetjet e tij mbeten."
       },
       {
         "term": "Dështoi",
@@ -213,11 +261,13 @@
   "good": {
     "title": "Dobi për të ditur",
     "items": [
-      "DeepTest vetëm e lexon depon. Nuk shtyn kurrë, nuk hap pull request dhe nuk ndryshon cilësimet. Kodi që lexon dërgohet te ofruesit e AI të emëruar në marrëveshje, dhe nuk dërgon asgjë te serverat e tua, përveç nëse organizata jote nënshkruan një autorizim të veçantë testimi.",
+      "DeepTest vetëm lexon depon. Nuk shtyn kurrë, nuk hap kërkesa pull request dhe nuk ndryshon cilësimet. Nuk dërgon asgjë te serverat e tu, përveç nëse organizata jote nënshkruan një autorizim të veçantë testimi.",
       "Nessie e ruan token e qasjes të enkriptuar, dhe e përdor vetëm për të marrë kodin për shqyrtimet.",
       "Vetëm anëtarët e një projekti sigurie i shohin gjetjet e tij, dhe secili duhet të jetë i verifikuar. Administratorët e ekipit dhe të organizatës jashtë projektit nuk mund t'i shohin. Gjetjet nuk shfaqen kurrë në kërkim, në <strong>Kanalet</strong> ose në projekte të tjera.",
+      "Çdokush që mund të hapë një projekt të zakonshëm sheh shqyrtimin e tij të arkitekturës. Nisja e një shqyrtimi, vendosja për gjetjet dhe ndryshimi i depos kërkojnë leje për të ndryshuar projektin.",
       "Stripe i mban fotot nga kontrolli i identitetit. Nessie njoftohet vetëm për rezultatin: emrin tënd të verifikuar dhe datën.",
-      "Projektet e sigurisë i përkasin ekipit të zgjedhur. Identiteti yt i verifikuar dhe marrëveshja e nënshkruar vlejnë për gjithë organizatën."
+      "Projektet e sigurisë i përkasin ekipit të zgjedhur. Identiteti yt i verifikuar dhe marrëveshja e nënshkruar vlejnë për gjithë organizatën.",
+      "Mund t'i kërkoni edhe asistentit tuaj në bisedë të nisë një shqyrtim, të thotë çfarë gjeti ose të krijojë kartelat. Një program i lidhur me Nessie mund ta bëjë të njëjtën gjë përmes seksionit MCP <strong>code-reviews</strong>."
     ]
   }
 }

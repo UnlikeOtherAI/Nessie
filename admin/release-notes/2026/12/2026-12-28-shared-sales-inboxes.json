@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep shared sales inboxes separate from personal contacts",
+  "changes": [
+    "When a CRM requires a person's name for a shared inbox, the updated Sales Director method keeps the missing identity on the review list and continues with verified matches. A platform administrator must publish the updated method."
+  ]
+}

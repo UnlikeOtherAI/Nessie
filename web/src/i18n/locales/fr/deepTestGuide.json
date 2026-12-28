@@ -2,19 +2,40 @@
   "purpose": {
     "title": "À quoi sert DeepTest",
     "text": [
-      "DeepTest examine le code d’un dépôt à la recherche de failles de sécurité et montre le code à l’origine de chacune. Vous connectez un dépôt, les modèles d’IA de DeepTest le lisent, et un second examinateur d’IA indépendant conteste les constats graves avant que vous les voyiez. DeepTest ne modifie jamais votre code."
+      "DeepTest examine le code d’un dépôt. Vous connectez le dépôt, les modèles d’IA de DeepTest le lisent, et un second relecteur IA, indépendant, remet en question les constats graves avant que vous ne vous y fiiez. DeepTest ne modifie jamais votre code.",
+      "Il existe deux types d’examens. L’examen d’architecture repère ce qui rend le logiciel difficile à modifier ou susceptible de casser ; il fonctionne dans tout projet. L’examen de sécurité repère les failles qu’une personne pourrait exploiter contre vous ; il ne fonctionne que dans un projet de sécurité, que peu de personnes peuvent ouvrir."
     ]
   },
   "where": {
     "title": "Où le trouver",
     "items": [
-      "Choisissez <strong>Dev</strong>, puis <strong>DeepTest</strong>.",
+      "Pour un examen d’architecture, ouvrez un projet dans <strong>Projets</strong> et choisissez <strong>Architecture</strong>.",
+      "Pour un examen de sécurité, choisissez <strong>Dev</strong>, puis <strong>DeepTest</strong>.",
       "Les projets de sécurité figurent aussi dans le menu <strong>Projets</strong>, marqués d’un triangle d’avertissement. Un cadenas indique que votre identité n’a pas encore été vérifiée.",
-      "Sur iPhone et Android, DeepTest se trouve sous <strong>Plus</strong>, puis <strong>Dev</strong>."
+      "Sur iPhone et Android, DeepTest se trouve sous <strong>Plus</strong>, puis <strong>Dev</strong>. <strong>Architecture</strong> est l’un des onglets en haut d’un projet."
     ]
   },
+  "architecture": {
+    "title": "Examiner l’architecture d’un projet",
+    "text": [
+      "Toute personne qui peut modifier un projet peut en lancer un examen. Aucune vérification d’identité ni accord n’est requis, et tous ceux qui peuvent ouvrir le projet voient ce qu’il trouve."
+    ],
+    "steps": [
+      "Ouvrez le projet, choisissez <strong>Architecture</strong>, puis <strong>Lancer un examen</strong>.",
+      "La première fois, indiquez où se trouve le code : <strong>GitHub</strong>, <strong>GitLab</strong> ou <strong>Un autre serveur Git</strong>, l’<strong>Adresse du dépôt</strong> et la <strong>Branche</strong>. Un dépôt privé exige aussi un <strong>Jeton d’accès en lecture seule</strong>.",
+      "Cochez la déclaration indiquant que votre organisation possède le code, ou qu’elle a l’autorisation écrite de son propriétaire pour l’examiner.",
+      "Choisissez <strong>Lancer un examen</strong>. Les constats apparaissent sur la page au fur et à mesure que DeepTest les confirme."
+    ],
+    "after": [
+      "Un examen d’architecture peut aussi repérer des failles de sécurité. Si peu de personnes doivent les voir, examinez plutôt l’architecture dans un projet de sécurité : choisissez <strong>Architecture</strong> parmi ses axes d’examen."
+    ],
+    "figure": {
+      "alt": "La page Architecture d’un projet : 38 constats, la liste À décider avec recherche et gravité, et les premiers constats avec leur gravité, leur fichier et leur niveau de confiance.",
+      "caption": "Les constats d’un examen d’architecture, en attente d’une décision."
+    }
+  },
   "before": {
-    "title": "Avant de commencer",
+    "title": "Avant votre premier examen de sécurité",
     "text": [
       "Une liste des points faibles de vos logiciels est dangereuse entre de mauvaises mains. DeepTest vérifie donc qui l’utilise, et votre organisation accepte les logiciels sur lesquels il peut servir. Vous devez être connecté avec UnlikeOtherAI Authenticator, et DeepTest doit être configuré sur votre serveur Nessie.",
       "Tant que vous n’avez pas l’accès, la page propose <strong>Ouvrir le rapport d’exemple</strong> : un examen terminé d’un faux service de paiement, avec sept constats, pour vous montrer à quoi ressemble un examen."
@@ -50,24 +71,25 @@
   "review": {
     "title": "Suivre un examen",
     "steps": [
-      "Ouvrez le projet. L’état en haut indique où en est l’examen.",
+      "Ouvrez le projet et choisissez <strong>Architecture</strong> ou, dans un projet de sécurité, <strong>Sécurité</strong>. Le statut en haut indique où en est l’examen.",
       "Pendant qu’un examen tourne, surveillez <strong>Vérifications effectuées</strong> pour voir son avancement. Les constats apparaissent ci-dessous au fur et à mesure que DeepTest les confirme.",
       "Vous pouvez quitter la page. L’examen continue, et l’examen d’un grand dépôt peut prendre des heures.",
-      "Lorsqu’un examen est terminé, choisissez <strong>Revérifier</strong> pour en lancer un autre. Choisissez <strong>Examens</strong> pour voir chaque examen du dépôt, son heure de début, son résultat et le nombre de constats."
+      "<strong>Mettre en pause</strong> suspend un examen jusqu’à ce que quelqu’un choisisse <strong>Reprendre</strong>. <strong>Arrêter</strong> le termine définitivement : ce qu’il a trouvé jusque-là reste, et reprendre signifie lancer un nouvel examen.",
+      "Une fois un examen terminé, choisissez <strong>Revérifier</strong> pour en lancer un autre. Pour ne vérifier que ce qui a changé, choisissez <strong>Analyse partielle</strong> sous <strong>Périmètre de l’analyse</strong> et indiquez le commit ou la branche de comparaison.",
+      "Choisissez <strong>Examens</strong> pour voir tous les examens : leur date de début, leur résultat et leur nombre de constats. Choisissez-en un pour lire ses constats."
     ],
     "after": [
       "La page d’accueil de DeepTest comporte un onglet <strong>Projets</strong> qui liste chaque projet de sécurité avec son dernier examen, la part du dépôt vérifiée et les constats ouverts."
     ]
   },
   "tracks": {
-    "title": "Choisir ce qui est examiné",
+    "title": "Choisir ce que doit examiner l’examen d’un projet de sécurité",
     "text": [
-      "Un examen peut suivre jusqu’à trois pistes en parallèle. Choisissez-les en créant un projet ou en lançant un examen."
+      "L’examen d’un projet de sécurité fait tourner jusqu’à trois axes côte à côte. Choisissez-les lors de la création du projet ou du lancement d’un examen."
     ],
     "steps": [
       "Choisissez <strong>Lancer un examen</strong> ou <strong>Revérifier</strong>, cochez les pistes sous <strong>Pistes d’analyse</strong> et lancez l’examen.",
-      "Pour n’examiner que ce qui a changé, choisissez <strong>Analyse partielle</strong> et saisissez le commit ou la branche de comparaison.",
-      "Chaque piste a sa propre carte avec sa progression et ses constats. <strong>Pause</strong>, <strong>Reprendre</strong>, <strong>Réessayer</strong> et <strong>Annuler</strong> n’agissent que sur elle."
+      "Chaque axe a sa propre carte avec sa progression et ses constats. <strong>Mettre en pause</strong>, <strong>Reprendre</strong>, <strong>Réessayer</strong> et <strong>Arrêter</strong> n’agissent que sur cet axe."
     ],
     "terms": [
       {
@@ -76,24 +98,40 @@
       },
       {
         "term": "Architecture",
-        "meaning": "Lit comment les parties du système s’assemblent et ce qui dépend de quoi."
+        "meaning": "Examine comment les parties du système s’articulent et ce qui dépend de quoi. C’est le même examen qu’un projet ordinaire peut avoir."
       },
       {
         "term": "Decepticon",
         "meaning": "Attaque un système en marche pour voir ce qui cède. Cette piste ne fonctionne que là où DeepTest a été configuré pour elle, et seulement contre les cibles prévues par ses règles approuvées. Sinon, elle échoue et dit pourquoi."
       }
+    ]
+  },
+  "inference": {
+    "title": "Où tourne l’IA",
+    "text": [
+      "Quand vous lancez un examen, <strong>Où tourne l’IA</strong> indique ce qu’il advient de votre code."
     ],
-    "after": [
-      "Tant que la page indique <strong>En direct</strong>, la progression et les nouveaux constats s’affichent aussitôt. Pour l’instant, les pistes, le suivi en direct et les rapports n’existent que dans l’application web."
+    "terms": [
+      {
+        "term": "Inférence externe",
+        "meaning": "Votre code est envoyé à des fournisseurs d’IA extérieurs à Nessie."
+      },
+      {
+        "term": "Inférence Nessie",
+        "meaning": "Votre code reste sur les machines propres à Nessie. Ce n’est pas encore disponible, donc ce choix n’est pas possible."
+      }
     ]
   },
   "findings": {
     "title": "Lire les constats",
+    "text": [
+      "Les gravités ci-dessous sont celles d’un examen de sécurité. Dans un examen d’architecture, elles indiquent jusqu’où un problème s’étend : Critique touche tout le système, Élevée une grande partie, Moyenne relie plusieurs parties entre elles et Faible rend une partie plus difficile à modifier."
+    ],
     "steps": [
-      "Ouvrez le projet et choisissez <strong>Constats</strong>. Chaque ligne indique une gravité, le constat, le niveau de confiance de DeepTest et son ticket.",
-      "Choisissez une constatation. La page commence par ce qui ne va pas, puis <strong>Où</strong>, <strong>Corriger avant le</strong>, <strong>Trouvé le</strong> et <strong>Règle enfreinte</strong>.",
+      "Ouvrez l’examen et choisissez <strong>Constats</strong>. Chaque ligne indique la gravité, le constat, son emplacement et le degré de certitude de DeepTest.",
+      "Choisissez un constat. La page commence par ce qui ne va pas, puis présente <strong>Où</strong>, <strong>Trouvé le</strong> et <strong>Règle enfreinte</strong>. Un constat de sécurité indique aussi une date limite de correction.",
       "Lisez <strong>Ce que DeepTest a trouvé</strong> et les <strong>Preuves</strong>, le code sur lequel repose le constat. La page indique si le code correspond au commit examiné ou s’il n’a pas pu être comparé.",
-      "Lisez <strong>Pourquoi c’est important</strong> et <strong>Comment le corriger</strong>.",
+      "Lisez <strong>Pourquoi c’est important</strong> et <strong>Comment le corriger</strong> lorsque DeepTest les a rédigés.",
       "Vérifiez le <strong>Second avis</strong>. Les constats inférieurs à Élevée ne sont pas transmis à un second examinateur."
     ],
     "terms": [
@@ -128,25 +166,35 @@
     ]
   },
   "tickets": {
-    "title": "Transformer un constat en ticket",
+    "title": "Décider quels constats deviennent des tickets",
     "text": [
-      "Un constat ne devient un ticket que lorsqu’une personne en fait la demande."
+      "Rien n’atteint un tableau tant que vous ne l’avez pas décidé. Chaque constat commence sous <strong>À décider</strong>. Les autres listes sont <strong>Avec un ticket</strong>, <strong>Ignorés</strong> et <strong>Toutes</strong>. Vous pouvez décider pendant que l’examen est encore en cours."
     ],
     "steps": [
-      "Ouvrez le constat.",
-      "Choisissez <strong>Ticket</strong> dans l’en-tête. Nessie crée un ticket sur le tableau du projet de sécurité et ouvre le tableau sur ce ticket.",
-      "Plus tard, choisissez <strong>Ouvrir le ticket</strong> sur le même constat pour y revenir."
+      "Pour réduire une longue liste, recherchez-y ou choisissez une gravité. Pour traiter les constats par groupes, choisissez <strong>Groupés par gravité</strong>, <strong>Groupés par règle</strong> ou <strong>Groupés par dossier</strong>.",
+      "Cochez les constats, ou des groupes entiers, qui vont ensemble. Sur téléphone, choisissez d’abord <strong>Sélectionner</strong>.",
+      "Choisissez <strong>Ignorer</strong> pour les mettre de côté. Les examens ultérieurs du même code ne les proposeront plus.",
+      "Choisissez <strong>Créer des tickets</strong> pour les placer sur le tableau. Si rien n’est coché, le bouton crée un ticket pour chaque constat de la liste.",
+      "Sous <strong>Epics</strong>, choisissez comment trier les tickets : un epic par gravité, par règle ou par dossier, un seul pour tout l’examen, ou aucun.",
+      "Choisissez le <strong>Tableau</strong> et créez les tickets. Chaque ticket indique ce qui ne va pas et où il se trouve dans le code.",
+      "Choisissez <strong>Ouvrir le tableau</strong> pour les voir."
     ],
     "after": [
-      "La colonne des tickets affiche <strong>Pas encore de ticket</strong> jusque-là, puis <strong>À faire</strong>, <strong>En cours</strong> ou <strong>Corrigé, non revérifié</strong>."
-    ]
+      "Pour décider d’un seul constat, ouvrez-le et choisissez <strong>Créer un ticket</strong> ou <strong>Ignorer</strong>. Une fois qu’il a un ticket, le bouton ouvre ce ticket.",
+      "Pour réintégrer un constat ignoré, cochez-le sous <strong>Ignorés</strong> et choisissez <strong>Ne plus ignorer</strong>.",
+      "Un constat conserve un seul ticket tant que celui-ci est ouvert : un examen ultérieur qui retrouve la même chose affiche ce ticket et n’en crée pas un autre. Une fois le ticket terminé, un examen qui retrouve encore le problème le remet sous <strong>À décider</strong>. La liste indique l’avancement : <strong>À faire</strong>, <strong>En cours</strong> ou <strong>Corrigé, non revérifié</strong>."
+    ],
+    "figure": {
+      "alt": "La fenêtre Créer 35 tickets : sept constats Élevée, 21 Moyenne et sept Faible, classés en un epic par gravité, et le tableau de destination.",
+      "caption": "Avant que quoi que ce soit n’atteigne le tableau, vous voyez combien de tickets seront créés et dans quels epics ils iront."
+    }
   },
   "coverage": {
     "title": "Voir ce qui a été vérifié",
     "steps": [
-      "Ouvrez le projet et choisissez <strong>Ce qui a été vérifié</strong>.",
+      "Ouvrez l’examen et choisissez <strong>Ce qui a été vérifié</strong>.",
       "Lisez <strong>Fichiers</strong>. Les fichiers <strong>Vérifiés</strong> sont des fichiers source auxquels chaque règle a été appliquée, <strong>Lus pour le contexte</strong> couvre la configuration, la documentation et les tests, et <strong>Exclu</strong> couvre les dépendances, le code généré, les images et les autres fichiers sans rien à examiner.",
-      "Lisez <strong>Règles</strong>. Pour chaque règle, il indique les emplacements vérifiés, réussis, échoués et non tranchés.",
+      "Lisez <strong>Règles</strong>. Pour chaque règle, la page indique les endroits vérifiés, réussis, échoués et incertains.",
       "Lisez <strong>Ce que cet examen ne peut pas vous dire</strong> avant de considérer un résultat sans constat comme une preuve."
     ]
   },
@@ -154,15 +202,15 @@
     "title": "Obtenir un rapport",
     "steps": [
       "Ouvrez le projet et choisissez <strong>Rapports</strong>. DeepTest crée un rapport HTML et un rapport JSON à la fin de chaque piste.",
-      "Pour en créer un autre, choisissez une piste et un format (HTML, JSON, Markdown ou PDF), puis <strong>Générer un rapport</strong>.",
-      "Quand il indique <strong>Prêt</strong>, choisissez <strong>Afficher</strong> pour le lire ou <strong>Télécharger</strong> pour l’enregistrer. Un PDF peut seulement être téléchargé."
+      "Choisissez un format (PDF, HTML, Markdown ou JSON), puis <strong>Générer un rapport</strong>. Dans un projet de sécurité avec plusieurs axes, choisissez aussi l’axe.",
+      "Quand le rapport est prêt, choisissez <strong>Télécharger</strong> pour l’enregistrer. Un rapport HTML, Markdown ou JSON peut aussi être lu dans Nessie avec <strong>Affichage</strong>."
     ],
     "after": [
       "Un rapport énumère les mêmes points faibles que les constats : partagez-le avec autant de prudence."
     ]
   },
   "people": {
-    "title": "Choisir qui peut ouvrir un projet",
+    "title": "Choisir qui peut ouvrir un projet de sécurité",
     "steps": [
       "Ouvrez le projet et appuyez sur le bouton <strong>Membres</strong>, qui indique leur nombre.",
       "Pour ajouter quelqu’un, trouvez-le sous <strong>Personnes autorisées à l’ouvrir</strong> et choisissez <strong>Ajouter au projet</strong>.",
@@ -202,7 +250,7 @@
       },
       {
         "term": "Arrêté",
-        "meaning": "L’examen a été arrêté."
+        "meaning": "Quelqu’un a arrêté l’examen. Ses constats restent."
       },
       {
         "term": "Échoué",
@@ -213,11 +261,13 @@
   "good": {
     "title": "Bon à savoir",
     "items": [
-      "DeepTest ne fait que lire le dépôt. Il ne pousse jamais de modifications, n’ouvre jamais de demandes de fusion et ne change jamais de réglages. Le code qu’il lit est envoyé aux fournisseurs d’IA nommés dans l’accord, et il n’envoie rien à vos serveurs, sauf si votre organisation signe une autorisation de test distincte.",
+      "DeepTest se contente de lire le dépôt. Il ne pousse jamais de modifications, n’ouvre jamais de pull requests et ne modifie pas les réglages. Il n’envoie rien à vos serveurs, sauf si votre organisation signe une autorisation de test distincte.",
       "Nessie conserve le jeton d’accès chiffré et ne l’utilise que pour récupérer le code destiné aux examens.",
       "Seuls les membres d’un projet de sécurité voient ses constats, et chacun doit être vérifié. Les administrateurs de l’équipe et de l’organisation qui ne sont pas dans le projet ne le peuvent pas. Les constats n’apparaissent jamais dans la recherche, dans <strong>Canaux</strong> ni dans les autres projets.",
+      "Toute personne qui peut ouvrir un projet ordinaire voit son examen d’architecture. Lancer un examen, décider des constats et modifier le dépôt exigent l’autorisation de modifier le projet.",
       "Stripe conserve les photos de la vérification d’identité. Nessie n’est informée que du résultat : votre nom vérifié et la date.",
-      "Les projets de sécurité appartiennent à l’équipe sélectionnée. Votre identité vérifiée et l’accord signé valent pour toute l’organisation."
+      "Les projets de sécurité appartiennent à l’équipe sélectionnée. Votre identité vérifiée et l’accord signé valent pour toute l’organisation.",
+      "Vous pouvez aussi demander à votre assistant, dans le chat, de lancer un examen, de dire ce qu’il a trouvé ou de créer les tickets. Un programme connecté à Nessie peut faire la même chose via la section MCP <strong>code-reviews</strong>."
     ]
   }
 }

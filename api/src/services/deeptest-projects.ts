@@ -1,8 +1,5 @@
-import type {
-  DeepTestFindingRow,
-  DeepTestReportRow,
-  DeepTestReviewTrack,
-} from '@nessie/runtime'
+import { projectInTeamWhere } from '@nessie/db'
+import type { DeepTestReviewTrack } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { createProjectInTransaction } from '@nessie/team-admin'
 
@@ -25,13 +22,9 @@ import {
 } from './deeptest-launch.js'
 import {
   isStandingFinding,
-  mapCoverage,
-  mapFindingSummary,
   mapInvestigationToReview,
   mapJobToReview,
-  mapReport,
   mapSeverity,
-  mapTaskStatusToTicketProgress,
   reviewWillRun,
 } from './deeptest-mapper.js'
 import {
@@ -39,84 +32,6 @@ import {
   canonicalRepoUrl,
   syncReviewSnapshot,
 } from './deeptest-review-sync.js'
-
-export { collectOwnedInvestigationIds } from './deeptest-review-sync.js'
-
-export type { ReviewLaunchOptions }
-
-const VALID_TRACKS = new Set<DeepTestReviewTrack>(['security', 'decepticon', 'architecture'])
-
-export const resolveTrackForInvestigationId = (
-  reviews: Array<{ investigationId: string; trackInvestigations?: unknown }>,
-  investigationId: string,
-): DeepTestReviewTrack | undefined => {
-  for (const row of reviews) {
-    if (row.trackInvestigations && typeof row.trackInvestigations === 'object') {
-      for (const [track, id] of Object.entries(row.trackInvestigations as Record<string, unknown>)) {
-        if (id === investigationId && VALID_TRACKS.has(track as DeepTestReviewTrack)) {
-          return track as DeepTestReviewTrack
-        }
-      }
-    }
-  }
-  return undefined
-}
-
-export const requireAuthorizedSecurityProject = async (
-  deps: DeepTestServiceDeps,
-  ctx: ResolvedDeepTestContext,
-  projectId: string,
-) => {
-  const { contract, hasAccess } = await loadContractAndAccess(deps, ctx)
-  const project = await deps.prisma.project.findFirst({
-    where: {
-      id: projectId,
-      organizationId: ctx.organizationId,
-      teamId: ctx.teamId,
-      isSecurityProject: true,
-      deletedAt: null,
-      members: { some: { userId: ctx.userId } },
-    },
-    include: {
-      securityProject: true,
-      securityProjectReviews: { orderBy: { startedAt: 'desc' } },
-      securityFindingTickets: { include: { task: { select: { id: true, status: true } } } },
-      members: {
-        include: {
-          user: { select: { id: true, displayName: true, email: true, uoaSub: true } },
-        },
-      },
-    },
-  })
-  if (!project?.securityProject) {
-    throw new DeepTestServiceError(404, 'SECURITY_PROJECT_NOT_FOUND', 'Security project not found.')
-  }
-  if (contract.viewer_kyc.state !== 'verified') {
-    throw new DeepTestServiceError(403, 'DEEPTEST_KYC_REQUIRED', 'Verify your identity before opening this security project.')
-  }
-  if (!hasAccess) {
-    throw new DeepTestServiceError(
-      403,
-      'DEEPTEST_AGREEMENT_REQUIRED',
-      'The organisation agreement must be signed before opening this security project.',
-    )
-  }
-  return project
-}
-
-export const ticketMapFor = (
-  tickets: Array<{ findingId: string; taskId: string; task: { id: string; status: string } }>,
-) =>
-  new Map(
-    tickets.map((row) => [
-      row.findingId,
-      {
-        id: row.task.id,
-        key: `SEC-${row.task.id.slice(0, 6).toUpperCase()}`,
-        progress: mapTaskStatusToTicketProgress(row.task.status),
-      },
-    ]),
-  )
 
 export const listSecurityProjects = async (
   deps: DeepTestServiceDeps,
@@ -154,8 +69,8 @@ export const listSecurityProjects = async (
       members: { some: { userId: ctx.userId } },
     },
     include: {
-      securityProject: true,
-      securityProjectReviews: { orderBy: { startedAt: 'desc' }, take: 1 },
+      deepTestRepository: true,
+      deepTestReviews: { orderBy: { startedAt: 'desc' }, take: 1 },
       members: {
         include: {
           user: { select: { id: true, displayName: true, email: true, uoaSub: true } },
@@ -169,10 +84,10 @@ export const listSecurityProjects = async (
   await adoptMatchingInvestigations(deps, ctx, rows)
   const projects = await Promise.all(
     rows
-      .filter((row) => Boolean(row.securityProject))
+      .filter((row) => Boolean(row.deepTestRepository))
       .map(async (row) => {
-        const sp = row.securityProject!
-        const latest = row.securityProjectReviews[0] ?? null
+        const sp = row.deepTestRepository!
+        const latest = row.deepTestReviews[0] ?? null
         const open = { critical: 0, high: 0, medium: 0, low: 0 }
         const tracks = normalizeTracks(latest?.tracks ?? sp.defaultTracks)
         const fallback = latest
@@ -233,6 +148,42 @@ export const listSecurityProjects = async (
   return { locked: false, projects, waiting: [], people }
 }
 
+/**
+ * The ordinary projects with a repository to review that this person may open, as Nessie last knew them.
+ * Their pages find them through the project itself, so only a program asks for the list.
+ */
+export const listOrdinaryReviewedProjects = async (
+  deps: DeepTestServiceDeps,
+  { actor, tenant, actionContext }: AuthorizedActionContext,
+) => {
+  const teamId = tenant.teamId ?? actionContext.teamId
+  if (!teamId) return []
+  const rows = await deps.prisma.project.findMany({
+    where: {
+      organizationId: tenant.organizationId, isSecurityProject: false, channelRoot: false,
+      deletedAt: null, archivedAt: null, deepTestRepository: { isNot: null },
+      AND: [projectInTeamWhere(teamId, actor.actorId)],
+    },
+    select: {
+      id: true, name: true,
+      deepTestRepository: { select: { repositoryHost: true, repositoryLabel: true, branch: true } },
+      deepTestReviews: {
+        orderBy: { startedAt: 'desc' }, take: 1, select: { state: true, startedAt: true, finishedAt: true },
+      },
+    },
+    orderBy: { createdAt: 'desc' },
+  })
+  const readable = await Promise.all(rows.map(async ({ id }) => (await deps.projectAccess?.(id))?.read === true))
+  return rows.filter((_, index) => readable[index]).map(({ deepTestRepository, deepTestReviews, id, name }) => ({
+    id, name,
+    repository: {
+      host: deepTestRepository!.repositoryHost, label: deepTestRepository!.repositoryLabel,
+      branch: deepTestRepository!.branch,
+    },
+    latestReview: deepTestReviews[0] ?? null,
+  }))
+}
+
 export const createSecurityProject = async (
   deps: DeepTestServiceDeps,
   actorContext: AuthorizedActionContext,
@@ -247,6 +198,7 @@ export const createSecurityProject = async (
     tracks?: DeepTestReviewTrack[]
     decepticon?: ReviewLaunchOptions['decepticon']
     scope?: ReviewLaunchOptions['scope']
+    inference?: ReviewLaunchOptions['inference']
   },
 ) => {
   const ctx = await resolveDeepTestContext(deps, actorContext, requestId)
@@ -275,7 +227,7 @@ export const createSecurityProject = async (
       isSecurityProject: true,
       memberUserIds: memberIds,
     })
-    await tx.securityProject.create({
+    await tx.deepTestRepository.create({
       data: {
         projectId: created.id,
         organizationId: ctx.organizationId,
@@ -316,6 +268,7 @@ export const createSecurityProject = async (
           tracks,
           decepticon: input.decepticon,
           scope: input.scope,
+          inference: input.inference,
         },
       )
       investigationId = started.investigationId
@@ -331,144 +284,4 @@ export const createSecurityProject = async (
   }
   // An investigation id alone is not a started review: it can exist and still be waiting for someone.
   return { projectId: project.id, investigationId, jobId, tracks, reviewStarted }
-}
-
-export const getSecurityProjectDetail = async (
-  deps: DeepTestServiceDeps,
-  actorContext: AuthorizedActionContext,
-  requestId: string,
-  projectId: string,
-) => {
-  const ctx = await resolveDeepTestContext(deps, actorContext, requestId)
-  const project = await requireAuthorizedSecurityProject(deps, ctx, projectId)
-  const sp = project.securityProject!
-  const client = optionalDeepTestClient(deps)
-  await adoptMatchingInvestigations(deps, ctx, [project])
-  const tickets = ticketMapFor(project.securityFindingTickets)
-
-  let findingsRows: DeepTestFindingRow[] = []
-  let reportRows: DeepTestReportRow[] = []
-  let coverage = null
-  const reviews = await Promise.all(
-    project.securityProjectReviews.map(async (row, index) => {
-      const tracks = normalizeTracks(row.tracks)
-      const fallback = {
-        id: row.jobId ?? row.investigationId,
-        jobId: row.jobId ?? null,
-        tracks,
-        branch: row.branch,
-        commit: row.commit,
-        startedAt: row.startedAt.toISOString(),
-        finishedAt: row.finishedAt?.toISOString() ?? null,
-        state: row.state,
-      }
-      if (!client) return mapInvestigationToReview({ id: row.investigationId, status: row.state }, fallback, 0)
-      try {
-        if (row.jobId && client.getJob) {
-          const job = await client.getJob(ctx.deepTestCall, row.jobId)
-          await syncReviewSnapshot(deps, row.id, row, job)
-          if (index === 0) {
-            const primaryTrackInv =
-              job.tracks.find((t) => t.track === 'security')?.investigation_id ??
-              job.tracks.find((t) => t.track === 'architecture')?.investigation_id ??
-              job.tracks[0]?.investigation_id ??
-              row.investigationId
-            const [fRows, rRows, cov, reqs] = await Promise.all([
-              client.listJobFindings
-                ? client.listJobFindings(ctx.deepTestCall, row.jobId)
-                : client.listFindings(ctx.deepTestCall, primaryTrackInv),
-              client.listJobReports
-                ? client.listJobReports(ctx.deepTestCall, row.jobId).catch(() => job.tracks.flatMap((t) => t.reports))
-                : Promise.resolve(job.tracks.flatMap((t) => t.reports)),
-              client.getCoverage(ctx.deepTestCall, primaryTrackInv).catch(() => null),
-              client.listRequirements(ctx.deepTestCall, primaryTrackInv).catch(() => []),
-            ])
-            findingsRows = fRows
-            reportRows = rRows
-            coverage = mapCoverage(cov, reqs)
-          }
-          return mapJobToReview(job, fallback)
-        }
-        const inv = await client.getInvestigation(ctx.deepTestCall, row.investigationId)
-        await syncReviewSnapshot(deps, row.id, row, inv)
-        let findingCount = 0
-        if (index === 0) {
-          const [fRows, rRows, cov, reqs] = await Promise.all([
-            client.listFindings(ctx.deepTestCall, row.investigationId),
-            client.listInvestigationReports
-              ? client.listInvestigationReports(ctx.deepTestCall, row.investigationId).catch(() => [])
-              : Promise.resolve([]),
-            client.getCoverage(ctx.deepTestCall, row.investigationId).catch(() => inv.coverage ?? null),
-            client.listRequirements(ctx.deepTestCall, row.investigationId).catch(() => []),
-          ])
-          findingsRows = fRows
-          reportRows = rRows
-          findingCount = fRows.filter(isStandingFinding).length
-          coverage = mapCoverage(cov, reqs)
-        }
-        return mapInvestigationToReview(inv, fallback, findingCount)
-      } catch {
-        return mapInvestigationToReview({ id: row.investigationId, status: row.state }, fallback, 0)
-      }
-    }),
-  )
-
-  const open = { critical: 0, high: 0, medium: 0, low: 0 }
-  const findings = findingsRows.filter(isStandingFinding).map((row) => {
-    open[mapSeverity(row.severity)] += 1
-    const track = row.track ?? resolveTrackForInvestigationId(project.securityProjectReviews, row.investigation_id)
-    return mapFindingSummary(row, tickets.get(row.id) ?? null, track)
-  })
-  const reports = reportRows.map(mapReport)
-  const members = await buildProjectMembersRoster(deps, ctx, [project])
-  const hasLatestReview = project.securityProjectReviews.length > 0
-  return {
-    project: {
-      id: project.id,
-      name: project.name,
-      open,
-      repository: {
-        host: sp.repositoryHost as 'git' | 'github' | 'gitlab',
-        label: sp.repositoryLabel,
-        branch: sp.branch,
-      },
-      defaultTracks: normalizeTracks(sp.defaultTracks),
-      decepticonTarget: sp.decepticonTarget ?? null,
-      review: reviews[0] ?? null,
-    },
-    reviews,
-    findings,
-    coverage,
-    reports,
-    liveWsPath: hasLatestReview ? `/api/v1/integrations/deeptest/projects/${project.id}/ws` : null,
-    memberCount: members.length,
-    members,
-  }
-}
-
-export const startSecurityReview = async (
-  deps: DeepTestServiceDeps,
-  actorContext: AuthorizedActionContext,
-  requestId: string,
-  projectId: string,
-  options: ReviewLaunchOptions = {},
-) => {
-  const ctx = await resolveDeepTestContext(deps, actorContext, requestId)
-  const project = await requireAuthorizedSecurityProject(deps, ctx, projectId)
-  const sp = project.securityProject!
-  return triggerReviewJob(
-    deps,
-    ctx,
-    {
-      id: project.id,
-      name: project.name,
-      repositoryUrl: sp.repositoryUrl,
-      branch: sp.branch,
-      encryptedGitToken: sp.encryptedGitToken,
-      defaultTracks: sp.defaultTracks,
-      decepticonTarget: sp.decepticonTarget,
-      decepticonWorkspace: sp.decepticonWorkspace,
-    },
-    options,
-  )
 }

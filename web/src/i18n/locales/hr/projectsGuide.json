@@ -8,7 +8,7 @@
   "where": {
     "title": "Gdje ih pronaći",
     "items": [
-      "<strong>Projekti</strong> u glavnoj navigaciji popisuje projekte vašeg tima. Proširite jedan da dođete do njegova <strong>Pregleda</strong>, <strong>Ploča</strong>, <strong>Dokumenata</strong>, <strong>Nadzornih ploča</strong> i <strong>Postavki</strong>.",
+      "<strong>Projekti</strong> u glavnoj navigaciji prikazuje projekte vašeg tima. Proširite jedan da dođete do njegovog <strong>Pregleda</strong>, <strong>Ploča</strong>, <strong>Dokumenata</strong>, <strong>Nadzornih ploča</strong>, <strong>Arhitekture</strong> i <strong>Postavki</strong>.",
       "<strong>Pregledaj sve projekte</strong>, ispod popisa, otvara stranicu <strong>Svi projekti</strong>. Ona prikazuje javne projekte vašeg trenutačnog tima, uključujući one kojima se niste pridružili, i projekte u kojima ste. Zaštićeni projekti u kojima niste nisu navedeni, osim ako ste vlasnik ili administrator organizacije.",
       "<strong>Novi projekt</strong>, ispod popisa, i <strong>Stvori novo</strong> → <strong>Projekt</strong> pokreću novi.",
       "Na telefonu koristite prošireni projekt u <strong>Projekti</strong> da biste odabrali njegov odjeljak. Pogledajte <phone>Ploče i projekti na telefonu</phone>."
@@ -53,7 +53,7 @@
   "overview": {
     "title": "Pregled",
     "text": [
-      "<strong>Pregled</strong> je početna stranica projekta. Njegove pločice otvaraju <strong>Ploče</strong>, <strong>Dokumente</strong>, <strong>Nadzorne ploče</strong>, <strong>Kanale</strong>, <strong>Osobe</strong> i <strong>Postavke</strong>."
+      "<strong>Pregled</strong> je početna stranica projekta. Njegove pločice otvaraju <strong>Ploče</strong>, <strong>Dokumente</strong>, <strong>Nadzorne ploče</strong>, <strong>Arhitekturu</strong>, <strong>Kanale</strong>, <strong>Osobe</strong> i <strong>Postavke</strong>."
     ]
   },
   "stalled": {
@@ -116,11 +116,12 @@
     ]
   },
   "docs": {
-    "title": "Docs, razgovori i nadzorne ploče",
+    "title": "Dokumenti, razgovori, nadzorne ploče i arhitektura",
     "items": [
       "Odaberite <strong>Dokumenti</strong> ispod projekta u bočnoj traci ili na njegovoj pločici <strong>Pregled</strong> da biste pregledali bilješke, proračunske tablice, datoteke i mape. Pogledajte <documents>Dokumente</documents> za rad s njima.",
       "<strong>Kanali</strong> na pregledu otvara najaktivniji razgovor projekta. Da dodate jedan, idite na <strong>Kanali</strong> u glavnoj navigaciji, otvorite izbornik na retku projekta i odaberite <strong>Dodaj kanal projektu</strong>.",
-      "<strong>Nadzorne ploče</strong> prikazuje brojke uživo iz servisa koje projekt povezuje. Pokrenite jednu iz <strong>Prazna nadzorna ploča</strong> ili opišite što želite pomoću <strong>Pitaj Dashboard Designera</strong>; pogledajte <dashboards>Nadzorne ploče</dashboards>."
+      "<strong>Nadzorne ploče</strong> prikazuje brojke uživo iz servisa koje projekt povezuje. Pokrenite jednu iz <strong>Prazna nadzorna ploča</strong> ili opišite što želite pomoću <strong>Pitaj Dashboard Designera</strong>; pogledajte <dashboards>Nadzorne ploče</dashboards>.",
+      "<strong>Arhitektura</strong> omogućuje da DeepTest pregledava kod projekta, a ono što odaberete popraviti pretvara se u tikete; pogledajte <deepTest>Pregledajte repozitorij pomoću DeepTesta</deepTest>."
     ]
   },
   "general": {

@@ -2,19 +2,40 @@
   "purpose": {
     "title": "Milleks DeepTest on",
     "text": [
-      "DeepTest kontrollib hoidla koodi turvanõrkuste suhtes ja näitab iga nõrkuse taga olevat koodi. Sa ühendad hoidla, DeepTesti AI-mudelid loevad seda ning teine, sõltumatu AI-kontrollija vaatab tõsised leiud üle enne, kui sa neid näed. DeepTest ei muuda kunagi sinu koodi."
+      "DeepTest kontrollib repositooriumi koodi. Sina ühendad repositooriumi, DeepTesti tehisintellekti mudelid loevad seda ja teine, sõltumatu tehisintellekti kontrollija vaidlustab tõsised leiud enne, kui sa nendega arvestad. DeepTest ei muuda kunagi sinu koodi.",
+      "Ülevaatusi on kahte liiki. Arhitektuuri ülevaatus leiab, mis teeb tarkvara raskesti muudetavaks või tõenäoliselt katkiseks, ja seda saab käivitada igas projektis. Turvaülevaatus leiab nõrkused, mida keegi võiks sinu vastu kasutada, ja seda saab käivitada ainult turvaprojektis, mida saavad avada vähesed inimesed."
     ]
   },
   "where": {
     "title": "Kust seda leida",
     "items": [
-      "Vali <strong>Dev</strong>, seejärel <strong>DeepTest</strong>.",
+      "Arhitektuuri ülevaatuseks ava projekt jaotises <strong>Projektid</strong> ja vali <strong>Arhitektuur</strong>.",
+      "Turvaülevaatuseks vali <strong>Dev</strong> ja seejärel <strong>DeepTest</strong>.",
       "Turvaprojektid on loetletud ka menüüs <strong>Projektid</strong>, märgitud hoiatuskolmnurgaga. Lukk tähendab seevastu, et sinu isikut pole veel kinnitatud.",
-      "iPhone'is ja Androidis on DeepTest jaotises <strong>Veel</strong>, seejärel <strong>Dev</strong>."
+      "iPhone'is ja Androidis on DeepTest jaotises <strong>Veel</strong>, seejärel <strong>Dev</strong>. <strong>Arhitektuur</strong> on projekti ülaosas üks vahelehtedest."
     ]
   },
+  "architecture": {
+    "title": "Vaata projekti arhitektuur üle",
+    "text": [
+      "Igaüks, kes saab projekti muuta, saab ülevaatuse käivitada. See ei nõua isikutuvastust ega nõusolekut ning kõik, kes projekti avada saavad, näevad, mida see leiab."
+    ],
+    "steps": [
+      "Ava projekt, vali <strong>Arhitektuur</strong> ja seejärel <strong>Alusta ülevaatust</strong>.",
+      "Esimesel korral märgi, kust kood leida: <strong>GitHub</strong>, <strong>GitLab</strong> või <strong>Muu Git-server</strong>, <strong>Repositooriumi aadress</strong> ja <strong>Haru</strong>. Privaatne repositoorium vajab lisaks <strong>Ainult lugemise juurdepääsutokeni</strong>.",
+      "Märgi ära väide, et su organisatsioon omab koodi või on saanud omaniku kirjaliku loa seda üle vaadata.",
+      "Vali <strong>Alusta ülevaatust</strong>. Leiud ilmuvad lehele, kui DeepTest need kinnitab."
+    ],
+    "after": [
+      "Arhitektuuri ülevaatus võib leida ka turvanõrkusi. Kui neid peaks nägema vaid mõni inimene, vaata arhitektuur hoopis üle turvaprojektis: vali <strong>Arhitektuur</strong> selle ülevaatuse radade seast."
+    ],
+    "figure": {
+      "alt": "Projekti lehekülg Arhitektuur: 38 leidu, nimekiri Otsustada otsingu ja tähtsusega ning esimesed leiud koos tähtsuse, faili ja kindlusega.",
+      "caption": "Arhitektuuri ülevaatuse leiud, mis ootavad otsust."
+    }
+  },
   "before": {
-    "title": "Enne alustamist",
+    "title": "Enne esimest turvaülevaatust",
     "text": [
       "Tarkvara nõrkuste loend on valedes kätes ohtlik. DeepTest kontrollib seetõttu, kes seda kasutab, ja sinu organisatsioon nõustub, mille peal seda tohib kasutada. Pead olema sisse logitud UnlikeOtherAI Authenticatoriga ja DeepTest peab olema seadistatud sinu Nessie serveris.",
       "Kuni sul on ligipääs, pakub leht <strong>Ava näidisaruanne</strong>: valmis ülevaade väljamõeldud makseteenusest seitsme leiuga, et näha, milline ülevaade välja näeb."
@@ -50,24 +71,25 @@
   "review": {
     "title": "Jälgi ülevaatust",
     "steps": [
-      "Ava projekt. Ülaosas olev olek näitab, kus ülevaatus on.",
+      "Ava projekt ja vali <strong>Arhitektuur</strong> või turvaprojektis <strong>Turvalisus</strong>. Ülaosas olev olek näitab, kus ülevaatus on.",
       "Kui ülevaatus käib, jälgi <strong>Tehtud kontrolle</strong>, et näha, kui kaugele see on jõudnud. Leiud ilmuvad allpool, kui DeepTest need kinnitab.",
       "Võid lehe sulgeda. Ülevaatus jätkub ja suure hoidla ülevaatus võib võtta tunde.",
-      "Kui ülevaatus on lõppenud, vali <strong>Vaata uuesti üle</strong>, et käivitada veel üks. Vali <strong>Arvustused</strong>, et näha iga hoidla ülevaatust, selle algusaega, tulemust ja leidude arvu."
+      "<strong>Peata</strong> hoiab ülevaatuse seisma, kuni keegi valib <strong>Jätka</strong>. <strong>Lõpeta</strong> lõpetab selle lõplikult: seni leitu jääb alles ning edasiminekuks tuleb alustada uut ülevaatust.",
+      "Kui ülevaatus on lõppenud, vali <strong>Vaata uuesti üle</strong>, et käivitada uus. Et kontrollida ainult muutunut, vali <strong>Osaline ülevaatus</strong> jaotises <strong>Ülevaatuse ulatus</strong> ja sisesta commit või haru, millega võrrelda.",
+      "Vali <strong>Arvustused</strong>, et näha kõiki ülevaatusi, millal need algasid, nende tulemust ja mitu leidu neil oli. Vali üks, et lugeda selle leide."
     ],
     "after": [
       "DeepTesti avalehel on vahekaart <strong>Projektid</strong>, mis loetleb iga turvaprojekti viimase ülevaatuse, kui suure osa hoidlast kontrolliti ja avatud leiud."
     ]
   },
   "tracks": {
-    "title": "Vali, mida üle vaadatakse",
+    "title": "Vali, mida turvaprojekti ülevaatus vaatab",
     "text": [
-      "Ülevaatus käitab kuni kolme suunda kõrvuti. Vali need projekti loomisel või ülevaatuse alustamisel."
+      "Turvaprojekti ülevaatus käib kuni kolmel rajal kõrvuti. Vali neist need, mida soovid, kui loot projekti või alustad ülevaatust."
     ],
     "steps": [
       "Vali <strong>Käivita ülevaatus</strong> või <strong>Vaata uuesti üle</strong>, märgi suunad jaotises <strong>Ülevaatuse suunad</strong> ja alusta ülevaatust.",
-      "Ainult muudatuste kontrollimiseks vali <strong>Osaline ülevaatus</strong> ja sisesta commit või haru, millega võrrelda.",
-      "Igal suunal on oma kaart edenemise ja leidudega. <strong>Peata</strong>, <strong>Jätka</strong>, <strong>Proovi uuesti</strong> ja <strong>Tühista</strong> mõjutavad ainult seda suunda."
+      "Igal rajal on oma kaart edenemise ja leidudega. <strong>Peata</strong>, <strong>Jätka</strong>, <strong>Proovi uuesti</strong> ja <strong>Lõpeta</strong> mõjutavad ainult seda rada."
     ],
     "terms": [
       {
@@ -76,24 +98,40 @@
       },
       {
         "term": "Arhitektuur",
-        "meaning": "Loeb, kuidas süsteemi osad kokku sobivad ja mis millest sõltub."
+        "meaning": "Loeb, kuidas süsteemi osad omavahel seotud on ja mis millest sõltub. See on sama ülevaatus, mis tavalisel projektil võib olla."
       },
       {
         "term": "Decepticon",
         "meaning": "Ründab töötavat süsteemi, et näha, mis järele annab. See töötab ainult seal, kus DeepTest on selleks seadistatud, ja ainult sihtmärkide vastu, mida kinnitatud reeglid katavad. Muidu suund ebaõnnestub ja ütleb, miks."
       }
+    ]
+  },
+  "inference": {
+    "title": "Kus tehisintellekt töötab",
+    "text": [
+      "Kui alustad ülevaatust, ütleb <strong>Kus tehisintellekt töötab</strong>, mis su koodiga juhtub."
     ],
-    "after": [
-      "Kui lehel on <strong>Otse</strong>, ilmuvad edenemine ja uued leiud kohe. Suunad, otse edenemine ja aruanded on esialgu ainult veebirakenduses."
+    "terms": [
+      {
+        "term": "Väline järeldamine",
+        "meaning": "Su kood saadetakse väljaspool Nessie'd asuvatele tehisintellekti pakkujatele."
+      },
+      {
+        "term": "Nessie järeldamine",
+        "meaning": "Su kood jääb Nessie enda masinatesse. See ei ole veel saadaval, seega seda ei saa valida."
+      }
     ]
   },
   "findings": {
     "title": "Loe leide",
+    "text": [
+      "Allpool olevad tähtsused on turvaülevaatuse omad. Arhitektuuri ülevaatuses näitavad need, kui laialt probleem mõjutab: kriitiline mõjutab kogu süsteemi, kõrge suurt osa sellest, keskmine seob mitu osa kokku ja madal muudab ühe osa raskemini muudetavaks."
+    ],
     "steps": [
-      "Ava projekt ja vali <strong>Leiud</strong>. Igal real on raskusaste, leid, kui kindel DeepTest on, ning selle pilet.",
-      "Vali leid. Lehel on kõigepealt, mis on valesti, seejärel <strong>Kus</strong>, <strong>Parandada hiljemalt</strong>, <strong>Leitud</strong> ja <strong>Rikutud reegel</strong>.",
+      "Ava ülevaatus ja vali <strong>Leiud</strong>. Igal real on tähtsus, leid, asukoht ja see, kui kindel DeepTest on.",
+      "Vali leid. Lehekülg algab sellest, mis on valesti, seejärel <strong>Kus</strong>, <strong>Leitud</strong> ja <strong>Rikutud reegel</strong>. Turvaleiul on lisaks kuupäev, mil see tuleb parandada.",
       "Loe <strong>Mida DeepTest leidis</strong> ja <strong>Tõendid</strong>, see on kood, millele leid põhineb. Seal on öeldud, kas kood vastab üle vaadatud commitile või seda ei saanud sellega võrrelda.",
-      "Loe <strong>Miks see oluline on</strong> ja <strong>Kuidas parandada</strong>.",
+      "Loe <strong>Miks see oluline on</strong> ja <strong>Kuidas parandada</strong>, kui DeepTest need on kirjutanud.",
       "Vaata <strong>Teine arvamus</strong>. Madalamaid kui Kõrge leide teisele kontrollijale ei saadeta."
     ],
     "terms": [
@@ -128,25 +166,35 @@
     ]
   },
   "tickets": {
-    "title": "Muuda leid piletiks",
+    "title": "Otsusta, millised leiud saavad piletiteks",
     "text": [
-      "Leid ei muutu piletiks enne, kui keegi seda palub."
+      "Miski ei jõua tahvlile enne, kui sina seda ütled. Iga leid algab jaotises <strong>Otsustada</strong>. Teised nimekirjad on <strong>Piletiga</strong>, <strong>Ignoreeritud</strong> ja <strong>Kõik</strong>. Saad otsustada ka siis, kui ülevaatus veel käib."
     ],
     "steps": [
-      "Ava leid.",
-      "Vali päises <strong>Pilet</strong>. Nessie loob turvaprojekti tahvlile pileti ja avab tahvli selle pileti juurde.",
-      "Hiljem vali sama leiu juures <strong>Ava pilet</strong>, et sinna tagasi minna."
+      "Pika nimekirja kitsendamiseks otsi selles või vali tähtsus. Et töötada rühmade kaupa, vali <strong>Grupeeri tähtsuse järgi</strong>, <strong>Grupeeri reegli järgi</strong> või <strong>Grupeeri kausta järgi</strong>.",
+      "Märgi leiud või terved rühmad, mis kuuluvad kokku. Telefonis vali kõigepealt <strong>Vali</strong>.",
+      "Vali <strong>Ignoreeri</strong>, et need kõrvale panna. Sama koodi hilisemad ülevaatused neid uuesti ei küsi.",
+      "Vali <strong>Loo piletid</strong>, et need tahvlile panna. Kui midagi pole märgitud, loob nupp nimekirja igale leiule ühe pileti.",
+      "Jaotises <strong>Epicud</strong> vali, kuidas pileteid sorteerida: iga tähtsuse, reegli või kausta jaoks üks epic, kogu ülevaatuse jaoks üks või mitte ühtegi.",
+      "Vali <strong>Tahvel</strong> ja loo piletid. Iga pilet ütleb, mis on valesti ja kus see koodis asub.",
+      "Vaatamiseks vali <strong>Ava tahvel</strong>."
     ],
     "after": [
-      "Pileti veerg näitab kuni selleni <strong>Pilet puudub</strong> ja pärast seda <strong>Teha</strong>, <strong>Töös</strong> või <strong>Parandatud, pole veel kontrollitud</strong>."
-    ]
+      "Ühe leiu üle otsustamiseks ava see ja vali <strong>Loo pilet</strong> või <strong>Ignoreeri</strong>. Kui sellel on pilet, avab nupp selle pileti.",
+      "Ignoreeritud leiu tagasitoomiseks märgi see jaotises <strong>Ignoreeritud</strong> ja vali <strong>Lõpeta ignoreerimine</strong>.",
+      "Leiul on üks pilet seni, kuni see on lahti: kui hilisem ülevaatus leiab sama asja uuesti, näitab see sama piletit ega loo uut. Kui pilet on lõpetatud ja ülevaatus leiab probleemi endiselt, paneb see leiu tagasi jaotisse <strong>Otsustada</strong>. Nimekiri näitab töö seisu: <strong>Teha</strong>, <strong>Töös</strong> või <strong>Parandatud, pole uuesti kontrollitud</strong>."
+    ],
+    "figure": {
+      "alt": "Aken Loo 35 piletit: seitse kõrget, 21 keskmist ja seitse madalat leidu, mis on tähtsuse järgi sorteeritud ühte epici kaupa, ning tahvel, kuhu need lähevad.",
+      "caption": "Enne kui miski tahvlile jõuab, näed, mitu piletit see loob ja millistesse epicutesse need lähevad."
+    }
   },
   "coverage": {
     "title": "Vaata, mida kontrolliti",
     "steps": [
-      "Ava projekt ja vali <strong>Mida kontrolliti</strong>.",
+      "Ava ülevaatus ja vali <strong>Mida kontrolliti</strong>.",
       "Loe <strong>Failid</strong>. <strong>Kontrollitud</strong> failid on lähtekoodi failid, millele rakendati iga reegel, <strong>Loetud kontekstiks</strong> hõlmab seadistusi, dokumentatsiooni ja teste ning <strong>Välja jäetud</strong> hõlmab sõltuvusi, genereeritud koodi, pilte ja muid faile, millel pole ülevaatamist.",
-      "Loe <strong>Reegleid</strong>. Iga reegli kohta näitab see kohad, mis olid kontrollitud, läbitud, ebaõnnestunud ja otsustamata.",
+      "Loe <strong>Reegleid</strong>. Iga reegli kohta näitab see kontrollitud kohti, läbitud, ebaõnnestunud ja selgusetuid.",
       "Loe <strong>Mida see ülevaatus ei saa öelda</strong> enne, kui käsitled puhast tulemust tõendina."
     ]
   },
@@ -154,15 +202,15 @@
     "title": "Hangi aruanne",
     "steps": [
       "Ava projekt ja vali <strong>Aruanded</strong>. DeepTest koostab HTML- ja JSON-aruande iga kord, kui suund lõpeb.",
-      "Uue tegemiseks vali suund ja vorming (HTML, JSON, Markdown või PDF) ning seejärel <strong>Koosta aruanne</strong>.",
-      "Kui seal on <strong>Valmis</strong>, vali <strong>Vaata</strong>, et seda lugeda, või <strong>Laadi alla</strong>, et see salvestada. PDF-i saab ainult alla laadida."
+      "Vali vorming (PDF, HTML, Markdown või JSON) ja seejärel <strong>Koosta aruanne</strong>. Mitme rajaga turvaprojektis vali ka rada.",
+      "Kui aruanne on valmis, salvestamiseks vali <strong>Allalaadimine</strong>. HTML-, Markdown- või JSON-aruannet saab Nessies lugeda ka nupuga <strong>Vaade</strong>."
     ],
     "after": [
       "Aruandes on samad nõrgad kohad mis leidudes, seega jaga seda sama ettevaatlikult."
     ]
   },
   "people": {
-    "title": "Vali, kes saab projekti avada",
+    "title": "Vali, kes saavad turvaprojekti avada",
     "steps": [
       "Ava projekt ja vajuta nuppu <strong>Liikmed</strong>, mis näitab nende arvu.",
       "Kellegi lisamiseks leia ta jaotisest <strong>Kellel on juurdepääs</strong> ja vali <strong>Lisa projekti</strong>.",
@@ -202,7 +250,7 @@
       },
       {
         "term": "Peatatud",
-        "meaning": "Ülevaatus peatati."
+        "meaning": "Keegi peatas ülevaatuse. Selle leiud jäävad alles."
       },
       {
         "term": "Ebaõnnestus",
@@ -213,11 +261,13 @@
   "good": {
     "title": "Hea teada",
     "items": [
-      "DeepTest ainult loeb hoidlat. See ei lükka kunagi koodi hoidlasse, ei ava pull requesti ega muuda seadeid. Loetud kood saadetakse lepingus nimetatud AI-teenusepakkujatele ja see ei saada midagi sinu serveritesse, kui sinu organisatsioon ei allkirjasta eraldi testimisluba.",
+      "DeepTest ainult loeb repositooriumi. See ei tee kunagi push'i, ei ava pull requeste ega muuda seadeid. See ei saada su serveritesse midagi, kui su organisatsioon ei allkirjasta eraldi testimisluba.",
       "Nessie hoiab juurdepääsutokenit krüpteeritult ja kasutab seda ainult koodi toomiseks ülevaatusteks.",
       "Turvaprojekti leide näevad ainult selle projekti liikmed ja igaüks neist peab olema kinnitatud. Meeskonna ja organisatsiooni administraatorid väljaspool projekti ei näe. Leiud ei ilmu kunagi otsingus, jaotises <strong>Kanalid</strong> ega teistes projektides.",
+      "Igaüks, kes saab tavalise projekti avada, näeb selle arhitektuuri ülevaatust. Selle alustamine, leidude üle otsustamine ja repositooriumi muutmine nõuavad luba projekti muuta.",
       "Stripe hoiab isikukontrolli fotosid. Nessie saab teada ainult tulemuse: sinu kinnitatud nime ja kuupäeva.",
-      "Turvaprojektid kuuluvad valitud meeskonnale. Sinu kinnitatud isik ja allkirjastatud leping kehtivad kogu organisatsioonile."
+      "Turvaprojektid kuuluvad valitud meeskonnale. Sinu kinnitatud isik ja allkirjastatud leping kehtivad kogu organisatsioonile.",
+      "Võid ka vestluses paluda oma assistendilt alustada ülevaatust, öelda, mida ta leidis, või luua piletid. Nessiega ühendatud programm saab sama teha MCP jaotise <strong>code-reviews</strong> kaudu."
     ]
   }
 }

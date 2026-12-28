@@ -39,7 +39,7 @@
   "talk": {
     "title": "4. Vorbiți cu agentul",
     "steps": [
-      "Apăsați <strong>Deschide conversația</strong> pe pagina agentului. Un punct verde lângă numele agentului din sus spune <strong>Model local online</strong> când treceți cursorul peste el.",
+      "Apăsați <strong>Deschide conversația</strong> pe pagina agentului. Un punct verde lângă numele agentului din sus spune <strong>Model local online</strong> când treceți cursorul peste el. În aplicația mobilă, punctul de pe imaginea agentului arată starea modelului local. Verde înseamnă că este online, roșu că este offline, iar gri că starea este necunoscută.",
       "Scrieți „Scrie o linie scurtă pentru tabla de azi, prăjitura cu morcovi, 3 £ felia.” și trimiteți-o. Agentul răspunde. Primul răspuns poate dura mai mult, cât se încarcă modelul."
     ]
   },

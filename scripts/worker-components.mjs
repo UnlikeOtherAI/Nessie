@@ -500,6 +500,7 @@ export const WORKER_COMPONENTS = [
       'worker/src/run/web-*.ts',
       'worker/src/run/workflow-builtin-tools.ts',
       'worker/test/email-send-gate-fixture.ts',
+      'worker/test/fixtures/code-reviews-discovery.ts',
       'worker/test/fixtures/dev-thread-discovery.ts',
       'worker/test/fixtures/documents/',
       'worker/test/fixtures/google-drive-discovery.ts',

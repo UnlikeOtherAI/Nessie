@@ -424,9 +424,9 @@
       "summary": "Beheer sessies, toegangssleutels en gekoppelde programma's, bekijk het auditlogboek en beheer het delen van documenten via een link."
     },
     "deepTestGuide": {
-      "navLabel": "DeepTest-beveiligingscontroles",
-      "title": "Laat een beveiligingscontrole van een repository uitvoeren",
-      "summary": "Bevestig je identiteit, teken de overeenkomst, laat DeepTest een repository controleren en lees wat het vindt."
+      "navLabel": "DeepTest-codebeoordelingen",
+      "title": "Een repository beoordelen met DeepTest",
+      "summary": "Laat DeepTest de architectuur of beveiliging van een repository beoordelen, beslis wat je oplost en zet de bevindingen om in tickets."
     },
     "desktopAppGuide": {
       "navLabel": "Desktop-app",

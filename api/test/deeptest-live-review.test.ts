@@ -11,7 +11,8 @@ import { registerDeepTestWsRoute } from '../src/routes/integrations/deeptest-ws.
 import type { RouteDeps } from '../src/routes/types.js'
 import type { DeepTestServiceDeps, ResolvedDeepTestContext } from '../src/services/deeptest-access.js'
 import {
-  isStandingFinding, mapFindingDetail, mapJobToReview, mapJobTrackToPart, mapReviewState,
+  isStandingFinding, mapCoverage, mapFindingDetail, mapFindingSummary, mapJobToReview, mapJobTrackToPart,
+  mapReviewState, reviewedBranch, shortCommit,
 } from '../src/services/deeptest-mapper.js'
 import { WEBSOCKET_QUERY_TOKEN_ROUTES } from '../src/services/request-admission.js'
 import { adoptMatchingInvestigations } from '../src/services/deeptest-review-sync.js'
@@ -52,24 +53,64 @@ const findingRow = (over: Partial<DeepTestFindingRow> = {}): DeepTestFindingRow 
   severity: 'high', classification: 'supported', status: 'validated', created_at: '2026-12-26T10:00:00.000+00:00', ...over,
 })
 
+const UNDECIDED = { standing: { decision: 'new', ignored: null, ticket: null } } as const
+
 test('a finding says when to fix it, how sure DeepTest is and what the second reviewer said', () => {
-  const plain = mapFindingDetail(findingRow(), null)
+  const plain = mapFindingDetail(findingRow(), UNDECIDED)
   assert.equal(plain.fixBy, '2027-01-02T10:00:00.000Z', 'a High finding is due in 7 days')
-  assert.equal(mapFindingDetail(findingRow({ severity: 'critical' }), null).fixBy, '2026-12-28T10:00:00.000Z')
+  assert.equal(mapFindingDetail(findingRow({ severity: 'critical' }), UNDECIDED).fixBy, '2026-12-28T10:00:00.000Z')
   assert.deepEqual([plain.confidence, plain.impact, plain.fix, plain.secondOpinion], ['confirmed', [], [], { state: 'none' }])
 
-  assert.equal(mapFindingDetail(findingRow({ status: 'proposed' }), null).confidence, 'likely', 'a second reviewer has yet to rule')
-  assert.equal(mapFindingDetail(findingRow({ classification: 'potential' }), null).confidence, 'likely')
-  assert.equal(mapFindingDetail(findingRow({ classification: 'insufficient_evidence' }), null).confidence, 'unchecked')
+  assert.equal(mapFindingDetail(findingRow({ status: 'proposed' }), UNDECIDED).confidence, 'likely', 'a second reviewer has yet to rule')
+  assert.equal(mapFindingDetail(findingRow({ classification: 'potential' }), UNDECIDED).confidence, 'likely')
+  assert.equal(mapFindingDetail(findingRow({ classification: 'insufficient_evidence' }), UNDECIDED).confidence, 'unchecked')
 
-  const upheld = mapFindingDetail(findingRow({ review: { verdict: 'uphold', rationale: 'No check on the route.' } }), null)
+  const upheld = mapFindingDetail(findingRow({ review: { verdict: 'uphold', rationale: 'No check on the route.' } }), UNDECIDED)
   assert.deepEqual(upheld.secondOpinion, { state: 'agreed', text: 'No check on the route.' })
   const review = { verdict: 'downgrade', rationale: 'Only staff reach it.' } as const
   const lowered = mapFindingDetail(findingRow({ review, severity: 'medium', revisions: [
     { version: 1, reason: 'proposed', snapshot: { severity: 'high' } },
     { version: 2, reason: 'review:downgrade', snapshot: { severity: 'medium' } },
-  ] }), null)
+  ] }), UNDECIDED)
   assert.deepEqual(lowered.secondOpinion, { state: 'lowered', from: 'high', text: 'Only staff reach it.' })
+})
+
+test('a finding is in the same folder in the list, which has no evidence, and on its own page', () => {
+  const area = (over: Partial<DeepTestFindingRow>) => mapFindingSummary(findingRow(over), UNDECIDED).area
+  const evidence = [{ locator: { path: 'worker/src/jobs/send.ts', start_line: 3 } }]
+  const workflow = [{ kind: 'architecture-workflow', key: 'api/src/routes/orders/create.ts:169' }]
+  assert.deepEqual([area({ subjects: workflow }), area({ evidence, subjects: workflow })], ['api/src/routes', 'api/src/routes'])
+  assert.equal(area({ subjects: [{ kind: 'file', key: 'src/admin.ts' }] }), 'src')
+  const nowhere = [{ kind: 'architecture-workflow', key: 'startup' }]
+  assert.deepEqual([area({ subjects: nowhere }), area({ evidence, subjects: nowhere })], [null, null])
+})
+
+test('a finding is named by one place, and its text is said once', () => {
+  const about = [{ kind: 'file', key: 'src/admin.ts' }]
+  const evidence = [{ locator: { path: 'src/db.ts', start_line: 3 } }, { locator: { path: 'src/admin.ts', start_line: 40 } }]
+  assert.equal(mapFindingSummary(findingRow({ subjects: about }), UNDECIDED).where, 'src/admin.ts')
+  assert.equal(mapFindingSummary(findingRow({ evidence, subjects: about }), UNDECIDED).where, 'src/admin.ts:40')
+  const nowhere = findingRow({ subjects: [{ kind: 'architecture-workflow', key: 'startup' }] })
+  assert.equal(mapFindingSummary(nowhere, UNDECIDED).where, '')
+  const statement = 'A job drops `lateReply`.\n\nIt never retries.'
+  const read = mapFindingDetail(findingRow({ title: 'A job drops `lateReply`', statement }), UNDECIDED)
+  assert.deepEqual([read.title, read.statement], ['A job drops lateReply', 'A job drops lateReply'])
+  assert.deepEqual(read.found, ['A job drops `lateReply`.', 'It never retries.'])
+  assert.deepEqual(mapFindingDetail(findingRow({ title: 'Same.', statement: 'Same.' }), UNDECIDED).found, [])
+})
+
+test('a review started at a commit names the project’s branch, and its commit once', () => {
+  const revision = 'deadbeef12345678deadbeef12345678deadbeef'
+  assert.equal(reviewedBranch({ ref: revision, revision }, 'main'), 'main')
+  assert.equal(reviewedBranch({ ref: 'release/2', revision }, 'main'), 'release/2')
+  assert.deepEqual([shortCommit(revision), shortCommit(null)], ['deadbeef1234', 'HEAD'])
+})
+
+test('only a review that reads file by file counts files', () => {
+  const artifacts = { accounted: 1, context: 2, discovered: 9, excluded: 6 }
+  const read = { artifacts } as Parameters<typeof mapCoverage>[0]
+  assert.deepEqual(mapCoverage(read, [])?.files, { checked: 1, context: 2, leftOut: 6, total: 9 })
+  assert.equal(mapCoverage(read, [], false)?.files, null)
 })
 
 test('a finding the second reviewer turned down is no longer one', () => {
@@ -77,7 +118,9 @@ test('a finding the second reviewer turned down is no longer one', () => {
     ['proposed', 'validated'])
 })
 
-const investigation = (id: string, minutesOld: number, over: Partial<DeepTestInvestigation> = {}): DeepTestInvestigation => ({
+const investigation = (
+  id: string, minutesOld: number, over: Partial<DeepTestInvestigation> = {},
+): DeepTestInvestigation => ({
   id, status: 'running', created_at: new Date(Date.now() - minutesOld * 60_000).toISOString(),
   source: { kind: 'git', display_name: 'platform/payments', ref: 'main', revision: null }, ...over,
 }) as unknown as DeepTestInvestigation
@@ -92,17 +135,18 @@ test('only a settled review nobody owns is taken into a project', async () => {
         investigation('other-project', 60),
         investigation('other-project-track', 60),
         investigation('own-track', 60),
-        investigation('from-elsewhere', 60),
+        investigation('from-elsewhere', 60, { pack: { name: 'system-architecture' } }),
+        investigation('its-security', 60, { pack: { name: 'software-security-fast' } }),
       ],
     },
     prisma: {
-      securityProjectReview: {
+      deepTestReview: {
         findMany: async ({ where }: { where: { organizationId?: string } }) => {
           assert.equal(where.organizationId, ORG_ID)
           return [{ investigationId: 'other-project', trackInvestigations: { architecture: 'other-project-track' } }]
         },
-        create: async ({ data }: { data: { investigationId: string; startedAt: Date } }) => {
-          taken.push(data.investigationId)
+        create: async ({ data }: { data: { investigationId: string; startedAt: Date; tracks: string[] } }) => {
+          taken.push(`${data.investigationId}: ${data.tracks.join()}`)
           return { id: data.investigationId, ...data }
         },
       },
@@ -110,14 +154,15 @@ test('only a settled review nobody owns is taken into a project', async () => {
   } as unknown as DeepTestServiceDeps
   const project = {
     id: PROJECT_ID,
-    securityProject: { repositoryUrl: REPOSITORY, repositoryLabel: REPOSITORY, branch: 'main' },
-    securityProjectReviews: [{
+    deepTestRepository: { repositoryUrl: REPOSITORY, repositoryLabel: REPOSITORY, branch: 'main' },
+    deepTestReviews: [{
       id: 'review-1', investigationId: 'own', trackInvestigations: { security: 'own', architecture: 'own-track' },
       branch: 'main', commit: null, startedAt: new Date(), finishedAt: null, state: 'running',
     }],
   }
-  await adoptMatchingInvestigations(deps, { organizationId: ORG_ID, userId: ALICE_ID } as ResolvedDeepTestContext, [project])
-  assert.deepEqual(taken, ['from-elsewhere'])
+  const context = { organizationId: ORG_ID, userId: ALICE_ID } as ResolvedDeepTestContext
+  await adoptMatchingInvestigations(deps, context, [project])
+  assert.deepEqual(taken, ['from-elsewhere: architecture', 'its-security: security'])
 })
 
 const actorContext = {
@@ -134,8 +179,9 @@ const relay = async (t: { after: (done: () => unknown) => void }) => {
   upstream.on('connection', (socket, request) => connections.push({ socket, url: String(request.url) }))
 
   const project = {
-    id: PROJECT_ID, name: 'Payments API', securityFindingTickets: [], members: [], securityProject: { projectId: PROJECT_ID },
-    securityProjectReviews: [{
+    id: PROJECT_ID, name: 'Payments API', isSecurityProject: true, deepTestFindingTickets: [],
+    members: [{ userId: ALICE_ID }], deepTestRepository: { projectId: PROJECT_ID },
+    deepTestReviews: [{
       id: 'review-1', investigationId: 'inv-sec', jobId: 'job-1', tracks: ['security'], branch: 'main', commit: null,
       startedAt: new Date(), finishedAt: null, state: 'running',
     }],

@@ -177,7 +177,12 @@ export type DeepTestFindingRow = {
   impact?: string | null
   recommendation?: string | null
   requirement_key?: string | null
+  /** Only on a finding read by itself. */
+  requirement?: { key?: string; title?: string | null } | null
   created_at?: string
+  /** The same problem keeps its fingerprint within a review, and its lineage from one review to the next. */
+  fingerprint?: string | null
+  provenance?: { lineage?: string | null } | null
   subjects?: Array<{ id?: string; kind?: string; key?: string }>
   evidence?: Array<{
     id?: string
@@ -210,6 +215,9 @@ export type DeepTestRequirementRow = {
   obligations?: { total: number; by_status: Record<string, number> }
 }
 
+/** A place this DeepTest deployment runs reviews, under its own name for it. */
+export type DeepTestInferenceOption = { id: string; available: boolean; external: boolean; default: boolean }
+
 export type DeepTestReportContentResult = {
   contentType: string
   contentDisposition: string | null
@@ -238,6 +246,7 @@ export type DeepTestClient = {
   getCoverage: (ctx: DeepTestClientCallContext, investigationId: string) => Promise<DeepTestCoverageSummary>
   listRequirements: (ctx: DeepTestClientCallContext, investigationId: string) => Promise<DeepTestRequirementRow[]>
   listPacks: (ctx: DeepTestClientCallContext) => Promise<Array<{ name: string; version: string; digest: string }>>
+  listInferenceOptions?: (ctx: DeepTestClientCallContext) => Promise<DeepTestInferenceOption[]>
   // Multi-track review jobs, DB reports, and WebSocket upgrade helpers
   createJob?: (
     ctx: DeepTestClientCallContext,
@@ -245,6 +254,8 @@ export type DeepTestClient = {
       name: string
       source: { kind: 'git'; url: string; ref?: string; credential_ref?: string }
       tracks: DeepTestReviewTrack[]
+      /** The deployment's name for where the review runs, from `listInferenceOptions`. */
+      inference_option?: string
       scope?: { changed_since?: string }
       decepticon?: {
         target?: string
@@ -359,6 +370,30 @@ export const createDeepTestClient = (
     return JSON.parse(text) as T
   }
 
+  /**
+   * Every row of a paged list. A review of a large repository holds more findings than one page,
+   * and a reader that stopped there would show and import only the worst of them.
+   */
+  const everyPage = async <T>(
+    ctx: DeepTestClientCallContext,
+    path: string,
+    query: Record<string, string>,
+  ): Promise<T[]> => {
+    const items: T[] = []
+    const seen = new Set<string>()
+    let cursor: string | null = null
+    do {
+      const qs: URLSearchParams = new URLSearchParams({ ...query, ...(cursor ? { cursor } : {}) })
+      const page: { items?: T[]; next_cursor?: string | null } | undefined =
+        await request(ctx, 'GET', `${path}?${qs.toString()}`)
+      if (Array.isArray(page?.items)) items.push(...page.items)
+      cursor = page?.next_cursor ?? null
+      if (cursor && seen.has(cursor)) throw new DeepTestApiError(502, 'invalid_cursor', 'DeepTest repeated a page.')
+      if (cursor) seen.add(cursor)
+    } while (cursor)
+    return items
+  }
+
   return {
     storeSourceCredential: (ctx, token) =>
       request(ctx, 'POST', '/v1/source-credentials', { token }),
@@ -366,24 +401,11 @@ export const createDeepTestClient = (
       request(ctx, 'POST', '/v1/investigations', body),
     startInvestigation: (ctx, investigationId) =>
       request(ctx, 'POST', `/v1/investigations/${encodeURIComponent(investigationId)}/start`, {}),
-    listInvestigations: async (ctx) => {
-      const page = await request<{ items?: DeepTestInvestigation[] }>(
-        ctx,
-        'GET',
-        '/v1/investigations?limit=100',
-      )
-      return Array.isArray(page?.items) ? page.items : []
-    },
+    listInvestigations: (ctx) => everyPage(ctx, '/v1/investigations', { limit: '500' }),
     getInvestigation: (ctx, investigationId) =>
       request(ctx, 'GET', `/v1/investigations/${encodeURIComponent(investigationId)}`),
-    listFindings: async (ctx, investigationId) => {
-      const page = await request<{ items: DeepTestFindingRow[] }>(
-        ctx,
-        'GET',
-        `/v1/investigations/${encodeURIComponent(investigationId)}/findings?limit=200`,
-      )
-      return Array.isArray(page?.items) ? page.items : []
-    },
+    listFindings: (ctx, investigationId) =>
+      everyPage(ctx, `/v1/investigations/${encodeURIComponent(investigationId)}/findings`, { limit: '500' }),
     getFinding: (ctx, findingId) =>
       request(ctx, 'GET', `/v1/findings/${encodeURIComponent(findingId)}`),
     getCoverage: (ctx, investigationId) =>
@@ -398,18 +420,15 @@ export const createDeepTestClient = (
       return Array.isArray(raw) ? raw : Array.isArray(raw?.items) ? raw.items : []
     },
     listPacks: (ctx) => request(ctx, 'GET', '/v1/packs'),
+    listInferenceOptions: async (ctx) =>
+      (await request<{ items: DeepTestInferenceOption[] }>(ctx, 'GET', '/v1/inference-options')).items,
 
     createJob: (ctx, body) => request(ctx, 'POST', '/v1/jobs', body),
     getJob: (ctx, jobId) => request(ctx, 'GET', `/v1/jobs/${encodeURIComponent(jobId)}`),
-    listJobFindings: async (ctx, jobId, opts) => {
-      const qs = new URLSearchParams({ limit: '500', ...(opts?.track ? { track: opts.track } : {}) })
-      const page = await request<{ items: DeepTestFindingRow[] }>(
-        ctx,
-        'GET',
-        `/v1/jobs/${encodeURIComponent(jobId)}/findings?${qs.toString()}`,
-      )
-      return Array.isArray(page?.items) ? page.items : []
-    },
+    listJobFindings: (ctx, jobId, opts) =>
+      everyPage(ctx, `/v1/jobs/${encodeURIComponent(jobId)}/findings`, {
+        limit: '500', ...(opts?.track ? { track: opts.track } : {}),
+      }),
     listJobReports: async (ctx, jobId, opts) => {
       const qs = new URLSearchParams({ limit: '200', ...(opts?.track ? { track: opts.track } : {}) })
       const page = await request<{ items: DeepTestReportRow[] }>(

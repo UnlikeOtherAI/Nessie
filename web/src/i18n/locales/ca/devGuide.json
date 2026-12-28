@@ -9,7 +9,7 @@
       "A Dev, obriu Treball i trieu Fluxos de treball. Comenceu amb una plantilla o un llenç buit. Toqueu un pas per editar-lo. Deseu l’esborrany i publiqueu una versió. Editeu el pla del tiquet a les dependències.",
       "Obre <strong>Dev</strong> a la barra lateral principal, sota <strong>Projects</strong> (Projectes). S’obre a <strong>Work</strong> (Feina).",
       "El menú de Dev té sis pàgines, <strong>Work</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> i <strong>Preferències de models</strong>, i després <strong>Et necessita</strong> i <strong>Tickets en curs</strong>, amb una fila per ticket. Les teves sessions de T3 Code són sota <strong>T3 Sessions</strong>; prem-la per obrir o tancar la llista.",
-      "Al telèfon, Dev s’obre al seu menú. Tria-hi <strong>Work</strong> o un tiquet.",
+      "A iOS i Android, obre Dev. Les sessions de T3 apareixen a la part superior del menú. Quan hi ha sessions de T3, trobaràs Work a <strong>Work and tools</strong>. Cerca sessions o filtra-les per ordinador o projecte. Dins d’una sessió, toca la fletxa avall per tornar a l’últim missatge. Toca la icona al costat del missatge per triar un model. Mentre l’agent treballa, escriu un missatge i toca el rellotge per enviar-lo al torn següent.",
       "La pàgina d’una màquina s’obre des de la seva fila a <strong>Machines</strong>. Té les pestanyes <strong>Monitor</strong> (Monitoratge), <strong>Computer sessions</strong> (Sessions d’ordinadors) i <strong>Availability</strong> (Disponibilitat), i <strong>Pause all work</strong> (Posa en pausa tota la feina) a dalt. <strong>Monitor</strong> mostra en un gràfic l’ús del processador i de la gràfica durant els últims 60 segons; a les aplicacions per a telèfon i tauleta, toca el gràfic per llegir un moment concret."
     ]
   },
@@ -280,8 +280,8 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Obre <strong>Dev → DeepTest</strong> per fer revisar el codi d’un repositori per detectar punts febles de seguretat. Abans de la primera revisió verifiques la teva identitat i la teva organització signa l’acord de DeepTest.",
-    "access": "<deepTest>Fes una revisió de seguretat d’un repositori</deepTest> explica cada pas, com llegir els resultats i qui els pot veure."
+    "preview": "Obriu <strong>Dev → DeepTest</strong> per fer que es revisi el codi d’un repositori en cerca de debilitats de seguretat. Abans de la primera revisió de seguretat verifiqueu la vostra identitat i la vostra organització signa l’acord de DeepTest. Una revisió d’arquitectura no necessita cap de les dues coses i s’executa en qualsevol projecte, sota <strong>Arquitectura</strong>.",
+    "access": "<deepTest>Revisa un repositori amb DeepTest</deepTest> explica cada pas, com llegir les troballes i qui les pot veure."
   },
   "dashboard": {
     "title": "Mira la càrrega d’un ordinador i les quotes dels comptes",

@@ -424,9 +424,9 @@
       "summary": "Gestisci le sessioni, le chiavi di accesso e i programmi abbinati, controlla il registro delle attività e regola la condivisione dei documenti tramite link."
     },
     "deepTestGuide": {
-      "navLabel": "Revisioni di sicurezza DeepTest",
-      "title": "Esegui una revisione di sicurezza di un repository",
-      "summary": "Verifica la tua identità, firma l’accordo, fai rivedere un repository a DeepTest e leggi ciò che trova."
+      "navLabel": "Revisioni del codice DeepTest",
+      "title": "Revisiona un repository con DeepTest",
+      "summary": "Fai esaminare a DeepTest l’architettura o la sicurezza di un repository, decidi che cosa sistemare e trasforma i rilievi in ticket."
     },
     "desktopAppGuide": {
       "navLabel": "App desktop",

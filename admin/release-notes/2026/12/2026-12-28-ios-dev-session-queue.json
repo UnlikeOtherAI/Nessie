@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "ios",
+  "title": "Queue a message beside your draft",
+  "changes": [
+    "While a T3 session is running, tap the clock beside your message to queue it for the next turn. The conversation stays in place as you start typing.",
+    "Check the session status beside the project and computer at the top of the conversation."
+  ]
+}

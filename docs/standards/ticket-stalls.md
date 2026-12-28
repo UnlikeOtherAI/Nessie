@@ -65,7 +65,7 @@ the lead agent never counts it.
 
 ## What the ticket's agent is told
 
-Live ticket work is checked at least once an hour: a `ticket.work` run that ends
+Active assignments get an hourly check. Parked work waits for a person and cancels its reminders. A `ticket.work` run that ends
 without a check-back gets one 60 minutes out (`ensureTicketWorkCheckBack`). When
 that check, or one the agent set itself, wakes the agent on a ticket that is not
 moving, the kickoff says so with the reason and since when, and asks it to
@@ -94,13 +94,26 @@ There is no separate quiet wake. The one removed on 2 October 2026 stays removed
 
 ## Ticket and T3 reconciliation
 
-On an existing ticket reminder, including the hourly check, compare the latest
-writer of the current assignment with the board and merge receipts. This also
-covers Review. A waiting session, active work in Review, or a missing settlement
+On an existing ticket reminder, including the hourly check, check every T3 writer
+of the current assignment against its own merge and settlement receipts. Flag
+unconfirmed sends, unresolved moves, protected requests, stopped reservations,
+and an hour without status or progress. Check explicit shared references for
+blockers and leave decisions to the owning ticket. This also
+covers active work in Review. Parked assignments receive no reminder. A waiting session, active work in Review, or a missing settlement
 receipt is a prompt to verify, never permission to move or settle. The import
 sweep records only an observation time for an unsettled verified copy that it
 cannot close. That hint expires after an hour. A branch match alone is silent.
 
 This check runs inside the worker and adds no timer or model call. The CTO
 follows the [hourly procedure](../platform-skills/t3-mcp/SKILL.md#hourly-ticket-and-t3-check-for-the-cto)
-for judgment and follow-up. The existing reminder is the only delivery surface.
+for judgment and follow-up. The reminder carries a fixed status hint. A signed Computer signal can also
+advance a request check independently of the hourly reminder.
+
+For a platform-created hourly check, the worker can record the check and schedule
+the next one without inference. This requires a single writer with a fresh status,
+a recent completed action or response on the current visible turn and no PR,
+unresolved request, thread wait, move, send or shared blocker. A timestamp change
+alone cannot defer the agent. A queued turn or an unlinked PR observed in T3
+invalidates the previous activity evidence. A released writer remains readable under the
+current ticket grant for checking missing settlement receipts.
+A reminder explicitly requested by the agent always fires, even with identical text.

@@ -8,7 +8,7 @@
   "where": {
     "title": "Hvar þau eru",
     "items": [
-      "<strong>Verkefni</strong> í aðalleiðsögninni listar verkefnin í teyminu þínu. Opnaðu eitt til að komast í <strong>Yfirlit</strong>, <strong>Borð</strong>, <strong>Skjöl</strong>, <strong>Mælaborð</strong> og <strong>Stillingar</strong>.",
+      "<strong>Verkefni</strong> í aðalvalmyndinni sýnir verkefnin í teyminu þínu. Opnaðu eitt til að komast í <strong>Yfirlit</strong>, <strong>Borð</strong>, <strong>Skjöl</strong>, <strong>Mælaborð</strong>, <strong>Arkitektúr</strong> og <strong>Stillingar</strong>.",
       "<strong>Browse all projects</strong>, undir listanum, opnar síðuna <strong>Öll verkefni</strong>. Hún sýnir opin verkefni núverandi teymis þíns, líka þau sem þú hefur ekki gengið í, og verkefnin sem þú ert í. Lokuð verkefni sem þú ert ekki í birtast ekki, nema þú sért eigandi eða stjórnandi stofnunar.",
       "<strong>Nýtt verkefni</strong>, undir listanum, og <strong>Búa til nýtt</strong> → <strong>Verkefni</strong> byrja bæði nýtt.",
       "Í síma notarðu stækkaða verkefnið undir <strong>Verkefni</strong> til að velja hluta þess; sjá <phone>Spjöld og verkefni í síma</phone>."
@@ -53,7 +53,7 @@
   "overview": {
     "title": "Yfirlitið",
     "text": [
-      "<strong>Overview</strong> er forsíða verkefnisins. Flísar hennar opna <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> og <strong>Settings</strong>."
+      "<strong>Yfirlit</strong> er forsíða verkefnisins. Reitirnir opna <strong>Borð</strong>, <strong>Skjöl</strong>, <strong>Mælaborð</strong>, <strong>Arkitektúr</strong>, <strong>Rásir</strong>, <strong>Fólk</strong> og <strong>Stillingar</strong>."
     ]
   },
   "stalled": {
@@ -116,11 +116,12 @@
     ]
   },
   "docs": {
-    "title": "Skjöl, samtöl og mælaborð",
+    "title": "Skjöl, samtöl, mælaborð og arkitektúr",
     "items": [
       "Veldu <strong>Docs</strong> undir verkefninu í hliðarstikunni eða úr <strong>Overview</strong>-flís þess til að skoða glósur, töflureikna, skrár og möppur. Sjá <documents>Skjöl</documents> fyrir vinnu með þau.",
       "<strong>Rásir</strong> á yfirlitinu opna annasamasta samtal verkefnisins. Til að bæta við einni ferðu í <strong>Rásir</strong> í aðalleiðsögninni, opnar valmyndina á línu verkefnisins og velur <strong>Bæta rás við verkefni</strong>.",
-      "<strong>Mælaborð</strong> sýnir lifandi tölur úr þjónustunum sem verkefnið tengir. Byrjaðu á <strong>Autt mælaborð</strong>, eða lýstu því sem þú vilt með <strong>Spyrja Mælaborðshönnuðinn</strong>; sjá <dashboards>Mælaborð</dashboards>."
+      "<strong>Mælaborð</strong> sýnir lifandi tölur úr þjónustunum sem verkefnið tengir. Byrjaðu á <strong>Autt mælaborð</strong>, eða lýstu því sem þú vilt með <strong>Spyrja Mælaborðshönnuðinn</strong>; sjá <dashboards>Mælaborð</dashboards>.",
+      "<strong>Arkitektúr</strong> lætur DeepTest yfirfara kóða verkefnisins og breytir því sem þú velur að laga í miða; sjá <deepTest>Yfirfara geymslu með DeepTest</deepTest>."
     ]
   },
   "general": {

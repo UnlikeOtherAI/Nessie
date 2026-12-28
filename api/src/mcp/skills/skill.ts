@@ -22,7 +22,7 @@ export const DOMAIN_IDS = [
 export type DomainId = typeof DOMAIN_IDS[number]
 
 export const SECTION_IDS = [
-  'projects',
+  'projects', 'code-reviews',
   'documents', 'spreadsheets',
   'tables',
   'mail',

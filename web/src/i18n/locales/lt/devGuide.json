@@ -9,7 +9,7 @@
       "Skiltyje „Dev“ atverkite darbą ir pasirinkite darbo eigas. Pradėkite nuo šablono arba tuščios drobės. Palieskite žingsnį, kad jį pakeistumėte. Išsaugokite juodraštį ir paskelbkite versiją. Bilieto planą keiskite jo priklausomybių skiltyje.",
       "Atidarykite <strong>Dev</strong> pagrindinėje šoninėje juostoje, po <strong>Projektai</strong>. Atsiveria puslapis <strong>Darbas</strong>.",
       "Dev meniu yra šeši puslapiai: <strong>Darbas</strong>, <strong>Mašinos</strong>, <strong>Builderella</strong>, <strong>Nesėkmingas CI</strong>, <strong>DeepTest</strong> ir <strong>Modelių nuostatos</strong>, tada <strong>Reikia jūsų</strong> ir <strong>Užduotys vykdomos</strong>, kiekviena užduotis – atskiroje eilutėje. Jūsų T3 Code seansai yra po jų, skiltyje <strong>T3 Sessions</strong>; paspauskite ją, kad atidarytumėte ar uždarytumėte sąrašą.",
-      "Telefone Dev atsiveria su meniu. Jame pasirinkite <strong>Darbas</strong> arba užduotį.",
+      "„iOS“ ir „Android“ atverkite „Dev“. T3 seansai rodomi meniu viršuje. Jei turite T3 seansų, skiltį „Darbas“ rasite meniu <strong>Darbas ir įrankiai</strong>. Ieškokite seanso arba filtruokite pagal kompiuterį ar projektą. Seanse palieskite rodyklę žemyn, kad grįžtumėte prie naujausios žinutės. Norėdami pasirinkti modelį, palieskite šalia žinutės esančią piktogramą. Kol agentas dirba, parašykite žinutę ir palieskite laikrodį, kad ji būtų išsiųsta per kitą ėjimą.",
       "Mašinos puslapis atveriamas iš jos eilutės puslapyje <strong>Mašinos</strong>. Jame yra skirtukai <strong>Stebėjimas</strong>, <strong>Kompiuterių seansai</strong> ir <strong>Prieinamumas</strong>, o viršuje – <strong>Pristabdyti visą darbą</strong>. <strong>Stebėjimas</strong> grafike rodo procesoriaus ir vaizdo plokštės apkrovą per pastarąsias 60 sekundžių; telefono ir planšetės programėlėse palieskite grafiką, kad pamatytumėte konkretaus momento reikšmę."
     ]
   },
@@ -280,8 +280,8 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Atidarykite <strong>Dev → DeepTest</strong>, kad saugumo spragoms būtų patikrintas saugykloje esantis kodas. Prieš pirmąją peržiūrą patvirtinate savo tapatybę, o jūsų organizacija pasirašo DeepTest sutartį.",
-    "access": "<deepTest>Saugumo peržiūros atlikimas saugykloje</deepTest> paaiškina kiekvieną žingsnį, kaip skaityti rezultatus ir kas juos gali matyti."
+    "preview": "Atverkite <strong>Dev → DeepTest</strong>, kad saugyklos kodą peržiūrėtų dėl saugumo silpnybių. Prieš pirmąją saugumo peržiūrą patvirtinate savo tapatybę, o jūsų organizacija pasirašo DeepTest sutartį. Architektūros peržiūrai nei vieno, nei kito nereikia, ji veikia bet kuriame projekte skiltyje <strong>Architektūra</strong>.",
+    "access": "<deepTest>Saugyklos peržiūra su DeepTest</deepTest> paaiškina kiekvieną žingsnį, kaip skaityti išvadas ir kas jas gali matyti."
   },
   "dashboard": {
     "title": "Stebėkite kompiuterio apkrovą ir paskyrų limitus",

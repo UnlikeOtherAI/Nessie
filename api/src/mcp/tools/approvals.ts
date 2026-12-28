@@ -20,6 +20,7 @@ import { publicationReviewSchema } from '../../services/approval-publication-rec
 import { ticketCodingDecisionCurrent } from '../../services/ticket-coding-decision-review.js'
 import { requireScopes } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
+import { platformSkillApprovalTools, skillApprovalScopes } from './approval-platform-skills.js'
 import { coreDraftApprovals } from './approval-core-drafts.js'
 import { admitMcpDocument } from './document-access.js'
 
@@ -29,6 +30,7 @@ const decideName = 'nessie_approval_decide'
 const reconcileName = 'nessie_agent_core_reconcile'
 
 export const approvalToolScopes = new Map<string, AgentAccessScope[]>([
+  ...skillApprovalScopes,
   [listName, ['approvals_read']], [getName, ['approvals_read']],
   [decideName, ['approvals_write']], [reconcileName, ['approvals_write', 'agents_write']],
 ])
@@ -66,8 +68,9 @@ const decisionError = (code: keyof typeof APPROVAL_RESOLVE_ERROR_MAP) => {
   return { status, code, error }
 }
 
-const ticketDecisionIsCurrent = ({ prisma, actorContext }: McpToolContext, row: ApprovalRequest) =>
-  row.action !== APPROVAL_ACTIONS.ticketCodingDecision || ticketCodingDecisionCurrent(prisma, row, actorContext, 'read')
+const canDecideFromMcp = ({ prisma, actorContext }: McpToolContext, row: ApprovalRequest) =>
+  row.action !== APPROVAL_ACTIONS.platformSkillPublish && (row.action !== APPROVAL_ACTIONS.ticketCodingDecision
+    || ticketCodingDecisionCurrent(prisma, row, actorContext, 'read'))
 
 const list = async (context: McpToolContext, input: Record<string, unknown>) => {
   const { prisma, actorContext } = context
@@ -91,7 +94,7 @@ const list = async (context: McpToolContext, input: Record<string, unknown>) => 
     if (!await approvalPolicyAllows(prisma, actorContext, row, 'read')) continue
     const isEligible = await eligible(context, row)
     if (!isEligible && row.status === 'pending') continue
-    const canDecide = isEligible && await ticketDecisionIsCurrent(context, row)
+    const canDecide = isEligible && await canDecideFromMcp(context, row)
     approvals.push({ ...mapApprovalRequest(row), context: undefined, canDecide })
     if (approvals.length > limit) break
   }
@@ -119,7 +122,7 @@ const get = async (context: McpToolContext, id: string) => {
   if (!await approvalPolicyAllows(context.prisma, context.actorContext, row, 'read')) return notFound
   const isEligible = await eligible(context, row)
   if (!isEligible && row.resolverId !== context.actorContext.actor.actorId) return notFound
-  const canDecide = isEligible && await ticketDecisionIsCurrent(context, row)
+  const canDecide = isEligible && await canDecideFromMcp(context, row)
   const approval = mapApprovalRequest(row)
   if (isFinanceProposalApprovalAction(row.action)) {
     const reviewed = await context.approvalRuntime?.finance?.read(context.actorContext, row)
@@ -185,6 +188,7 @@ const decide = async (context: McpToolContext, input: Record<string, unknown>) =
       expectedDraftRevision: input.expectedDraftRevision as number | undefined,
       action: approve ? 'publish_draft' : 'keep_published' }, { entryPoint: 'approval', note: input.note as string | undefined })
   }
+  if (row.action === APPROVAL_ACTIONS.platformSkillPublish) return denied
   const resolution = approve ? 'approved' : 'rejected'
   if (isFinanceProposalApprovalAction(row.action)) {
     const finance = context.approvalRuntime?.finance
@@ -229,6 +233,7 @@ const reconcileSchema = ReconcileAgentCoreDocumentBodySchema.extend({
 const approvalId = id.describe('The approval ID from nessie_approvals_list.')
 
 export const approvalTools = (): McpToolDefinition[] => [
+  ...platformSkillApprovalTools(withPerson),
   { name: listName, title: 'List approvals waiting for you', effect: 'read', openWorld: false,
     description: 'List approvals you can decide in the selected team, including agent instruction drafts. '
       + 'Optionally include decisions you made in the last seven days.',

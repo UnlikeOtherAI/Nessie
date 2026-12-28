@@ -15,6 +15,7 @@ final class ChatSeeds: @unchecked Sendable {
     var directory: ChatDirectory?
     var favorites: [ChatValue] = []
     var transcripts: [String: ChatTranscriptPage] = [:]
+    var composerHeights: [String: CGFloat] = [:]
     var recent: [String] = []
     var selected: [String: String] = [:]
     var arrivals: [ConversationMove.Arrival: ConversationMove.Kept] = [:]
@@ -62,6 +63,29 @@ final class ChatSeeds: @unchecked Sendable {
     return read { $0[generation]?.transcripts[id] }
   }
 
+  /// Keep short transcripts at the same bottom anchor while the posting gate is rechecked.
+  func composerHeight(_ generation: String, thread: String, root: String?) -> CGFloat {
+    let id = key(thread, root)
+    return read { $0[generation]?.composerHeights[id] ?? 0 }
+  }
+
+  func rememberComposerHeight(_ height: CGFloat, generation: String, thread: String, root: String?) {
+    let id = key(thread, root)
+    lock.withLock {
+      guard entries[generation]?.transcripts[id] != nil else { return }
+      entries[generation]?.composerHeights[id] = height
+    }
+  }
+
+  func forgetTranscript(_ generation: String, thread: String, root: String?) {
+    let id = key(thread, root)
+    write(generation) { entry in
+      entry.transcripts.removeValue(forKey: id)
+      entry.composerHeights.removeValue(forKey: id)
+      entry.recent.removeAll { $0 == id }
+    }
+  }
+
   func remember(_ page: ChatTranscriptPage, generation: String) {
     let id = key(page.thread, page.root)
     write(generation) { entry in
@@ -69,7 +93,9 @@ final class ChatSeeds: @unchecked Sendable {
       entry.recent.removeAll { $0 == id }
       entry.recent.append(id)
       while entry.recent.count > Self.rememberedTranscripts {
-        entry.transcripts.removeValue(forKey: entry.recent.removeFirst())
+        let oldest = entry.recent.removeFirst()
+        entry.transcripts.removeValue(forKey: oldest)
+        entry.composerHeights.removeValue(forKey: oldest)
       }
     }
   }

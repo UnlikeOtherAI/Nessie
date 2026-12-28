@@ -424,9 +424,9 @@
       "summary": "Manage sessions, access keys and paired programs, check the audit log and control sharing documents by link."
     },
     "deepTestGuide": {
-      "navLabel": "DeepTest security reviews",
-      "title": "Run a security review of a repository",
-      "summary": "Verify your identity, sign the agreement, have DeepTest review a repository and read what it finds."
+      "navLabel": "DeepTest code reviews",
+      "title": "Review a repository with DeepTest",
+      "summary": "Have DeepTest review the architecture or security of a repository, decide what to fix, and turn the findings into tickets."
     },
     "desktopAppGuide": {
       "navLabel": "Desktop app",

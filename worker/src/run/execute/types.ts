@@ -206,7 +206,7 @@ export type RunContext = {
   }
   assertContextSources?: () => Promise<void>
   captureContextSourceReceipts?: () => Promise<import('./context-state-store.js').ContextSourceReceipt[]>
-  archiveProviderRequest?: (input: { body: string; model: string; protocol: 'jev_evaluate';
+  archiveProviderRequest?: (input: { body: string; model: string; protocol: 'jev_systemone';
     requestId: string }) => Promise<string>
   admitProviderContext?: (messages: import('@nessie/runtime').ProviderMessage[]) => Promise<import('@nessie/runtime').ProviderMessage[]>
   workerModelSnapshot?: import("@nessie/schemas").WorkerModelSnapshot

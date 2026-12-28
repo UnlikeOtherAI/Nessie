@@ -204,7 +204,8 @@
       "<strong>… can use this</strong>, ajanın adıyla — ajan becerinin var olduğunu bilir ve bir görev gerektirdiğinde açar.",
       "<strong>Read it at the start of every task</strong> — ajan, her görevin başında becerinin ana sayfasını alır. Bir becerinin başka sayfaları da olabilir. Ajana adları söylenir ve bir sayfayı yalnızca görev gerektirdiğinde okur."
     ],
-    "note": "Bu nedenle her görevin başında okunan bir beceri, her görevin ihtiyaç duyduğu her şeyi ana sayfasında içermelidir. Her görevin başında okunacak şekilde ayarlanmış bir beceri geri çekilirse ajan, yeniden yayımlanana kadar görev başlatamaz. Bu becerilerin ana sayfaları birlikte görevin yanına sığmayacak kadar uzunsa ajan, sığmayanları işe başlamadan önce okur."
+    "note": "Bu nedenle her görevin başında okunan bir beceri, her görevin ihtiyaç duyduğu her şeyi ana sayfasında içermelidir. Her görevin başında okunacak şekilde ayarlanmış bir beceri geri çekilirse ajan, yeniden yayımlanana kadar görev başlatamaz. Bu becerilerin ana sayfaları birlikte görevin yanına sığmayacak kadar uzunsa ajan, sığmayanları işe başlamadan önce okur.",
+    "publish": "Beceri sayfasını kaydettiğinizde aynı taslak güncellenir. Ajanlar yayımlanmış sürümü kullanmaya devam eder. Eşleştirilmiş bir MCP aracı yayımlama isteği gönderebilir. Oturum açın, kontrolden geçen sürümü inceleyin ve yayımlamak için onaylayın."
   },
   "access": {
     "title": "Neleri kullanabileceğini seçin",

@@ -4,6 +4,7 @@ import { linkedThreadLog, setAgentToolPolicyForRegistryEntry, type devT3Connecti
 import { reconcileWithdrawnWriter } from '../../src/control/dev-ticket-reconcile.js'
 import { describeWakeEvent } from '../../src/control/ticket-work-events.js'
 import { checkTicketSession } from '../../src/control/ticket-session-check.js'
+import { backfillSessionHistory } from '../../src/control/ticket-session-history.js'
 import { settleTicketImport } from '../../src/control/ticket-import-settlement.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { truncateToolResult } from '../../src/run/tool-util.js'
@@ -12,12 +13,13 @@ import { ProviderMessageSchema, redactDetectedSecrets } from '@nessie/schemas'
 import { readWriter } from '../../src/run/dev-ticket-writer.js'
 import { digest, type WorkspaceReader } from '../../src/run/dev-ticket-workspace.js'
 import { writerPullRequestUrl } from '../../src/run/repository-feedback-changes.js'
+import { ticketReferences } from '../../src/run/dev-ticket-references.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import type { createMockHost, MockThread } from './dev-ticket-migration-host.js'
 
 // Replay the provider's immutable function call before dispatch, just as the
 // loop does. A credential-shaped argument would block the call at this step.
-function replay(toolName: string, args: Record<string, unknown>) {
+export function replay(toolName: string, args: Record<string, unknown>) {
   const message = ProviderMessageSchema.parse({ role: 'assistant', content: null,
     toolCalls: [{ toolName, toolCallId: 'call', arguments: args }],
     responsesContinuation: { version: 1,
@@ -139,6 +141,24 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
   const ambiguous = await inspect()
   assert.equal(ambiguous.status, 'ambiguous')
   assert.ok(!JSON.stringify(ambiguous).includes('import result'))
+  assert.ok(ambiguous.candidates.every(item => !item.previouslyLinked))
+  const { organizationId, teamId, projectId, taskId } = original
+  const link = await db.devThreadLink.findUniqueOrThrow({ where: { id: sessionId } })
+  const origin = await db.devEnvironment.findUniqueOrThrow({ where: { id: link.environmentId } })
+  const board = await db.board.findFirstOrThrow({ where: { organizationId, projectId, isDefault: true } })
+  const parent = { threadId: source.threadId, environmentId: origin.remoteEnvironmentId! }
+  const root = { ...parent, taskId, writerId: sessionId, projectId: source.projectId, source: 'writer',
+    parent: null, settled: true, pr: null }
+  const copy = { ...root, environmentId: 't3-env-linux-b', projectId: first.projectId, parent, settled: false }
+  await backfillSessionHistory(db, { organizationId, teamId, projectId, boardId: board.id, observations: [
+    root, { ...copy, threadId: first.threadId, source: 'import' },
+    { ...copy, threadId: second.threadId, source: 'child' },
+  ] }, true)
+  assert.equal((await readWriter(db, sessionId))?.intent.importBinding, undefined)
+  const labelled = await inspect()
+  assert.equal(labelled.status, 'ambiguous', 'history gives no authority to choose a copy')
+  assert.equal(labelled.candidates.find(c => c.threadId === first.threadId)?.previouslyLinked, true)
+  assert.equal(labelled.candidates.find(c => c.threadId === second.threadId)?.previouslyLinked, false)
   const token = ambiguous.candidates.find(c => c.threadId === first.threadId)!.importRef
   assert.equal((await inspect(token)).status, 'busy')
   const relink = () => runDevThread('dev_thread_recover', { sessionId, importRef: token }, ctx, connect, routes)
@@ -166,6 +186,7 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
     pullRequestUrl: writerPullRequestUrl({ ...original, prNumber: 18 }) } })
   const settle = () => settleTicketImport(db, sessionId, ctx.mcpSecrets!.resolver, encryption, connect, routes)
   assert.equal(await settle(), false, 'ambiguous copies')
+  assert.equal((await readWriter(db, sessionId))?.intent.importBinding, undefined)
   const where = { id: original.taskId }
   const { status } = await db.task.findUniqueOrThrow({ where })
   await db.task.update({ where, data: { status: 'review' } })
@@ -181,6 +202,14 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
   first.pending = 1
   assert.equal(await settle(), false)
   assert.match(await check(), /import receipt/, 'unpinned busy copy')
+  const legacyCopy = (await readWriter(db, sessionId))!.intent
+  assert.match(legacyCopy.importBinding!, /^[0-9a-f]{64}$/)
+  assert.equal(legacyCopy.importToken, undefined, 'a historical association is not a decision')
+  assert.equal(legacyCopy.importAttempt, undefined)
+  const inventory = await ticketReferences(ctx, { references: true })
+  assert.ok(inventory.sessions.some(s => s.sessionId === sessionId && s.checkImports))
+  assert.ok(!JSON.stringify(inventory).includes(first.threadId))
+  assert.ok((await inspect()).candidates.some(c => c.threadId === first.threadId && c.previouslyLinked))
   const reminder = await db.agentReminder.create({ data: { agentId: original.agentId, workId: original.workId,
     threadId: ctx.run.threadId, note: 'Check delivery', dueAt: at, firedAt: at, status: 'fired' } })
   const wake = await describeWakeEvent(db, { organizationId: original.organizationId, projectId: original.projectId,
@@ -195,6 +224,9 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
   host.threads.set(second.threadId, second)
   const observation = await inspect()
   const chosen = observation.candidates.find(c => c.threadId === first.threadId)!
+  assert.equal(chosen.previouslyLinked, true)
+  assert.equal(observation.candidates.find(c => c.threadId === second.threadId)?.previouslyLinked, false)
+  assert.ok(!JSON.stringify(observation).includes(legacyCopy.importBinding!))
   assert.match(chosen.importRef, /^[a-f0-9]{8}-[a-f0-9]{4}-8[a-f0-9]{3}-a[a-f0-9]{3}-[a-f0-9]{12}$/)
   const modelOutput = (value: unknown) => redactDetectedSecrets(truncateToolResult(JSON.stringify(value)))
   const visible = JSON.parse(modelOutput(observation)) as typeof observation
@@ -257,6 +289,9 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
   assert.equal(await check(), '')
   await db.task.update({ where, data: { status } })
   assert.equal((await inspect(selected.importRef)).status, 'settled')
+  const remaining = await inspect()
+  assert.ok(remaining.candidates.some(c => c.threadId === second.threadId && !c.settled),
+    'one receipt must not hide another verified copy')
   assert.equal(first.settled, true)
   assert.equal(second.settled, false)
   await db.$executeRaw`UPDATE dev_ticket_writers SET intent = intent - 'importSettlement' WHERE id = ${sessionId}::uuid`

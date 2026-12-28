@@ -39,7 +39,7 @@
   "talk": {
     "title": "4. Porozprávajte sa s agentom",
     "steps": [
-      "Stlačte <strong>Otvoriť konverzáciu</strong> na stránke agenta. Zelená bodka pri mene agenta hore zobrazuje <strong>Lokálny model online</strong>, keď na ňu ukážete.",
+      "Stlačte <strong>Otvoriť konverzáciu</strong> na stránke agenta. Zelená bodka pri mene agenta hore zobrazuje <strong>Lokálny model online</strong>, keď na ňu ukážete. V mobilnej aplikácii ukazuje bodka na obrázku agenta stav miestneho modelu. Zelená znamená, že je dostupný, červená, že je nedostupný, a sivá, že stav nie je známy.",
       "Napíšte „Napíš krátky nápis na tabuľu pre dnešný mrkvový koláč, 3 libry za kúsok.“ a odošlite ho. Agent odpovie. Prvá odpoveď môže trvať dlhšie, kým sa model načíta."
     ]
   },

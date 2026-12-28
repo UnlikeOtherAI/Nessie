@@ -168,7 +168,8 @@
       "Odeslání se zastaví, pokud Nessie eviduje, že se někdo z příjemců odhlásil ze všech newsletterů týmu nebo že je jeho adresa trvale neplatná.",
       "Špatná slova? <strong>Poslat zpět agentovi…</strong> s poznámkou. Agent ji přečte pomocí <strong>Read The Outbox</strong> a vrátí přepis označený <strong>Přepsáno</strong>.",
       "Je důkaz nesprávný, například nesprávný řádek nebo firma? Přepsáním změníte předmět, text i důvod. Chcete-li důkaz nahradit, stiskněte <strong>Neodesílat</strong> a požádejte agenta o náhradu v novém požadavku. Požádejte ho, aby ve zdůvodnění uvedl starou zprávu. Starý požadavek už tuto adresu obsahuje a starý koncept zůstane pod <strong>Nebudou odeslány</strong>.",
-      "Když zákazník odpoví, otevřete jeho konverzaci v <strong>Klientech</strong> a <followUp>připravte následnou odpověď v Outboxu</followUp>."
+      "Když zákazník odpoví, otevřete jeho konverzaci v <strong>Klientech</strong> a <followUp>připravte následnou odpověď v Outboxu</followUp>.",
+      "Požádejte agenta, aby k odeslaným e-mailům přiřadil odpovědi a zprávy o nedoručení. U neplatných adres nechte agenta ověřit, zda podnik stále funguje, a najít aktuální kontakt. Aby každý e-mail zaznamenal v HubSpotu jen jednou, potřebuje zvlášť přístup ke schránce a ke správnému účtu HubSpot."
     ],
     "figure": {
       "alt": "Fronta K odeslání: připravené e-maily ke kontrole vlevo, jeden otevřený vpravo, nejdřív e-mail, pak důvod, proč agent vybral tu osobu, co zjistil a jeho důkazy.",

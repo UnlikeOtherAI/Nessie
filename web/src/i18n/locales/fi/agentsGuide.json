@@ -204,7 +204,8 @@
       "<strong>… saa käyttää tätä</strong>, agentin nimellä — agentti tietää, että taito on olemassa, ja avaa sen, kun tehtävä tarvitsee sitä.",
       "<strong>Lue se jokaisen tehtävän alussa</strong> — agentti saa taidon pääsivun jokaisen tehtävän alussa. Taidolla voi olla muitakin sivuja. Agentille kerrotaan niiden nimet, ja se lukee sivun vain, kun tehtävä tarvitsee sitä."
     ],
-    "note": "Taidon, joka luetaan jokaisen tehtävän alussa, pääsivulla pitäisi siis olla se, mitä jokainen tehtävä tarvitsee. Jos taito, joka on asetettu luettavaksi jokaisen tehtävän alussa, peruutetaan, agentti ei voi aloittaa tehtävää, ennen kuin se on taas julkaistu. Jos näiden taitojen pääsivut ovat yhdessä liian pitkät mahtuakseen tehtävän rinnalle, agentti lukee mahtumatta jääneet ennen kuin aloittaa työn."
+    "note": "Taidon, joka luetaan jokaisen tehtävän alussa, pääsivulla pitäisi siis olla se, mitä jokainen tehtävä tarvitsee. Jos taito, joka on asetettu luettavaksi jokaisen tehtävän alussa, peruutetaan, agentti ei voi aloittaa tehtävää, ennen kuin se on taas julkaistu. Jos näiden taitojen pääsivut ovat yhdessä liian pitkät mahtuakseen tehtävän rinnalle, agentti lukee mahtumatta jääneet ennen kuin aloittaa työn.",
+    "publish": "Kun tallennat taitosivun, sama luonnos päivittyy. Agentit käyttävät edelleen julkaistua versiota. Yhdistetty MCP-työkalu voi pyytää julkaisua. Kirjaudu sisään, käy tarkistettu versio läpi ja hyväksy se julkaistavaksi."
   },
   "access": {
     "title": "Valitse, mitä se saa käyttää",

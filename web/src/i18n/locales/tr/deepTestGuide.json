@@ -2,19 +2,40 @@
   "purpose": {
     "title": "DeepTest ne içindir",
     "text": [
-      "DeepTest, bir depodaki kodu güvenlik zayıflıkları açısından inceler ve her birinin arkasındaki kodu gösterir. Bir depo bağlarsınız, DeepTest’in yapay zekâ modelleri onu okur ve ikinci, bağımsız bir yapay zekâ incelemecisi, ciddi bulguları siz görmeden önce sorgular. DeepTest kodunuzu asla değiştirmez."
+      "DeepTest, bir depodaki kodu inceler. Depoyu bağlarsınız, DeepTest’in yapay zekâ modelleri onu okur ve ikinci, bağımsız bir yapay zekâ incelemecisi, ciddi bulguları siz onlara güvenmeden önce sorgular. DeepTest kodunuzu asla değiştirmez.",
+      "İki tür inceleme vardır. Mimari inceleme, yazılımın değiştirilmesini zorlaştıran ya da bozulma olasılığını artıran noktaları bulur ve her projede çalışır. Güvenlik incelemesi, birinin size karşı kullanabileceği zayıflıkları bulur ve yalnızca az sayıda kişinin açabildiği bir güvenlik projesinde çalışır."
     ]
   },
   "where": {
     "title": "Nerede bulunur",
     "items": [
-      "<strong>Dev</strong>, ardından <strong>DeepTest</strong> seçin.",
+      "Mimari inceleme için <strong>Projeler</strong> altından bir proje açın ve <strong>Mimari</strong>’yi seçin.",
+      "Güvenlik incelemesi için <strong>Dev</strong>’i, ardından <strong>DeepTest</strong>’i seçin.",
       "Güvenlik projeleri <strong>Projeler</strong> menüsünde de listelenir ve bir uyarı üçgeniyle işaretlenir. Bunun yerine bir kilit görünürse kimliğiniz henüz doğrulanmamış demektir.",
-      "iPhone ve Android’de DeepTest, <strong>Daha fazla</strong> altında, sonra <strong>Dev</strong> altındadır."
+      "iPhone ve Android’de DeepTest, <strong>Daha fazla</strong> altındaki <strong>Dev</strong> bölümünde yer alır. <strong>Mimari</strong>, bir projenin üstündeki sekmelerden biridir."
     ]
   },
+  "architecture": {
+    "title": "Bir projenin mimarisini inceleyin",
+    "text": [
+      "Projeyi değiştirebilen herkes bir inceleme başlatabilir. Kimlik doğrulaması ya da sözleşme gerektirmez; projeyi açabilen herkes bulguları görür."
+    ],
+    "steps": [
+      "Projeyi açın, <strong>Mimari</strong>’yi ve ardından <strong>İnceleme başlat</strong>’ı seçin.",
+      "İlk seferde kodun nerede olduğunu belirtin: <strong>GitHub</strong>, <strong>GitLab</strong> veya <strong>Başka bir Git sunucusu</strong>, <strong>Depo adresi</strong> ve <strong>Dal</strong>. Özel bir depo için ayrıca bir <strong>Salt okunur erişim belirteci</strong> gerekir.",
+      "Kodun kuruluşunuza ait olduğunu ya da incelemek için sahibinden yazılı izin aldığınızı belirten onay kutusunu işaretleyin.",
+      "<strong>İnceleme başlat</strong>’ı seçin. DeepTest doğruladıkça bulgular sayfada görünür."
+    ],
+    "after": [
+      "Mimari inceleme güvenlik zayıflıkları da bulabilir. Bunları yalnızca birkaç kişinin görmesi gerekiyorsa, mimariyi bunun yerine bir güvenlik projesinde inceleyin: inceleme izleri arasından <strong>Mimari</strong>’yi seçin."
+    ],
+    "figure": {
+      "alt": "Bir projenin Mimari sayfası: 38 bulgu, aramalı ve önem dereceli Karar verilecekler listesi ile ilk bulguların önem derecesi, dosyası ve güven düzeyi.",
+      "caption": "Bir mimari incelemenin, karar bekleyen bulguları."
+    }
+  },
   "before": {
-    "title": "Başlamadan önce",
+    "title": "İlk güvenlik incelemenizden önce",
     "text": [
       "Yazılımınızdaki zayıf noktaların listesi yanlış ellerde tehlikelidir. Bu yüzden DeepTest kimin kullandığını denetler ve kuruluşunuz üzerinde neyin test edilebileceğini kabul eder. UnlikeOtherAI Authenticator ile oturum açmış olmanız gerekir ve DeepTest Nessie sunucunuzda kurulu olmalıdır.",
       "Erişiminiz olana kadar sayfa <strong>Örnek raporu aç</strong> seçeneğini sunar: yedi bulgusu olan, uydurma bir ödeme hizmeti için tamamlanmış bir inceleme; böylece bir incelemenin nasıl göründüğünü görebilirsiniz."
@@ -50,24 +71,25 @@
   "review": {
     "title": "Bir incelemeyi takip edin",
     "steps": [
-      "Projeyi açın. En üstteki durum, incelemenin nerede olduğunu gösterir.",
+      "Projeyi açın ve <strong>Mimari</strong>’yi, ya da bir güvenlik projesindeyseniz <strong>Güvenlik</strong>’i seçin. En üstteki durum, incelemenin nerede olduğunu gösterir.",
       "İnceleme çalışırken, ne kadar ilerlediğini görmek için <strong>Tamamlanan kontroller</strong>e bakın. DeepTest onayladıkça bulgular aşağıda görünür.",
       "İsterseniz sayfadan ayrılın. İnceleme çalışmaya devam eder ve büyük bir deponun incelemesi saatler sürebilir.",
-      "İnceleme bittiğinde başka bir tane çalıştırmak için <strong>Yeniden incele</strong> seçeneğini seçin. Deponun her incelemesini, ne zaman başladığını, sonucunu ve kaç bulgu olduğunu görmek için <strong>Yorumlar</strong> seçeneğini seçin."
+      "<strong>Duraklat</strong>, biri <strong>Resume</strong>’u seçene kadar incelemeyi bekletir. <strong>Durdur</strong> ise incelemeyi kalıcı olarak sonlandırır: şimdiye kadar bulunanlar kalır, devam etmek için yeni bir inceleme gerekir.",
+      "Bir inceleme bittiğinde, yenisini çalıştırmak için <strong>Yeniden incele</strong>’yi seçin. Yalnızca değişenleri kontrol etmek için <strong>İnceleme kapsamı</strong> altında <strong>Kısmi inceleme</strong>’yi seçin ve karşılaştırılacak commit ya da dalı girin.",
+      "Tüm incelemeleri, ne zaman başladıklarını, sonucunu ve kaç bulgusu olduğunu görmek için <strong>Yorumlar</strong>’ı seçin. Bulgularını okumak için birini seçin."
     ],
     "after": [
       "DeepTest’in ana sayfasında, her güvenlik projesini en son incelemesi, deponun ne kadarının kontrol edildiği ve açık bulgularla listeleyen bir <strong>Projeler</strong> sekmesi bulunur."
     ]
   },
   "tracks": {
-    "title": "Neyin inceleneceğini seçin",
+    "title": "Bir güvenlik projesinin incelemesinin neye baktığını seçin",
     "text": [
-      "Bir inceleme aynı anda en fazla üç kol çalıştırır. Bunları proje oluştururken veya inceleme başlatırken seçersiniz."
+      "Bir güvenlik projesinin incelemesi en fazla üç izi yan yana çalıştırır. Projeyi oluştururken ya da bir inceleme başlatırken bunlardan herhangi birini seçin."
     ],
     "steps": [
       "<strong>İncelemeyi başlat</strong> veya <strong>Yeniden incele</strong> seçeneğini seçin, <strong>İnceleme kolları</strong> altında kolları işaretleyin ve incelemeyi başlatın.",
-      "Yalnızca değişenleri denetlemek için <strong>Kısmi inceleme</strong> seçeneğini seçin ve karşılaştırılacak commit’i veya dalı girin.",
-      "Her kolun ilerlemesini ve bulgularını gösteren kendi kartı vardır. <strong>Duraklat</strong>, <strong>Devam et</strong>, <strong>Yeniden dene</strong> ve <strong>İptal</strong> yalnızca o kolu etkiler."
+      "Her izin kendi ilerleme ve bulgu kartı vardır. <strong>Duraklat</strong>, <strong>Resume</strong>, <strong>Yeniden dene</strong> ve <strong>Durdur</strong> yalnızca o izi etkiler."
     ],
     "terms": [
       {
@@ -76,24 +98,40 @@
       },
       {
         "term": "Mimari",
-        "meaning": "Sistemin parçalarının nasıl bir araya geldiğini ve neyin neye bağlı olduğunu okur."
+        "meaning": "Sistemin parçalarının nasıl bir araya geldiğini ve neyin neye bağlı olduğunu okur. Sıradan bir projenin de sahip olabileceği aynı incelemedir."
       },
       {
         "term": "Decepticon",
         "meaning": "Neyin dayanamadığını görmek için çalışan bir sisteme saldırır. Yalnızca DeepTest’in bunun için kurulduğu yerde ve yalnızca onaylanmış kuralların kapsadığı hedeflere karşı çalışır. Aksi halde kol başarısız olur ve nedenini söyler."
       }
+    ]
+  },
+  "inference": {
+    "title": "Yapay zekâ nerede çalışır",
+    "text": [
+      "Bir inceleme başlattığınızda, <strong>Yapay zekâ nerede çalışır</strong> kodunuza ne olacağını belirtir."
     ],
-    "after": [
-      "Sayfada <strong>Canlı</strong> yazdığı sürece ilerleme ve yeni bulgular anında görünür. Kollar, canlı ilerleme ve raporlar şimdilik yalnızca web uygulamasında."
+    "terms": [
+      {
+        "term": "Harici çıkarım",
+        "meaning": "Kodunuz Nessie dışındaki yapay zekâ sağlayıcılarına gönderilir."
+      },
+      {
+        "term": "Nessie çıkarımı",
+        "meaning": "Kodunuz Nessie’nin kendi makinelerinde kalır. Bu henüz kullanılabilir değildir, bu yüzden seçilemez."
+      }
     ]
   },
   "findings": {
     "title": "Bulguları okuyun",
+    "text": [
+      "Aşağıdaki önem dereceleri bir güvenlik incelemesine aittir. Mimari incelemede ise bir sorunun ne kadar yayıldığını gösterirler: Kritik tüm sistemi etkiler, Yüksek sistemin büyük bölümünü, Orta birkaç parçayı birbirine bağlar, Düşük ise bir parçanın değiştirilmesini zorlaştırır."
+    ],
     "steps": [
-      "Projeyi açın ve <strong>Bulgular</strong> seçeneğini seçin. Her satırda bir önem derecesi, bulgu, DeepTest’in ne kadar emin olduğu ve bileti bulunur.",
-      "Bir bulguyu seçin. Sayfa önce neyin yanlış olduğunu, sonra <strong>Nerede</strong>, <strong>Düzeltme tarihi</strong>, <strong>Bulunma tarihi</strong> ve <strong>İhlal edilen kural</strong> alanlarını gösterir.",
+      "İncelemeyi açın ve <strong>Bulgular</strong>’ı seçin. Her satırda bir önem derecesi, bulgu, konumu ve DeepTest’in ne kadar emin olduğu yer alır.",
+      "Bir bulgu seçin. Sayfa önce neyin yanlış olduğunu, ardından <strong>Nerede</strong>, <strong>Bulundu</strong> ve <strong>İhlal edilen kural</strong> bölümlerini gösterir. Güvenlik bulgusunun ayrıca düzeltilmesi gereken bir tarihi de vardır.",
       "<strong>DeepTest’in bulduğu</strong> ve bulgunun dayandığı kod olan <strong>Kanıt</strong>’ı okuyun. Kodun incelenen commit ile eşleşip eşleşmediğini ya da onunla karşılaştırılamadığını söyler.",
-      "<strong>Neden önemli</strong> ve <strong>Nasıl düzeltilir</strong> bölümlerini okuyun.",
+      "DeepTest bunları yazmışsa <strong>Neden önemli</strong> ve <strong>Nasıl düzeltilir</strong> bölümlerini okuyun.",
       "<strong>İkinci görüş</strong>’ü kontrol edin. Yüksek seviyesinin altındaki bulgular ikinci bir incelemeciye gönderilmez."
     ],
     "terms": [
@@ -128,25 +166,35 @@
     ]
   },
   "tickets": {
-    "title": "Bir bulguyu bilete dönüştürün",
+    "title": "Hangi bulguların ticket olacağına karar verin",
     "text": [
-      "Biri istemedikçe bir bulgu bilete dönüşmez."
+      "Siz söylemeden hiçbir şey panoya ulaşmaz. Her bulgu <strong>Karar verilecekler</strong> altında başlar. Diğer listeler <strong>Ticket’ı olanlar</strong>, <strong>Yoksayılanlar</strong> ve <strong>Tümü</strong>’dür. İnceleme hâlâ çalışırken karar verebilirsiniz."
     ],
     "steps": [
-      "Bulguyu açın.",
-      "Üstbilgide <strong>Görev</strong> seçeneğini seçin. Nessie, güvenlik projesinin panosunda bir bilet oluşturur ve panoyu o bilette açar.",
-      "Daha sonra, geri dönmek için aynı bulguda <strong>Bileti aç</strong> seçeneğini seçin."
+      "Uzun bir listeyi daraltmak için arama yapın ya da bir önem derecesi seçin. Grupları birer birer almak için <strong>Önem derecesine göre grupla</strong>, <strong>Kurala göre grupla</strong> ya da <strong>Klasöre göre grupla</strong>’yı seçin.",
+      "Birbiriyle ilgili bulguları ya da tüm grupları işaretleyin. Telefonda önce <strong>Seç</strong>’i seçin.",
+      "Bulguları bir kenara koymak için <strong>Yoksay</strong>’ı seçin. Sonraki incelemeler aynı kodu bunlar için tekrar sormaz.",
+      "Bulguları panoya koymak için <strong>Ticket’lar oluştur</strong>’u seçin. Hiçbir şey işaretlenmemişse, düğme listedeki her bulgu için bir ticket oluşturur.",
+      "<strong>Epikler</strong> altında ticket’ların nasıl sıralanacağını seçin: her önem derecesi, her kural ya da her klasör için bir epik, tüm inceleme için tek bir epik ya da hiçbiri.",
+      "<strong>Pano</strong>’yu seçin ve ticket’ları oluşturun. Her ticket, neyin yanlış olduğunu ve kodda nerede olduğunu belirtir.",
+      "Onları görmek için <strong>Panoyu aç</strong>’ı seçin."
     ],
     "after": [
-      "Görev sütunu o zamana kadar <strong>Henüz görev yok</strong> gösterir; sonrasında <strong>Yapılacak</strong>, <strong>Devam ediyor</strong> ya da <strong>Düzeltildi, yeniden kontrol edilmedi</strong>."
-    ]
+      "Tek bir bulgu hakkında karar vermek için onu açın ve <strong>Ticket oluştur</strong> ya da <strong>Yoksay</strong>’ı seçin. Bir ticket’ı olduğunda düğme o ticket’ı açar.",
+      "Yoksayılan bir bulguyu geri getirmek için onu <strong>Yoksayılanlar</strong> altında işaretleyin ve <strong>Yoksaymayı durdur</strong>’u seçin.",
+      "Bir bulgu, ticket açık olduğu sürece tek bir ticket’ı korur: daha sonraki bir inceleme aynı şeyi bulursa o ticket’ı gösterir ve yenisini oluşturmaz. Ticket tamamlandıktan sonra, sorunu hâlâ bulan bir inceleme bulguyu yeniden <strong>Karar verilecekler</strong> başlığı altına koyar. Liste işin durumunu gösterir: <strong>Yapılacak</strong>, <strong>Devam ediyor</strong> ya da <strong>Düzeltildi, yeniden kontrol edilmedi</strong>."
+    ],
+    "figure": {
+      "alt": "35 ticket oluştur penceresi: her önem derecesi için bir epik halinde sıralanmış yedi Yüksek, 21 Orta ve yedi Düşük bulgu ile bunların gideceği pano.",
+      "caption": "Panoya ulaşmadan önce kaç ticket oluşturacağını ve bunların hangi epiklere gireceğini görürsünüz."
+    }
   },
   "coverage": {
     "title": "Neyin kontrol edildiğini görün",
     "steps": [
-      "Projeyi açın ve <strong>Neler kontrol edildi</strong> seçeneğini seçin.",
+      "İncelemeyi açın ve <strong>Neler kontrol edildi</strong>’yi seçin.",
       "<strong>Dosyalar</strong>’ı okuyun. <strong>Kontrol edilen</strong> dosyalar, her kuralın uygulandığı kaynak dosyalardır; <strong>Bağlam için okunan</strong> yapılandırmayı, belgeleri ve testleri kapsar; <strong>Dışarıda bırakılan</strong> bağımlılıkları, üretilen kodu, görselleri ve incelenecek bir şeyi olmayan diğer dosyaları kapsar.",
-      "<strong>Kurallar</strong>’ı okuyun. Her kural için kontrol edilen, geçen, başarısız olan ve karar verilemeyen yerleri gösterir.",
+      "<strong>Kurallar</strong>’ı okuyun. Her kural için kontrol edilen, geçen, başarısız olan ve belirsiz yerleri gösterir.",
       "Temiz bir sonucu kanıt sayıp saymadan önce <strong>Bu inceleme size ne söyleyemez</strong> bölümünü okuyun."
     ]
   },
@@ -154,15 +202,15 @@
     "title": "Rapor alın",
     "steps": [
       "Projeyi açın ve <strong>Raporlar</strong> seçeneğini seçin. DeepTest, bir kol her bittiğinde bir HTML ve bir JSON raporu hazırlar.",
-      "Yeni bir rapor için bir kol ve bir biçim (HTML, JSON, Markdown veya PDF) seçin, ardından <strong>Rapor oluştur</strong> seçeneğini seçin.",
-      "<strong>Hazır</strong> yazdığında okumak için <strong>Görüntüle</strong>, kaydetmek için <strong>İndir</strong> seçeneğini seçin. PDF yalnızca indirilebilir."
+      "Bir biçim seçin (PDF, HTML, Markdown ya da JSON), ardından <strong>Rapor oluştur</strong>’u seçin. Birden çok izi olan bir güvenlik projesinde izi de seçin.",
+      "Rapor hazır olduğunda kaydetmek için <strong>İndir</strong>’i seçin. Bir HTML, Markdown ya da JSON raporu Nessie içinde <strong>Görünüm</strong> ile de okunabilir."
     ],
     "after": [
       "Rapor, bulgularla aynı zayıf noktaları listeler; bu yüzden aynı özenle paylaşın."
     ]
   },
   "people": {
-    "title": "Bir projeyi kimlerin açabileceğini seçin",
+    "title": "Bir güvenlik projesini kimlerin açabileceğini seçin",
     "steps": [
       "Projeyi açın ve kaç kişi olduğunu gösteren <strong>Üyeler</strong> düğmesine basın.",
       "Birini eklemek için onu <strong>Açabilen kişiler</strong> altında bulun ve <strong>Projeye ekle</strong> seçeneğini seçin.",
@@ -202,7 +250,7 @@
       },
       {
         "term": "Durduruldu",
-        "meaning": "İnceleme durduruldu."
+        "meaning": "Birisi incelemeyi durdurdu. Bulguları yerinde kalır."
       },
       {
         "term": "Başarısız",
@@ -213,11 +261,13 @@
   "good": {
     "title": "Bilmeniz iyi olur",
     "items": [
-      "DeepTest yalnızca depoyu okur. Asla göndermez, çekme isteği açmaz ya da ayarları değiştirmez. Okuduğu kod, sözleşmede adı geçen yapay zekâ sağlayıcılarına gönderilir; kuruluşunuz ayrı bir test yetkilendirmesi imzalamadıkça sunucularınıza hiçbir şey göndermez.",
+      "DeepTest yalnızca depoyu okur. Hiçbir zaman bir şey göndermez, pull request açmaz ya da ayarları değiştirmez. Kuruluşunuz ayrı bir test yetkilendirmesi imzalamadıkça sunucularınıza hiçbir şey göndermez.",
       "Nessie erişim belirtecini şifreli olarak saklar ve yalnızca incelemeler için kodu çekmek amacıyla kullanır.",
       "Bir güvenlik projesinin bulgularını yalnızca projenin üyeleri görür ve her birinin kimliği doğrulanmış olmalıdır. Projenin dışındaki ekip ve kuruluş yöneticileri göremez. Bulgular asla arama sonuçlarında, <strong>Kanallar</strong>’da ya da diğer projelerde görünmez.",
+      "Sıradan bir projeyi açabilen herkes o projenin mimari incelemesini görür. Bir inceleme başlatmak, bulgular hakkında karar vermek ve depoyu değiştirmek projeyi değiştirme iznini gerektirir.",
       "Stripe, kimlik kontrolündeki fotoğrafları saklar. Nessie’ye yalnızca sonuç bildirilir: doğrulanmış adınız ve tarih.",
-      "Güvenlik projeleri seçili ekibe aittir. Doğrulanmış kimliğiniz ve imzalanmış sözleşme tüm kuruluş için geçerlidir."
+      "Güvenlik projeleri seçili ekibe aittir. Doğrulanmış kimliğiniz ve imzalanmış sözleşme tüm kuruluş için geçerlidir.",
+      "Sohbette asistanınızdan bir inceleme başlatmasını, ne bulduğunu söylemesini veya ticket’ları oluşturmasını da isteyebilirsiniz. Nessie’ye bağlı bir program aynı işi <strong>code-reviews</strong> MCP bölümü üzerinden yapabilir."
     ]
   }
 }

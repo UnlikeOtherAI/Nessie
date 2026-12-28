@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "audience": "ios",
+  "title": "Opening email marks it as read again",
+  "changes": ["Fixed a permission warning that could appear when you opened an unread email on iPhone or iPad."]
+}

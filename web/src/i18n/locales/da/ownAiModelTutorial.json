@@ -39,7 +39,7 @@
   "talk": {
     "title": "4. Tal med agenten",
     "steps": [
-      "Tryk på <strong>Åbn samtale</strong> på agentens side. En grøn prik ved siden af agentens navn øverst siger <strong>Lokal model online</strong>, når du peger på den.",
+      "Tryk på <strong>Åbn samtale</strong> på agentens side. En grøn prik ved siden af agentens navn øverst siger <strong>Lokal model online</strong>, når du peger på den. I mobilappen viser prikken på agentens billede den lokale models status. Grøn betyder online, rød betyder offline, og grå betyder ukendt status.",
       "Skriv »Skriv en kort tavlelinje for dagens gulerodskage, £3 pr. skive.« og send den. Agenten svarer. Det første svar kan tage længere tid, mens modellen indlæses."
     ]
   },

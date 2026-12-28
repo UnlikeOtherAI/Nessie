@@ -204,7 +204,8 @@
       "<strong>… o poate folosi</strong>, cu numele agentului — agentul știe că există competența și o deschide când o sarcină are nevoie de ea.",
       "<strong>O citește la începutul fiecărei sarcini</strong> — agentul primește pagina principală a competenței la începutul fiecărei sarcini. O competență poate avea și alte pagini. Agentul le primește numele și citește o pagină doar când sarcina are nevoie de ea."
     ],
-    "note": "Așadar, o competență citită la începutul fiecărei sarcini ar trebui să aibă pe pagina principală ce are nevoie fiecare sarcină. Dacă o competență setată să fie citită la începutul fiecărei sarcini este retrasă, agentul nu poate începe nicio sarcină până când este publicată din nou. Dacă paginile principale ale acestor competențe sunt împreună prea lungi ca să încapă lângă sarcină, agentul le citește pe cele care nu au încăput înainte să înceapă lucrul."
+    "note": "Așadar, o competență citită la începutul fiecărei sarcini ar trebui să aibă pe pagina principală ce are nevoie fiecare sarcină. Dacă o competență setată să fie citită la începutul fiecărei sarcini este retrasă, agentul nu poate începe nicio sarcină până când este publicată din nou. Dacă paginile principale ale acestor competențe sunt împreună prea lungi ca să încapă lângă sarcină, agentul le citește pe cele care nu au încăput înainte să înceapă lucrul.",
+    "publish": "Când salvați pagina unei competențe, actualizați aceeași schiță. Agenții folosesc în continuare versiunea publicată. Un instrument MCP asociat poate solicita publicarea. Autentificați-vă, examinați versiunea verificată și aprobați-o pentru a o publica."
   },
   "access": {
     "title": "Alegeți ce poate folosi",

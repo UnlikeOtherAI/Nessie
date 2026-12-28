@@ -3,12 +3,16 @@ package works.nessie.chat
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
@@ -24,18 +28,20 @@ internal fun rememberConversationTranscript(
     enabled: Boolean,
     actions: PageActions,
 ): ConversationTranscriptState {
-    val state = remember(session.route.owner, route.thread, route.root) { ConversationTranscriptState() }
-    LaunchedEffect(state, session.route.owner, route.thread, route.root) {
-        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            seedTranscriptFromCache(state, session, route)
+    val state = remember(session.route.generation, route.channel, route.thread, route.root) {
+        ConversationTranscriptState().also {
+            if (enabled) transcriptSeed(session, route, memoryOnly = true)?.applyTo(it)
         }
     }
     val revision = LocalGrantRevision.current
     val observing = enabled && pageCanAcknowledge()
     // Renewals and navigation cancel the old reader. Notifications within
     // the same grant queue one more read without interrupting a slow response.
-    LaunchedEffect(observing, state, revision, actions) {
+    LaunchedEffect(observing, state, session, revision, actions) {
         if (!observing) return@LaunchedEffect
+        if (!state.ready && !state.withdrawn) {
+            withContext(Dispatchers.IO) { transcriptSeed(session, route, memoryOnly = false) }?.applyTo(state)
+        }
         snapshotFlow { state.refresh to actions.version }.conflate().collect {
             if (state.ready) delay(160)
             try {
@@ -45,7 +51,7 @@ internal fun rememberConversationTranscript(
             catch (error: Exception) { if (error.accessLost) state.withdraw() else state.failed = true }
         }
     }
-    LaunchedEffect(observing, state, revision, state.withdrawn) {
+    LaunchedEffect(observing, state, session, revision, state.withdrawn) {
         if (!observing || state.withdrawn) return@LaunchedEffect
         coroutineScope {
             launch {
@@ -210,6 +216,10 @@ internal fun ConversationTranscript(
         } catch (error: CancellationException) { throw error }
         catch (_: Exception) { }
     }
+    val entrance = remember(state) { Animatable(if (state.ready) 1f else 0f) }
+    LaunchedEffect(state, state.ready) {
+        if (state.ready && !state.seeded) entrance.animateTo(1f, tween(200))
+    }
     if (!state.ready && !state.failed) NessieSpinner(label = copy("Loading…"))
     if (state.withdrawn) {
         NessieErrorState(copy("Conversation unavailable"), onRetry = { state.refresh++ })
@@ -225,7 +235,11 @@ internal fun ConversationTranscript(
     ) {
     LazyColumn(
         state = list,
-        modifier = Modifier.fillMaxSize().onGloballyPositioned { viewport = it.boundsInWindow() },
+        modifier = Modifier.fillMaxSize().clipToBounds().graphicsLayer {
+            val progress = if (state.seeded) 1f else entrance.value
+            translationY = (progress - 1f) * NessieSpace.s16.toPx()
+            alpha = progress
+        }.onGloballyPositioned { viewport = it.boundsInWindow() },
     ) {
         item("earlier") {
             NessieLoadMore(

@@ -204,7 +204,8 @@
       "<strong>… må bruge denne</strong>, med agentens navn — agenten ved, at skillen findes, og åbner den, når en opgave kræver det.",
       "<strong>Læs den i starten af hver opgave</strong> — agenten får skillens hovedside i starten af hver opgave. En skill kan have flere sider. Agenten får at vide, hvad de hedder, og læser en side kun, når opgaven kræver det."
     ],
-    "note": "En skill, der læses i starten af hver opgave, bør derfor have det på sin hovedside, som enhver opgave har brug for. Hvis en skill, der er sat til at blive læst i starten af hver opgave, trækkes tilbage, kan agenten ikke starte en opgave, før den er udgivet igen. Hvis disse skills' hovedsider tilsammen er for lange til at være plads ved siden af opgaven, læser agenten dem, der ikke var plads til, før den går i gang."
+    "note": "En skill, der læses i starten af hver opgave, bør derfor have det på sin hovedside, som enhver opgave har brug for. Hvis en skill, der er sat til at blive læst i starten af hver opgave, trækkes tilbage, kan agenten ikke starte en opgave, før den er udgivet igen. Hvis disse skills' hovedsider tilsammen er for lange til at være plads ved siden af opgaven, læser agenten dem, der ikke var plads til, før den går i gang.",
+    "publish": "Når du gemmer en side i en skill, opdaterer du den samme kladde. Agenterne bruger fortsat den udgivne version. Et parret MCP-værktøj kan anmode om udgivelse. Log ind, gennemgå den kontrollerede version, og godkend den for at udgive den."
   },
   "access": {
     "title": "Vælg hvad den må bruge",

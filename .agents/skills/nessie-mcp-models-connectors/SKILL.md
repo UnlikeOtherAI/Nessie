@@ -50,5 +50,6 @@ description: >-
 - **Google & Microsoft 365:** Provider scopes are capabilities in one catalog failing closed; approvals bind content, not handle. Read [Google Workspace](../../../docs/standards/google-workspace.md), [Microsoft 365](../../../docs/standards/microsoft-365.md), [Microsoft calendar](../../../docs/standards/microsoft-calendar.md), [team calendar](../../../docs/standards/team-calendar.md), and [Nessie calendars](../../../docs/standards/nessie-calendars.md).
 - **Platform skills, DeepTest & App Release Agent:**
   - Bounded skill discovery, exact-release search, empty-page recovery: [platform skills](../../../docs/standards/platform-skills.md).
+  - Code reviews (security projects, architecture reviews of any project, findings to tickets, their MCP and agent tools): [code reviews](../../../docs/standards/deeptest-reviews.md).
   - DeepTest local source & scoped execution: [DeepTest native adapters](../../../docs/standards/deeptest-native-adapter.md).
   - App Release Agent & publication prerequisites: [app release agent](../../../docs/standards/app-release-agent.md).

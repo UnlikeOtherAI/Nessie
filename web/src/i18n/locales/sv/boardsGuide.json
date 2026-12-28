@@ -377,7 +377,7 @@
       "Apparna för iPhone och Android har egna skärmar för projekt och tavlor."
     ],
     "items": [
-      "Att välja ett projekt under <strong>Projekt</strong> öppnar dess tavla på en telefon, och dess <strong>Översikt</strong> på en surfplatta. Flikarna högst upp flyttar mellan projektets avsnitt, inklusive <strong>Översikt</strong>, <strong>Tavlor</strong>, <strong>Dokument</strong>, <strong>Instrumentpaneler</strong> och <strong>Inställningar</strong>.",
+      "Om du väljer ett projekt under <strong>Projekt</strong> öppnas dess tavla på en telefon, och dess <strong>Översikt</strong> på en surfplatta. Flikarna överst går mellan projektets avsnitt, inklusive <strong>Översikt</strong>, <strong>Tavlor</strong>, <strong>Dokument</strong>, <strong>Instrumentpaneler</strong>, <strong>Arkitektur</strong> och <strong>Inställningar</strong>.",
       "När ett projekt har fler än en tavla visas deras namn ovanför ärendena. I kort- och radvyerna väljer du <strong>Alla</strong> eller namnet på en kolumn under dem för att smalna av listan till den kolumnen.",
       "Plusknappen lägger till ett ärende. Högst upp på tavlan kan du filtrera den, öppna <strong>Tavlans inställningar…</strong> och öppna en meny för att synkronisera anslutna källor, arkivera klara ärenden, se projektets medlemmar och <strong>Ny tavla…</strong>. Vilka poster som visas beror på tavlan och din åtkomst.",
       "Ett ärende öppnas som ett blad. Efter att du redigerat dess titel eller beskrivning väljer du <strong>Spara</strong>.",

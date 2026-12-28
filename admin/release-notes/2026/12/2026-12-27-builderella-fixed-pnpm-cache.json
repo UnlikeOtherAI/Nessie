@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Reuse installed pnpm packages between Builderella jobs",
+  "changes": [
+    "The repository lint and two Dev database recipes use a fixed dependency cache so Windows workers can reuse the virtual store between workspaces."
+  ]
+}

@@ -26,18 +26,17 @@ export const projectsSkill: SectionSkill = {
     { link: TICKET_DOCUMENT_LINK, via: 'nessie_task_get, nessie_task_document_link_add' },
   ],
   rules: [
-    'nessie_board_get lists a board’s columns, types and epics and no tickets: find tickets with nessie_task_search. '
-    + 'Its cursor works only for this connection.',
+    'nessie_board_get returns columns, types and epics. Use nessie_task_search for tickets. '
+      + 'Cursors belong to one connection.',
     ...PROJECTS_SHARED_RULES,
-    'Record meaningful progress once on the ticket. A comment, checklist update or status change is enough. '
-      + 'Nessie moves the same chat card and shows 👀 during work. Leave that to Nessie. Never repeat the update '
-      + 'in a message, mention or DM. Answer direct questions and ask for decisions when needed.',
-    'nessie_task_document_link_add also needs `documents_read`. When the ticket’s project cannot read the '
-      + 'document, nothing is linked and the person makes a copy from the ticket in Nessie.',
-    'Removals use the delete runner. nessie_task_delete deletes a native ticket and its comments for good; a '
-      + 'removed file stays downloadable.',
+    'Record progress once on the ticket by comment, checklist or status. Nessie updates the chat card. '
+      + 'Never repeat it in chat or DMs. Answer questions and ask for decisions as needed.',
+    'nessie_task_document_link_add needs `documents_read`. If the project lacks access, ask the person to copy '
+      + 'the document from the ticket. Use the delete runner for removals. nessie_task_delete permanently removes '
+      + 'a native ticket and its comments. Removed files stay downloadable.',
   ],
   elsewhere: [
+    { section: 'code-reviews', for: 'Reviewing a project’s code' },
     { section: 'documents', for: 'Documents a ticket links to' },
     { section: 'clients-inbox', for: 'Tickets made from customer conversations (nessie_clients_conversation_tickets_list)' },
   ],

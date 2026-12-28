@@ -407,7 +407,7 @@ export const startWorker = async (
     humanAuthorityAdmission,
     personDisplays,
     modelClient,
-    pool,
+    pgListener, pool,
     prisma,
     realtimeTransport,
     runnerLabelPrefix,

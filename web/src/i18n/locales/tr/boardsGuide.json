@@ -377,7 +377,7 @@
       "iPhone ve Android uygulamalarının projeler ve paneller için kendi ekranları vardır."
     ],
     "items": [
-      "<strong>Projeler</strong> içinde bir proje seçmek, telefonda panosunu açar; tablette ise <strong>Genel bakış</strong>unu açar. Üstteki sekmeler proje bölümleri arasında geçiş yapar; bunlar <strong>Genel bakış</strong>, <strong>Panolar</strong>, <strong>Belgeler</strong>, <strong>Gösterge panelleri</strong> ve <strong>Ayarlar</strong>’dır.",
+      "<strong>Projeler</strong> altından bir proje seçmek, telefonda projenin panosunu, tablette ise <strong>Genel bakış</strong> sayfasını açar. En üstteki sekmeler proje bölümleri arasında geçiş yapar: <strong>Genel bakış</strong>, <strong>Panolar</strong>, <strong>Belgeler</strong>, <strong>Gösterge panelleri</strong>, <strong>Mimari</strong> ve <strong>Ayarlar</strong>.",
       "Bir projede birden çok pano varsa, adları görevlerin üstünde durur. Kart ve satır görünümlerinde, listeyi o sütuna daraltmak için bunların altındaki <strong>Tümü</strong> ya da bir sütun adını seçin.",
       "Artı düğmesi bir görev ekler. Panonun üstünde filtreleyebilir, <strong>Pano ayarları…</strong> seçeneğini açabilir ve bağlı kaynakları eşitlemek, bitmiş görevleri arşivlemek, projenin üyeleri ve <strong>New board…</strong> için bir menü açabilirsiniz. Hangi girdilerin görüneceği panoya ve erişiminize bağlıdır.",
       "Bir görev bir sayfa olarak açılır. Başlığını ya da açıklamasını düzenledikten sonra <strong>Save</strong>’i seçin.",

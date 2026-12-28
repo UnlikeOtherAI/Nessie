@@ -377,7 +377,7 @@
       "iPhone 和 Android 应用中有各自的项目和看板页面。"
     ],
     "items": [
-      "在<strong>项目</strong>中选择一个项目，在手机上会打开其看板，在平板上则打开其<strong>概览</strong>。顶部的标签页可在项目的各个部分之间切换，包括<strong>概览</strong>、<strong>看板</strong>、<strong>文档</strong>、<strong>仪表盘</strong>和<strong>设置</strong>。",
+      "在手机上，在<strong>项目</strong>中选择一个项目会打开它的看板；在平板上则打开其<strong>概览</strong>。顶部的标签可在项目各部分之间切换，包括<strong>概览</strong>、<strong>看板</strong>、<strong>文档</strong>、<strong>仪表盘</strong>、<strong>架构</strong>和<strong>设置</strong>。",
       "当一个项目有多个看板时，它们的名称位于工单上方。在卡片视图和列表视图中，选择其下方的<strong>所有</strong>或某个列名称，即可将列表缩小到该列。",
       "加号按钮用于添加工单。在看板顶部，你可以筛选工单，打开<strong>看板设置…</strong>，并打开菜单，以同步已连接的来源、归档已完成的工单、查看项目成员，以及使用<strong>新建看板…</strong>。显示哪些条目取决于看板和你的访问权限。",
       "工单以面板形式打开。编辑其标题或描述后，选择<strong>保存</strong>。",

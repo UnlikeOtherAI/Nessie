@@ -54,6 +54,7 @@ test('an address has the help its web page shows', () => {
     ['/channels', null], ['/channels/inbox/all', 'mail'], [`/channels/inbox/mail/mailbox/${id}/threads/a%2Fb`, 'mail'],
     ['/knowledge-base/tables', 'tables'], ['/dev/deeptest?tab=access', 'deepTest'], ['/dev/deeptest/agreement', null],
     [`/projects/security/${id}`, 'securityProject'], [`/projects/security/${id}/findings/${id}`, 'securityFinding'],
+    [`/projects/${id}/architecture`, 'architectureReview'], [`/projects/${id}/architecture/findings/${id}`, 'architectureReview'],
     [`/admin/agents/${id}?tab=skills`, 'agent'], ['/admin/agents/new', null], ['/admin/agents', null],
     ['/admin/computers', 'computers'], ['/settings/computers', 'computers'], ['/admin/models', 'models'],
     ['/admin/models?tab=audio', null], ['/admin/phone-numbers/new', 'numbers'],

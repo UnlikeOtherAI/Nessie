@@ -15,6 +15,8 @@ enum ProjectsSection: String {
   case tables
   case dashboards
   case dashboard
+  case architecture
+  case architectureFinding
   case settings
   case boardSettings
   case knowledge
@@ -71,6 +73,7 @@ struct ProjectsRoute: Equatable {
     case .tables: return projectsText("tables.list.label")
     case .dashboards: return projectsText("navigation.tileLabels.dashboards")
     case .dashboard: return projectsText("dashboards.title")
+    case .architecture, .architectureFinding: return projectsText("navigation.tileLabels.architecture")
     case .settings: return projectsText("navigation.tileLabels.settings")
     case .boardSettings: return projectsText("boardSettings.title")
     case .knowledge: return projectsText("navigation.tileLabels.docs")
@@ -99,8 +102,13 @@ struct ProjectsRoute: Equatable {
     "/projects/security/" + ClientsLink.segment(projectID)
   }
 
-  static func securityFinding(_ projectID: String, _ findingID: String) -> String {
-    security(projectID) + "/findings/" + ClientsLink.segment(findingID)
+  /// The one review page of a project: its own section, or the security project that is nothing else.
+  static func review(_ projectID: String, security isSecurity: Bool) -> String {
+    isSecurity ? security(projectID) : project(projectID, tab: "architecture")
+  }
+
+  static func reviewFinding(_ projectID: String, _ findingID: String, security isSecurity: Bool) -> String {
+    review(projectID, security: isSecurity) + "/findings/" + ClientsLink.segment(findingID)
   }
 
   static func sharedBoard(_ shareID: String) -> String {
@@ -159,6 +167,9 @@ struct ProjectsRoute: Equatable {
     case "backlog": return parts.count == 3 ? .backlog : nil
     case "insights": return parts.count == 3 ? .insights : nil
     case "settings": return parts.count == 3 ? .settings : nil
+    case "architecture":
+      if parts.count == 3 { return .architecture }
+      return parts.count == 5 && parts[3] == "findings" ? .architectureFinding : nil
     case "dashboards":
       if parts.count == 3 { return .dashboards }
       if parts.count == 4 { return .dashboard }
@@ -189,11 +200,14 @@ struct ProjectsRoute: Equatable {
     return parts.count == 4 ? .docs : nil
   }
 
+  /// A review page's tab, the review it shows, and what its list of findings shows.
+  private static let reviewQuery: Set<String> = ["tab", "review", "show", "severity", "track", "by", "in", "q"]
+
   private static let allowedQueries: [ProjectsSection: Set<String>] = [
     .menu: [],
     .directory: ["page", "cursor", "direction", "limit"],
     .sharedBoard: ["task"],
-    .securityProject: ["tab"],
+    .securityProject: reviewQuery,
     .securityFinding: [],
     .overview: ["board", "task"],
     .board: ["board", "task", "view", "assignee", "type", "archived"],
@@ -205,6 +219,8 @@ struct ProjectsRoute: Equatable {
     .tables: ["view", "sort", "page", "into", "document", "upload", "sheet", "headings", "import", "create"],
     .dashboards: [],
     .dashboard: [],
+    .architecture: reviewQuery,
+    .architectureFinding: [],
     .settings: ["section", "create", "source", "connect"],
     .boardSettings: ["tab", "source", "connect"],
     .knowledge: [

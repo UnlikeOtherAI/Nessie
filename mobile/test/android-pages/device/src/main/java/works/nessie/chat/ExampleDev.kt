@@ -6,7 +6,8 @@ import org.json.JSONObject
 
 internal class ExampleDev {
     private val thread = """{"id":"review","title":"Review the print proof","projectTitle":"Print studio",
-        "updatedAt":"2026-12-18T09:30:00Z","canOrganize":true,"section":"active","status":"ready"}"""
+        "projectMonogram":"PS","branch":"proof/margins","provider":"codex","model":"Proofreader",
+        "pullRequestCount":1,"updatedAt":"2026-12-18T09:30:00Z","canOrganize":true,"section":"active","status":"ready"}"""
     private fun history(start: Int, end: Int) = JSONArray().apply {
         for (index in start..end) put(cardJson("id" to "proof-$index", "kind" to "assistant",
             "text" to "Print proof $index. Check the margins before printing."))
@@ -26,10 +27,19 @@ internal class ExampleDev {
                 "identity":{"state":"verified","name":"Sky"},"agreement":{"state":"signed","by":"Sky"}},
                 "document":{"version":"1","sections":[{"id":"intro","title":"Scope","paragraphs":["Example terms."]}]}}"""
             "/api/v1/integrations/deeptest/projects" -> """{"locked":false,"people":[{"name":"Sky","state":"verified"}],
-                "projects":[{"id":"print","name":"Proof reader","repository":{"label":"print/studio"},
+                "projects":[{"id":"print","name":"Proof reader",
+                "repository":{"host":"github","label":"print/studio","branch":"main"},
                 "review":{"state":"finished"},"open":{"medium":1}}]}"""
-            "/api/v1/integrations/deeptest/projects/print" -> """{"project":{"id":"print"},"findings":[
-                {"ticket":{"id":"ticket","key":"SEC-85","progress":"doing"}}]}"""
+            "/api/v1/integrations/deeptest/projects/print" -> """{"project":{"id":"print","name":"Proof reader",
+                "security":true,"canEdit":true,"defaultTracks":["security"],
+                "repository":{"host":"github","label":"print/studio","branch":"main","hasToken":true},
+                "review":{"id":"proofs","state":"finished","branch":"main","commit":"4f1c2ab","parts":[],
+                "startedAt":"2026-12-22T09:00:00Z","finishedAt":"2026-12-22T09:20:00Z","findings":1}},
+                "reviewId":"proofs","reviews":[],"coverage":null,"reports":[],"memberCount":1,"members":[],
+                "findings":[{"id":"proofs","title":"Proofs open without a sign-in","severity":"medium",
+                "confidence":"confirmed","decision":"ticket","ignored":null,"area":"src/proofs",
+                "rule":{"key":"access","title":"A proof is shown only to its owner"},"where":"src/proofs/open.ts:12",
+                "ticket":{"id":"ticket","key":"SEC-85","progress":"doing"}}]}"""
             "$DEV_API/work" -> """{"items":[{"taskId":"paper","title":"Choose paper","stage":"working"}]}"""
             "$DEV_API/work/paper" -> """{"taskId":"paper","title":"Choose paper","stage":"working","sessions":[],
                 "events":[],"usage":{"missingRuns":4,"rows":[
@@ -44,7 +54,11 @@ internal class ExampleDev {
                 "rows":[{"executorId":"studio","executorLabel":"Studio Mac","sessionId":"print","title":"Build the preview"}]}]}"""
             session -> """{"machineLabel":"Studio Mac","environmentId":"print","threadId":"review",
                 "session":$thread,"bridgeReady":true,"canSend":true,"messages":$messages,
-                "hasMoreHistory":true,"historyCursor":"before1","providers":[],"runs":[]}"""
+                "thread":{"worktreePath":"/studio/proof"},"hasMoreHistory":true,"historyCursor":"before1",
+                "providers":[{"provider":"codex","models":["Proofreader","Editor"]}],"runs":[]}"""
+            "$session/inspect" -> if (JSONObject(requireNotNull(body)).text("kind") == "diff") {
+                """{"result":{"diff":"-margin: 4mm;\n+margin: 6mm;"}}"""
+            } else """{"result":{"entries":[{"path":"cover.css"},{"path":"proof.pdf"}]}}"""
             "$session/history" -> when (android.net.Uri.parse(path).getQueryParameter("cursor")) {
                 "before1" -> """{"messages":${history(17, 33)},"hasMoreHistory":true,"nextCursor":"before+2=/"}"""
                 "before+2=/" -> """{"messages":${history(1, 17)},"hasMoreHistory":false}"""

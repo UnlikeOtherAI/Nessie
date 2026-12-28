@@ -9,13 +9,16 @@ import works.nessie.ui.*
 
 /** Words written for a skill and not yet saved. [parent] is empty for the skill itself. */
 private data class AdvancedSkillDraft(
-    val title: String, val body: String, val comment: String, val parent: String,
+    val title: String, val body: String, val comment: String, val baseRevision: Int?, val parent: String,
+    val recoveredText: String = "",
 ) {
     /** A detected credential never reaches the device's storage. */
-    val mayBeKept: Boolean get() = listOf(title, body, comment).all { ChatSecretScan.capture(it) == null }
+    val mayBeKept: Boolean get() = words.all { ChatSecretScan.capture(it) == null }
+    val words: List<String> get() = listOf(title, body, comment, recoveredText)
 
     fun json(): JSONObject =
         JSONObject().put("title", title).put("body", body).put("comment", comment).put("parent", parent)
+            .put("baseRevision", baseRevision).put("recoveredText", recoveredText)
 }
 
 /** What the editor is open on: an existing page, or a new document in a folder. */
@@ -25,7 +28,13 @@ internal class AdvancedSkillEdit(
 
 private const val DRAFT_REST = 500L
 
-/** Writes one document, or renames and moves a folder. Every save of a document is a new version. */
+private fun skillSnapshot(page: JSONObject?, edit: AdvancedSkillEdit) =
+    AdvancedSkillDraft(
+        page?.text("title") ?: edit.title, page?.obj("latestVersion")?.text("body").orEmpty(), "",
+        page?.advancedCount("revision"), page?.text("parentPageId") ?: edit.folder,
+    )
+
+/** Writes one document, or renames and moves a folder. A restored edit keeps its original page revision. */
 @Composable
 internal fun AdvancedSkillEditor(
     session: AdminSession, skill: JSONObject, pages: List<JSONObject>, edit: AdvancedSkillEdit,
@@ -34,21 +43,36 @@ internal fun AdvancedSkillEditor(
     val actions = rememberAdvancedActions(session)
     val page = edit.page
     val folder = page?.text("kind") == "folder"
-    val original = remember {
-        AdvancedSkillDraft(
-            page?.text("title") ?: edit.title, page?.obj("latestVersion")?.text("body").orEmpty(), "",
-            page?.text("parentPageId") ?: edit.folder,
-        )
+    var original by remember(skill.id, page?.id, edit.folder, page?.advancedCount("revision")) {
+        mutableStateOf(skillSnapshot(page, edit))
     }
-    var draft by remember { mutableStateOf(original) }
+    var conflict by remember(skill.id, page?.id) { mutableStateOf(false) }
+    var draft by remember(skill.id, page?.id, edit.folder) { mutableStateOf(original) }
     var tried by remember { mutableStateOf(false) }
     var saved by remember { mutableStateOf(false) }
     val place = page?.id ?: edit.folder.ifEmpty { "new" }
     val store = rememberClientDraftStore(session.page, "platform-skill/" + skill.id + "/" + place)
-    KeepSkillDraft(store, original, draft, { saved }) { draft = it }
-    val busy = actions.busy != null
+    val restored = KeepSkillDraft(store, original, draft, { saved }) { draft = it }
+    val busy = actions.busy != null || !restored
+    if (draft.recoveredText.isNotEmpty()) {
+        AdvancedLongInput(session.adminText("platformSkills.recoveredText"), draft.recoveredText, {})
+    }
     SkillDocumentFields(session, skill, pages, page, draft, tried, !busy) { draft = it }
     AdvancedOutcome(actions)
+    if (conflict || draft.baseRevision != original.baseRevision) {
+        AdvancedNotice(session.adminText("platformSkills.conflict"), tone = NessieTone.Warning)
+        AdvancedButton(session.adminText("platformSkills.reloadLatest"), enabled = !busy) {
+            if (page == null) return@AdvancedButton
+            actions.run("reload", recover = { AdvancedSkill.refused(session, it) }) {
+                val latest = session.get(AdvancedSkill.path(skill.id, page.id))
+                val edits = draft.words.filter { it.isNotEmpty() }.joinToString("\n\n")
+                original = skillSnapshot(latest, edit)
+                draft = original.copy(recoveredText = edits)
+                conflict = false
+            }
+        }
+        return
+    }
     AdvancedButton(
         if (page == null) session.adminText("knowledgeContent.save")
         else session.adminText("knowledgeContent.saveVersion"),
@@ -63,8 +87,14 @@ internal fun AdvancedSkillEditor(
             body.put("body", draft.body)
             if (draft.comment.isNotBlank()) body.put("changeComment", draft.comment.trim())
         }
-        if (page == null) body.put("kind", "document") else body.put("revision", page.advancedCount("revision"))
-        actions.run("save", recover = { AdvancedSkill.refused(session, it) }) {
+        if (page == null) body.put("kind", "document")
+        else body.put("revision", draft.baseRevision ?: return@AdvancedButton)
+        actions.run("save", recover = {
+            if (page != null && advancedStatus(it) == 409) {
+                conflict = true
+                ""
+            } else AdvancedSkill.refused(session, it)
+        }) {
             val written = if (page == null) session.post(AdvancedSkill.path(skill.id) + "/pages", body)
                 else session.patch(AdvancedSkill.path(skill.id, page.id), body)
             saved = true
@@ -82,7 +112,7 @@ internal fun AdvancedSkillEditor(
 private fun KeepSkillDraft(
     store: ClientDraftStore, original: AdvancedSkillDraft, draft: AdvancedSkillDraft, saved: () -> Boolean,
     restore: (AdvancedSkillDraft) -> Unit,
-) {
+): Boolean {
     var read by remember(store) { mutableStateOf(false) }
     val latest by rememberUpdatedState(draft)
     val finished by rememberUpdatedState(saved)
@@ -100,7 +130,10 @@ private fun KeepSkillDraft(
             JSONObject()
         }
         if (kept.has("title") && latest == original) put(
-            AdvancedSkillDraft(kept.text("title"), kept.text("body"), kept.text("comment"), kept.text("parent")),
+            AdvancedSkillDraft(
+                kept.text("title"), kept.text("body"), kept.text("comment"),
+                (kept.opt("baseRevision") as? Number)?.toInt(), kept.text("parent"), kept.text("recoveredText"),
+            ),
         )
         read = true
     }
@@ -109,6 +142,7 @@ private fun KeepSkillDraft(
         keep()
     }
     DisposableEffect(store) { onDispose { keep() } }
+    return read
 }
 
 @Composable

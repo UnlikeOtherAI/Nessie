@@ -1,10 +1,12 @@
 # DeepTest screens
 
 Nessie is the interface for DeepTest, which itself runs headless. The screens
-are under **Dev › DeepTest** and in the Projects menu. They read Nessie's API
-(`/api/v1/integrations/deeptest/*`), which reads identity and the agreement from
-UnlikeOtherAI's sign-in service and reviews from DeepTest. Only the example
-report is made up, and it says so.
+are under **Dev › DeepTest**, in the Projects menu and, for architecture, inside
+every project. They read Nessie's API (`/api/v1/integrations/deeptest/*`), which
+reads identity and the agreement from UnlikeOtherAI's sign-in service and reviews
+from DeepTest. Only the example report is made up, and it says so. Who may do
+what, and how findings become tickets, is in
+[code reviews](../standards/deeptest-reviews.md).
 
 ## Where the screens are
 
@@ -16,11 +18,14 @@ report is made up, and it says so.
 | `/dev/deeptest/example/findings/:findingId` | One finding of the example report |
 | `/projects/security/:projectId` | A security project: its review's tracks, findings, reports, what was checked, its reviews. The gate, for a member whose identity is not verified |
 | `/projects/security/:projectId/findings/:findingId` | One finding |
+| `/projects/:projectId/architecture` | **Architecture** in an ordinary project: the same review page, for whoever can open the project |
+| `/projects/:projectId/architecture/findings/:findingId` | One finding of it |
 
 Doorways: the **DeepTest** row in Dev's menu (`buildDevMenuModel`), and one row
 for each security project in the Projects menu (`buildProjectsMenuModel`), with
 the warning triangle where a project's picture goes and a lock while the
 reader's identity is not verified. The gate points back to Dev › DeepTest.
+**Architecture** is a section of each project's menu (`project-sections.ts`).
 
 On a phone the header starts with Back and the team, and a mark placed after
 them is drawn on top of the team's own. So there the pages keep their mark out
@@ -34,24 +39,25 @@ switcher's chevron goes when the switcher has no room for it beside Back
 Each route is also listed in `packages/schemas/src/site-agent-routes.ts`. A
 route missing there is treated as closed to the page assistant, and the shell
 then draws no Help rail for it either: the rail's column stays blank. So the
-page assistant is offered on the DeepTest pages as on any other page. Whether
-it may read a security project's page once the findings are real is not
-decided.
+page assistant is offered on the DeepTest pages as on any other page, and reads
+a security project's page only as the member who has it open.
 
 Routed pages are `admin/src/pages/DevDeepTestPage.tsx` and
-`SecurityProjectPage.tsx`. Components live in
+`SecurityProjectPage.tsx`; `ReviewPage.tsx` draws the review of either kind of
+project. Components live in
 `admin/src/components/features/deep-test/` and take their data as props
 (`admin/src/lib/deep-test-model.ts` names the shapes).
 
 ## Where the data comes from
 
 - `admin/src/facades/deeptest/hooks.ts` reads and writes everything the pages
-  show. The routes are in `api/src/routes/integrations/deeptest.ts`; the
-  services beside them are `deeptest-access.ts` (identity, agreement, who is in
-  a project), `deeptest-projects.ts` (projects and reviews),
-  `deeptest-launch.ts` (starting a review), `deeptest-findings.ts` (findings,
-  tickets, members) and `deeptest-mapper.ts`, which turns DeepTest's records
-  into the shapes of `packages/schemas/src/deeptest.ts`.
+  show. The routes are in `api/src/routes/integrations/deeptest*.ts`; the
+  services are `api/src/services/deeptest-*.ts`: `access` (identity and
+  agreement), `review-project` (who may open a project), `projects`,
+  `start` and `launch` (starting a review), `review-detail` and `review-sync`
+  (reading one), `findings`, `import` (tickets, epics, ignoring), `inference`,
+  `reports`, `operations` (the same for programs) and `mapper`, which turns
+  DeepTest's records into the shapes of `packages/schemas/src/deeptest.ts`.
 - `example/` holds the made-up organisation: its people, three security
   projects and a finished review's seven findings. `/dev/deeptest/example`
   draws them, and so does the picture suite below.
@@ -62,16 +68,21 @@ Routed pages are `admin/src/pages/DevDeepTestPage.tsx` and
 
 - **Repository.** GitHub, GitLab and any other Git server are read the same
   way: an address, a branch and a read-only token. The token is stored
-  encrypted (`SecurityProject.encryptedGitToken`). The team's GitHub connection
-  is not used, because its credential never leaves the connector. There is no
-  route that replaces a project's token; a new token needs a new project.
+  encrypted (`DeepTestRepository.encryptedGitToken`), can be replaced or removed
+  in the start dialog, and is dropped when the address changes, so it is never
+  sent to another repository. The team's GitHub connection is not used, because
+  its credential never leaves the connector.
 - **First review.** Creating a project starts it, and the answer's
   `reviewStarted` says whether it did. The server judges by the status DeepTest
   gives the new review (`reviewWillRun` in the mapper), not by the request
   having been accepted. The project is kept either way. `investigationId` is
   null when no review was created (**Start a review** tries again) and set when
   one exists but waits for a person (**Review again**).
-- **Tickets.** A finding has no ticket until somebody chooses **Ticket** on it.
+- **Tickets.** A finding has no ticket until somebody chooses **Create ticket** on
+  it or **Create tickets** for many. The dialog shows how many tickets and which
+  epics it will make before it makes them.
+- **Where it runs.** The start dialog offers external inference and Nessie
+  inference; one that is not available is greyed out. No model name is shown.
 
 ## Tracks, live progress and reports
 
@@ -103,11 +114,11 @@ review, Architecture and Decepticon. DeepTest runs one investigation per track.
   page leaves those parts out; the example report still shows them.
 - **Reviews started elsewhere.** A review of the same repository that was
   started in DeepTest itself is taken into the project once it is five minutes
-  old, unless another security project already has it.
+  old, unless another project already has it.
 
-These are in the web app only. The phone apps' DeepTest pages keep working and
-show the project, its findings, what was checked and its reviews. This was the
-developer's decision (26 December 2026); the phone work is still to do.
+The phone apps have the same pages in their own design system: tracks, progress,
+findings, tickets, ignoring, reports and the start sheet. While a review runs they
+read it again every ten seconds instead of keeping the live connection open.
 
 ## Who owns what
 
@@ -120,9 +131,7 @@ developer's decision (26 December 2026); the phone work is still to do.
 
 ## Not built yet
 
-Tracks, live progress and reports in the phone apps; DeepTest's MCP and WebMCP
-tools; replacing a repository's access token (a new project is needed); the
-GitHub and GitLab connections. The
+The GitHub and GitLab connections. The
 [DeepTest guide](https://nessie.works/docs/deeptest) covers the screens.
 
 ## Verification
@@ -154,6 +163,10 @@ GitHub and GitLab connections. The
 - `admin/test/project-security-dialogs.test.tsx` covers the new-project and
   members dialogs; `api/test/deeptest-access-and-projects.test.ts` the services,
   with fix dates and repository addresses.
+- `api/test/deeptest-import.test.ts` and `deeptest-operations.test.ts` cover
+  tickets, epics, ignoring and what programs may do, against Postgres;
+  `admin/test/deep-test-triage.test.ts` and `deep-test-page-tools.test.ts` the
+  page's grouping and its own tools.
 - `test/projects-menu-model.test.ts` covers the security rows in the Projects
   menu; `test/project-avatar.test.ts` the warning triangle;
   `test/navigation-surfaces-total.test.ts` and `test/route-code-splitting.test.ts`

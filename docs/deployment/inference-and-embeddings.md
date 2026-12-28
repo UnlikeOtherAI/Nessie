@@ -208,3 +208,12 @@ This covers model/embedding inference and the agent model catalogue only.
 DeepWater (`LEDGER_DEEPWATER_MCP_URL`, `LEDGER_PROXY_TOKEN`), builtin
 `web_search`, and UOA billing keep their own product-bound credentials and
 identity requirements unchanged, and still fail closed without them.
+
+## Jev decision requests
+
+Grant the installation's Ledger token access to TypeSafe AI, endpoint
+`systemone`, model `jev-latest`. Configure the upstream key only in Ledger.
+Verify prepaid admission and settlement on a prepaid team. Use a skill content check to verify signed access and usage before retiring
+an old grant. A successful model listing alone does not verify inference.
+Historical `jev_evaluate` records remain readable. New requests use
+`jev_systemone` and retain the resolved model version in usage metadata.

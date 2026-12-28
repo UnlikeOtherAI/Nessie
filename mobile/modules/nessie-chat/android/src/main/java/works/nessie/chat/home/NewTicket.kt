@@ -202,7 +202,7 @@ internal fun NewTicket(
                     }
                 }
                 if (store != null) NewTicketChoices(store)
-                else if (boards.loading) NessieSpinner(label = t("Loading…"))
+                else if (boards.initialLoading) NessieSpinner(label = t("Loading…"))
                 NessiePageMargin {
                     NessieFormField(t("Description")) {
                         NessieTextArea(detail, { detail = it }, "", enabled = !busy)

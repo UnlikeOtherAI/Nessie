@@ -276,6 +276,7 @@ test('standing work and account discovery run only on a live person\'s turn, on 
       'clients_crm_watch', 'clients_crm_profile_read', 'clients_crm_profile_write',
       'clients_outreach_manage', 'clients_template_manage', 'clients_email_account_manage',
       'clients_workspace_read', 'clients_workspace_change',
+      'code_reviews_read', 'code_reviews_change',
       'email_trigger_setup_read', 'email_trigger_setup',
       'email_trigger_reply_permission_read', 'email_trigger_reply_permission_request', 'email_trigger_reply_permission_revoke']
   assert.deepEqual(

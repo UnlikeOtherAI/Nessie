@@ -8,7 +8,7 @@
   "where": {
     "title": "Wo Sie sie finden",
     "items": [
-      "<strong>Projekte</strong> in der Hauptnavigation listet die Projekte Ihres Teams auf. Klappen Sie eines auf, um zu seiner <strong>Übersicht</strong>, zu <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> und <strong>Einstellungen</strong> zu gelangen.",
+      "<strong>Projekte</strong> in der Hauptnavigation listet die Projekte in Ihrem Team. Klappen Sie eines auf, um zu dessen <strong>Übersicht</strong>, <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Architektur</strong> und <strong>Einstellungen</strong> zu gelangen.",
       "<strong>Alle Projekte durchsuchen</strong> unter der Liste öffnet die Seite <strong>Alle Projekte</strong>. Sie zeigt die öffentlichen Projekte Ihres aktuellen Teams, auch solche, denen Sie nicht beigetreten sind, und die Projekte, in denen Sie sind. Geschützte Projekte, in denen Sie nicht sind, werden nicht aufgelistet, außer Sie sind Organisations-Eigentümer oder Admin.",
       "<strong>Neues Projekt</strong> unter der Liste und <strong>Neu erstellen</strong> → <strong>Projekt</strong> starten jeweils ein neues.",
       "Auf einem Telefon wählen Sie im erweiterten Projekt unter <strong>Projekte</strong> den gewünschten Bereich. Siehe <phone>Boards und Projekte auf einem Telefon</phone>."
@@ -53,7 +53,7 @@
   "overview": {
     "title": "Die Übersicht",
     "text": [
-      "Die <strong>Übersicht</strong> ist die Startseite des Projekts. Über ihre Kacheln öffnen Sie <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Kanäle</strong>, <strong>Personen</strong> und <strong>Einstellungen</strong>."
+      "<strong>Übersicht</strong> ist die Startseite des Projekts. Ihre Kacheln öffnen <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Architektur</strong>, <strong>Kanäle</strong>, <strong>Personen</strong> und <strong>Einstellungen</strong>."
     ]
   },
   "stalled": {
@@ -116,11 +116,12 @@
     ]
   },
   "docs": {
-    "title": "Docs, Unterhaltungen und Dashboards",
+    "title": "Docs, Unterhaltungen, Dashboards und Architektur",
     "items": [
       "Wählen Sie unter dem Projekt in der Seitenleiste oder über dessen Kachel <strong>Übersicht</strong> die Option <strong>Docs</strong>, um Notizen, Tabellen, Dateien und Ordner zu durchsuchen. Unter <documents>Dokumente</documents> erfahren Sie, wie Sie damit arbeiten.",
       "<strong>Kanäle</strong> auf der Übersicht öffnet die meistgenutzte Unterhaltung des Projekts. Um einen hinzuzufügen, gehen Sie in der Hauptnavigation zu <strong>Kanäle</strong>, öffnen das Menü in der Zeile des Projekts und wählen <strong>Kanal zum Projekt hinzufügen</strong>.",
-      "<strong>Dashboards</strong> zeigt Live-Kennzahlen aus den Diensten, die das Projekt verbindet. Starten Sie eines über ein <strong>Leeres Dashboard</strong> oder beschreiben Sie mit <strong>Dashboard Designer fragen</strong>, was Sie möchten; siehe <dashboards>Dashboards</dashboards>."
+      "<strong>Dashboards</strong> zeigt Live-Kennzahlen aus den Diensten, die das Projekt verbindet. Starten Sie eines über ein <strong>Leeres Dashboard</strong> oder beschreiben Sie mit <strong>Dashboard Designer fragen</strong>, was Sie möchten; siehe <dashboards>Dashboards</dashboards>.",
+      "<strong>Architektur</strong> lässt DeepTest den Code des Projekts prüfen; was Sie zu beheben wählen, wird zu Tickets. Siehe <deepTest>Ein Repository mit DeepTest prüfen</deepTest>."
     ]
   },
   "general": {

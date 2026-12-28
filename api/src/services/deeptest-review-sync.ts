@@ -1,12 +1,19 @@
-import type { DeepTestInvestigation } from '@nessie/runtime'
+import type { DeepTestInvestigation, DeepTestReviewTrack } from '@nessie/runtime'
 
 import {
   optionalDeepTestClient,
   type DeepTestServiceDeps,
   type ResolvedDeepTestContext,
 } from './deeptest-access.js'
+import { reviewedBranch } from './deeptest-mapper.js'
 
 const DEFAULT_PACK = 'software-security'
+
+/** What a review started in DeepTest looks at, by the pack it runs. */
+const PACK_TRACK: Readonly<Record<string, DeepTestReviewTrack>> = {
+  'software-architecture': 'architecture',
+  'system-architecture': 'architecture',
+}
 
 /**
  * How old a review nobody here started must be before it is taken in. Nessie writes its own
@@ -17,8 +24,8 @@ const ADOPT_AFTER_MS = 5 * 60_000
 
 export type SyncableProject = {
   id: string
-  securityProject: { repositoryUrl: string; repositoryLabel: string; branch: string } | null
-  securityProjectReviews: Array<{
+  deepTestRepository: { repositoryUrl: string; repositoryLabel: string; branch: string } | null
+  deepTestReviews: Array<{
     id: string
     investigationId: string
     trackInvestigations?: unknown
@@ -92,7 +99,7 @@ export const syncReviewSnapshot = async (
     && nextCommit === prev.commit
     && nextFinished?.getTime() === prev.finishedAt?.getTime()
   ) return
-  await deps.prisma.securityProjectReview
+  await deps.prisma.deepTestReview
     .update({
       where: { id: reviewId },
       data: { state: nextState, commit: nextCommit, finishedAt: nextFinished },
@@ -120,8 +127,8 @@ export const adoptMatchingInvestigations = async (
   }
 
   for (const project of projects) {
-    if (!project.securityProject) continue
-    for (const candidate of [project.securityProject.repositoryUrl, project.securityProject.repositoryLabel]) {
+    if (!project.deepTestRepository) continue
+    for (const candidate of [project.deepTestRepository.repositoryUrl, project.deepTestRepository.repositoryLabel]) {
       const exact = normalizeRepoKey(candidate)
       if (exact) byExact.set(exact, project)
       registerShort(repoShortKey(candidate), project)
@@ -130,11 +137,11 @@ export const adoptMatchingInvestigations = async (
 
   const settledBefore = Date.now() - ADOPT_AFTER_MS
   // A multi-track job runs one investigation per track; all of them are the one review it is.
-  const owned = collectOwnedInvestigationIds(projects.flatMap((project) => project.securityProjectReviews))
-  if (typeof deps.prisma.securityProjectReview.findMany === 'function') {
+  const owned = collectOwnedInvestigationIds(projects.flatMap((project) => project.deepTestReviews))
+  if (typeof deps.prisma.deepTestReview.findMany === 'function') {
     // The whole organisation, not just these projects: a review started from another project of
     // the same repository belongs to the people in that project.
-    const persisted = await deps.prisma.securityProjectReview
+    const persisted = await deps.prisma.deepTestReview
       .findMany({
         where: { organizationId: ctx.organizationId },
         select: { investigationId: true, trackInvestigations: true },
@@ -148,7 +155,7 @@ export const adoptMatchingInvestigations = async (
     const exactKey = normalizeRepoKey(inv.source?.display_name)
     const shortKey = repoShortKey(inv.source?.display_name)
     const matched = byExact.get(exactKey) ?? byShort.get(shortKey) ?? null
-    if (!matched?.securityProject) continue
+    if (!matched?.deepTestRepository) continue
     if (owned.has(inv.id)) continue
     if (inv.created_at && Date.parse(inv.created_at) > settledBefore) continue
     owned.add(inv.id)
@@ -163,16 +170,17 @@ export const adoptMatchingInvestigations = async (
       : inv.completed_at
         ? new Date(inv.completed_at)
         : null
-    const branch = inv.source?.ref || matched.securityProject.branch
+    const branch = reviewedBranch(inv.source, matched.deepTestRepository.branch)
     const commit = inv.source?.revision?.slice(0, 64) ?? null
     const state = inv.status || 'preparing'
-    const created = await deps.prisma.securityProjectReview
+    const created = await deps.prisma.deepTestReview
       .create({
         data: {
           projectId: matched.id,
           organizationId: ctx.organizationId,
           investigationId: inv.id,
           packName: inv.pack?.name || DEFAULT_PACK,
+          tracks: [PACK_TRACK[inv.pack?.name ?? ''] ?? 'security'],
           branch,
           commit,
           state,
@@ -183,8 +191,8 @@ export const adoptMatchingInvestigations = async (
       })
       .catch(() => null)
     if (created) {
-      matched.securityProjectReviews.unshift(created)
-      matched.securityProjectReviews.sort((a, b) => b.startedAt.getTime() - a.startedAt.getTime())
+      matched.deepTestReviews.unshift(created)
+      matched.deepTestReviews.sort((a, b) => b.startedAt.getTime() - a.startedAt.getTime())
     }
   }
 }

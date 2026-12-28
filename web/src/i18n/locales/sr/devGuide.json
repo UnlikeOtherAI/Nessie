@@ -9,7 +9,7 @@
       "U Dev-u otvorite Rad i izaberite Tokove rada. Počnite od šablona ili praznog platna. Dodirnite korak da ga izmenite. Sačuvajte nacrt, pa objavite reviziju. Otvorite zavisnosti zadatka da izmenite njegov plan.",
       "Otvorite <strong>Dev</strong> u glavnoj bočnoj traci, ispod <strong>Projekti</strong>. Otvara se na stranici <strong>Rad</strong>.",
       "Meni za Dev ima šest strana: <strong>Rad</strong>, <strong>Mašine</strong>, <strong>Builderella</strong>, <strong>CI koji ne prolazi</strong>, <strong>DeepTest</strong> i <strong>Podešavanja modela</strong>, zatim <strong>Čeka vašu odluku</strong> i <strong>Zadaci u toku</strong>, sa jednim redom za svaki zadatak. Vaše T3 Code sesije nalaze se pod <strong>T3 Sessions</strong> posle njih. Pritisnite to da otvorite ili zatvorite spisak.",
-      "Na telefonu se Dev otvara na svom meniju. Odatle izaberite <strong>Rad</strong> ili zadatak.",
+      "Na iOS-u i Androidu otvorite Dev. T3 sesije su na vrhu menija. Ako imate T3 sesije, Rad ćete pronaći u odeljku <strong>Rad i alati</strong>. Potražite sesiju ili filtrirajte po računaru ili projektu. U sesiji dodirnite strelicu nadole za povratak na najnoviju poruku. Dodirnite ikonu pored poruke da biste izabrali model. Dok agent radi, napišite poruku i dodirnite sat da biste je stavili u red za sledeći krug.",
       "Stranica pojedine mašine otvara se iz njenog reda na stranici <strong>Mašine</strong>. Ima kartice <strong>Nadzor</strong>, <strong>Sesije računara</strong> i <strong>Dostupnost</strong>, a pri vrhu <strong>Pauziraj sav rad</strong>. <strong>Nadzor</strong> na grafikonu prikazuje opterećenje procesora i grafičke kartice u poslednjih 60 sekundi; u aplikacijama za telefon i tablet dodirnite grafikon da očitate određeni trenutak."
     ]
   },
@@ -280,8 +280,8 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Otvorite <strong>Dev → DeepTest</strong> da kod iz repozitorijuma bude pregledan zbog bezbednosnih slabosti. Pre prvog pregleda potvrdite svoj identitet, a vaša organizacija potpisuje ugovor za DeepTest.",
-    "access": "<deepTest>Pokrenite bezbednosni pregled repozitorijuma</deepTest> objašnjava svaki korak, kako se čitaju nalazi i ko ih može videti."
+    "preview": "Otvorite <strong>Dev → DeepTest</strong> da kod u repozitorijumu pregleda na bezbednosne slabosti. Pre prvog pregleda bezbednosti proveravate identitet, a vaša organizacija potpisuje DeepTest ugovor. Pregled arhitekture ne traži ni jedno ni drugo i radi u svakom projektu, pod <strong>Arhitektura</strong>.",
+    "access": "<deepTest>Pregled repozitorijuma sa DeepTestom</deepTest> objašnjava svaki korak, kako se čitaju nalazi i ko ih može videti."
   },
   "dashboard": {
     "title": "Pratite opterećenje računara i kvote naloga",

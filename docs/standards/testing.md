@@ -17,7 +17,7 @@
 
 | Rule | Command / Mechanism | Why |
 |---|---|---|
-| Local scoped suites | `pnpm test:changed` (`scripts/local-scope.mjs` + `scripts/run-local-tests.mjs`; flags: `--base=<ref>`, `--files=a,b`, `--all`, `--allow-no-db`, `--ui`, `--e2e`) | Phase 1 caches `^build` in `~/.nessie/turbo-cache` (never `TURBO_FORCE`). Phase 2 runs live uncached: non-DB packages → `@nessie/admin` unit (`--changed-files` or `pnpm test:admin:component <id>`) → `@nessie/worker` `unit-*` then `db-*` (`pnpm test:worker:component <id>`) strictly before `@nessie/api` → `@nessie/api` (`pnpm test:api:component <id>`). Root `pnpm lint` enforces 100% partition coverage (`lint:component-partitions`: API 10, Worker 8, Admin 6). |
+| Local scoped suites | `pnpm test:changed` (`scripts/local-scope.mjs` + `scripts/run-local-tests.mjs`; flags: `--base=<ref>`, `--files=a,b`, `--all`, `--allow-no-db`, `--ui`, `--e2e`) | Phase 1 caches `^build` in `~/.nessie/turbo-cache` (never `TURBO_FORCE`). The Computer and T3 source suites prepare the pinned engine archive once after the cached build. Phase 2 runs live uncached: non-DB packages → `@nessie/admin` unit (`--changed-files` or `pnpm test:admin:component <id>`) → `@nessie/worker` `unit-*` then `db-*` (`pnpm test:worker:component <id>`) strictly before `@nessie/api` → `@nessie/api` (`pnpm test:api:component <id>`). Root `pnpm lint` enforces 100% partition coverage (`lint:component-partitions`: API 10, Worker 8, Admin 6). |
 | Package tests via Turbo | `pnpm test` or `pnpm exec turbo run test --filter=<pkg>` (never `pnpm --filter <pkg> test`) | Ensures `^build` compiles sibling `packages/*/dist` before tests import them. |
 | No `pretest` cross-package builds | Declare workspace deps in `package.json` for `^build` | Concurrent `tsc` rewrites `dist` non-atomically and breaks sibling imports. |
 | Export `DATABASE_URL` | Required whenever DB suites are in scope (also `TZ=UTC` + hosted encryption ring from `.github/workflows/ci.yml` `test-legs.env` for hosted-mode suites) | Turbo runs in strict env mode; unset `DATABASE_URL` silently skips Postgres suites (`test:changed` fails fast unless `--allow-no-db`). |
@@ -53,6 +53,7 @@
   - `test` is cached in CI (`api/prisma/**` + deps + env); worker legs use `legPassKey` (`test-pass-<key>`).
   - **Guards:** Never replay cached DB test passes locally (`pnpm test` / `ci-tests.mjs` set `TURBO_FORCE` outside CI; never rely on bare `turbo run test` for DB verification). Nightly `main` runs bypass all caches (`TURBO_FORCE`).
 - **Builderella snapshots:** Keep `builderella.toml` out of `capture.exclude`; recipes capturing `executor/packages` must include `executor/scripts/compile.mjs` and `executor/tsconfig.base.json`.
+  The `admin-unit-test` recipe records intent-to-add entries in the job checkout so tests can list Admin paths with `git ls-files`. Tests read file contents from the checkout.
 - **Admin bundle budget:** Enforced only in Build's `Check the admin's size` step ([build-and-release.md](build-and-release.md#hosted-admin-delivery-and-the-bundle-budget)).
 
 ## Process count, memory & UI/browser boundaries

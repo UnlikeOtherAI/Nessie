@@ -1,6 +1,6 @@
 import { captureNodeFault } from '@nessie/error-reporting/node'
 import { createHash, randomUUID } from 'node:crypto'
-import type { WorkflowClassifierProviderAnswer, WorkflowClassifierQuestion } from '@nessie/schemas'
+import { JEV_MODEL_ID, type WorkflowClassifierProviderAnswer, type WorkflowClassifierQuestion } from '@nessie/schemas'
 import { z } from 'zod'
 
 import { providerHttpError } from './inference/connectors/connector-invocations.js'
@@ -77,28 +77,30 @@ export const DECISION_QUESTION_MAX_BYTES = 24_000
 const MAX_REQUEST_BYTES = 48_000
 const MAX_CHOICE_OPTIONS = 255
 const DEFAULT_EVALUATION_TIMEOUT_MS = 10_000
-const DECISION_MODEL_ID = 'typesafe-ai/jev'
 /** The one key a single typed question travels under. */
 const CLASSIFIER_QUESTION_ID = 'answer'
 
 /** The Ledger service that routes Jev's evaluation protocol. */
-export const JEV_LEDGER_SERVICE = 'vercel'
+export const JEV_LEDGER_SERVICE = 'typesafe'
 
 export const serializeDecisionRequest = (
   model: string,
   state: ClassifierState,
   questions: Record<string, WorkflowClassifierQuestion>,
 ): string => {
+  // System One calls a yes/no question a Noul. Bound and archive the native bytes.
+  const native = Object.fromEntries(Object.entries(questions).map(([id, q]) =>
+    [id, q.type === 'boolean' ? { ...q, type: 'noul' } : q] as const))
   for (const [id, question] of Object.entries(questions)) {
     if (question.type === 'choice' && Object.keys(question.criteria).length > MAX_CHOICE_OPTIONS) {
       throw new DecisionInputLimitError('choice_options', id)
     }
-    const single = JSON.stringify({ model, state, questions: { [id]: question } })
+    const single = JSON.stringify({ model, state, questions: { [id]: native[id] } })
     if (Buffer.byteLength(single, 'utf8') > DECISION_QUESTION_MAX_BYTES) {
       throw new DecisionInputLimitError('question_bytes', id)
     }
   }
-  const body = JSON.stringify({ model, state, questions })
+  const body = JSON.stringify({ model, state, questions: native })
   if (Buffer.byteLength(body, 'utf8') > MAX_REQUEST_BYTES) {
     throw new DecisionInputLimitError('request_bytes')
   }
@@ -113,21 +115,22 @@ const ChoiceAnswerSchema = z.object({
 })
 const TypedAnswerSchema = z.discriminatedUnion('type', [
   ChoiceAnswerSchema,
-  z.object({ type: z.literal('boolean'), probability: ProbabilitySchema }),
+  z.object({ type: z.literal('noul'), noul: ProbabilitySchema }),
   z.object({
     type: z.literal('score'),
     score: z.number().finite().min(0),
     probabilities: z.record(ProbabilitySchema).optional(),
   }),
-])
+]).transform(answer => answer.type === 'noul'
+  ? { type: 'boolean' as const, probability: answer.noul } : answer)
 
 const evaluationResponse = <Answer extends z.ZodTypeAny>(answer: Answer) => z.object({
   model: z.string().optional(),
   answers: z.record(answer),
   usage: z.object({
-    inputTokens: z.number().int().nonnegative(),
-    outputTokens: z.number().int().nonnegative(),
-  }),
+    input_tokens: z.number().int().positive(),
+    output_tokens: z.number().int().nonnegative(),
+  }).transform(u => ({ inputTokens: u.input_tokens, outputTokens: u.output_tokens })),
 })
 const ChoiceResponseSchema = evaluationResponse(ChoiceAnswerSchema)
 const TypedResponseSchema = evaluationResponse(TypedAnswerSchema)
@@ -162,15 +165,12 @@ export const createLedgerDecisionClient = (options: {
   if (!isLedgerEndpoint(options.baseUrl)) {
     throw new Error('Channel decisions require a Ledger inference endpoint.')
   }
-  // Ledger serves Jev from its unified `vercel` connector (`/v1/vercel/evaluate`).
-  // The separate `vercel-evaluate` service this once called was never enabled in
-  // production and has been removed from Ledger.
   const baseUrl = resolveLedgerServiceBaseUrl(options.baseUrl, JEV_LEDGER_SERVICE)!
 
   /** One signed, metered evaluation request; every question kind goes through it. */
   const request = async <Answer>(input: {
     body: string
-    response: z.ZodType<EvaluationResponse<Answer>>
+    response: z.ZodType<EvaluationResponse<Answer>, z.ZodTypeDef, unknown>
     systemComponent: string
     timeoutMs?: number
     usage: LedgerAttribution
@@ -185,7 +185,7 @@ export const createLedgerDecisionClient = (options: {
     const attribution = completeLedgerAttribution(input.usage, input.systemComponent)
     const signedHeaders = await options.requestHeaders?.(attribution)
     const startedAt = Date.now()
-    const response = await pinnedFetch(`${baseUrl}/evaluate`, {
+    const response = await pinnedFetch(`${baseUrl}/systemone`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${options.apiKey}`,
@@ -198,17 +198,18 @@ export const createLedgerDecisionClient = (options: {
     }, options.transport)
     if (!response.ok) {
       throw await providerHttpError({
-        ledgerRouted: true, operation: 'evaluate', provider: JEV_LEDGER_SERVICE, response,
+        ledgerRouted: true, operation: 'systemone', provider: JEV_LEDGER_SERVICE, response,
       })
     }
     const result = input.response.parse(await response.json())
     // Operational metering follows the existing shared model client's best-effort sink.
     await options.recordUsage?.([{
       invocationId: randomUUID(), requestId, provider: JEV_LEDGER_SERVICE,
-      model: result.model ?? DECISION_MODEL_ID, operationType: 'other',
+      model: JEV_MODEL_ID, operationType: 'other',
       usage: result.usage, latencyMs: Date.now() - startedAt,
-      metadata: { utilityPurpose: 'decision', wireProtocol: 'jev_evaluate',
-        providerInputModel: DECISION_MODEL_ID, providerInputReasoningEffort: 'none', providerRequestId: requestId,
+      metadata: { ...(result.model ? { resolvedModel: result.model } : {}),
+        utilityPurpose: 'decision', wireProtocol: 'jev_systemone',
+        providerInputModel: JEV_MODEL_ID, providerInputReasoningEffort: 'none', providerRequestId: requestId,
         ...(evidenceRef ? { providerInputEvidenceRef: evidenceRef } : {}),
         providerInputBodyHash: createHash('sha256').update(input.body).digest('hex'),
         providerInputBodyBytes: new TextEncoder().encode(input.body).length },
@@ -222,7 +223,7 @@ export const createLedgerDecisionClient = (options: {
   return {
     async evaluate(input) {
       const answers = await request({
-        body: serializeDecisionRequest(DECISION_MODEL_ID, input.state, input.questions),
+        body: serializeDecisionRequest(JEV_MODEL_ID, input.state, input.questions),
         response: ChoiceResponseSchema,
         systemComponent: 'channel-decisions',
         onUsage: input.onUsage,
@@ -238,7 +239,7 @@ export const createLedgerDecisionClient = (options: {
 
     async classify(input) {
       const { question } = input
-      const body = serializeDecisionRequest(DECISION_MODEL_ID, input.state, { [CLASSIFIER_QUESTION_ID]: question })
+      const body = serializeDecisionRequest(JEV_MODEL_ID, input.state, { [CLASSIFIER_QUESTION_ID]: question })
       let answers: Record<string, WorkflowClassifierProviderAnswer>
       try {
         answers = await request({

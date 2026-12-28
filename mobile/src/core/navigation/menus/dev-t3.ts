@@ -11,9 +11,9 @@ import {
   actCommand, menuFold, menuRow, openCommand, type MenuAction, type MenuEntry, type MenuInput, type MenuWrite,
 } from '../menu-model'
 import { fieldsOf, rowsOf, textOf } from '../read'
+import { threadFilters } from './dev-t3-filters'
 
-/** The rest of the settled sessions are on Work; a menu is for finding the recent ones. */
-const SETTLED_PREVIEW = 15
+const SHELF_PAGE = 15
 
 /** Every computer's last T3 list, keeping only what has the shape the web's partition reads. */
 export const t3ListsIn = (value: unknown): T3SessionList[] => rowsOf(value).flatMap(list => {
@@ -28,22 +28,21 @@ export const t3ListsIn = (value: unknown): T3SessionList[] => rowsOf(value).flat
 
 const keyOf = (session: T3DisplaySession): string => `${session.executorId}/${session.id}`
 
-const accessories = (session: T3DisplaySession, slim: boolean, input: MenuInput, now: number) => {
+const statusLabel = (session: T3DisplaySession, slim: boolean, input: MenuInput, now: number) => {
   const words = input.copy.dev.t3
   if (session.snoozedUntil && Date.parse(session.snoozedUntil) > now) {
     const until = fill(words.until, { when: formatLocalWake(session.snoozedUntil, input.locale, now) })
-    return [{ label: until, text: until }]
+    return [{ icon: 'clock', label: until, text: until }]
   }
-  if (slim || session.status === 'ready') {
-    const time = formatT3RelativeTime(session.activityAt, now)
-    return time ? [{ label: time, text: time }] : []
-  }
+  const time = formatT3RelativeTime(session.activityAt, now)
+  const age = time ? [{ icon: 'clock', label: time, text: time }] : []
+  if (slim || session.status === 'ready') return age
   const status = (words.status as Readonly<Record<string, string>>)[session.status] ?? ''
   const worked = session.status === 'working' ? formatT3WorkingDuration(session.workingStartedAt, now) : ''
   const label = [status, worked].filter(Boolean).join(' ')
-  if (!label) return []
+  if (!label) return age
   return [t3NeedsYou(session) || session.status === 'failed' || session.status === 'limited'
-    ? { icon: 'circleAlert', label, text: label, warning: true } : { label, text: label }]
+    ? { icon: 'circleAlert', label, text: label, warning: true } : { label, text: label }, ...age]
 }
 
 type Choice = { action: T3ThreadOrganize['action']; until?: string; group?: string }
@@ -62,16 +61,17 @@ const rowActions = (
     id: choiceId(session, choice), label: blocked ? `${label} · ${blocked}` : label, icon,
     disabled: Boolean(blocked),
   })
-  if (session.archived || session.archivedAt) return [item(words.restore, { action: 'unarchive' }, 'refresh')]
+  if (session.section === 'archived') return [item(words.restore, { action: 'unarchive' }, 'refresh')]
   const isSnoozed = Boolean(session.snoozedUntil && Date.parse(session.snoozedUntil) > now)
-  const isSettled = session.settled ?? Boolean(session.settledAt)
+  const isSettled = session.section === 'settled'
   const working = Boolean(session.running) || session.section === 'working'
+    || ['preparing', 'working', 'waiting'].includes(session.status)
   const blocked = session.ticketHold ? fill(words.blockedTicket, { ticket: session.ticketHold.key })
     : working ? words.blockedWorking : undefined
   const actions: MenuAction[] = []
   if (!isSettled) {
     if (isSnoozed) actions.push(item(words.wake, { action: 'unsnooze' }, 'clock'))
-    else actions.push(session.pinned ? item(words.unpin, { action: 'unpin' }, 'pinOff')
+    else actions.push(session.section === 'pinned' ? item(words.unpin, { action: 'unpin' }, 'pinOff')
       : item(words.pin, { action: 'pin' }, 'pin'))
     const times = t3SnoozeChoices(now)
     const time = new Intl.DateTimeFormat(input.locale, { hour: '2-digit', minute: '2-digit' })
@@ -108,21 +108,29 @@ const rowActions = (
   return actions
 }
 
-type Drawing = { input: MenuInput; groups: readonly T3ThreadGroup[]; now: number }
+type Drawing = { input: MenuInput; groups: readonly T3ThreadGroup[]; now: number; searching: boolean }
 
 const sessionRow = (
-  session: T3DisplaySession, { input, groups, now }: Drawing,
-  { inGroup = false, slim = false, depth = 1 } = {},
+  session: T3DisplaySession, { input, groups, now }: Drawing, inGroup = false, slim = false,
 ): MenuEntry => {
   const words = input.copy.dev
   const actions = rowActions(session, groups, input, now)
+  const accessories: NonNullable<MenuEntry['accessories']> = statusLabel(session, slim, input, now)
+  const project = session.projectIcon
+  const glyph = project?.kind === 'emoji' ? project.emoji :
+    project?.kind === 'monogram' ? project.text : session.projectMonogram
+  if (session.projectTitle) accessories.push({ icon: 'folder', label: session.projectTitle })
+  if (session.section === 'pinned') accessories.push({ icon: 'pin', label: words.t3.pinned })
+  if (session.pullRequestCount) accessories.push({
+    icon: 'merge', text: String(session.pullRequestCount), label: 'PR × ' + session.pullRequestCount,
+  })
+  if (session.provider) accessories.push({ icon: 'bot', label: session.provider })
   return {
     ...menuRow(`dev-t3-${keyOf(session)}`, session.title || words.untitled,
-      `/dev/t3/${session.executorId}/${session.id}`, {
-        icon: 'code', depth, accessories: accessories(session, slim, input, now),
-        hint: [session.machine, inGroup ? '' : session.group?.name, session.section === 'pinned' ? words.t3.pinned : '']
-          .filter(Boolean).join(' · '),
+      `/dev/t3/${encodeURIComponent(session.executorId)}/${encodeURIComponent(session.id)}`, {
+        accessories, hint: [session.machine, inGroup ? '' : session.group?.name].filter(Boolean).join(' · '),
       }),
+    emphasized: t3NeedsYou(session), tone: session.status, glyph,
     ...(actions.length ? { context: actions } : {}),
   }
 }
@@ -132,16 +140,31 @@ const waitingIn = (rows: readonly T3DisplaySession[], input: MenuInput) => {
   return { value, label: counted(input.copy.dev.t3.needsYou, value, input.locale) }
 }
 
-type FoldOptions = { inGroup?: boolean; slim?: boolean; preview?: number; startsOpen?: boolean }
+type FoldOptions = { inGroup?: boolean; slim?: boolean; startsOpen?: boolean }
 
 const shelf = (
   id: string, title: string, rows: readonly T3DisplaySession[], drawing: Drawing,
-  { inGroup = false, slim = false, preview = rows.length, startsOpen = false }: FoldOptions = {},
-): MenuEntry[] => rows.length ? menuFold({
-  id, title, startsOpen, kind: 'fold', depth: 1, count: { value: rows.length, label: String(rows.length) },
-  badge: waitingIn(rows, drawing.input),
-  rows: rows.slice(0, preview).map(row => sessionRow(row, drawing, { inGroup, slim, depth: 2 })),
-}, drawing.input) : []
+  { inGroup = false, slim = false, startsOpen = false }: FoldOptions = {},
+): MenuEntry[] => {
+  if (!rows.length) return []
+  const { input, searching } = drawing
+  const count = { value: rows.length, label: String(rows.length) }
+  const folded = menuFold({ id, title, startsOpen, count, badge: waitingIn(rows, input), rows: [] },
+    searching ? { ...input, expanded: () => true } : input)
+  const header = folded[0]!
+  if (searching) header.commands = []
+  if (!header.expanded) return folded
+  const limitKey = 'filter:' + id
+  const limit = slim && !searching ? Number(input.filters?.get(limitKey)) || SHELF_PAGE : rows.length
+  folded.push(...rows.slice(0, limit).map(row => sessionRow(row, drawing, inGroup, slim)))
+  if (limit < rows.length) {
+    const label = input.copy.dev.t3.showMore
+    folded.push({ id: id + '-more', kind: 'more', depth: 0, title: label,
+      commands: [{ id: limitKey, role: 'more', label, disabled: false }],
+      count: String(limit + SHELF_PAGE) })
+  }
+  return folded
+}
 
 const shelves = (sessions: T3PartitionedSessions, drawing: Drawing): MenuEntry[] => {
   const words = drawing.input.copy.dev.t3
@@ -156,30 +179,42 @@ const shelves = (sessions: T3PartitionedSessions, drawing: Drawing): MenuEntry[]
       ...shelf('dev-t3-working', words.working, sessions.working, drawing, { startsOpen: true }),
     ]),
     ...shelf('dev-t3-snoozed', words.snoozed, sessions.snoozed, drawing),
-    ...shelf('dev-t3-settled', words.settled, sessions.settled, drawing, { preview: SETTLED_PREVIEW, slim: true }),
+    ...shelf('dev-t3-settled', words.settled, sessions.settled, drawing, {
+      slim: true, startsOpen: !sessions.active.length && !sessions.working.length && !sessions.snoozed.length,
+    }),
+    ...shelf('dev-t3-archived', words.archived, sessions.archived, drawing, { slim: true }),
   ]
 }
 
-/** Dev's one section of T3 Code sessions, in T3's own order. It starts folded. */
+/** The T3 list opens on arrival. Keep an explicit fold and the person's filters across refreshes. */
 export const t3Section = (lists: readonly T3SessionList[], input: MenuInput): MenuEntry[] => {
   if (!lists.length) return []
   const now = Date.now()
   const sessions = partitionT3Sessions(lists, now)
-  const groups = knownT3ThreadGroups(sessions.all, input.locale)
   const open = [...sessions.active, ...sessions.working]
-  const hasRows = sessions.all.some(row => row.section !== 'archived')
   const words = input.copy.dev.t3
-  const reason = hasRows ? 'empty' : t3EmptyReason(lists)
-  const note: MenuEntry = {
-    id: 'dev-t3-empty', kind: 'note', depth: 1, title: words[reason],
-    commands: reason === 'empty' ? []
-      : [{ id: openCommand('/dev/machines'), label: input.copy.dev.machines, role: 'select', disabled: false }],
-  }
-  return menuFold({
-    id: 'dev-t3', title: input.copy.dev.t3Sessions, startsOpen: false,
-    count: { value: open.length, label: String(open.length) }, badge: waitingIn(open, input),
-    rows: hasRows ? shelves(sessions, { input, groups, now }) : [note],
+  const result = menuFold({
+    id: 'dev-t3', title: input.copy.dev.t3Sessions, startsOpen: sessions.all.length > 0,
+    count: { value: open.length, label: String(open.length) }, badge: waitingIn(open, input), rows: [],
   }, input)
+  if (!result[0]?.expanded) return result
+  if (!sessions.all.length) {
+    const reason = t3EmptyReason(lists)
+    return [...result, {
+      id: 'dev-t3-empty', kind: 'note', depth: 1, title: words[reason],
+      commands: reason === 'empty' ? []
+        : [{ id: openCommand('/dev/machines'), label: input.copy.dev.machines, role: 'select', disabled: false }],
+    }]
+  }
+  const { filtered, controls, searching } = threadFilters(sessions, input)
+  result.push(controls)
+  if (!filtered.all.length) {
+    result.push({ id: 'dev-t3-none', kind: 'note', depth: 0, title: words.noMatches, commands: [] })
+  } else {
+    const groups = knownT3ThreadGroups(sessions.all, input.locale)
+    result.push(...shelves(filtered, { input, groups, now, searching }))
+  }
+  return result
 }
 
 const ERRORS = {

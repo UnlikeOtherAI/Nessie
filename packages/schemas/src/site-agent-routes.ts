@@ -47,6 +47,8 @@ export const SITE_AGENT_ROUTE_TEMPLATES = [
   "/projects/:projectId/docs",
   "/projects/:projectId/settings",
   "/projects/:projectId/dashboards",
+  "/projects/:projectId/architecture",
+  "/projects/:projectId/architecture/findings/:findingId",
   "/projects/:projectId/dashboards/:dashboardId",
   "/projects/:projectId/dashboards/:dashboardId/designer",
   "/projects/:projectId/dashboards/:dashboardId/designer/replies/:rootMessageId",

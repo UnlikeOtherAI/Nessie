@@ -424,9 +424,9 @@
       "summary": "Immaniġġja s-sessjonijiet, iċ-ċwievet tal-aċċess u l-programmi mqabbda, iċċekkja l-audit log u ikkontrolla l-kondiviżjoni tad-dokumenti b’link."
     },
     "deepTestGuide": {
-      "navLabel": "Reviżjonijiet tas-sigurtà DeepTest",
-      "title": "Mexxi reviżjoni tas-sigurtà ta’ repository",
-      "summary": "Ivverifika l-identità tiegħek, iffirma l-ftehim, ħalli DeepTest jirrevedi repository u aqra dak li jsib."
+      "navLabel": "Reviżjonijiet tal-kodiċi b’DeepTest",
+      "title": "Irrevedi repożitorju b’DeepTest",
+      "summary": "Ħalli DeepTest jirrevedi l-arkitettura jew is-sigurtà ta’ repożitorju, iddeċiedi x’għandu jiġi ffissat u ibdel is-sejbiet f’tikketti."
     },
     "desktopAppGuide": {
       "navLabel": "App tad-desktop",

@@ -2,19 +2,40 @@
   "purpose": {
     "title": "Čemu je DeepTest",
     "text": [
-      "DeepTest pregleda kodo v skladišču zaradi varnostnih šibkosti in pokaže kodo za vsako od njih. Povežete skladišče, modeli umetne inteligence DeepTest ga preberejo, drugi, neodvisni pregledovalec z umetno inteligenco pa oporeka resnim ugotovitvam, preden jih vidite. DeepTest nikoli ne spremeni vaše kode."
+      "DeepTest pregleda kodo v repozitoriju. Repozitorij povežete, modeli umetne inteligence DeepTesta ga preberejo, drugi, neodvisni pregledovalec z umetno inteligenco pa preveri resne ugotovitve, preden se nanje zanesete. DeepTest vaše kode nikoli ne spremeni.",
+      "Obstajata dve vrsti pregleda. Pregled arhitekture najde, kaj otežuje spreminjanje programske opreme ali zaradi česar se lahko pokvari, in teče v vsakem projektu. Varnostni pregled najde slabosti, ki bi jih lahko kdo izkoristil proti vam, in teče samo v varnostnem projektu, ki ga lahko odpre malo ljudi."
     ]
   },
   "where": {
     "title": "Kje ga najdete",
     "items": [
-      "Izberite <strong>Dev</strong>, nato <strong>DeepTest</strong>.",
+      "Za pregled arhitekture odprite projekt v razdelku <strong>Projekti</strong> in izberite <strong>Arhitektura</strong>.",
+      "Za varnostni pregled izberite <strong>Dev</strong>, nato <strong>DeepTest</strong>.",
       "Varnostni projekti so navedeni tudi v meniju <strong>Projekti</strong>, označeni z opozorilnim trikotnikom. Ključavnica pomeni, da vaša identiteta še ni preverjena.",
-      "Na iPhonu in Androidu je DeepTest pod <strong>Več</strong>, nato <strong>Dev</strong>."
+      "Na iPhonu in Androidu je DeepTest pod <strong>Več</strong>, nato <strong>Dev</strong>. <strong>Arhitektura</strong> je eden od zavihkov na vrhu projekta."
     ]
   },
+  "architecture": {
+    "title": "Pregled arhitekture projekta",
+    "text": [
+      "Začne ga lahko kdorkoli, ki lahko spreminja projekt. Ni treba preverjati identitete in ni treba soglasja, vsi, ki lahko odprejo projekt, pa vidijo, kaj je našel."
+    ],
+    "steps": [
+      "Odprite projekt, izberite <strong>Arhitektura</strong> in nato <strong>Začni pregled</strong>.",
+      "Prvič povejte, kje je koda: <strong>GitHub</strong>, <strong>GitLab</strong> ali <strong>Drug Git strežnik</strong>, <strong>Naslov repozitorija</strong> in <strong>Vejo</strong>. Zasebni repozitorij potrebuje tudi <strong>Dostopni žeton samo za branje</strong>.",
+      "Označite izjavo, da vaša organizacija lastni kodo ali ima pisno dovoljenje lastnika za pregled.",
+      "Izberite <strong>Začni pregled</strong>. Ugotovitve se na strani pojavijo, ko jih DeepTest potrdi."
+    ],
+    "after": [
+      "Pregled arhitekture lahko najde tudi varnostne slabosti. Če naj jih vidi le nekaj ljudi, raje pregledajte arhitekturo v varnostnem projektu: med njegovimi sledmi pregleda izberite <strong>Arhitektura</strong>."
+    ],
+    "figure": {
+      "alt": "Stran Arhitektura projekta: 38 ugotovitev, seznam Za odločitev z iskanjem in resnostjo ter prve ugotovitve z resnostjo, datoteko in zaupanjem.",
+      "caption": "Ugotovitve pregleda arhitekture, ki čakajo na odločitev."
+    }
+  },
   "before": {
-    "title": "Preden začnete",
+    "title": "Pred prvim varnostnim pregledom",
     "text": [
       "Seznam šibkih točk v vaši programski opremi je nevaren v napačnih rokah. DeepTest zato preveri, kdo ga uporablja, vaša organizacija pa se strinja, na čem ga sme uporabljati. Prijavljeni morate biti z UnlikeOtherAI Authenticator, DeepTest pa mora biti nastavljen na vašem strežniku Nessie.",
       "Dokler nimate dostopa, stran ponuja <strong>Odpri primer poročila</strong>: končan pregled izmišljene storitve za plačila s sedmimi ugotovitvami, da vidite, kako pregled izgleda."
@@ -50,24 +71,25 @@
   "review": {
     "title": "Spremljajte pregled",
     "steps": [
-      "Odprite projekt. Stanje na vrhu pove, kje je pregled.",
+      "Odprite projekt in izberite <strong>Arhitektura</strong> ali v varnostnem projektu <strong>Varnost</strong>. Stanje na vrhu pove, kje je pregled.",
       "Medtem ko pregled teče, spremljajte <strong>Opravljena preverjanja</strong>, da vidite, kako daleč je prišel. Ugotovitve se pod tem prikažejo, ko jih DeepTest potrdi.",
       "Če želite, zapustite stran. Pregled še vedno teče, pregled velikega skladišča pa lahko traja ure.",
-      "Ko je pregled končan, izberite <strong>Pregledaj znova</strong>, da zaženete novega. Izberite <strong>Ocene</strong>, da vidite vsak pregled skladišča, kdaj se je začel, njegov rezultat in koliko ugotovitev je imel."
+      "<strong>Začasno ustavi</strong> zadrži pregled, dokler nekdo ne izbere <strong>Nadaljuj</strong>. <strong>Ustavi</strong> ga konča dokončno: doslej najdene ugotovitve ostanejo, nadaljevanje pa pomeni nov pregled.",
+      "Ko je pregled končan, izberite <strong>Pregledaj znova</strong>, če želite zagnati novega. Če želite preveriti samo spremembe, izberite <strong>Delni pregled</strong> pod <strong>Obseg pregleda</strong> in vnesite commit ali vejo za primerjavo.",
+      "Izberite <strong>Ocene</strong>, da vidite vse preglede, kdaj so se začeli, njihov rezultat in število ugotovitev. Izberite enega, da preberete njegove ugotovitve."
     ],
     "after": [
       "Domača stran DeepTest ima zavihek <strong>Projekti</strong>, ki navaja vsak varnostni projekt z zadnjim pregledom, deležem pregledanega skladišča in odprtimi ugotovitvami."
     ]
   },
   "tracks": {
-    "title": "Izberite, kaj se pregleda",
+    "title": "Izberite, kaj pregleda varnostni projekt",
     "text": [
-      "Pregled hkrati izvaja do tri smeri. Izberete jih, ko ustvarite projekt ali začnete pregled."
+      "Pregled varnostnega projekta teče do tri sledi hkrati. Katero koli izberete pri ustvarjanju projekta ali zagonu pregleda."
     ],
     "steps": [
       "Izberite <strong>Začni pregled</strong> ali <strong>Pregledaj znova</strong>, označite smeri pod <strong>Smeri pregleda</strong> in začnite pregled.",
-      "Če želite preveriti samo spremembe, izberite <strong>Delni pregled</strong> in vnesite commit ali vejo za primerjavo.",
-      "Vsaka smer ima svojo kartico z napredkom in ugotovitvami. <strong>Začasno ustavi</strong>, <strong>Nadaljuj</strong>, <strong>Poskusi znova</strong> in <strong>Prekliči</strong> veljajo samo za to smer."
+      "Vsaka sled ima svojo kartico z napredkom in ugotovitvami. <strong>Začasno ustavi</strong>, <strong>Nadaljuj</strong>, <strong>Poskusi znova</strong> in <strong>Ustavi</strong> delujejo samo na to sled."
     ],
     "terms": [
       {
@@ -76,24 +98,40 @@
       },
       {
         "term": "Arhitektura",
-        "meaning": "Bere, kako se deli sistema ujemajo in kaj je od česa odvisno."
+        "meaning": "Pokaže, kako so deli sistema povezani med seboj in kaj je od česa odvisno. Je isti pregled, kot ga lahko ima običajen projekt."
       },
       {
         "term": "Decepticon",
         "meaning": "Napade delujoč sistem, da vidi, kaj popusti. Deluje samo tam, kjer je DeepTest za to nastavljen, in samo proti ciljem, ki jih zajemajo odobrena pravila. Sicer smer ne uspe in pove, zakaj."
       }
+    ]
+  },
+  "inference": {
+    "title": "Kje deluje umetna inteligenca",
+    "text": [
+      "Ko zaženete pregled, <strong>Kje deluje umetna inteligenca</strong> pove, kaj se zgodi z vašo kodo."
     ],
-    "after": [
-      "Dokler stran kaže <strong>V živo</strong>, se napredek in nove ugotovitve prikažejo takoj. Smeri, napredek v živo in poročila so za zdaj samo v spletni aplikaciji."
+    "terms": [
+      {
+        "term": "Zunanja inferenca",
+        "meaning": "Vaša koda se pošlje ponudnikom umetne inteligence zunaj Nessie."
+      },
+      {
+        "term": "Inferenca Nessie",
+        "meaning": "Vaša koda ostane na lastnih strojih Nessie. To še ni na voljo, zato je ni mogoče izbrati."
+      }
     ]
   },
   "findings": {
     "title": "Preberite ugotovitve",
+    "text": [
+      "Resnosti spodaj so resnosti varnostnega pregleda. V pregledu arhitekture povedo, kako daleč sega težava: Critical zadeva ves sistem, High velik del njega, Medium povezuje več delov, Low pa otežuje spreminjanje enega dela."
+    ],
     "steps": [
-      "Odprite projekt in izberite <strong>Ugotovitve</strong>. Vsaka vrstica ima resnost, ugotovitev, kako prepričan je DeepTest in njeno nalogo.",
-      "Izberite ugotovitev. Stran najprej pove, kaj je narobe, nato <strong>Kje</strong>, <strong>Popravi do</strong>, <strong>Najdeno</strong> in <strong>Kršeno pravilo</strong>.",
+      "Odprite pregled in izberite <strong>Ugotovitve</strong>. Vsaka vrstica ima resnost, ugotovitev, mesto in to, kako prepričan je DeepTest.",
+      "Izberite ugotovitev. Stran se začne s tem, kaj ni v redu, nato <strong>Kje</strong>, <strong>Najdeno</strong> in <strong>Kršeno pravilo</strong>. Varnostna ugotovitev ima tudi rok, do kdaj jo je treba odpraviti.",
       "Preberite <strong>Kaj je DeepTest našel</strong> in <strong>Dokazi</strong>, kodo, na kateri temelji ugotovitev. Pove, ali se koda ujema s pregledano revizijo ali je ni bilo mogoče primerjati z njo.",
-      "Preberite <strong>Zakaj je pomembno</strong> in <strong>Kako odpraviti</strong>.",
+      "Preberite <strong>Zakaj je pomembno</strong> in <strong>Kako odpraviti</strong>, ko jih DeepTest napiše.",
       "Preverite <strong>Drugo mnenje</strong>. Ugotovitve pod stopnjo Visoka drugemu pregledovalcu ne pošljemo."
     ],
     "terms": [
@@ -128,25 +166,35 @@
     ]
   },
   "tickets": {
-    "title": "Ugotovitev spremenite v nalogo",
+    "title": "Odločite, katere ugotovitve postanejo naloge",
     "text": [
-      "Ugotovitev ne postane naloga, dokler je kdo ne zahteva."
+      "Nič ne pride na tablo, dokler tega ne rečete. Vsaka ugotovitev najprej pride pod <strong>Za odločitev</strong>. Drugi seznami so <strong>Z nalogo</strong>, <strong>Prezrte</strong> in <strong>Vse</strong>. Odločate lahko tudi med pregledom."
     ],
     "steps": [
-      "Odprite ugotovitev.",
-      "V glavi izberite <strong>Naloga</strong>. Nessie ustvari nalogo na tabli varnostnega projekta in odpre tablo pri tej nalogi.",
-      "Pozneje izberite <strong>Odpri nalogo</strong> pri isti ugotovitvi, da se vrnete k njej."
+      "Da zožite dolg seznam, poiščite v njem ali izberite resnost. Da ga vzamete po skupinah, izberite <strong>Razvrsti po resnosti</strong>, <strong>Razvrsti po pravilu</strong> ali <strong>Razvrsti po mapi</strong>.",
+      "Označite ugotovitve ali cele skupine, ki sodijo skupaj. Na telefonu najprej izberite <strong>Izberi</strong>.",
+      "Izberite <strong>Prezri</strong>, da jih odložite. Poznejši pregledi iste kode o njih ne bodo več vprašali.",
+      "Izberite <strong>Ustvari naloge</strong>, da jih dodate na tablo. Če nič ni označeno, gumb ustvari nalogo za vsako ugotovitev na seznamu.",
+      "Pod <strong>Epiki</strong> izberite, kako razvrstiti naloge: epik za vsako resnost, vsako pravilo ali vsako mapo, enega za ves pregled ali nobenega.",
+      "Izberite <strong>Tablo</strong> in ustvarite naloge. Vsaka naloga navaja, kaj ni v redu in kje v kodi je to.",
+      "Izberite <strong>Odpri tablo</strong>, da jih vidite."
     ],
     "after": [
-      "Stolpec za naloge do tedaj prikazuje <strong>Še ni naloge</strong>, potem pa <strong>Za narediti</strong>, <strong>V teku</strong> ali <strong>Popravljeno, ni ponovno preverjeno</strong>."
-    ]
+      "Da odločite o eni ugotovitvi, jo odprite in izberite <strong>Ustvari nalogo</strong> ali <strong>Prezri</strong>. Ko ima nalogo, gumb odpre to nalogo.",
+      "Da vrnete prezrto ugotovitev, jo označite pod <strong>Prezrte</strong> in izberite <strong>Nehaj prezirati</strong>.",
+      "Ugotovitev obdrži eno nalogo, dokler je ta naloga odprta: poznejši pregled, ki najde isto stvar, pokaže to nalogo in ne ustvari nove. Ko je naloga zaključena, pregled, ki še vedno najde težavo, ugotovitev vrne pod <strong>Za odločitev</strong>. Seznam kaže, kako delo napreduje: <strong>Za narediti</strong>, <strong>V teku</strong> ali <strong>Popravljeno, še ni znova preverjeno</strong>."
+    ],
+    "figure": {
+      "alt": "Okno Ustvari 35 nalog: sedem ugotovitev High, 21 Medium in sedem Low, razvrščenih v po en epik za vsako resnost, ter tabla, na katero gredo.",
+      "caption": "Preden kaj pride na tablo, vidite, koliko nalog bo ustvarjenih in v katere epike gredo."
+    }
   },
   "coverage": {
     "title": "Oglejte si, kaj je bilo preverjeno",
     "steps": [
-      "Odprite projekt in izberite <strong>Kaj je bilo preverjeno</strong>.",
+      "Odprite pregled in izberite <strong>Kaj je bilo preverjeno</strong>.",
       "Preberite <strong>Datoteke</strong>. <strong>Preverjene</strong> so izvorne datoteke, na katere je bilo uporabljeno vsako pravilo, <strong>Prebrano za kontekst</strong> zajema konfiguracijo, dokumentacijo in teste, <strong>Izpuščeno</strong> pa odvisnosti, generirano kodo, slike in druge datoteke, ki nimajo česa pregledati.",
-      "Preberite <strong>Pravila</strong>. Za vsako pravilo prikaže mesta, ki so bila preverjena, opravljena, neuspešna in nedoločena.",
+      "Preberite <strong>Pravila</strong>. Za vsako pravilo kaže mesta, ki so bila preverjena: uspela, neuspela ali nejasna.",
       "Preberite <strong>Česa ta pregled ne more povedati</strong>, preden čisti rezultat obravnavate kot dokaz."
     ]
   },
@@ -154,15 +202,15 @@
     "title": "Pridobite poročilo",
     "steps": [
       "Odprite projekt in izberite <strong>Poročila</strong>. DeepTest izdela poročilo HTML in JSON vsakič, ko se smer konča.",
-      "Za novo poročilo izberite smer in obliko (HTML, JSON, Markdown ali PDF), nato <strong>Ustvari poročilo</strong>.",
-      "Ko piše <strong>Pripravljeno</strong>, izberite <strong>Ogled</strong>, da ga preberete, ali <strong>Prenesi</strong>, da ga shranite. PDF je mogoče samo prenesti."
+      "Izberite obliko (PDF, HTML, Markdown ali JSON) in nato <strong>Ustvari poročilo</strong>. V varnostnem projektu z več sledmi izberite tudi sled.",
+      "Ko je poročilo pripravljeno, izberite <strong>Prenesi</strong>, da ga shranite. Poročilo v obliki HTML, Markdown ali JSON je mogoče prebrati tudi v Nessie prek <strong>Pogled</strong>."
     ],
     "after": [
       "Poročilo navaja iste šibke točke kot ugotovitve, zato ga delite enako previdno."
     ]
   },
   "people": {
-    "title": "Izberite, kdo lahko odpre projekt",
+    "title": "Izberite, kdo lahko odpre varnostni projekt",
     "steps": [
       "Odprite projekt in pritisnite gumb <strong>Člani</strong>, ki pokaže, koliko jih je.",
       "Če želite nekoga dodati, ga poiščite pod <strong>Osebe, ki jo lahko odprejo</strong> in izberite <strong>Dodaj v projekt</strong>.",
@@ -202,7 +250,7 @@
       },
       {
         "term": "Ustavljeno",
-        "meaning": "Pregled je bil ustavljen."
+        "meaning": "Nekdo je pregled ustavil. Njegove ugotovitve ostanejo."
       },
       {
         "term": "Neuspešno",
@@ -213,11 +261,13 @@
   "good": {
     "title": "Dobro je vedeti",
     "items": [
-      "DeepTest samo bere skladišče. Nikoli ne potiska, ne odpira zahtevkov za spremembe in ne spreminja nastavitev. Koda, ki jo bere, se pošlje ponudnikom umetne inteligence, navedenim v sporazumu, in ničesar ne pošlje na vaše strežnike, razen če vaša organizacija podpiše ločeno dovoljenje za testiranje.",
+      "DeepTest samo bere repozitorij. Nikoli ničesar ne potisne, ne odpre zahtevkov za spremembe in ne spreminja nastavitev. Na vaše strežnike ne pošlje ničesar, razen če vaša organizacija ne podpiše ločenega dovoljenja za testiranje.",
       "Nessie hrani žeton za dostop šifrirano in ga uporablja samo za pridobivanje kode za preglede.",
       "Ugotovitve vidijo samo člani varnostnega projekta, vsak od njih pa mora biti preverjen. Skrbniki ekipe in organizacije zunaj projekta jih ne vidijo. Ugotovitve se nikoli ne pojavijo v iskanju, v <strong>Kanali</strong> ali v drugih projektih.",
+      "Vsakdo, ki lahko odpre običajen projekt, vidi njegov pregled arhitekture. Zagon pregleda, odločanje o ugotovitvah in spreminjanje repozitorija zahtevajo pravico do spreminjanja projekta.",
       "Stripe hrani fotografije iz preverjanja identitete. Nessie prejme samo rezultat: vaše preverjeno ime in datum.",
-      "Varnostni projekti pripadajo izbrani ekipi. Vaša preverjena identiteta in podpisani sporazum veljata za celotno organizacijo."
+      "Varnostni projekti pripadajo izbrani ekipi. Vaša preverjena identiteta in podpisani sporazum veljata za celotno organizacijo.",
+      "Pomočnika v klepetu lahko tudi prosite, naj zažene pregled, pove, kaj je našel, ali ustvari naloge. Program, povezan z Nessie, lahko isto stori prek razdelka MCP <strong>code-reviews</strong>."
     ]
   }
 }

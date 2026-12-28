@@ -9,7 +9,7 @@
       "Öppna Arbete under Dev och välj Arbetsflöden. Börja med en mall eller en tom arbetsyta. Tryck på ett steg för att redigera det. Spara utkastet och publicera en version. Redigera ärendets plan under dess beroenden.",
       "Öppna <strong>Dev</strong> i huvudsidofältet, under <strong>Projekt</strong>. Den öppnas på <strong>Arbete</strong>.",
       "Devs meny har sex sidor: <strong>Arbete</strong>, <strong>Maskiner</strong>, <strong>Builderella</strong>, <strong>Misslyckad CI</strong>, <strong>DeepTest</strong> och <strong>Modellinställningar</strong>. Sedan kommer <strong>Behöver dig</strong> och <strong>Ärenden som pågår</strong> med en rad per ärende. Dina T3 Code-sessioner finns under <strong>T3 Sessions</strong> efter dem. Tryck på den för att öppna eller stänga listan.",
-      "På en telefon öppnas Dev på sin meny. Välj <strong>Arbete</strong> eller ett ärende därifrån.",
+      "Öppna Dev på iOS eller Android. T3-sessionerna visas högst upp i menyn. Om du har T3-sessioner hittar du Arbete under <strong>Arbete och verktyg</strong>. Sök efter en session eller filtrera efter dator eller projekt. Tryck på nedåtpilen i en session för att komma tillbaka till det senaste meddelandet. Tryck på ikonen bredvid meddelandet för att välja en modell. Skriv ett meddelande medan agenten arbetar och tryck på klockan för att lägga det i kö till nästa omgång.",
       "En maskins egen sida öppnas från dess rad under <strong>Maskiner</strong>. Den har flikarna <strong>Övervakning</strong>, <strong>Datorsessioner</strong> och <strong>Tillgänglighet</strong>, och <strong>Pausa allt arbete</strong> längst upp. <strong>Övervakning</strong> visar i ett diagram hur processorn och grafiken har använts de senaste 60 sekunderna; i telefon- och surfplatteapparna kan du trycka på diagrammet för att läsa av ett visst ögonblick."
     ]
   },
@@ -280,8 +280,8 @@
   },
   "deepTest": {
     "title": "DeepTest",
-    "preview": "Öppna <strong>Dev → DeepTest</strong> för att låta koden i ett förråd granskas för säkerhetsbrister. Innan din första granskning verifierar du din identitet och din organisation signerar DeepTest-avtalet.",
-    "access": "<deepTest>Kör en säkerhetsgranskning av ett förråd</deepTest> förklarar varje steg, hur du läser resultaten och vem som kan se dem."
+    "preview": "Öppna <strong>Dev → DeepTest</strong> för att låta koden i ett förråd granskas för säkerhetsbrister. Innan din första säkerhetsgranskning verifierar du din identitet, och din organisation skriver under DeepTest-avtalet. En arkitekturgranskning kräver varken det ena eller det andra och körs i alla projekt, under <strong>Arkitektur</strong>.",
+    "access": "<deepTest>Granska ett förråd med DeepTest</deepTest> förklarar varje steg, hur man läser fynden och vem som kan se dem."
   },
   "dashboard": {
     "title": "Följ en dators belastning och kontokvoter",

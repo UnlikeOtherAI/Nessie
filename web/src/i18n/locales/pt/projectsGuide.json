@@ -8,7 +8,7 @@
   "where": {
     "title": "Onde os encontrar",
     "items": [
-      "<strong>Projetos</strong> na navegação principal lista os projetos da sua equipa. Expanda um para chegar à sua <strong>Visão geral</strong>, <strong>Quadros</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> e <strong>Definições</strong>.",
+      "<strong>Projetos</strong> na navegação principal lista os projetos da sua equipa. Expanda um para chegar à <strong>Visão geral</strong>, <strong>Quadros</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Arquitetura</strong> e <strong>Definições</strong>.",
       "<strong>Explorar todos os projetos</strong>, por baixo da lista, abre a página <strong>Todos os projetos</strong>. Mostra os projetos públicos da sua equipa atual, incluindo os que ainda não integrou, e os projetos em que está. Os projetos protegidos em que não está não aparecem, a não ser que seja proprietário ou administrador da organização.",
       "<strong>Novo projeto</strong>, por baixo da lista, e <strong>Criar novo</strong> → <strong>Projeto</strong> iniciam um novo.",
       "No telemóvel, use o projeto expandido em <strong>Projetos</strong> para escolher a secção; veja <phone>Quadros e projetos no telemóvel</phone>."
@@ -53,7 +53,7 @@
   "overview": {
     "title": "A visão geral",
     "text": [
-      "<strong>Visão geral</strong> é a página inicial do projeto. Seus blocos abrem <strong>Quadros</strong>, <strong>Documentos</strong>, <strong>Painéis</strong>, <strong>Canais</strong>, <strong>Pessoas</strong> e <strong>Configurações</strong>."
+      "A <strong>Visão geral</strong> é a página inicial do projeto. Os seus blocos abrem <strong>Quadros</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Arquitetura</strong>, <strong>Canais</strong>, <strong>Pessoas</strong> e <strong>Definições</strong>."
     ]
   },
   "stalled": {
@@ -116,11 +116,12 @@
     ]
   },
   "docs": {
-    "title": "Docs, conversas e dashboards",
+    "title": "Docs, conversas, dashboards e arquitetura",
     "items": [
       "Escolha <strong>Documentos</strong> abaixo do projeto na barra lateral ou no bloco <strong>Visão geral</strong> para navegar pelas notas, planilhas, arquivos e pastas. Consulte <documents>Documentos</documents> para saber como trabalhar com eles.",
       "Os <strong>Canais</strong> na visão geral abrem a conversa mais movimentada do projeto. Para acrescentar um, vá a <strong>Canais</strong> na navegação principal, abra o menu na linha do projeto e escolha <strong>Adicionar canal ao projeto</strong>.",
-      "Os <strong>Dashboards</strong> mostram números em direto dos serviços que o projeto liga. Comece um a partir de um <strong>Dashboard em branco</strong>, ou descreva o que quer com <strong>Pedir ao Designer de Dashboards</strong>; veja <dashboards>Dashboards</dashboards>."
+      "Os <strong>Dashboards</strong> mostram números em direto dos serviços que o projeto liga. Comece um a partir de um <strong>Dashboard em branco</strong>, ou descreva o que quer com <strong>Pedir ao Designer de Dashboards</strong>; veja <dashboards>Dashboards</dashboards>.",
+      "A <strong>Arquitetura</strong> faz o DeepTest rever o código do projeto e transforma em tarefas o que escolher corrigir; veja <deepTest>Rever um repositório com o DeepTest</deepTest>."
     ]
   },
   "general": {

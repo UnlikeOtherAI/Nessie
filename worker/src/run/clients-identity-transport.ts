@@ -1,4 +1,4 @@
-import { COMMS_CONTACT_AGENT_INTERNAL_PATH, clientsOutreachActionWrites,
+import { CODE_REVIEWS_CHANGE_TOOL_ID, COMMS_CONTACT_AGENT_INTERNAL_PATH, clientsOutreachActionWrites,
   type CommsContactAgentRequest } from '@nessie/schemas'
 
 /** One authenticated call to an API replica. A refusal is not retried on another replica. */
@@ -39,6 +39,9 @@ export const createClientsIdentityTransport = (input: { origins: readonly string
         // Connected refusals are final. Only an exact receipt-backed create
         // or an idempotent/read operation may reconcile a disconnected response.
         if (!(error instanceof TypeError) && !(error instanceof Error && error.name === 'TimeoutError')) throw error
+        if (request.action.operation === 'code_reviews' && request.action.call.tool === CODE_REVIEWS_CHANGE_TOOL_ID) {
+          throw new Error('Whether this change was made is unknown after a connection failure. Read the review before retrying.')
+        }
         if (request.action.operation === 'affiliation_create'
           || request.action.operation === 'affiliation_confirm' || management && !managementRead && !exactCreate) {
           throw new Error('CRM result is unknown after a connection failure. Check the CRM before retrying.')

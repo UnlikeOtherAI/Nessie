@@ -123,6 +123,7 @@ export const AgentsGuidePage = () => {
       <p><Rich text={copy.skills.intro} /></p>
       <RichItems items={copy.skills.items} />
       <p>{copy.skills.note}</p>
+      <p>{copy.skills.publish}</p>
 
       <GuideSection copy={copy.todos} id="todos" />
       <GuideSection copy={copy.todoRun} id="run-a-to-do" level={3} />

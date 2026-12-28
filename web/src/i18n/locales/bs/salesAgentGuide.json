@@ -168,7 +168,8 @@
       "Slanje se zaustavlja ako je Nessie zabilježio da se primalac odjavio sa svih biltena tima ili da je njegova adresa trajno nevažeća.",
       "Riječi pogrešne? <strong>Vrati agentu…</strong> s napomenom. Agent to čita s <strong>Read The Outbox</strong> i vraća ponovno napisanu verziju označenu s <strong>Ponovo napisano</strong>.",
       "Pogrešan dokaz, poput pogrešnog reda ili kompanije? Prepisivanje mijenja predmet, tekst i razlog. Da zamijenite dokaz, pritisnite <strong>Ne šalji</strong> i zatražite zamjenu od agenta u novom zahtjevu. Zatražite da u razlogu navede staru poruku. Stari zahtjev već čuva tu adresu, a stari nacrt ostaje pod <strong>Neće se slati</strong>.",
-      "Kada kupac odgovori, otvorite njegov razgovor u <strong>Klijentima</strong> da <followUp>pripremite nastavak u Izlaznoj pošti</followUp>."
+      "Kada kupac odgovori, otvorite njegov razgovor u <strong>Klijentima</strong> da <followUp>pripremite nastavak u Izlaznoj pošti</followUp>.",
+      "Zatražite od agenta da uporedi poslane poruke s odgovorima i obavijestima o neuspjeloj isporuci. Ako adresa nije važeća, neka provjeri posluje li firma i pronađe aktuelni kontakt. Da bi svaku poruku evidentirao samo jednom u HubSpotu, potreban mu je zaseban pristup poštanskom sandučiću i odgovarajućem HubSpot računu."
     ],
     "figure": {
       "alt": "Izlazno sanduče: pripremljeni e-mailovi za pregled lijevo, jedan otvoren desno s e-mailom prvo, zatim zašto je agent izabrao tu osobu, šta je pronašao i dokazi.",

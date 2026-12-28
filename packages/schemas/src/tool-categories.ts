@@ -272,6 +272,24 @@ export const TOOL_CATEGORIES = [
     label: 'Projects & tickets',
   },
   {
+    // Its own place rather than a corner of `projects`: letting an agent read what is wrong with the
+    // team's code, or pay for a review of it, is another decision than letting it work on tickets.
+    description: 'Reviewing a repository’s architecture or security and making tickets of what is found.',
+    discoveryBrief: 'Code reviews by DeepTest: start a review of a repository’s architecture or security, follow it, '
+      + 'read its findings and reports, make tickets and epics of findings, or ignore them.',
+    operatingGuide: [
+      'Read the project first with `code_reviews_read` `get`: it says which repository is set, how the review stands '
+        + 'and how many findings nobody has decided about.',
+      'An ordinary project has its architecture reviewed. Security needs a security project, which only chosen people '
+        + 'open; keep what it holds inside it.',
+      'Show the person what was found by severity or rule, ask which to fix, then make the tickets with '
+        + '`code_reviews_change` `findings_import` and set the rest aside with `findings_ignore`.',
+      'A review costs money and takes from minutes to hours. Start one only when asked, link its page, and do not wait for it.',
+    ],
+    id: 'code-reviews',
+    label: 'Code reviews',
+  },
+  {
     description: 'Creating agents, binding them to channels, and delegating work.',
     discoveryBrief: 'Create and track explicitly requested goals; configure owned agents and channel bindings, assign specialists, or use temporary workers. Protected design and grants require the Agent Designer handoff.',
     operatingGuide: [
@@ -397,6 +415,7 @@ export const EFFECTFUL_TOOL_CATEGORY_IDS: ReadonlySet<ToolCategoryId> = new Set(
   'calls',
   'channels',
   'clients',
+  'code-reviews',
   'coding-sessions',
   'conversation',
   'email-calendar',

@@ -2,16 +2,30 @@ import { Prisma, type DevThreadLink, type PrismaClient } from '@prisma/client'
 import { allowsExternalTicketLaunch, devThreadAdmission, liveDevThreadStates, lockT3PhysicalThread } from '@nessie/executor-manage'
 import { devT3ChoiceId, publicThreadUrl, t3State, type DevT3Client } from '@nessie/mcp-manage'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
+import { goalAllowsTicketWake } from '../control/ticket-work-run.js'
+import { rememberSessionMove } from '../control/ticket-session-history.js'
+import { deliveryReceipt } from './ticket-work-delivery.js'
 import { coordinationScope, endChildNotices } from './dev-ticket-coordination.js'
-import { confirmImport, observeActiveImports, sameRepository, selectImport,
+import { confirmImport, discoverImports, observeActiveImports, sameRepository, selectImport,
   type Discovery } from './dev-ticket-import.js'
-import { idle, type Page } from './dev-ticket-import-proof.js'
+import { idlePage, type Page } from './dev-ticket-import-proof.js'
 import { choiceScope, digest, type Choice, type TicketWorkspace, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { currentWriter, launchGrant, readWriter, type LaunchIntent, type TicketWriter } from './dev-ticket-writer.js'
+
+async function moveAllowed(db: Prisma.TransactionClient, writer: TicketWriter) {
+  const work = await db.agentTicketWork.findFirst({ where: { id: writer.workId, status: 'active', endedAt: null,
+    trigger: { is: { status: 'active', enabled: true, retiredAt: null,
+      agentId: writer.agentId, type: 'ticket_changed' } },
+    task: { status: { in: ['in_progress', 'review'] } } },
+    select: { id: true, status: true, goalMetadata: true, deliveryReceipt: true } })
+  return !!work && goalAllowsTicketWake(work.id, work.status, work.goalMetadata)
+    && !deliveryReceipt.parse(work.deliveryReceipt ?? {}).hold
+}
 
 type SelectionOption = { id: string; value: string | boolean }
 export type RebindTarget = {
   verify?: (tx: Prisma.TransactionClient) => Promise<unknown>
+  supersede?: string
   env: { id: string; instanceId: string; machineId: string }
   route: TicketWorkspace
   credentialDigest: string
@@ -51,6 +65,9 @@ export async function rebindTicketSession(
       await tx.$queryRaw`SELECT id FROM dev_environments WHERE id = ${envId}::uuid FOR UPDATE`
     }
     await currentWriter(tx, writer, link, readRoutes, true)
+    if (writer.pendingTurn !== (target.supersede ?? null) || (target.supersede && !target.verify)) {
+      throw new Error('An unconfirmed send still belongs to this writer.')
+    }
     if (await tx.devThreadLink.count({
       where: { environmentId: target.env.id, threadId: target.threadId, id: { not: link.id } },
     })) throw new Error('Target T3 thread is already linked to another ticket session.')
@@ -83,9 +100,25 @@ export async function rebindTicketSession(
     if (!matchedRoute) throw new Error('Target Computer workspace is no longer admitted.')
     const policy = digest({ ...matchedRoute, t3ProjectId: target.route.t3ProjectId })
     await target.verify?.(tx)
+    if (target.supersede) {
+      if (!await moveAllowed(tx, writer)
+        || await tx.devTicketCoordination.count({ where: { ...scope, OR: [
+          { kind: 'session' }, { requestId: target.supersede }, { status: { in: ['ready', 'sending'] } },
+        ] } })) throw new Error('The pending ticket request is still held.')
+      // A confirmed move supersedes the old destination. Delivery there is
+      // unknown. Consume the key without inventing a successful T3 run or
+      // permitting the caller to replay the instruction on the new Computer.
+      await tx.devTicketTurn.create({ data: { writerId: writer.id, requestKey: target.supersede,
+        digest: digest(['supersededByMove', target.supersede]), runId: 'superseded:' + target.supersede,
+        receipt: { supersededByMove: true, delivery: 'unknown' } } })
+    }
     const nextIntent: LaunchIntent = {
       ...writer.intent,
       importWatch: undefined,
+      approvedMoveSettlement: undefined,
+      recoveredMergeRun: undefined,
+      resumedRun: undefined,
+      unconfirmedMoveRun: target.supersede ? target.lastRunId ?? undefined : undefined,
       originalEnvironmentId: writer.intent.originalEnvironmentId ?? link.environmentId,
       grant: targetGrant,
       policy,
@@ -100,6 +133,9 @@ export async function rebindTicketSession(
       provider: target.configured.instanceId,
       ...(target.family ? { family: target.family } : {}),
     }
+    // A feedback reservation belongs to its own delivery protocol. It must
+    // reconcile on the old thread. Invalidate any concurrent observation so
+    // it cannot arm a notice from a snapshot of the previous destination.
     const updated = await tx.$executeRaw`
       UPDATE dev_ticket_writers
       SET machine_id = ${target.env.machineId}::uuid,
@@ -108,12 +144,16 @@ export async function rebindTicketSession(
           last_run_id = ${target.lastRunId},
           intent = ${JSON.stringify(nextIntent)}::jsonb,
           configured = ${JSON.stringify(target.configured)}::jsonb,
-          observed = NULL,
-          last_wake = NULL
+          pending_turn = NULL, pending_digest = NULL, observed = NULL,
+          last_wake = NULL, feedback_claim = NULL, feedback_checked_at = NULL
       WHERE id = ${writer.id}::uuid AND released_at IS NULL AND withdrawn_at IS NULL
-        AND pending_turn IS NULL AND session_id = ${writer.sessionId}
+        AND pending_turn IS NOT DISTINCT FROM ${target.supersede ?? null}::uuid
+        AND (pending_turn IS NULL OR (feedback_state #>> '{outbox,key}') IS DISTINCT FROM pending_turn::text)
+        AND session_id = ${writer.sessionId}
         AND last_run_id IS NOT DISTINCT FROM ${writer.lastRunId}`
     if (!updated) throw new Error('Stale ticket writer.')
+    await rememberSessionMove(tx, writer, link, { remoteEnvironmentId: envRow.remoteEnvironmentId,
+      projectId: target.route.t3ProjectId, threadId: target.threadId })
     const freshLink = await tx.devThreadLink.update({
       where: { id: link.id },
       data: {
@@ -127,6 +167,7 @@ export async function rebindTicketSession(
         state: target.state,
         waitingKind: null,
         pollPosition: null,
+        requestCheckAt: null,
         pauseAttemptAt: null,
         pauseDeliveredAt: null,
         fencedAt: null,
@@ -155,16 +196,24 @@ export type HandedOffResult = {
 /** The source receipt or verified T3 import history identifies the destination, never a branch alone. */
 export async function followHandedOffSession(deps: Discovery & {
   destination?: { environmentId: string; threadId: string } | null
+  pendingMove?: { environmentId: string; threadId: string }
   token?: string
   unresolved?: (summary: string) => void
   move?: { requestKey: string; digest: string }
 }): Promise<HandedOffResult | null> {
   const { db, writer, link, readRoutes, encryption, ownerUserId } = deps
-  if (writer.releasedAt || writer.withdrawnAt || writer.pendingTurn || writer.workUnitId
-    || deps.route.isolation !== 'stock') return null
-  const scan = await observeActiveImports(deps)
+  if (writer.releasedAt || writer.withdrawnAt || writer.workUnitId || deps.route.isolation !== 'stock') return null
+  const pending = writer.pendingTurn
+  if (pending && (!deps.pendingMove || deps.move || deps.token || deps.destination)) return null
+  if (pending && !await moveAllowed(db, writer)) return null
+  // The feedback sweep resolves this request against the original Computer,
+  // even if the repository trigger was disabled. The update rechecks ownership.
+  if (pending && await db.devTicketWriter.count({ where: { id: writer.id,
+    feedbackState: { path: ['outbox', 'key'], equals: pending } } })) return null
+  const scan = pending ? { ...await discoverImports(deps, deps.pendingMove), held: true }
+    : await observeActiveImports(deps)
   const chosen = selectImport(scan, deps.token)
-  if (!chosen || !idle(chosen.page.thread) || chosen.page.thread.settled) {
+  if (!chosen || !idlePage(chosen.page) || chosen.page.thread.settled) {
     // A Computer we cannot inspect is not evidence that an ordinary archive was a move.
     const destination = scan.movedTo ?? deps.destination
     if (destination || scan.held || scan.candidates.length) deps.unresolved?.(digest([
@@ -187,6 +236,7 @@ export async function followHandedOffSession(deps: Discovery & {
     runId: 'move:' + deps.move.requestKey, receipt: { sessionId: writer.id, environmentId: chosen.env.id,
       t3ProjectId: thread.projectId, mode: 'adopted', state: t3State(thread.status), choice } })
   const rebound = await rebindTicketSession(db, writer, link, readRoutes, encryption, ownerUserId, {
+    supersede: pending ?? undefined,
     verify: tx => confirmImport(tx, deps, chosen, true),
     env: chosen.env,
     route: chosen.route,

@@ -378,8 +378,8 @@
       "htmlEdit": "Belgeler’deki bir HTML dosyasını düzenlemek için asistanınıza dosyada yalnızca bir kez geçen bir ifade ve onun yerine yazılacak metni verin.",
       "archiveUpload": "Bağlı asistanınızdan Belgeler’e bir ZIP dosyası yüklemesini isteyin. Asistan arşivi saklayabilir, bir klasöre açabilir veya <code>.wf.zip</code> dosyasını düzenlenebilir bir arayüz taslağı olarak içe aktarabilir.",
       "rows": {
-        "boardsRead": "Projeler, panolar, görevler (yorumları, dosyaları, etiketleri, türleri ve kontrol listeleriyle), proje kalite hazırlığı ve sinyalleri ile hatırlanan mühendislik düzeltmeleri",
-        "boardsWrite": "Düzenleyebildiğiniz projelerde pano oluşturun; Nessie görevleri ve kontrol listelerini oluşturun, düzenleyin, taşıyın ve silin; proje kalite kontrollerini yönetin; ve hatırlanan mühendislik düzeltmelerini kaydedin, doğrulayın, çözün veya kaldırın.",
+        "boardsRead": "Projeler, panolar, ticket’lar (yorumlar, dosyalar, etiketler, türler ve kontrol listeleriyle birlikte), proje kalite hazırlığı ve sinyalleri, kod incelemeleri ve bulguları ile hatırlanan mühendislik düzeltmeleri",
+        "boardsWrite": "Düzenleyebileceğiniz projelerde pano oluşturma; Nessie ticket’larını ve kontrol listelerini oluşturma, düzenleme, taşıma ve silme; proje kalite kontrollerini yönetme; kod incelemeleri başlatma ve bulgularını ticket’a dönüştürme; hatırlanan mühendislik düzeltmelerini kaydetme, doğrulama, çözme veya kaldırma.",
         "documentsRead": "Erişilebilir bilgi alanlarını, belgeleri,电子 sayfaları ve tabloları okur.",
         "documentsWrite": "Ekip belge alanları oluşturur; belgeleri ve电子 sayfalarını düzenler. Tabloları değiştirir, satır, sütun veya tablo siler. Paylaşım politikasını yönetir ve izin verilen yerlerde herkese açık bağlantıları iptal eder.",
         "clientsRead": "Erişebildiğiniz sohbetleri, kişileri, bültenleri, teslimat raporlarını ve kanal ayarlarını okuyun.",
@@ -460,6 +460,10 @@
         "projects": {
           "title": "Projeler ve biletler",
           "covers": "Projeler, paneller, biletler, kontrol listeleri, değerlendirmeler, etiketler, türler, bağımlılıklar, kalite hazırlığı ve mühendislik düzeltmeleri."
+        },
+        "codeReviews": {
+          "title": "Projeler: Kod incelemeleri",
+          "covers": "Bir projenin mimarisi ya da bir güvenlik projesinin kodu için DeepTest incelemeleri: bunları başlatma, duraklatma ve durdurma, bulguları okuma ve gruplama, yoksayma ya da ticket ve epiklere dönüştürme, rapor alma."
         },
         "documents": {
           "title": "Belgeler",

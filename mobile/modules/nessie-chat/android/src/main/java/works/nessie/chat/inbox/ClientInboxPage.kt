@@ -209,7 +209,7 @@ private fun InboxQueue(session: PageSession, actions: PageActions) {
                         filters + ("sender" to row.text("senderIdentityId"))))
                 })
         }
-        if (read.loading) NessieSpinner(label = session.copy("Loading…"))
+        if (read.initialLoading) NessieSpinner(label = session.copy("Loading…"))
         if (read.failed) NessieErrorState(session.inbox("tickets.retry"), onRetry = actions::refresh)
         if (!read.value?.second.isNullOrEmpty()) {
             PageButton(session.inbox("queue.more"), !read.loading) {

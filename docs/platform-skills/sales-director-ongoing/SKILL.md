@@ -1,6 +1,6 @@
 ---
 name: sales-director-ongoing
-description: Sales Director pages: the weekly review, keeping in touch, and where buyers find the business.
+description: Sales Director pages for sent mail, replies, bounces, CRM updates, weekly reviews, keeping in touch and where buyers find the business.
 ---
 
 # Sales Director: every week
@@ -12,6 +12,7 @@ is not in front of you, read it first: `skills_list` with the query
 
 | When | Read |
 | --- | --- |
+| check sent mail, replies, bounces, contact research and CRM history | [Reconcile sales email](references/reconcile-sales-email.md) |
 | look back at what happened and decide what to change, every week | [Review every week](references/review-every-week.md) |
 | stay in regular contact with customers, partners or neighbours | [Keep in touch](references/keep-in-touch.md) |
 | choose where buyers should find the business: listings, search, reviews, adverts, a newsletter, events | [Get found](references/get-found.md) |

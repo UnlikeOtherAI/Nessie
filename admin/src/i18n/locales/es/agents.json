@@ -876,6 +876,10 @@
         "label": "Proyectos y tickets",
         "description": "Crear proyectos y administrar sus tickets."
       },
+      "code-reviews": {
+        "label": "Revisiones de código",
+        "description": "Revisar la arquitectura o la seguridad de un repositorio y crear tickets de lo encontrado."
+      },
       "agents": {
         "label": "Agentes y delegación",
         "description": "Crear agentes, vincularlos a canales y delegar trabajo."

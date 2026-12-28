@@ -38,8 +38,17 @@ struct ProjectsPage: View {
   }
 
   private func navigate(_ destination: String) {
+    act("navigate", destination)
+  }
+
+  /// An address that belongs to the other kind of project moves there without leaving a step behind.
+  private func redirect(_ destination: String) {
+    act("replace", destination)
+  }
+
+  private func act(_ kind: String, _ destination: String) {
     guard api.isActive, destination.hasPrefix("/"), !destination.hasPrefix("//") else { return }
-    action("navigate", destination)
+    action(kind, destination)
   }
 
   @ViewBuilder private func page(_ route: ProjectsRoute) -> some View {
@@ -55,11 +64,16 @@ struct ProjectsPage: View {
     case .sharedBoard:
       ProjectSharedBoardPage(
         api: api, shareID: route.value(2), initialTask: route.query["task"] ?? "", navigate: navigate)
-    case .securityProject:
-      ProjectSecurityPage(
-        api: api, projectID: route.value(2), initialTab: route.query["tab"] ?? "findings", navigate: navigate)
-    case .securityFinding:
-      ProjectSecurityFindingPage(api: api, projectID: route.value(2), findingID: route.value(4), navigate: navigate)
+    case .securityProject, .architecture:
+      let security = route.section == .securityProject
+      ProjectReviewPage(
+        api: api, projectID: route.value(security ? 2 : 1), security: security, query: route.query,
+        navigate: navigate, redirect: redirect)
+    case .securityFinding, .architectureFinding:
+      let security = route.section == .securityFinding
+      ProjectReviewFindingPage(
+        api: api, projectID: route.value(security ? 2 : 1), findingID: route.value(4), security: security,
+        navigate: navigate, redirect: redirect)
     case .overview:
       ProjectOverviewPage(
         api: api, projectID: route.projectID, requestedTask: route.query["task"] ?? "", navigate: navigate)

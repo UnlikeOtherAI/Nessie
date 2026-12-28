@@ -220,6 +220,20 @@ struct DevThreads: View {
   }
 }
 
+func devT3Status(_ status: String, startedAt: String) -> String {
+  let phases = ["approval", "input", "action", "request", "preparing", "working",
+                "waiting", "failed", "limited", "done", "woke"]
+  guard phases.contains(status) else { return "" }
+  var text = devText("t3Session.status." + status)
+  if status == "working", let started = DevTime.date(startedAt) {
+    let seconds = max(0, Int(Date().timeIntervalSince(started)))
+    let minutes = seconds / 60
+    text += " " + (seconds < 60 ? "\(seconds)s" : minutes < 60 ? "\(minutes)m"
+      : minutes % 60 == 0 ? "\(minutes / 60)h" : "\(minutes / 60)h \(minutes % 60)m")
+  }
+  return text
+}
+
 private struct DevCatalogRow: View {
   let api: ChatAPI
   let item: DevThread
@@ -229,32 +243,9 @@ private struct DevCatalogRow: View {
   let navigate: (String) -> Void
   let refresh: () -> Void
 
-  private var subtitle: String {
-    let row = item.row
-    let computer = item.computer["label"].text
-    let group = inGroup ? "" : row["group"]["name"].text
-    let pinned = row["pinned"].yes || !row["pinnedAt"].text.isEmpty ? devText("t3Organize.pinned") : ""
-    if slim { return devDetails(computer, group, pinned) }
-    let requests = row["pullRequestCount"].count
-    return devDetails(computer, row["projectTitle"].text, group, row["branch"].text,
-                      requests > 0 ? "PR +" + String(requests) : "", row["model"].text, pinned)
-  }
-
-  /// The status word, with how long it has been working.
-  private var state: (text: String, tone: NessieTone)? {
-    let tones: [String: NessieTone] = [
-      "approval": .warning, "input": .accent, "action": .accent, "request": .warning, "preparing": .info,
-      "working": .info, "waiting": .neutral, "failed": .danger, "limited": .warning, "done": .success, "woke": .info
-    ]
-    guard !slim, item.snoozedUntil == nil, let tone = tones[item.status] else { return nil }
-    var text = devText("t3Session.status." + item.status)
-    if item.status == "working", let started = DevTime.date(item.row["workingStartedAt"].text) {
-      let seconds = max(0, Int(Date().timeIntervalSince(started)))
-      let minutes = seconds / 60
-      text += " " + (seconds < 60 ? "\(seconds)s" : minutes < 60 ? "\(minutes)m"
-        : minutes % 60 == 0 ? "\(minutes / 60)h" : "\(minutes / 60)h \(minutes % 60)m")
-    }
-    return (text, tone)
+  private var state: String {
+    guard !slim, item.snoozedUntil == nil else { return "" }
+    return devT3Status(item.status, startedAt: item.row["workingStartedAt"].text)
   }
 
   private var when: String {
@@ -267,12 +258,20 @@ private struct DevCatalogRow: View {
   }
 
   var body: some View {
-    HStack(spacing: 0) {
-      NessieListRow(
-        item.title, subtitle: subtitle, meta: state == nil ? when : nil,
-        leading: t3ProviderMark(item.row["provider"].text).map { .mark($0) } ?? .none,
-        accessory: state.map { .pill($0.text, tone: $0.tone) } ?? .chevron, isEmphasized: item.needsYou
-      ) { navigate(item.path) }
+    let row = item.row
+    let icon = row["projectIcon"]
+    let glyph = [icon["emoji"], icon["text"], row["projectMonogram"]].map(\.text).first { !$0.isEmpty }
+    let group = inGroup ? "" : row["group"]["name"].text
+    let pulls = row["pullRequestCount"].count
+    HStack(spacing: NessieSpace.s0) {
+      Button { navigate(item.path) } label: {
+        DevT3ThreadLabel(
+          title: item.title, project: row["projectTitle"].text, glyph: glyph,
+          computer: devDetails(item.computer["label"].text, group), provider: row["provider"].text,
+          time: state.isEmpty ? when : DevTime.relative(item.activity), status: state, phase: item.status,
+          pulls: pulls > 0 ? String(pulls) : "", pinned: item.section == "pinned" ? devText("t3Organize.pinned") : "",
+          emphasized: item.needsYou)
+      }.buttonStyle(.nessiePressable)
       if item.row["canOrganize"].yes {
         DevOrganizeMenu(
           api: api,

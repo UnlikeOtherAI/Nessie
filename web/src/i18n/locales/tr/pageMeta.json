@@ -424,9 +424,9 @@
       "summary": "Oturumları, erişim anahtarlarını ve eşleştirilmiş programları yönetin, denetim günlüğünü kontrol edin ve belgelerin bağlantıyla paylaşımını denetleyin."
     },
     "deepTestGuide": {
-      "navLabel": "DeepTest güvenlik incelemeleri",
-      "title": "Bir depoda güvenlik incelemesi çalıştırın",
-      "summary": "Kimliğinizi doğrulayın, sözleşmeyi imzalayın, DeepTest’in bir depoyu incelemesini sağlayın ve bulduklarını okuyun."
+      "navLabel": "DeepTest incelemeleri",
+      "title": "DeepTest ile bir depoyu inceleyin",
+      "summary": "DeepTest’in bir deponun mimarisini ya da güvenliğini incelemesini sağlayın, neyin düzeltileceğine karar verin ve bulguları ticket’lara dönüştürün."
     },
     "desktopAppGuide": {
       "navLabel": "Masaüstü uygulaması",

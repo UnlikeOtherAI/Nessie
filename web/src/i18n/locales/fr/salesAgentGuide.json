@@ -168,7 +168,8 @@
       "L’envoi s’arrête si Nessie a enregistré le désabonnement d’un destinataire à toutes les lettres d’information de l’équipe ou si son adresse est signalée comme définitivement invalide.",
       "Le texte est faux ? <strong>Renvoyer à l’agent…</strong> avec une note. L’agent la lit avec <strong>Read The Outbox</strong> et renvoie une réécriture marquée <strong>Réécrit</strong>.",
       "Preuve incorrecte, comme la mauvaise ligne ou la mauvaise entreprise ? Une réécriture change le sujet, le texte et la raison. Pour remplacer la preuve, appuyez sur <strong>Ne pas envoyer</strong> et demandez à l'agent un remplacement dans une nouvelle demande. Demandez-lui de nommer l'ancienne message dans sa raison. L'ancienne demande contient déjà cette adresse, et l'ancienne ébauche reste sous <strong>Ne seront pas envoyés</strong>.",
-      "Lorsque le client répond, ouvrez sa conversation dans <strong>Clients</strong> pour <followUp>préparer votre suivi dans l'Outbox</followUp>."
+      "Lorsque le client répond, ouvrez sa conversation dans <strong>Clients</strong> pour <followUp>préparer votre suivi dans l'Outbox</followUp>.",
+      "Demandez à l’agent de rapprocher les e-mails envoyés des réponses et des avis de non-distribution. Si une adresse est invalide, demandez-lui de vérifier si l’entreprise est toujours en activité et de trouver un contact à jour. Pour enregistrer chaque e-mail une seule fois dans HubSpot, il lui faut des accès distincts à la boîte mail et au bon compte HubSpot."
     ],
     "figure": {
       "alt": "La Boîte d’envoi : à gauche, des e-mails préparés à vérifier ; à droite, l’un d’eux ouvert, avec d’abord l’e-mail, puis les raisons pour lesquelles l’agent a choisi cette personne, ce qu’il a trouvé et ses preuves.",

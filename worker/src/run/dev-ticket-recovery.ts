@@ -39,6 +39,9 @@ export async function recoverTicketThread(ctx: BuiltinToolRuntimeContext, args: 
   }
   const currentAuth = await authorizeDevThread(ctx, link.environmentId, link.taskId)
   const route = await currentWriter(prisma, writer, link, readRoutes)
+  if (writer.pendingTurn && link.threadId) return { sessionId: link.id, pendingSend: true,
+    notice: 'T3 has not confirmed the last send. Reconcile only the identical message and request key. '
+      + 'If either is missing, escalate once. Do not send new instructions or replace the writer.' }
   if (refresh && link.threadId && auth.triggerId && ctx.mcpSecrets) {
     const resolver = ctx.mcpSecrets.resolver
     const { client, credentialDigest } = await connect(prisma, resolver, auth.organizationId,

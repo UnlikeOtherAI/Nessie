@@ -2,19 +2,40 @@
   "purpose": {
     "title": "Waarvoor DeepTest dient",
     "text": [
-      "DeepTest controleert de code in een repository op beveiligingszwakheden en toont de code achter elke zwakheid. Je koppelt een repository, de AI-modellen van DeepTest lezen die, en een tweede, onafhankelijke AI-beoordelaar bevraagt de ernstige bevindingen voordat jij ze ziet. DeepTest wijzigt nooit je code."
+      "DeepTest beoordeelt de code in een repository. Jij koppelt de repository, de AI-modellen van DeepTest lezen de code, en een tweede, onafhankelijke AI-beoordelaar toetst de ernstige bevindingen voordat jij erop vertrouwt. DeepTest wijzigt nooit je code.",
+      "Er zijn twee soorten beoordeling. Een architectuurbeoordeling vindt wat de software moeilijk te wijzigen maakt of waarschijnlijk laat breken, en werkt in elk project. Een beveiligingsbeoordeling vindt zwakke plekken die iemand tegen jou kan gebruiken, en werkt alleen in een beveiligingsproject, dat weinig mensen kunnen openen."
     ]
   },
   "where": {
     "title": "Waar je het vindt",
     "items": [
-      "Kies <strong>Dev</strong>, en dan <strong>DeepTest</strong>.",
+      "Voor een architectuurbeoordeling open je een project in <strong>Projecten</strong> en kies je <strong>Architectuur</strong>.",
+      "Voor een beveiligingsbeoordeling kies je <strong>Dev</strong>, daarna <strong>DeepTest</strong>.",
       "Beveiligingsprojecten staan ook in het menu <strong>Projecten</strong>, met een waarschuwingsdriehoek. Een slotje betekent dat je identiteit nog niet is geverifieerd.",
-      "Op iPhone en Android staat DeepTest onder <strong>Meer</strong>, en dan <strong>Dev</strong>."
+      "Op iPhone en Android staat DeepTest onder <strong>Meer</strong>, dan <strong>Dev</strong>. <strong>Architectuur</strong> is een van de tabbladen bovenaan een project."
     ]
   },
+  "architecture": {
+    "title": "De architectuur van een project beoordelen",
+    "text": [
+      "Iedereen die een project kan wijzigen, kan er een starten. Er is geen identiteitscontrole en geen overeenkomst nodig, en iedereen die het project kan openen, ziet wat er wordt gevonden."
+    ],
+    "steps": [
+      "Open het project, kies <strong>Architectuur</strong> en daarna <strong>Review starten</strong>.",
+      "De eerste keer geef je aan waar de code staat: <strong>GitHub</strong>, <strong>GitLab</strong> of <strong>Andere Git-server</strong>, het <strong>Repository-adres</strong> en de <strong>Branch</strong>. Een privérepository heeft ook een <strong>Alleen-lezen toegangstoken</strong> nodig.",
+      "Vink aan dat je organisatie de code bezit, of de schriftelijke toestemming van de eigenaar heeft om hem te beoordelen.",
+      "Kies <strong>Review starten</strong>. Bevindingen verschijnen op de pagina zodra DeepTest ze bevestigt."
+    ],
+    "after": [
+      "Een architectuurbeoordeling kan ook beveiligingszwakke plekken vinden. Als maar een paar mensen die mogen zien, beoordeel de architectuur dan in een beveiligingsproject: kies daar <strong>Architectuur</strong> onder de beoordelingssporen."
+    ],
+    "figure": {
+      "alt": "De pagina Architectuur van een project: 38 bevindingen, de lijst Te beslissen met zoeken en ernst, en de eerste bevindingen met hun ernst, bestand en betrouwbaarheid.",
+      "caption": "De bevindingen van een architectuurbeoordeling, die wachten op een besluit."
+    }
+  },
   "before": {
-    "title": "Voordat je begint",
+    "title": "Voordat je een eerste beveiligingsbeoordeling doet",
     "text": [
       "Een lijst met de zwakke punten in je software is gevaarlijk in verkeerde handen. DeepTest controleert daarom wie het gebruikt, en je organisatie stemt in met waarvoor het mag worden gebruikt. Je moet aangemeld zijn met UnlikeOtherAI Authenticator, en DeepTest moet op je Nessie-server zijn ingesteld.",
       "Tot je toegang hebt, biedt de pagina <strong>Het voorbeeldrapport openen</strong> aan: een afgerond onderzoek van een verzonnen betaaldienst met zeven bevindingen, zodat je ziet hoe een onderzoek eruitziet."
@@ -50,24 +71,25 @@
   "review": {
     "title": "Een beoordeling volgen",
     "steps": [
-      "Open het project. De status bovenaan zegt waar de beoordeling staat.",
+      "Open het project en kies <strong>Architectuur</strong> of, in een beveiligingsproject, <strong>Beveiliging</strong>. De status bovenaan laat zien waar de beoordeling staat.",
       "Terwijl een beoordeling loopt, kijk je naar <strong>Controles klaar</strong> om te zien hoe ver die is. Bevindingen verschijnen hieronder zodra DeepTest ze bevestigt.",
       "Je mag de pagina verlaten. De beoordeling blijft doorlopen, en een beoordeling van een grote repository kan uren duren.",
-      "Als een beoordeling klaar is, kies je <strong>Opnieuw beoordelen</strong> om er nog een te starten. Kies <strong>Reviews</strong> om elke beoordeling van de repository te zien, wanneer die begon, het resultaat ervan en het aantal bevindingen."
+      "<strong>Pauzeren</strong> houdt een beoordeling vast tot iemand <strong>Hervatten</strong> kiest. <strong>Stoppen</strong> beëindigt haar voorgoed: wat ze tot dan toe heeft gevonden blijft staan, en doorgaan betekent een nieuwe beoordeling.",
+      "Als een beoordeling klaar is, kies je <strong>Opnieuw beoordelen</strong> om er nog een te draaien. Om alleen te controleren wat is veranderd, kies je onder <strong>Beoordelingsbereik</strong> de <strong>Gedeeltelijke beoordeling</strong> en vul je de commit of branch in om mee te vergelijken.",
+      "Kies <strong>Reviews</strong> om elke beoordeling te zien: wanneer ze begon, het resultaat en hoeveel bevindingen ze had. Kies er een om de bevindingen ervan te lezen."
     ],
     "after": [
       "De startpagina van DeepTest heeft een tabblad <strong>Projecten</strong> dat elk beveiligingsproject toont met de laatste beoordeling, hoeveel van de repository is gecontroleerd en de openstaande bevindingen."
     ]
   },
   "tracks": {
-    "title": "Kiezen wat er wordt beoordeeld",
+    "title": "Kies waar de beoordeling van een beveiligingsproject naar kijkt",
     "text": [
-      "Een beoordeling voert tot drie sporen naast elkaar uit. Je kiest ze als je een project maakt of een beoordeling start."
+      "Een beoordeling van een beveiligingsproject loopt tot drie sporen naast elkaar. Kies er een of meer wanneer je het project maakt of een beoordeling start."
     ],
     "steps": [
       "Kies <strong>Een beoordeling starten</strong> of <strong>Opnieuw beoordelen</strong>, vink de sporen aan onder <strong>Beoordelingssporen</strong> en start de beoordeling.",
-      "Wil je alleen wijzigingen laten controleren, kies dan <strong>Gedeeltelijke beoordeling</strong> en vul de commit of branch in om mee te vergelijken.",
-      "Elk spoor heeft een eigen kaart met voortgang en bevindingen. <strong>Pauzeren</strong>, <strong>Hervatten</strong>, <strong>Opnieuw proberen</strong> en <strong>Annuleren</strong> gelden alleen voor dat spoor."
+      "Elk spoor heeft een eigen kaart met de voortgang en de bevindingen. <strong>Pauzeren</strong>, <strong>Hervatten</strong>, <strong>Opnieuw proberen</strong> en <strong>Stoppen</strong> werken alleen op dat spoor."
     ],
     "terms": [
       {
@@ -76,24 +98,40 @@
       },
       {
         "term": "Architectuur",
-        "meaning": "Leest hoe de delen van het systeem in elkaar passen en wat waarvan afhangt."
+        "meaning": "Leest hoe de delen van het systeem bij elkaar passen en wat waarvan afhangt. Het is dezelfde beoordeling die een gewoon project ook kan hebben."
       },
       {
         "term": "Decepticon",
         "meaning": "Valt een draaiend systeem aan om te zien wat bezwijkt. Dit werkt alleen waar DeepTest ervoor is ingericht en alleen tegen doelen die onder de goedgekeurde regels vallen. Anders mislukt het spoor en staat erbij waarom."
       }
+    ]
+  },
+  "inference": {
+    "title": "Waar de AI draait",
+    "text": [
+      "Wanneer je een beoordeling start, zegt <strong>Waar de AI draait</strong> wat er met je code gebeurt."
     ],
-    "after": [
-      "Zolang de pagina <strong>Live</strong> toont, verschijnen voortgang en nieuwe bevindingen meteen. Sporen, live voortgang en rapporten zijn voorlopig alleen in de webapp beschikbaar."
+    "terms": [
+      {
+        "term": "Externe inferentie",
+        "meaning": "Je code wordt naar AI-providers buiten Nessie gestuurd."
+      },
+      {
+        "term": "Nessie-inferentie",
+        "meaning": "Je code blijft op de eigen machines van Nessie. Dit is nog niet beschikbaar, dus je kunt het niet kiezen."
+      }
     ]
   },
   "findings": {
     "title": "De bevindingen lezen",
+    "text": [
+      "De ernstniveaus hieronder zijn die van een beveiligingsbeoordeling. In een architectuurbeoordeling geven ze aan hoe ver een probleem reikt: Kritiek raakt het hele systeem, Hoog een groot deel ervan, Gemiddeld verbindt meerdere delen en Laag maakt één deel moeilijker te wijzigen."
+    ],
     "steps": [
-      "Open het project en kies <strong>Bevindingen</strong>. Elke rij heeft een ernst, de bevinding, hoe zeker DeepTest is en het ticket.",
-      "Kies een bevinding. De pagina begint met wat er mis is, daarna <strong>Waar</strong>, <strong>Oplossen vóór</strong>, <strong>Gevonden</strong> en <strong>Overtreden regel</strong>.",
+      "Open de beoordeling en kies <strong>Bevindingen</strong>. Elke rij heeft een ernst, de bevinding, de plaats en hoe zeker DeepTest is.",
+      "Kies een bevinding. De pagina begint met wat er mis is, daarna <strong>Waar</strong>, <strong>Gevonden</strong> en <strong>Geschonden regel</strong>. Een beveiligingsbevinding heeft ook een datum waarop ze opgelost moet zijn.",
       "Lees <strong>Wat DeepTest vond</strong> en <strong>Bewijs</strong>, de code waarop de bevinding rust. Er staat of de code overeenkomt met de beoordeelde commit of niet met die commit kon worden vergeleken.",
-      "Lees <strong>Waarom het ertoe doet</strong> en <strong>Hoe het op te lossen</strong>.",
+      "Lees <strong>Waarom het ertoe doet</strong> en <strong>Hoe het op te lossen</strong>, wanneer DeepTest ze heeft geschreven.",
       "Controleer de <strong>Tweede mening</strong>. Bevindingen onder Hoog worden niet naar een tweede beoordelaar gestuurd."
     ],
     "terms": [
@@ -128,25 +166,35 @@
     ]
   },
   "tickets": {
-    "title": "Een bevinding omzetten in een ticket",
+    "title": "Beslissen welke bevindingen tickets worden",
     "text": [
-      "Een bevinding wordt pas een ticket als iemand erom vraagt."
+      "Niets komt op een bord voordat jij dat zegt. Elke bevinding begint onder <strong>Te beslissen</strong>. De andere lijsten zijn <strong>Met een ticket</strong>, <strong>Genegeerd</strong> en <strong>Alle</strong>. Je kunt beslissen terwijl de beoordeling nog loopt."
     ],
     "steps": [
-      "Open de bevinding.",
-      "Kies <strong>Ticket</strong> in de koptekst. Nessie maakt een ticket op het bord van het beveiligingsproject en opent het bord bij dat ticket.",
-      "Kies later <strong>Ticket openen</strong> bij dezelfde bevinding om er weer naartoe te gaan."
+      "Om een lange lijst te beperken, zoek je erin of kies je een ernstniveau. Om ze per groep af te handelen, kies je <strong>Gegroepeerd op ernst</strong>, <strong>Gegroepeerd op regel</strong> of <strong>Gegroepeerd op map</strong>.",
+      "Vink de bevindingen aan, of hele groepen, die bij elkaar horen. Op een telefoon kies je eerst <strong>Selecteren</strong>.",
+      "Kies <strong>Negeren</strong> om ze opzij te zetten. Latere beoordelingen van dezelfde code vragen er niet meer naar.",
+      "Kies <strong>Tickets maken</strong> om ze op het bord te zetten. Als er niets is aangevinkt, maakt de knop een ticket voor elke bevinding op de lijst.",
+      "Kies onder <strong>Epics</strong> hoe de tickets worden gesorteerd: een epic per ernstniveau, per regel of per map, één voor de hele beoordeling, of geen.",
+      "Kies het <strong>Bord</strong> en maak de tickets. Elk ticket beschrijft wat er mis is en waar in de code.",
+      "Kies <strong>Bord openen</strong> om ze te zien."
     ],
     "after": [
-      "De ticketkolom toont tot die tijd <strong>Nog geen ticket</strong>, en daarna <strong>Te doen</strong>, <strong>Bezig</strong> of <strong>Opgelost, niet opnieuw gecontroleerd</strong>."
-    ]
+      "Om over één bevinding te beslissen, open je haar en kies je <strong>Ticket maken</strong> of <strong>Negeren</strong>. Zodra ze een ticket heeft, opent de knop dat ticket.",
+      "Om een genegeerde bevinding terug te halen, vink je haar aan onder <strong>Genegeerd</strong> en kies je <strong>Stoppen met negeren</strong>.",
+      "Een bevinding houdt één ticket zolang dat ticket open is: een latere beoordeling die hetzelfde vindt, toont dat ticket en maakt er geen nieuw. Als het ticket is afgerond en een beoordeling het probleem nog steeds vindt, komt de bevinding weer onder <strong>Te beslissen</strong>. De lijst laat zien hoe het werk ervoor staat: <strong>Te doen</strong>, <strong>Bezig</strong> of <strong>Opgelost, nog niet opnieuw gecontroleerd</strong>."
+    ],
+    "figure": {
+      "alt": "Het venster Maak 35 tickets: zeven Hoog-, 21 Gemiddeld- en zeven Laag-bevindingen, gesorteerd in één epic per ernstniveau, en het bord waarnaar ze gaan.",
+      "caption": "Voordat iets op het bord komt, zie je hoeveel tickets er worden gemaakt en in welke epics ze gaan."
+    }
   },
   "coverage": {
     "title": "Zien wat er is gecontroleerd",
     "steps": [
-      "Open het project en kies <strong>Wat er is gecontroleerd</strong>.",
+      "Open de beoordeling en kies <strong>Wat er is gecontroleerd</strong>.",
       "Lees <strong>Bestanden</strong>. <strong>Gecontroleerde</strong> bestanden zijn broncodebestanden waarop elke regel is toegepast, <strong>Gelezen voor context</strong> omvat configuratie, documentatie en tests, en <strong>Weggelaten</strong> omvat afhankelijkheden, gegenereerde code, afbeeldingen en andere bestanden waar niets te beoordelen valt.",
-      "Lees <strong>Regels</strong>. Per regel toont het de plekken die zijn gecontroleerd, geslaagd, mislukt en onbeslist.",
+      "Lees <strong>Regels</strong>. Per regel laat het zien op welke plaatsen is gecontroleerd, en wat is geslaagd, mislukt of onduidelijk bleef.",
       "Lees <strong>Wat dit onderzoek je niet kan vertellen</strong> voordat je een schoon resultaat als bewijs gebruikt."
     ]
   },
@@ -154,15 +202,15 @@
     "title": "Een rapport maken",
     "steps": [
       "Open het project en kies <strong>Rapporten</strong>. DeepTest maakt een HTML- en een JSON-rapport zodra een spoor klaar is.",
-      "Voor nog een rapport kies je een spoor en een indeling (HTML, JSON, Markdown of PDF) en daarna <strong>Rapport maken</strong>.",
-      "Staat er <strong>Klaar</strong>, kies dan <strong>Bekijken</strong> om het te lezen of <strong>Downloaden</strong> om het op te slaan. Een PDF kun je alleen downloaden."
+      "Kies een formaat (PDF, HTML, Markdown of JSON) en daarna <strong>Rapport maken</strong>. Kies in een beveiligingsproject met meerdere sporen ook het spoor.",
+      "Als het rapport klaar is, kies je <strong>Downloaden</strong> om het op te slaan. Een HTML-, Markdown- of JSON-rapport kun je ook in Nessie lezen met <strong>Weergave</strong>."
     ],
     "after": [
       "Een rapport noemt dezelfde zwakke plekken als de bevindingen. Deel het dus even voorzichtig."
     ]
   },
   "people": {
-    "title": "Kiezen wie een project kan openen",
+    "title": "Kiezen wie een beveiligingsproject mag openen",
     "steps": [
       "Open het project en druk op de knop <strong>Leden</strong>, die laat zien hoeveel er zijn.",
       "Om iemand toe te voegen, zoek je die onder <strong>Personen die het kunnen openen</strong> en kies je <strong>Toevoegen aan project</strong>.",
@@ -202,7 +250,7 @@
       },
       {
         "term": "Gestopt",
-        "meaning": "De beoordeling is gestopt."
+        "meaning": "Iemand heeft de beoordeling gestopt. De bevindingen blijven staan."
       },
       {
         "term": "Mislukt",
@@ -213,11 +261,13 @@
   "good": {
     "title": "Goed om te weten",
     "items": [
-      "DeepTest leest de repository alleen. Het pusht nooit, opent geen pull requests en wijzigt geen instellingen. De code die het leest, wordt naar de AI-providers gestuurd die in de overeenkomst zijn genoemd, en het stuurt niets naar je servers tenzij je organisatie een aparte toestemming voor testen tekent.",
+      "DeepTest leest alleen de repository. Het pusht nooit, opent geen pull requests en wijzigt geen instellingen. Het stuurt niets naar je servers, tenzij je organisatie een afzonderlijke testmachtiging ondertekent.",
       "Nessie bewaart het toegangstoken versleuteld en gebruikt het alleen om de code voor beoordelingen op te halen.",
       "Alleen de leden van een beveiligingsproject zien de bevindingen ervan, en elk van hen moet geverifieerd zijn. Teambeheerders en beheerders van de organisatie buiten het project kunnen dat niet. Bevindingen verschijnen nooit in zoekresultaten, in <strong>Kanalen</strong> of in andere projecten.",
+      "Iedereen die een gewoon project kan openen, ziet de architectuurbeoordeling ervan. Een beoordeling starten, beslissen over bevindingen en de repository wijzigen vragen toestemming om het project te wijzigen.",
       "Stripe bewaart de foto's van de identiteitscontrole. Nessie krijgt alleen het resultaat te horen: je geverifieerde naam en de datum.",
-      "Beveiligingsprojecten horen bij het geselecteerde team. Je geverifieerde identiteit en de getekende overeenkomst gelden voor de hele organisatie."
+      "Beveiligingsprojecten horen bij het geselecteerde team. Je geverifieerde identiteit en de getekende overeenkomst gelden voor de hele organisatie.",
+      "In de chat kun je je assistent ook vragen een beoordeling te starten, te zeggen wat die vond, of de tickets aan te maken. Een programma dat met Nessie is verbonden, kan hetzelfde doen via de MCP-sectie <strong>code-reviews</strong>."
     ]
   }
 }

@@ -247,7 +247,7 @@ export const ensureTicketWorkCheckBack = async (
       threadId: work.threadId,
       workId: input.workId,
       dueAt: new Date(now.getTime() + TICKET_WORK_CHECK_BACK_MAX_MINUTES * 60_000),
-      note: TICKET_WORK_HOURLY_CHECK_NOTE,
+      automaticCheck: true, note: TICKET_WORK_HOURLY_CHECK_NOTE,
       createdByRunId: input.runId,
     },
   })

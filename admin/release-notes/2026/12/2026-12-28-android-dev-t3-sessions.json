@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "android",
+  "title": "Find and follow T3 sessions in Dev",
+  "changes": [
+    "Search sessions by title or branch, or narrow the list by computer or project. When sessions are available, open Work and tools to get to your tickets and machines.",
+    "Read replies across the screen and tap the down arrow to return to the latest message after reading older ones.",
+    "Open files and changes from the top of a session. Choose a model beside your message or stop a running turn without clearing your draft."
+  ]
+}

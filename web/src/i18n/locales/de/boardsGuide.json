@@ -377,7 +377,7 @@
       "Die Apps für iPhone und Android haben eigene Bildschirme für Projekte und Boards."
     ],
     "items": [
-      "Wählen Sie unter <strong>Projekte</strong> ein Projekt, öffnet sich auf einem Telefon sein Board und auf einem Tablet seine <strong>Übersicht</strong>. Die Reiter oben wechseln zwischen den Abschnitten des Projekts, darunter <strong>Übersicht</strong>, <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong> und <strong>Einstellungen</strong>.",
+      "Wenn Sie in <strong>Projekte</strong> ein Projekt wählen, öffnet sich auf dem Telefon sein Board und auf dem Tablet seine <strong>Übersicht</strong>. Die Reiter oben wechseln zwischen den Bereichen des Projekts, darunter <strong>Übersicht</strong>, <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Architektur</strong> und <strong>Einstellungen</strong>.",
       "Hat ein Projekt mehr als ein Board, stehen deren Namen über den Tickets. In den Karten- und Zeilenansichten wählen Sie darunter <strong>Alle</strong> oder einen Spaltennamen, um die Liste auf diese Spalte einzugrenzen.",
       "Die Plus-Schaltfläche fügt ein Ticket hinzu. Oben auf dem Board können Sie es filtern, <strong>Board-Einstellungen…</strong> öffnen und ein Menü öffnen, um verbundene Quellen zu synchronisieren, erledigte Tickets zu archivieren, die Mitglieder des Projekts zu sehen und <strong>Neues Board…</strong> zu wählen. Welche Einträge erscheinen, hängt vom Board und Ihrem Zugriff ab.",
       "Ein Ticket öffnet sich als Blatt. Nachdem Sie Titel oder Beschreibung geändert haben, wählen Sie <strong>Speichern</strong>.",

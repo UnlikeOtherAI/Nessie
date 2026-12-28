@@ -21,7 +21,8 @@
   "lifecycle": {
     "title": "Com avança la feina de la idea a una publicació verificada",
     "text": [
-      "Un agent CTO funciona millor quan segueix un cicle clar en lloc de saltar directament a editar fitxers. Tu mantens el control de la direcció del producte, les fusions arriscades i les regles a llarg termini; l'agent s'encarrega de l'exploració, la implementació, les comprovacions i la preparació de la revisió."
+      "Un agent CTO funciona millor quan segueix un cicle clar en lloc de saltar directament a editar fitxers. Tu mantens el control de la direcció del producte, les fusions arriscades i les regles a llarg termini; l'agent s'encarrega de l'exploració, la implementació, les comprovacions i la preparació de la revisió.",
+      "Un tiquet pot controlar diverses sessions de T3. Altres tiquets en poden seguir l’estat. Cada hora, Nessie comprova si hi ha retards en la feina activa o falten confirmacions de tancament de sessions. Una sol·licitud de permís pot avançar la comprovació. Les accions protegides requereixen l’aprovació del titular de la connexió."
     ],
     "legend": [
       "<strong>Idea i qüestionament</strong>: posa a prova una petició inicial amb preguntes breus i concretes abans que ningú escrigui codi.",

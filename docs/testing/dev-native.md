@@ -36,6 +36,12 @@ the signed agreement and check its Scope section. In an app connected to a
 test team, also verify that switching teams clears the selection, a locked
 project directory hides tickets and a failed fleet refresh offers a retry.
 
+### Find and read a T3 Code session
+
+On both platforms open Dev with sessions on two computers. Check that **T3 Sessions** opens first and the search field has space on both sides. Collapse the list and check that **Work and tools** still opens Work and the machine list. Expand the list again. In the installed-app fixture, search for `fix/cart`, switch to Studio Mac for an empty result and clear the search. Filter by project and check the 17 archived editions under Store. On a computer you can manage, swipe a row for Settle and Snooze. A read-only row must offer no swipe changes. Switch teams and check that the prior search and rows are gone.
+
+Open a session marked **Input** while a run is active. Check that the header also shows **Input**. Check files and changes from the header, then dismiss the sheet. Tap the provider icon to choose a model. Type a draft and check that the clock labelled Queue appears inside the composer without adding a row. Stop the run. Check the draft survives and reopen the model picker to verify the selection. Read across a user message and a Markdown reply, copy the reply, scroll back and tap the down arrow to reach the latest message. Check that multiline user bubbles end at the trailing margin. In a fresh running session tap the clock, retry the simulated lost receipt and check that only one queued message arrived.
+
 ### Scroll through a T3 Code session
 
 Open `nessie-pages-probe://dev/history` in the Android probe. The print proof

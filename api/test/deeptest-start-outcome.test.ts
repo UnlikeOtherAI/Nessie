@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { createSecurityProject, getSecurityProjectDetail } from '../src/services/deeptest-projects.js'
+import { createSecurityProject } from '../src/services/deeptest-projects.js'
+import { getReviewProjectDetail } from '../src/services/deeptest-review-detail.js'
 import { mapReviewState, reviewWillRun } from '../src/services/deeptest-mapper.js'
 import { actorFor, ALICE_ID, createDeepTestWorld } from './support/deeptest-world.js'
 
@@ -35,7 +36,7 @@ test('a project whose first review exists but cannot run by itself says so, and 
   const created = await createSecurityProject(deps, alice, 'req-1', PROJECT)
   assert.deepEqual([created.investigationId, created.reviewStarted], ['inv-1', false])
 
-  const detail = await getSecurityProjectDetail(deps, alice, 'req-2', created.projectId)
+  const detail = await getReviewProjectDetail(deps, alice, 'req-2', created.projectId)
   assert.equal(detail.project.review?.state, 'stuck')
 })
 

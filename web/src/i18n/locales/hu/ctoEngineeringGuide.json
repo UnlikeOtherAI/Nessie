@@ -21,7 +21,8 @@
   "lifecycle": {
     "title": "Hogyan jut el a munka az ötlettől az ellenőrzött kiadásig",
     "text": [
-      "A CTO-ügynök akkor működik a legjobban, ha egyetlen világos ciklust követ, ahelyett, hogy rögtön szerkesztésbe kezdene. Ön felel a termékirányért, a kockázatos egyesítésekért és a hosszú távú szabályokért; az ügynök elvégzi a feltárást, a megvalósítást, az ellenőrzéseket és a felülvizsgálat előkészítését."
+      "A CTO-ügynök akkor működik a legjobban, ha egyetlen világos ciklust követ, ahelyett, hogy rögtön szerkesztésbe kezdene. Ön felel a termékirányért, a kockázatos egyesítésekért és a hosszú távú szabályokért; az ügynök elvégzi a feltárást, a megvalósítást, az ellenőrzéseket és a felülvizsgálat előkészítését.",
+      "Egy jegyhez több T3-munkamenet is tartozhat. Más jegyek követhetik az állapotukat. A Nessie óránként ellenőrzi, hogy késik-e a folyamatban lévő munka, vagy hiányzik-e egy munkamenet lezárásának visszaigazolása. Egy engedélykérés korábban is elindíthatja az ellenőrzést. A védett műveletekhez a kapcsolat tulajdonosának jóváhagyása kell."
     ],
     "legend": [
       "<strong>Ötlet és kikérdezés</strong>: tesztelje le a nyers kérést rövid, célzott kérdésekkel, mielőtt bárki kódot írna.",

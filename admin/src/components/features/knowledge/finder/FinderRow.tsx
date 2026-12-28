@@ -1,3 +1,4 @@
+import './finder.css'
 import type { LucideIcon } from 'lucide-react'
 import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
 import type { KeyboardEvent, MouseEvent, ReactNode, Ref, HTMLAttributes } from 'react'

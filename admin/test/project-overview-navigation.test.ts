@@ -78,7 +78,7 @@ test('source check: the phone apps’ code writes no backlog or insights tab or 
 test('the tiles keep the sidebar order, with Channels and People before the manage-it doorways', () => {
   const keys = tiles().map((tile) => tile.key)
   assert.deepEqual(keys, [
-    'board', 'docs', 'dashboards',
+    'board', 'docs', 'dashboards', 'architecture',
     'channels', 'people', 'settings',
   ])
 })

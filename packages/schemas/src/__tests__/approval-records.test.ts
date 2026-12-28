@@ -10,6 +10,7 @@ import {
   approvalDisplayAction,
   EFFECT_FREE_APPROVAL_ACTIONS,
   FINANCE_PROPOSAL_APPROVAL_ACTIONS,
+  INLINE_APPROVAL_ACTIONS,
 } from '../approval-records.js'
 
 // The approval `action` was once free text spelled out per construction site,
@@ -18,7 +19,8 @@ import {
 // dispatch relies on.
 
 test('every action has exactly one approval completion contract', () => {
-  const partition = [...APPROVAL_EFFECT_ACTIONS, ...EFFECT_FREE_APPROVAL_ACTIONS, ...FINANCE_PROPOSAL_APPROVAL_ACTIONS]
+  const partition = [...APPROVAL_EFFECT_ACTIONS, ...EFFECT_FREE_APPROVAL_ACTIONS,
+    ...INLINE_APPROVAL_ACTIONS, ...FINANCE_PROPOSAL_APPROVAL_ACTIONS]
   assert.deepEqual(
     new Set(partition),
     new Set(APPROVAL_ACTION_VALUES),

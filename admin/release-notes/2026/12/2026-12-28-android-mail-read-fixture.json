@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Check how Android handles a mailbox refusing a read update",
+  "changes": ["The Android test mailbox remembers which conversation was opened and can refuse the automatic read update while keeping the email visible."]
+}

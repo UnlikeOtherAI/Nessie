@@ -21,7 +21,8 @@
   "lifecycle": {
     "title": "Hoe werk van idee naar geverifieerde release gaat",
     "text": [
-      "Een CTO-agent werkt het best via één duidelijke cyclus in plaats van meteen te gaan editen. Jij houdt de regie over productrichting, risicovolle merges en langetermijnregels; de agent verzorgt verkenning, implementatie, controles en reviewvoorbereiding."
+      "Een CTO-agent werkt het best via één duidelijke cyclus in plaats van meteen te gaan editen. Jij houdt de regie over productrichting, risicovolle merges en langetermijnregels; de agent verzorgt verkenning, implementatie, controles en reviewvoorbereiding.",
+      "Eén ticket kan meerdere T3-sessies aansturen. Andere tickets kunnen de status ervan volgen. Elk uur controleert Nessie of er vertraging is in lopend werk en of de afsluiting van sessies is bevestigd. Een verzoek om toestemming kan de controle vervroegen. Voor beveiligde acties is goedkeuring van de eigenaar van de verbinding nodig."
     ],
     "legend": [
       "<strong>Idee & Doorvragen</strong>: test een ruw verzoek met korte, gerichte vragen voordat iemand code schrijft.",

@@ -424,9 +424,9 @@
       "summary": "세션, 액세스 키, 연결된 프로그램을 관리하고, 감사 로그를 확인하고, 링크로 문서를 공유하는 것을 관리하세요."
     },
     "deepTestGuide": {
-      "navLabel": "DeepTest 보안 검토",
-      "title": "저장소의 보안 검토 실행하기",
-      "summary": "본인을 확인하고, 계약에 서명하고, DeepTest가 저장소를 검토하게 한 다음 찾은 내용을 읽으세요."
+      "navLabel": "DeepTest 코드 검토",
+      "title": "DeepTest로 저장소 검토하기",
+      "summary": "DeepTest가 저장소의 아키텍처나 보안을 검토하게 하고, 무엇을 고칠지 정하고, 발견 사항을 티켓으로 바꾸세요."
     },
     "desktopAppGuide": {
       "navLabel": "데스크톱 앱",

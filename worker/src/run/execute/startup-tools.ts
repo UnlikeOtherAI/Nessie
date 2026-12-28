@@ -1,5 +1,6 @@
 import { AGENT_CONVERSATION_MOVE_TOOL_ID, LIVE_PROGRESS_START_TOOL_ID, MEMORY_SAVE_TOOL_ID,
   type ToolCatalog } from '@nessie/runtime'
+import { CODE_REVIEWS_READ_TOOL_ID } from '@nessie/schemas'
 
 import { HELPING_HAND_TOOL_IDS } from '../tool-policy.js'
 
@@ -26,7 +27,9 @@ export const TICKET_WORK_STARTUP_TOOL_IDS: readonly string[] = [
  * a complaint, "where do I…" or "shorter answers, please" is then acted on in
  * the turn it is said, without a search for the tool first. "Live progress on
  * these tickets" needs its tool in sight: an agent that has to search for one
- * looks for tickets, and answers with a list or builds a dashboard.
+ * looks for tickets, and answers with a list or builds a dashboard. Asked what a
+ * code review found, it likewise reads whatever tickets it can find, so the reading
+ * half of code reviews is in sight too and names the half that changes things.
  *
  * They go beside what the catalog already holds and never displace it: on a
  * small model, what does not fit the schema room is left to be loaded when it
@@ -39,7 +42,7 @@ export const holdStartupTools = (
   const startup = [...(options.first ?? []), ...(options.ticketWork ? TICKET_WORK_STARTUP_TOOL_IDS : []),
     'system_tool_feedback',
     ...(options.liveRequester ? [MEMORY_SAVE_TOOL_ID, ...HELPING_HAND_TOOL_IDS, 'kelpie_browsers',
-      LIVE_PROGRESS_START_TOOL_ID] : [])]
+      LIVE_PROGRESS_START_TOOL_ID, CODE_REVIEWS_READ_TOOL_ID] : [])]
   catalog.execute({ action: 'load',
     operationIds: [...catalog.snapshot().activeIds, ...startup.filter((id) => catalog.hasOperation(id))] })
 }

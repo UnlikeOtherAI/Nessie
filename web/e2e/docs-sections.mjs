@@ -24,7 +24,7 @@ server.stderr.on('data', (chunk) => { log += chunk })
 
 const pages = [
   {
-    ids: ['what-t3-code-is', 'organize-t3-sessions', 'connect-t3-code'],
+    ids: ['where-to-find-it', 'what-t3-code-is', 'organize-t3-sessions', 'connect-t3-code'],
     paths: { cs: '/cs/dokumentace/dev', en: '/docs/dev' },
   },
   {
@@ -43,6 +43,9 @@ const pages = [
     paths: { cs: '/cs/dokumentace/vase-nastaveni', en: '/docs/your-settings' },
   },
   { ids: ['hire', 'hire-access', 'memories'], paths: { cs: '/cs/dokumentace/agenti', en: '/docs/agents' } },
+  { ids: ['hire-the-sales-director', 'review'], paths: {
+    cs: '/cs/dokumentace/obchodni-agent', en: '/docs/sales-agent',
+  } },
   { ids: ['where', 'types', 'manage'], paths: {
     cs: '/cs/dokumentace/spoustece-a-automatizace', en: '/docs/agent-automations',
   } },
@@ -82,16 +85,22 @@ try {
         for (const id of ids) {
           assert.equal(await page.locator(`h2#${id}, h3#${id}`).count(), 1, `${path} (${language}) has #${id}`)
         }
-        if (ids.includes('what-t3-code-is')) {
-          await page.getByText(language === 'cs' ? 'zařadit do fronty na další tah' : 'queue a message for the next turn').waitFor()
-        }
         if (ids.includes('where-you-stay-in-control')) {
           await page.getByText(language === 'cs' ? 'Odpovědět v T3 Code' : 'Answer in T3 Code', { exact: true }).first().waitFor()
         }
         if (ids.includes('memories')) {
           await page.getByText(language === 'cs' ? 'Jev před sdílením' : 'Jev checks each version').waitFor()
         }
-        if (ids.includes('where-to-find-it')) {
+        if (ids.includes('hire-the-sales-director')) {
+          await page.getByText(language === 'cs' ? 'správnému účtu HubSpot' : 'correct HubSpot account').waitFor()
+        }
+        if (ids.includes('what-t3-code-is')) {
+          await page.getByText(language === 'cs' ? 'zařadit do fronty na další tah' : 'queue a message for the next turn').waitFor()
+          const menu = language === 'cs' ? 'Práce a nástroje' : 'Work and tools'
+          await page.getByText(menu, { exact: true }).first().waitFor()
+          await page.getByText(language === 'cs' ? 'šipku dolů' : 'tap the down arrow').first().waitFor()
+        }
+        if (ids.includes('how-you-appear')) {
           await page.getByText(language === 'cs' ? 'Na iOS a Androidu vyberte tým' : 'On iOS and Android, choose your team').waitFor()
         }
         if (ids.includes('export-and-import')) {

@@ -2,7 +2,8 @@ import { z } from 'zod'
 import type { ContextPolicy, PolicyFixture } from '@deep/agent'
 
 const PolicyRoute = z.object({ provider: z.string().min(1), model: z.string().min(1),
-  reasoningEffort: z.string().min(1), protocol: z.enum(['openai_chat','messages','responses','jev_evaluate']) }).strict()
+  reasoningEffort: z.string().min(1),
+  protocol: z.enum(['openai_chat','messages','responses','jev_evaluate','jev_systemone']) }).strict()
 export const PolicyUtilityPurpose = z.enum(['utility', 'follow_up_review', 'reviewer', 'decision'])
 export const PolicyExperimentConfig = z.object({
   configurationHash: z.string().regex(/^[a-f0-9]{64}$/),

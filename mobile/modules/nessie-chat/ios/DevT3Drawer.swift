@@ -32,13 +32,13 @@ struct DevT3Drawer: View {
               Text(devCount("t3Session.drawers.prCount", item["pullRequestCount"].count))
             }
           } else { Text(workspace.isEmpty ? item["projectTitle"].text : workspace) }
-          if detail["bridgeReady"].yes && (diff || !workspace.isEmpty) {
+          if detail["bridgeReady"].yes && !detail["restored"].yes && (diff || !workspace.isEmpty) {
             NessieButton(devText(diff ? "t3Session.drawers.loadDiff" : "t3Session.drawers.listFiles")) {
               Task { await inspect(diff) }
             }.disabled(loading)
           }
           if let inspection {
-            ScrollView { Text(inspection).font(.caption.monospaced()).textSelection(.enabled) }.frame(maxHeight: 180)
+            Text(inspection).nessieText(.mono, .ink).textSelection(.enabled)
           }
         }
         if let url = DevT3SessionsModel.threadURL(environmentID: environment, threadID: thread) {

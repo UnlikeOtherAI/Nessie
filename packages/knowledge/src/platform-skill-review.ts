@@ -52,18 +52,28 @@ export const assertPlatformSkillReleaseReview = async (db: Db, slug: string, rel
 export const platformSkillSource = (source: unknown) => source == null ? null : CatalogSourceSchema.parse(source)
 
 export const getPlatformSkillReview = async (prisma: Db, skillId: string) => {
-  const { snapshot } = await draftPlatformSkillSnapshot(prisma, skillId)
+  const { skill, snapshot, pages } = await draftPlatformSkillSnapshot(prisma, skillId)
   const digest = catalogContentDigest(snapshot)
   const review = await prisma.catalogContentReview.findFirst({ where: { subjectId: skillId,
     subjectKind: 'skill_bundle', digest },
-    orderBy: { createdAt: 'desc' } })
-  return { digest, review: review ? presentCatalogContentReview(review) : null }
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }] })
+  const live = skill.publishedReleaseId && await prisma.platformSkillRelease.findFirst({
+    where: { id: skill.publishedReleaseId, skillId, revokedAt: null },
+  })
+  const pins = live ? releaseDocuments(live.documents) : {}
+  const matches = !!live && pages.length === Object.keys(pins).length
+    && pages.every(page => pins[page.path]?.versionId === page.versions[0]?.id)
+    && live.endorsed === (skill.endorsedDigest === digest)
+    && catalogContentDigest(platformSkillSnapshot({ slug: skill.slug, name: live.name, description: live.description,
+      category: live.category, origin: live.origin, source: live.source }, snapshot.documents)) === digest
+  return { digest, hasUnpublishedChanges: !matches, review: review ? presentCatalogContentReview(review) : null }
 }
 
 export const checkPlatformSkill = (prisma: PrismaClient, actor: AuthorizedActionContext, skillId: string,
-  revision: number) =>
+  revision: number, recheck?: (tx: Prisma.TransactionClient) => Promise<void>) =>
   prisma.$transaction(async (tx) => {
     await tx.$queryRaw(Prisma.sql`SELECT id FROM platform_skills WHERE id = ${skillId}::uuid FOR UPDATE`)
+    await recheck?.(tx)
     const { skill, snapshot } = await draftPlatformSkillSnapshot(tx, skillId)
     if (skill.revision !== revision) throw new PlatformSkillError(409, 'Someone changed this since you opened it')
     return requestCatalogContentReview(tx, actor, { subjectId: skillId, snapshot })

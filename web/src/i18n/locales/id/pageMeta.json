@@ -424,9 +424,9 @@
       "summary": "Kelola sesi, kunci akses, dan program yang dipasangkan, periksa log audit, dan atur pembagian dokumen lewat tautan."
     },
     "deepTestGuide": {
-      "navLabel": "Tinjauan keamanan DeepTest",
-      "title": "Jalankan tinjauan keamanan sebuah repositori",
-      "summary": "Verifikasi identitas Anda, tandatangani perjanjian, minta DeepTest meninjau sebuah repositori, dan baca temuannya."
+      "navLabel": "Tinjauan kode DeepTest",
+      "title": "Tinjau repositori dengan DeepTest",
+      "summary": "Minta DeepTest meninjau arsitektur atau keamanan sebuah repositori, putuskan apa yang perlu diperbaiki, dan ubah temuannya menjadi tiket."
     },
     "desktopAppGuide": {
       "navLabel": "Aplikasi desktop",

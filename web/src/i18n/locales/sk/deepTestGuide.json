@@ -2,19 +2,40 @@
   "purpose": {
     "title": "Na čo slúži DeepTest",
     "text": [
-      "DeepTest kontroluje kód v repozitári na bezpečnostné slabiny a ukazuje kód za každou z nich. Pripojíte repozitár, modely AI od DeepTest ho čítajú a druhý, nezávislý recenzent AI spochybní závažné nálezy skôr, ako ich uvidíte. DeepTest váš kód nikdy nemení."
+      "DeepTest kontroluje kód v repozitári. Pripojíte repozitár, AI modely DeepTestu ho prečítajú a druhý, nezávislý AI recenzent spochybní závažné nálezy, skôr než sa na ne spoľahnete. DeepTest váš kód nikdy nemení.",
+      "Existujú dva druhy kontroly. Kontrola architektúry nájde, čo sťažuje zmeny v softvéri alebo ho pravdepodobne rozbije, a beží v akomkoľvek projekte. Kontrola bezpečnosti nájde slabiny, ktoré by mohol niekto proti vám použiť, a beží len v bezpečnostnom projekte, ktorý môže otvoriť málokto."
     ]
   },
   "where": {
     "title": "Kde to nájdete",
     "items": [
-      "Vyberte <strong>Dev</strong> a potom <strong>DeepTest</strong>.",
+      "Pri kontrole architektúry otvorte projekt v časti <strong>Projekty</strong> a vyberte <strong>Architektúra</strong>.",
+      "Pri kontrole bezpečnosti vyberte <strong>Dev</strong> a potom <strong>DeepTest</strong>.",
       "Bezpečnostné projekty sú uvedené aj v ponuke <strong>Projekty</strong>, označené výstražným trojuholníkom. Zámok znamená, že vaša totožnosť ešte nebola overená.",
-      "Na iPhone a Android je DeepTest pod <strong>Viac</strong> a potom <strong>Dev</strong>."
+      "Na iPhone a Androide je DeepTest pod položkou <strong>Viac</strong>, potom <strong>Dev</strong>. <strong>Architektúra</strong> je jedna z kariet v hornej časti projektu."
     ]
   },
+  "architecture": {
+    "title": "Kontrola architektúry projektu",
+    "text": [
+      "Spustiť ju môže ktokoľvek, kto môže projekt meniť. Nevyžaduje overenie totožnosti ani súhlas a každý, kto môže projekt otvoriť, vidí, čo našla."
+    ],
+    "steps": [
+      "Otvorte projekt, vyberte <strong>Architektúra</strong> a potom <strong>Spustiť kontrolu</strong>.",
+      "Pri prvom spustení uveďte, kde je kód: <strong>GitHub</strong>, <strong>GitLab</strong> alebo <strong>Iný Git server</strong>, <strong>Adresu repozitára</strong> a <strong>Vetvu</strong>. Súkromný repozitár potrebuje aj <strong>Prístupový token len na čítanie</strong>.",
+      "Označte vyhlásenie, že kód vlastní vaša organizácia alebo že máte písomné povolenie jeho vlastníka na kontrolu.",
+      "Vyberte <strong>Spustiť kontrolu</strong>. Nálezy sa na stránke objavujú, keď ich DeepTest potvrdí."
+    ],
+    "after": [
+      "Kontrola architektúry môže nájsť aj bezpečnostné slabiny. Ak ich majú vidieť len niekoľkí ľudia, skontrolujte architektúru radšej v bezpečnostnom projekte: vyberte <strong>Architektúra</strong> medzi jeho kontrolnými smermi."
+    ],
+    "figure": {
+      "alt": "Stránka Architektúra projektu: 38 nálezov, zoznam Na rozhodnutie s vyhľadávaním a závažnosťou a prvé nálezy so závažnosťou, súborom a istotou.",
+      "caption": "Nálezy kontroly architektúry čakajúce na rozhodnutie."
+    }
+  },
   "before": {
-    "title": "Predtým, než začnete",
+    "title": "Pred prvou kontrolou bezpečnosti",
     "text": [
       "Zoznam slabých miest vášho softvéru je nebezpečný v nesprávnych rukách. DeepTest preto kontroluje, kto ho používa, a vaša organizácia súhlasí, na čom ho smie používať. Musíte byť prihlásený cez UnlikeOtherAI Authenticator a DeepTest musí byť nastavený na vašom serveri Nessie.",
       "Kým nemáte prístup, stránka ponúka <strong>Otvoriť vzorovú správu</strong>: hotovú kontrolu zmyslených platobných služieb so siedmimi nálezmi, aby ste videli, ako kontrola vyzerá."
@@ -50,24 +71,25 @@
   "review": {
     "title": "Sledovanie kontroly",
     "steps": [
-      "Otvorte projekt. Stav hore ukazuje, kde kontrola je.",
+      "Otvorte projekt a vyberte <strong>Architektúra</strong> alebo v bezpečnostnom projekte <strong>Zabezpečenie</strong>. Stav hore ukazuje, kde kontrola je.",
       "Kým kontrola beží, sledujte <strong>Hotové kontroly</strong>, aby ste videli, ako ďaleko je. Nálezy sa zobrazujú nižšie, keď ich DeepTest potvrdí.",
       "Ak chcete, môžete stránku opustiť. Kontrola beží ďalej a kontrola veľkého repozitára môže trvať hodiny.",
-      "Keď je kontrola skončená, vyberte <strong>Skontrolovať znova</strong>, ak chcete spustiť ďalšiu. Vyberte <strong>Recenzie</strong>, ak chcete vidieť každú kontrolu repozitára, kedy sa začala, jej výsledok a koľko malo nálezov."
+      "<strong>Pozastaviť</strong> drží kontrolu, kým niekto nevyberie <strong>Obnoviť</strong>. <strong>Zastaviť</strong> ju ukončí natrvalo: doterajšie nálezy zostanú a pokračovanie znamená novú kontrolu.",
+      "Keď kontrola skončí, vyberte <strong>Skontrolovať znova</strong>, ak chcete spustiť ďalšiu. Ak chcete skontrolovať len zmeny, vyberte <strong>Čiastočná kontrola</strong> v časti <strong>Rozsah kontroly</strong> a zadajte commit alebo vetvu na porovnanie.",
+      "Vyberte <strong>Recenzie</strong>, ak chcete vidieť všetky kontroly, kedy začali, ich výsledok a počet nálezov. Vyberte jednu a prečítajte si jej nálezy."
     ],
     "after": [
       "Domovská stránka DeepTest má kartu <strong>Projekty</strong>, ktorá uvádza každý bezpečnostný projekt s jeho poslednou kontrolou, koľko repozitára bolo skontrolované a otvorené nálezy."
     ]
   },
   "tracks": {
-    "title": "Vyberte, čo sa má kontrolovať",
+    "title": "Vyberte, čo sa v kontrole bezpečnostného projektu sleduje",
     "text": [
-      "Kontrola môže mať až tri druhy, ktoré bežia súčasne. Vyberiete ich pri vytváraní projektu alebo pri spustení kontroly."
+      "Kontrola bezpečnostného projektu beží až v troch smeroch naraz. Vyberte ktorýkoľvek pri vytváraní projektu alebo pri spustení kontroly."
     ],
     "steps": [
       "Vyberte <strong>Spustiť kontrolu</strong> alebo <strong>Skontrolovať znova</strong>, začiarknite položky pod <strong>Druhy kontroly</strong> a kontrolu spustite.",
-      "Ak chcete skontrolovať len zmeny, vyberte <strong>Čiastočná kontrola</strong> a zadajte commit alebo vetvu na porovnanie.",
-      "Každý druh kontroly má vlastnú kartu s priebehom a nálezmi. <strong>Pozastaviť</strong>, <strong>Pokračovať</strong>, <strong>Skúsiť znova</strong> a <strong>Zrušiť</strong> platia len preň."
+      "Každý smer má vlastnú kartu s priebehom a nálezmi. <strong>Pozastaviť</strong>, <strong>Obnoviť</strong>, <strong>Skúsiť znova</strong> a <strong>Zastaviť</strong> pôsobia len na tento smer."
     ],
     "terms": [
       {
@@ -76,24 +98,40 @@
       },
       {
         "term": "Architektúra",
-        "meaning": "Sleduje, ako do seba časti systému zapadajú a čo od čoho závisí."
+        "meaning": "Ukazuje, ako sa časti systému spájajú a čo na čom závisí. Je to rovnaká kontrola, akú môže mať bežný projekt."
       },
       {
         "term": "Decepticon",
         "meaning": "Útočí na bežiaci systém a zisťuje, čo povolí. Beží len tam, kde je preň DeepTest nastavený, a len proti cieľom, ktoré pokrývajú schválené pravidlá. Inak táto časť zlyhá a napíše prečo."
       }
+    ]
+  },
+  "inference": {
+    "title": "Kde AI beží",
+    "text": [
+      "Keď spustíte kontrolu, <strong>Kde beží AI</strong> ukazuje, čo sa stane s vaším kódom."
     ],
-    "after": [
-      "Kým stránka ukazuje <strong>Naživo</strong>, priebeh a nové nálezy sa objavujú okamžite. Druhy kontroly, živý priebeh a správy sú zatiaľ len vo webovej aplikácii."
+    "terms": [
+      {
+        "term": "Externá inferencia",
+        "meaning": "Váš kód sa posiela AI poskytovateľom mimo Nessie."
+      },
+      {
+        "term": "Inferencia Nessie",
+        "meaning": "Váš kód zostáva na vlastných strojoch Nessie. Zatiaľ nie je dostupné, takže sa to nedá vybrať."
+      }
     ]
   },
   "findings": {
     "title": "Čítanie nálezov",
+    "text": [
+      "Závažnosti nižšie sú z kontroly bezpečnosti. Pri kontrole architektúry ukazujú, ako ďaleko problém siaha: Critical zasahuje celý systém, High jeho veľkú časť, Medium spája viacero častí a Low sťažuje zmenu jednej časti."
+    ],
     "steps": [
-      "Otvorte projekt a vyberte <strong>Nálezy</strong>. Každý riadok má závažnosť, nález, aké istý je DeepTest a jeho tiket.",
-      "Vyberte nález. Stránka začína tým, čo je zle, potom <strong>Kde</strong>, <strong>Opraviť do</strong>, <strong>Nájdené</strong> a <strong>Porušené pravidlo</strong>.",
+      "Otvorte kontrolu a vyberte <strong>Nálezy</strong>. Každý riadok má závažnosť, nález, miesto a to, ako si je DeepTest istý.",
+      "Vyberte nález. Stránka začína tým, čo nie je v poriadku, potom <strong>Kde</strong>, <strong>Nájdené</strong> a <strong>Porušené pravidlo</strong>. Bezpečnostný nález má aj dátum, dokedy ho treba opraviť.",
       "Prečítajte si <strong>Čo DeepTest našiel</strong> a <strong>Dôkazy</strong>, teda kód, na ktorom nález stojí. Uvádza, či kód zodpovedá skontrolovanému commitu, alebo sa s ním nedal porovnať.",
-      "Prečítajte si <strong>Prečo na tom záleží</strong> a <strong>Ako to opraviť</strong>.",
+      "Prečítajte si <strong>Prečo na tom záleží</strong> a <strong>Ako to opraviť</strong>, ak ich DeepTest napísal.",
       "Skontrolujte <strong>Druhý názor</strong>. Nálezy pod úrovňou Vysoká sa druhému recenzentovi neposielajú."
     ],
     "terms": [
@@ -128,25 +166,35 @@
     ]
   },
   "tickets": {
-    "title": "Premena nálezu na tiket",
+    "title": "Rozhodnite, ktoré nálezy sa stanú úlohami",
     "text": [
-      "Nález sa nestane tiketom, kým o to niekto nepožiada."
+      "Nič sa nedostane na nástenku, kým to nepoviete. Každý nález sa najprv objaví pod <strong>Na rozhodnutie</strong>. Ďalšie zoznamy sú <strong>S úlohou</strong>, <strong>Ignorované</strong> a <strong>Všetky</strong>. Rozhodovať môžete aj počas behu kontroly."
     ],
     "steps": [
-      "Otvorte nález.",
-      "V hlavičke vyberte <strong>Tiket</strong>. Nessie vytvorí tiket na nástenke bezpečnostného projektu a otvorí nástenku pri tomto tikete.",
-      "Neskôr vyberte pri tom istom náleze <strong>Otvoriť tiket</strong>, aby ste sa k nemu vrátili."
+      "Ak chcete zúžiť dlhý zoznam, vyhľadajte v ňom alebo vyberte závažnosť. Ak chcete brať skupinu naraz, vyberte <strong>Zoskupiť podľa závažnosti</strong>, <strong>Zoskupiť podľa pravidla</strong> alebo <strong>Zoskupiť podľa priečinka</strong>.",
+      "Označte nálezy alebo celé skupiny, ktoré k sebe patria. Na telefóne najprv vyberte <strong>Vybrať</strong>.",
+      "Vyberte <strong>Ignorovať</strong>, ak ich chcete odložiť. Ďalšie kontroly toho istého kódu sa na ne už nebudú pýtať.",
+      "Vyberte <strong>Vytvoriť úlohy</strong>, aby sa dostali na nástenku. Ak nič nie je označené, tlačidlo vytvorí úlohu pre každý nález v zozname.",
+      "V časti <strong>Epiky</strong> vyberte, ako zoradiť úlohy: epik pre každú závažnosť, každé pravidlo alebo každý priečinok, jeden epik pre celú kontrolu, alebo žiadny.",
+      "Vyberte <strong>Tabuľu</strong> a vytvorte úlohy. Každá úloha hovorí, čo je zle a kde v kóde.",
+      "Vyberte <strong>Otvoriť nástenku</strong> a pozrite si ich."
     ],
     "after": [
-      "Stĺpec tiketov dovtedy zobrazuje <strong>Ešte bez tiketu</strong> a potom <strong>Na vykonanie</strong>, <strong>Prebieha</strong> alebo <strong>Opravené, neoverené</strong>."
-    ]
+      "Pri rozhodnutí o jednom náleze ho otvorte a vyberte <strong>Vytvoriť úlohu</strong> alebo <strong>Ignorovať</strong>. Keď už má úlohu, tlačidlo otvára túto úlohu.",
+      "Ak chcete vrátiť ignorovaný nález, označte ho v časti <strong>Ignorované</strong> a vyberte <strong>Prestať ignorovať</strong>.",
+      "Nález si zachová jednu úlohu, kým je táto úloha otvorená: ak ďalšia kontrola nájde to isté, ukáže túto úlohu a nevytvorí ďalšiu. Keď je úloha ukončená, kontrola, ktorá problém stále nájde, vráti nález pod <strong>Na rozhodnutie</strong>. Zoznam ukazuje stav práce: <strong>Treba urobiť</strong>, <strong>Prebieha</strong> alebo <strong>Opravené, neoverené</strong>."
+    ],
+    "figure": {
+      "alt": "Okno Vytvoriť 35 úloh: sedem nálezov High, 21 Medium a sedem Low, zoradených do jedného epiku pre každú závažnosť, a nástenka, kam smerujú.",
+      "caption": "Skôr než čokoľvek pôjde na nástenku, vidíte, koľko úloh vznikne a do akých epikov patria."
+    }
   },
   "coverage": {
     "title": "Pozrite si, čo sa kontrolovalo",
     "steps": [
-      "Otvorte projekt a vyberte <strong>Čo sa kontrolovalo</strong>.",
+      "Otvorte kontrolu a vyberte <strong>Čo sa kontrolovalo</strong>.",
       "Prečítajte si <strong>Súbory</strong>. <strong>Skontrolované</strong> sú zdrojové súbory, na ktoré sa uplatnili všetky pravidlá; <strong>Čítané ako kontext</strong> zahŕňa konfiguráciu, dokumentáciu a testy; <strong>Vynechané</strong> zahŕňa závislosti, generovaný kód, obrázky a ďalšie súbory, ktoré nemajú čo kontrolovať.",
-      "Prečítajte si <strong>Pravidlá</strong>. Pre každé pravidlo ukazuje miesta skontrolované, úspešné, neúspešné a nerozhodnuté.",
+      "Prečítajte si <strong>Pravidlá</strong>. Pri každom pravidle vidno miesta, ktoré sa kontrolovali: prešli, neprešli alebo zostali nejasné.",
       "Prečítajte si <strong>Čo vám táto kontrola nepovie</strong>, skôr než čistý výsledok budete brať ako dôkaz."
     ]
   },
@@ -154,15 +202,15 @@
     "title": "Získajte správu",
     "steps": [
       "Otvorte projekt a vyberte <strong>Správy</strong>. Po dokončení každého druhu kontroly DeepTest vytvorí správu v HTML a JSON.",
-      "Ďalšiu správu vytvoríte tak, že vyberiete druh kontroly a formát (HTML, JSON, Markdown alebo PDF) a potom <strong>Vytvoriť správu</strong>.",
-      "Keď je pri nej <strong>Pripravené</strong>, vyberte <strong>Zobraziť</strong>, alebo ju uložte cez <strong>Stiahnuť</strong>. PDF sa dá len stiahnuť."
+      "Vyberte formát (PDF, HTML, Markdown alebo JSON) a potom <strong>Vytvoriť správu</strong>. V bezpečnostnom projekte s viacerými smermi vyberte aj smer.",
+      "Keď je správa pripravená, vyberte <strong>Stiahnuť</strong>, aby ste ju uložili. Správu v HTML, Markdown alebo JSON možno prečítať aj v Nessie cez <strong>Zobrazenie</strong>."
     ],
     "after": [
       "Správa obsahuje rovnaké slabé miesta ako nálezy, preto ju zdieľajte rovnako opatrne."
     ]
   },
   "people": {
-    "title": "Výber, kto môže projekt otvoriť",
+    "title": "Vyberte, kto môže otvoriť bezpečnostný projekt",
     "steps": [
       "Otvorte projekt a stlačte tlačidlo <strong>Členovia</strong>, ktoré ukazuje, koľko ich je.",
       "Ak chcete niekoho pridať, nájdite ho v časti <strong>Ľudia, ktorí ho môžu otvoriť</strong> a vyberte <strong>Pridať do projektu</strong>.",
@@ -202,7 +250,7 @@
       },
       {
         "term": "Zastavené",
-        "meaning": "Kontrola bola zastavená."
+        "meaning": "Niekto kontrolu zastavil. Jej nálezy zostávajú."
       },
       {
         "term": "Zlyhalo",
@@ -213,11 +261,13 @@
   "good": {
     "title": "Dobré vedieť",
     "items": [
-      "DeepTest len číta repozitár. Nikdy nič neodosiela, neotvára pull requesty ani nemení nastavenia. Kód, ktorý číta, sa posiela poskytovateľom AI uvedeným v dohode a na vaše servery neposiela nič, pokiaľ vaša organizácia nepodpíše samostatné povolenie na testovanie.",
+      "DeepTest iba číta repozitár. Nikdy nič neposiela, neotvára pull requesty ani nemení nastavenia. Na vaše servery nič neposiela, pokiaľ vaša organizácia nepodpíše samostatné povolenie na testovanie.",
       "Nessie ukladá prístupový token zašifrovaný a používa ho len na stiahnutie kódu pre kontroly.",
       "Nálezy vidia len členovia bezpečnostného projektu a každý z nich musí byť overený. Správcovia tímu a organizácie mimo projektu ich nevidia. Nálezy sa nikdy nezobrazujú vo vyhľadávaní, v <strong>Kanáloch</strong> ani v iných projektoch.",
+      "Každý, kto môže otvoriť bežný projekt, vidí jeho kontrolu architektúry. Spustenie kontroly, rozhodovanie o nálezoch a zmena repozitára vyžadujú oprávnenie meniť projekt.",
       "Stripe si ponecháva fotografie z overenia totožnosti. Nessie dostane len výsledok: vaše overené meno a dátum.",
-      "Bezpečnostné projekty patria k vybranému tímu. Vaša overená totožnosť a podpísaná dohoda platia pre celú organizáciu."
+      "Bezpečnostné projekty patria k vybranému tímu. Vaša overená totožnosť a podpísaná dohoda platia pre celú organizáciu.",
+      "Svojmu asistentovi v chate môžete tiež zadať, aby spustil kontrolu, povedal, čo kontrola našla, alebo vytvoril úlohy. Program pripojený k Nessie môže urobiť to isté cez sekciu MCP <strong>code-reviews</strong>."
     ]
   }
 }

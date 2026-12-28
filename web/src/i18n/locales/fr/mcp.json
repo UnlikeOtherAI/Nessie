@@ -378,8 +378,8 @@
       "htmlEdit": "Pour modifier un fichier HTML dans Documents, indiquez à votre assistant un passage qui apparaît une seule fois dans le fichier et le texte qui doit le remplacer.",
       "archiveUpload": "Demandez à votre assistant connecté de téléverser un ZIP dans Documents. Il peut conserver l’archive, la décompresser dans un dossier ou importer un <code>.wf.zip</code> comme maquette modifiable.",
       "rows": {
-        "boardsRead": "Projets, tableaux et tickets (avec leurs commentaires, fichiers, libellés, types et listes de contrôle), suivi qualité et signaux du projet, et corrections d’ingénierie mémorisées",
-        "boardsWrite": "Créer des tableaux dans les projets que vous pouvez modifier ; créer, modifier, déplacer et supprimer des tickets et listes de contrôle Nessie ; gérer les vérifications qualité du projet ; et enregistrer, vérifier, résoudre ou retirer des corrections d’ingénierie mémorisées.",
+        "boardsRead": "Projets, tableaux, tickets (avec commentaires, fichiers, étiquettes, types et listes de contrôle), niveau de préparation et signaux de qualité des projets, examens de code et leurs constats, ainsi que les corrections techniques mémorisées",
+        "boardsWrite": "Créer des tableaux dans les projets que vous pouvez modifier ; créer, modifier, déplacer et supprimer des tickets et des listes de contrôle Nessie ; gérer les contrôles de qualité des projets ; lancer des examens de code et transformer leurs constats en tickets ; enregistrer, vérifier, résoudre ou retirer les corrections techniques mémorisées.",
         "documentsRead": "Lire les espaces de connaissances, documents, tableurs et tableaux accessibles.",
         "documentsWrite": "Créer des espaces de documents d’équipe et modifier des documents et des tableurs. Modifier des tableaux et supprimer des lignes, des colonnes ou des tableaux. Gérer la politique de partage et révoquer les liens publics lorsque cela est autorisé.",
         "clientsRead": "Lire les conversations, les contacts, les newsletters, les rapports de livraison et les paramètres de canal auxquels vous avez accès.",
@@ -460,6 +460,10 @@
         "projects": {
           "title": "Projets et tickets",
           "covers": "Projets, tableaux, tickets, listes de contrôle, évaluations, étiquettes, types, dépendances, préparation à la qualité et corrections d’ingénierie."
+        },
+        "codeReviews": {
+          "title": "Projets : Examens de code",
+          "covers": "Examens DeepTest de l’architecture d’un projet ou du code d’un projet de sécurité : les lancer, les mettre en pause et les arrêter, lire et regrouper les constats, les ignorer ou les transformer en tickets et en epics, et obtenir des rapports."
         },
         "documents": {
           "title": "Documents",

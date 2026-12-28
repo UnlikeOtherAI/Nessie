@@ -63,7 +63,7 @@ internal fun DocumentsOnTicket(session: PageSession, taskId: String, canEdit: Bo
                     )
                 }
             }
-            own.loading -> NessieSpinner()
+            own.initialLoading -> NessieSpinner()
             else -> NessieErrorState(
                 session.docs("ticket.loadError"), layout = NessieStateLayout.Inline, onRetry = actions::refresh,
             )
