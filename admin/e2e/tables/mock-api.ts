@@ -22,7 +22,7 @@ export type TablesFixtureSwitches = {
   create: 'ok' | 'preparing' | 'unavailable' | 'refused'
   table: 'ok' | 'deleted' | 'missing' | 'error'
   bin: 'some' | 'empty'
-  recover: 'none' | 'list' | 'bin' | 'both' | 'table' | 'row'
+  recover: 'none' | 'list' | 'bin' | 'both' | 'table' | 'row' | 'view'
   /** The Venues table holds as many rows as a table may. */
   full: boolean
   /** Every answer waits this long, as a distant server does; 0 answers at once. */
@@ -76,6 +76,7 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
   let detailsRead = 0
   const rowQueries: unknown[] = []
   const updates: TableUpdateRequest[] = []
+  const viewUpdates: { viewId: string; update: TableViewUpdateRequest }[] = []
   const query = installQueryApi(switches.query)
   const transfer = installTransferApi(switches.transfer, (table) => tables.set(table.id, table))
   // Scout, at work: each announced change ticks Researched on one Venues row first.
@@ -179,6 +180,8 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
       const viewMatch = /^\/views\/([^/]+)$/.exec(rest)
       if (viewMatch && method === 'PATCH') {
         const update = body as TableViewUpdateRequest
+        viewUpdates.push({ viewId: viewMatch[1]!, update })
+        if (switches.recover === 'view' && viewUpdates.length === 1) return refuse(503, 'database_unavailable')
         const views = current.views.map((view) => view.id === viewMatch[1] ? { ...view, ...update,
           updatedAt: new Date().toISOString() } : view)
         details.set(table.id, { ...current, views })
@@ -260,6 +263,12 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
     readActivity: () => ({ ...reads, mutations }),
     rowActivity: () => ({ detailsRead, rowQueries, mutations }),
     updates: () => updates,
+    viewUpdates: () => viewUpdates,
+    remoteRemoveView: (viewId: string) => {
+      const current = detail(TABLE_ID.venues)
+      if (!current?.views.some(view => view.id === viewId)) throw new Error(`Missing fixture view ${viewId}`)
+      details.set(TABLE_ID.venues, { ...current, views: current.views.filter(view => view.id !== viewId) })
+    },
     transfer,
     holdWrites: () => { writeGate = new Promise<void>(resolve => { resumeWrites = resolve }) },
     releaseWrites: () => { resumeWrites?.(); writeGate = undefined },

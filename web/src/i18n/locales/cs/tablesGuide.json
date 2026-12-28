@@ -58,7 +58,7 @@
         "<strong>Řádky.</strong> <strong>Přidat řádek</strong> přidá řádek a kurzor umístí do jeho první buňky. Zaškrtněte řádky v levém okraji a smažte je nebo exportujte najednou. Pokud je v první buňce zaškrtávací políčko, zůstane prázdné, dokud ho nezaškrtnete. Nový řádek můžete vyplnit, i když hledání nic nenajde. Nový řádek zůstane viditelný i při načítání dalších řádků.",
         "<strong>Sloupce.</strong> <strong>+</strong> na konci záhlaví přidá sloupec. Nabídka každého sloupce řadí, filtruje, skrývá, vkládá sloupec vedle, upravuje nebo odstraňuje. Záhlaví přetáhněte pro přesun sloupce, nebo jeho okraj pro zvětšení šířky. Kliknutím na název sloupce ho přejmenujete. Psaní ani vkládání textu do názvu nezmění vybrané buňky.",
         "<strong>Typy.</strong> Sloupec je Text, Dlouhý text, Číslo, Celé číslo, Ano/Ne, Datum, Datum a čas, Volba, E-mail, Odkaz nebo Telefon. <strong>Nesmí být prázdné</strong> a <strong>Bez duplicit</strong> jsou dva přepínače v nastavení sloupce.",
-        "<strong>Hodnota, která se nevejde,</strong> nechá buňku otevřenou s důvodem pod ní, například „To není číslo.“ Na telefonu opravte hodnotu ve stejném poli a klepnutím na jiné pole ji uložte. Na webu před změnou filtru nebo zobrazení opravte hodnotu nebo stiskněte Escape.",
+        "<strong>Hodnota, která se nevejde,</strong> nechá buňku otevřenou s důvodem pod ní, například „To není číslo.“ Na telefonu opravte hodnotu ve stejném poli a klepnutím na jiné pole ji uložte. Na webu před změnou filtru nebo pohledu opravte hodnotu nebo stiskněte Escape.",
         "<strong>Změna typu sloupce</strong> vás nejdřív upozorní, zda se každá hodnota převede, nebo kolik jich bude vymazáno; tlačítkem <strong>Zobrazit tyto řádky</strong> si je prohlédnete.",
         "<strong>Někdo jiný změnil řádek jako první.</strong> Buňka ukáže nejnovější hodnotu a zpráva řekne, kdo ji změnil. <strong>Použít moje</strong> vrátí vaši hodnotu."
       ]
@@ -126,7 +126,8 @@
     "views": {
       "title": "Uložení pohledu",
       "text": [
-        "Když je zapnutý filtr, řazení nebo shrnutí, objeví se v liště <strong>Uložit jako pohled</strong>. Dejte pohledu název, například „K výzkumu“. Pohled se objeví jako karta nad mřížkou vedle <strong>Všechny řádky</strong>, pro každého, kdo tabulku vidí. Nabídka pohledu jej přejmenuje, aktualizuje podle toho, co je zobrazeno, nebo smaže. Smazání pohledu nikdy neodstraní řádky. Když přejdete na jinou kartu a vrátíte se, zobrazení znovu použije uložené filtry a hledaný výraz."
+        "Když je zapnutý filtr, řazení nebo shrnutí, objeví se v liště <strong>Uložit jako pohled</strong>. Dejte pohledu název, například „K výzkumu“. Pohled se objeví jako karta nad mřížkou vedle <strong>Všechny řádky</strong>, pro každého, kdo tabulku vidí. Nabídka pohledu jej přejmenuje, aktualizuje podle toho, co je zobrazeno, nebo smaže. Smazání pohledu nikdy neodstraní řádky. Když přejdete na jinou kartu a vrátíte se, zobrazení znovu použije uložené filtry a hledaný výraz.",
+        "Na webu zůstanou hledaný výraz, filtry a řazení beze změny, když pohled přejmenujete, změníte šířku sloupce nebo přidáte součet."
       ]
     },
     "export": {

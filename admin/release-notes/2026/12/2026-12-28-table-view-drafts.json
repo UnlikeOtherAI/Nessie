@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep your search when renaming a table view",
+  "changes": [
+    "On the web, renaming a view, resizing a column or adding a total keeps your current search, filters and sort. Cancel discards a proposed name.",
+    "If someone removes the view while you’re confirming its deletion, the confirmation now closes and stays closed when you open another view."
+  ]
+}

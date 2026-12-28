@@ -126,7 +126,8 @@
     "views": {
       "title": "Gem en visning",
       "text": [
-        "Når et filter, en sortering eller et sammendrag er slået til, vises <strong>Gem som visning</strong> i linjen. Giv visningen et navn, for eksempel «Til research». Den vises som en fane over gitteret, ved siden af <strong>Alle rækker</strong>, for alle, der kan se tabellen. En visnings menu omdøber den, opdaterer den med det, der vises, eller sletter den. Sletning af en visning sletter aldrig rækker. Når du skifter fane og vender tilbage, bruger visningen igen de gemte filtre og den gemte søgning."
+        "Når et filter, en sortering eller et sammendrag er slået til, vises <strong>Gem som visning</strong> i linjen. Giv visningen et navn, for eksempel «Til research». Den vises som en fane over gitteret, ved siden af <strong>Alle rækker</strong>, for alle, der kan se tabellen. En visnings menu omdøber den, opdaterer den med det, der vises, eller sletter den. Sletning af en visning sletter aldrig rækker. Når du skifter fane og vender tilbage, bruger visningen igen de gemte filtre og den gemte søgning.",
+        "I webversionen beholder du din søgning, dine filtre og din sortering, når du omdøber visningen, ændrer en kolonnebredde eller tilføjer en sum."
       ]
     },
     "export": {

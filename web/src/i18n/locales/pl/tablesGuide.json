@@ -126,7 +126,8 @@
     "views": {
       "title": "Zapisz widok",
       "text": [
-        "Gdy filtr, sortowanie lub podsumowanie jest włączone, na pasku pojawia się <strong>Zapisz jako widok</strong>. Nadaj widokowi nazwę, na przykład „Do sprawdzenia”. Widok pojawi się jako karta nad siatką, obok <strong>Wszystkie wiersze</strong>, dla każdego, kto może zobaczyć tabelę. Menu widoku zmienia jego nazwę, aktualizuje go o to, co jest widoczne, albo go usuwa. Usunięcie widoku nigdy nie usuwa wierszy. Przejdź na inną kartę i wróć, aby przywrócić filtry i wyszukiwanie zapisane w widoku."
+        "Gdy filtr, sortowanie lub podsumowanie jest włączone, na pasku pojawia się <strong>Zapisz jako widok</strong>. Nadaj widokowi nazwę, na przykład „Do sprawdzenia”. Widok pojawi się jako karta nad siatką, obok <strong>Wszystkie wiersze</strong>, dla każdego, kto może zobaczyć tabelę. Menu widoku zmienia jego nazwę, aktualizuje go o to, co jest widoczne, albo go usuwa. Usunięcie widoku nigdy nie usuwa wierszy. Przejdź na inną kartę i wróć, aby przywrócić filtry i wyszukiwanie zapisane w widoku.",
+        "W wersji internetowej wyszukiwanie, filtry i sortowanie pozostają bez zmian, gdy zmieniasz nazwę widoku, dostosowujesz szerokość kolumny lub dodajesz sumę."
       ]
     },
     "export": {

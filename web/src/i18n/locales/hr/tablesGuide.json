@@ -126,7 +126,8 @@
     "views": {
       "title": "Spremanje prikaza",
       "text": [
-        "Kada je uključen filtar, sortiranje ili sažetak, u traci se pojavljuje <strong>Spremi kao prikaz</strong>. Dajte prikazu naziv, na primjer „Za istraživanje”. Pojavljuje se kao kartica iznad mreže, uz <strong>Svi redci</strong>, za sve koji mogu vidjeti tablicu. Izbornik prikaza preimenuje ga, ažurira s onim što je prikazano, ili ga briše. Brisanje prikaza nikada ne briše retke. Kad prijeđete na drugu karticu i vratite se, prikaz ponovno primjenjuje spremljene filtre i pretraživanje."
+        "Kada je uključen filtar, sortiranje ili sažetak, u traci se pojavljuje <strong>Spremi kao prikaz</strong>. Dajte prikazu naziv, na primjer „Za istraživanje”. Pojavljuje se kao kartica iznad mreže, uz <strong>Svi redci</strong>, za sve koji mogu vidjeti tablicu. Izbornik prikaza preimenuje ga, ažurira s onim što je prikazano, ili ga briše. Brisanje prikaza nikada ne briše retke. Kad prijeđete na drugu karticu i vratite se, prikaz ponovno primjenjuje spremljene filtre i pretraživanje.",
+        "Na webu pretraga, filtri i redoslijed ostaju isti kad preimenujete prikaz, promijenite širinu stupca ili dodate zbroj."
       ]
     },
     "export": {

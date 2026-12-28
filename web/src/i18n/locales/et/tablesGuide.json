@@ -126,7 +126,8 @@
     "views": {
       "title": "Salvesta vaade",
       "text": [
-        "Kui filter, sortimine või kokkuvõte on sisse lülitatud, ilmub riba <strong>Salvesta vaatena</strong>. Anna vaatele nimi, näiteks „Uurimiseks“. See ilmub ruudustiku kohal vahekaardina <strong>Kõik read</strong> kõrval kõigile, kes andmetabelit näha saavad. Vaate menüü nimetab selle ümber, uuendab seda kuvatuga või kustutab selle. Vaate kustutamine ei kustuta kunagi ridu. Vaate salvestatud filtrite ja otsingu taastamiseks mine teisele vahekaardile ja tule tagasi."
+        "Kui filter, sortimine või kokkuvõte on sisse lülitatud, ilmub riba <strong>Salvesta vaatena</strong>. Anna vaatele nimi, näiteks „Uurimiseks“. See ilmub ruudustiku kohal vahekaardina <strong>Kõik read</strong> kõrval kõigile, kes andmetabelit näha saavad. Vaate menüü nimetab selle ümber, uuendab seda kuvatuga või kustutab selle. Vaate kustutamine ei kustuta kunagi ridu. Vaate salvestatud filtrite ja otsingu taastamiseks mine teisele vahekaardile ja tule tagasi.",
+        "Veebis jäävad otsing, filtrid ja sortimine alles, kui muudad vaate nime või veeru laiust või lisad summa."
       ]
     },
     "export": {

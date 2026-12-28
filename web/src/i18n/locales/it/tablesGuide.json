@@ -126,7 +126,8 @@
     "views": {
       "title": "Salva una vista",
       "text": [
-        "Quando un filtro, un ordinamento o un riepilogo è attivo, nella barra compare <strong>Salva come vista</strong>. Dai alla vista un nome, per esempio “Da ricercare”. Compare come scheda sopra la griglia, accanto a <strong>Tutte le righe</strong>, per chiunque possa vedere la tabella. Il menu di una vista la rinomina, la aggiorna con ciò che è visualizzato, o la elimina. Eliminare una vista non elimina mai righe. Passa a un’altra scheda e torna indietro per ripristinare i filtri e la ricerca salvati nella vista."
+        "Quando un filtro, un ordinamento o un riepilogo è attivo, nella barra compare <strong>Salva come vista</strong>. Dai alla vista un nome, per esempio “Da ricercare”. Compare come scheda sopra la griglia, accanto a <strong>Tutte le righe</strong>, per chiunque possa vedere la tabella. Il menu di una vista la rinomina, la aggiorna con ciò che è visualizzato, o la elimina. Eliminare una vista non elimina mai righe. Passa a un’altra scheda e torna indietro per ripristinare i filtri e la ricerca salvati nella vista.",
+        "Sul web, la ricerca, i filtri e l’ordinamento restano invariati quando rinomini la vista, modifichi la larghezza di una colonna o aggiungi un totale."
       ]
     },
     "export": {

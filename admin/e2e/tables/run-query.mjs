@@ -91,6 +91,82 @@ const reopenView = async (page) => {
   assert.ok(mutations.every(path => path.endsWith('/query')), 'switching tabs never writes a view')
 }
 
+/** A rename or footer setting must neither save nor discard a temporary search. */
+const editView = async page => {
+  const action = async (name, view = 'To research') => {
+    await page.getByRole('button', { name: `Options for the view ${view}`, exact: true }).click()
+    await page.getByRole('menuitem', { name, exact: true }).click()
+  }
+  const search = page.getByPlaceholder('Search this table')
+  const dialog = page.getByRole('dialog', { name: 'Rename this view' })
+  const name = dialog.getByRole('textbox')
+  const writes = () => page.evaluate(() => window.tablesFixture.viewUpdates())
+  const unavailable = "Tables can't be reached just now. Try again in a minute."
+  await page.goto(`${FIXTURE}?page=table&view=${VIEW}&recover=view`)
+  await page.getByRole('button', { name: 'Sort', exact: true }).click()
+  await page.getByRole('button', { name: 'Add a sort' }).click()
+  await page.keyboard.press('Escape')
+  const save = page.getByRole('button', { name: 'Save as a view', exact: true })
+  await save.waitFor()
+  await search.fill('Gull')
+  await action('Update with what is showing')
+  await see(page, unavailable)
+  await action('Rename')
+  await name.waitFor()
+  assert.equal(await dialog.getByText(unavailable).count(), 0)
+  await name.fill('Discard me')
+  await dialog.getByRole('button', { name: 'Cancel' }).click()
+  await action('Rename')
+  assert.equal(await name.inputValue(), 'To research')
+  assert.equal((await writes()).length, 1)
+  await name.fill('Scout list')
+  await dialog.getByRole('button', { name: 'Rename' }).click()
+  const renamed = page.getByRole('tab', { name: 'Scout list', exact: true })
+  await renamed.waitFor()
+  assert.equal(await search.inputValue(), 'Gull')
+  assert.deepEqual((await writes())[1], { viewId: VIEW, update: { name: 'Scout list' } })
+
+  await page.getByTestId('footer-capacity').click()
+  await page.getByRole('menuitemradio', { name: 'Total' }).click()
+  await page.getByTestId('footer-capacity').getByText('Total', { exact: true }).waitFor()
+  assert.equal(await search.inputValue(), 'Gull')
+  await save.waitFor()
+  await action('Update with what is showing', 'Scout list')
+  await save.waitFor({ state: 'detached' })
+  const updates = await writes()
+  assert.deepEqual(updates.map(item => item.viewId), [VIEW, VIEW, VIEW, VIEW])
+  assert.deepEqual(Object.keys(updates[2].update), ['layout'])
+  assert.equal(updates[0].update.query.search, 'Gull')
+  assert.deepEqual(updates[3].update.query, updates[0].update.query)
+  assert.deepEqual(updates[3].update.layout, updates[2].update.layout)
+
+  await page.getByRole('button', { name: 'Filter · 1', exact: true }).click()
+  await page.getByTestId('filter-editor').waitFor()
+  await page.getByRole('tab', { name: 'Hollowmere only', exact: true }).dispatchEvent('click')
+  await page.getByTestId('filter-editor').waitFor({ state: 'detached' })
+  assert.equal(await search.inputValue(), '')
+  await renamed.click()
+  assert.equal(await search.inputValue(), 'Gull')
+  assert.equal((await writes()).length, 4)
+
+  // Another person removes the tab under a confirmation. It must never
+  // reappear for the next saved view.
+  await action('Delete', 'Scout list')
+  const confirm = page.getByTestId('confirm-dialog-confirm')
+  await confirm.waitFor()
+  await page.evaluate(async id => {
+    window.tablesFixture.remoteRemoveView(id)
+    await window.tablesFixture.refreshVenues()
+  }, VIEW)
+  await renamed.waitFor({ state: 'detached' })
+  await confirm.waitFor({ state: 'detached' })
+  await page.getByRole('tab', { name: 'Hollowmere only', exact: true }).click()
+  await page.getByRole('tab', { name: 'Hollowmere only', selected: true }).waitFor()
+  assert.equal(await confirm.count(), 0)
+  const { mutations } = await page.evaluate(() => window.tablesFixture.readActivity())
+  assert.equal(mutations.filter(path => !path.endsWith('/query')).length, 4)
+}
+
 /** A full table: Add row, the grid's add line and Import rows are off; the line above the grid says why. */
 const fullJourney = async (page) => {
   await page.goto(`${FIXTURE}?page=table&full=1`)
@@ -239,6 +315,7 @@ export const queryRuns = async (browser, page, options) => {
   await attempt('journey-query', page, () => queryJourneys(page))
   await attempt('journey-save-view', page, () => saveViewJourney(page))
   await attempt('journey-reopen-view', page, () => reopenView(page))
+  await attempt('journey-edit-view', page, () => editView(page))
   await attempt('journey-full', page, () => fullJourney(page))
   await attempt('journey-phone-query', null, () => phoneQueryJourneys(browser))
 }
