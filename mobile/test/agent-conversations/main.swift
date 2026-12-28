@@ -310,6 +310,8 @@ func page(_ rows: [ChatValue], next: String? = nil) -> ChatValue {
   let bound = (0..<15).map { record.setting("id", .string(String($0))) }
   let plain = record.setting("source", .null)
   var pages = ConversationPages()
+  try pages.append(page([], next: "earlier"), part: .ongoing, agent: agentID)
+  precondition(pages.rows.isEmpty && pages.fetchOnExpand(expanded: false, shown: 0))
   try pages.append(page([plain], next: "ignored"), part: .ongoing, agent: agentID)
   precondition(pages.settled && pages.rows.isEmpty && pages.cursor == nil)
   try pages.append(page(bound + [plain, bound[1]], next: "a"), part: .ongoing, agent: agentID)
@@ -352,8 +354,12 @@ func page(_ rows: [ChatValue], next: String? = nil) -> ChatValue {
   await list.load(.chats, read: read)
   precondition(list.chatRows == [plain] && !list.chats.failed)
   list.expanded = true
+  await list.load(.ongoing, append: true) { _ in throw URLError(.notConnectedToInternet) }
+  precondition(list.ongoing.retryAppend && list.ongoing.rows == bound)
+  await list.load(.ongoing, read: read)
+  precondition(list.ongoing.failed && list.ongoing.retryAppend && list.ongoing.cursor == cursor)
   await list.load(.ongoing, append: true, read: read)
-  precondition(list.ongoing.rows.count == 16 && list.ongoing.depth == 2)
+  precondition(!list.ongoing.failed && list.ongoing.rows.count == 16 && list.ongoing.depth == 2)
   cursor = "refreshed"
   paths.removeAll()
   await list.start(query(nextOwner)) { path in

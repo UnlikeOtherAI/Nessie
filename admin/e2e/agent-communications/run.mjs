@@ -171,7 +171,8 @@ try {
       assert.equal(await rows.count(), 0, 'the list drops previously visible exchanges after access is refused')
     }
     // Check the self-contained manual fixture as well as the intercepted HTTP journey.
-    for (const sample of ['retry', 'withheld', 'refused']) {
+    await page.clock.install()
+    for (const sample of ['retry', 'withheld', 'refused', 'refused-refresh']) {
       await page.goto(`${origin}/e2e/agent-communications/index.html?sample=${sample}`)
       const ongoing = page.getByTestId('agent-conversation-ongoing')
       const october = page.getByText('October timetable', { exact: true })
@@ -185,12 +186,23 @@ try {
       assert.equal(await october.count(), sample === 'retry' ? 1 : 0)
       assert.equal(await showMore.count(), 0)
       assert.equal(await rows.count(), 1)
+      if (sample !== 'refused') {
+        // A complete poll of the first page cannot fulfill the missing second one.
+        await page.clock.fastForward(21_000)
+        await page.waitForFunction(() => window.__communicationReads.first >= 2)
+        await page.clock.runFor(250)
+        assert.equal(await page.evaluate(() => window.__communicationReads.older), 1)
+        assert.equal(await note.isVisible(), true)
+        assert.equal(await showMore.count(), 0)
+        assert.equal(await october.count(), sample === 'retry' ? 1 : 0)
+      }
       await note.getByRole('button', { name: 'Try again' }).click()
-      if (sample === 'refused') {
+      if (sample === 'refused' || sample === 'refused-refresh') {
         await october.waitFor()
         await showMore.click()
       }
       await ongoing.getByText('September timetable', { exact: true }).waitFor()
+      assert.equal(await page.evaluate(() => window.__communicationReads.older), 2)
       assert.equal(await note.count(), 0)
       assert.equal(await showMore.count(), 0)
       assert.equal(await october.count(), sample === 'withheld' ? 0 : 1)

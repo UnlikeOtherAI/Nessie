@@ -34,6 +34,7 @@ import { useTeamContentContext } from '../../providers/useTeamContentContext'
 import { usePagedList } from '../pagination/usePagedList'
 import { useAdmittedQuery, useApiQuery } from '../shared/api-hooks'
 import { sameConversationList } from './conversations/conversation-list-state'
+import { useConversationPageFailure } from './conversations/useConversationPageFailure'
 import { agentKeys } from './keys'
 
 export type AgentListScope = 'all' | 'visible'
@@ -277,7 +278,8 @@ export const useAgentConversations = (
         }),
   })
   const conversations = useMemo(() => flattenAgentConversationPages(query.data), [query.data])
-  return { ...query, data: conversations }
+  const pageFailure = useConversationPageFailure(queryOptions.queryKey, query, query.data?.pages.at(-1)?.meta?.nextCursor)
+  return { ...query, data: conversations, pageFailure }
 }
 
 const LATEST_CONVERSATION_PAGE_SIZE = 15

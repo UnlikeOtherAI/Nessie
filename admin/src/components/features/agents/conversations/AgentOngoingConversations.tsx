@@ -49,7 +49,7 @@ export const AgentOngoingConversations = ({ activeThreadId, ongoing, renderRow }
           ? { icon: CONVERSATION_SOURCE_ICONS[conversation.source.kind], label: t(`source.${conversation.source.kind}`) }
           : null))}
       </div> : null}
-      {query.isFetchNextPageError ? (
+      {query.pageFailure || query.isFetchNextPageError ? (
         <ConversationHalfNote onRetry={showMore} slot="failed" testId="agent-conversation-ongoing-note" />
       ) : shown.hasMore ? (
         <button

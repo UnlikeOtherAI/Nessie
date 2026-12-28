@@ -8,6 +8,7 @@ import {
 
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { agentKeys } from './keys'
+import { useConversationPageFailure } from './conversations/useConversationPageFailure'
 
 export const communicationHistoryPath = (agentId: string): string =>
   `/admin/agents/${encodeURIComponent(agentId)}/communications`
@@ -20,9 +21,10 @@ export const useAgentCommunications = (agentId?: string, options: {
 } = {}) => {
   const api = useApiClient()
   const search = options.search?.trim() ?? ''
+  const queryKey = agentKeys.communications(agentId, search)
   const query = useInfiniteQuery({
     enabled: Boolean(agentId) && (options.enabled ?? true),
-    queryKey: agentKeys.communications(agentId, search),
+    queryKey,
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam }) => {
       const params = new URLSearchParams({ limit: String(options.pageSize ?? 30) })
@@ -36,7 +38,8 @@ export const useAgentCommunications = (agentId?: string, options: {
       page.meta?.hasMore ? page.meta.nextCursor ?? undefined : undefined,
     refetchInterval: 15_000,
   })
-  return { ...query, items: query.data?.pages.flatMap((page) => page.data.items) ?? [] }
+  const pageFailure = useConversationPageFailure(queryKey, query, query.data?.pages.at(-1)?.meta?.nextCursor)
+  return { ...query, pageFailure, items: query.data?.pages.flatMap((page) => page.data.items) ?? [] }
 }
 
 export const useAgentCommunication = (agentId?: string, communicationId?: string) => {

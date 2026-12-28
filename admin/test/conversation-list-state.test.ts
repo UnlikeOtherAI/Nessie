@@ -4,7 +4,7 @@ import { describe, it } from 'node:test'
 import { ApiClientError } from '@nessie/client-core'
 
 import {
-  conversationListLayout, conversationListState, conversationPageSource,
+  conversationListLayout, conversationListState, conversationPageFailure, conversationPageSource,
   sameConversationList, splitHalfSlot, splitListState, type ListSource,
 } from '../src/facades/agents/conversations/conversation-list-state'
 import { agentKeys } from '../src/facades/agents/keys'
@@ -15,6 +15,33 @@ const loaded = (rowCount: number, more = false): ListSource =>
   ({ isPending: false, isError: false, hasNextPage: more, rowCount })
 
 describe('an older page in Activity and agent history', () => {
+  it('a poll cannot finish an older page that still has the same cursor', () => {
+    const poll = { error: null, isFetchNextPageError: false, isSuccess: true }
+    const failed = conversationPageFailure(null, 'only', 'older', {
+      error: new Error('offline'), isFetchNextPageError: true, isSuccess: false,
+    })
+    assert.ok(failed)
+    assert.equal(conversationPageFailure(failed, 'only', 'older', poll), failed)
+    assert.equal(conversationPageFailure(failed, 'only', 'different', poll), null)
+    assert.equal(conversationPageFailure(failed, 'only', null, poll), null)
+    assert.equal(conversationPageFailure(failed, 'search', 'older', poll), null)
+    assert.equal(conversationPageSource({
+      ...poll, pageFailure: failed, hasNextPage: true, isPending: false, isError: false, isLoadingError: false,
+    }, 1, true).nextFailed, true)
+  })
+
+  it('a failed refresh cannot restore rows hidden by a refusal', () => {
+    const denied = conversationPageFailure(null, 'only', 'older', {
+      error: new ApiClientError('denied', undefined, 403), isFetchNextPageError: true, isSuccess: false,
+    })
+    const offline = { error: new Error('offline'), isFetchNextPageError: false, isSuccess: false }
+    const held = conversationPageFailure(denied, 'only', 'older', offline)
+    assert.equal(conversationPageSource({
+      ...offline, pageFailure: held, hasNextPage: true, isPending: false, isError: true, isLoadingError: false,
+    }, 1, true).isError, true)
+    assert.equal(conversationPageFailure(held, 'only', 'older', { ...offline, error: null, isSuccess: true }), null)
+  })
+
   it('keeps chats usable while Ongoing recovers, hiding previous updates after a refusal', () => {
     for (const status of [503, 401, 403, 404]) {
       const ongoing = conversationPageSource({

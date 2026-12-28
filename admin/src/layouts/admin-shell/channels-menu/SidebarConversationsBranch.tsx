@@ -200,16 +200,17 @@ export const SidebarConversationsBranch: SidebarBranchAdapter<SidebarConversatio
   // A half that failed says so where its rows would be, and retries itself.
   const failedNote = (
     id: string, query: typeof ongoingQuery, nextFailed = false,
-  ): SidebarMenuItem[] => !query.isError ? [] : [{
-    action: { label: t('list.tryAgain'), onPress: () => {
+  ): SidebarMenuItem[] => {
+    if (!query.isError && !nextFailed) return []
+    const onPress = () => {
       if (nextFailed) void query.fetchNextPage({ cancelRefetch: false })
       else void query.refetch()
-    } },
-    id,
-    kind: 'note',
-    text: t('list.loadFailed'),
-    tone: 'error',
-  }]
+    }
+    return [{
+      action: { label: t('list.tryAgain'), onPress },
+      id, kind: 'note', text: t('list.loadFailed'), tone: 'error',
+    }]
+  }
 
   // The section stands only when something reports here; then the chats are named too.
   const ongoingItems: SidebarMenuItem[] = updates.isError || (!ongoing.rows.length && !ongoing.hasMore) ? [] : [

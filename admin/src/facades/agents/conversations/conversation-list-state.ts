@@ -9,6 +9,25 @@ export type ListSource = {
   nextFailed?: boolean
 }
 
+export type ConversationPageFailure = { scope: string; cursor: string | null }
+
+const accessRefused = (error: unknown) =>
+  error instanceof ApiClientError && [401, 403, 404].includes(error.status)
+
+/** A poll re-reads the successful pages only. It can restore access, but it
+ * cannot resolve a failed append if the same cursor is still waiting. */
+export const conversationPageFailure = (
+  held: ConversationPageFailure | null, scope: string, cursor: string | null,
+  query: { error: unknown; isFetchNextPageError: boolean; isSuccess: boolean },
+): ConversationPageFailure | null => {
+  const prior = held?.scope === scope ? held : null
+  if (accessRefused(query.error)) return prior?.cursor === null ? prior : { scope, cursor: null }
+  if (prior?.cursor === null && !query.isSuccess) return prior
+  if (!cursor) return null
+  if (prior?.cursor === cursor) return prior
+  return query.isFetchNextPageError ? { scope, cursor } : null
+}
+
 /** An older page can fail after the reader has already opened a list. Keep
  * those rows on a temporary failure, but never on a refusal of access. */
 export const conversationPageSource = (query: {
@@ -18,9 +37,10 @@ export const conversationPageSource = (query: {
   isFetchNextPageError: boolean
   isLoadingError: boolean
   isPending: boolean
+  pageFailure?: ConversationPageFailure | null
 }, rowCount: number, split: boolean): ListSource => {
-  const refused = query.error instanceof ApiClientError && [401, 403, 404].includes(query.error.status)
-  const nextFailed = query.isFetchNextPageError && !refused
+  const refused = query.pageFailure?.cursor === null || accessRefused(query.error)
+  const nextFailed = (query.isFetchNextPageError || Boolean(query.pageFailure)) && !refused
   return {
     rowCount, hasNextPage: query.hasNextPage, isPending: query.isPending, nextFailed,
     isError: refused || (split ? query.isLoadingError : query.isError && !nextFailed),

@@ -77,7 +77,7 @@ struct AdminAgentConversations: View {
   @ViewBuilder private var ongoing: some View {
     let pages = list.ongoing
     let rows = pages.window(expanded: list.expanded, active: nil)
-    if !rows.isEmpty || pages.failed {
+    if !rows.isEmpty || pages.failed || pages.cursor != nil {
       NessieSection(adminText("agentConversations.list.ongoing")) {
         ForEach(rows, id: \.id) { row($0) }
         if pages.failed || pages.loading && pages.depth == 0 || pages.rows.count > rows.count
@@ -106,7 +106,8 @@ struct AdminAgentConversations: View {
     let deeper = pages.cursor != nil || exchanges.hasMore
     let failed = pages.failed || exchanges.failed
     if !mixed.isEmpty || deeper || failed {
-      NessieSection(history && !list.ongoing.rows.isEmpty ? adminText("agentConversations.list.chats") : nil) {
+      let hasUpdates = !list.ongoing.rows.isEmpty || list.ongoing.cursor != nil
+      NessieSection(history && hasUpdates ? adminText("agentConversations.list.chats") : nil) {
         ForEach(mixed) { entry in
           if entry.exchange {
             AgentExchangeRow(exchange: entry.item, agent: agentID) { session.open($0) }

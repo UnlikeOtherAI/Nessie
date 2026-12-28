@@ -20,6 +20,20 @@ class ConversationTabsTest {
         assertNull(next.next)
     }
 
+    @Test fun aRefusalDropsExtraPagesUntilTheFirstPageIsReadAgain() {
+        val first = JSONObject()
+        val older = ConversationTail(listOf(JSONObject()), "older")
+        val interrupted = older.afterFailure(PageFailure("HTTP_503"), first, "older")
+        assertEquals(older.extra, interrupted.extra)
+        assertEquals("older", interrupted.failedCursor)
+        val denied = interrupted.afterFailure(PageFailure("HTTP_403"), first, "older")
+        assertNull(denied.failedCursor)
+        assertTrue(denied.extra.isEmpty())
+        assertNull(denied.next)
+        assertTrue(denied.denies(first))
+        assertFalse(denied.denies(JSONObject()))
+    }
+
     @Test fun anEmptyPageStillLeadsToOlderConversationsAndExchanges() {
         assertEquals(ConversationResults.Pending, conversationResults(false, false, "", true))
         assertEquals(ConversationResults.Pending, conversationResults(false, false, "older", false))

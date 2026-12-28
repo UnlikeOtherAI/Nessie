@@ -21,7 +21,8 @@ export const installCommunicationSample = (sample: string, agentId: string) => {
   const page = (data: unknown, nextCursor: string | null = null) =>
     Response.json({ data, meta: { hasMore: nextCursor !== null, nextCursor, prevCursor: null } })
   const fail = (status: number) => Response.json({ error: { message: 'Unavailable' } }, { status })
-  let olderAttempts = 0
+  const reads = { first: 0, older: 0 }
+  Object.assign(window, { __communicationReads: reads })
   let detailAttempts = 0
   installAgentFixtureFetch(async (url, init) => {
     if (init?.method && init.method !== 'GET') return fail(405)
@@ -29,9 +30,13 @@ export const installCommunicationSample = (sample: string, agentId: string) => {
     const searching = searchParams.has('q')
     if (pathname.endsWith('/conversations')) {
       if (searchParams.get('bound') !== 'only' || searching) return page([])
-      if (!searchParams.has('cursor')) return page(sample === 'withheld' ? [] : [update(false)], 'earlier')
+      if (!searchParams.has('cursor')) {
+        reads.first++
+        if (sample === 'refused-refresh' && reads.older === 1 && reads.first === 2) return fail(503)
+        return page(sample === 'withheld' ? [] : [update(false)], 'earlier')
+      }
       if (searchParams.get('cursor') !== 'earlier') return fail(400)
-      if (++olderAttempts === 1) return fail(sample === 'refused' ? 403 : 503)
+      if (++reads.older === 1) return fail(sample === 'refused' || sample === 'refused-refresh' ? 403 : 503)
       return page([update(true)])
     }
     if (pathname.endsWith('/communications')) return page({ items: searching ? [] : [exchange] })
