@@ -9,7 +9,7 @@ export const TaskSetCreatePage = () => {
     <section className="flex h-full min-h-0 flex-col">
       <ScreenHeader title={title} />
       <PageBody>
-        <TaskSetForm {...form} />
+        <TaskSetForm key={form.identity} {...form} />
       </PageBody>
     </section>
   )

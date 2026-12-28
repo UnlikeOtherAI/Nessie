@@ -27,11 +27,8 @@ export const TaskSetForm = (props: TaskSetFormProps) => {
   const conversations = conversationsFor(draft.receiver?.agentId ?? '')
   const conversationId = conversations.some((channel) => channel.id === draft.receiver?.channelId)
     ? draft.receiver?.channelId : ''
-  return (
-    <form className="grid gap-8" noValidate onBlur={saveAsItChanges ? writes.flush : undefined} onSubmit={(event) => {
-      event.preventDefault()
-      create()
-    }}>
+  const fields = (
+    <>
       {receiverOnly ? null : <>
         <Section title={t('form.work')}>
           <div className="grid gap-4">
@@ -152,6 +149,16 @@ export const TaskSetForm = (props: TaskSetFormProps) => {
           <FormError>{errorFor('receiver')}</FormError>
         </div>
       </Section>
+    </>
+  )
+  return (
+    <form className="grid gap-8" noValidate onBlur={saveAsItChanges ? writes.flush : undefined} onSubmit={(event) => {
+      event.preventDefault()
+      create()
+    }}>
+      {saveAsItChanges ? fields : (
+        <fieldset className="grid min-w-0 gap-8" disabled={submit.isPending}>{fields}</fieldset>
+      )}
       {saveAsItChanges ? (
         <SaveStatus error={refusal?.formError ?? null} onRetry={writes.retry} state={writes.state} />
       ) : (

@@ -32,7 +32,8 @@
       "Escolha <strong>Criar tarefa em lote</strong>. Fica guardada como <strong>Rascunho</strong>; nada é executado até a iniciar."
     ],
     "after": [
-      "Enquanto uma tarefa em lote não estiver concluída, abra <strong>Editar tarefa em lote</strong> na sua página para a alterar. As alterações são guardadas à medida que as faz. Não pode editar enquanto um item estiver a correr, e o ficheiro de entrada fica fixo depois de a tarefa ter itens. Se um campo obrigatório estiver vazio ou o JSON for inválido, as alterações pendentes são guardadas quando corrigir o erro."
+      "Enquanto uma tarefa em lote não estiver concluída, abra <strong>Editar tarefa em lote</strong> na sua página para a alterar. As alterações são guardadas à medida que as faz. Não pode editar enquanto um item estiver a correr, e o ficheiro de entrada fica fixo depois de a tarefa ter itens. Se um campo obrigatório estiver vazio ou o JSON for inválido, as alterações pendentes são guardadas quando corrigir o erro.",
+      "Não pode editar os campos enquanto a tarefa é guardada. Se sair da página, encontrará o rascunho na lista assim que for guardado."
     ]
   },
   "processor": {

@@ -32,7 +32,8 @@
       "Pasirinkite <strong>Sukurti paketinę užduotį</strong>. Ji išsaugoma kaip <strong>Juodraštis</strong>; nieko nevyksta, kol jos nepradedate."
     ],
     "after": [
-      "Kol paketinė užduotis nebaigta, norėdami ją pakeisti, jos puslapyje atidarykite <strong>Redaguoti paketinę užduotį</strong>. Pakeitimai išsaugomi, kai juos darote. Redaguoti negalite, kol vykdomas elementas, o įvesties failas fiksuojamas, kai užduotyje atsiranda elementų. Jei privalomas laukas tuščias arba JSON netinkamas, laukiantys pakeitimai įrašomi tik ištaisius klaidą."
+      "Kol paketinė užduotis nebaigta, norėdami ją pakeisti, jos puslapyje atidarykite <strong>Redaguoti paketinę užduotį</strong>. Pakeitimai išsaugomi, kai juos darote. Redaguoti negalite, kol vykdomas elementas, o įvesties failas fiksuojamas, kai užduotyje atsiranda elementų. Jei privalomas laukas tuščias arba JSON netinkamas, laukiantys pakeitimai įrašomi tik ištaisius klaidą.",
+      "Įrašymo metu laukų redaguoti negalima. Jei išeisite iš puslapio, sėkmingai įrašytą juodraštį rasite sąraše."
     ]
   },
   "processor": {

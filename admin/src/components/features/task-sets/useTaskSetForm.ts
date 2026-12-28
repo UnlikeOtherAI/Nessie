@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { TaskSetCreateSchema, type TaskSetCreate, type TaskSetRecord } from '@nessie/schemas'
 import { useState } from 'react'
-import { useDraft, draftKey } from '../../../hooks/useDraft'
+import { draftKey } from '../../../hooks/useDraft'
+import { useBatchDraft } from './useBatchDraft'
 import { useAgents } from '../../../facades/agents/hooks'
 import { useChannels } from '../../../facades/channels/hooks'
 import { useTaskSetProcessors } from '../../../facades/task-sets/hooks'
@@ -50,15 +51,15 @@ export type TaskSetFormProps = {
 export function useTaskSetForm({ initial, identity, onSave, onSaved, saveAsItChanges = false }: TaskSetFormProps) {
   const { t } = useTranslation('taskSets')
   // Only a job that does not exist yet keeps a draft: an existing one is saved within a moment.
-  const { draft, setDraft, clear, saveError } = useDraft<FormDraft>(
+  const { draft, setDraft, accept, saveError } = useBatchDraft<FormDraft>(
     draftKey('task-set', saveAsItChanges ? null : identity),
-    { initial: {
+    {
       ...initial,
       sourceFieldsText: Object.entries(initial.source?.selection.fields ?? {})
         .map(([field, source]) => `${field} = ${source}`).join('\n'),
       resultColumnsText: initial.output.kind === 'spreadsheet'
         ? Object.entries(initial.output.fields).map(([column, field]) => `${column} = ${field}`).join('\n') : '',
-    } },
+    },
   )
   const [validation, setValidation] = useState<Record<string, string>>({})
   const processors = useTaskSetProcessors()
@@ -121,9 +122,7 @@ export function useTaskSetForm({ initial, identity, onSave, onSaved, saveAsItCha
     setValidation(rulesOf(parsed))
     if (!parsed.success) return
     void submit.submit(parsed.data).then((set) => {
-      if (!set) return
-      clear({ ...parsed.data, sourceFieldsText: next.sourceFieldsText, resultColumnsText: next.resultColumnsText })
-      onSaved?.(set)
+      if (set && accept(next)) onSaved?.(set)
     })
   }
   return { t, draft, saveError, processors, agents, channels, selected, submit, writes, errorFor, refusal,

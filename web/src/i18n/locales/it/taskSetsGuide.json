@@ -32,7 +32,8 @@
       "Scegli <strong>Crea processo batch</strong>. Viene salvato come <strong>Bozza</strong>; non parte nulla finché non lo avvii."
     ],
     "after": [
-      "Finché un processo batch non è concluso, apri <strong>Modifica processo batch</strong> nella sua pagina per cambiarlo. Le modifiche si salvano man mano che le fai. Non puoi modificare mentre un elemento è in esecuzione, e il file di input è fisso una volta che il processo ha degli elementi. Se un campo obbligatorio è vuoto o il JSON non è valido, le modifiche in sospeso vengono salvate quando correggi l’errore."
+      "Finché un processo batch non è concluso, apri <strong>Modifica processo batch</strong> nella sua pagina per cambiarlo. Le modifiche si salvano man mano che le fai. Non puoi modificare mentre un elemento è in esecuzione, e il file di input è fisso una volta che il processo ha degli elementi. Se un campo obbligatorio è vuoto o il JSON non è valido, le modifiche in sospeso vengono salvate quando correggi l’errore.",
+      "Non puoi modificare i campi durante il salvataggio. Se esci dalla pagina, troverai la bozza nell’elenco una volta salvata."
     ]
   },
   "processor": {

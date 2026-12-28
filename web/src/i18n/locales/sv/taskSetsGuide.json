@@ -32,7 +32,8 @@
       "Välj <strong>Skapa batchjobb</strong>. Det sparas som ett <strong>Utkast</strong>; inget körs förrän du startar det."
     ],
     "after": [
-      "Medan ett batchjobb är ofärdigt öppnar du <strong>Redigera batchjobb</strong> på dess sida för att ändra det. Ändringar sparas när du gör dem. Du kan inte redigera medan ett objekt körs, och indatafilen är låst när jobbet har objekt. Om ett obligatoriskt fält är tomt eller JSON är ogiltig sparas väntande ändringar först när du har rättat felet."
+      "Medan ett batchjobb är ofärdigt öppnar du <strong>Redigera batchjobb</strong> på dess sida för att ändra det. Ändringar sparas när du gör dem. Du kan inte redigera medan ett objekt körs, och indatafilen är låst när jobbet har objekt. Om ett obligatoriskt fält är tomt eller JSON är ogiltig sparas väntande ändringar först när du har rättat felet.",
+      "Du kan inte redigera fälten medan jobbet sparas. Om du lämnar sidan hittar du utkastet i listan när det har sparats."
     ]
   },
   "processor": {

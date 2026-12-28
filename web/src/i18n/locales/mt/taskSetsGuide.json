@@ -32,7 +32,8 @@
       "Agħżel <strong>Oħloq xogħol bil-gruppi</strong>. Jinħażen bħala <strong>Abbozz</strong>; ma jaħdem xejn sakemm tibdih."
     ],
     "after": [
-      "Waqt li xogħol bil-gruppi ma jkunx lest, iftaħ <strong>Editja x-xogħol bil-gruppi</strong> fuq il-paġna tiegħu biex tbiddlu. Il-bidliet jinħażnu hekk kif tagħmilhom. Ma tistax teditja waqt li oġġett ikun qed jaħdem, u l-fajl tal-input jibqa’ fiss ladarba x-xogħol ikollu oġġetti. Jekk qasam obbligatorju jkun vojt jew il-JSON ma jkunx validu, il-bidliet pendenti jiġu ssejvjati wara li tikkoreġi l-iżball."
+      "Waqt li xogħol bil-gruppi ma jkunx lest, iftaħ <strong>Editja x-xogħol bil-gruppi</strong> fuq il-paġna tiegħu biex tbiddlu. Il-bidliet jinħażnu hekk kif tagħmilhom. Ma tistax teditja waqt li oġġett ikun qed jaħdem, u l-fajl tal-input jibqa’ fiss ladarba x-xogħol ikollu oġġetti. Jekk qasam obbligatorju jkun vojt jew il-JSON ma jkunx validu, il-bidliet pendenti jiġu ssejvjati wara li tikkoreġi l-iżball.",
+      "Ma tistax teditja l-oqsma waqt li jkun għaddej l-issejvjar. Jekk titlaq mill-paġna, issib l-abbozz fil-lista ladarba jiġi ssejvjat."
     ]
   },
   "processor": {

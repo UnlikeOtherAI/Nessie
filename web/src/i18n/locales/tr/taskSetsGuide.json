@@ -32,7 +32,8 @@
       "<strong>Toplu iş oluştur</strong>’u seçin. <strong>Taslak</strong> olarak kaydedilir; siz başlatana kadar hiçbir şey çalışmaz."
     ],
     "after": [
-      "Tamamlanmamış bir toplu iş varken, değiştirmek için sayfasındaki <strong>Toplu işi düzenle</strong>’yi açın. Değişiklikler yaptıkça kaydedilir. Bir öğe çalışırken düzenleyemezsiniz ve toplu işin öğeleri olduktan sonra giriş dosyası sabitlenir. Zorunlu bir alan boşsa veya JSON geçersizse bekleyen değişiklikler hatayı düzelttiğinizde kaydedilir."
+      "Tamamlanmamış bir toplu iş varken, değiştirmek için sayfasındaki <strong>Toplu işi düzenle</strong>’yi açın. Değişiklikler yaptıkça kaydedilir. Bir öğe çalışırken düzenleyemezsiniz ve toplu işin öğeleri olduktan sonra giriş dosyası sabitlenir. Zorunlu bir alan boşsa veya JSON geçersizse bekleyen değişiklikler hatayı düzelttiğinizde kaydedilir.",
+      "Kaydetme sırasında alanları düzenleyemezsiniz. Sayfadan ayrılırsanız kayıt tamamlandığında taslağı listede bulabilirsiniz."
     ]
   },
   "processor": {

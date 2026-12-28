@@ -32,7 +32,8 @@
       "Izvēlieties <strong>Izveidot paketes darbu</strong>. Tas tiek saglabāts kā <strong>Melnraksts</strong>; nekas nesākas, kamēr to nepalaižat."
     ],
     "after": [
-      "Kamēr paketes darbs nav pabeigts, lai to mainītu, atveriet tā lapā <strong>Rediģēt paketes darbu</strong>. Izmaiņas saglabājas, kad tās veicat. Rediģēt nevar, kamēr vienums darbojas, un ievades fails ir fiksēts, kad darbam ir vienumi. Ja obligātais lauks ir tukšs vai JSON nav derīgs, gaidošās izmaiņas tiek saglabātas pēc kļūdas izlabošanas."
+      "Kamēr paketes darbs nav pabeigts, lai to mainītu, atveriet tā lapā <strong>Rediģēt paketes darbu</strong>. Izmaiņas saglabājas, kad tās veicat. Rediģēt nevar, kamēr vienums darbojas, un ievades fails ir fiksēts, kad darbam ir vienumi. Ja obligātais lauks ir tukšs vai JSON nav derīgs, gaidošās izmaiņas tiek saglabātas pēc kļūdas izlabošanas.",
+      "Saglabāšanas laikā laukus nevar rediģēt. Ja atstājat lapu, pēc veiksmīgas saglabāšanas melnrakstu atradīsiet sarakstā."
     ]
   },
   "processor": {

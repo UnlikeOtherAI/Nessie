@@ -51,6 +51,8 @@ let denyResume = false
 let uncertain = false
 let firstItemSave = new URLSearchParams(location.search).get('save')
 let firstAddition = new URLSearchParams(location.search).get('add')
+let firstCreation = new URLSearchParams(location.search).get('create')
+let releaseCreate: (() => void) | undefined
 let releaseItem: (() => void) | undefined
 const calls: Array<{ method: string; path: string; body?: unknown }> = []
 
@@ -89,6 +91,10 @@ const post = async (path: string, body: unknown) => {
   calls.push({ method: 'POST', path, body: clone(body) })
   if (path === '/api/v1/tasks/task-sets') {
     const input = TaskSetCreateSchema.parse(body)
+    const mode = firstCreation
+    firstCreation = null
+    if (mode === 'hold') await new Promise<void>(resolve => { releaseCreate = resolve })
+    if (mode === 'refuse') throw new ApiClientError('Could not create this batch job.', 'UNAVAILABLE', 503)
     set = { ...set, ...input, source: input.source ?? null, receiver: input.receiver ?? null }
     return clone(set)
   }
@@ -184,6 +190,7 @@ export const client = {
 Object.assign(window, { taskSetFixture: {
   calls, snapshot: () => clone({ set, items }),
   releaseItem: () => releaseItem?.(),
+  releaseCreate: () => releaseCreate?.(),
   event: (name: string) => {
     if (name === 'denied') denyResume = true
     if (name === 'uncertain') uncertain = true
