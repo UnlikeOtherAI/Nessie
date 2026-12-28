@@ -189,10 +189,12 @@ internal fun DevT3Message(
             val caption = devDetails(session.copy.clock(at), meta)
             if (caption.isNotEmpty()) NessieText(caption, Modifier.weight(1f, fill = false),
                 role = NessieTextRole.Caption, color = NessieColorRole.InkMuted)
-            if (text.isNotEmpty()) NessieIconButton(
-                if (copied) NessieIconName.Check else NessieIconName.Copy,
-                session.dev(if (copied) "t3Session.copied" else "t3Session.copyMessage"), copy,
-                size = NessieButtonSize.Compact)
+            if (text.isNotEmpty()) NessiePressable(copy, Modifier.size(NessieSize.touchTarget),
+                feedback = NessieFeedback.Fade, contentAlignment = Alignment.Center,
+                label = session.dev(if (copied) "t3Session.copied" else "t3Session.copyMessage")) {
+                NessieIcon(if (copied) NessieIconName.Check else NessieIconName.Copy,
+                    size = NessieIconSize.Sm, color = NessieColorRole.InkMuted)
+            }
         }
     }
 }

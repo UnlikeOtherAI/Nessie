@@ -1,6 +1,8 @@
 package works.nessie.chat
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.*
@@ -142,43 +144,44 @@ private fun DevSession(
                     }
                 }
                 val sendable = enabled && draft.isNotBlank() && draft.trim().length <= 32_000
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8)) {
-                    if (activeRun != null && draft.isBlank()) {
-                        NessiePill(session.dev("t3Session.status.working"), tone = NessieTone.Info)
+                if (attempt != null) {
+                    NessieButton(session.dev("chat.retry"), enabled = sendable, size = NessieButtonSize.Compact,
+                        onClick = { send(defaultMode) })
+                } else if (stop != null && draft.isNotBlank()) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        NessieButton(session.dev("t3Session.queue"), enabled = sendable,
+                            size = NessieButtonSize.Compact, onClick = { send("queue") })
                     }
-                    if (attempt != null) {
-                        NessieButton(session.dev("chat.retry"), enabled = sendable, size = NessieButtonSize.Compact,
-                            onClick = { send(defaultMode) })
-                    } else if (providers.isNotEmpty() && chosen != null) {
-                        val options = providers.map { value ->
-                            val label = detail.rows("providers").firstOrNull { it.text("provider") == value.first }
-                                ?.text("label").orEmpty()
-                            LeadingOption(value, t3ProviderName(value.first, label), t3ProviderLeading(value.first),
-                                value.second.ifBlank { null })
-                        }
-                        Box(Modifier.weight(1f, fill = false)) {
+                }
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom,
+                    horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8)) {
+                    Row(Modifier.weight(1f).background(NessieTheme.palette.surfaceRaised,
+                        RoundedCornerShape(NessieRadius.xxl)), verticalAlignment = Alignment.Bottom) {
+                        if (attempt == null && providers.isNotEmpty() && chosen != null) {
+                            val options = providers.map { value ->
+                                val label = detail.rows("providers").firstOrNull { it.text("provider") == value.first }
+                                    ?.text("label").orEmpty()
+                                LeadingOption(value, t3ProviderName(value.first, label), t3ProviderLeading(value.first),
+                                    value.second.ifBlank { null })
+                            }
+                            Spacer(Modifier.width(NessieSpace.s8))
                             LeadingPicker(session.dev("t3Session.chooseProvider"), chosen, options,
                                 enabled = actions.busy == null, compact = true) { selection = it }
                         }
+                        NessieComposer(draft, { value ->
+                            if (actions.busy == null) {
+                                if (value.trim() != attempt?.text("message")) discardAttempt()
+                                draft = value
+                            }
+                        },
+                            session.dev(if (activeRun == null) "t3Session.askAnything" else "t3Session.steerPlaceholder"),
+                            modifier = Modifier.weight(1f), canSend = sendable && attempt == null,
+                            isBusy = actions.busy != null, onSend = { if (attempt == null) send(defaultMode) })
                     }
-                    if (stop != null && draft.isNotBlank()) {
-                        Spacer(Modifier.weight(1f))
-                        if (attempt == null) NessieButton(session.dev("t3Session.queue"), enabled = sendable,
-                            size = NessieButtonSize.Compact, onClick = { send("queue") })
-                        NessieIconButton(stop.icon, stop.label, stop.onClick, enabled = !read.loading && actions.busy == null)
-                    }
+                    if (stop != null) NessieButton(stop.label, stop.onClick,
+                        variant = NessieButtonVariant.Tinted, size = NessieButtonSize.Compact, destructive = true,
+                        enabled = !read.loading && actions.busy == null)
                 }
-                NessieComposer(draft, { value ->
-                    if (actions.busy == null) {
-                        if (value.trim() != attempt?.text("message")) discardAttempt()
-                        draft = value
-                    }
-                },
-                    session.dev(if (activeRun == null) "t3Session.askAnything" else "t3Session.steerPlaceholder"),
-                    canSend = sendable && attempt == null, isBusy = actions.busy != null,
-                    trailing = stop.takeIf { draft.isBlank() && !read.loading },
-                    onSend = { if (attempt == null) send(defaultMode) })
             }
         }
     }) {
@@ -268,8 +271,8 @@ private fun DevT3Header(
         verticalAlignment = Alignment.CenterVertically) {
         NessieText(devDetails(item.text("projectTitle"), label, devStanding(session, item)), Modifier.weight(1f),
             role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted, maxLines = 2)
-        listOf("workspace" to NessieIconName.Folder, "branches" to NessieIconName.Merge,
-            "terminal" to NessieIconName.Terminal).forEach { (name, icon) ->
+        listOf("terminal" to NessieIconName.Terminal, "branches" to NessieIconName.Merge,
+            "workspace" to NessieIconName.Folder).forEach { (name, icon) ->
             NessieIconButton(icon, session.dev("t3Session.drawers.$name"), { drawer = name },
                 enabled = currentRead && actions.busy == null)
         }

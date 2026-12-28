@@ -30,9 +30,8 @@ struct LeadingPicker<Value: Hashable>: View {
             case .icon(let icon, _): NessieIcon(icon, size: .sm)
             default: EmptyView()
             }
-            Text(current.detail ?? current.name).nessieText(.footnote, .ink).lineLimit(1)
             NessieIcon(.chevronDown, size: .sm, role: .inkMuted)
-          }.frame(minHeight: NessieSize.touchTarget)
+          }.frame(minWidth: NessieSize.touchTarget, minHeight: NessieSize.touchTarget)
         }
         .accessibilityLabel(devDetails(title, current.name, current.detail ?? ""))
         .buttonStyle(.nessieFade)

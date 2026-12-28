@@ -30,7 +30,8 @@ struct DevT3ThreadLabel: View {
   var body: some View {
     HStack(alignment: .top, spacing: NessieSpace.s8) {
       if let glyph, !glyph.isEmpty {
-        Text(glyph).nessieText(.labelStrong, .ink)
+        Text(glyph).nessieText(.captionStrong, .ink)
+          .padding(.horizontal, NessieSpace.s4)
           .frame(minWidth: NessieSize.avatarXs, minHeight: NessieSize.avatarXs)
           .background(palette.surfaceRaised, in: .rect(cornerRadius: NessieRadius.sm))
           .accessibilityLabel(project)
@@ -38,18 +39,20 @@ struct DevT3ThreadLabel: View {
         NessieAvatar(name: project, icon: project.isEmpty ? .folder : nil, size: .xs, shape: .tile)
       }
       VStack(alignment: .leading, spacing: NessieSpace.s4) {
-        HStack(alignment: .firstTextBaseline, spacing: NessieSpace.s6) {
+        HStack(spacing: NessieSpace.s6) {
           Text(title).nessieText(emphasized ? .bodyStrong : .body, .ink).lineLimit(2)
             .frame(maxWidth: .infinity, alignment: .leading)
-          if !time.isEmpty {
+          if !pinned.isEmpty { NessieIcon(.pin, size: .sm, role: .link, label: pinned) }
+          if !status.isEmpty {
+            NessiePill(status, tone: tone).layoutPriority(1)
+          } else if !time.isEmpty {
             Text(time).nessieText(.caption, .inkMuted).monospacedDigit().lineLimit(2).layoutPriority(1)
           }
         }
         HStack(spacing: NessieSpace.s6) {
-          if !pinned.isEmpty { NessieIcon(.pin, size: .sm, role: .link, label: pinned) }
+          NessieIcon(.computer, size: .sm, role: .inkMuted)
           Text(computer).nessieText(.caption, .inkMuted).lineLimit(1)
             .frame(maxWidth: .infinity, alignment: .leading)
-          if !status.isEmpty { NessiePill(status, tone: tone) }
           if !pulls.isEmpty {
             NessieIcon(.merge, size: .sm, role: .inkMuted)
             Text(pulls).nessieText(.captionStrong, .inkMuted).monospacedDigit()
@@ -101,6 +104,7 @@ struct DevT3MenuRow: View {
         pinned: accessory("pin")?.label ?? "", emphasized: entry.emphasized == true || entry.selected == true)
     }
     .buttonStyle(.nessiePressable)
+    .overlay(alignment: .bottom) { NessieDivider() }
     .accessibilityLabel(entry.title)
     .accessibilityValue(([entry.hint ?? ""] + (entry.accessories ?? []).map(\.label)).joined(separator: ", "))
     .accessibilityAddTraits(entry.selected == true ? .isSelected : [])
@@ -124,16 +128,13 @@ struct DevT3Filters: View {
           choose(search.id, text)
         }), placeholder: search.label)
       }
-      HStack(spacing: NessieSpace.s12) {
+      HStack(spacing: NessieSpace.s8) {
         ForEach(entry.commands.filter { $0.role == "menu" }, id: \.id) { command in
           NessieMenu(items: (command.items ?? []).map { item in
             NessieMenuItem(id: item.id, item.label, selected: item.icon == "check") { choose(item.id, "") }
           }) {
-            HStack(spacing: NessieSpace.s4) {
-              NessieIcon(command.icon == "folder" ? .folder : .computer, size: .sm, role: .inkMuted)
-              Text(command.label).nessieText(.footnote, .ink).lineLimit(1)
-              NessieIcon(.chevronDown, size: .sm, role: .inkMuted)
-            }.frame(minHeight: NessieSize.touchTarget)
+            NessieChip(command.label, icon: command.icon == "folder" ? .folder : .computer)
+              .frame(minHeight: NessieSize.touchTarget)
           }
         }
       }

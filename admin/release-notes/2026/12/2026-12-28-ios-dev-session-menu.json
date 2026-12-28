@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "ios",
+  "title": "Find T3 sessions at the top of Dev",
+  "changes": [
+    "See which sessions need an answer beside their titles. Collapse T3 Sessions to reach your tickets and tools.",
+    "Tap the icon beside your message to choose a model. Stop a run without losing the message you’re writing."
+  ]
+}
