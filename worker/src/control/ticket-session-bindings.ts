@@ -1,6 +1,25 @@
 import { Prisma } from '@prisma/client'
 import { endedWriter, readWriter, WriterWithdrawn } from '../run/dev-ticket-writer.js'
 
+// The earlier writer must be fully released. A failed launch without a
+// physical thread or an unrelated work unit cannot replace it.
+export const supersededWriter = Prisma.sql`
+  d.released_at IS NOT NULL AND d.withdrawn_at IS NOT NULL AND d.work_unit_id IS NULL
+  AND d.session_id IS NOT NULL AND d.last_run_id IS NOT NULL AND d.source = 't3'
+  AND EXISTS (SELECT 1 FROM dev_ticket_writers later
+    WHERE later.work_id = d.work_id AND later.task_id = d.task_id AND later.agent_id = d.agent_id
+      AND later.team_id = d.team_id AND later.organization_id = d.organization_id AND later.project_id = d.project_id
+      AND later.assignment_revision = d.assignment_revision AND later.generation = d.generation
+      AND later.work_unit_id IS NULL AND later.created_at > d.created_at AND later.source = 't3'
+      AND later.session_id IS NOT NULL AND later.last_run_id IS NOT NULL AND later.id <> d.id
+      AND (later.session_id <> d.session_id OR later.machine_id <> d.machine_id))`
+
+export async function supersededSession(db: Prisma.TransactionClient, id: string) {
+  const [result] = await db.$queryRaw<{ superseded: boolean }[]>`
+    SELECT (${supersededWriter}) AS superseded FROM dev_ticket_writers d WHERE d.id = ${id}::uuid`
+  return result?.superseded === true
+}
+
 // An annotation belongs to two *assignments*, never just a ticket number. Both
 // ends have the same team agent, authorizer, board rule and project audience.
 // Use this predicate on write AND read. Never infer an edge from a branch or title.

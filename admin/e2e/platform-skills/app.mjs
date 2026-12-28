@@ -246,8 +246,7 @@ try {
       await waitForStackSettled(page)
       // The stack keeps the new-document form mounted behind the current editor.
       // Revoke access after editing, so it is the save that tests the denial.
-      const currentSource = page.getByLabel('Markdown source', { exact: true })
-        .and(page.locator('textarea:not([inert] *)'))
+      const currentSource = page.getByRole('textbox', { name: 'Markdown source', exact: true })
       assert.equal(await currentSource.inputValue(), '# Reports\n\nStart with the conclusion.')
       await currentSource.fill('Unsaved words')
       state.denied = true

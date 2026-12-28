@@ -15,7 +15,7 @@ export type FollowUp = { number: number; head: string }
 // T3 can retain a URL without a snapshot after a merge or repository transfer.
 // Only call the admitted publisher by numeric repository ID. An unverified link
 // never supplies an endpoint, a branch, a marker or an instruction to the agent.
-export async function checkTicketPulls(writer: TicketWriter, links: Links, request: Request) {
+async function linkedNumbers(writer: TicketWriter, links: Links, request: Request) {
   const repo = writer.intent.repository
   if (repo.provider !== 'github' || writer.workUnitId || links.length > 12) throw unknown()
   const live = repository.parse(await request(repositoryRoot(repo)))
@@ -32,6 +32,41 @@ export async function checkTicketPulls(writer: TicketWriter, links: Links, reque
     pending.add(number)
   }
   if (pending.size > 5) throw unknown()
+  return { live, pending }
+}
+
+// An open PR may exist before T3 links it. A complete empty result is
+// required for cleanup; a resumption must identify the sole open PR.
+export async function checkBranch(writer: TicketWriter, request: Request, name: string, expected?: FollowUp) {
+  const head = name.split('/')[0] + ':' + writer.branch
+  const query = new URLSearchParams({ state: 'open', head, per_page: '2' })
+  const rows = z.array(z.object({ number: z.number().int().positive(), state: z.literal('open'),
+    head: z.object({ ref: z.string(), sha: z.string(), repo: repository }) }))
+    .parse(await request(repositoryRoot(writer.intent.repository) + '/pulls?' + query.toString()))
+  if (!expected) {
+    if (rows.length) throw unknown()
+    return
+  }
+  const row = rows[0]
+  if (rows.length !== 1 || !row || row.number !== expected.number || row.head.sha !== expected.head
+    || row.head.ref !== writer.branch || String(row.head.repo.id) !== writer.intent.repository.repositoryId) throw unknown()
+}
+
+// A superseded session can reference another writer's PR. Verify closure
+// without claiming publication, crediting a merge or changing any PR.
+export async function verifyRetiredPulls(writer: TicketWriter, links: Links, request: Request) {
+  const { live, pending } = await linkedNumbers(writer, links, request)
+  const closed = z.object({ number: z.number().int().positive(), state: z.literal('closed'),
+    base: z.object({ repo: repository }) })
+  for (const number of pending) {
+    const row = closed.safeParse(await request(repositoryRoot(writer.intent.repository) + '/pulls/' + number)).data
+    if (row?.number !== number || row.base.repo.id !== live.id) throw unknown()
+  }
+  await checkBranch(writer, request, live.full_name)
+}
+
+export async function checkTicketPulls(writer: TicketWriter, links: Links, request: Request) {
+  const { live, pending } = await linkedNumbers(writer, links, request)
   const closed: { number: number; mergeCommit: string; snapshot: RepositoryFeedbackSnapshot }[] = []
   let followUp: FollowUp | undefined
   for (const number of pending) {
@@ -70,6 +105,14 @@ async function linkedPulls(writer: TicketWriter, route: TicketWorkspace, links: 
 
 export async function otherWork(deps: Discovery, c: Candidate, host = publisher) {
   return otherWorkOnThread(deps.writer, deps.route, c.page.thread.pullRequests ?? [], host)
+}
+
+export async function verifyRecoveredBranch(writer: TicketWriter, route: TicketWorkspace, links: Links,
+  host = publisher) {
+  const request = await host(route)
+  const { followUp, liveName } = await checkTicketPulls(writer, links, request)
+  if (followUp) throw unknown()
+  await checkBranch(writer, request, liveName)
 }
 
 export async function otherWorkOnThread(writer: TicketWriter, route: TicketWorkspace, links: Links,

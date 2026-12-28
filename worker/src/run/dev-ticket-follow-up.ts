@@ -8,7 +8,7 @@ import { rememberSessionMove } from '../control/ticket-session-history.js'
 import { goalAllowsTicketWake } from '../control/ticket-work-run.js'
 import { confirmImport, type Candidate, type Discovery } from './dev-ticket-import.js'
 import { idlePage } from './dev-ticket-import-proof.js'
-import { importPulls, type FollowUp } from './dev-ticket-linked-pulls.js'
+import { checkBranch, checkTicketPulls, type FollowUp } from './dev-ticket-linked-pulls.js'
 import { publisher, reconcilePull } from './dev-ticket-pull-request.js'
 import { choiceScope, digest } from './dev-ticket-workspace.js'
 import { currentWriter, readWriter, type LaunchIntent } from './dev-ticket-writer.js'
@@ -36,9 +36,10 @@ export async function resumeFollowUp(ctx: BuiltinToolRuntimeContext, deps: Disco
   const latest = thread.latestRunId
   const worktree = thread.worktreePath
   const previous = { from: writer.id, head: writer.prHead, number: writer.prNumber }
-  const { followUp } = await importPulls(deps, c, host)
-  if (!followUp || selected.number !== followUp.number || selected.head !== followUp.head) throw refused()
   const request = await host(route)
+  const { followUp, liveName } = await checkTicketPulls(writer, thread.pullRequests ?? [], request)
+  if (!followUp || selected.number !== followUp.number || selected.head !== followUp.head) throw refused()
+  await checkBranch(writer, request, liveName, selected)
   const next = { ...writer, prNumber: selected.number }
   const url = writerPullRequestUrl(next)
   const result = await reconcilePull(next, route, { sessionId: writer.id, head: selected.head, pullRequestUrl: url },

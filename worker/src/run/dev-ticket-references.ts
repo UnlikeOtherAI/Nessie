@@ -1,4 +1,5 @@
-import { eligible, referenceEdges } from '../control/ticket-session-bindings.js'
+import { DevSessionOrganizeStateSchema } from '@nessie/schemas'
+import { eligible, referenceEdges, supersededSession } from '../control/ticket-session-bindings.js'
 import { z } from 'zod'
 import { ticketWriterFence } from '@nessie/executor-manage'
 import { DevThreadDenied, authorizeDevThread, devCapacityTicket, devRunTeam, hasDevTicketLaunchTool } from './dev-thread-authority.js'
@@ -75,9 +76,12 @@ export async function ticketReferences(ctx: BuiltinToolRuntimeContext, raw: unkn
       if (error instanceof WriterWithdrawn) continue
       throw error
     }
+    const observed = owns ? DevSessionOrganizeStateSchema.safeParse(link.organizeState).data : undefined
     sessions.push({ sessionId: id, ownerTicketId: writer.taskId, statusOnly: !owns, state: link.state,
       checkedAt: link.lastCheckedAt, released: !!writer.releasedAt,
       ...(owns ? { referencedBy: refs.filter(r => r.id === id).map(r => r.peer), pendingSend: !!writer.pendingTurn,
+        archived: observed?.archived ?? null, settled: observed?.settled ?? null,
+        superseded: !!writer.releasedAt && await supersededSession(prisma, id),
         // This is an instruction to check, independent of whether a private copy even exists.
         checkImports: !!writer.releasedAt && !writer.workUnitId && !!writer.prNumber && !writer.intent.importSuccessor,
         transferredToFollowUp: !!writer.intent.importSuccessor,

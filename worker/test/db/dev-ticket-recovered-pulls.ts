@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { Prisma } from '@prisma/client'
+import { checkTicketSession } from '../../src/control/ticket-session-check.js'
+import { ticketReferences } from '../../src/run/dev-ticket-references.js'
 import { backfillSessionHistory } from '../../src/control/ticket-session-history.js'
 import { redactDetectedSecrets } from '@nessie/schemas'
 import type { devT3Connection } from '@nessie/mcp-manage'
@@ -67,6 +69,7 @@ export async function checkRecoveredPulls(base: Context, seed: Seed, a: Host, b:
   const tip = 'b'.repeat(40)
   const later = 'c63df2a69b84e52c7548907d61b3caf8dc3e29a0'
   const login = 'ticket-bot'
+  let openBranch = false
   let verified = false
   let onBase = true
   const host: Request = async (path, post) => {
@@ -75,6 +78,12 @@ export async function checkRecoveredPulls(base: Context, seed: Seed, a: Host, b:
     assert.ok(path.startsWith('/repositories/4201'))
     const rest = path.slice('/repositories/4201'.length)
     if (!rest) return repo
+    if (rest.startsWith('/pulls?')) {
+      const query = new URLSearchParams(rest.split('?')[1])
+      assert.equal(query.get('state'), 'open')
+      assert.equal(query.get('head'), 'transferred:' + writer.branch)
+      return openBranch ? [{ number: 24, state: 'open', head: { repo, ref: writer.branch, sha: later } }] : []
+    }
     if (rest === '/branches/main') return { name: 'main', commit: { sha: tip } }
     if (rest === '/branches/' + encodeURIComponent(writer.branch)) {
       return { name: writer.branch, commit: { sha: later } }
@@ -100,7 +109,63 @@ export async function checkRecoveredPulls(base: Context, seed: Seed, a: Host, b:
   await db.agentTicketWork.update({ where: { id: work.id }, data: { startedByUserId: null } })
   assert.equal(await canRecordMerge(db, writer), undefined)
   await db.agentTicketWork.update({ where: { id: work.id }, data: { startedByUserId: seed.editorId } })
+  const decision = { agentId, runId: ctx.run.id, at: new Date().toISOString() }
+  const target = { sourceId: 'a', connectionId: 'b', epochId: 'c', repositoryId: 4201, pullNumber: 20,
+    target: 'main', head }
+  for (const gate of [
+    { hold: decision }, { deliveryPolicy: { versionId: 'v', provider: 'codex', model: 'review' } },
+    { consent: { id: randomUUID() } },
+    { approval: { ...decision, ...target, reviewerSessionId: 'a', turn: 0, reviewEventId: 'b' } },
+    { merge: { ...target, mergeCommit: head, mergedAt: decision.at, mergedByGitHubId: 1 } },
+  ]) {
+    await db.agentTicketWork.update({ where: { id: work.id }, data: { deliveryReceipt: gate } })
+    assert.equal(await canRecordMerge(db, writer), undefined)
+  }
+  await db.agentTicketWork.update({ where: { id: work.id }, data: { deliveryReceipt: Prisma.DbNull } })
   const old = { url: 'https://github.com/acme/app/pull/20', state: 'open' }
+  const original = await db.devThreadLink.findUniqueOrThrow({ where: { id: sessionId } })
+  const earlier = { ...source, threadId: randomUUID(), archived: true, pending: 0, worktreePath: '/wt/retired',
+    pullRequests: [{ ...link(23), state: 'open' }] }
+  a.threads.set(earlier.threadId, earlier)
+  const retiredId = randomUUID()
+  const requestKey = randomUUID()
+  const at = new Date(Date.now() - 60_000)
+  const info = { id: retiredId, organizationId, teamId: seed.teamId, projectId, taskId: task.id, agentId, requestKey }
+  await db.devThreadLink.create({ data: { ...info, environmentId, remoteProjectId: 'proj-a', requestDigest: 'old',
+    threadId: earlier.threadId, runId: ctx.run.id, role: 'implementer', state: 'closed', title: 'Earlier work',
+    credentialDigest: original.credentialDigest, fencedAt: at, organizeState: {
+      archived: true, archivedAt: at.toISOString(), settled: false, settledAt: null,
+      snoozed: false, snoozedUntil: null, group: null } } })
+  await db.devTicketWriter.create({ data: { ...info, workId: work.id, machineId: writer.machineId,
+    assignmentRevision: writer.assignmentRevision, generation: writer.generation, source: 't3',
+    sessionId: earlier.threadId, branch: writer.branch, worktree: earlier.worktreePath, lastRunId: earlier.latestRunId,
+    intent: writer.intent as Prisma.InputJsonValue, createdAt: at, withdrawnAt: at, releasedAt: at } })
+  const oldStatus = async () => (await ticketReferences(ctx, { references: true }))
+    .sessions.find(s => s.sessionId === retiredId)
+  const oldCheck = () => checkTicketSession(db, { ...seed, taskId: task.id, workId: work.id })
+  assert.match(await oldCheck(), /archived without settlement/)
+  const entry = await oldStatus()
+  assert.ok(entry?.archived && entry.superseded && entry.settled === false)
+  const settle = () => tool('dev_thread_organize', { sessionId: retiredId, action: 'settle', retire: true })
+  await db.agentTicketWork.update({ where: { id: work.id }, data: { awaitingAnswerAt: new Date() } })
+  await assert.rejects(settle())
+  await db.agentTicketWork.update({ where: { id: work.id }, data: { awaitingAnswerAt: null } })
+  earlier.pending = 1
+  await assert.rejects(settle())
+  earlier.pending = 0
+  earlier.queued = true
+  await assert.rejects(settle())
+  earlier.queued = false
+  earlier.pullRequests = [{ ...link(24), state: 'closed' }]
+  await assert.rejects(settle(), /linked pull/)
+  earlier.pullRequests = [{ ...link(23), state: 'open' }]
+  assert.equal(earlier.settled, false)
+  await settle()
+  await settle()
+  assert.equal(a.calls.filter(c => c.tool === 't3_thread_organize' && c.args.threadId === earlier.threadId).length, 1)
+  assert.equal((await oldStatus())?.settled, true)
+  assert.doesNotMatch(await oldCheck(), /archived without settlement/)
+  assert.equal(source.settled, false)
   source.pullRequests = [link(20), old]
   await assert.rejects(claim(), /ownership/)
   verified = true
@@ -108,6 +173,9 @@ export async function checkRecoveredPulls(base: Context, seed: Seed, a: Host, b:
   await assert.rejects(claim(), /linked pull/)
   onBase = true
   assert.equal((await readWriter(db, sessionId))!.prNumber, null)
+  openBranch = true
+  await assert.rejects(claim(), /linked pull/)
+  openBranch = false
   source.queued = true
   await assert.rejects(claim(), /idle ticket/)
   source.queued = false
@@ -137,6 +205,10 @@ export async function checkRecoveredPulls(base: Context, seed: Seed, a: Host, b:
   await reconcile()
   assert.ok(!source.settled, 'another active PR prevents settlement')
   source.pullRequests = [old, link(20)]
+  openBranch = true
+  await reconcile()
+  assert.ok(!source.settled, 'a PR created outside T3 prevents settlement')
+  openBranch = false
   await reconcile()
   assert.ok(source.settled)
   await reconcile()
@@ -179,6 +251,7 @@ export async function checkRecoveredPulls(base: Context, seed: Seed, a: Host, b:
   await db.agentTicketWork.update({ where: { id: work.id }, data: { awaitingAnswerAt: new Date() } })
   await assert.rejects(resume(), /Check the ticket/)
   await db.agentTicketWork.update({ where: { id: work.id }, data: { awaitingAnswerAt: null } })
+  openBranch = true
   destination.queued = true
   await assert.rejects(resume())
   destination.queued = false

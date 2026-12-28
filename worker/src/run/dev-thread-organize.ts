@@ -2,9 +2,16 @@ import { checkT3Organize, lockT3PhysicalThread, physicalT3OrganizePolicy, readT3
   retiresT3Thread, t3OrganizeFailureText,
   t3TicketOrganizePolicy, verifiedDevEnvironmentMachine } from '@nessie/executor-manage'
 import { applyDevT3Organize, devT3Connection, devT3OrganizeError, readBackDevT3Organize,
-  t3ThreadWorking } from '@nessie/mcp-manage'
+  t3TurnBusy } from '@nessie/mcp-manage'
 import { DevSessionOrganizeStateSchema, isT3GroupAction, T3ThreadOrganizeSchema } from '@nessie/schemas'
 import { z } from 'zod'
+import { supersededSession } from '../control/ticket-session-bindings.js'
+import { identity, pendingRun, pullLinks } from './dev-ticket-import-proof.js'
+import { verifyRetiredPulls } from './dev-ticket-linked-pulls.js'
+import { publisher } from './dev-ticket-pull-request.js'
+import { canRecordMerge } from './dev-ticket-record-merge.js'
+import { ticketWorkspaces, type WorkspaceReader } from './dev-ticket-workspace.js'
+import { currentWorkspace, endedWriter, readWriter } from './dev-ticket-writer.js'
 import { authorizeDevThread } from './dev-thread-authority.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
@@ -12,7 +19,7 @@ const reference = z.object({ sessionId: z.string().uuid(), workUnitId: z.string(
 const denied = () => new Error('No access to this ticket session.')
 
 export async function runDevThreadOrganize(name: string, raw: unknown, ctx: BuiltinToolRuntimeContext,
-  connect = devT3Connection) {
+  connect = devT3Connection, routes: WorkspaceReader = ticketWorkspaces(ctx.prisma), host = publisher) {
   const { sessionId, workUnitId, ...args } = reference.parse(raw)
   const requested = T3ThreadOrganizeSchema.parse(args)
   if (isT3GroupAction(requested.action) !== (name === 'dev_thread_group')) throw denied()
@@ -53,6 +60,24 @@ export async function runDevThreadOrganize(name: string, raw: unknown, ctx: Buil
   const creator = [organizationId, teamId, owner, ctx.agentId, link.taskId]
   try { await client.prepareOrganize(requested) }
   catch (error) { throw new Error(t3OrganizeFailureText({ ok: false, code: devT3OrganizeError(error) })) }
+  // Recovery for an archived predecessor is an explicit decision by the
+  // ticket agent. A newer writer cannot make a different physical thread safe.
+  // Read the host before locking, then compare the exact T3 snapshot again.
+  const settlingOld = requested.action === 'settle' && before.retired && before.writer?.releasedAt
+    && !workUnitId && before.task.status !== 'done'
+  const prior = settlingOld ? await client.read(threadId, { limit: 1 }, 50, 4_000) : null
+  if (prior?.thread.archived && !prior.thread.settled) {
+    const writer = await readWriter(prisma, sessionId)
+    if (!writer || writer.workId !== auth.workId || writer.prNumber || writer.pendingTurn || writer.publication
+      || writer.intent.importWatch || !writer.lastRunId || writer.lastRunId !== prior.thread.latestRunId
+      || prior.thread.threadId !== threadId || prior.thread.projectId !== link.remoteProjectId
+      || prior.thread.movedTo || prior.thread.snoozed || prior.thread.readOnly
+      || pendingRun(prior) || t3TurnBusy(prior.thread) || !await supersededSession(prisma, sessionId)
+      || !await canRecordMerge(prisma, writer)) throw denied()
+    await endedWriter(prisma, writer, link)
+    const route = await currentWorkspace(prisma, writer, link, routes)
+    await verifyRetiredPulls(writer, prior.thread.pullRequests ?? [], await host(route))
+  }
   const { input, failure } = await prisma.$transaction(async tx => {
     await lockT3PhysicalThread(tx, threadId)
     const page = await client.read(threadId, { limit: 1 }, 50, 4_000)
@@ -62,11 +87,23 @@ export async function runDevThreadOrganize(name: string, raw: unknown, ctx: Buil
       || policy.writer && policy.writer.workId !== auth.workId
       || (policy.writer?.workUnitId ?? undefined) !== workUnitId) throw denied()
     if (retiresT3Thread(requested) && all.holds.some(hold => hold.link.id !== link.id)) throw denied()
-    const refusal = checkT3Organize(requested, policy, t3ThreadWorking(page.thread))
+    if (page.thread.threadId !== threadId || page.thread.projectId !== link.remoteProjectId) throw denied()
+    const refusal = checkT3Organize(requested, policy, t3TurnBusy(page.thread) || pendingRun(page))
     if (refusal) throw new Error(t3OrganizeFailureText(refusal))
     if (retiresT3Thread(requested) && policy.retired && policy.task.status !== 'done'
       && (!('retire' in requested) || requested.retire !== true)) {
       throw new Error('Set retire to true to retire this superseded session.')
+    }
+    if (requested.action === 'settle' && policy.retired && policy.writer?.releasedAt
+      && !workUnitId && policy.task.status !== 'done' && (page.thread.archived || prior?.thread.archived)) {
+      if (page.thread.settled) return { input: requested, failure: null }
+      const writer = await readWriter(tx, sessionId)
+      if (!prior?.thread.archived || !page.thread.archived || prior.thread.settled || page.thread.snoozed
+        || page.thread.movedTo || page.thread.readOnly || identity(prior.thread) !== identity(page.thread)
+        || pullLinks(prior.thread) !== pullLinks(page.thread) || !writer || writer.lastRunId !== page.thread.latestRunId
+        || writer.prNumber || writer.pendingTurn || writer.publication || writer.intent.importWatch
+        || !await supersededSession(tx, sessionId) || !await canRecordMerge(tx, writer)) throw denied()
+      await endedWriter(tx, writer, policy.link)
     }
     const refreshed = await authorizeDevThread(ctx, link.environmentId, link.taskId, true)
     if (refreshed.workId !== auth.workId || refreshed.env.instanceId !== auth.env.instanceId
@@ -78,6 +115,10 @@ export async function runDevThreadOrganize(name: string, raw: unknown, ctx: Buil
   const result = await readT3AfterChange(prisma, threadId, tx =>
     readBackDevT3Organize(tx, client, input, link, failure))
   if (!result.ok) throw new Error(t3OrganizeFailureText(result))
+  if (requested.action === 'settle' && !result.row.settled) {
+    throw new Error('No T3 settlement receipt yet. Read this session again before retrying.')
+  }
   return { sessionId, action: requested.action, observedAt: result.observedAt,
+    ...(requested.action === 'settle' ? { settled: true } : {}),
     ...(name === 'dev_thread_group' ? { group: result.row.group ?? null } : {}) }
 }

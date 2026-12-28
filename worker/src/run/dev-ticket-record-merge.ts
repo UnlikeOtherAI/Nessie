@@ -4,7 +4,7 @@ import { lockGoal } from '@nessie/team-admin'
 import { goalAllowsTicketWake } from '../control/ticket-work-run.js'
 import { projectTurn } from './dev-ticket-follow.js'
 import { idlePage, identity, importReference, pullLinks, type Page } from './dev-ticket-import-proof.js'
-import { checkTicketPulls } from './dev-ticket-linked-pulls.js'
+import { checkBranch, checkTicketPulls } from './dev-ticket-linked-pulls.js'
 import { publisher } from './dev-ticket-pull-request.js'
 import { currentWriter, type TicketWriter } from './dev-ticket-writer.js'
 import { digest, type WorkspaceReader } from './dev-ticket-workspace.js'
@@ -62,10 +62,12 @@ export async function recordTicketMerge(ctx: BuiltinToolRuntimeContext, writer: 
     || thread.projectId !== writer.intent.t3ProjectId || thread.branch !== writer.branch
     || thread.worktreePath !== writer.worktree || thread.model !== writer.intent.choice.model
     || thread.providerInstanceId !== writer.intent.provider || !links.length) throw refused()
-  const { closed, followUp, liveName } = await checkTicketPulls(writer, links, await host(route))
+  const request = await host(route)
+  const { closed, followUp, liveName } = await checkTicketPulls(writer, links, request)
   if (followUp || closed.length !== 1) throw refused()
   const found = closed[0]
   if (!found || found.snapshot.head !== input.head) throw refused()
+  await checkBranch(writer, request, liveName)
   const { number, snapshot, mergeCommit } = found
   const url = writerPullRequestUrl({ ...writer, prNumber: number })
   const liveUrl = 'https://' + writer.intent.repository.host + '/' + liveName + '/pull/' + number

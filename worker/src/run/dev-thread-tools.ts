@@ -65,7 +65,9 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
     if (name === 'dev_thread_organize' && 'action' in args
       && (args.action === 'reference' || args.action === 'unreference')) return changeTicketReference(ctx, args)
   }
-  if (name === 'dev_thread_organize' || name === 'dev_thread_group') return runDevThreadOrganize(name, args, ctx, connect)
+  if (name === 'dev_thread_organize' || name === 'dev_thread_group') {
+    return runDevThreadOrganize(name, args, ctx, connect, readRoutes, host)
+  }
   const { prisma, mcpSecrets } = ctx
   if (name === 'dev_thread_provision') return provisionDecision(ctx, args)
   if (!mcpSecrets) throw new Error('T3 Code connections are unavailable.')

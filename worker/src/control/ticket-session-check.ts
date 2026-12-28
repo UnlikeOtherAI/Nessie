@@ -1,5 +1,5 @@
 import { ticketWriterFence } from '@nessie/executor-manage'
-import { readableSession, sharedSessionBlocked } from './ticket-session-bindings.js'
+import { readableSession, sharedSessionBlocked, supersededWriter } from './ticket-session-bindings.js'
 import { TICKET_WORK_CHECK_BACK_MAX_MINUTES } from '@nessie/schemas'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { lockRetainedTicketTrigger, lockTicketWake } from './ticket-wake-lock.js'
@@ -7,10 +7,14 @@ import { lockRetainedTicketTrigger, lockTicketWake } from './ticket-wake-lock.js
 type Scope = { organizationId: string; projectId: string; taskId: string; agentId: string; workId: string }
 type Facts = { review: boolean; state: string; released: boolean; merged: boolean | null; settled: boolean;
   importPending: boolean | null; pendingSend?: boolean; watched?: boolean; overdue?: boolean; stale?: boolean
-  protectedRequest?: boolean; progressing?: boolean }
+  archivedUnsettled?: boolean; personal?: boolean; protectedRequest?: boolean; progressing?: boolean }
 
 /** A hint for an existing reminder, never authority to move a ticket or settle a session. */
 export function sessionCheckNote(facts: Facts): string {
+  if (facts.archivedUnsettled) return 'A superseded T3 session was archived without settlement. '
+    + 'Check the earlier session, its replacement and pending work. Only when verified idle with no open PR, '
+    + 'use dev_thread_organize with action:settle and retire:true on the superseded session. Verify the receipt.'
+  if (facts.personal) return ''
   if (!facts.released && facts.pendingSend) return 'A T3 send has no acceptance receipt. Reconcile the original request. '
     + 'Do not resend new instructions, retire the session or start another writer.'
   if (!facts.released && facts.watched) return 'A possible T3 move is unresolved. Verify the destination and access.'
@@ -38,7 +42,11 @@ async function comparison(db: Prisma.TransactionClient, scope: Scope) {
     || fence.taskId !== scope.taskId || fence.organizationId !== scope.organizationId) return { note: '', healthy: false }
   const facts = await db.$queryRaw<(Facts & { id: string })[]>`
     SELECT d.id, t.status = 'review' AS review, l.state, d.released_at IS NOT NULL AS released,
-      t.status = 'in_progress' AND l.state = 'working' AND l.waiting_kind IS NULL
+      t.assignee_user_id IS NOT NULL AS personal,
+      (${supersededWriter}) AND d.pr_number IS NULL AND d.publication IS NULL AND d.pending_turn IS NULL
+        AND l.organize_state->>'archived' = 'true' AND l.organize_state->>'settled' = 'false'
+        AND w.awaiting_answer_at IS NULL AND NOT (d.intent ? 'importWatch') AS "archivedUnsettled",
+      t.assignee_user_id IS NULL AND t.status = 'in_progress' AND l.state = 'working' AND l.waiting_kind IS NULL
         AND l.last_checked_at >= now() - interval '2 minutes' AND l.updated_at >= now() - interval '15 minutes'
         AND d.withdrawn_at IS NULL AND d.released_at IS NULL AND d.last_run_id IS NOT NULL
         AND l.fenced_at IS NULL AND l.request_hint_at IS NULL AND d.work_unit_id IS NULL
@@ -66,13 +74,14 @@ async function comparison(db: Prisma.TransactionClient, scope: Scope) {
       (d.intent->>'importToken' IS NOT NULL OR d.intent->'importAttempt'->>'token' IS NOT NULL
         OR d.intent->>'unsettledImportAt' > to_char(now() AT TIME ZONE 'UTC' - interval '1 hour',
           'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'))
+        AND d.intent->>'importSuccessor' IS NULL
         AND (d.intent#>>'{importSettlement,sha}' IS DISTINCT FROM d.feedback_state->>'mergeWake'
           OR d.intent#>>'{importSettlement,token}' IS DISTINCT FROM
             COALESCE(d.intent#>>'{importAttempt,token}', d.intent->>'importToken')) AS "importPending"
     FROM agent_ticket_work w JOIN tasks t ON t.id = w.task_id AND t.organization_id = w.organization_id
       AND t.project_id = w.project_id AND (t.assignee_agent_id IS NULL OR t.assignee_agent_id = w.agent_id)
     JOIN agent_triggers a ON a.id = w.trigger_id AND a.agent_id = w.agent_id
-      AND a.enabled AND a.status = 'active' AND a.type = 'ticket_changed'
+      AND a.enabled AND a.retired_at IS NULL AND a.status = 'active' AND a.type = 'ticket_changed'
     JOIN dev_ticket_writers d ON d.work_id = w.id AND d.task_id = t.id AND d.source = 't3'
       AND d.organization_id = w.organization_id AND d.team_id = ${fence.teamId}::uuid AND d.project_id = w.project_id
       AND d.agent_id = w.agent_id AND d.assignment_revision = t.assignment_revision
@@ -83,7 +92,8 @@ async function comparison(db: Prisma.TransactionClient, scope: Scope) {
       AND l.remote_project_id = d.intent->>'t3ProjectId'
     WHERE w.id = ${scope.workId}::uuid AND w.task_id = ${scope.taskId}::uuid AND w.agent_id = ${scope.agentId}::uuid
       AND w.organization_id = ${scope.organizationId}::uuid AND w.project_id = ${scope.projectId}::uuid
-      AND w.status = 'active' AND w.ended_at IS NULL AND t.archived_at IS NULL AND t.assignee_user_id IS NULL
+      AND w.status = 'active' AND w.ended_at IS NULL AND t.archived_at IS NULL
+      AND (t.assignee_user_id IS NULL OR (t.assignee_agent_id IS NULL AND t.assignee_user_id = w.started_by_user_id))
       AND (t.team_id IS NULL OR t.team_id = d.team_id)
       AND t.status IN ('in_progress','review') AND w.delivery_receipt->>'hold' IS NULL
       AND w.delivery_receipt->>'deliveryPolicy' IS NULL`

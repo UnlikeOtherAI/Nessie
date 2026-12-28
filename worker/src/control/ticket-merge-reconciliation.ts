@@ -1,8 +1,8 @@
 import { projectTurn } from '../run/dev-ticket-follow.js'
 import { canRecordMerge, moveSettlement } from '../run/dev-ticket-record-merge.js'
-import { idlePage, pendingRun } from '../run/dev-ticket-import-proof.js'
+import { identity, idlePage, pendingRun, pullLinks } from '../run/dev-ticket-import-proof.js'
 import { publisher } from '../run/dev-ticket-pull-request.js'
-import { otherWorkOnThread } from '../run/dev-ticket-linked-pulls.js'
+import { verifyRecoveredBranch } from '../run/dev-ticket-linked-pulls.js'
 import { settlementBeforeDone } from './ticket-session-check.js'
 import { physicalT3OrganizePolicy } from '@nessie/executor-manage'
 import { t3TurnBusy, type devT3Connection, type SecretResolver } from '@nessie/mcp-manage'
@@ -117,7 +117,12 @@ export async function settleMergedWriter(db: PrismaClient, writer: TicketWriter,
         || writer.intent.approvedMoveSettlement !== moveSettlement(writer, link, page,
           writer.prNumber, writer.prHead, sha))) return false
       const route = await currentWorkspace(tx, writer, link, routes)
-      if (await otherWorkOnThread(writer, route, thread.pullRequests ?? [], host).catch(() => true)) return false
+      try {
+        await verifyRecoveredBranch(writer, route, thread.pullRequests ?? [], host)
+      } catch { return false }
+      const fresh = await read()
+      if (fresh.thread.settled || !idlePage(fresh) || identity(fresh.thread) !== identity(thread)
+        || pullLinks(fresh.thread) !== pullLinks(thread)) return false
     }
     if (!thread.settled) await client.organizeThread(threadId, { action: 'settle' })
     const observed = await read()
