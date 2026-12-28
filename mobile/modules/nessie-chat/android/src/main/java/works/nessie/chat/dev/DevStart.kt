@@ -11,7 +11,7 @@ import java.util.UUID
 /** What the person has typed and chosen, kept while the computer's offer is read again. */
 private class DevStartForm {
     var folder by mutableStateOf("")
-    var agent by mutableStateOf("codex")
+    var agent by mutableStateOf("")
     var path by mutableStateOf("")
     var prompt by mutableStateOf("")
     var model by mutableStateOf("")
@@ -85,6 +85,9 @@ internal fun DevStart(session: PageSession, machine: String) {
         }
         NessieButton(session.dev("newSession.action"), onClick = {
             if (form.folder.isEmpty()) form.folder = data.cardStrings("rootNames").firstOrNull().orEmpty()
+            if (form.agent.isEmpty()) {
+                form.agent = DevStartChoices.offered(data.optJSONObject("modelCatalog")).firstOrNull() ?: "codex"
+            }
             expanded = !expanded
         })
         if (expanded) DevStartFields(session, machine, computer, data, form, actions.busy != null,
@@ -106,7 +109,7 @@ private fun DevStartFields(
     val editable = form.editable
     NessieCard {
         NessieNotice(session.dev("newSession.description", "computer" to computer))
-        if (choices.hasCatalog) DevStartModels(session, choices, form)
+        if (choices.showChoices) DevStartModels(session, choices, form)
         if (editable && unavailable.isNotEmpty()) {
             NessieNotice(session.devWord("newSession.unavailable", unavailable))
         } else if (editable && missing) {
@@ -158,11 +161,18 @@ private fun devStartBody(
 private fun DevStartModels(session: PageSession, choices: DevStartChoices, form: DevStartForm) {
     val editable = form.editable
     val default = "" to session.dev("newSession.providerDefault")
-    if (choices.providers.size > 1) DevChoice(session.dev("newSession.codingAgent"), choices.provider,
-        choices.providers.map { it to DevStartChoices.name(it) }, editable) {
-        form.agent = it
-        form.model = ""
-        form.effort = ""
+    if (choices.providers.size > 1 || choices.providerMissing) {
+        val providers = if (editable) choices.providers else listOf(choices.provider)
+        DevChoice(session.dev("newSession.codingAgent"), choices.provider,
+            providers.map { it to DevStartChoices.name(it) }, editable) {
+            form.agent = it
+            form.model = ""
+            form.effort = ""
+        }
+        if (choices.providerMissing && editable) {
+            NessieNotice(session.dev("newSession.agentMissing", "agent" to DevStartChoices.name(choices.provider)),
+                tone = NessieTone.Warning)
+        }
     }
     val rows = choices.models.filter { it.id != "default" && (it.optBoolean("selectable") || it.id != form.model) }
     val chosen = if (form.model.isNotEmpty() && choices.selected == null) listOf(form.model to form.model)
@@ -179,7 +189,9 @@ private fun DevStartModels(session: PageSession, choices: DevStartChoices, form:
     }
     val about = choices.selected?.text("description").orEmpty()
     if (about.isNotEmpty()) NessieListRow(title = about, subtitleLines = 4)
-    if (choices.invalid) NessieNotice(session.dev(choices.invalidKey), tone = NessieTone.Warning)
+    if (choices.invalid && !choices.providerMissing && editable) {
+        NessieNotice(session.dev(choices.invalidKey), tone = NessieTone.Warning)
+    }
     if (choices.efforts.isNotEmpty() || form.effort.isNotEmpty()) {
         val levels = (choices.efforts + form.effort).filter { it.isNotEmpty() }.distinct()
         DevChoice(session.dev("newSession.effort"), form.effort,

@@ -457,6 +457,7 @@
     "updated": "Aktualizováno {{time}}"
   },
   "newSession": {
+    "agentMissing": "Tento počítač už nenabízí agenta {{agent}}. Vyberte jiného programovacího agenta.",
     "optionsFailed": "Složky a modely pro novou relaci se nepodařilo načíst.",
     "action": "Nová relace",
     "title": "Nová relace",

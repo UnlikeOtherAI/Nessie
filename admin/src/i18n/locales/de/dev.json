@@ -452,6 +452,7 @@
     "updated": "Aktualisiert {{time}}"
   },
   "newSession": {
+    "agentMissing": "Dieser Computer bietet {{agent}} nicht mehr an. Wähle einen anderen Programmieragenten.",
     "optionsFailed": "Die Ordner und Modelle für eine neue Sitzung konnten nicht geladen werden.",
     "action": "Neue Sitzung",
     "title": "Neue Sitzung",

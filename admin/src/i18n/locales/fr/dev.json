@@ -452,6 +452,7 @@
     "updated": "Mis à jour {{time}}"
   },
   "newSession": {
+    "agentMissing": "Cet ordinateur ne propose plus {{agent}}. Choisissez un autre agent de programmation.",
     "optionsFailed": "Impossible de charger les dossiers et les modèles pour une nouvelle session.",
     "action": "Nouvelle session",
     "title": "Nouvelle session",

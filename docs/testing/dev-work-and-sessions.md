@@ -73,6 +73,13 @@ the T3 transport is simulated in the database tests.
   folder in the request and the assistant message, then revoke the offer with
   a 404. The dialog must close. In the refusal case, changing the folder
   must leave the explanation about the folder the original request used.
+- In the same fixture, `start=ready&catalog=1&options=claude-only&outcome=busy`
+  starts with Claude Code as the only agent. The journey adds Codex to
+  the list, removes Claude Code and then restores it. The choice must
+  remain Claude Code throughout, with Start disabled while it is missing.
+  Removing Claude Code again and explicitly choosing Codex must clear
+  Claude's model and effort. The single mock request should name Codex
+  in both the agent field and the message.
 - On the installed Dev fixture, enable `DEV_NATIVE_FIXTURE=1 DEV_NATIVE_START_RECOVERY=1`.
   In Studio Mac → Computer sessions, retry the first read and open New session.
   Choose `web`, enter a task, then POST to the fixture's `/__dev-fixture`
@@ -81,6 +88,10 @@ the T3 transport is simulated in the database tests.
   The stub returns 503. The form must stay read-only until Try again returns
   the assistant-busy notice. Only an identical request including the ID gets
   this response. No coding agent or computer is contacted.
+  Repeat with `DEV_NATIVE_START_RECOVERY=agent`. With a draft open, use
+  `x-dev-fixture: add-codex` then `x-dev-fixture: remove-claude`, allowing a
+  poll between them. The first change keeps Claude Code selected. The second
+  requires an explicit switch to Codex before Start works.
 - Server gates, through Turbo with `DATABASE_URL` exported: `test:dev-t3` on
   `@nessie/api`, `@nessie/worker` and `@nessie/mcp-manage`; `test:dev-machines`
   on `@nessie/api` and `@nessie/executor-manage`.

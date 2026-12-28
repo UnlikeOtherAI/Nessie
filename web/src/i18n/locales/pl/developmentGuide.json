@@ -70,7 +70,7 @@
     "steps": [
       "Otwórz <strong>Dev → Machines</strong> i wybierz maszynę z checkoutem.",
       "Naciśnij <strong>Nowa sesja</strong> u góry strony.",
-      "Jeśli komputer pokazuje modele, wybierz model i poziom rozumowania w oknie nowej sesji. Opcje zależą od zalogowanego konta i ustawień dostępu.",
+      "Jeśli komputer pokazuje modele, wybierz model i poziom rozumowania w oknie nowej sesji. Opcje zależą od zalogowanego konta i ustawień dostępu. Jeśli wybrany agent programistyczny nie jest już dostępny, wybierz innego przed rozpoczęciem sesji.",
       "Wybierz <strong>Folder</strong> — foldery, które dodałeś w <strong>Dostęp</strong> w Nessie Computer — a jeśli praca znajduje się głębiej w nim, <strong>Podfolder</strong>, na przykład <code>apps/web</code>. Jeśli nie uda się wczytać folderów, spróbuj ponownie. Jeśli wybrany folder nie jest już dostępny, wybierz inny przed rozpoczęciem sesji.",
       "Opisz zadanie w polu <strong>Co ma zrobić Codex?</strong> i naciśnij <strong>Start</strong>.",
       "Okno pokazuje <strong>Uruchamianie Codex na …</strong>, a potem otwiera sesję. Wysyłaj kolejne wiadomości, naciśnij <strong>Przerwij</strong>, by zatrzymać turę, i <strong>Zamknij</strong>, by zakończyć sesję, tak jak w każdej innej."
