@@ -205,6 +205,13 @@ existing authorization and destination boundaries. The separate
 [agent-memories.md](agent-memories.md) owns future
 changes to recall, ranking and learning.
 
+In an agent's direct chat, **Ongoing** can page independently even when its
+first page has no visible rows. A temporary failure while loading older
+updates keeps admitted rows and retries the failed page. A refusal clears
+that part of the list until it can be read again. Exchanges stay separate.
+The Channels tree follows the same rule for both Ongoing and Chats. A
+retry for an older page continues from the same cursor in that section.
+
 See [browser verification](../testing/agent-communications-e2e.md) and
 `worker/test/db/agent-conversation-updates.test.ts` for the rendered reader and
 scripted-provider checks of discovery, exact history, attributed updates,

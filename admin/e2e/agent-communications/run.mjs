@@ -170,6 +170,35 @@ try {
       await retry.waitFor()
       assert.equal(await rows.count(), 0, 'the list drops previously visible exchanges after access is refused')
     }
+    // Check the self-contained manual fixture as well as the intercepted HTTP journey.
+    for (const sample of ['retry', 'withheld', 'refused']) {
+      await page.goto(`${origin}/e2e/agent-communications/index.html?sample=${sample}`)
+      const ongoing = page.getByTestId('agent-conversation-ongoing')
+      const october = page.getByText('October timetable', { exact: true })
+      const showMore = page.getByTestId('agent-conversation-ongoing-more')
+      const note = page.getByTestId('agent-conversation-ongoing-note')
+      await rows.filter({ hasText: 'Compare the timetables' }).waitFor()
+      await showMore.waitFor()
+      assert.equal(await october.count(), sample === 'withheld' ? 0 : 1)
+      await showMore.click()
+      await note.waitFor()
+      assert.equal(await october.count(), sample === 'retry' ? 1 : 0)
+      assert.equal(await showMore.count(), 0)
+      assert.equal(await rows.count(), 1)
+      await note.getByRole('button', { name: 'Try again' }).click()
+      if (sample === 'refused') {
+        await october.waitFor()
+        await showMore.click()
+      }
+      await ongoing.getByText('September timetable', { exact: true }).waitFor()
+      assert.equal(await note.count(), 0)
+      assert.equal(await showMore.count(), 0)
+      assert.equal(await october.count(), sample === 'withheld' ? 0 : 1)
+    }
+    await page.goto(`${origin}/e2e/agent-communications/index.html?activity&sample=detail`)
+    await rows.filter({ hasText: 'Compare the timetables' }).click()
+    await page.getByTestId('agent-communication-detail').getByRole('button', { name: 'Retry' }).click()
+    await page.locator('#msg-answer').getByText('The morning train arrives first.').waitFor()
     assert.deepEqual(errors, [])
     await context.close()
   }

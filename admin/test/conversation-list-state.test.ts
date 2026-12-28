@@ -15,6 +15,21 @@ const loaded = (rowCount: number, more = false): ListSource =>
   ({ isPending: false, isError: false, hasNextPage: more, rowCount })
 
 describe('an older page in Activity and agent history', () => {
+  it('keeps chats usable while Ongoing recovers, hiding previous updates after a refusal', () => {
+    for (const status of [503, 401, 403, 404]) {
+      const ongoing = conversationPageSource({
+        error: new ApiClientError('read failed', undefined, status), isError: true, isFetchNextPageError: true,
+        hasNextPage: true, isPending: false, isLoadingError: false,
+      }, 2, true)
+      const layout = conversationListLayout({ ongoing, chats: loaded(1), folds: [], exchanges: null })
+      assert.equal(layout.state, 'ready')
+      assert.equal(layout.chats, 'rows')
+      assert.equal(layout.note, null)
+      assert.equal(layout.ongoing, status === 503 ? 'rows' : 'failed')
+      assert.equal(ongoing.nextFailed, status === 503)
+    }
+  })
+
   for (const split of [false, true]) {
     const layout = (status: number, count: number) => conversationListLayout({
       ongoing: split ? loaded(0) : null, chats: loaded(0), folds: split ? [] : [loaded(0)],

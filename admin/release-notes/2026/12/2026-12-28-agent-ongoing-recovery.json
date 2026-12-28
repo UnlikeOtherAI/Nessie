@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Retry older updates in Ongoing",
+  "changes": [
+    "If older updates fail to load in an agent chat, choose Try again in Ongoing. Show more also works when there are no visible updates on the first page."
+  ]
+}

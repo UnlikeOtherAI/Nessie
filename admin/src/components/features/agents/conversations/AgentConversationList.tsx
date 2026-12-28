@@ -196,8 +196,7 @@ export const AgentConversationList = ({
   const chats = conversationPageSource(query, conversations.length, ongoing !== null)
   const exchanges = withExchanges ? conversationPageSource(communications, exchangeRows.length, ongoing !== null) : null
   const layout = conversationListLayout({
-    ongoing: ongoing ? { isPending: ongoing.query.isPending, isError: ongoing.query.isLoadingError,
-      hasNextPage: ongoing.query.hasNextPage, rowCount: ongoing.rows.length } : null,
+    ongoing: ongoing ? conversationPageSource(ongoing.query, ongoing.rows.length, true) : null,
     chats, exchanges,
     folds: folds.map((fold) => ({ isPending: fold.query.isPending, isError: fold.query.isError,
       hasNextPage: fold.query.hasNextPage, rowCount: fold.rows.length })),
@@ -436,7 +435,8 @@ export const AgentConversationList = ({
 
   const chatsMore = (layout.chats === 'rows' && query.hasNextPage)
     || (withExchanges && layout.exchanges === 'rows' && communications.hasNextPage)
-  const ongoingShown = ongoing !== null && layout.ongoing === 'rows' && ongoing.rows.length > 0
+  const ongoingShown = ongoing !== null && layout.ongoing === 'rows'
+    && (ongoing.rows.length > 0 || ongoing.query.hasNextPage)
   return (
     <div className="flex select-none flex-col">
       {ongoing && layout.ongoing === 'rows' ? (
