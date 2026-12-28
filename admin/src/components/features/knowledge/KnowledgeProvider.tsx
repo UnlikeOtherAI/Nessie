@@ -326,7 +326,10 @@ export const KnowledgeProvider = ({
   }, [pagePath, pagesById])
 
   const rootPages = useMemo(() => pagesByParent.get(null) ?? [], [pagesByParent])
-  const validOpenPageId = openPageId && validPath.at(-1) === openPageId ? openPageId : undefined
+  // A breadcrumb or menu can select a folder before the route effect restores
+  // its path. Keep it selected in Finder without ever mounting a reader for it.
+  const validOpenPageId = openPageId && validPath.at(-1) === openPageId && pagesById.get(openPageId)?.kind !== 'folder'
+    ? openPageId : undefined
 
   const mutations = useKnowledgeMutations({
     navigation: { ...navigation, ...documentRoute },

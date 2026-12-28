@@ -27,7 +27,7 @@
         "<strong>Lista</strong> — jedna fascikla u isto vreme, sa datumom izmene, veličinom i vrstom svake stavke."
       ],
       "after": [
-        "Da otvorite dokument iz stabla dokumenata ili iz menija <strong>Docs</strong> u projektu, kliknite ili dodirnite dokument jednom.",
+        "Da otvorite dokument iz stabla dokumenata ili iz menija <strong>Docs</strong> u projektu, kliknite ili dodirnite dokument jednom. Izaberite fasciklu iznad naslova dokumenta da biste videli njen sadržaj.",
         "Kliknite desnim tasterom miša na fasciklu u prvoj koloni ili je pritisnite i zadržite da biste otvorili njen meni. Da biste osvežili kolonu, kliknite desnim tasterom na prazno mesto u njoj.",
         "<strong>Sortiraj</strong> razvrstava fasciklu po imenu, datumu izmene, datumu kreiranja, veličini ili vrsti. Traka na dnu broji šta je u fascikli i prikazuje koliko se od skladišta vaše organizacije koristi."
       ]

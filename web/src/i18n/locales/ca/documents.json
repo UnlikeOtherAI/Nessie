@@ -27,7 +27,7 @@
         "<strong>Llista</strong> — una carpeta a la vegada, amb la data de modificació, la mida i el tipus de cada element."
       ],
       "after": [
-        "Per obrir un document des de l’arbre de documents o del menú <strong>Docs</strong> d’un projecte, fes-hi clic o toca’l una vegada.",
+        "Per obrir un document des de l’arbre de documents o del menú <strong>Docs</strong> d’un projecte, fes-hi clic o toca’l una vegada. Tria una carpeta damunt del títol del document per veure’n el contingut.",
         "Fes clic amb el botó dret en una carpeta de la primera columna o mantén-la premuda per obrir-ne el menú. Per actualitzar la columna, fes clic amb el botó dret en un espai buit.",
         "<strong>Ordena</strong> ordena una carpeta per nom, data de modificació, data de creació, mida o tipus. La franja de sota compta el que hi ha a la carpeta i mostra quant de l'emmagatzematge de la teva organització s'utilitza."
       ]

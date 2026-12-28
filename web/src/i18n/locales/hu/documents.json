@@ -27,7 +27,7 @@
         "<strong>Lista</strong> — egyszerre egy mappa, minden elemnél a módosítás dátumával, méretével és típusával."
       ],
       "after": [
-        "A dokumentumfában vagy egy projekt <strong>Dokumentumok</strong> menüjében egy kattintással vagy koppintással nyithat meg egy dokumentumot.",
+        "A dokumentumfában vagy egy projekt <strong>Dokumentumok</strong> menüjében egy kattintással vagy koppintással nyithat meg egy dokumentumot. A mappa tartalmának megtekintéséhez válassza ki a mappát a dokumentum címe fölött.",
         "A mappa menüjének megnyitásához kattintson jobb gombbal az első oszlop egyik mappájára, vagy tartsa rajta az ujját. Az oszlop frissítéséhez kattintson jobb gombbal az oszlop üres részére.",
         "A <strong>Rendezés</strong> név, módosítás dátuma, létrehozás dátuma, méret vagy típus szerint rendezi a mappát. Az alsó sáv megszámolja a mappa tartalmát, és megmutatja, a szervezete tárhelyéből mennyi van használatban."
       ]
