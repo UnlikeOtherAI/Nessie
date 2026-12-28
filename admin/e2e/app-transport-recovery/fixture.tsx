@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { notifyManager, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import type { AppDetailRecord } from '@nessie/schemas'
 import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
@@ -72,8 +72,15 @@ const client = {
   },
 } as unknown as ApiClient
 
+// Let the runner separate a successful Retry from its batched observer update.
+const notifications: Array<() => void> = []
 const fixture = {
   calls, address, saved,
+  holdNotifications: () => notifyManager.setScheduler(callback => { notifications.push(callback) }),
+  releaseNotifications: () => {
+    notifyManager.setScheduler(callback => { window.setTimeout(callback, 0) })
+    for (const callback of notifications.splice(0)) callback()
+  },
   releaseWrite: () => releaseWrite?.(),
   releaseRead: () => releaseRead?.(),
   refreshHeld: () => Boolean(releaseRead),

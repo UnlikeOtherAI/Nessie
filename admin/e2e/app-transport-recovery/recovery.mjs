@@ -31,8 +31,11 @@ export async function verifyTransportRecovery(page, origin) {
   await method.selectOption('http')
   await refused.waitFor()
   assert.equal(await method.inputValue(), 'sse')
+  await page.evaluate(() => window.__appTransportFixture.holdNotifications())
   await retry.click()
   await saved.waitFor()
+  assert.equal(await method.inputValue(), 'http')
+  await page.evaluate(() => window.__appTransportFixture.releaseNotifications())
   assert.equal(await method.inputValue(), 'http')
   assert.deepEqual(await writes(page), [http, http])
 

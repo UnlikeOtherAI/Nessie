@@ -163,7 +163,9 @@ On `/e2e/app-transport-recovery/index.html`, `?fail=read` refuses the first read
 and `?fail=refresh` refuses the refresh after choosing Streamable HTTP.
 Both hide the address and selector until Retry succeeds without a write.
 With `?fail=save`, the first HTTP save fails. Legacy SSE returns until Retry
-saves HTTP. The held cases choose HTTP and then SSE before HTTP finishes.
+saves HTTP. Check that the selector shows HTTP as soon as Saved appears,
+both before and after releasing the delayed query notifications. The two
+requests must both be HTTP. The held cases choose HTTP and then SSE before HTTP finishes.
 The runner releases HTTP and delays its refresh past the second response.
 With `?hold=1&fail=reverse`, check HTTP after refusal, then Retry and reopen
 to confirm SSE. With `?hold=1`, the return to SSE succeeds immediately.

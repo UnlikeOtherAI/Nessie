@@ -12,9 +12,8 @@ const CatalogTransportSchema = z.object({
 type AppTransport = z.infer<typeof CatalogTransportSchema>['defaultTransportConfig']
 
 /** Owner-only editor reads just the saved destination and transport. */
-export const useCustomAppTransport = (appId: string, enabled: boolean) =>
+export const useCustomAppTransport = (appId: string) =>
   useApiQuery({
-    enabled,
     gcTime: 0,
     queryFn: async (api) => {
       const entry = CatalogTransportSchema.parse(
