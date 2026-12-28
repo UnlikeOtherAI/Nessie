@@ -180,7 +180,7 @@
       "steps": [
         "Druk op <strong>Rijen verwerken</strong> om een batchtaak in te stellen die het bestand doorloopt. Zie <taskSets>batchtaken</taskSets>.",
         "Druk op <strong>Voortgangsspreadsheet koppelen</strong> en kies de spreadsheet waarin je agents hun onderzoek bijhouden. Het eerste werkblad heeft de kolommen <strong>Brongegevensrij</strong> en <strong>Onderzoeksstatus</strong> nodig, en er moet een opgeslagen versie zijn. Je hebt het recht nodig om het bestand te bewerken. Als je op het web van ruimte wisselt, kies dan een spreadsheet in de nieuwe ruimte voordat je die koppelt.",
-        "Druk op <strong>Voortgang vernieuwen</strong> om de laatste opgeslagen versie te lezen. Het voorbeeld toont de status naast elke rij. De voortgang staat alleen op het werkblad dat je hebt gekoppeld. Kies op dat werkblad <strong>Voortgangsspreadsheet koppelen</strong> en vervolgens <strong>Voortgang loskoppelen</strong>. U kunt de koppeling ook verwijderen als de spreadsheet niet beschikbaar is."
+        "Druk op <strong>Voortgang vernieuwen</strong> om de laatste opgeslagen versie te lezen. Het voorbeeld toont de status naast elke rij. De voortgang staat alleen op het werkblad dat je hebt gekoppeld. Kies op dat werkblad <strong>Voortgangsspreadsheet koppelen</strong> en vervolgens <strong>Voortgang loskoppelen</strong>. U kunt de koppeling ook verwijderen als de spreadsheet niet beschikbaar is. Als het bestand is gewijzigd, open je het opnieuw en controleer je de koppeling voordat je het opnieuw probeert."
       ],
       "items": [
         "<strong>Brongegevensrij</strong> is het rijnummer in het oorspronkelijke Excel-bestand, waarbij de kopregel als rij 1 telt.",

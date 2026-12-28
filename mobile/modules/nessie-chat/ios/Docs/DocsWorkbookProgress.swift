@@ -4,6 +4,16 @@ func docsWorkbookHasProgress(_ state: String) -> Bool {
   state == "ready" || state == "unavailable"
 }
 
+enum DocsWorkbookProgressFailure: String {
+  case changed = "workbook.progressChanged"
+  case unlink = "workbook.progressUnlinkError"
+  case link = "workbook.progressSaveError"
+
+  init(status: Int?, unlinking: Bool) {
+    self = status == 409 ? .changed : (unlinking ? .unlink : .link)
+  }
+}
+
 let docsWorkbookRows = 25
 
 /// The sheet and row page belong to one read, including a retry after a temporary failure.

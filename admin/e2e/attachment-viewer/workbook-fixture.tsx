@@ -11,18 +11,19 @@ const ids = { page: '10000000-0000-4000-8000-000000000020', space: '10000000-000
   version: '10000000-0000-4000-8000-000000000022', progress: '10000000-0000-4000-8000-000000000023',
   otherSpace: '10000000-0000-4000-8000-000000000024', otherProgress: '10000000-0000-4000-8000-000000000025' }
 const scene = new URLSearchParams(location.search).get('scene') ?? 'unlinked'
-let linked = ['linked', 'link-switch', 'named-first', 'unavailable', 'download-pending', 'download-error'].includes(scene)
+let linked = ['linked', 'link-switch', 'named-first', 'unavailable', 'download-pending', 'download-error',
+  'unlink-error', 'link-conflict'].includes(scene)
 let revision = linked ? 1 : 0
 let target = ids.progress
 let failures = scene === 'error' ? 1 : 0
-let linkFailures = scene === 'link-error' || scene === 'link-switch' ? 1 : 0
+let linkFailures = ['link-error', 'link-switch', 'unlink-error'].includes(scene) ? 1 : 0
 const writes: unknown[] = []
 const worksheets: (string | null)[] = []
 const ranges: { sheet: string | null; firstRow: number; limit: number }[] = []
 let release: (() => void) | undefined
 const firstWrite = scene === 'link-switch' && new URLSearchParams(location.search).has('hold')
   ? new Promise<void>(resolve => { release = resolve }) : undefined
-if (scene === 'link-switch' || scene === 'named-first' || scene === 'unavailable' || scene === 'error') {
+if (['link-switch', 'named-first', 'unavailable', 'error', 'unlink-error', 'link-conflict'].includes(scene)) {
   Object.assign(window, { workbookFixture: { writes, worksheets, ranges, release: () => release?.() } })
 }
 const now = '2026-10-25T20:00:00Z'
@@ -123,6 +124,9 @@ const post = async (path: string, body: unknown) => {
     const update = WorkbookProgressUpdateSchema.parse(body)
     writes.push(update)
     if (firstWrite && writes.length === 1) await firstWrite
+    if (scene === 'link-conflict') {
+      throw new ApiClientError('The file changed', 'KNOWLEDGE_PAGE_REVISION_CONFLICT', 409)
+    }
     if (linkFailures-- > 0) throw new ApiClientError('Temporary fixture save refusal', 'WORKBOOK_PROGRESS_FAILED', 503)
     if (update.sourceVersionId !== ids.version || update.expectedRevision !== revision
       || (update.progressPageId && ![ids.progress, ids.otherProgress].includes(update.progressPageId))) {

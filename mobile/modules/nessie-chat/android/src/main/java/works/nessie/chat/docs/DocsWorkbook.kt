@@ -14,6 +14,20 @@ private const val DOCS_WORKBOOK_ROWS = 25
 /** The selected worksheet can keep its link even when the target is unavailable. */
 internal fun docsWorkbookHasProgress(state: String): Boolean = state == "ready" || state == "unavailable"
 
+internal enum class DocsWorkbookProgressFailure(val key: String) {
+    Changed("workbook.progressChanged"),
+    Unlink("workbook.progressUnlinkError"),
+    Link("workbook.progressSaveError");
+
+    companion object {
+        fun from(code: String?, unlinking: Boolean) = when {
+            code == "HTTP_409" -> Changed
+            unlinking -> Unlink
+            else -> Link
+        }
+    }
+}
+
 /** The sheet and row page belong to one read, including a retry after a temporary failure. */
 internal data class DocsWorkbookRange(val sheet: String = "", val firstRow: Int = 1) {
     fun retry(code: String?): DocsWorkbookRange =
@@ -243,8 +257,15 @@ private fun DocsProgressLink(
 ) {
     val actions = rememberActions()
     var chosen by remember { mutableStateOf<JSONObject?>(null) }
+    var changed by remember { mutableStateOf(false) }
+    val enabled = actions.busy == null && !changed
     fun link(progress: String?) {
-        actions.submit("progress", session.docs("workbook.progressSaveError")) {
+        if (!enabled) return
+        actions.submitRecovering(if (progress == null) "unlink" else "link", { error ->
+            val failure = DocsWorkbookProgressFailure.from((error as? PageFailure)?.code, progress == null)
+            changed = failure == DocsWorkbookProgressFailure.Changed
+            session.docs(failure.key)
+        }) {
             session.post(
                 "/api/v1/knowledge/pages/${segment(page.id)}/workbook-progress",
                 JSONObject()
@@ -271,20 +292,23 @@ private fun DocsProgressLink(
     }
     NessiePageMargin {
         NessieButton(
-            session.docs("workbook.linkProgress"), { link(chosen?.id) }, variant = NessieButtonVariant.Primary,
-            fullWidth = true, enabled = chosen != null && actions.busy == null,
-            isLoading = actions.busy == "progress",
+            session.docs("workbook.linkProgress"), { chosen?.let { link(it.id) } },
+            variant = NessieButtonVariant.Primary,
+            fullWidth = true, enabled = chosen != null && enabled, isLoading = actions.busy == "link",
         )
     }
     if (linked) {
         NessiePageMargin {
             NessieButton(
                 session.docs("workbook.unlinkProgress"), { link(null) }, variant = NessieButtonVariant.Secondary,
-                fullWidth = true, enabled = actions.busy == null,
+                fullWidth = true, enabled = enabled, isLoading = actions.busy == "unlink",
             )
         }
     }
     NessieSection(title = session.docs("workbook.progressSpreadsheet")) {
-        DocsTicketBrowser(session, actions.busy == null, only = "spreadsheet") { chosen = it }
+        DocsTicketBrowser(session, enabled, only = "spreadsheet") {
+            chosen = it
+            actions.clearError()
+        }
     }
 }

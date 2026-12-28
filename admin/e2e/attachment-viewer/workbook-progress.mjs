@@ -13,6 +13,7 @@ export async function checkWorkbookProgress(page, origin) {
   await checkRangeRecovery(page, origin)
   await checkNamedWorksheet(page, origin)
   await checkUnavailableProgress(page, origin)
+  await checkProgressFailures(page, origin)
   await page.goto(`${origin}/e2e/attachment-viewer/index.html?workbook=1&scene=link-switch&hold=1`)
   await page.getByRole('link', { name: 'Open progress: Sales research progress', exact: true }).waitFor()
   const dialog = await openProgress(page)
@@ -56,6 +57,36 @@ export async function checkWorkbookProgress(page, origin) {
   assert.equal(await result.getAttribute('href'),
     `/knowledge-base/spaces/10000000-0000-4000-8000-000000000024/items/${replacement}`)
   assert.deepEqual(await writes(), [request, request])
+}
+
+async function checkProgressFailures(page, origin) {
+  const base = `${origin}/e2e/attachment-viewer/index.html?workbook=1&workbookRows=1&workbookRow=3`
+  const writes = () => page.evaluate(() => window.workbookFixture.writes)
+  const progress = page.getByRole('link', { name: 'Open progress: Sales research progress', exact: true })
+  const request = { sourceVersionId: '10000000-0000-4000-8000-000000000022', sourceDraftRevision: 0,
+    expectedRevision: 1, sheet: 'outlets', progressPageId: null }
+  await page.goto(`${base}&scene=unlink-error`)
+  const dialog = await openProgress(page)
+  const unlink = dialog.getByRole('button', { name: 'Unlink progress', exact: true })
+  await unlink.click()
+  await dialog.getByRole('alert').filter({ hasText: 'Could not unlink progress. Try again.' }).waitFor()
+  assert.deepEqual(await writes(), [request])
+  await unlink.click()
+  await dialog.waitFor({ state: 'hidden' })
+  await progress.waitFor({ state: 'hidden' })
+  assert.deepEqual(await writes(), [request, request])
+
+  await page.goto(`${base}&scene=link-conflict`)
+  await openProgress(page)
+  await unlink.click()
+  await dialog.getByRole('alert').filter({ hasText: 'This file changed. Reopen it' }).waitFor()
+  assert.ok(await unlink.isDisabled())
+  assert.ok(await dialog.getByRole('button', { name: open, exact: true }).isDisabled())
+  assert.ok(await dialog.getByRole('combobox', { name: 'Progress spreadsheet space', exact: true }).isDisabled())
+  await page.keyboard.press('Escape')
+  await dialog.waitFor({ state: 'hidden' })
+  await progress.waitFor()
+  assert.deepEqual(await writes(), [request])
 }
 
 async function checkRangeRecovery(page, origin) {

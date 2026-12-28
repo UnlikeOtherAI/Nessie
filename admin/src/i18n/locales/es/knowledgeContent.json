@@ -470,6 +470,8 @@
   "hidePreview": "Ocultar vista previa",
   "previewArchiveEntry": "Vista previa de {{title}}",
   "workbook": {
+    "progressChanged": "Este archivo ha cambiado. Vuelva a abrirlo antes de cambiar el vínculo con el progreso.",
+    "progressUnlinkError": "No se pudo desvincular el progreso. Inténtelo de nuevo.",
     "preview": "Vista previa del libro",
     "row": "Fila",
     "worksheet": "Hoja",

@@ -236,6 +236,9 @@ progress** on that worksheet. Refresh and Unlink use the preview's `ready` or
 offers neither action. The API checks the stored source version, draft revision,
 worksheet and expected page revision before removing a link. A mismatch returns
 409. Unlinking does not read or change the target spreadsheet.
+On web, iOS and Android, a temporary unlink failure keeps the dialog open
+for another attempt. A revision conflict disables both writes in that dialog.
+Reopen the file to check the current link before deciding whether to change it.
 The ledger title and Open link also require its native page's retained-history
 metadata authority; an accessible latest rendition cannot expose private history.
 **Download annotated copy** pins both exact versions, rechecks their independent
@@ -251,6 +254,9 @@ saved-ledger and recovery states without real customer data. Browser evaluation
 uses this fixture at desktop and phone widths, plus the API's real-database
 version/authority and annotated-file tests; it is never a CI browser job.
 `scene=link-error` refuses one link save before a successful retry.
+`scene=unlink-error` refuses an unlink once and checks the same request on
+retry. `scene=link-conflict` returns 409 and checks that the original link
+remains visible after closing the dialog, with no second write.
 `scene=link-switch` opens a workbook linked in Sales. Switch to Operations
 and check that the old spreadsheet clears before selecting its replacement.
 The first save is refused. The selected spreadsheet remains until the space

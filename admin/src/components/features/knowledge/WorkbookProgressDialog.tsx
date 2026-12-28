@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
+import { ApiClientError } from '@nessie/client-core'
 import { useMutation } from '../../../providers/useContentMutation'
 import { useApiClient } from '../../../providers/ApiClientProvider'
 import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
@@ -30,23 +31,30 @@ export const WorkbookProgressDialog = ({ page, sheet, versionId, draftRevision, 
     },
     onError: claimError,
   })
+  const changed = save.error instanceof ApiClientError && save.error.status === 409
+  const unlinking = save.variables === null
+  const disabled = save.isPending || changed
+  const failure = changed ? t('workbook.progressChanged')
+    : unlinking ? t('workbook.progressUnlinkError') : t('workbook.progressSaveError')
   return <Dialog dismissDisabled={save.isPending} onClose={onClose} open size="md" title={t('workbook.linkProgress')}
     footer={<div className="flex flex-wrap justify-end gap-2">
-      {linked ? <button className="admin-button admin-button-secondary" disabled={save.isPending}
-        onClick={() => save.mutate(null)} type="button">{t('workbook.unlinkProgress')}</button> : null}
-      <button className="admin-button admin-button-primary" disabled={!selected || save.isPending}
+      {linked ? <button className="admin-button admin-button-secondary" disabled={disabled}
+        onClick={() => save.mutate(null)} type="button">
+        {save.isPending && unlinking ? t('saving') : t('workbook.unlinkProgress')}
+      </button> : null}
+      <button className="admin-button admin-button-primary" disabled={!selected || disabled}
         onClick={() => selected && save.mutate(selected.pageId)} type="button">
-        {save.isPending ? t('saving') : t('workbook.linkProgress')}
+        {save.isPending && !unlinking ? t('saving') : t('workbook.linkProgress')}
       </button>
     </div>}>
     <p className="mb-4 text-sm text-[color:var(--tx2)]">{t('workbook.progressHelp')}</p>
     <p className="mb-4 text-sm text-[color:var(--tx2)]">{t('workbook.progressColumns')}</p>
-    <KnowledgeDocumentPicker disabled={save.isPending} label={t('workbook.progressSpreadsheet')} mode="spreadsheet"
+    <KnowledgeDocumentPicker disabled={disabled} label={t('workbook.progressSpreadsheet')} mode="spreadsheet"
       onSelect={({ page: chosen, spaceId }) => {
         if (save.isError) save.reset()
         setSelected(chosen ? { pageId: chosen.id, spaceId } : undefined)
       }}
       selectedId={selected?.pageId} selectedSpaceId={selected?.spaceId} />
-    {save.isError ? <p className="mt-3 text-sm text-[color:var(--danger-text)]" role="alert">{t('workbook.progressSaveError')}</p> : null}
+    {save.isError ? <p className="mt-3 text-sm text-[color:var(--danger-text)]" role="alert">{failure}</p> : null}
   </Dialog>
 }

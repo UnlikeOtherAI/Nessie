@@ -470,6 +470,8 @@
   "hidePreview": "Hide preview",
   "previewArchiveEntry": "Preview {{title}}",
   "workbook": {
+    "progressChanged": "This file changed. Reopen it before changing the progress link.",
+    "progressUnlinkError": "Could not unlink progress. Try again.",
     "preview": "Workbook preview",
     "row": "Row",
     "worksheet": "Worksheet",

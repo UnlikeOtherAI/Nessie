@@ -470,6 +470,8 @@
   "hidePreview": "Nascondi anteprima",
   "previewArchiveEntry": "Anteprima di {{title}}",
   "workbook": {
+    "progressChanged": "Il file è stato modificato. Lo riapra prima di modificare il collegamento all’avanzamento.",
+    "progressUnlinkError": "Impossibile rimuovere il collegamento all’avanzamento. Riprovi.",
     "preview": "Anteprima della cartella di lavoro",
     "row": "Riga",
     "worksheet": "Foglio",

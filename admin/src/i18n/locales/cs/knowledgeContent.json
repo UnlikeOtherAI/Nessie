@@ -470,6 +470,8 @@
   "hidePreview": "Skrýt náhled",
   "previewArchiveEntry": "Zobrazit náhled {{title}}",
   "workbook": {
+    "progressChanged": "Soubor se změnil. Než změníte propojení s postupem, otevřete soubor znovu.",
+    "progressUnlinkError": "Propojení s postupem se nepodařilo zrušit. Zkuste to znovu.",
     "preview": "Náhled sešitu",
     "row": "Řádek",
     "worksheet": "List",

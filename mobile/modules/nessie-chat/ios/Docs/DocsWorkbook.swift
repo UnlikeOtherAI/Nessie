@@ -242,38 +242,48 @@ struct DocsProgressLinkSheet: View {
 
   @State private var chosen: ChatValue?
   @State private var busy = false
-  @State private var failed = false
+  @State private var unlinking = false
+  @State private var failure: DocsWorkbookProgressFailure?
+  private var disabled: Bool { busy || failure == .changed }
 
   var body: some View {
     NessieNotice(docsText("workbook.progressHelp"), tone: .info).nessiePageMargin()
     NessieNotice(docsText("workbook.progressColumns"), tone: .info).nessiePageMargin()
-    if failed { NessieNotice(docsText("workbook.progressSaveError"), tone: .warning).nessiePageMargin() }
+    if let failure { NessieNotice(docsText(failure.rawValue), tone: .warning).nessiePageMargin() }
     if let chosen {
       NessieSection {
         NessieListRow(chosen["title"].text, leading: .icon(.fileSpreadsheet, tone: .accent), accessory: .check)
       }
     }
     NessieButton(
-      docsText("workbook.linkProgress"), variant: .primary, fullWidth: true, isLoading: busy
-    ) { Task { await save(chosen?.id) } }
-    .disabled(chosen == nil || busy)
+      docsText("workbook.linkProgress"), variant: .primary, fullWidth: true, isLoading: busy && !unlinking
+    ) {
+      if let chosen { Task { await save(chosen.id) } }
+    }
+    .disabled(chosen == nil || disabled)
     .nessiePageMargin()
     if linked {
-      NessieButton(docsText("workbook.unlinkProgress"), variant: .secondary, fullWidth: true) {
+      NessieButton(
+        docsText("workbook.unlinkProgress"), variant: .secondary, fullWidth: true, isLoading: busy && unlinking
+      ) {
         Task { await save(nil) }
       }
-      .disabled(busy)
+      .disabled(disabled)
       .nessiePageMargin()
     }
     NessieSection(docsText("workbook.progressSpreadsheet")) {
-      DocsTicketBrowser(api: api, disabled: busy, only: "spreadsheet") { chosen = $0 }
+      DocsTicketBrowser(api: api, disabled: disabled, only: "spreadsheet") {
+        chosen = $0
+        failure = nil
+      }
     }
   }
 
   @MainActor private func save(_ progress: String?) async {
-    guard !busy else { return }
+    guard !disabled else { return }
     busy = true
-    failed = false
+    unlinking = progress == nil
+    failure = nil
     defer { busy = false }
     var body: [String: Any] = [
       "sourceVersionId": version.id, "sourceDraftRevision": version.draftRevision, "sheet": sheet,
@@ -286,7 +296,7 @@ struct DocsProgressLinkSheet: View {
       saved()
     } catch {
       guard !Task.isCancelled, api.isActive else { return }
-      failed = true
+      failure = DocsWorkbookProgressFailure(status: (error as? ChatFailure)?.status, unlinking: progress == nil)
     }
   }
 }
