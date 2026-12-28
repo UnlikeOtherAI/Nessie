@@ -8,6 +8,14 @@ const editElsewhere = (page, id, name) => page.evaluate(async ({ id, name }) => 
 const changes = (page, table) => page.evaluate(id => window.tablesFixture.writes(id).flatMap(write => write.rows), table)
 const change = (id, name, ifVersion) => ({ id, values: { name }, ifVersion })
 
+const holdInsert = async (page, fixture) => {
+  await page.goto(`${fixture}?page=table`)
+  await page.getByText('The Copper Kettle', { exact: true }).first().waitFor()
+  await page.evaluate(() => window.tablesFixture.holdWrites())
+  await page.locator('[data-page-header-action="add-row"]').filter({ visible: true }).click()
+  await page.waitForFunction(() => window.tablesFixture.heldWrites() === 1)
+}
+
 export async function checkLiveEdits(page, fixture, table) {
   const cell = index => page.locator(`[role="gridcell"][data-row="${index}"][data-col="0"]`)
   const field = index => cell(index).getByTestId('cell-editor').locator('input')
@@ -18,6 +26,18 @@ export async function checkLiveEdits(page, fixture, table) {
   }
   const saved = (id, name) => page.waitForFunction(([table, id, name]) =>
     window.tablesFixture.row(table, id)?.values.name === name, [table, id, name])
+
+  // A slow insert may finish after the person has started a different edit.
+  await holdInsert(page, fixture)
+  await open(0, 'Copper Lantern')
+  await page.evaluate(() => window.tablesFixture.releaseWrites())
+  await page.getByTestId('table-bar').getByText('4,341 rows', { exact: true }).waitFor()
+  assert.equal(await field(0).inputValue(), 'Copper Lantern')
+  assert.equal(await field(0).evaluate(element => element === document.activeElement), true)
+  assert.deepEqual(await changes(page, table), [{ values: {} }])
+  await field(0).press('Enter')
+  await saved('r-1', 'Copper Lantern')
+  assert.deepEqual(await changes(page, table), [{ values: {} }, change('r-1', 'Copper Lantern', 1)])
 
   // The input can disappear without a blur when its virtual row scrolls out.
   // Filter must find the new name, with exactly one versioned write.
@@ -134,8 +154,24 @@ export async function checkLiveEdits(page, fixture, table) {
 }
 
 export async function checkPhoneEdit(page, fixture, table) {
-  await page.goto(`${fixture}?page=row`)
   const town = page.getByTestId('row-field-town').locator('input')
+  await holdInsert(page, fixture)
+  await page.getByRole('button', { name: /The Copper Kettle/ }).first().click()
+  const path = `/knowledge-base/tables/${table}/rows/r-1`
+  await page.locator(`main[data-fixture-path="${path}"]`).waitFor()
+  await town.fill('Old town')
+  const before = await page.evaluate(() => window.tablesFixture.rowActivity().detailsRead)
+  await page.evaluate(() => window.tablesFixture.releaseWrites())
+  await page.waitForFunction(count => window.tablesFixture.rowActivity().detailsRead > count, before)
+  assert.equal(await page.locator('main').getAttribute('data-fixture-path'), path)
+  assert.equal(await town.inputValue(), 'Old town')
+  assert.equal(await town.evaluate(element => element === document.activeElement), true)
+  assert.deepEqual(await changes(page, table), [{ values: {} }])
+  await town.blur()
+  await page.getByTestId('row-field-town').getByText('Saved').waitFor()
+  assert.deepEqual(await changes(page, table), [{ values: {} }, { id: 'r-1', values: { town: 'Old town' }, ifVersion: 1 }])
+
+  await page.goto(`${fixture}?page=row`)
   await town.fill('New town')
   await editElsewhere(page, 'r-1', 'Updated venue')
   await page.getByText('Updated venue', { exact: true }).waitFor()

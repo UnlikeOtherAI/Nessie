@@ -102,6 +102,11 @@ only** without moving focus first. With an invalid Capacity, both controls
 must keep the draft and return focus to the field until you correct it or
 press Escape. `run-live-edits.mjs` checks these paths in `journey-grid`.
 
+Delay the **Add row** response and edit the first venue before it arrives.
+In `journey-grid`, type in Name. In `journey-phone`, open that venue and
+type in Town. Release the insert. Check the same field still has focus and
+the draft, and that saving writes to the original venue exactly once.
+
 At `?page=import&into=1&recover=table`, retry the destination read and
 check that the file chooser appears. Try `?page=import&into=1&resume=retry&upload=1`
 for the progress read and `?page=import&into=1&resume=done&recover=table&upload=1&run=skipped`

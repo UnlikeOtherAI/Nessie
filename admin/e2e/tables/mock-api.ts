@@ -246,6 +246,7 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
   }
 
   let writeGate: Promise<void> | undefined
+  let heldWrites = 0
   let resumeWrites: (() => void) | undefined
   const original = window.fetch.bind(window)
   window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -254,7 +255,10 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
     if (!url.pathname.startsWith('/api/')) return original(input, init)
     const body = typeof init?.body === 'string' ? JSON.parse(init.body) as unknown : undefined
     if (writeGate && init?.method === 'POST' &&
-      (url.pathname.endsWith('/rows') || url.pathname === '/api/v1/tables/imports')) await writeGate
+      (url.pathname.endsWith('/rows') || url.pathname === '/api/v1/tables/imports')) {
+      heldWrites += 1
+      try { await writeGate } finally { heldWrites -= 1 }
+    }
     if (switches.latency > 0) await new Promise((resolve) => window.setTimeout(resolve, switches.latency))
     return answer(init?.method ?? 'GET', url.pathname, body, url.search)
   }) as typeof window.fetch
@@ -270,6 +274,7 @@ export const installTablesApi = (switches: TablesFixtureSwitches) => {
       details.set(TABLE_ID.venues, { ...current, views: current.views.filter(view => view.id !== viewId) })
     },
     transfer,
+    heldWrites: () => heldWrites,
     holdWrites: () => { writeGate = new Promise<void>(resolve => { resumeWrites = resolve }) },
     releaseWrites: () => { resumeWrites?.(); writeGate = undefined },
     /** Another editor acts before this tab's next read or queued write. */

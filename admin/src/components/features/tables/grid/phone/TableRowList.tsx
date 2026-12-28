@@ -57,11 +57,10 @@ export const TableRowList = ({
   })
 
   const open = (rowId: string) => void openRoute(paths.row(detail.table.id, rowId))
-  const addRow = async () => {
+  const { addRow, cancelRowFocus } = useAddRowRequest(addRowRequest, addRowHandled, state, async wantsFocus => {
     const row = await writes.addRow()
-    if (row) open(row.id)
-  }
-  useAddRowRequest(addRowRequest, () => void addRow(), addRowHandled)
+    if (row && wantsFocus()) open(row.id)
+  })
 
   const empty = !data.loading && !data.error && data.total === 0
   return (
@@ -71,7 +70,7 @@ export const TableRowList = ({
         canEdit={detail.access.canEdit}
         empty={empty}
         error={data.error}
-        onAddRow={() => void addRow()}
+        onAddRow={addRow}
         onImportRows={onImportRows}
         onRetry={data.refetch}
         state={state}
@@ -98,7 +97,8 @@ export const TableRowList = ({
                 <li className={`absolute left-0 w-full border-b border-[color:var(--sep)] transition-colors duration-700
                   ${lit(row) ? 'bg-[color:var(--accent-soft)]' : ''}`} key={row.id}
                   style={{ top: item.start, height: ITEM_HEIGHT }}>
-                  <button className="flex h-full w-full items-center gap-3 text-left" onClick={() => open(row.id)}
+                  <button className="flex h-full w-full items-center gap-3 text-left"
+                    onClick={() => { cancelRowFocus(); open(row.id) }}
                     type="button">
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium text-[color:var(--tx)]">

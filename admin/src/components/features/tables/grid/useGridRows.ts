@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { TableDetailResponse, TableRecordsQuery, TableRow } from '@nessie/schemas'
 import { useTableRecordPages } from '../api'
 import type { TableQueryState } from '../useTableQueryState'
@@ -68,17 +68,29 @@ export type GridRows = ReturnType<typeof useGridRows>
 
 /**
  * The title row's Add row arrives as a count that goes up with each press;
- * this calls `onRequest` once per press, never for the count the page opened with.
+ * this calls `insert` once per press, never for the count the page opened with.
  * `handled` is the last press already answered when that is not the count at
  * mount: a press made while a summary showed is answered once the rows are back.
+ * The insert still completes if the person moves on. Only the latest press
+ * in the same view can move the cursor or open a row on the phone.
  */
-export const useAddRowRequest = (request: number, onRequest: () => void, handled = request) => {
+export const useAddRowRequest = (
+  request: number, handled: number, state: TableQueryState, insert: (wantsFocus: () => boolean) => Promise<void>,
+) => {
+  const generation = useRef(0)
+  const cancelRowFocus = useCallback(() => { generation.current += 1 }, [])
+  useLayoutEffect(() => cancelRowFocus, [cancelRowFocus, state.parts, state.openPopover])
+  const addRow = () => {
+    const press = ++generation.current
+    void insert(() => generation.current === press)
+  }
   const seen = useRef(handled)
-  const latest = useRef(onRequest)
-  latest.current = onRequest
+  const latest = useRef(addRow)
+  latest.current = addRow
   useEffect(() => {
     if (request === seen.current) return
     seen.current = request
     latest.current()
   }, [request])
+  return { addRow, cancelRowFocus }
 }
