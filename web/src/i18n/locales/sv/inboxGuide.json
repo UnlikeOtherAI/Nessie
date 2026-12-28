@@ -40,6 +40,7 @@
     "title": "Läsa och sortera post",
     "items": [
       "Med två eller fler brevlådor visar <strong>Alla inkorgar</strong> posten samlad, nyast först. När du öppnar en konversation visas det senaste meddelandet överst.",
+      "När du öppnar ett mejl markerar Nessie det som läst. Om det misslyckas kan du ändå läsa meddelandet.",
       "Pilen vid en brevlåda visar mapparna: <strong>Inkorg</strong>, <strong>Flaggade</strong>, <strong>Utkast</strong>, <strong>Skickat</strong>, <strong>Arkiv</strong>, <strong>Skräppost</strong>, <strong>Papperskorg</strong> och egna mappar eller etiketter. Meddelanden du skickar utan svar stannar i Skickat tills någon svarar.",
       "Visa <strong>Alla</strong>, <strong>Olästa</strong>, <strong>Flaggade</strong> eller <strong>Filer</strong>. Avgränsa sökningen med <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> eller <code>since:2026-01-31</code>.",
       "Markera flera konversationer för att samtidigt märka dem som lästa, flagga, arkivera, flytta eller slänga dem."

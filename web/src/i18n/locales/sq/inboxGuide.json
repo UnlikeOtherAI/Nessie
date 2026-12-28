@@ -40,6 +40,7 @@
     "title": "Leximi dhe rregullimi i postës",
     "items": [
       "Me dy ose më shumë kuti, <strong>Të gjitha kutitë</strong> e shfaqin postën bashkë, më e reja e para. Kur hapni një bisedë, mesazhi më i ri shfaqet sipër.",
+      "Kur hapni një email, Nessie e shënon si të lexuar. Edhe nëse shënimi dështon, përsëri mund ta lexoni mesazhin.",
       "Shigjeta e një kutie shfaq dosjet: <strong>Hyrëse</strong>, <strong>Me flamur</strong>, <strong>Draftet</strong>, <strong>Të dërguara</strong>, <strong>Arkivi</strong>, <strong>Të padëshiruara</strong>, <strong>Koshi</strong> dhe dosjet ose etiketat tuaja. Mesazhet që dërgoni pa përgjigje mbeten te Të dërguara derisa dikush të përgjigjet.",
       "Shfaqni <strong>Të gjitha</strong>, <strong>Të palexuara</strong>, <strong>Me flamur</strong> ose <strong>Skedarë</strong>. Në kërkim, ngushtoni me <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> ose <code>since:2026-01-31</code>.",
       "Përzgjidhni disa biseda për t’i shënuar si të lexuara, me flamur, për t’i arkivuar, zhvendosur ose hedhur bashkë."

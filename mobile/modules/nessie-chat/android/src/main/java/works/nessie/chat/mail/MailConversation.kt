@@ -206,8 +206,9 @@ private fun markMailRead(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
-            problem = if (error.mailCode == "PROVIDER_FAILED") session.mail("mail.markReadError")
-                else session.mailFailure(error, "mail.markReadError")
+            problem = if (error.mailCode == "PROVIDER_FAILED" || (error as? PageFailure)?.code == "HTTP_403") {
+                session.mail("mail.markReadError")
+            } else session.mailFailure(error, "mail.markReadError")
         }
     }
     return problem

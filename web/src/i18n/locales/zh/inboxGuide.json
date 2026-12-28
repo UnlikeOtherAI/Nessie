@@ -40,6 +40,7 @@
     "title": "阅读和整理邮件",
     "items": [
       "有两个或更多邮箱时，<strong>所有收件箱</strong>会按时间从新到旧合并显示。打开对话时，最新邮件显示在最上方。",
+      "打开邮件时，Nessie 会将其标为已读。即使标记失败，仍可阅读邮件。",
       "点开邮箱的箭头可查看文件夹：<strong>收件箱</strong>、<strong>已标记</strong>、<strong>草稿</strong>、<strong>已发送</strong>、<strong>归档</strong>、<strong>垃圾邮件</strong>、<strong>废纸篓</strong>，以及您自己的文件夹或标签。您发出但尚无回复的邮件会留在“已发送”中，直到对方回复。",
       "可显示<strong>全部</strong>、<strong>未读</strong>、<strong>已标记</strong>或<strong>文件</strong>。搜索时可用 <code>from:</code>、<code>to:</code>、<code>has:file</code>、<code>is:unread</code> 或 <code>since:2026-01-31</code> 缩小范围。",
       "选中多个对话，即可一起标为已读、加标记、归档、移动或删除。"
