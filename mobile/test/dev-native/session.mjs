@@ -5,6 +5,8 @@
 //
 // DEV_NATIVE_SESSION names a file with another session, `{ session, detail, catalog }`, to look at the screen with a
 // real one. Keep such a file out of the repository.
+//
+// DEV_NATIVE_OLD_COMPUTER=1 leaves the model catalogue out, as a Nessie Computer from before it does.
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { exampleCatalog, exampleSession } from '../../../packages/t3-feed/tests/example.ts'
@@ -94,7 +96,7 @@ export function createExampleSession(machine) {
       executorId: machine.id, machineLabel: machine.label, environmentId: ENVIRONMENT, threadId: session.id, session,
       messages: [], launchingAgent: null, canSend: true, bridgeReady: true, historyCursor: null, hasMoreHistory: false,
       providers: catalog.providers.map(({ instanceId, models }) => ({ provider: instanceId, models: models.map(({ slug }) => slug) })),
-      ...detail, ...(asked === null ? {} : { catalogKey, ...(asked === catalogKey ? {} : { catalog }) }),
+      ...detail, ...(asked === null || process.env.DEV_NATIVE_OLD_COMPUTER === '1' ? {} : { catalogKey, ...(asked === catalogKey ? {} : { catalog }) }),
     }
   }
   const say = ({ message, provider, model, options, mode, clientActionId }) => {
