@@ -98,9 +98,10 @@ test('the installed Admin fixture serves Finance terms after sign-in', async t =
   assert.equal(data.document.version, data.currentVersion)
 })
 
-test('a reused computer keeps its admin while the pending person is retried', async t => {
+async function pairingRequests(t, recoveryMs = 0) {
   const origin = await startFixture(t, {
     CLIENTS_NATIVE_FIXTURE: '0', ADMIN_NATIVE_FIXTURE: '1', ADMIN_NATIVE_COMPUTER_PAIRING: '1',
+    ADMIN_NATIVE_PAIRING_RECOVERY_MS: String(recoveryMs),
   })
   const { token, me } = (await (await signInWithCode(origin)).json()).data
   const { teamId } = me.context
@@ -108,9 +109,25 @@ test('a reused computer keeps its admin while the pending person is retried', as
     method, headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
     body: JSON.stringify(body),
   })
-  const { data: claim } = await (await request('executor-pairing/claim', 'POST', {
-    scope: { kind: 'private' }, teamId,
-  })).json()
+  const connect = () => request('executor-pairing/claim', 'POST', { scope: { kind: 'private' }, teamId })
+  return { request, teamId, connect }
+}
+
+test('the native pairing fixture can refuse each pending step once, then accept a retry', async t => {
+  const { request, connect } = await pairingRequests(t, 1)
+  const preview = () => request('executor-pairing/preview', 'POST', {})
+  assert.equal((await preview()).status, 503)
+  const { data } = await (await preview()).json()
+  assert.equal(data.machineName, 'Studio Mac')
+  assert.equal((await connect()).status, 503)
+  const { data: claim } = await (await connect()).json()
+  assert.equal(claim.pairingId, data.pairingId)
+  assert.equal(claim.status, 'confirmed')
+})
+
+test('a reused computer keeps its admin while the pending person is retried', async t => {
+  const { request, teamId, connect } = await pairingRequests(t)
+  const { data: claim } = await (await connect()).json()
   const { data: outcome } = await (await request('executor-pairing/' + claim.pairingId + '/outcome')).json()
   const path = 'v1/executors/' + outcome.retainedExecutorId + '/sharing'
   const read = () => request(path + '?teamId=' + encodeURIComponent(teamId))

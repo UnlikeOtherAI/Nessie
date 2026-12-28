@@ -24,7 +24,7 @@
     "steps": [
       "Al Mac o Windows, obre Nessie Computer i tria <strong>Afegeix un altre equip</strong>. Copia el codi de vuit dígits. Per al servidor propi d'una organització, tria <strong>Servidor Nessie propi</strong> i introdueix-ne primer l'adreça. A Linux, executa l'ordre següent.",
       "A Nessie, ves a <strong>Administració</strong> › <strong>Ordinadors</strong> i tria <strong>Afegeix un ordinador</strong>, o tria <strong>Obre Nessie per acabar</strong> al diàleg d'enllaç.",
-      "Introdueix el codi i tria <strong>Continua</strong>. Comprova el nom de l'ordinador i l'equip seleccionat i després tria <strong>Connecta</strong>. El codi funciona una vegada i caduca al cap de deu minuts. Si caduca, tria <strong>Obtén un codi nou</strong> a Nessie Computer.",
+      "Introdueix el codi i tria <strong>Continua</strong>. Comprova el nom de l'ordinador i l'equip seleccionat i després tria <strong>Connecta</strong>. El codi funciona una vegada i caduca al cap de deu minuts. Si caduca, tria <strong>Obtén un codi nou</strong> a Nessie Computer. Espera que acabi la comprovació abans de canviar el codi. Quan l’edites, desapareix el missatge d’error anterior.",
       "Mantén Nessie Computer obert i l'ordinador despert mentre Nessie prova la connexió. Quan vegis <strong>Ordinador connectat</strong>, revisa les carpetes i els programes que es mostren."
     ],
     "desktop": "A Nessie Desktop a Windows, si la pestanya d’instal·lació ofereix <strong>Connecta aquest ordinador</strong>, tria-la per connectar la màquina que fas servir."

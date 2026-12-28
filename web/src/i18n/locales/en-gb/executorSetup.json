@@ -24,7 +24,7 @@
     "steps": [
       "On Mac or Windows, open Nessie Computer and choose <strong>Add another team</strong>. Copy the eight-digit code. For an organisation’s own server, choose <strong>Own Nessie server</strong> and enter its address first. On Linux, run the command below.",
       "In Nessie, go to <strong>Admin</strong> › <strong>Computers</strong> and choose <strong>Add a computer</strong>, or choose <strong>Open Nessie to finish</strong> in the pairing dialog.",
-      "Enter the code and choose <strong>Continue</strong>. Check the computer name and selected team, then choose <strong>Connect</strong>. The code works once and expires after ten minutes. If it expires, choose <strong>Get a new code</strong> in Nessie Computer.",
+      "Enter the code and choose <strong>Continue</strong>. Check the computer name and selected team, then choose <strong>Connect</strong>. The code works once and expires after ten minutes. If it expires, choose <strong>Get a new code</strong> in Nessie Computer. Wait for the check to finish before changing the code. Editing the code clears the previous error.",
       "Keep Nessie Computer open and the machine awake while Nessie tests the connection. When you see <strong>Computer connected</strong>, review the folders and programs shown."
     ],
     "desktop": "In Nessie Desktop on Windows, if the install tab offers <strong>Connect this computer</strong>, choose it to connect the machine you are using."

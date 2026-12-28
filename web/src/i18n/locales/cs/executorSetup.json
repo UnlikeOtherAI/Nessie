@@ -24,7 +24,7 @@
     "steps": [
       "Na Macu nebo Windows otevřete Nessie Computer a zvolte <strong>Přidat další tým</strong>. Zkopírujte osmimístný kód. U vlastního serveru organizace nejprve zvolte <strong>Vlastní server Nessie</strong> a zadejte jeho adresu. V Linuxu spusťte níže uvedený příkaz.",
       "V Nessie přejděte do <strong>Administrace</strong> › <strong>Počítače</strong> a zvolte <strong>Přidat počítač</strong>, nebo v dialogu párování zvolte <strong>Otevřít Nessie a dokončit</strong>.",
-      "Zadejte kód a zvolte <strong>Pokračovat</strong>. Zkontrolujte název počítače a vybraný tým a potom zvolte <strong>Připojit</strong>. Kód funguje jednou a vyprší po deseti minutách. Pokud vyprší, zvolte v Nessie Computer <strong>Získat nový kód</strong>.",
+      "Zadejte kód a zvolte <strong>Pokračovat</strong>. Zkontrolujte název počítače a vybraný tým a potom zvolte <strong>Připojit</strong>. Kód funguje jednou a vyprší po deseti minutách. Pokud vyprší, zvolte v Nessie Computer <strong>Získat nový kód</strong>. Než kód změníte, počkejte na dokončení kontroly. Jakmile kód upravíte, předchozí chybová zpráva zmizí.",
       "Nechte Nessie Computer otevřený a počítač probuzený, zatímco Nessie testuje připojení. Když uvidíte <strong>Počítač připojen</strong>, zkontrolujte zobrazené složky a programy."
     ],
     "desktop": "V Nessie Desktop na Windows, pokud karta instalace nabídne <strong>Připojit tento počítač</strong>, zvolte ji a připojte počítač, na kterém právě pracujete."

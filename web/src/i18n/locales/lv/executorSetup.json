@@ -24,7 +24,7 @@
     "steps": [
       "Mac vai Windows datorā atveriet Nessie Computer un izvēlieties <strong>Add another team</strong>. Nokopējiet astoņu ciparu kodu. Organizācijas paša serverim vispirms izvēlieties <strong>Own Nessie server</strong> un ievadiet tā adresi. Linux sistēmā palaidiet tālāk norādīto komandu.",
       "Nessie dodieties uz <strong>Admin</strong> › <strong>Computers</strong> un izvēlieties <strong>Add a computer</strong> vai pārī savienošanas dialogā izvēlieties <strong>Open Nessie to finish</strong>.",
-      "Ievadiet kodu un izvēlieties <strong>Continue</strong>. Pārbaudiet datora nosaukumu un atlasīto komandu, pēc tam izvēlieties <strong>Connect</strong>. Kods darbojas vienreiz un beidzas pēc desmit minūtēm. Ja tas beidzas, Nessie Computer izvēlieties <strong>Get a new code</strong>.",
+      "Ievadiet kodu un izvēlieties <strong>Continue</strong>. Pārbaudiet datora nosaukumu un atlasīto komandu, pēc tam izvēlieties <strong>Connect</strong>. Kods darbojas vienreiz un beidzas pēc desmit minūtēm. Ja tas beidzas, Nessie Computer izvēlieties <strong>Get a new code</strong>. Pirms koda maiņas uzgaidiet, līdz pārbaude ir pabeigta. Rediģējot kodu, iepriekšējais kļūdas paziņojums pazūd.",
       "Kamēr Nessie pārbauda savienojumu, atstājiet Nessie Computer atvērtu un mašīnu aktīvu. Kad redzat <strong>Computer connected</strong>, pārskatiet parādītās mapes un programmas."
     ],
     "desktop": "Nessie Desktop operētājsistēmā Windows, ja instalēšanas cilnē tiek piedāvāts <strong>Connect this computer</strong>, izvēlieties to, lai savienotu datoru, ar kuru strādājat."

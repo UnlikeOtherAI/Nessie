@@ -24,7 +24,7 @@
     "steps": [
       "Ar Mac nó Windows, oscail Nessie Computer agus roghnaigh <strong>Add another team</strong>. Cóipeáil an cód ocht ndigit. Maidir le freastalaí na heagraíochta féin, roghnaigh <strong>Own Nessie server</strong> agus cuir a sheoladh isteach ar dtús. Ar Linux, rith an t-ordú thíos.",
       "In Nessie, téigh chuig <strong>Admin</strong> › <strong>Computers</strong> agus roghnaigh <strong>Add a computer</strong>, nó roghnaigh <strong>Open Nessie to finish</strong> sa dialóg péireála.",
-      "Cuir an cód isteach agus roghnaigh <strong>Continue</strong>. Seiceáil ainm an ríomhaire agus an fhoireann roghnaithe, ansin roghnaigh <strong>Connect</strong>. Oibríonn an cód uair amháin agus téann sé in éag tar éis deich nóiméad. Má théann sé in éag, roghnaigh <strong>Get a new code</strong> in Nessie Computer.",
+      "Cuir an cód isteach agus roghnaigh <strong>Continue</strong>. Seiceáil ainm an ríomhaire agus an fhoireann roghnaithe, ansin roghnaigh <strong>Connect</strong>. Oibríonn an cód uair amháin agus téann sé in éag tar éis deich nóiméad. Má théann sé in éag, roghnaigh <strong>Get a new code</strong> in Nessie Computer. Fan go mbeidh an tseiceáil críochnaithe sula n-athraíonn tú an cód. Nuair a chuireann tú an cód in eagar, imíonn an teachtaireacht earráide roimhe sin.",
       "Coinnigh Nessie Computer oscailte agus an meaisín múscailte fad a thástálann Nessie an ceangal. Nuair a fheiceann tú <strong>Computer connected</strong>, déan athbhreithniú ar na fillteáin agus na cláir a thaispeántar."
     ],
     "desktop": "I Nessie Desktop ar Windows, mura dtairgeann cluaisín na suiteála <strong>Connect this computer</strong>, roghnaigh é chun an meaisín a úsáideann tú a nascadh."

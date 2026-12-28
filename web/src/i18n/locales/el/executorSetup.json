@@ -24,7 +24,7 @@
     "steps": [
       "Στα ελληνικά: On Mac or Windows, open Nessie Computer and choose <strong>Add another team</strong>. Copy the eight-digit code. For an organisation’s own server, choose <strong>Own Nessie server</strong> and enter its address first. On Linux, run the command below.",
       "Στα ελληνικά: In Nessie, go to <strong>Admin</strong> › <strong>Computers</strong> and choose <strong>Add a computer</strong>, or choose <strong>Open Nessie to finish</strong> in the pairing dialog.",
-      "Στα ελληνικά: Enter the code and choose <strong>Continue</strong>. Check the computer name and selected team, then choose <strong>Connect</strong>. The code works once and expires after ten minutes. If it expires, choose <strong>Get a new code</strong> in Nessie Computer.",
+      "Πληκτρολογήστε τον κωδικό και επιλέξτε <strong>Continue</strong>. Ελέγξτε το όνομα του υπολογιστή και την επιλεγμένη ομάδα και μετά επιλέξτε <strong>Connect</strong>. Ο κωδικός ισχύει για μία χρήση και λήγει σε δέκα λεπτά. Αν λήξει, επιλέξτε <strong>Get a new code</strong> στο Nessie Computer. Περιμένετε να ολοκληρωθεί ο έλεγχος πριν αλλάξετε τον κωδικό. Μόλις επεξεργαστείτε τον κωδικό, το προηγούμενο μήνυμα σφάλματος εξαφανίζεται.",
       "Στα ελληνικά: Keep Nessie Computer open and the machine awake while Nessie tests the connection. When you see <strong>Computer connected</strong>, review the folders and programs shown."
     ],
     "desktop": "Στο Nessie Desktop στα Windows, αν η καρτέλα εγκατάστασης προσφέρει το <strong>Connect this computer</strong>, επιλέξτε το για να συνδεθεί ο υπολογιστής που χρησιμοποιείτε."

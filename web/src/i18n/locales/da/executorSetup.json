@@ -24,7 +24,7 @@
     "steps": [
       "På Mac eller Windows skal du åbne Nessie Computer og vælge <strong>Tilføj et andet team</strong>. Kopiér den ottecifrede kode. På en organisations egen server skal du vælge <strong>Egen Nessie-server</strong> og indtaste dens adresse først. På Linux skal du køre kommandoen nedenfor.",
       "I Nessie skal du gå til <strong>Admin</strong> › <strong>Computere</strong> og vælge <strong>Tilføj en computer</strong>, eller vælge <strong>Åbn Nessie for at afslutte</strong> i forbindelsesdialogen.",
-      "Indtast koden, og vælg <strong>Fortsæt</strong>. Kontrollér computerens navn og det valgte team, og vælg derefter <strong>Forbind</strong>. Koden virker én gang og udløber efter ti minutter. Hvis den udløber, skal du vælge <strong>Hent en ny kode</strong> i Nessie Computer.",
+      "Indtast koden, og vælg <strong>Fortsæt</strong>. Kontrollér computerens navn og det valgte team, og vælg derefter <strong>Forbind</strong>. Koden virker én gang og udløber efter ti minutter. Hvis den udløber, skal du vælge <strong>Hent en ny kode</strong> i Nessie Computer. Vent med at ændre koden, indtil kontrollen er færdig. Når du redigerer koden, forsvinder den tidligere fejlmeddelelse.",
       "Lad Nessie Computer være åben, og hold maskinen vågen, mens Nessie tester forbindelsen. Når du ser <strong>Computer forbundet</strong>, skal du gennemgå de viste mapper og programmer."
     ],
     "desktop": "I Nessie Desktop på Windows vælger du <strong>Forbind denne computer</strong>, hvis installationsfanen tilbyder det, for at forbinde den maskine, du bruger."

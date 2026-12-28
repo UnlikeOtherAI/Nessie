@@ -24,7 +24,7 @@
     "steps": [
       "Na Macu lub Windows otwórz Nessie Computer i wybierz <strong>Add another team</strong>. Skopiuj ośmiocyfrowy kod. Dla własnego serwera organizacji wybierz <strong>Own Nessie server</strong> i najpierw wprowadź jego adres. Na Linuxie uruchom komendę poniżej.",
       "W Nessie przejdź do <strong>Admin</strong> › <strong>Computers</strong> i wybierz <strong>Add a computer</strong>, lub wybierz <strong>Open Nessie to finish</strong> w dialogu parowania.",
-      "Wprowadź kod i wybierz <strong>Kontynuuj</strong>. Sprawdź nazwę komputera i wybraną drużynę, a następnie wybierz <strong>Połącz</strong>. Kod działa raz i wygasa po dziesięciu minutach. Jeśli wyga, wybierz <strong>Uzyskaj nowy kod</strong> w Nessie Computer.",
+      "Wprowadź kod i wybierz <strong>Kontynuuj</strong>. Sprawdź nazwę komputera i wybraną drużynę, a następnie wybierz <strong>Połącz</strong>. Kod działa raz i wygasa po dziesięciu minutach. Jeśli wyga, wybierz <strong>Uzyskaj nowy kod</strong> w Nessie Computer. Zanim zmienisz kod, poczekaj na zakończenie weryfikacji. Gdy zaczniesz edytować kod, poprzedni komunikat o błędzie zniknie.",
       "Zostaw Nessie Computer otwarte i urządzenie aktywne, podczas gdy Nessie testuje połączenie. Gdy zobaczysz <strong>Komputer połączony</strong>, przejrzyj pokazane foldery i programy."
     ],
     "desktop": "W Nessie Desktop na Windowsie, jeśli karta instalacji pokazuje <strong>Połącz ten komputer</strong>, wybierz ją, aby połączyć komputer, z którego korzystasz."
