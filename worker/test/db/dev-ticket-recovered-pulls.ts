@@ -104,7 +104,8 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
       head: { repo, ref: writer.branch, sha: number !== 24 ? head : merged ? final : later },
       updated_at: updatedAt }
   }
-  const tool = (name: string, args: object) => runDevThread(name, args, ctx, connect, routes, async () => host)
+  const tool = (name: string, args: object, readRoutes = routes) =>
+    runDevThread(name, args, ctx, connect, readRoutes, async () => host)
   const claim = (settlementRef?: string) => tool('dev_thread_publish', replay('dev_thread_publish',
     { sessionId, head, pullRequestUrl: url(20), merged: true, ...(settlementRef ? { settlementRef } : {}) }))
   // An existing user-started assignment may record its own receipt. Another
@@ -254,7 +255,7 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
   assert.equal(a.calls.filter(c => c.tool === 't3_thread_organize' && c.args.threadId === earlier.threadId).length, 1)
   assert.equal((await oldStatus())?.settled, true)
   assert.doesNotMatch(await oldCheck(), /archived without settlement/)
-  await checkLegacyRetirement(ctx, writer, a, source, tool)
+  await checkLegacyRetirement(ctx, writer, a, source, tool, routes, value => { openBranch = value })
   assert.equal(source.settled, false)
   source.pullRequests = [link(20), old]
   await assert.rejects(claim(), /ownership/)

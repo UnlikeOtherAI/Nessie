@@ -12,6 +12,13 @@ type Seed = Awaited<ReturnType<typeof seedTicketWork>>
 
 export async function checkPausedMove(db: Context['prisma'], workId: string, sessionId: string,
   reconcile: () => Promise<unknown>, expected: string) {
+  await withPausedGoal(db, workId, async () => {
+    await reconcile()
+    assert.equal((await readWriter(db, sessionId))!.pendingTurn, expected, 'a paused goal cannot resume a move')
+  })
+}
+
+export async function withPausedGoal(db: Context['prisma'], workId: string, check: () => Promise<void>) {
   const rootId = randomUUID()
   const goalMetadata = { revisions: [{ revision: 1, spec: { schemaVersion: 1, objective: 'Answer',
     criteria: [{ id: 'answer', requirement: 'Answer', required: true }] }, bytes: 'Answer', sha256: 'a'.repeat(64),
@@ -20,9 +27,9 @@ export async function checkPausedMove(db: Context['prisma'], workId: string, ses
     } }], cursor: 0, noProgressTurns: 0, suspension: { reason: 'user_pause', detail: 'Paused by the person' },
     pausedAt: new Date().toISOString(), settledRunIds: [], evidence: [], budgetRootRunId: rootId }
   await db.agentTicketWork.update({ where: { id: workId }, data: { goalMetadata } })
-  await reconcile()
-  assert.equal((await readWriter(db, sessionId))!.pendingTurn, expected, 'a paused goal cannot resume a move')
-  await db.agentTicketWork.update({ where: { id: workId }, data: { goalMetadata: Prisma.DbNull } })
+  try { await check() } finally {
+    await db.agentTicketWork.update({ where: { id: workId }, data: { goalMetadata: Prisma.DbNull } })
+  }
 }
 
 export async function checkSettledRetirement({ prisma: db }: Context, seed: Seed, taskId: string, workId: string,

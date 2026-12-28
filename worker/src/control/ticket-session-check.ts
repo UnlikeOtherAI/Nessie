@@ -13,7 +13,7 @@ type Facts = { review: boolean; state: string; released: boolean; merged: boolea
 /** A hint for an existing reminder, never authority to move a ticket or settle a session. */
 export function sessionCheckNote(facts: Facts): string {
   if (facts.archivedUnsettled) return 'A superseded T3 session was archived without settlement. '
-    + 'Check the earlier session, its replacement and pending work. Only when verified idle with no open PR, '
+    + 'Check the earlier session status, its replacement and pending work. Only when verified idle with no open PR, '
     + 'use dev_thread_organize with action:settle and retire:true on the superseded session. Verify the receipt.'
   if (!facts.released && facts.movedMerge && facts.merged && !facts.settled) {
     return 'A moved session lacks a receipt. Recheck the merged head, outstanding work and any prior decision. '
@@ -56,6 +56,7 @@ async function comparison(db: Prisma.TransactionClient, scope: Scope) {
         AND w.awaiting_answer_at IS NULL AS "movedMerge",
       (${supersededWriter}) AND d.pr_number IS NULL AND d.publication IS NULL AND d.pending_turn IS NULL
         AND l.organize_state->>'archived' = 'true' AND l.organize_state->>'settled' = 'false'
+        AND (t.assignee_agent_id = w.agent_id OR t.assignee_user_id IS NOT NULL)
         AND w.awaiting_answer_at IS NULL AND NOT (d.intent ? 'importWatch') AS "archivedUnsettled",
       t.assignee_user_id IS NULL AND t.status = 'in_progress' AND l.state = 'working' AND l.waiting_kind IS NULL
         AND l.last_checked_at >= now() - interval '2 minutes' AND l.updated_at >= now() - interval '15 minutes'

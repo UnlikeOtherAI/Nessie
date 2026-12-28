@@ -16,20 +16,26 @@ const refused = () => new Error('Confirm the idle ticket session, its single mer
 
 // A personal assignment is never taken over. Only the active ticket run can
 // reconcile the session the assigned person started for their own ticket.
-export async function canRecordMerge(tx: Prisma.TransactionClient, writer: TicketWriter) {
+export async function reconciliationWork(tx: Prisma.TransactionClient, writer: TicketWriter) {
   const { taskId, agentId, organizationId, projectId } = writer
   const work = await tx.agentTicketWork.findFirst({ where: {
     id: writer.workId, taskId, agentId, organizationId, projectId, status: 'active', endedAt: null,
-    awaitingAnswerAt: null, task: { status: { in: ['in_progress', 'review'] } },
+    task: { status: { in: ['in_progress', 'review'] } },
     trigger: { is: { status: 'active', enabled: true, retiredAt: null, agentId, type: 'ticket_changed' } },
   }, select: { id: true, status: true, goalMetadata: true, deliveryReceipt: true, triggerId: true,
-    startedByUserId: true, task: { select: { assigneeAgentId: true, assigneeUserId: true } } } })
+    awaitingAnswerAt: true, startedByUserId: true,
+    task: { select: { assigneeAgentId: true, assigneeUserId: true } } } })
   if (!work || !goalAllowsTicketWake(work.id, work.status, work.goalMetadata)) return
   const { assigneeAgentId, assigneeUserId } = work.task
   if (assigneeUserId ? assigneeUserId !== work.startedByUserId || assigneeAgentId : assigneeAgentId !== agentId) return
   const receipt = deliveryReceipt.parse(work.deliveryReceipt ?? {})
   if (receipt.hold || receipt.deliveryPolicy || receipt.consent || receipt.approval || receipt.merge) return
-  return work.triggerId
+  return work
+}
+
+export async function canRecordMerge(tx: Prisma.TransactionClient, writer: TicketWriter) {
+  const work = await reconciliationWork(tx, writer)
+  return work && !work.awaitingAnswerAt ? work.triggerId : undefined
 }
 
 export const movedTurn = (writer: TicketWriter) => Boolean(writer.lastRunId

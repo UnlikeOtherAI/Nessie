@@ -77,19 +77,21 @@ export async function ticketReferences(ctx: BuiltinToolRuntimeContext, raw: unkn
       throw error
     })
     if (auth?.workId !== work.id || auth.env.instanceId !== writer.intent.instanceId) continue
-    let archiveOnly = false
+    let archive: Awaited<ReturnType<typeof archiveAuthority>> | undefined
     try {
-      if (owns && writer.releasedAt) archiveOnly = (await archiveAuthority(prisma, writer, link)).archiveOnly
+      if (owns && writer.releasedAt) archive = await archiveAuthority(prisma, writer, link)
       else await endedWriter(prisma, writer, link)
     } catch (error) {
       if (error instanceof WriterWithdrawn) continue
       throw error
     }
+    const archiveOnly = archive?.archiveOnly === true
     const observed = owns ? DevSessionOrganizeStateSchema.safeParse(link.organizeState).data : undefined
     sessions.push({ sessionId: id, ownerTicketId: writer.taskId, statusOnly: !owns || archiveOnly, state: link.state,
       checkedAt: link.lastCheckedAt, released: !!writer.releasedAt,
-      ...(archiveOnly ? { archiveOnly: true, notice: 'Earlier archived session. No transcript access. '
-        + 'Only the owning ticket can request settlement after checking its replacement and any holds.' } : {}),
+      ...(archiveOnly ? { archiveOnly: true, notice: archive?.awaitingAnswer
+        ? 'Earlier archived session. Await the open answer before requesting settlement.'
+        : 'Archived session. No transcript access. Verify the replacement and any holds before settlement.' } : {}),
       ...(owns ? { referencedBy: archiveOnly ? [] : refs.filter(r => r.id === id).map(r => r.peer),
         pendingSend: !!writer.pendingTurn,
         archived: observed?.archived ?? null, settled: observed?.settled ?? null,
