@@ -12,6 +12,7 @@ import { initializeLocalization } from '../../src/i18n/i18n'
 import { ProjectDocsTab } from '../../src/pages/project/ProjectDocsTab'
 import { ProjectView } from '../../src/pages/project/ProjectView'
 import { ProjectDashboardPage } from '../../src/pages/project/ProjectDashboardPage'
+import { projectKeys } from '../../src/facades/projects/keys'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
 import { PhoneNavigationViewport } from '../../src/layouts/admin-shell/PhoneNavigationViewport'
 import { useNavigationLayout } from '../../src/navigation/mobile-shell'
@@ -95,6 +96,7 @@ const space = () => KnowledgeSpaceResponseSchema.parse({
   sourceRef: `knowledge:${spaceId}`, visibilityReason: 'Project readers', policyChainTrace: [],
 })
 let refuse = params.has('refuse')
+let boardReads = 0
 const get = async (path: string) => {
   const route = path.split('?')[0]
   if (route === '/api/v1/tasks/projects') {
@@ -113,9 +115,9 @@ const get = async (path: string) => {
     locked: false, projects: [], waiting: [], people: [],
   })
   if (route === `/api/v1/tasks/projects/${projectId}/boards`) {
+    boardReads++
     if (params.get('boards') === 'empty') return []
-    if (params.get('boards') === 'retry') {
-      params.delete('boards')
+    if (params.get('boards') === 'retry' && boardReads === 1) {
       throw new ApiClientError('Board list unavailable', 'UNAVAILABLE', 503)
     }
     return [board]
@@ -177,9 +179,17 @@ const client = {
 } as unknown as ApiClient
 Object.assign(window, { __projectArchivesFixture: {
   writes, projects, refuseNext: () => { refuse = true }, get failedRefreshes() { return failedRefreshes },
+  get boardReads() { return boardReads },
 } })
 activateTeamContent({ apiOrigin: location.origin, userId, organizationId, teamId })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
+if (params.get('boards') === 'retry') {
+  // The sidebar subscribes after the board. Leave the first failure visible
+  // until a person explicitly retries it, even when the tab regains focus.
+  queries.setQueryDefaults(projectKeys.boards(projectId), {
+    retryOnMount: false, refetchOnWindowFocus: false, staleTime: Infinity,
+  })
+}
 const session = { token: 'isolated-project-archives', me, sessionState: 'authenticated' } as AuthSessionContextValue
 const Surface = () => {
   const current = useLocation()
