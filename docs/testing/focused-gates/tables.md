@@ -80,14 +80,17 @@ On Venues, open **To research**, search for a missing venue, then choose
 **Clear the filter**. Selecting the current tab again keeps all 4,340 rows.
 Switch to **Hollowmere only** (1,085 rows), then back to **To research**
 (3,255 rows, one filter, no unsaved changes). Repeat from **All rows** with
-a search. No query on the next tab may carry that search. The desktop and
-phone cases in `run-query.mjs` check both round trips and exclude view writes.
+a search. Wait for **All rows** to be selected and show 4,340 rows before
+typing. Check zero matches and a search request without the previous filter.
+No query on the next tab may carry that search. The desktop and phone cases
+in `run-query.mjs` check both round trips and exclude view writes.
 
 For `journey-edit-view`, open **To research** at `?page=table&recover=view`,
 sort and search for “Gull”. **Update with what is showing** fails once.
 Check that **Rename** opens without that error, Cancel discards a new name
 and a successful rename keeps the search and sort. Set a Capacity total
 and retry the update. Check all four PATCH bodies and reopen the tab.
+Once selected, it must show the saved search “Gull” and 543 matching rows.
 Simulate a colleague removing it during a delete confirmation. The next
 view must open without a confirmation or a DELETE request.
 
