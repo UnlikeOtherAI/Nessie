@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { it } from 'node:test'
 import { workflowStarter } from '@nessie/schemas'
-import { readWriter } from '../../src/run/dev-ticket-writer.js'
+import { ticketTimeline } from '@nessie/mcp-manage'
+import { readWriter, recordThreadEvidence } from '../../src/run/dev-ticket-writer.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { coordinationFixture, type Parent } from './dev-ticket-coordination-fixture.js'
 import type { TicketWorkSeed } from './ticket-work-fixture.js'
@@ -354,11 +355,6 @@ export function registerReviewerApprovalTests(fixture: () => { ctx: Parent; seed
   it('preserves workflow dependencies and reports only proven failures behind a cancellation', async () => {
     const { ctx, seed } = fixture()
     const { prisma: db } = ctx
-    const graph = JSON.parse(JSON.stringify(workflowStarter('Blank')))
-    const definition = await db.workflowDefinition.create({ data: { name: 'Reviewer cancellation',
-      organizationId: seed.organizationId, teamId: seed.teamId, graph } })
-    const revision = await db.workflowRevision.create({ data: { definitionId: definition.id, version: 1, graph } })
-    const installation = await db.workflowInstallationV2.create({ data: { revisionId: revision.id } })
     for (const [initial, terminal, expected] of [
       ['completed', 'completed', 'completed'], ['running', 'completed', 'running'],
       ['running', 'interrupted', 'interrupted'],
@@ -366,33 +362,50 @@ export function registerReviewerApprovalTests(fixture: () => { ctx: Parent; seed
       const f = await coordinationFixture(ctx, seed, 'ordinary')
       const where = { id: f.sessionId }
       const w = await db.devTicketWriter.findUniqueOrThrow({ where })
-      assert.ok(w.branch && w.canonicalRepository && w.lastRunId)
-      const run = await db.workflowRunV2.create({ data: { delegatedActorId: seed.editorId, event: 'manual',
-        taskId: f.task.id, installationId: installation.id, revisionId: revision.id, cursor: {}, status: 'running' } })
-      const unit = await db.workUnit.create({ data: { workflowRunId: run.id, repository: w.canonicalRepository,
-        workspace: 'fixture', branch: w.branch, generation: w.generation } })
-      await db.devTicketWriter.update({ where, data: { workUnitId: unit.id } })
-      const observation = async () => {
-        const saved = await db.devTicketWriter.findUniqueOrThrow({ where })
-        assert.equal(saved.lastRunId, w.lastRunId)
-        const observed = saved.observed as { runId: string; status: string }
-        assert.equal(observed.runId, w.lastRunId)
-        return observed.status
-      }
+      const link = await db.devThreadLink.findUniqueOrThrow({ where })
+      const { client } = await f.connect()
+      const thread = link.threadId
+      assert.ok(thread)
+      const page = async () => ticketTimeline(db, link, await client.read(thread, { limit: 100 }))
       if (initial === 'completed') f.finish()
-      await f.check()
-      assert.equal(await observation(), initial)
+      const before = await page()
       f.finish(terminal)
       f.remote.queued = randomUUID()
       f.remote.cancelled = true
       f.remote.hasMore = true
-      await f.check()
-      assert.equal(await observation(), initial)
+      const partial = await page()
       f.remote.hasMore = false
-      await f.check()
-      assert.equal(await observation(), expected)
-      await runDevThread('dev_thread_read', { sessionId: f.sessionId }, f.ctx, f.connect, f.routes)
-      assert.equal(await observation(), expected)
+      const after = await page()
+      assert.equal(after.endedBeforeCancellation, w.lastRunId)
+      // A workflow revision is immutable. Keep it and its writers in a
+      // transaction so the suite can remove the team after testing.
+      const rollback = new Error('rollback workflow fixture')
+      await assert.rejects(db.$transaction(async tx => {
+        const graph = JSON.parse(JSON.stringify(workflowStarter('Blank')))
+        const definition = await tx.workflowDefinition.create({ data: { name: 'Reviewer cancellation',
+          organizationId: seed.organizationId, teamId: seed.teamId, graph } })
+        const revision = await tx.workflowRevision.create({ data: { definitionId: definition.id, version: 1, graph } })
+        const installation = await tx.workflowInstallationV2.create({ data: { revisionId: revision.id } })
+        const run = await tx.workflowRunV2.create({ data: { delegatedActorId: seed.editorId,
+          taskId: f.task.id, installationId: installation.id, revisionId: revision.id,
+          event: 'manual', cursor: {}, status: 'running' } })
+        assert.ok(w.branch && w.canonicalRepository && w.lastRunId)
+        const unit = await tx.workUnit.create({ data: { workflowRunId: run.id, repository: w.canonicalRepository,
+          workspace: 'fixture', branch: w.branch, generation: w.generation } })
+        await tx.devTicketWriter.update({ where, data: { workUnitId: unit.id } })
+        const writer = await readWriter(tx, f.sessionId)
+        assert.ok(writer && writer.workUnitId === unit.id)
+        const cases = [[before, initial], [partial, initial], [after, expected], [after, expected]] as const
+        for (const [snapshot, status] of cases) {
+          await recordThreadEvidence(tx, writer, snapshot)
+          const saved = await tx.devTicketWriter.findUniqueOrThrow({ where })
+          assert.equal(saved.lastRunId, w.lastRunId)
+          const observation = saved.observed as { runId: string; status: string }
+          assert.equal(observation.runId, w.lastRunId)
+          assert.equal(observation.status, status)
+        }
+        throw rollback
+      }), error => error === rollback)
     }
   })
 
