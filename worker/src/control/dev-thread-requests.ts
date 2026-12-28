@@ -189,6 +189,8 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
   const fence = { id, threadId: link.threadId, turnKey: link.turnKey, requestCheckAt: link.requestCheckAt,
     updatedAt: link.updatedAt }
   const queued = !!writer && !unresolved && queuedBehindWriter(page, writer.lastRunId)
+  const completedPrior = !!writer?.lastRunId && !writer.workUnitId && !unresolved
+    && page.completedBeforeCancellation === writer.lastRunId
   // A queued follow-up can hide a wait on the active run. Even a snapshot
   // that we cannot adopt must disqualify the last healthy check.
   if (writer?.lastRunId && (queued || thread.latestRunId !== writer.lastRunId || unresolved
@@ -197,7 +199,7 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
       WHERE l.id = ${id}::uuid AND p.writer_id = l.id AND p.turn = ${writer.lastRunId}
         AND l.request_check_at IS NOT DISTINCT FROM ${link.requestCheckAt} AND p.activity_at IS NOT NULL`
   }
-  if (!unresolved && writer && !queued && (thread.latestRunId ?? null) !== writer.lastRunId) {
+  if (!unresolved && writer && !queued && !completedPrior && (thread.latestRunId ?? null) !== writer.lastRunId) {
     // A coordinated or workflow writer cannot adopt an outside turn. It can
     // still retire the former turn's notice without reading the new activity.
     const started = thread.activeRunId ? thread.activeRunId === thread.latestRunId
@@ -285,7 +287,7 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     ? await priorTicketChildren(db, client, writer, link, thread, visibleRuns).catch(() => undefined)
     : undefined
   for (const id of history?.children ?? []) children.add(id)
-  const progress = writer && !unresolved && !queued
+  const progress = writer && !unresolved && !queued && !completedPrior
     ? await readProgress(db, client, writer, link, page, coordination?.humanAuthority).catch(() => null)
     : null
   // A completed parent can still have children doing real work. Only the
@@ -320,7 +322,8 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
       ? await recordCoordinationObservations(tx, writer, active, page, pending, finished)
       : requestIds
     observed.push(...approvalKeys, ...protectedKeys)
-    const quiet = !unresolved && !queued && writer && await persistProgress(tx, writer, page, progress)
+    const quiet = !unresolved && !queued && !completedPrior && writer
+      && await persistProgress(tx, writer, page, progress)
     if (quiet) observed.push(quiet)
     if (finished) await tx.$executeRaw`UPDATE dev_ticket_writers SET last_wake = last_run_id WHERE id = ${id}::uuid`
     observedSignal = true
@@ -376,7 +379,7 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
       data: { status: 'delivered', deliveredAt } })
     await tx.agentTrigger.update({ where: { id: triggerId }, data: { lastFiredAt: deliveredAt } })
   })
-  if (!unresolved && (childApproval || !raw.hasMore)) await drain(childApproval)
+  if (!unresolved && !completedPrior && (childApproval || !raw.hasMore)) await drain(childApproval)
   // Compare the lease and the signal. A crash, a partial or failed read, or a
   // new request during this check leaves a durable retry for the normal sweep.
   if (link.requestHintAt && observedSignal && !incomplete && !deliveryPending && !unresolved && !raw.hasMore) {

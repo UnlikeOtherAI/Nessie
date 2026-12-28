@@ -10,7 +10,7 @@ type Run = { runId: string; status: string; startedAt: string | null }
 // T3 returns recentRuns newest first. A cancelled queue entry can remain
 // latest while the completed writer waits on its reviewers. Never skip a
 // started turn, an ambiguous history or a still-queued message.
-function precedingWriter(latest: string | null | undefined, runs: Run[] | undefined) {
+export function precedingWriter(latest: string | null | undefined, runs: Run[] | undefined) {
   if (!latest || !runs || runs[0]?.runId !== latest || new Set(runs.map(r => r.runId)).size !== runs.length) return
   const index = runs.findIndex(r => r.status !== 'cancelled' || r.startedAt !== null)
   const prior = runs[index]

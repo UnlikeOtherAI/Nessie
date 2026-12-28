@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Close reviewer notices when the last review finishes",
+  "changes": [
+    "A cancelled follow-up could leave a permission card open after the reviewers finished. Nessie now closes the card and tells the assigned ticket agent once it confirms that the writer and its reviewers have finished."
+  ]
+}

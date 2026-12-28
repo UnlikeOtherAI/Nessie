@@ -153,7 +153,8 @@ export async function recordCoordinationObservations(tx: Prisma.TransactionClien
   const rows: Prisma.DevTicketCoordinationCreateManyInput[] = []
   const runId = writer.lastRunId
   const active = activeTicketTurn(page, runId)
-  if (runId && page.thread.latestRunId !== runId && !active) return []
+  if (runId && page.thread.latestRunId !== runId && !active
+    && !(terminal === 'completed' && page.completedBeforeCancellation === runId)) return []
   const classifiedKeys: string[] = []
   if (runId && active && pending.length) {
     const where = { ...scope, runId, kind: 'question', status: 'classified', requestId: { in: pending } }

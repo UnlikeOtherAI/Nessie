@@ -181,6 +181,8 @@ export function registerReviewerApprovalTests(fixture: () => { ctx: Parent; seed
     const before = await f.wakes()
     await f.check()
     assert.equal(f.remote.childLists, 0)
+    f.remote.child = false
+    await f.check()
     assert.equal(await f.wakes(), before)
     assert.equal((await f.query()).length, 0)
   })
@@ -220,7 +222,7 @@ export function registerReviewerApprovalTests(fixture: () => { ctx: Parent; seed
     assert.equal(f.classificationInputs.length, 0)
   })
 
-  it('expires a coordinated notice when the parent enters a turn Nessie cannot follow', async () => {
+  async function coordinatedWriter() {
     const { ctx, seed } = fixture()
     const f = await coordinationFixture(ctx, seed, 'backend')
     const architect = await f.assign('architect')
@@ -230,6 +232,49 @@ export function registerReviewerApprovalTests(fixture: () => { ctx: Parent; seed
     await f.release(architect.item.id)
     await f.release(tester.item.id)
     await f.check()
+    return f
+  }
+
+  it('closes one coordinated card when reviewers finish behind two cancelled messages', async () => {
+    const f = await coordinatedWriter()
+    const original = f.remote.latest
+    assert.ok(original)
+    f.finish()
+    f.remote.queued = randomUUID()
+    f.remote.cancelled = true
+    f.remote.child = true
+    const before = await f.wakes()
+    f.remote.earlierCancellation = f.remote.queued
+    await f.check()
+    assert.equal(await f.wakes(), before, 'duplicate run IDs are not evidence')
+    f.remote.earlierCancellation = randomUUID()
+    await f.check()
+    const notice = (await f.query()).find(row => row.verdict === 'approval')
+    assert.ok(notice?.approvalId)
+    const card = () => f.prisma.approvalRequest.findUniqueOrThrow({ where: { id: notice.approvalId! } })
+    assert.equal(notice.runId, original)
+    assert.equal(await f.wakes(), before + 1)
+    f.remote.child = false
+    f.remote.monitor = true
+    await f.check()
+    assert.equal((await card()).status, 'pending')
+    f.remote.monitor = false
+    f.remote.hasMore = true
+    await f.check()
+    assert.equal((await card()).status, 'pending')
+    f.remote.hasMore = false
+    await f.check()
+    await f.check()
+    assert.equal((await card()).status, 'expired')
+    assert.equal(await f.wakes(), before + 2, 'only one further wake when the writer is done')
+    assert.equal((await f.query()).filter(row => row.key === 'turn:' + original).length, 1)
+    assert.equal((await readWriter(f.prisma, f.sessionId))?.lastRunId, original)
+    assert.equal(f.sentAnswers.size, 0)
+    assert.equal(f.classificationInputs.length, 0)
+  })
+
+  it('expires a coordinated notice when the parent enters a turn Nessie cannot follow', async () => {
+    const f = await coordinatedWriter()
     const original = f.remote.latest
     assert.ok(original)
     f.remote.child = true

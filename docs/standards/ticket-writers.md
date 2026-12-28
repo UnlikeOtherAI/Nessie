@@ -139,32 +139,28 @@ Reservation txn checks active assignment+run, team, canonical host, numeric repo
 
 ### Delegated approvals
 
-During a visible ticket turn or while its delegated work is still running, check up to eight direct subagents among the newest 100 running or waiting
-project sessions. When the parent is waiting, require T3's pending subagent task to name the child and the visible
-parent run that started it. T3 omits this list during an active run. For a blocking delegation, fetch the exact
-local activity item on the parent before reading the child. Its run must match the visible active run, and its
-item ID, subagent node and child thread must carry the same encoded delegation command ID.
-Withhold approvals if that proof is missing, ambiguous or points to an earlier turn.
-A pending approval on the child's active turn wakes the assigned ticket agent once, even when
-the parent reports no requests. The wake contains only the parent session reference. Commands, child titles and
-secrets stay in T3. The question queue groups these approvals by writer and parent turn. It routes one private
-card to the eligible T3 connection owner using the existing coding decision alert. The card uses the latest saved
-web link or T3's hosted link for the bound environment and parent thread. Both ordinary and coordinated writers
-can reach the owner with the personal session feed disabled. An acknowledgement never runs a command.
-Check `privateCardDelivered` in `dev_thread_coordinate` status. Only a message linked to the owner's alert
-confirms delivery. A request ID alone leaves delivery unconfirmed. A finished or superseded turn closes any
-pending card, even if a coordinated writer cannot follow the new run. A queued follow-up can be cancelled
-before it starts. Keep checking the visible active turn for new approvals while the follow-up waits.
-T3 can still list a cancelled follow-up as the latest turn after the writer finishes. If the parent
-is waiting, check the pending reviewer against the last visible, completed writer. Every newer run
-must be a cancelled queue entry that never started. Require the child task to name that writer.
-This check preserves the recorded turn and cannot send a command or reopen the session.
-An unstarted follow-up or an inconclusive scan leaves the current card open.
+Check up to eight direct subagents among the 100 newest running or waiting project sessions.
+While the parent waits, require T3's pending task to identify the child and the visible writer turn
+that started it. A completed writer can still have reviewers if every newer entry was cancelled
+before it started. Keep the actual latest run ID. During an active turn T3 omits the task list.
+Before reading a blocking child, match the exact local delegation item to the visible active run
+and the encoded command ID to the item, node and child thread. Withhold unproven approvals.
 
-The ticket agent can recheck with `dev_thread_read` (machine-only). A positive observation returns
-`childApprovalPending: true` and a notice. The same visibility check applies on reads and wakes.
-A missing flag cannot confirm resolution because the scan is bounded and Computers can go offline.
-Verify the outcome in T3 before withdrawing the request. Do not repeat the private notice. Respect the scope of the grant on that Computer.
+A pending approval on a child's active turn wakes the ticket agent once, even with no parent requests.
+The wake identifies only the parent session. Commands, titles and secrets stay in T3. Group approvals
+by writer and turn. Send one private coding decision card to the eligible connection owner, using
+the latest saved web link or T3's hosted link for the bound environment and parent. Ordinary and
+coordinated writers work with the personal feed off. Acknowledgement never executes a command.
+Check `privateCardDelivered` in `dev_thread_coordinate` status. Only a message linked to the owner's
+alert proves delivery. A finished or superseded turn closes pending cards even when a coordinated
+writer cannot follow. Keep checking the visible writer while another turn is queued. An unstarted
+follow-up or inconclusive scan leaves the card open. If the cancelled queue remains after the
+reviewers finish, close the card and wake the ticket agent once on a complete, idle observation
+of the visible writer. The cancelled entry grants no authority to send or settle.
+
+The machine-only `dev_thread_read` applies the same visibility checks as wakes. A positive result
+includes `childApprovalPending: true` and a notice. A bounded or offline scan can miss requests.
+Verify resolution in T3 before withdrawing one. Respect the Computer grant and never duplicate the notice.
 
 ## Session references and input signals
 
