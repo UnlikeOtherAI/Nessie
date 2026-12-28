@@ -63,7 +63,7 @@
     ],
     "items": [
       "<strong>Vaša grana</strong>: dizajni se prikazuju sa slikama te grane dok ne počnete koristiti svoje.",
-      "<strong>Vaše stranice</strong>: vaša web stranica, adresa e-pošte i društvene mreže. Ikone društvenih mreža u svakom dizajnu vode ovdje. Pritisnite <strong>Dodaj stranicu</strong> za svaku.",
+      "<strong>Vaše stranice</strong>: vaša web stranica, adresa e-pošte i društvene mreže. Ikone društvenih mreža u svakom dizajnu vode ovdje. Pritisnite <strong>Dodaj stranicu</strong> za svaku. U web verziji nepotpuna adresa ne mijenja sačuvani link. Za brisanje koristite dugme za uklanjanje.",
       "<strong>Vaše slike</strong>: vaša slika za svako mjesto u dizajnu, kao što su glavna scena, baner ili osoba. Prazno mjesto prikazuje sliku iz vaše grane. Vaše slike dolaze iz fascikle sa slikama, pa prvo izaberite tu fasciklu pod <strong>Postavke</strong> › <strong>Slike</strong>."
     ],
     "after": [

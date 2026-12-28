@@ -63,7 +63,7 @@
     ],
     "items": [
       "<strong>Your trade</strong>: the designs are shown with this trade's pictures until you use your own.",
-      "<strong>Your pages</strong>: your website, email address and social pages. The social icons in every design lead here. Press <strong>Add a page</strong> for each one.",
+      "<strong>Your pages</strong>: your website, email address and social pages. The social icons in every design lead here. Press <strong>Add a page</strong> for each one. On the web, an incomplete address leaves the saved link unchanged. Use the remove button to delete it.",
       "<strong>Your pictures</strong>: your own picture for each place a design has, such as a main scene, a banner or a person. A place left empty shows a picture from your trade. Your pictures come from the pictures folder, so choose that folder first under <strong>Settings</strong> › <strong>Pictures</strong>."
     ],
     "after": [

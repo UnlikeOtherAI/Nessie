@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   NEWSLETTER_EMAIL_LIMITS,
@@ -18,15 +18,18 @@ import {
 } from '@nessie/schemas'
 
 import { useUpdateNewsletterSettings } from '../../../../../facades/comms-newsletter/hooks'
+import { isCurrentTeamContent, readTeamContentContext } from '../../../../../lib/team-content-context'
 import { Icon } from '../../../../primitives/icons'
 import { FormError } from '../../../../shared/FormActions'
 import { Input, Select } from '../../../../shared/FormControls'
+import { fieldErrorAria, renderFieldError } from '../../../../shared/FormFieldError'
 import { SettingsGroup, SettingsRow } from '../../../../shared/SettingsRows'
 import { NewsletterPicturesProvider, useNewsletterPictures } from '../builder/pictures'
 import { PicturePicker } from '../builder/PicturePicker'
 import { useNewsletterRefusal } from '../newsletter-errors'
 import { SavedSelect } from '../SavedFields'
 import { createBrandSiteAgentCapabilities, isPageAddress } from './brand-site-agent'
+import { socialPageWrites, type PageRow } from './social-page-writes'
 import { usePageTools } from './usePageTools'
 
 const NONE = ''
@@ -50,59 +53,93 @@ const useBrandWrite = () => {
 /** The pages rows on screen and how they save, held where both the rows and the page tools reach them. */
 const usePageRows = (stored: readonly NewsletterSocialLink[]) => {
   const write = useBrandWrite()
-  const [rows, setRows] = useState<NewsletterSocialLink[]>(() => stored.map((link) => ({ ...link })))
+  const [rows, setRows] = useState<PageRow[]>(() => stored.map((link, id) => ({ id, link })))
+  const nextId = useRef(stored.length)
+  const [enqueue] = useState(() => socialPageWrites(rows))
+  const [team] = useState(readTeamContentContext)
+  const [replacing, setReplacing] = useState(false)
   const [error, setError] = useState('')
-  // Only finished rows are kept: a row still being typed is no page yet.
-  const save = (next: NewsletterSocialLink[]) => write({ socialLinks: next.filter((row) => isPageAddress(row.url))
-    .map((row) => ({ ...row, url: row.url.trim() })) }, setError)
-  return { error, rows, save, setRows }
+  const persist = async (socialLinks: NewsletterSocialLink[], row?: PageRow) =>
+    isCurrentTeamContent(team) && write({ socialLinks }, row ? refusal => {
+      if (refusal) setRows(current => current.map(item => item === row ? { ...item, refusal } : item))
+    } : setError)
+  const add = (network: NewsletterSocialNetwork) => {
+    const id = nextId.current++
+    setRows(current => [...current, { id, link: { network, url: '' } }])
+  }
+  const change = (row: PageRow, patch: Partial<NewsletterSocialLink>, commit: boolean) => {
+    const link = { ...row.link, ...patch }
+    const invalid = commit && !isPageAddress(link.url)
+    if (commit && !invalid) link.url = link.url.trim()
+    const next = { id: row.id, link, invalid }
+    setRows(current => current.map(item => item.id === row.id ? next : item))
+    if (commit && !invalid) void enqueue({ set: next }, links => persist(links, next))
+  }
+  const remove = async (row: PageRow) => {
+    setRows(current => current.filter(item => item.id !== row.id))
+    if (!await enqueue({ remove: row.id }, persist) && isCurrentTeamContent(team)) {
+      setRows(current => [...current, row].sort((a, b) => a.id - b.id))
+    }
+  }
+  const replace = async (links: NewsletterSocialLink[]) => {
+    const next = links.map(link => ({ id: nextId.current++, link }))
+    setReplacing(true)
+    try {
+      if (!await enqueue({ replace: next }, persist) || !isCurrentTeamContent(team)) return false
+      setRows(next)
+      return true
+    } finally { setReplacing(false) }
+  }
+  return { add, change, error, remove, replace, replacing, rows }
 }
 type PageRows = ReturnType<typeof usePageRows>
 
 /** The team's pages elsewhere: a network and its address a row, saved when a row is finished. */
-const SocialLinks = ({ pages: { error, rows, save, setRows } }: { pages: PageRows }) => {
+const SocialLinks = ({ pages: { add, change, error, remove, replacing, rows } }: { pages: PageRows }) => {
   const { t } = useTranslation('commsNewsletter')
+  const prefix = useId()
   const name = (network: NewsletterSocialNetwork): string =>
     (network === 'website' || network === 'email' ? t(`designs.brand.networks.${network}`) : NEWSLETTER_SOCIAL_NAMES[network])
-  const change = (index: number, patch: Partial<NewsletterSocialLink>, commit: boolean) => {
-    const next = rows.map((row, at) => (at === index ? { ...row, ...patch } : row))
-    setRows(next)
-    if (commit) void save(next)
-  }
-  const unused = NEWSLETTER_SOCIAL_NETWORKS.find((network) => !rows.some((row) => row.network === network)) ?? 'website'
+  const unused = NEWSLETTER_SOCIAL_NETWORKS.find((network) => !rows.some((row) => row.link.network === network)) ?? 'website'
   return (
-    <div className="grid w-full gap-2">
-      {rows.map((row, index) => (
-        <div className="flex flex-wrap items-center gap-2" key={index}>
+    <fieldset className="grid w-full min-w-0 gap-2" disabled={replacing}>
+      {rows.map((row) => {
+        const field = prefix + row.id
+        const issue = row.invalid ? t('designs.brand.invalidAddress') : row.refusal
+        const { network, url } = row.link
+        return <div className="flex flex-wrap items-start gap-2" key={row.id}>
           <div className="w-40 shrink-0">
             <Select aria-label={t('designs.brand.network')}
-              onChange={(event) => change(index, { network: event.target.value as NewsletterSocialNetwork }, true)}
-              value={row.network}>
+              onChange={(event) => change(row, { network: event.target.value as NewsletterSocialNetwork }, Boolean(url) || !!row.invalid)}
+              value={network}>
               {NEWSLETTER_SOCIAL_NETWORKS.map((network) => (
                 <option key={network} value={network}>{name(network)}</option>
               ))}
             </Select>
           </div>
           <div className="min-w-[12rem] flex-1">
-            <Input aria-label={t('designs.brand.address', { name: name(row.network) })}
-              onBlur={() => { void save(rows) }} onChange={(event) => change(index, { url: event.target.value }, false)}
-              placeholder={row.network === 'email' ? 'mailto:hello@example.com' : 'https://'} value={row.url} />
+            <Input aria-label={t('designs.brand.address', { name: name(network) })} {...fieldErrorAria(field, issue)}
+              maxLength={NEWSLETTER_EMAIL_LIMITS.urlCharacters}
+              onBlur={(event) => change(row, { url: event.target.value }, true)}
+              onChange={(event) => change(row, { url: event.target.value }, false)}
+              placeholder={network === 'email' ? 'mailto:hello@example.com' : 'https://'} value={url} />
+            {renderFieldError(field, issue)}
           </div>
-          <button aria-label={t('designs.brand.removePage', { name: name(row.network) })}
+          <button aria-label={t('designs.brand.removePage', { name: name(network) })}
             className="inline-flex h-9 w-9 items-center justify-center rounded text-[color:var(--tx3)] hover:bg-[color:var(--main-hover)] hover:text-[color:var(--danger-text)]"
-            onClick={() => { const next = rows.filter((_row, at) => at !== index); setRows(next); void save(next) }} type="button">
+            onClick={() => { void remove(row) }} type="button">
             <Icon name="x" size="sm" />
           </button>
         </div>
-      ))}
+      })}
       {rows.length < NEWSLETTER_EMAIL_LIMITS.socialLinks ? (
         <button className="admin-button admin-button-secondary admin-button-compact justify-self-start"
-          onClick={() => setRows([...rows, { network: unused, url: '' }])} type="button">
+          onClick={() => add(unused)} type="button">
           <Icon name="plus" size="sm" />{t('designs.brand.addPage')}
         </button>
       ) : null}
       <FormError>{error}</FormError>
-    </div>
+    </fieldset>
   )
 }
 
@@ -197,7 +234,7 @@ export const BrandSettings = ({ brand, picturesFolder }: {
 
   // Page tools (docs/standards/newsletter-agent-parity.md → "Current-page Site agent")
   // write through the same state and saves.
-  const view = { brand, pages: pages.rows, picking: ownPictures.picking, picturesFolder: !!picturesFolder }
+  const view = { brand, pages: pages.rows.map(row => row.link), picking: ownPictures.picking, picturesFolder: !!picturesFolder }
   usePageTools(root, { ownPictures, pages, saveTrade, view }, (read, fence) => {
     const settled = async (saved: boolean) => {
       await fence.commit(() => undefined)
@@ -207,14 +244,12 @@ export const BrandSettings = ({ brand, picturesFolder }: {
       available: fence.available,
       view: () => {
         const active = root.current?.ownerDocument.activeElement
-        return { ...read().view, editing: !!active && !!root.current?.contains(active) && active.matches(TEXT_ENTRY) }
+        return { ...read().view, editing: read().pages.replacing || read().pages.rows.some(row => row.invalid || row.refusal)
+          || (!!active && !!root.current?.contains(active) && active.matches(TEXT_ENTRY)) }
       },
       // A save refreshes the settings the panel is drawn from; the tool answers once that is on screen.
       trade: (industry) => read().saveTrade(industry ?? NONE).then(() => true, () => false).then(settled),
-      pages: async (links) => {
-        await fence.commit(() => read().pages.setRows(links))
-        return settled(await read().pages.save(links))
-      },
+      pages: (links) => read().pages.replace(links).then(settled),
       clear: async (slot) => settled(await read().ownPictures.clear(slot)),
       pick: (slot) => fence.commit(() => read().ownPictures.setPicking(slot)),
     })

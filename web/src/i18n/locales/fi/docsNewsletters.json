@@ -63,7 +63,7 @@
     ],
     "items": [
       "<strong>Oma alasi</strong>: mallit näytetään tämän alan kuvilla, kunnes käytät omia.",
-      "<strong>Omat sivusi</strong>: verkkosivusi, sähköpostiosoitteesi ja somesivusi. Jokaisen mallin somekuvakkeet vievät tänne. Paina <strong>Lisää sivu</strong> jokaista varten.",
+      "<strong>Omat sivusi</strong>: verkkosivusi, sähköpostiosoitteesi ja somesivusi. Jokaisen mallin somekuvakkeet vievät tänne. Paina <strong>Lisää sivu</strong> jokaista varten. Verkkoversiossa puutteellinen osoite ei muuta tallennettua linkkiä. Voit poistaa linkin poistopainikkeella.",
       "<strong>Omat kuvasi</strong>: oma kuvasi jokaiseen paikkaan, johon mallissa on kuva, kuten pääkuvaan, banneriin tai henkilöön. Tyhjä paikka näyttää kuvan omalta alaltasi. Omat kuvasi tulevat kuvakansiosta, joten valitse se ensin kohdasta <strong>Asetukset</strong> › <strong>Kuvat</strong>."
     ],
     "after": [

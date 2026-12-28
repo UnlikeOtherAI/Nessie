@@ -1808,6 +1808,7 @@
       "pagesHelp": "Wohin Ihre Social-Media-Symbole führen. Die Symbole jeder Vorlage verwenden diese.",
       "network": "Netzwerk",
       "address": "Adresse Ihrer {{name}}-Seite",
+      "invalidAddress": "Geben Sie eine vollständige Adresse ein, zum Beispiel https://example.com oder mailto:hello@example.com.",
       "addPage": "Seite hinzufügen",
       "removePage": "{{name}} entfernen",
       "pictures": "Ihre Bilder",

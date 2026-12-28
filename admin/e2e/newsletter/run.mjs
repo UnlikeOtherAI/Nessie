@@ -11,6 +11,7 @@ import { walkInContext } from './in-context.mjs'
 import { verifyListRecovery } from './list-recovery.mjs'
 import { verifyPeopleResults } from '../comms/people-results.mjs'
 import { verifySetupRecovery } from './setup-recovery.mjs'
+import { verifySocialPages } from './social-pages.mjs'
 import { copyFirstCampaign, createWithDesign } from './starting-points.mjs'
 import { verifyAlertDelivery, verifyUnavailableSender } from './subscriber-alerts.mjs'
 
@@ -195,6 +196,7 @@ try {
       await shoot(tab, `${screen.name}-${width}.png`, {
         fullPage: !screen.open && !screen.name.startsWith('builder'), settled: !screen.status,
       })
+      if (screen.name === 'home-settings') await verifySocialPages(tab)
       if (screen.name === 'dialog-new-campaign') {
         const dialog = tab.getByRole('dialog', { name: 'New campaign', exact: true })
         const create = dialog.getByRole('button', { name: 'Create campaign', exact: true })

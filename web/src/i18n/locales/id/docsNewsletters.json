@@ -63,7 +63,7 @@
     ],
     "items": [
       "<strong>Bidang usaha Anda</strong>: desain ditampilkan dengan gambar bidang usaha ini sampai Anda menggunakan gambar sendiri.",
-      "<strong>Halaman Anda</strong>: situs web, alamat email, dan halaman media sosial Anda. Ikon media sosial di setiap desain mengarah ke sini. Tekan <strong>Tambah halaman</strong> untuk setiap halaman.",
+      "<strong>Halaman Anda</strong>: situs web, alamat email, dan halaman media sosial Anda. Ikon media sosial di setiap desain mengarah ke sini. Tekan <strong>Tambah halaman</strong> untuk setiap halaman. Di web, alamat yang belum lengkap tidak mengubah tautan tersimpan. Gunakan tombol hapus untuk menghapusnya.",
       "<strong>Gambar Anda</strong>: gambar Anda sendiri untuk setiap tempat yang ada gambarnya dalam desain, seperti pemandangan utama, spanduk, atau seseorang. Tempat yang dibiarkan kosong menampilkan gambar dari bidang usaha Anda. Gambar Anda berasal dari folder gambar, jadi pilih folder itu terlebih dahulu di <strong>Pengaturan</strong> › <strong>Gambar</strong>."
     ],
     "after": [

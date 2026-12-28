@@ -63,7 +63,7 @@
     ],
     "items": [
       "<strong>Domeniul dvs.</strong>: designurile sunt arătate cu imaginile acestui domeniu până când folosiți ale dvs.",
-      "<strong>Paginile dvs.</strong>: site-ul, adresa de e-mail și paginile de social media. Pictogramele sociale din fiecare design duc aici. Apăsați <strong>Adaugă o pagină</strong> pentru fiecare.",
+      "<strong>Paginile dvs.</strong>: site-ul, adresa de e-mail și paginile de social media. Pictogramele sociale din fiecare design duc aici. Apăsați <strong>Adaugă o pagină</strong> pentru fiecare. În versiunea web, o adresă incompletă nu modifică linkul salvat. Pentru a-l șterge, folosiți butonul de eliminare.",
       "<strong>Imaginile dvs.</strong>: propria imagine pentru fiecare loc pe care îl are un design, cum ar fi o scenă principală, un banner sau o persoană. Un loc gol arată o imagine din domeniul dvs. Imaginile dvs. vin din dosarul de imagini, deci alegeți mai întâi acel dosar la <strong>Setări</strong> › <strong>Imagini</strong>."
     ],
     "after": [

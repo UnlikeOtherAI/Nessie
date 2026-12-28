@@ -63,7 +63,7 @@
     ],
     "items": [
       "<strong>Votre secteur</strong> : les modèles s’affichent avec les images de ce secteur tant que vous n’utilisez pas les vôtres.",
-      "<strong>Vos pages</strong> : votre site web, votre adresse e-mail et vos pages sur les réseaux sociaux. Les icônes de réseaux sociaux de chaque modèle mènent ici. Appuyez sur <strong>Ajouter une page</strong> pour chacune.",
+      "<strong>Vos pages</strong> : votre site web, votre adresse e-mail et vos pages sur les réseaux sociaux. Les icônes de réseaux sociaux de chaque modèle mènent ici. Appuyez sur <strong>Ajouter une page</strong> pour chacune. Sur le Web, si vous saisissez une adresse incomplète, le lien enregistré reste intact. Pour l’effacer, utilisez le bouton de suppression.",
       "<strong>Vos images</strong> : votre propre image pour chaque emplacement d’un modèle, comme une scène principale, une bannière ou une personne. Un emplacement vide affiche une image de votre secteur. Vos images proviennent du dossier d’images ; choisissez donc d’abord ce dossier sous <strong>Réglages</strong> › <strong>Images</strong>."
     ],
     "after": [

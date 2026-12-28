@@ -63,7 +63,7 @@
     ],
     "items": [
       "<strong>Ihre Branche</strong>: Die Vorlagen werden mit den Bildern dieser Branche gezeigt, bis Sie eigene verwenden.",
-      "<strong>Ihre Seiten</strong>: Ihre Website, E-Mail-Adresse und Social-Media-Seiten. Die Symbole für soziale Netzwerke in jeder Vorlage führen hierher. Drücken Sie für jede <strong>Seite hinzufügen</strong>.",
+      "<strong>Ihre Seiten</strong>: Ihre Website, E-Mail-Adresse und Social-Media-Seiten. Die Symbole für soziale Netzwerke in jeder Vorlage führen hierher. Drücken Sie für jede <strong>Seite hinzufügen</strong>. In der Webversion bleibt der gespeicherte Link bei einer unvollständigen Adresse erhalten. Mit der Schaltfläche zum Entfernen löschen Sie ihn.",
       "<strong>Ihre Bilder</strong>: Ihr eigenes Bild für jeden Platz, den eine Vorlage hat, etwa eine Hauptszene, ein Banner oder eine Person. Ein leerer Platz zeigt ein Bild aus Ihrer Branche. Ihre Bilder stammen aus dem Bilderordner; wählen Sie diesen Ordner daher zuerst unter <strong>Einstellungen</strong> › <strong>Bilder</strong>."
     ],
     "after": [

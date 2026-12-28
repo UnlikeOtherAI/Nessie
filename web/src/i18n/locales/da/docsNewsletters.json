@@ -63,7 +63,7 @@
     ],
     "items": [
       "<strong>Din branche</strong>: designs vises med denne branches billeder, indtil du bruger dine egne.",
-      "<strong>Dine sider</strong>: dit websted, din mailadresse og dine sociale sider. Ikonerne for sociale medier i hvert design fører hertil. Tryk på <strong>Tilføj en side</strong> for hver.",
+      "<strong>Dine sider</strong>: dit websted, din mailadresse og dine sociale sider. Ikonerne for sociale medier i hvert design fører hertil. Tryk på <strong>Tilføj en side</strong> for hver. På nettet ændrer en ufuldstændig adresse ikke det gemte link. Brug knappen til at fjerne linket, hvis du vil slette det.",
       "<strong>Dine billeder</strong>: dit eget billede til hvert sted i et design, f.eks. en hovedscene, et banner eller en person. Et tomt sted viser et billede fra din branche. Dine billeder kommer fra billedmappen, så vælg den mappe først under <strong>Indstillinger</strong> › <strong>Billeder</strong>."
     ],
     "after": [

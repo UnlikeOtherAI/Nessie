@@ -1808,6 +1808,7 @@
       "pagesHelp": "Where your social icons lead. Every design's icons use these.",
       "network": "Network",
       "address": "Address of your {{name}} page",
+      "invalidAddress": "Enter a complete address such as https://example.com or mailto:hello@example.com.",
       "addPage": "Add a page",
       "removePage": "Remove {{name}}",
       "pictures": "Your pictures",

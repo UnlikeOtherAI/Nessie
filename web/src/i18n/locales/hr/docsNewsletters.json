@@ -63,7 +63,7 @@
     ],
     "items": [
       "<strong>Vaša djelatnost</strong>: dizajni se prikazuju sa slikama ove djelatnosti dok ne upotrijebite vlastite.",
-      "<strong>Vaše stranice</strong>: vaša web-stranica, adresa e-pošte i stranice na društvenim mrežama. Ikone društvenih mreža u svakom dizajnu vode ovamo. Pritisnite <strong>Dodaj stranicu</strong> za svaku.",
+      "<strong>Vaše stranice</strong>: vaša web-stranica, adresa e-pošte i stranice na društvenim mrežama. Ikone društvenih mreža u svakom dizajnu vode ovamo. Pritisnite <strong>Dodaj stranicu</strong> za svaku. U web-verziji nepotpuna adresa ne mijenja spremljenu poveznicu. Za brisanje upotrijebite gumb za uklanjanje.",
       "<strong>Vaše slike</strong>: vaša slika za svako mjesto na kojem dizajn ima sliku, kao što su glavna scena, banner ili osoba. Prazno mjesto prikazuje sliku iz vaše djelatnosti. Vaše slike dolaze iz mape slika, pa prvo odaberite tu mapu pod <strong>Postavke</strong> › <strong>Slike</strong>."
     ],
     "after": [

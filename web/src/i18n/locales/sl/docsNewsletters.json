@@ -63,7 +63,7 @@
     ],
     "items": [
       "<strong>Vaša panoga</strong>: zasnove so prikazane s slikami te panoge, dokler ne uporabite lastnih.",
-      "<strong>Vaše strani</strong>: vaše spletno mesto, e-poštni naslov in strani na družabnih omrežjih. Ikone družabnih omrežij v vsaki zasnovi vodijo sem. Pritisnite <strong>Dodaj stran</strong> za vsako.",
+      "<strong>Vaše strani</strong>: vaše spletno mesto, e-poštni naslov in strani na družabnih omrežjih. Ikone družabnih omrežij v vsaki zasnovi vodijo sem. Pritisnite <strong>Dodaj stran</strong> za vsako. V spletni različici nepopoln naslov ne spremeni shranjene povezave. Če jo želite izbrisati, uporabite gumb za odstranitev.",
       "<strong>Vaše slike</strong>: vaša lastna slika za vsako mesto, ki ga zasnova ima, na primer glavni prizor, pasico ali osebo. Prazno mesto prikaže sliko iz vaše panoge. Vaše slike pridejo iz mape slik, zato najprej izberite to mapo pod <strong>Nastavitve</strong> › <strong>Slike</strong>."
     ],
     "after": [

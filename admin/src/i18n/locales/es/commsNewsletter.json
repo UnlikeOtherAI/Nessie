@@ -1808,6 +1808,7 @@
       "pagesHelp": "Adónde llevan tus iconos de redes sociales. Los iconos de todos los diseños usan estas direcciones.",
       "network": "Red",
       "address": "Dirección de tu página de {{name}}",
+      "invalidAddress": "Introduce una dirección completa, como https://example.com o mailto:hello@example.com.",
       "addPage": "Añadir una página",
       "removePage": "Quitar {{name}}",
       "pictures": "Tus imágenes",

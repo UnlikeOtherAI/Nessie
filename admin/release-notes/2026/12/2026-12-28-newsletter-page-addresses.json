@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Keep saved newsletter links when an edit is incomplete",
+  "changes": [
+    "Newsletter settings on the web now flag incomplete page addresses. You can save another link without losing the previous address or the edit in progress."
+  ]
+}

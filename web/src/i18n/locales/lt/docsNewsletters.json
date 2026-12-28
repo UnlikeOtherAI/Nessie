@@ -63,7 +63,7 @@
     ],
     "items": [
       "<strong>Jūsų sritis</strong>: dizainai rodomi su šios srities paveikslėliais, kol naudosite savus.",
-      "<strong>Jūsų puslapiai</strong>: jūsų svetainė, el. pašto adresas ir socialinių tinklų puslapiai. Socialinių tinklų piktogramos kiekviename dizaine veda čia. Kiekvienam paspauskite <strong>Pridėti puslapį</strong>.",
+      "<strong>Jūsų puslapiai</strong>: jūsų svetainė, el. pašto adresas ir socialinių tinklų puslapiai. Socialinių tinklų piktogramos kiekviename dizaine veda čia. Kiekvienam paspauskite <strong>Pridėti puslapį</strong>. Žiniatinklio versijoje įvedus ne visą adresą, išsaugota nuoroda nepasikeičia. Jei norite ją ištrinti, paspauskite šalinimo mygtuką.",
       "<strong>Jūsų paveikslėliai</strong>: jūsų pačių paveikslėlis kiekvienai dizaino vietai, pavyzdžiui, pagrindinei scenai, baneriui ar asmeniui. Tuščia vieta rodo paveikslėlį iš jūsų srities. Paveikslėliai imami iš paveikslėlių aplanko, todėl pirmiausia pasirinkite tą aplanką skiltyje <strong>Nustatymai</strong> › <strong>Paveikslėliai</strong>."
     ],
     "after": [

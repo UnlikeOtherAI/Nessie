@@ -63,7 +63,7 @@
     ],
     "items": [
       "<strong>Az Ön szakmája</strong>: a kialakítások ennek a szakmának a képeivel jelennek meg, amíg nem saját képeket használ.",
-      "<strong>Az Ön oldalai</strong>: weboldala, e-mail-címe és közösségi oldalai. Minden kialakítás közösségi ikonjai ide mutatnak. Mindegyikhez nyomja meg az <strong>Oldal hozzáadása</strong> gombot.",
+      "<strong>Az Ön oldalai</strong>: weboldala, e-mail-címe és közösségi oldalai. Minden kialakítás közösségi ikonjai ide mutatnak. Mindegyikhez nyomja meg az <strong>Oldal hozzáadása</strong> gombot. A webes felületen a hiányos cím nem módosítja a mentett hivatkozást. A törléshez használja az eltávolítás gombot.",
       "<strong>Az Ön képei</strong>: a saját képe minden olyan helyre, ahol a kialakításban kép van, például főjelenetre, bannerre vagy személyre. Az üresen hagyott hely a szakma egy képét mutatja. A saját képei a képmappából érkeznek, ezért először a <strong>Beállítások</strong> › <strong>Képek</strong> alatt válassza ki azt a mappát."
     ],
     "after": [

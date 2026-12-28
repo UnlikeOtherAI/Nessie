@@ -63,7 +63,7 @@
     ],
     "items": [
       "<strong>Sektörünüz</strong>: kendi resimlerinizi kullanana kadar tasarımlar bu sektörün resimleriyle gösterilir.",
-      "<strong>Sayfalarınız</strong>: web siteniz, e-posta adresiniz ve sosyal medya sayfalarınız. Her tasarımdaki sosyal simgeler buraya gider. Her biri için <strong>Sayfa ekle</strong>’ye basın.",
+      "<strong>Sayfalarınız</strong>: web siteniz, e-posta adresiniz ve sosyal medya sayfalarınız. Her tasarımdaki sosyal simgeler buraya gider. Her biri için <strong>Sayfa ekle</strong>’ye basın. Web sürümünde eksik bir adres kayıtlı bağlantıyı değiştirmez. Bağlantıyı silmek için kaldırma düğmesini kullanın.",
       "<strong>Resimleriniz</strong>: bir tasarımın sahip olduğu her yer için kendi resminiz; örneğin ana sahne, afiş ya da bir kişi. Boş bırakılan yerde sektörünüzden bir resim gösterilir. Resimleriniz resim klasöründen gelir, bu yüzden önce <strong>Ayarlar</strong> › <strong>Resimler</strong> altından o klasörü seçin."
     ],
     "after": [

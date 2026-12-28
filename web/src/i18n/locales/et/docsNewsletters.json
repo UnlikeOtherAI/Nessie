@@ -63,7 +63,7 @@
     ],
     "items": [
       "<strong>Sinu valdkond</strong>: kujundusi näidatakse selle valdkonna piltidega, kuni kasutad omi.",
-      "<strong>Sinu lehed</strong>: sinu veebileht, e-posti aadress ja sotsiaalmeedia lehed. Iga kujunduse sotsiaalmeedia ikoonid viivad siia. Vajuta <strong>Lisa leht</strong> iga lehe jaoks.",
+      "<strong>Sinu lehed</strong>: sinu veebileht, e-posti aadress ja sotsiaalmeedia lehed. Iga kujunduse sotsiaalmeedia ikoonid viivad siia. Vajuta <strong>Lisa leht</strong> iga lehe jaoks. Veebis jääb salvestatud link puuduliku aadressi korral alles. Lingi kustutamiseks kasuta eemaldamisnuppu.",
       "<strong>Sinu pildid</strong>: sinu enda pilt iga kohta, mis kujundusel on, näiteks peamine stseen, bänner või inimene. Tühi koht näitab pilti sinu valdkonnast. Sinu pildid tulevad pildikaustast, nii et vali see kaust esmalt jaotises <strong>Seaded</strong> › <strong>Pildid</strong>."
     ],
     "after": [
