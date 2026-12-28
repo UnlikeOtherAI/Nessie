@@ -92,30 +92,30 @@ For a released writer whose original was settled after a confirmed merge, the as
 `dev_thread_read({ sessionId, imports: true })` and selects the verified idle copy. It requests settlement with
 `dev_thread_recover({ sessionId, importRef, settleOnly: true })` using the original session ID and the copy's
 current reference. If the reference is missing or invalid, read the imports again. Launch recovery uses separate fields.
-The tool returns a UUID in `importRef` so the agent can refer to a copy after output redaction. It identifies
-one observation. Nessie scans again and requires exactly one match. It keeps the full verification fingerprint
-on the server and checks the assignment, turn and access again before acting.
+The `importRef` UUID survives output redaction and identifies one observation. Nessie scans again and requires
+exactly one match. It keeps the full verification fingerprint on the server and checks the assignment, turn and
+access again before acting.
 The sweep checks that fingerprint, merge, grants and idle state again before dispatch. Selection grants no transcript
 access, sends no input and never counts as a settlement receipt. An ordinary read-only pin remains insufficient
 for a private follow-up. A changed turn needs a fresh decision.
 
-An external receipt records a past observation. Check the copy and branch again for later work.
+An external receipt records a past observation. Recheck the copy and branch for later work.
 
 ## Session access and waiting sessions
 
-- Writers and reviewers start with full access up to the connection owner's grant. If T3 refuses that mode before launch, Nessie retries with approval required. A person can change the mode later without ending the reservation.
+- Writers and reviewers start with full access up to the connection owner's grant. If T3 refuses that mode before launch, Nessie retries with approval required. A person can change the mode later; the reservation stays.
 - Approval and secret prompts stay in T3. Only the eligible person can act. A private notice links the session. Never replace or interrupt a writer to bypass a prompt.
-- Session logs count as output of the ticket's work channel. A run that reads the log can correct or replace the session when that channel is public within the ticket's project. Other channels cannot use that log to start or message the session.
+- Session logs count as output of the ticket's work channel. A run that reads the log can correct or replace the session when that channel is public within the ticket's project. Other channels cannot start or message the session from it.
 
 ## One controlling ticket per session
 
 - Each ticket or work unit uses one session through merge. The ticket agent sends work with `dev_thread_send`, has that session start its reviewer, and reads back the result. `dev_thread_review` opens a separate reviewer only when delivery policy or a workflow requests one.
-- A replacement uses the stopped session's worktree and branch on the same Computer and takes over its PR. It is told that the worktree may contain unfinished work. If the worktree was removed, T3 creates a fresh one from the base branch.
+- A replacement uses the stopped session's worktree and branch on the same Computer and takes over its PR. It is told the worktree may hold unfinished work. If it was removed, T3 creates one from the base branch.
 - The first message names the reserved branch. A branch switch keeps reads and messages available and returns a notice with both branches. Review and publication need the reserved branch.
-- A session can start a turn without a message from Nessie: its background work ends, or a person writes to it in T3 Code. The record follows it (`followSession`), so the ticket agent can still read, steer, review and publish it, and is woken when that turn ends. A turn nobody wrote to keeps the audience of the turn before it. A turn somebody wrote to, and whatever carries on from it, stays in T3 Code: the agent gets a notice and asks the session with `dev_thread_send`. Coordinated sessions and workflow work units still answer only to the turn they asked for.
+- A session can start a turn without Nessie: background work ends, or a person writes in T3 Code. The record follows it (`followSession`), so the ticket agent can still read, steer, review and publish it, and is woken when that turn ends. A turn nobody wrote to keeps the audience of the turn before it. A turn somebody wrote to, and whatever carries on from it, stays in T3 Code: the agent gets a notice and asks the session with `dev_thread_send`. Coordinated sessions and workflow work units still answer only to the turn they asked for.
 - A verified merge wakes active ticket work once per merge commit, including retired writers. Recheck sibling PRs against the new base. The sweep settles the idle bound writer and uses normal archive confirmation to free its slot. A hold, an active turn or a delivery policy prevents early settlement. Use `dev_thread_read` with `mergedEvidence: true` to check host evidence under the original ticket, project and workspace grants. Includes verified GitHub follow-ups on the same marked branch and ancestry at the observed base SHA. Verify the merged revision and acceptance criteria before Done. The ticket can still read its ended session under the original grant.
 - **Switching provider/model and moving Computers.** `dev_thread_configure` calls T3 Code's `t3_thread_configure` on an idle session after verifying live `orchestrator_capabilities` (rejecting Fable, workflow work units, and unallowlisted providers on isolated routes) and updates `dev_ticket_writers` + `dev_thread_links`. If a session switches itself with `t3_thread_configure` (or in T3 Code), `followThreadConfig` syncs the allowed change on read, send, sweep, and PR feedback delivery so checks/comments keep flowing. `dev_thread_move` moves an active stock session to another granted Computer in the same team (preserving `sessionId`, branch, and PR) after verifying the source is idle and the branch is pushed. Configure separately after a handoff.
-- **Imported sessions (agent tools only).** Inspect with `dev_thread_read({ sessionId, imports: true })`. Activity limits do not page imports. Check merged evidence separately. A registered destination needs current project and team access, the same owner and repository, an independent worktree, an exact move receipt or the server-imported launch and first reply from the archived writer, and an identified current turn. A branch alone never grants access. Only shareable turns and questions are visible. The agent can relink or request cleanup of a verified copy while its private history stays hidden. Select a verified idle copy with `dev_thread_recover({ sessionId, importRef })`. An ended session stays released. A move receipt or a writable branch match keeps the active reservation even after a log refresh. Nessie stores only fingerprints for this check. The reservation survives outages and parked work. A complete scan of the same T3 environment and project can clear it after the writer disappears, even if the original reopened. If a Computer was removed, restore the same T3 connection and project with current grants to check it. Removing access does not prove that a writer stopped. The match alone never permits relinking. An unresolved move wakes the ticket agent once per observed change. An unrelated offline Computer alone cannot hold an ordinary archive. Launching a replacement still needs a complete check. Source settlement and destination settlement are separate receipts. Cleanup checks the merged PR, holds, grants, pending requests and background activity again, and reads back an uncertain settlement without repeating it.
+- **Imported sessions (agent tools only).** Inspect with `dev_thread_read({ sessionId, imports: true })`. Activity limits do not page imports. Check merged evidence separately. A registered destination needs current project and team access, the same owner and repository, an independent worktree, an exact move receipt or the server-imported launch and first reply from the archived writer, and an identified current turn. A branch alone never grants access. Only shareable turns and questions are visible. The agent can relink or request cleanup of a verified copy while its private history stays hidden. Select a verified idle copy with `dev_thread_recover({ sessionId, importRef })`. An ended session stays released. A move receipt or a writable branch match keeps the active reservation even after a log refresh. Nessie stores only fingerprints for this check. The reservation survives outages and parked work. A complete scan of the same T3 environment and project can clear it after the writer disappears, even if the original reopened. To check a removed Computer, restore the same T3 connection and project with current grants. Removed access does not prove that a writer stopped. The match alone never permits relinking. An unresolved move wakes the ticket agent once per observed change. An unrelated offline Computer alone cannot hold an ordinary archive. Launching a replacement still needs a complete check. Source settlement and destination settlement are separate receipts. Cleanup checks the merged PR, holds, grants, pending requests and background activity again, and reads back an uncertain settlement without repeating it.
 - **Merged head changes.** On a released writer, publication with the exact final head or an attempted restart after a merge can return read-only host evidence. Verify base ancestry, ownership, the final revision and checks. This neither transfers a branch nor changes the historical head or gives a new commit an earlier review.
 - Changing trigger instructions or signing in again as the same person keeps sessions running. Changes to the agent, channel, project, board, pickup or end rules, limits or model subscription stop them, as do revoking a tool grant or disabling the trigger.
 
@@ -152,24 +152,24 @@ card to the eligible T3 connection owner using the existing coding decision aler
 web link or T3's hosted link for the bound environment and parent thread. Both ordinary and coordinated writers
 can reach the owner with the personal session feed disabled. An acknowledgement never runs a command.
 Check `privateCardDelivered` in `dev_thread_coordinate` status. Only a message linked to the owner's alert
-confirms delivery. A request ID alone leaves delivery unconfirmed. A finished or superseded turn closes any
+confirms delivery, never a request ID alone. A finished or superseded turn closes any
 pending card, even if a coordinated writer cannot follow the new run. A queued follow-up can be cancelled
 before it starts. Keep checking the visible active turn for new approvals while the follow-up waits.
 T3 can still list a cancelled follow-up as the latest turn after the writer finishes. If the parent
 is waiting, check the pending reviewer against the last visible, completed writer. Every newer run
-must be a cancelled queue entry that never started. Require the child task to name that writer.
-This check preserves the recorded turn and cannot send a command or reopen the session.
+must be a cancelled queue entry that never started, and the child task must name that writer.
+This check keeps the recorded turn and cannot send a command or reopen the session.
 An unstarted follow-up or an inconclusive scan leaves the current card open.
 
 The ticket agent can recheck with `dev_thread_read` (machine-only). A positive observation returns
 `childApprovalPending: true` and a notice. The same visibility check applies on reads and wakes.
-A missing flag cannot confirm resolution because the scan is bounded and Computers can go offline.
-Verify the outcome in T3 before withdrawing the request. Do not repeat the private notice. Respect the scope of the grant on that Computer.
+A missing flag cannot confirm resolution: the scan is bounded and Computers can go offline.
+Verify the outcome in T3 before withdrawing the request. Do not repeat the private notice. Respect that Computer's grant.
 
 ## Session references and input signals
 
-These are machine-only extensions to the CTO’s existing ticket tools, Dev session
-status and private approval delivery. They introduce no separate user controls.
+Machine-only extensions to the CTO’s ticket tools, Dev session status and private
+approval delivery. No user controls.
 
 - In live project setup, call `dev_t3_readiness` with `projectId`, `ticketStatus: true`, then `after`.
   Requires readiness, ticket and thread reads. Each page covers eight assignments and up to eight
@@ -185,18 +185,16 @@ status and private approval delivery. They introduce no separate user controls.
 - For released PR sessions the owning inventory returns `checkImports`. Inspect the
   original with `imports: true`. The sweep also checks sessions created before this
   feature. It records an opaque association for a uniquely verified outstanding copy,
-  even while that copy is busy. A fresh authorized inspection shows `previouslyLinked`
-  on the same copy. The association survives turn changes but cannot select a copy,
-  prove settlement, reveal a route or substitute for a fresh `importRef`. Ticket
-  links help people find the session. They never prove identity or control.
+  even a busy one. A fresh authorized inspection shows `previouslyLinked` on that copy.
+  The association survives turn changes but cannot select a copy, prove settlement,
+  reveal a route or replace a fresh `importRef`. Ticket links never prove identity or control.
 - The Computer can monitor up to 64 registered parent threads independently of the
   personal feed. A new request sends the parent ID on a signed heartbeat. The API
   verifies the pairing, epoch, endpoint, assignment, grant and repository, advances only a
-  matching status check and signals workers after commit. Claiming a signal starts
-  a lease. A failed parent or reviewer read, a newer signal or a missing private
-  card receipt keeps the check due. The reviewer scan reads up to four activity
-  pages per child. Reaching a configured limit leaves normal polling in place
-  without forcing a rapid retry or closing an existing alert. No scan proves absence.
+  matching status check and signals workers after commit. Claiming a signal starts a lease.
+  A failed parent or reviewer read, a newer signal or a missing private card receipt keeps
+  the check due. The reviewer scan reads up to four activity pages per child. At a limit,
+  normal polling continues without a rapid retry and open alerts stay. No scan proves absence.
 - Every check verifies the request and audience again in T3. Only a new eligible
   question needs classification. Jev receives the permitted question and structural
   status, never authority to grant a permission. The ticket agent resolves engineering
@@ -209,13 +207,13 @@ It can follow the exact recorded move once both Computers confirm the handoff, t
 is idle, and current access and ticket controls allow it. A branch match alone cannot resolve a send.
 The old request key remains closed with delivery unknown. The new turn inherits no audience.
 The assigned agent checks the ticket, PR and permitted evidence before continuing any missing
-work. Never replay the old instruction.
+work, never replaying the old instruction.
 
 The poll indexes direct children, including completed reviews, from a visible delegation and a
 matching local T3 row. It stores scoped hashes without reading the review. A missing row proves nothing.
 For active writers whose request cursor has advanced, ordinary checks also walk the project's
-T3 directory one page at a time. Each check looks up at most four missing delegation items on
-the parent. Only a recorded project-visible turn can establish the link. This pass leaves the
+T3 directory one page at a time, looking up at most four missing delegation items on the parent
+per check. Only a recorded project-visible turn can establish the link. This pass leaves the
 request cursor, approval queue and settlement receipts alone. The verified links and next directory
 position commit together. A worker restart resumes at that position. A different parent starts
 at the first page. A completed pass becomes eligible again after an hour.
@@ -229,8 +227,8 @@ An early writer may have recorded the launch rule's revision before a wording ch
 For a released, archived writer without a PR, the owning ticket can verify its original
 delivery against the unchanged tool grant and a later authorized writer on the same
 assignment, Computer, repository, project, policy and credential. The inventory marks
-that entry `archiveOnly` and `statusOnly`. This grants no transcript access or control
-over a replacement. Only explicit retirement by settlement is allowed. Nessie rechecks
+that entry `archiveOnly` and `statusOnly`: no transcript access, no control over a
+replacement, only explicit retirement by settlement. Nessie rechecks
 the archive, current grant, replacement, holds and live T3 state before it acts.
 T3 refuses to settle an archived thread. On an explicit settlement with
 `retire:true`, Nessie records the verified identity, restores the idle thread,
