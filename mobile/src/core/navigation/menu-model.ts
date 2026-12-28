@@ -24,6 +24,8 @@ export type MenuInput = {
   expanded(id: string, startsOpen: boolean): boolean
   /** The person's own order of mailbox rows on this device, by their row ids. */
   mailboxOrder?: readonly string[]
+  /** Temporary choices belong to this list in this signed-in session. */
+  filters?: ReadonlyMap<string, string>
 }
 
 /** Reads one API path and answers its `data`. `total` answers `meta.total`, for a list asked with `countOnly`. */

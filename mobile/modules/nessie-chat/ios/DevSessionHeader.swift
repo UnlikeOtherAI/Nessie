@@ -74,7 +74,7 @@ struct DevTranscriptEntry: View {
     case "turn_started", "turn_ended":
       DevNote(text: devText("chat.transcript." + kind, ["turn": turn]))
     case "message", "text", "":
-      DevT3Bubble(user: role == "user", text: text, when: when)
+      DevT3Bubble(user: role == "user", text: text, when: when, channel: true)
     default:
       NessieDisclosure(label, isExpanded: $expanded) { NessieCodeBlock(text) }
     }

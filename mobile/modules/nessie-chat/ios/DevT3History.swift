@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 
 private struct DevHistoryRows: PreferenceKey {
@@ -79,17 +80,36 @@ struct DevT3History<Content: View>: View {
   let earlier: () -> Void
   @ViewBuilder let content: () -> Content
   @State private var motion = DevHistoryMotion()
+  @State private var aboveLatest = false
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Namespace private var bottom
 
   var body: some View {
     GeometryReader { viewport in
       ScrollViewReader { proxy in
         ScrollView {
-          LazyVStack(alignment: .leading, spacing: 12, content: content)
+          LazyVStack(alignment: .leading, spacing: NessieSpace.s8) {
+            content()
+            Color.clear.frame(height: NessieSpace.s0).id(bottom)
+          }
             .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .scrollView) }) { frame in
-              if motion.moved(frame, viewport: viewport.size.height) { request() }
+              let height = viewport.size.height
+              let above = frame.maxY > height * 1.5
+              if above != aboveLatest { aboveLatest = above }
+              if motion.moved(frame, viewport: height) { request() }
             }
         }
         .defaultScrollAnchor(.bottom)
+        .scrollDismissesKeyboard(.interactively)
+        .overlay(alignment: .bottom) {
+          if aboveLatest {
+            NessieIconButton(.arrowDown, label: assistantText("siteAgent.latestMessages"), variant: .tinted) {
+              motion.tracking = false
+              motion.consecutive = 0
+              withAnimation(reduceMotion ? nil : .default) { proxy.scrollTo(bottom, anchor: .bottom) }
+            }
+          }
+        }
         .onPreferenceChange(DevHistoryRows.self) { rows in
           anchor.observe(rows, viewport: viewport.size.height, scrollable: motion.height > viewport.size.height)
         }

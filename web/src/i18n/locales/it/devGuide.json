@@ -9,7 +9,7 @@
       "In Dev, apri Lavoro e scegli Flussi di lavoro. Inizia con un modello o una tela vuota. Tocca un passaggio per modificarlo. Salva la bozza e pubblica una versione. Modifica il piano del ticket nelle sue dipendenze.",
       "Apri <strong>Dev</strong> nella barra laterale principale, sotto <strong>Progetti</strong>. Si apre su <strong>Lavoro</strong>.",
       "Il menu di Dev ha sei pagine, <strong>Lavoro</strong>, <strong>Macchine</strong>, <strong>Builderella</strong>, <strong>Controlli CI non riusciti</strong>, <strong>DeepTest</strong> e <strong>Preferenze modelli</strong>, poi <strong>Aspetta te</strong> e <strong>Ticket in corso</strong>, con una riga per ticket. Le tue sessioni T3 Code si trovano sotto <strong>Sessioni T3</strong>: premi per aprire o chiudere l’elenco.",
-      "Sul telefono, Dev si apre sul suo menu. Scegli da lì <strong>Lavoro</strong> o un ticket.",
+      "Su iOS e Android, apri Dev. Se hai sessioni T3, trovi Lavoro in <strong>Lavoro e strumenti</strong>. Cerca una sessione o filtra per computer o progetto. In una sessione, tocca la freccia in giù per tornare all’ultimo messaggio.",
       "La pagina di una macchina si apre dalla sua riga in <strong>Macchine</strong>. Ha le schede <strong>Monitoraggio</strong>, <strong>Sessioni dei computer</strong> e <strong>Disponibilità</strong>, e in alto <strong>Metti in pausa tutto il lavoro</strong>. <strong>Monitoraggio</strong> mostra in un grafico l’uso del processore e della scheda grafica negli ultimi 60 secondi; nelle app per telefono e tablet, tocca il grafico per leggere un momento preciso."
     ]
   },

@@ -140,27 +140,48 @@ struct DevT3Bubble: View {
   let when: String
   var note = ""
   var heading = ""
+  var channel = false
   @State private var copied = false
+
+  private func copy() {
+    UIPasteboard.general.string = text
+    copied = true
+    Task {
+      try? await Task.sleep(for: .milliseconds(1500))
+      copied = false
+    }
+  }
 
   var body: some View {
     let author = devText(user ? "chat.role.user" : "chat.role.assistant")
-    NessieMessageRow(author: author, time: DevTime.clock(when), avatar: NessieAvatar(name: author),
-                     note: note.isEmpty ? nil : note) {
-      VStack(alignment: .leading, spacing: 6) {
-        if !heading.isEmpty { Text(heading).font(.caption.weight(.semibold)) }
-        if user { Text(text).textSelection(.enabled) } else { ChatMarkdown(text: text) }
-        if !text.isEmpty {
-          NessieButton(devText(copied ? "t3Session.copied" : "t3Session.copy"), variant: .plain, size: .compact) {
-            UIPasteboard.general.string = text
-            copied = true
-            Task {
-              try? await Task.sleep(for: .milliseconds(1500))
-              copied = false
-            }
+    if channel {
+      NessieMessageRow(author: author, time: DevTime.clock(when), avatar: NessieAvatar(name: author)) {
+        VStack(alignment: .leading, spacing: NessieSpace.s6) {
+          if user { Text(text).textSelection(.enabled) } else { ChatMarkdown(text: text) }
+          if !text.isEmpty {
+            NessieButton(devText(copied ? "t3Session.copied" : "t3Session.copy"), variant: .plain, size: .compact) {
+              copy()
+            }.accessibilityLabel(devText("t3Session.copyMessage"))
           }
-          .accessibilityLabel(devText("t3Session.copyMessage"))
         }
       }
+    } else {
+      VStack(alignment: user ? .trailing : .leading, spacing: NessieSpace.s0) {
+        if !heading.isEmpty { Text(heading).nessieText(.captionStrong, .ink) }
+        if user {
+          NessieBubble(isMine: true) { Text(text).nessieText(.body).textSelection(.enabled) }
+        } else { ChatMarkdown(text: text) }
+        HStack(spacing: NessieSpace.s4) {
+          let caption = devDetails(DevTime.clock(when), note)
+          if !caption.isEmpty { Text(caption).nessieText(.caption, .inkMuted) }
+          if !text.isEmpty {
+            NessieIconButton(copied ? .check : .copy,
+                             label: devText(copied ? "t3Session.copied" : "t3Session.copyMessage"),
+                             size: .compact, action: copy)
+          }
+        }
+      }
+      .frame(maxWidth: .infinity, alignment: user ? .trailing : .leading)
     }
   }
 }

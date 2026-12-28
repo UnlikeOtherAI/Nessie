@@ -9,7 +9,7 @@
       "Dans Dev, ouvrez Travail puis Flux de travail. Partez d’un modèle ou d’un canevas vierge. Touchez une étape pour la modifier. Enregistrez le brouillon puis publiez une version. Modifiez le plan du ticket dans ses dépendances.",
       "Ouvrez <strong>Dev</strong> dans la barre latérale principale, sous <strong>Projets</strong>. Il s’ouvre sur <strong>Travail</strong>.",
       "Le menu de Dev compte six pages, <strong>Travail</strong>, <strong>Machines</strong>, <strong>Builderella</strong>, <strong>Échecs CI</strong>, <strong>DeepTest</strong> et <strong>Préférences de modèles</strong>, puis <strong>Vous attend</strong> et <strong>Tickets en cours</strong>, avec une ligne par ticket. Vos sessions T3 Code se trouvent sous <strong>Sessions T3</strong>, après elles ; appuyez dessus pour ouvrir ou fermer la liste.",
-      "Sur un téléphone, Dev s’ouvre sur son menu. Choisissez-y <strong>Travail</strong> ou un ticket.",
+      "Sur iOS et Android, ouvrez Dev. Si vous avez des sessions T3, vous trouverez Travail sous <strong>Travail et outils</strong>. Recherchez une session ou filtrez la liste par ordinateur ou par projet. Dans une session, touchez la flèche vers le bas pour revenir au dernier message.",
       "La page d’une machine s’ouvre depuis sa ligne dans <strong>Machines</strong>. Elle comporte les onglets <strong>Surveillance</strong>, <strong>Sessions des ordinateurs</strong> et <strong>Disponibilité</strong>, avec <strong>Mettre tout le travail en pause</strong> en haut. <strong>Surveillance</strong> affiche sous forme de graphique l’utilisation du processeur et de la carte graphique au cours des 60 dernières secondes ; dans les applications pour téléphone et tablette, touchez le graphique pour lire un instant précis."
     ]
   },

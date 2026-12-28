@@ -2,7 +2,7 @@ import type { T3SessionList } from '@nessie/schemas/dev-machines'
 import {
   defineMenu, markCurrent, menuFold, menuRow, type MenuEntry, type MenuInput, type MenuRead,
 } from '../menu-model'
-import { fieldsOf, rowsOf, textOf } from '../read'
+import { fieldsOf, ReadRefusedError, rowsOf, textOf } from '../read'
 import { reportedIn, reportedSections, type ReportedSession } from './dev-reported'
 import { t3ListsIn, t3Section, t3Write } from './dev-t3'
 
@@ -40,10 +40,12 @@ export const devMenu = defineMenu<DevData>({
   id: 'dev',
   root: DEV_ROOT,
   read: async (get, _input, previous) => {
+    const cached = <T>(rows: T[] | undefined) => (error: unknown) =>
+      error instanceof ReadRefusedError && [401, 403, 404, 410].includes(error.status) ? [] : rows ?? []
     const [tickets, t3, reported] = await Promise.all([
-      get('/api/v1/executors/dev/work?view=open').then(ticketsIn, () => previous?.tickets ?? []),
-      get('/api/v1/executors/dev/machines/t3-sessions').then(t3ListsIn, () => previous?.t3 ?? []),
-      readReported(get).catch(() => previous?.reported ?? []),
+      get('/api/v1/executors/dev/work?view=open').then(ticketsIn, cached(previous?.tickets)),
+      get('/api/v1/executors/dev/machines/t3-sessions').then(t3ListsIn, cached(previous?.t3)),
+      readReported(get).catch(cached(previous?.reported)),
     ])
     return { tickets, t3, reported }
   },
@@ -55,15 +57,22 @@ export const devMenu = defineMenu<DevData>({
     const rest = tickets.filter(ticket => ticket.stage !== 'needs_you')
     const group = (id: string, title: string, items: MenuEntry[]) =>
       items.length ? menuFold({ id, title, rows: items }, input) : []
-    return { id: 'dev', label: dev.title, entries: markCurrent([
+    const tools = [
       menuRow('dev-work', dev.work, input.besideList ? DEV_ROOT : '/dev/work', { icon: 'code' }),
       menuRow('dev-machines', dev.machines, '/dev/machines', { icon: 'computer' }),
       menuRow('dev-builderella', dev.builderella, '/dev/builderella', { icon: 'code' }),
       menuRow('dev-failing-ci', dev.ci, '/dev/failing-ci', { icon: 'list' }),
       menuRow('dev-deeptest', dev.deepTest, '/dev/deeptest', { icon: 'shieldAlert' }),
       menuRow('dev-model-preferences', dev.modelPreferences, '/dev/model-preferences', { icon: 'listOrdered' }),
+    ]
+    const hasThreads = data?.t3.some(list => list.enabled && !list.serviceOnly && list.snapshot?.rows.length)
+    return { id: 'dev', label: dev.title, entries: markCurrent([
+      ...(hasThreads ? menuFold({ id: 'dev-tools', title: dev.t3.tools, rows: tools,
+        startsOpen: Boolean(input.current && !input.current.startsWith('/dev/t3/')) }, input) : tools),
       ...group('dev-needs-you', dev.needsYou, waiting.map(ticket => ticketRow(ticket, input))),
-      ...group('dev-tickets', dev.tickets, rest.map(ticket => ticketRow(ticket, input))),
+      ...(rest.length ? menuFold({ id: 'dev-tickets', title: dev.tickets, startsOpen: !hasThreads,
+        count: { value: rest.length, label: String(rest.length) }, rows: rest.map(ticket => ticketRow(ticket, input)),
+      }, input) : []),
       ...t3Section(data?.t3 ?? [], input),
       ...reportedSections(data?.reported ?? [], (data?.t3 ?? []).some(list => list.snapshot?.rows.length), input),
     ], input.current) }
