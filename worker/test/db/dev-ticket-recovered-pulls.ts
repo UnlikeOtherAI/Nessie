@@ -219,7 +219,9 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
   a.threads.set(earlier.threadId, earlier)
   const retiredId = randomUUID()
   const requestKey = randomUUID()
-  const at = new Date(Date.now() - 60_000)
+  const { createdAt: writerAt } = await db.devTicketWriter.findUniqueOrThrow({
+    where: { id: sessionId }, select: { createdAt: true } })
+  const at = new Date(+writerAt - 60_000)
   const info = { id: retiredId, organizationId, teamId: seed.teamId, projectId, taskId: task.id, agentId, requestKey }
   await db.devThreadLink.create({ data: { ...info, environmentId, remoteProjectId: 'proj-a', requestDigest: 'old',
     threadId: earlier.threadId, runId: ctx.run.id, role: 'implementer', state: 'closed', title: 'Earlier work',
@@ -255,7 +257,7 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
   assert.equal(a.calls.filter(c => c.tool === 't3_thread_organize' && c.args.threadId === earlier.threadId).length, 1)
   assert.equal((await oldStatus())?.settled, true)
   assert.doesNotMatch(await oldCheck(), /archived without settlement/)
-  await checkLegacyRetirement(ctx, writer, a, source, tool, routes, value => { openBranch = value })
+  await checkLegacyRetirement(ctx, writer, writerAt, a, source, tool, routes, value => { openBranch = value })
   assert.equal(source.settled, false)
   source.pullRequests = [link(20), old]
   await assert.rejects(claim(), /ownership/)

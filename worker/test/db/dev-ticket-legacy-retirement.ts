@@ -11,7 +11,7 @@ import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import type { createMockHost, MockThread } from './dev-ticket-migration-host.js'
 import { withPausedGoal } from './dev-ticket-move-guards.js'
 
-export async function checkLegacyRetirement(ctx: BuiltinToolRuntimeContext, writer: TicketWriter,
+export async function checkLegacyRetirement(ctx: BuiltinToolRuntimeContext, writer: TicketWriter, writerAt: Date,
   host: ReturnType<typeof createMockHost>, source: MockThread,
   tool: (name: string, args: object, routes?: WorkspaceReader) => Promise<unknown>,
   routes: WorkspaceReader, openBranch: (open: boolean) => void) {
@@ -27,17 +27,20 @@ export async function checkLegacyRetirement(ctx: BuiltinToolRuntimeContext, writ
   const updateRule = (next: Prisma.InputJsonObject) =>
     db.agentTrigger.update({ where: { id: triggerId }, data: { config: next } })
   const original = await db.devThreadLink.findUniqueOrThrow({ where: { id: writer.id } })
-  const at = new Date(Date.now() - 120_000)
+  // The settled sibling started one minute before the current writer.
+  // Only the current writer can replace this archive in the negative cases.
+  const deliveredAt = new Date(+writerAt - 90_000)
+  const at = new Date(+writerAt - 30_000)
   const payload = TicketTriggerDeliveryPayloadSchema.parse({ taskId, workId, taskEventId: randomUUID(),
     eventType: 'column_entered', originKind: 'session', outcome: 'pickup', wakeReason: 'pickup' })
-  const delivery = await db.agentTriggerDelivery.create({ data: { triggerId, createdAt: at,
-    deliveredAt: at, status: 'delivered', source: 'pickup', payload, dedupeKey: randomUUID() } })
+  const delivery = await db.agentTriggerDelivery.create({ data: { triggerId, createdAt: deliveredAt,
+    deliveredAt, status: 'delivered', source: 'pickup', payload, dedupeKey: randomUUID() } })
   const { launchRevision } = delivery
   assert.equal(launchRevision, trigger.launchRevision)
   const revised = { ...config, instructions: { general: 'Check the replacement before settling.' } }
   assert.notEqual((await updateRule(revised)).launchRevision, launchRevision)
   const run = await db.run.create({ data: { agentId, threadId, ticketWorkId: workId, status: 'completed',
-    createdAt: at, triggerId, triggerDeliveryId: delivery.id } })
+    createdAt: deliveredAt, triggerId, triggerDeliveryId: delivery.id } })
   const old: MockThread = { ...source, threadId: randomUUID(), latestRunId: randomUUID(), archived: true,
     pullRequests: [], worktreePath: '/wt/legacy-retired' }
   host.threads.set(old.threadId, old)
@@ -90,6 +93,11 @@ export async function checkLegacyRetirement(ctx: BuiltinToolRuntimeContext, writ
   await db.devTicketWriter.update({ where: { id }, data: { branch: writer.branch } })
   await db.devThreadLink.update({ where: { id: writer.id }, data: { role: 'reviewer' } })
   await denied()
+  // In the other ordering, a newer reviewer must not hide the qualifying
+  // released implementer between the archive and the current writer.
+  await db.devTicketWriter.update({ where: { id }, data: { createdAt: deliveredAt } })
+  assert.equal((await status())?.archiveOnly, true)
+  await db.devTicketWriter.update({ where: { id }, data: { createdAt: at } })
   await db.devThreadLink.update({ where: { id: writer.id }, data: { role: 'implementer' } })
   const restoreIntent = writer.intent as Prisma.InputJsonValue
   await db.devTicketWriter.update({ where: { id: writer.id }, data: {
@@ -131,7 +139,8 @@ export async function checkLegacyRetirement(ctx: BuiltinToolRuntimeContext, writ
     await assert.rejects(tool('dev_thread_organize', { sessionId: id, action: 'snooze',
       snoozedUntil: new Date(Date.now() + 60_000).toISOString() }))
     await assert.rejects(tool('dev_thread_group', { sessionId: id, action: 'ungroup' }))
-    await assert.rejects(tool('dev_thread_organize', { sessionId: id, action: 'reference', ticketId: randomUUID() }))
+    await assert.rejects(tool('dev_thread_organize', { sessionId: id, action: 'reference', ticketId: randomUUID() }),
+      /Ticket workspace or grant changed/)
   }
   await forbiddenActions()
   await task({ status: 'done' })
@@ -140,6 +149,7 @@ export async function checkLegacyRetirement(ctx: BuiltinToolRuntimeContext, writ
   await task({ status: 'review' })
   await db.agentTicketWork.update({ where: { id: workId }, data: { awaitingAnswerAt: new Date() } })
   assert.match((await status())?.notice ?? '', /Await the open answer/)
+  assert.doesNotMatch(await check(), /archived without settlement/)
   await assert.rejects(settle())
   await db.agentTicketWork.update({ where: { id: workId }, data: { awaitingAnswerAt: null } })
   old.pending = 1
