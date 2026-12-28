@@ -120,6 +120,11 @@ For recovery checks, launch the device fixture with the following Android intent
 - On `/channels/room/threads/proof`, use `--es approval activity`. Check the
   localized failure message and open Thought process from the message menu.
   The fixture also checks ambiguous mentions and principal identity on startup.
+- Open `/channels/inbox/mail/mailbox/box` and select **Colour proof**. In the
+  message menu, check that **Mark as unread** is available. **Production notes**
+  should still be unread. Relaunch with `--es fault markRead` and repeat.
+  The message and its attachment stay visible, the warning explains that the
+  email could not be marked as read, and the menu offers **Mark as read**.
 - Open `/channels/inbox/mail/mailbox/box/compose` and edit a draft. Stop
   the process before Send. Check that recipients, subject and body return.
 - Open `/calendar`. Inspect the guest reply on Proof review, then create an
