@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Save conversation names with assistive controls",
+  "changes": [
+    "Activating another control now saves the edited title even when focus stays in the field. If saving fails, return to the title to try again."
+  ]
+}

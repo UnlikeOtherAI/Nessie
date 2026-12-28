@@ -1,4 +1,4 @@
-import type { KeyboardEvent } from 'react'
+import type { KeyboardEvent, Ref } from 'react'
 
 /**
  * A title that is a field: the workflow designer's name, or a conversation
@@ -8,7 +8,9 @@ import type { KeyboardEvent } from 'react'
 export type PageHeaderTitleInput = {
   ariaLabel: string
   autoFocus?: boolean
+  inputRef?: Ref<HTMLInputElement>
   maxLength?: number
+  onBlur?: () => void
   onCancel?: () => void
   onChange: (value: string) => void
   onCommit?: () => void
@@ -28,7 +30,8 @@ export const titleInputFrame = (input: PageHeaderTitleInput): string => input.on
 export const titleInputHandlers = (input: PageHeaderTitleInput) => ({
   autoFocus: input.autoFocus,
   maxLength: input.maxLength,
-  onBlur: input.onCommit,
+  onBlur: input.onBlur ?? input.onCommit,
+  ref: input.inputRef,
   onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => {
     // The input method owns Enter and Escape until a candidate is settled.
     if (event.nativeEvent.isComposing || event.keyCode === 229) return
