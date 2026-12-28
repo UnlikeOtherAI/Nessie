@@ -128,7 +128,7 @@
     "intro": "Upotrijebite ovo kada stroj mora odmah stati: trebate ga natrag, nešto pođe po zlu ili ga namjeravate preseliti.",
     "steps": [
       "Otvorite stroj sa stranice <strong>Strojevi</strong>.",
-      "Pritisnite <strong>Pauziraj sav rad</strong> na vrhu i odaberite <strong>Na 1 sat</strong>, <strong>Do sutra u 08:00</strong> ili <strong>Dok ne nastavim</strong>.",
+      "Pritisnite <strong>Pauziraj sav rad</strong> na vrhu i odaberite <strong>Na 1 sat</strong>, <strong>Do sutra u 08:00</strong> ili <strong>Dok ne nastavim</strong>. Pauza od jednog sata traje 60 minuta čak i pri pomicanju sata. Sutra u 08:00 računa se prema lokalnom vremenu vašeg uređaja.",
       "Koraci koji se izvršavaju staju. Sesije i njihove mape ostaju sačuvane. Stranica navodi tko je pauzirao stroj i do kada, na primjer „Marta je pauzirala sav rad na ovom stroju do 7. 12. 2026. u 11:00.”, stroj na stranici Strojevi prikazuje <strong>Pauzirano</strong>, a njegovi zadaci na stranici Rad prikazuju <strong>Pauzirano</strong>.",
       "Za nastavak pritisnite <strong>Nastavi rad</strong>. Vremenski ograničena pauza završava i sama."
     ],

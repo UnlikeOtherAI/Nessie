@@ -128,7 +128,7 @@
     "intro": "Fes-ho servir quan una màquina s’hagi d’aturar ara: la necessites, alguna cosa va malament o l’estàs a punt de moure.",
     "steps": [
       "Obre la màquina des de <strong>Machines</strong>.",
-      "Prem <strong>Pause all work</strong> a dalt i tria <strong>For 1 hour</strong> (Durant 1 hora), <strong>Until tomorrow at 08:00</strong> (Fins demà a les 08:00) o <strong>Until I resume it</strong> (Fins que la reprengui).",
+      "Prem <strong>Pause all work</strong> a dalt i tria <strong>For 1 hour</strong> (Durant 1 hora), <strong>Until tomorrow at 08:00</strong> (Fins demà a les 08:00) o <strong>Until I resume it</strong> (Fins que la reprengui). Una pausa d’una hora dura 60 minuts fins i tot quan canvia l’hora. Les 08:00 de demà es calculen segons l’hora local del dispositiu.",
       "Els passos en curs s’aturen. Les sessions i les seves carpetes es conserven. La pàgina diu qui ha posat la màquina en pausa i fins quan, per exemple «Marta paused all work on this machine until 7 Dec 2026, 11:00.» (Marta ha posat en pausa tota la feina d’aquesta màquina fins al 7 de desembre de 2026, 11:00), la màquina apareix com a <strong>Paused</strong> (En pausa) a Machines i els seus tiquets apareixen com a <strong>Paused</strong> a Work.",
       "Per tornar a començar, prem <strong>Resume work</strong> (Reprèn la feina). Una pausa amb hora de fi també s’acaba sola."
     ],

@@ -128,7 +128,7 @@
     "intro": "Izmantojiet, kad mašīnai tagad jāapstājas: jums to vajag atpakaļ, kaut kas noiet greizi vai to grasās pārvietot.",
     "steps": [
       "Atveriet mašīnu no <strong>Machines</strong>.",
-      "Augšā nospiediet <strong>Pause all work</strong> un izvēlieties <strong>For 1 hour</strong> (Uz 1 stundu), <strong>Until tomorrow at 08:00</strong> (Līdz rītdienai plkst. 08.00) vai <strong>Until I resume it</strong> (Līdz atsākšu).",
+      "Augšā nospiediet <strong>Pause all work</strong> un izvēlieties <strong>For 1 hour</strong> (Uz 1 stundu), <strong>Until tomorrow at 08:00</strong> (Līdz rītdienai plkst. 08.00) vai <strong>Until I resume it</strong> (Līdz atsākšu). Stundu ilga pauze ilgst 60 minūtes arī tad, kad pulksteņus pārgriež. Rīt plkst. 08.00 ir pēc jūsu ierīces vietējā laika.",
       "Notiekošie soļi apstājas. Sesijas un to mapes saglabājas. Lapa pasaka, kas un līdz kuram laikam pauzēja mašīnu, piemēram, „Marta paused all work on this machine until 7 Dec 2026, 11:00.” (Marta pauzēja visu darbu šajā mašīnā līdz 2026. gada 7. decembrim plkst. 11.00), mašīna lapā Machines rāda <strong>Paused</strong> (Pauzēts), un tās uzdevumi lapā Work rāda <strong>Paused</strong>.",
       "Lai sāktu atkal, nospiediet <strong>Resume work</strong> (Atsākt darbu). Pauze uz laiku beidzas arī pati."
     ],

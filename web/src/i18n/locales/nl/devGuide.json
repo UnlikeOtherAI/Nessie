@@ -128,7 +128,7 @@
     "intro": "Gebruik dit als een machine nu moet stoppen: je hebt haar nodig, er gaat iets mis of ze wordt verplaatst.",
     "steps": [
       "Open de machine via <strong>Machines</strong>.",
-      "Druk bovenaan op <strong>Pause all work</strong> en kies <strong>For 1 hour</strong> (1 uur), <strong>Until tomorrow at 08:00</strong> (Tot morgen 08:00) of <strong>Until I resume it</strong> (Tot ik het hervat).",
+      "Druk bovenaan op <strong>Pause all work</strong> en kies <strong>For 1 hour</strong> (1 uur), <strong>Until tomorrow at 08:00</strong> (Tot morgen 08:00) of <strong>Until I resume it</strong> (Tot ik het hervat). Een pauze van een uur duurt ook bij het verzetten van de klok 60 minuten. Voor morgen om 08.00 uur geldt de lokale tijd van je apparaat.",
       "Lopende stappen stoppen. Sessies en hun mappen blijven bewaard. De pagina zegt wie de machine heeft gepauzeerd en tot wanneer, bijvoorbeeld ‘Marta paused all work on this machine until 7 Dec 2026, 11:00.’ (Marta heeft al het werk op deze machine gepauzeerd tot 7 december 2026, 11:00), de machine toont <strong>Paused</strong> (Gepauzeerd) onder Machines en haar tickets tonen <strong>Paused</strong> onder Work.",
       "Druk op <strong>Resume work</strong> (Werk hervatten) om weer te beginnen. Een pauze met eindtijd stopt ook vanzelf."
     ],

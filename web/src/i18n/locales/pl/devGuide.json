@@ -128,7 +128,7 @@
     "intro": "Użyj tego, gdy maszyna musi się zatrzymać od razu: potrzebujesz jej z powrotem, coś idzie nie tak albo zaraz będzie przenoszona.",
     "steps": [
       "Otwórz maszynę z <strong>Machines</strong>.",
-      "Naciśnij u góry <strong>Pause all work</strong> i wybierz <strong>For 1 hour</strong> (Na 1 godzinę), <strong>Until tomorrow at 08:00</strong> (Do jutra do 08:00) lub <strong>Until I resume it</strong> (Dopóki nie wznowię).",
+      "Naciśnij u góry <strong>Pause all work</strong> i wybierz <strong>For 1 hour</strong> (Na 1 godzinę), <strong>Until tomorrow at 08:00</strong> (Do jutra do 08:00) lub <strong>Until I resume it</strong> (Dopóki nie wznowię). Godzinna przerwa trwa 60 minut nawet przy zmianie czasu. Jutrzejsza godzina 08:00 jest wyznaczana według czasu lokalnego urządzenia.",
       "Trwające kroki się zatrzymują. Sesje i ich foldery zostają. Strona mówi, kto wstrzymał maszynę i do kiedy, na przykład „Marta paused all work on this machine until 7 Dec 2026, 11:00.” (Marta wstrzymała całą pracę na tej maszynie do 7 grudnia 2026, 11:00), maszyna ma w Machines stan <strong>Paused</strong> (Wstrzymana), a jej zgłoszenia mają w Work stan <strong>Paused</strong>.",
       "Aby ruszyć ponownie, naciśnij <strong>Resume work</strong> (Wznów pracę). Wstrzymanie na czas kończy się też samo."
     ],

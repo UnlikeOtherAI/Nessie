@@ -128,7 +128,7 @@
     "intro": "To uporabite, ko se mora naprava takoj ustaviti: potrebujete jo nazaj, nekaj gre narobe ali jo boste prestavili.",
     "steps": [
       "Odprite napravo s strani <strong>Naprave</strong>.",
-      "Na vrhu pritisnite <strong>Začasno ustavi vse delo</strong> in izberite <strong>Za 1 uro</strong>, <strong>Do jutri ob 08:00</strong> ali <strong>Dokler ne nadaljujem</strong>.",
+      "Na vrhu pritisnite <strong>Začasno ustavi vse delo</strong> in izberite <strong>Za 1 uro</strong>, <strong>Do jutri ob 08:00</strong> ali <strong>Dokler ne nadaljujem</strong>. Enourni premor traja 60 minut tudi ob premiku ure. Jutri ob 8.00 pomeni po lokalnem času vaše naprave.",
       "Koraki, ki tečejo, se ustavijo. Seje in njihove mape ostanejo. Stran pove, kdo je ustavil napravo in do kdaj, na primer »Marta je začasno ustavila vse delo na tej napravi do 7. 12. 2026 ob 11:00.«, naprava na strani Naprave kaže <strong>Začasno ustavljeno</strong>, njene naloge pa na strani Delo kažejo <strong>Začasno ustavljeno</strong>.",
       "Za ponovni začetek pritisnite <strong>Nadaljuj delo</strong>. Časovno omejena zaustavitev se konča tudi sama."
     ],

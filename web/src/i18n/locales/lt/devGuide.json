@@ -128,7 +128,7 @@
     "intro": "Naudokite, kai mašina turi sustoti dabar: jums jos reikia, kažkas negerai arba ją ketinama perkelti.",
     "steps": [
       "Atidarykite mašiną iš puslapio <strong>Mašinos</strong>.",
-      "Viršuje spauskite <strong>Pristabdyti visą darbą</strong> ir pasirinkite <strong>1 valandai</strong>, <strong>Iki rytojaus 08:00</strong> arba <strong>Kol tęsiu</strong>.",
+      "Viršuje spauskite <strong>Pristabdyti visą darbą</strong> ir pasirinkite <strong>1 valandai</strong>, <strong>Iki rytojaus 08:00</strong> arba <strong>Kol tęsiu</strong>. Vienos valandos pauzė trunka 60 minučių net ir persukant laikrodžius. Rytojaus 08:00 nustatoma pagal jūsų įrenginio vietos laiką.",
       "Vykdomi žingsniai sustabdomi. Seansai ir jų aplankai išsaugomi. Puslapis parodo, kas ir iki kada pristabdė mašiną, pavyzdžiui, „Marta pristabdė visą darbą šioje mašinoje iki 2026-12-07 11:00.“, mašina puslapyje Mašinos rodoma kaip <strong>Pristabdyta</strong>, o jos užduotys puslapyje Darbas – kaip <strong>Pristabdyta</strong>.",
       "Norėdami vėl pradėti, spauskite <strong>Tęsti darbą</strong>. Laikina pauzė baigiasi ir pati."
     ],

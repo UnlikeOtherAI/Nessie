@@ -128,7 +128,7 @@
     "intro": "Përdoreni kur një makinë duhet të ndalet tani: ju duhet përsëri, diçka po shkon keq ose do të zhvendoset.",
     "steps": [
       "Hapni makinën nga <strong>Makinat</strong>.",
-      "Shtypni <strong>Pauzo gjithë punën</strong> në krye dhe zgjidhni <strong>Për 1 orë</strong>, <strong>Deri nesër në 08:00</strong> ose <strong>Derisa ta vazhdoj</strong>.",
+      "Shtypni <strong>Pauzo gjithë punën</strong> në krye dhe zgjidhni <strong>Për 1 orë</strong>, <strong>Deri nesër në 08:00</strong> ose <strong>Derisa ta vazhdoj</strong>. Një pauzë njëorëshe zgjat 60 minuta edhe kur ndryshon ora. Ora 08:00 e së nesërmes përcaktohet sipas orës lokale të pajisjes suaj.",
       "Hapat në ekzekutim ndalen. Seancat dhe dosjet e tyre ruhen. Faqja tregon kush e vuri makinën në pauzë dhe deri kur, për shembull “Marta vuri në pauzë gjithë punën në këtë makinë deri më 7 dhj 2026, 11:00.”, makina shfaq <strong>Në pauzë</strong> te Makinat dhe biletat e saj shfaqin <strong>Në pauzë</strong> te Puna.",
       "Për të nisur përsëri, shtypni <strong>Vazhdo punën</strong>. Një pauzë me afat përfundon edhe vetë."
     ],

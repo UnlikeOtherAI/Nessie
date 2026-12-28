@@ -125,8 +125,9 @@ const answer = (url: string, init?: RequestInit): unknown => {
 }
 
 const settingsWrites: unknown[] = []
+const pauseWrites: unknown[] = []
 let machineReadRefused = false
-Object.assign(window, { settingsWrites })
+Object.assign(window, { settingsWrites, pauseWrites })
 const staticFetch = window.fetch.bind(window)
 window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const raw = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
@@ -159,6 +160,9 @@ window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
       const rows = machines.machines.map(row => ({ ...row, viewer: { ...row.viewer, owns: false, canManage: false } }))
       return Response.json({ data: { machines: rows } satisfies DevMachinesResponse })
     }
+  }
+  if (pathname.endsWith('/dev-pause')) {
+    pauseWrites.push({ method: init?.method, body: init?.body ? JSON.parse(String(init.body)) : null })
   }
   if (init?.method === 'PUT' && pathname.endsWith('/dev-settings')) {
     settingsWrites.push(JSON.parse(String(init.body)))

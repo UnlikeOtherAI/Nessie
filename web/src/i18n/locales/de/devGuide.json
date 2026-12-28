@@ -128,7 +128,7 @@
     "intro": "Nutzen Sie das, wenn ein Rechner sofort anhalten muss: Sie brauchen ihn zurück, etwas läuft schief oder er wird gleich umgestellt.",
     "steps": [
       "Öffnen Sie den Rechner aus <strong>Rechner</strong>.",
-      "Drücken Sie oben <strong>Alle Arbeit pausieren</strong> und wählen Sie <strong>Für 1 Stunde</strong>, <strong>Bis morgen 08:00 Uhr</strong> oder <strong>Bis ich sie fortsetze</strong>.",
+      "Drücken Sie oben <strong>Alle Arbeit pausieren</strong> und wählen Sie <strong>Für 1 Stunde</strong>, <strong>Bis morgen 08:00 Uhr</strong> oder <strong>Bis ich sie fortsetze</strong>. Eine einstündige Pause dauert auch bei der Zeitumstellung 60 Minuten. Für morgen um 08:00 Uhr gilt die Ortszeit deines Geräts.",
       "Laufende Schritte werden gestoppt. Sitzungen und ihre Ordner bleiben erhalten. Die Seite sagt, wer den Rechner bis wann pausiert hat, zum Beispiel „Marta hat alle Arbeit auf diesem Rechner bis 7. Dez. 2026, 11:00 pausiert.“, der Rechner zeigt unter Rechner <strong>Pausiert</strong>, und seine Tickets zeigen unter Arbeit <strong>Pausiert</strong>.",
       "Um wieder zu starten, drücken Sie <strong>Arbeit fortsetzen</strong>. Eine befristete Pause endet auch von selbst."
     ],

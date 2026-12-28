@@ -128,7 +128,7 @@
     "intro": "इसका इस्तेमाल तब करें जब मशीन को अभी रोकना ज़रूरी हो: वह आपको वापस चाहिए, कुछ गड़बड़ हो रही है, या उसे कहीं ले जाना है।",
     "steps": [
       "<strong>Machines</strong> से मशीन खोलें।",
-      "ऊपर <strong>Pause all work</strong> दबाएँ और <strong>For 1 hour</strong> (1 घंटे के लिए), <strong>Until tomorrow at 08:00</strong> (कल 08:00 तक) या <strong>Until I resume it</strong> (जब तक मैं फिर शुरू न करूँ) चुनें।",
+      "ऊपर <strong>Pause all work</strong> दबाएँ और <strong>For 1 hour</strong> (1 घंटे के लिए), <strong>Until tomorrow at 08:00</strong> (कल 08:00 तक) या <strong>Until I resume it</strong> (जब तक मैं फिर शुरू न करूँ) चुनें। घड़ी का समय बदलने पर भी एक घंटे का विराम 60 मिनट तक रहता है। कल सुबह 08:00 बजे का समय आपके डिवाइस के स्थानीय समय के अनुसार तय होता है।",
       "चल रहे चरण रुक जाते हैं। सेशन और उनके फ़ोल्डर बने रहते हैं। पेज बताता है कि किसने और कब तक रोका, जैसे “Marta paused all work on this machine until 7 Dec 2026, 11:00.” (Marta ने इस मशीन पर सारा काम 7 दिसंबर 2026, 11:00 तक रोक दिया है), Machines में मशीन <strong>Paused</strong> (रुका हुआ) दिखती है, और Work में उसके टिकट भी <strong>Paused</strong> दिखते हैं।",
       "फिर शुरू करने के लिए <strong>Resume work</strong> (काम फिर शुरू करें) दबाएँ। समय वाला विराम अपने-आप भी खत्म हो जाता है।"
     ],

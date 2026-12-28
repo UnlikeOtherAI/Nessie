@@ -128,7 +128,7 @@
     "intro": "Bir makinenin hemen durması gerektiğinde bunu kullanın: onu geri istiyorsunuz, bir şeyler ters gidiyor ya da taşınmak üzere.",
     "steps": [
       "Makineyi <strong>Machines</strong>’ten açın.",
-      "Üstteki <strong>Pause all work</strong>’e basıp <strong>For 1 hour</strong> (1 saatliğine), <strong>Until tomorrow at 08:00</strong> (Yarın 08:00’e kadar) ya da <strong>Until I resume it</strong> (Ben sürdürene kadar) seçin.",
+      "Üstteki <strong>Pause all work</strong>’e basıp <strong>For 1 hour</strong> (1 saatliğine), <strong>Until tomorrow at 08:00</strong> (Yarın 08:00’e kadar) ya da <strong>Until I resume it</strong> (Ben sürdürene kadar) seçin. Saatler ileri veya geri alınsa bile bir saatlik duraklama 60 dakika sürer. Yarın 08.00 için cihazınızın yerel saati kullanılır.",
       "Çalışan adımlar durur. Oturumlar ve klasörleri korunur. Sayfa makineyi kimin, ne zamana kadar duraklattığını söyler; örneğin “Marta paused all work on this machine until 7 Dec 2026, 11:00.” (Marta bu makinedeki tüm işi 7 Aralık 2026 11:00’e kadar duraklattı). Makine Machines’te <strong>Paused</strong> (Duraklatıldı), görevleri de Work’te <strong>Paused</strong> olarak görünür.",
       "Yeniden başlatmak için <strong>Resume work</strong>’e (İşi sürdür) basın. Süreli duraklatma kendiliğinden de biter."
     ],

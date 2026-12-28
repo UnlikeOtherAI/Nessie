@@ -8,9 +8,11 @@ import type { PageHeaderAction } from '../../../shared/page-header-action-types'
 
 /** One hour from now, or tomorrow at 08:00 on this device's clock. */
 const pauseUntil = (choice: 'hour' | 'tomorrow'): string => {
+  // A duration still lasts 60 minutes when the local clock repeats an hour.
+  if (choice === 'hour') return new Date(Date.now() + 3_600_000).toISOString()
   const at = new Date()
-  if (choice === 'hour') at.setHours(at.getHours() + 1)
-  else { at.setDate(at.getDate() + 1); at.setHours(8, 0, 0, 0) }
+  at.setDate(at.getDate() + 1)
+  at.setHours(8, 0, 0, 0)
   return at.toISOString()
 }
 

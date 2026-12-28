@@ -128,7 +128,7 @@
     "intro": "Brug det, når en maskine skal stoppe nu: du skal bruge den selv, noget går galt, eller den skal flyttes.",
     "steps": [
       "Åbn maskinen fra <strong>Maskiner</strong>.",
-      "Tryk på <strong>Sæt alt arbejde på pause</strong> øverst, og vælg <strong>I 1 time</strong>, <strong>Indtil i morgen kl. 08.00</strong> eller <strong>Indtil jeg genoptager det</strong>.",
+      "Tryk på <strong>Sæt alt arbejde på pause</strong> øverst, og vælg <strong>I 1 time</strong>, <strong>Indtil i morgen kl. 08.00</strong> eller <strong>Indtil jeg genoptager det</strong>. En times pause varer 60 minutter, også når vi skifter mellem sommer- og vintertid. I morgen kl. 08.00 følger den lokale tid på din enhed.",
       "Kørende trin stopper. Sessioner og deres mapper bevares. Siden siger, hvem der satte maskinen på pause og indtil hvornår, fx „Marta har sat alt arbejde på denne maskine på pause indtil 7. dec. 2026, 11.00.“, maskinen vises som <strong>Sat på pause</strong> under Maskiner, og dens tickets vises som <strong>Sat på pause</strong> under Arbejde.",
       "Tryk på <strong>Genoptag arbejdet</strong> for at starte igen. En tidsbegrænset pause slutter også af sig selv."
     ],

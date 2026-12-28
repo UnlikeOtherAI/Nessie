@@ -128,7 +128,7 @@
     "intro": "当机器必须立刻停下时使用：你需要用它、出了问题，或它即将被搬走。",
     "steps": [
       "从 <strong>Machines</strong> 打开机器。",
-      "按顶部的 <strong>Pause all work</strong>，选择 <strong>For 1 hour</strong>（1 小时）、<strong>Until tomorrow at 08:00</strong>（到明天 08:00）或 <strong>Until I resume it</strong>（直到我恢复）。",
+      "按顶部的 <strong>Pause all work</strong>，选择 <strong>For 1 hour</strong>（1 小时）、<strong>Until tomorrow at 08:00</strong>（到明天 08:00）或 <strong>Until I resume it</strong>（直到我恢复）。即使遇到夏令时切换，暂停一小时也会持续 60 分钟。明天 08:00 以你设备的当地时间为准。",
       "正在运行的步骤停止。会话及其文件夹保留。页面会写明谁暂停了机器、到何时，例如“Marta paused all work on this machine until 7 Dec 2026, 11:00.”（Marta 已暂停这台机器上的全部工作，直到 2026 年 12 月 7 日 11:00）；Machines 上该机器显示 <strong>Paused</strong>（已暂停），Work 上它的工单也显示 <strong>Paused</strong>。",
       "要重新开始，按 <strong>Resume work</strong>（恢复工作）。限时暂停也会自行结束。"
     ],
