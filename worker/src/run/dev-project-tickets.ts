@@ -1,8 +1,10 @@
 import type { Prisma } from '@prisma/client'
 import { filterReadableRunDerivedIds } from '@nessie/runtime'
 import { DevSessionOrganizeStateSchema, DevSessionStateSchema } from '@nessie/schemas'
-import { loadTaskTicketWork, projectTaskVisibilityFor, projectTaskVisibilityWhere } from '@nessie/team-admin'
+import { canActorEditProjectBoards, loadTaskTicketWork, projectTaskVisibilityFor,
+  projectTaskVisibilityWhere } from '@nessie/team-admin'
 import { authorizeDevReadiness, devReadinessEnvironments, stampDevSetupDisclosure } from './dev-thread-authority.js'
+import { resolveRunLiveEntitlements } from './run-live-authority.js'
 import type { WorkspaceReader } from './dev-ticket-workspace.js'
 import { currentWorkspace, endedWriter, readWriter, WriterWithdrawn } from './dev-ticket-writer.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
@@ -44,12 +46,18 @@ export async function projectTicketStatus(ctx: BuiltinToolRuntimeContext, access
     archivedAt: null, assigneeAgentId: agentId, assigneeUserId: null,
     status: { in: ['assigned', 'in_progress', 'review'] },
   }
-  const tasks = await readableProjectTickets(ctx, access, { ...assignments, ...(after && { id: { gt: after } }) }, signal)
+  const tasks = await readableProjectTickets(ctx, access,
+    { ...assignments, ...(after && { id: { gt: after } }) }, signal)
   const { environments, truncated } = await devReadinessEnvironments(ctx, access, signal)
   if (!environments.length) throw denied()
   const owners = new Map(environments.map(env => [env.id, env.instanceId]))
   const page = tasks.slice(0, 8)
+  const liveEntitlements = await resolveRunLiveEntitlements(prisma, {
+    organizationId, userId: member.userId, actorContext: ctx.actorContext,
+    uoaIdentity: ctx.actorContext.actionContext.uoaIdentity,
+  })
   const tickets = []
+  let disclosedSkip = false
   for (const task of page) {
     signal.throwIfAborted()
     const taskId = task.id
@@ -58,17 +66,19 @@ export async function projectTicketStatus(ctx: BuiltinToolRuntimeContext, access
     const ticket = { taskId, number: task.number, status: task.status }
     if (!work) {
       const view = await loadTaskTicketWork(prisma, { taskId, organizationId, teamId, viewerUserId: member.userId,
-        isOrganizationAdmin: member.isOrganizationAdmin })
+        isOrganizationAdmin: member.isOrganizationAdmin, liveEntitlements })
       const skip = view.viewerCanEditBoard && view.lastSkip
       const ownRule = skip && await prisma.agentTrigger.count({ where: { id: skip.triggerId,
         type: 'ticket_changed', agentId, scopeProjectId: projectId } })
-      tickets.push({ ...ticket, activeWork: false, lastSkip: skip && ownRule ? skip.reason : null })
+      const lastSkip = skip && ownRule ? skip.reason : null
+      if (lastSkip) disclosedSkip = true
+      tickets.push({ ...ticket, activeWork: false, lastSkip })
       continue
     }
     const rows = await prisma.devTicketWriter.findMany({ where: { ...scope, taskId, workId: work.id,
-      source: 't3', sessionId: { not: null } }, select: { id: true }, orderBy: { createdAt: 'desc' }, take: 9 })
+      source: 't3', sessionId: { not: null } }, select: { id: true }, orderBy: { createdAt: 'desc' }, take: 8 })
     const writers = []
-    for (const { id } of rows.slice(0, 8)) {
+    for (const { id } of rows) {
       signal.throwIfAborted()
       const link = await prisma.devThreadLink.findFirst({ where: { ...scope, taskId, id,
         environmentId: { in: [...owners.keys()] } } })
@@ -77,7 +87,8 @@ export async function projectTicketStatus(ctx: BuiltinToolRuntimeContext, access
       if (!writer || writer.workId !== work.id || writer.taskId !== taskId || writer.agentId !== agentId
         || writer.teamId !== teamId || writer.projectId !== projectId || writer.organizationId !== organizationId
         || (link.fencedAt && !writer.releasedAt) || writer.intent.instanceId !== owners.get(link.environmentId)
-        || writer.intent.environmentId !== link.environmentId || writer.intent.t3ProjectId !== link.remoteProjectId) continue
+        || writer.intent.environmentId !== link.environmentId
+        || writer.intent.t3ProjectId !== link.remoteProjectId) continue
       try {
         await endedWriter(prisma, writer, link)
         await currentWorkspace(prisma, writer, link, readRoutes)
@@ -86,18 +97,23 @@ export async function projectTicketStatus(ctx: BuiltinToolRuntimeContext, access
         throw error
       }
       const observed = DevSessionOrganizeStateSchema.safeParse(link.organizeState).data
-      writers.push({ state: DevSessionStateSchema.parse(link.state), checkedAt: link.lastCheckedAt, released: !!writer.releasedAt,
+      writers.push({ state: DevSessionStateSchema.parse(link.state), checkedAt: link.lastCheckedAt,
+        released: !!writer.releasedAt,
         pullRequest: writer.prNumber, archived: observed?.archived ?? null, settled: observed?.settled ?? null })
     }
     tickets.push({ ...ticket, activeWork: true, writers })
   }
   const live = await authorizeDevReadiness(ctx, signal, projectId)
-  if (!live || live.member.userId !== member.userId || live.teamId !== teamId || live.projectId !== projectId) throw denied()
+  if (!live || live.member.userId !== member.userId || live.teamId !== teamId
+    || live.projectId !== projectId) throw denied()
   const current = await devReadinessEnvironments(ctx, live, signal)
   if ([...owners].some(([id, instance]) =>
     !current.environments.some(e => e.id === id && e.instanceId === instance))) throw denied()
   const visible = await readableProjectTickets(ctx, live, { ...assignments, id: { in: page.map(t => t.id) } }, signal)
   if (visible.length !== page.length) throw denied()
+  // A public project can remain readable after the requester loses the right to edit its board.
+  if (disclosedSkip && !await canActorEditProjectBoards(prisma, live.member.actorContext, projectId)) throw denied()
+  signal.throwIfAborted()
   stampDevSetupDisclosure(ctx, live, true)
   return { state: 'ticket_status', projectId, statusOnly: true, tickets, environmentsTruncated: truncated,
     ...(tasks.length > page.length ? { after: page.at(-1)!.id } : {}),

@@ -5,23 +5,24 @@ import { runDevT3Readiness } from '../../src/run/dev-t3-readiness.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { coordinationFixture, type Parent } from './dev-ticket-coordination-fixture.js'
 import { newTask, seedTicketWork, ticketWorkInteractiveTurn } from './ticket-work-fixture.js'
+import { createUoaWorkerAuthorityFixture } from './uoa-worker-authority-fixture.js'
 
 export async function checkProjectTicketStatus(parent: Parent) {
   const { prisma } = parent
   const seed = await seedTicketWork(prisma)
-  const { agentId, editorId, projectId, channelId, triggerId } = seed
+  const { agentId, editorId, outsiderId, organizationId, teamId, projectId, channelId, triggerId } = seed
   try {
     await prisma.channelMember.create({ data: { channelId, userId: editorId } })
     const f = await coordinationFixture(parent, seed, 'ordinary')
     const skipped = await newTask(prisma, seed)
     const hidden = await newTask(prisma, seed)
     await prisma.task.updateMany({ where: { id: { in: [skipped.id, f.task.id] } },
-      data: { status: 'review', assigneeAgentId: agentId } })
+      data: { status: 'review', assigneeAgentId: agentId, ownerUserId: editorId } })
     await prisma.task.update({ where: { id: hidden.id }, data: { status: 'in_progress', assigneeUserId: editorId } })
     await prisma.agentTriggerDelivery.create({ data: { triggerId, dedupeKey: randomUUID(),
       status: 'skipped', source: 'pickup', payload: { taskId: skipped.id, taskEventId: randomUUID(),
         eventType: 'column_entered', originKind: 'token', outcome: 'skipped', skipReason: 'token_origin' } } })
-    const setup = async () => ({ ...await ticketWorkInteractiveTurn(prisma, seed, f.ctx),
+    const setup = async (userId = editorId) => ({ ...await ticketWorkInteractiveTurn(prisma, seed, f.ctx, userId),
       resolvedBuiltinToolIds: new Set(['dev_thread_read', 'dev_t3_readiness', 'ticket_read']) })
     const args = { projectId, ticketStatus: true }
     const calls = f.calls.length
@@ -47,6 +48,8 @@ export async function checkProjectTicketStatus(parent: Parent) {
       assert.ok(!JSON.stringify(result).includes(id))
     }
     assert.ok(turn.consumedSources!.list().some(scope => scope.scopeType === DEV_SECTION_SCOPE))
+    assert.ok(turn.consumedSources!.list().some(scope => scope.scopeType === 'user' && scope.scopeId === editorId))
+    assert.ok(turn.consumedSources!.list().some(scope => scope.scopeType === 'project' && scope.scopeId === projectId))
     assert.ok(turn.consumedSources!.hostOutputScopes().length)
     await assert.rejects(runDevThread('dev_thread_read', { references: true }, turn), /ticketStatus/)
     await assert.rejects(runDevThread('dev_thread_read', { sessionId: f.sessionId }, turn, f.connect, f.routes))
@@ -58,8 +61,70 @@ export async function checkProjectTicketStatus(parent: Parent) {
     await assert.rejects(status(denied))
     const unbound = await status(await setup(), {}, async () => [])
     assert.ok(unbound.tickets.every((t: { writers?: unknown[] }) => !t.writers?.length))
+
+    // A second editor can read this board but cannot use the first editor's T3 registration.
+    await prisma.teamMember.create({ data: { teamId, userId: outsiderId } })
+    await prisma.projectMember.create({ data: { projectId, userId: outsiderId } })
+    await prisma.channelMember.create({ data: { channelId, userId: outsiderId } })
+    await assert.rejects(status(await setup(outsiderId)), /requires current project/)
+    const added: string[] = []
+    for (let i = 0; i < 7; i++) added.push((await newTask(prisma, seed)).id)
+    const extra = { id: { in: added } }
+    await prisma.task.updateMany({ where: extra, data: { status: 'assigned', assigneeAgentId: agentId } })
+    const first = await status(await setup())
+    assert.equal(first.tickets.length, 8)
+    assert.equal(first.after, first.tickets.at(-1).taskId)
+    const rest = await status(await setup(), { after: first.after })
+    assert.equal(rest.tickets.length, 1)
+    assert.equal(rest.after, undefined)
+    assert.deepEqual([...first.tickets, ...rest.tickets].map(t => t.taskId), [...added, f.task.id, skipped.id].sort())
+    const other = await prisma.agent.create({ data: { organizationId, teamId, name: 'Different coordinator' } })
+    const rule = await prisma.agentTrigger.create({ data: { agentId: other.id, type: 'ticket_changed',
+      scopeProjectId: projectId, scopeBoardId: seed.boardId, targetChannelId: channelId } })
+    const otherTask = first.tickets.find((t: { taskId: string }) => added.includes(t.taskId))
+    await prisma.agentTriggerDelivery.create({ data: { triggerId: rule.id, dedupeKey: randomUUID(),
+      status: 'skipped', source: 'pickup', payload: { taskId: otherTask.taskId, taskEventId: randomUUID(),
+        eventType: 'column_entered', originKind: 'agent', outcome: 'skipped', skipReason: 'agent_origin' } } })
+    const otherPage = await status(await setup())
+    assert.equal(otherPage.tickets.find((t: { taskId: string }) => t.taskId === otherTask.taskId).lastSkip, null)
+    await prisma.task.updateMany({ where: extra, data: { status: 'inbox', assigneeAgentId: null } })
+
+    const skipOf = (report: typeof result) =>
+      report.tickets.find((t: { taskId: string }) => t.taskId === skipped.id).lastSkip
+    const revokeBoardEdit = async () => {
+      await prisma.projectMember.deleteMany({ where: { projectId, userId: editorId } })
+      return f.routes()
+    }
+    // Depending on UUID order we lose membership before the skip read, or after it but before disclosure.
+    const raced = status(await setup(), {}, revokeBoardEdit)
+    if (skipped.id < f.task.id) await assert.rejects(raced, /requires current project/)
+    else assert.equal(skipOf(await raced), null)
+    assert.equal(skipOf(await status(await setup())), null)
+    await prisma.projectMember.create({ data: { projectId, userId: editorId } })
+
     const env = await prisma.devEnvironment.findUniqueOrThrow({ where: { id: f.environmentId } })
     assert.ok(env.instanceId)
+    const bound = await setup()
+    const externalOrgId = randomUUID()
+    const externalTeamId = randomUUID()
+    const uoaSub = randomUUID()
+    await prisma.organization.update({ where: { id: organizationId }, data: { externalOrgId } })
+    await prisma.team.update({ where: { id: teamId }, data: { externalOrgId, externalTeamId } })
+    await prisma.user.update({ where: { id: editorId }, data: { uoaSub, email: null, displayName: null,
+      avatarUrl: null, passwordHash: null } })
+    const authority = await createUoaWorkerAuthorityFixture(prisma, { organizationId, teamId,
+      externalOrganizationId: externalOrgId, externalTeamId, users: [{ id: editorId, uoaSub }] })
+    try {
+      const actor = bound.actorContext
+      bound.actorContext = await authority.prepare({ ...actor,
+        actionContext: { ...actor.actionContext, uoaIdentity: authority.identity(editorId) } })
+      assert.equal(skipOf(await status(bound)), 'token_origin')
+    } finally {
+      await authority.cleanup()
+      await prisma.team.update({ where: { id: teamId }, data: { externalOrgId: null, externalTeamId: null } })
+      await prisma.organization.update({ where: { id: organizationId }, data: { externalOrgId: null } })
+      await prisma.user.update({ where: { id: editorId }, data: { uoaSub: null } })
+    }
     const withdraw = async () => {
       await prisma.toolRegistryEntry.updateMany({ where: { mcpInstanceId: env.instanceId }, data: { enabled: false } })
       return f.routes()

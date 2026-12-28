@@ -186,7 +186,8 @@ export async function runDevT3Readiness(ctx: BuiltinToolRuntimeContext, args: un
   const { signal, within, checkRun, timedOut } = discoveryBudget(ctx)
   const input = DevT3ReadinessInputSchema.parse(args)
   if (input.ticketStatus || input.after) {
-    if (!input.ticketStatus || !input.projectId || input.environmentId || input.t3ProjectId || input.announced || input.selection) {
+    if (!input.ticketStatus || !input.projectId || input.environmentId || input.t3ProjectId
+      || input.announced || input.selection) {
       throw new Error('For ticket status use only projectId, ticketStatus:true and the optional after cursor.')
     }
   }
