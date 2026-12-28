@@ -220,6 +220,7 @@ private struct T3Inspection: View {
 private struct T3ChangeLines: View {
   @Environment(\.t3Look) private var look
   let lines: [T3ChangedFile.Line]
+  @State private var room: CGFloat = 0
 
   var body: some View {
     ScrollView(.horizontal) {
@@ -237,8 +238,10 @@ private struct T3ChangeLines: View {
           .background(look[ink].opacity(line.kind == "added" || line.kind == "removed" ? 0.13 : 0))
           .accessibilityElement(children: .combine)
         }
-      }.padding(.vertical, 6).textSelection(.enabled)
-    }.scrollIndicators(.hidden).background(look[.code])
+      }.padding(.vertical, 6).frame(minWidth: room, alignment: .leading).textSelection(.enabled)
+    }
+    .scrollIndicators(.hidden).background(look[.code])
+    .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { room = $0 }
   }
 }
 
