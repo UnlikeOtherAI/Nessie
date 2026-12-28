@@ -32,7 +32,7 @@ import works.nessie.ui.NessiePressable
 /** T3's header on its own paper: the way back, a bold title with a quieter line under it, and what stands beside it. */
 @Composable
 internal fun T3Bar(
-    title: String, leading: NessieBarLeading, copy: PageCopy, subtitle: String = "",
+    title: String, leading: NessieBarLeading?, copy: PageCopy, subtitle: String = "",
     trailing: @Composable RowScope.() -> Unit,
 ) {
     val edge = T3Ink.Border.color
@@ -41,9 +41,11 @@ internal fun T3Bar(
         drawLine(edge, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx())
     }.heightIn(min = 56.dp).padding(start = 4.dp, end = 4.dp, bottom = 7.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        T3BarButton(if (team == null) T3Glyph.ArrowLeft else T3Glyph.Line3Horizontal,
+        if (leading != null) T3BarButton(if (team == null) T3Glyph.ArrowLeft else T3Glyph.Line3Horizontal,
             team?.label ?: copy("Back"), 48, press = leading.onClick)
-        Column(Modifier.weight(1f).padding(horizontal = 4.dp).semantics(mergeDescendants = true) { heading() }) {
+        // Without a button the title starts where the rows under it do.
+        Column(Modifier.weight(1f).padding(start = if (leading == null) 14.dp else 4.dp, end = 4.dp)
+            .semantics(mergeDescendants = true) { heading() }) {
             T3Text(title, size = T3Size.Title, weight = FontWeight.Bold, maxLines = 1)
             if (subtitle.isNotEmpty()) T3Text(subtitle, size = T3Size.Small, ink = T3Ink.Muted, maxLines = 1)
         }

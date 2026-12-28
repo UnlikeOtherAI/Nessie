@@ -60,9 +60,12 @@ private fun MenuBar(title: String, lead: String, copy: PageCopy, choose: (String
     PageTopBar(title, leading = menuLeading(lead, copy, ask), overflow = listOf(menuOverflow(lead, copy, ask)))
 }
 
-/** The team where the list is a tab's root, Back where another screen opened it or a sidebar stands beside it. */
-internal fun menuLeading(lead: String, copy: PageCopy, ask: (String) -> Unit): NessieBarLeading =
-    if (lead == "team") teamLeading(copy, ask) else NessieBarLeading.Back { ask("back") }
+/** The team where the list is a tab's root, Back where another screen opened it, nothing beside its own menu. */
+internal fun menuLeading(lead: String, copy: PageCopy, ask: (String) -> Unit): NessieBarLeading? = when (lead) {
+    "team" -> teamLeading(copy, ask)
+    "beside" -> null
+    else -> NessieBarLeading.Back { ask("back") }
+}
 
 internal fun menuOverflow(lead: String, copy: PageCopy, ask: (String) -> Unit) = when (lead) {
     "team" -> teamItems(copy, ask)

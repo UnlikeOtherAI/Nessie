@@ -150,7 +150,10 @@ import SwiftUI
         } else if stands() {
           try? await Task.sleep(for: .seconds(3))
           continue
-        } else { detail = detail.devDisplay.devReplacing(["bridgeReady": .flag(false), "runs": .array([])]) }
+        } else {
+          // The turn at work stays open, as in T3: nobody knows that it ended.
+          detail = detail.devDisplay.devReplacing(["bridgeReady": .flag(false)])
+        }
         failed = true
         draw()
       }
