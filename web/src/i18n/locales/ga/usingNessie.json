@@ -33,7 +33,7 @@
         "Roghnaigh <strong>Unread only</strong> ar an leathanach <strong>Alerts</strong> chun a bhfuil fágtha a fheiceáil. Roghnaigh <strong>Mark all read</strong> chun na foláirimh neamh-léite a ghlanadh le chéile. Nuair a athraíonn tú an scagaire, feicfidh tú na foláirimh is déanaí ar dtús. Nuair a mharcálann tú gach foláireamh mar léite, filleann liosta na bhfoláireamh gan léamh ar an gcéad leathanach. Má fheiceann tú foláirimh gan léamh, is féidir leat iad go léir a mharcáil mar léite fiú mura dtaispeántar an líon. Mura n-éiríonn leat, bain triail eile as ón liosta céanna."
       ],
       "after": [
-        "Má léann tú na foláirimh go léir ar an leathanach roimhe seo ar ghléas eile, taispeánann Nessie na foláirimh is déanaí nár léigh tú fós ar an ngréasán. San aip mhóibíleach, imíonn foláirimh le déanaí a léigh tú ar ghléas eile ón liosta foláireamh neamhléite nuair a athnuaitear é.",
+        "Má léann tú na foláirimh go léir ar an leathanach roimhe seo ar ghléas eile, taispeánann Nessie na foláirimh is déanaí nár léigh tú fós ar an ngréasán. San aip mhóibíleach, imíonn foláirimh le déanaí a léigh tú ar ghléas eile ón liosta foláireamh neamhléite nuair a athnuaitear é. Ar Android, mura lódáiltear tuilleadh foláireamh, snáitheanna nó truicear críochnaithe, bain triail eile as ag deireadh an liosta gan d’áit a chailleadh.",
         "Le haghaidh comhráite agus freagraí neamhléite, oscail an <inbox>Bosca isteach</inbox> ag barr <strong>Cainéil</strong>. Féach <conversations>comhráite a léamh agus a bhainistiú</conversations> faoi na rialuithe, nó <settings>Do shocruithe</settings> faoi fhógraí."
       ]
     },

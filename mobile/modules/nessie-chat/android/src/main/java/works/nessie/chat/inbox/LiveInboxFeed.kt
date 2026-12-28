@@ -2,6 +2,7 @@ package works.nessie.chat
 
 import androidx.compose.runtime.*
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 internal enum class InboxFeedKind(val liveKey: String) {
@@ -24,38 +25,31 @@ internal fun Feed.withLatestPage(latest: Feed, paged: Boolean, kind: InboxFeedKi
     return copy(items = (latest.items + items.drop(index + 1)).distinctBy(kind::key), count = latest.count)
 }
 
-internal data class LiveInboxFeed(val read: Read<Feed>, val page: Feed, val loadMore: (() -> Unit)?)
+internal data class LiveInboxFeed(val feed: PagedFeed, val clearLive: () -> Unit)
 
 @Composable
 internal fun liveInboxFeed(
     session: PageSession, kind: InboxFeedKind, unread: Boolean, actions: PageActions, load: suspend (String?) -> Feed,
 ): LiveInboxFeed {
-    val (read, state) = pagedFeed(unread, actions, kind::key, load)
+    val feed = pagedFeed(unread, actions, kind::key, load)
+    val state = feed.state
     var live by remember(state) { mutableIntStateOf(0) }
     var newest by remember(state) { mutableStateOf<Feed?>(null) }
-    InboxLive(session, "${kind.liveKey}:$unread", 15_000L, actions.busy != null || read.loading) { live++ }
+    InboxLive(session, "${kind.liveKey}:$unread", 15_000L, actions.busy != null || feed.read.loading) { live++ }
     LaunchedEffect(live, state) {
         if (live == 0) return@LaunchedEffect
         try {
-            val cursor = state.cursor
-            val fresh = load(null)
-            if (cursor != state.cursor) return@LaunchedEffect
-            newest = (newest ?: state.page).withLatestPage(fresh, cursor != null, kind)
-            if (fresh.next == null) state.cursor = null
+            val attempt = state.attempt
+            val fresh = withContext(PageReadMode(forceNetwork = true)) { load(null) }
+            if (attempt != state.attempt) return@LaunchedEffect
+            newest = (newest ?: feed.page).withLatestPage(fresh, state.cursor != null, kind)
+            if (fresh.next == null) state.reset()
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
             // A failed background refresh leaves the visible page and cursor alone.
         }
     }
-    val page = newest ?: state.page
-    val loadMore: (() -> Unit)? = page.next?.let { next ->
-        {
-            // Append to what is visible, including any earlier live refreshes.
-            state.page = page
-            newest = null
-            state.cursor = next
-        }
-    }
-    return LiveInboxFeed(read, page, loadMore)
+    val page = if (feed.read.accessLost) feed.page else newest ?: feed.page
+    return LiveInboxFeed(feed.copy(page = page)) { newest = null }
 }

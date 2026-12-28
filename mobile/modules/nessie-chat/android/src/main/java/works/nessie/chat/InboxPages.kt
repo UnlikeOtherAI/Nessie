@@ -32,9 +32,10 @@ internal fun AlertsPage(session: PageSession) {
         Feed(result.rows("data"), meta.text("nextCursor").takeIf { it.isNotEmpty() && meta.optBoolean("hasMore") },
             summary.await() ?: -1)
     }
-    val (read, feed, loadMore) = liveInboxFeed(session, InboxFeedKind.Alerts, unread, actions, ::load)
-    val rows = feed.items
-    val unreadCount = feed.count
+    val (feed, clearLive) = liveInboxFeed(session, InboxFeedKind.Alerts, unread, actions, ::load)
+    val read = feed.listRead
+    val rows = feed.page.items
+    val unreadCount = feed.page.count
     val reminder = billingReminder(session)
     // The reminder says these already, and with what to do about them.
     val shown = rows.filterNot {
@@ -85,7 +86,7 @@ internal fun AlertsPage(session: PageSession) {
             }
             NessieDivider()
         }
-        loadMore?.let { more -> item { PageButton(t("Load more"), !read.loading, onClick = more) } }
+        if (feed.hasFooter) item { feed.Footer(t("Alerts could not be loaded."), clearLive) }
     }
 }
 
@@ -114,9 +115,10 @@ internal fun ThreadsPage(session: PageSession) {
             value.text("nextCursor").takeIf { it.isNotEmpty() && value.optBoolean("hasMore") },
             value.optInt("unreadTotal"))
     }
-    val (read, feed, loadMore) = liveInboxFeed(session, InboxFeedKind.Threads, unread, actions, ::load)
-    val rows = feed.items
-    val unreadTotal = feed.count
+    val (feed, clearLive) = liveInboxFeed(session, InboxFeedKind.Threads, unread, actions, ::load)
+    val read = feed.listRead
+    val rows = feed.page.items
+    val unreadTotal = feed.page.count
     val directory = rememberThreadInboxDirectory(session, actions.version)
     PageList(session, t("Threads"), actions, read, t("Unread messages could not load"), controls = {
         NessieChipStrip {
@@ -147,7 +149,7 @@ internal fun ThreadsPage(session: PageSession) {
                 }
             }
         }
-        loadMore?.let { more -> item { PageButton(t("Load more"), !read.loading, onClick = more) } }
+        if (feed.hasFooter) item { feed.Footer(t("Unread messages could not load"), clearLive) }
     }
 }
 

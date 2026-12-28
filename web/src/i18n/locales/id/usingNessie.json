@@ -33,7 +33,7 @@
         "Pilih <strong>Hanya belum dibaca</strong> di halaman <strong>Peringatan</strong> untuk melihat yang tersisa. Pilih <strong>Tandai semua telah dibaca</strong> untuk menghapus semua peringatan belum dibaca sekaligus. Saat Anda mengganti filter, peringatan terbaru ditampilkan lebih dulu. Jika Anda menandai semua pemberitahuan sebagai sudah dibaca, daftar pemberitahuan yang belum dibaca kembali ke halaman pertama. Jika ada pemberitahuan yang belum dibaca, Anda dapat menandai semuanya sebagai sudah dibaca meskipun jumlahnya tidak terlihat. Jika gagal, coba lagi dari daftar yang sama."
       ],
       "after": [
-        "Jika Anda membaca semua peringatan di halaman sebelumnya pada perangkat lain, Nessie di web menampilkan peringatan terbaru yang belum dibaca. Di aplikasi seluler, peringatan terbaru yang Anda baca di perangkat lain akan hilang dari daftar peringatan yang belum dibaca saat daftar diperbarui.",
+        "Jika Anda membaca semua peringatan di halaman sebelumnya pada perangkat lain, Nessie di web menampilkan peringatan terbaru yang belum dibaca. Di aplikasi seluler, peringatan terbaru yang Anda baca di perangkat lain akan hilang dari daftar peringatan yang belum dibaca saat daftar diperbarui. Di Android, jika peringatan, utas, atau pemicu yang sudah selesai gagal dimuat lebih lanjut, coba lagi di akhir daftar tanpa kehilangan posisi Anda.",
         "Untuk percakapan dan balasan belum dibaca, buka <inbox>Kotak Masuk</inbox> di atas <strong>Kanal</strong>. Lihat <conversations>membaca dan mengelola percakapan</conversations> untuk kontrolnya, atau <settings>Pengaturan Anda</settings> untuk notifikasi."
       ]
     },

@@ -33,7 +33,7 @@
         "Choisissez <strong>Non lus uniquement</strong> sur la page <strong>Alertes</strong> pour voir ce qui reste. Choisissez <strong>Tout marquer comme lu</strong> pour effacer les alertes non lues ensemble. Quand vous changez de filtre, les alertes les plus récentes s’affichent en premier. Lorsque vous marquez toutes les alertes comme lues, la liste des alertes non lues revient à la première page. Si vous voyez des alertes non lues, vous pouvez toutes les marquer comme lues même si leur nombre ne s’affiche pas. En cas d’échec, réessayez depuis la même liste."
       ],
       "after": [
-        "Si vous lisez toutes les alertes de la page précédente sur un autre appareil, Nessie affiche sur le Web les alertes non lues les plus récentes. Dans l’application mobile, les alertes récentes que vous avez lues sur un autre appareil disparaissent de la liste des alertes non lues quand elle s’actualise.",
+        "Si vous lisez toutes les alertes de la page précédente sur un autre appareil, Nessie affiche sur le Web les alertes non lues les plus récentes. Dans l’application mobile, les alertes récentes que vous avez lues sur un autre appareil disparaissent de la liste des alertes non lues quand elle s’actualise. Sur Android, si le chargement d’autres alertes, fils ou déclencheurs terminés échoue, réessayez en bas de la liste sans perdre votre position.",
         "Pour les conversations et réponses non lues, ouvrez la <inbox>Boîte de réception</inbox> en haut de <strong>Canaux</strong>. Voir <conversations>lire et gérer les conversations</conversations> pour ces commandes, ou <settings>Vos réglages</settings> pour les notifications."
       ]
     },

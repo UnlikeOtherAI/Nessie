@@ -33,7 +33,7 @@
         "Choose <strong>Unread only</strong> on the <strong>Alerts</strong> page to see what’s left. Choose <strong>Mark all read</strong> to clear the unread alerts together. When you change the filter, the list starts with the newest alerts. Marking all alerts as read returns the unread list to the first page. If you see unread alerts, you can mark them all as read even when the count is missing. If that fails, try again from the same list."
       ],
       "after": [
-        "If you read all the alerts on the previous page on another device, Nessie shows you the newest unread alerts on the web. In the mobile app, recent alerts you read on another device leave the unread list when it refreshes.",
+        "If you read all the alerts on the previous page on another device, Nessie shows you the newest unread alerts on the web. In the mobile app, recent alerts you read on another device leave the unread list when it refreshes. On Android, if more alerts, threads, or completed triggers fail to load, retry at the end of the list without losing your place.",
         "For unread conversations and replies, open <inbox>Inbox</inbox> at the top of <strong>Channels</strong>. See <conversations>read and manage conversations</conversations> for those controls, or <settings>Your settings</settings> for notification preferences."
       ]
     },

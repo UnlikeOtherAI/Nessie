@@ -54,7 +54,7 @@ internal fun ConversationTriggers(
             emptyList()
         }
     }
-    val (history, pages) = key(identity) {
+    val pages = key(identity) {
         pagedFeed(false, actions, ::completedTriggerId) { cursor ->
             if (access.reader == null) return@pagedFeed Feed(emptyList(), null, 0)
             try {
@@ -135,7 +135,7 @@ internal fun ConversationTriggers(
         )
         if (access.reader == TriggerReader.Manager) TriggerControls(session, trigger, actions, agent)
     }
-    if (completed.isNotEmpty() || pages.page.next != null) NessieSection(title = t("Completed")) {
+    if (completed.isNotEmpty() || pages.hasFooter) NessieSection(title = t("Completed")) {
         for (entry in completed) key(completedTriggerId(entry)) {
             val trigger = entry.obj("trigger")
             val opens = access.reader != null && (access.reader != TriggerReader.Personal ||
@@ -146,10 +146,7 @@ internal fun ConversationTriggers(
                 onOpen = if (opens) ({ session.open("/admin/automations/triggers/${segment(trigger.id)}") }) else null,
             )
         }
-        pages.page.next?.let { next ->
-            NessieLoadMore(if (history.loading) NessiePagingState.Loading else NessiePagingState.More,
-                { pages.cursor = next }, title = t("Load more"))
-        }
+        if (pages.hasFooter) pages.Footer(t("Something went wrong. Try again."))
     }
     if (other.isNotEmpty()) NessieSection(title = t("conversation.otherSources")) {
         for (source in other) {
@@ -160,7 +157,7 @@ internal fun ConversationTriggers(
                 leading = conversationSourceIcon(kind)?.let { NessieRowLeading.Icon(it) })
         }
     }
-    val reads = listOf(read, history, sources)
+    val reads = listOf(read, pages.listRead, sources)
     if (reads.any { it.loading }) NessieSpinner(label = t("Loading…"))
     else if (reads.any { it.failed }) NessieErrorState(t("Try again"), onRetry = actions::refresh)
     else if (live.isEmpty() && completed.isEmpty() && other.isEmpty() && pages.page.next == null) {
