@@ -4,6 +4,7 @@
 import { createTabletNavigationFixtures } from '../../../admin/e2e/navigation/tablet-sidebar-fixtures.mjs'
 import { createDevWorkAnswers } from '../../../admin/e2e/dev/work-answers.ts'
 import { devMachines } from '../../../admin/e2e/dev/work-data.ts'
+import { createExampleSession } from './session.mjs'
 
 const TOKEN = 'Bearer connected-mail-e2e-token'
 const ORGANIZATION = '22222222-0000-4000-8000-000000000001'
@@ -87,7 +88,8 @@ function createSteeringSession([machine, other]) {
     id: 'previous-' + index, title: 'Previous edition ' + (index + 1), projectTitle: 'Store', projectMonogram: 'ST',
     updatedAt: row.updatedAt, archived: true, status: 'ready', provider: 'claude',
   }))
-  const otherRows = [{
+  const example = createExampleSession(other)
+  const otherRows = [example.row, {
     id: 'basket', title: 'Check the cart total', projectTitle: 'Store', branch: 'fix/cart', pinned: true,
     projectMonogram: 'ST', updatedAt: row.updatedAt, status: 'ready', provider: 'claude',
   }, ...archive]
@@ -111,6 +113,7 @@ function createSteeringSession([machine, other]) {
         executorId: other.id, label: other.label, enabled: true, available: true, serviceOnly: false,
         snapshot: { environmentId: otherEnvironment, rows: otherRows, more: false },
       }] } }
+      if (!empty && example.owns(path)) return example.respond(path, request)
       if (!empty && path.startsWith(otherPath) && method === 'GET') {
         const item = otherRows.find(entry => otherPath + entry.id === path)
         if (!item) return { status: 404, json: {} }
