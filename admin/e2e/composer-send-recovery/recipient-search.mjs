@@ -140,9 +140,16 @@ async function checkBackgroundRecipientSearch(browser, fixtureUrl) {
     await status.waitFor()
     assert.equal(await suggestion.count(), 0)
     await assertInactive()
-    await editor.fill('Background draft')
+    // Keep this edit in the inactive document too. Chromium can activate
+    // the target for fill's keyboard input even with focus emulation off.
+    const draft = 'Background draft'
+    await editor.evaluate((node, text) => {
+      const paragraph = node.querySelector('p') ?? node
+      paragraph.textContent = text
+      node.dispatchEvent(new InputEvent('input', { bubbles: true, data: text, inputType: 'insertText' }))
+    }, draft)
     await status.waitFor({ state: 'detached' })
-    await front.bringToFront()
+    assert.equal(await editor.textContent(), draft)
     await assertInactive()
     await field.dispatchEvent('click')
     await status.waitFor()

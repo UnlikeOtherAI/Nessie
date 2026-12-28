@@ -256,21 +256,36 @@ try {
   const phoneContext = await browser.newContext({
     deviceScaleFactor: 2,
     hasTouch: true,
+    locale: 'en-GB',
     viewport: { height: 844, width: 390 },
   })
   const phonePage = await phoneContext.newPage()
   await phonePage.goto(`${ADMIN_URL}/e2e/page-header/index.html`, { waitUntil: 'domcontentloaded', timeout: 120_000 })
   const phoneConversation = phonePage.getByTestId('channel-header-real')
   const phoneRename = phoneConversation.getByRole('button', { name: 'Rename this conversation', exact: true })
-  if (!await phoneRename.isVisible()) {
-    await phoneConversation.getByRole('button', { name: 'More page actions', exact: true }).click()
-    await phonePage.getByRole('menuitem', { name: 'Rename', exact: true }).waitFor()
+  const conversationMore = phoneConversation.getByRole('button', { name: 'More page actions', exact: true })
+  // DOMContentLoaded precedes localisation and the measured action row.
+  // More can be present for another action while Rename still fits inline.
+  const phoneHeading = phoneConversation.getByRole('heading', { name: 'Channel with agent', exact: true })
+  await phoneHeading.waitFor()
+  await phonePage.evaluate(async () => { await document.fonts.ready })
+  await phoneRename.or(conversationMore).first().waitFor()
+  if (await phoneRename.isVisible()) {
     await phoneConversation.screenshot({ path: resolve(outDir, 'conversation-rename-phone.png') })
-    await phonePage.keyboard.press('Escape')
+    await phoneRename.tap()
   } else {
-    await phoneRename.waitFor()
-    await phoneConversation.screenshot({ path: resolve(outDir, 'conversation-rename-phone.png') })
+    await conversationMore.tap()
+    const menu = phonePage.getByRole('menu', { name: 'More page actions', exact: true })
+    const renameItem = menu.getByRole('menuitem', { name: 'Rename', exact: true })
+    await renameItem.waitFor()
+    await phonePage.screenshot({ path: resolve(outDir, 'conversation-rename-phone.png') })
+    await renameItem.tap()
   }
+  const phoneField = phoneConversation.getByRole('textbox', { name: 'Rename this conversation', exact: true })
+  assert.equal(await phoneField.inputValue(), 'Channel with agent')
+  await phoneField.press('Escape')
+  await phoneHeading.waitFor()
+  assert.deepEqual(await phonePage.evaluate(() => window.__conversationRename.writes), [])
   const phoneEditorHeader = phonePage.getByRole('heading', { name: 'Edit document' }).locator('xpath=ancestor::header')
   const phoneHeadingBox = await phoneEditorHeader.getByRole('heading', { name: 'Edit document' }).boundingBox()
   const phoneLocationBox = await phoneEditorHeader.getByRole('navigation', { name: 'Document location' }).boundingBox()
