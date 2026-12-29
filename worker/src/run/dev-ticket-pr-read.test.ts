@@ -84,9 +84,9 @@ test('readTicketPullRequestDetail returns bounded PR checks, reviews, inline and
 
   const request: Request = async (path) => {
     if (path === '/user') return { login: 'nessie-bot' }
-    if (path === '/repos/UnlikeOtherAI/ERP') return repoObj
-    if (path === '/repos/UnlikeOtherAI/ERP/pulls/25') return prObj
-    if (path.startsWith('/repos/UnlikeOtherAI/ERP/pulls/25/reviews')) {
+    if (path === '/repositories/12345') return repoObj
+    if (path === '/repositories/12345/pulls/25') return prObj
+    if (path.startsWith('/repositories/12345/pulls/25/reviews')) {
       return [{
         id: 101,
         user: { login: 'neon-reviewer' },
@@ -96,7 +96,7 @@ test('readTicketPullRequestDetail returns bounded PR checks, reviews, inline and
         submitted_at: '2026-12-29T10:05:00Z',
       }]
     }
-    if (path.startsWith('/repos/UnlikeOtherAI/ERP/pulls/25/comments')) {
+    if (path.startsWith('/repositories/12345/pulls/25/comments')) {
       return [{
         id: 202,
         user: { login: 'sol-reviewer' },
@@ -106,7 +106,7 @@ test('readTicketPullRequestDetail returns bounded PR checks, reviews, inline and
         updated_at: '2026-12-29T10:06:00Z',
       }]
     }
-    if (path.startsWith('/repos/UnlikeOtherAI/ERP/issues/25/comments')) {
+    if (path.startsWith('/repositories/12345/issues/25/comments')) {
       return [{
         id: 303,
         user: { login: 'ondrej' },
@@ -114,7 +114,7 @@ test('readTicketPullRequestDetail returns bounded PR checks, reviews, inline and
         updated_at: '2026-12-29T10:07:00Z',
       }]
     }
-    if (path.startsWith(`/repos/UnlikeOtherAI/ERP/commits/${HEAD}/check-runs`)) {
+    if (path.startsWith(`/repositories/12345/commits/${HEAD}/check-runs`)) {
       return {
         check_runs: [
           { id: 1, name: 'unit-tests', status: 'completed', conclusion: 'success', head_sha: HEAD },
@@ -123,10 +123,10 @@ test('readTicketPullRequestDetail returns bounded PR checks, reviews, inline and
         ],
       }
     }
-    if (path.startsWith(`/repos/UnlikeOtherAI/ERP/commits/${HEAD}/status`)) {
+    if (path.startsWith(`/repositories/12345/commits/${HEAD}/status`)) {
       return { statuses: [] }
     }
-    if (path.startsWith('/repos/UnlikeOtherAI/ERP/actions/runs')) {
+    if (path.startsWith('/repositories/12345/actions/runs')) {
       return { workflow_runs: [] }
     }
     return []
