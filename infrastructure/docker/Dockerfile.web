@@ -45,8 +45,13 @@ ARG TURBO_CONCURRENCY=2
 ARG TURBO_API=""
 ARG TURBO_TEAM=""
 ARG SKIP_DOCKER_LINT=false
-RUN --mount=type=secret,id=turbo_token \
-    if [ -n "$TURBO_API" ] && [ -s /run/secrets/turbo_token ]; then \
+# Reuse downloaded pnpm packages and Turborepo task outputs across source-only
+# rebuilds on persistent build hosts, matching Dockerfile.app and Dockerfile.admin.
+RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
+    --mount=type=cache,id=turbo-cache-web,target=/root/.cache/turbo \
+    --mount=type=secret,id=turbo_token \
+    export TURBO_CACHE_DIR=/root/.cache/turbo \
+  && if [ -n "$TURBO_API" ] && [ -s /run/secrets/turbo_token ]; then \
       export TURBO_TOKEN="$(cat /run/secrets/turbo_token)"; \
     else \
       unset TURBO_API TURBO_TEAM; \
