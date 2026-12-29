@@ -109,7 +109,9 @@ export {
 export { createMemorySearchGenerator, type MemorySearchReader } from './search-generator.js'
 export {
   constrainScopesToDestination,
+  constrainScopesToProjectOnly,
   constrainScopesToProjectWrite,
+  isWithinProjectOnlyScopes,
   isWithinProjectWriteScopes,
   resolveAccessibleScopes,
   scopeForVisibility,

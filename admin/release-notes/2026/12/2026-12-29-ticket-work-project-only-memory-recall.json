@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Keep ticket.work memory recall strictly project-scoped",
+  "changes": [
+    "Explicit memory_search, memory_read and context-source rechecks during ticket.work runs now narrow recall and lineage checks to the ticket's project audience, preventing channel-, team- or org-scoped memories from poisoning consumedSources and blocking dev_thread_start."
+  ]
+}
