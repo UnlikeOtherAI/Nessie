@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { ticketLaunchGrants, type devT3Connection } from '@nessie/mcp-manage'
+import { setAgentToolPolicyForRegistryEntry, ticketLaunchGrants, type devT3Connection } from '@nessie/mcp-manage'
 import type { Prisma } from '@prisma/client'
 import { checkTicketSession } from '../../src/control/ticket-session-check.js'
 import { ticketPeerRegistration } from '../../src/run/dev-ticket-import.js'
@@ -8,7 +8,9 @@ import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import type { Request } from '../../src/run/dev-ticket-pull-request.js'
 import type { WorkspaceReader } from '../../src/run/dev-ticket-workspace.js'
 import { reconcileWithdrawnWriter } from '../../src/control/dev-ticket-reconcile.js'
-import { pullRequestMarker, readableEndedSession, readWriter } from '../../src/run/dev-ticket-writer.js'
+import {
+  currentWorkspace, endedWriter, pullRequestMarker, readableEndedSession, readWriter,
+} from '../../src/run/dev-ticket-writer.js'
 import { writerPullRequestUrl } from '../../src/run/repository-feedback-changes.js'
 import { replay } from './dev-ticket-imports.js'
 import { withPausedGoal } from './dev-ticket-move-guards.js'
@@ -388,12 +390,24 @@ async function checkGrantRotationRestart(base: Ctx, seed: Seed, a: Host, b: Host
   source.activeRunId = null
   const trigger = await db.agentTrigger.findUniqueOrThrow({ where: { id: triggerId }, select: { config: true } })
   const savedConfig = trigger.config
+  const firstLink = await db.devThreadLink.findUniqueOrThrow({ where: { id: firstId } })
+  const entry = await db.toolRegistryEntry.findFirstOrThrow({ where: { mcpInstanceId: original.intent.instanceId } })
+  const setGrant = (enabled: boolean) => setAgentToolPolicyForRegistryEntry(db, {
+    actorUserId: seed.editorId, actorTeamId: seed.teamId, agentId, organizationId,
+    toolRegistryEntryId: entry.id, enabled,
+  })
+  let replacementId: string | undefined
   try {
     // Rotate trigger authority (e.g. pickup/end rule change) so the running writer is withdrawn and released.
     await db.agentTrigger.update({ where: { id: triggerId }, data: {
       config: { ...(savedConfig as Record<string, unknown>), endOn: [{ category: 'done' }] } as Prisma.InputJsonValue,
     } })
     await db.devTicketWriter.update({ where: { id: firstId }, data: { withdrawnAt: new Date() } })
+    const unreleased = (await readWriter(db, firstId))!
+    // Unreleased writers never qualify for grant rotation.
+    await assert.rejects(endedWriter(db, unreleased, firstLink, { allowGrantRotation: true }), /grant changed/)
+    await assert.rejects(currentWorkspace(db, unreleased, firstLink, routes, { allowGrantRotation: true }),
+      /grant changed/)
     await reconcileWithdrawnWriter(db, firstId, ctx.mcpSecrets!.resolver, connect, routes, undefined,
       ctx.executorCommandEncryptionSecret!)
     const released = (await readWriter(db, firstId))!
@@ -403,26 +417,42 @@ async function checkGrantRotationRestart(base: Ctx, seed: Seed, a: Host, b: Host
       /grant changed.*dev_thread_start/)
     assert.equal(await readableEndedSession(db, { workId: work.id, taskId: task.id, teamId: seed.teamId, agentId }),
       undefined)
-    // An active unarchived import on the sibling Computer still blocks a duplicate launch after rotation.
+    // An active copy or offline sibling still blocks launch with non-circular human-recovery guidance.
     const strayCopyId = 'thread:import:' + 'f'.repeat(32)
     b.threads.set(strayCopyId, { ...source, threadId: strayCopyId, projectId: 'proj-b', archived: false,
       settled: false, worktreePath: '/wt/stray', latestRunId: 'stray-run' })
     try {
-      await assert.rejects(startOnFirst(), /Do not launch another writer/)
+      await assert.rejects(startOnFirst(), /finish or archive the copy in T3 Code.*Do not launch another writer/)
     } finally {
       b.threads.delete(strayCopyId)
     }
-    // Revoking the trigger still fails closed (never launches without current authority).
+    // Disabling the trigger or revoking the tool grant still fails closed on the relaxed helpers.
     await db.agentTrigger.update({ where: { id: triggerId }, data: { enabled: false } })
-    await assert.rejects(startOnFirst(), /No access|revoked|authority/)
+    await assert.rejects(endedWriter(db, released, firstLink, { allowGrantRotation: true }), /revoked/)
+    await assert.rejects(currentWorkspace(db, released, firstLink, routes, { allowGrantRotation: true }), /revoked/)
     await db.agentTrigger.update({ where: { id: triggerId }, data: { enabled: true } })
+    await setGrant(false)
+    await assert.rejects(endedWriter(db, released, firstLink, { allowGrantRotation: true }), /revoked/)
+    await assert.rejects(currentWorkspace(db, released, firstLink, routes, { allowGrantRotation: true }), /revoked/)
+    await setGrant(true)
     // With current authority active and no stray import, dev_thread_start succeeds under the rotated grant.
     const replaced = await startOnFirst()
     assert.ok('sessionId' in replaced && typeof replaced.sessionId === 'string' && replaced.sessionId !== firstId)
-    const fresh = (await readWriter(db, replaced.sessionId))!
+    replacementId = replaced.sessionId
+    const fresh = (await readWriter(db, replacementId))!
     assert.notEqual(fresh.intent.grant, original.intent.grant)
     assert.equal(fresh.withdrawnAt, null)
   } finally {
+    if (replacementId) {
+      const fresh = await readWriter(db, replacementId)
+      if (fresh?.sessionId) {
+        const t = a.threads.get(fresh.sessionId)
+        if (t) { t.archived = true; t.status = 'completed'; t.activeRunId = null }
+      }
+      await db.devTicketWriter.update({ where: { id: replacementId },
+        data: { withdrawnAt: new Date(), releasedAt: new Date() } })
+    }
+    await setGrant(true)
     await db.agentTrigger.update({ where: { id: triggerId }, data: { config: savedConfig as Prisma.InputJsonValue,
       enabled: true } })
   }

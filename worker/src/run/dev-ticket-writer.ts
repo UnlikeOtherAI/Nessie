@@ -99,13 +99,15 @@ export async function endedWriter(db: Db, writer: TicketWriter, link: DevThreadL
     || !await allowsExternalTicketLaunch(db, writer.projectId, link.environmentId, writer.machineId,
       writer.intent.repository)) throw new WriterWithdrawn('Stale ticket writer.')
   const grants = await launchGrants(db, writer, writer.intent.instanceId)
-  const rotated = Boolean(options?.allowGrantRotation && writer.withdrawnAt && writer.releasedAt)
-  if (!rotated && ![grants.current, grants.revision].includes(writer.intent.grant)) {
+  const matches = [grants.current, grants.revision].includes(writer.intent.grant)
+  const rotated = !matches && Boolean(options?.allowGrantRotation && writer.withdrawnAt && writer.releasedAt)
+  if (!matches && !rotated) {
     throw new WriterWithdrawn(writer.withdrawnAt && writer.releasedAt
       ? 'Ticket workspace or grant changed. This ended session belongs to an earlier grant and cannot be read; '
         + 'start a replacement session with dev_thread_start under the current grant.'
       : 'Ticket workspace or grant changed.')
   }
+  return { rotated }
 }
 
 /** The newest session of this ticket that ended, if `dev_thread_read` would still open it. */

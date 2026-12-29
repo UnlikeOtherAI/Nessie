@@ -29,8 +29,8 @@ export async function inspectPreviousLaunch(ctx: BuiltinToolRuntimeContext, inpu
     // A replacement launch already carries a new active grant. Allow prior-session
     // merge and import guards to run once the old writer is withdrawn and released,
     // while still requiring current launch authority on the prior Computer.
-    await endedWriter(db, writer, link, { allowGrantRotation: true })
-    return { auth, route: await currentWorkspace(db, writer, link, readRoutes, { allowGrantRotation: true }) }
+    const { rotated } = await endedWriter(db, writer, link, { allowGrantRotation: true })
+    return { auth, rotated, route: await currentWorkspace(db, writer, link, readRoutes, { allowGrantRotation: true }) }
   }
   return {
     verify: writer.prNumber ? async () => {
@@ -43,11 +43,15 @@ export async function inspectPreviousLaunch(ctx: BuiltinToolRuntimeContext, inpu
     guard: async () => {
       if (!writer.intent.importWatch && !(await readRoutes(writer)).some(r => r.environmentId !== link.environmentId
         && r.isolation === 'stock' && sameRepository(r.repository, writer.intent.repository))) return
-      const { auth, route } = await validate()
+      const { auth, rotated, route } = await validate()
       const scan = await discoverImports({ writer, link, db, route, resolver: mcpSecrets.resolver, encryption,
         connect, readRoutes, triggerId: auth.triggerId, ownerUserId: auth.ownerUserId, allowGrantRotation: true })
       if (scan.incomplete || scan.candidates.length) {
-        throw new Error('Check the previous session with dev_thread_read imports:true. Do not launch another writer.')
+        throw new Error(rotated
+          ? 'An earlier session from a rotated grant may still have an active copy or an unreachable Computer. '
+            + 'Have a person finish or archive the copy in T3 Code, or bring the Computer back online, then retry '
+            + 'dev_thread_start. Do not launch another writer.'
+          : 'Check the previous session with dev_thread_read imports:true. Do not launch another writer.')
       }
     },
   }
