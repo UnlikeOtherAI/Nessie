@@ -222,7 +222,7 @@ const pullOneBacklogTicket = async (
       deliveryId: delivery.id,
     })
 
-    if (started.outcome !== 'started' && started.outcome !== 'woken') {
+    if (started.outcome === 'refused') {
       throw new Error(`autonomous_drive_refused:${started.reason}`)
     }
     return { taskId: task.id, title: task.title, workId: started.workId }
