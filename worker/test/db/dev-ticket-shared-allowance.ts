@@ -78,6 +78,11 @@ export async function checkSharedAllowance(ctx: BuiltinToolRuntimeContext, conne
       selectionReason: 'Use the same account.',
     })
     const local = { ...source, t3ProjectId: 'proj-a' }
+    const restricted = startArgs.parse({ ...input, requireEnvironment: true,
+      modelSelection: { ...input.modelSelection, pinAccount: undefined } })
+    const priorCalls = calls
+    await assert.rejects(planTicketLaunch(ctx, restricted, local, await routes(), offline, false), /exhausted/)
+    assert.equal(calls, priorCalls, 'the peer can report exhaustion without being a placement candidate')
     await assert.rejects(planTicketLaunch(ctx, input, local, await routes(), offline, false), /exhausted/)
     await assert.rejects(planTicketLaunch(ctx, input, local, await routes(), offline, false, undefined, true),
       /exhausted/)
@@ -90,6 +95,9 @@ export async function checkSharedAllowance(ctx: BuiltinToolRuntimeContext, conne
     await prisma.executor.update({ where: peerId, data: { devPausedAt: new Date() } })
     try {
       assert.equal(await status(focused), 'remaining', 'suspend the shared subscription with its Computer')
+      const approved = await planTicketLaunch(ctx, restricted, local, await routes(), offline, false)
+      assert.equal(approved.checked.modelSelection.instanceId, 'codex')
+      assert.equal(calls, priorCalls)
     } finally {
       await prisma.executor.update({ where: peerId, data: { devPausedAt: selected.devPausedAt } })
     }

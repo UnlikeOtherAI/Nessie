@@ -42,6 +42,8 @@ export const DEV_THREAD_TOOLS = [
       selectionReason: { type: 'string' }, observedAt: { type: 'string' },
       platform: { type: 'string', enum: ['linux', 'macos', 'windows'] }, requires: { type: 'array', items: { type: 'string' } },
       alternatives: { type: 'array', items: alternative, description: 'Comparable, authorised alternatives only on confirmed quota exhaustion. Omit for a pinned choice.' },
+      requireEnvironment: { type: 'boolean', enum: [true],
+        description: 'Only for a required Computer. Compare eligible accounts there and keep all ticket placement rules.' },
       projectGroup: { type: 'boolean', enum: [false], description: 'Only when this project’s instructions or a person ask to leave its sessions ungrouped.' } },
     ['taskId', 'environmentId', 't3ProjectId', 'requestKey', 'message', 'title', 'role', 'workspaceStrategy',
       'selectionReason', 'modelSelection'], false),

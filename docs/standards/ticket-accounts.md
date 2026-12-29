@@ -4,6 +4,10 @@ When a [ticket session](ticket-writers.md#start-resume-and-publish) starts,
 moves or changes model, check the accounts offered for its project on that
 Computer. The provider, model, effort, tools and options must all match.
 The same rule applies when the workflow chooses a reviewer.
+For a required Computer, set `requireEnvironment: true` on `dev_thread_start`.
+This limits load balancing to the chosen environment. It cannot override ticket placement,
+the owner's pause or another authorised Computer's evidence of an exhausted shared account.
+Keep comparing eligible local accounts. Never follow a suggestion outside the requester's limits.
 
 ## What the ticket agent can see
 
@@ -23,7 +27,8 @@ authorised Computers. Matching names or plans cannot establish a shared login.
    percentage remaining across its general windows. Prefer the highest such
    percentage among accounts with the same plan and window shape. Keep the
    requested choice on ties or when readings cannot be compared.
-3. Recheck unknown readings after a heartbeat. Cached readings expire after
+3. Recheck an unknown reading once after a heartbeat if useful.
+   Omitted readings need no wait. Cached readings expire after
    five minutes or at the first window reset, whichever comes first.
    A missing measurement cannot establish exhaustion.
 4. Confirm the full authorised catalogue at dispatch. If a better account is

@@ -90,6 +90,9 @@ export async function checkPlacement(ctx: BuiltinToolRuntimeContext, route: Tick
       return true
     })
     assert.equal(reads, 1, 'one provider catalogue suffices for both accounts')
+    await assert.rejects(plan({ requireEnvironment: true }), /prefer_available_account/,
+      'a required Computer still compares the accounts on it')
+    assert.equal(startArgs.safeParse({ ...input, requireEnvironment: false }).success, false)
     assert.equal((await plan({ modelSelection: alternate })).checked.modelSelection.instanceId, 'second')
     // A more generous allowance cannot relax the requested effort.
     secondEffort = 'low'
