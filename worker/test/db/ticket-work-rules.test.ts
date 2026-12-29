@@ -244,71 +244,116 @@ runDatabaseTest(
   const unitVec = [1, ...Array<number>(EMBEDDING_DIMENSIONS - 1).fill(0)]
   const modelClient = { embed: async () => unitVec, embeddingModel: 'test-embedding' } as never
   const capture = { pool, modelClient }
-  const base = {
-    organizationId: s.organizationId, teamId: s.teamId, projectId: s.projectId, channelId: s.channelId,
-    ownerType: 'agent' as const, ownerId: s.agentId, skipExtraction: true,
+  // Non-anchor project in the same team (`Project.teamId = team`, `Team.projectId = s.projectId`),
+  // mirroring how real secondary projects are created.
+  const secondary = await prisma.project.create({
+    data: { name: `Secondary ${randomUUID().slice(0, 6)}`, organizationId: s.organizationId, teamId: s.teamId },
+  })
+  const secChannel = await prisma.channel.create({
+    data: {
+      label: 'secondary-general',
+      slug: `sec-${randomUUID().slice(0, 8)}`,
+      organization: { connect: { id: s.organizationId } },
+      project: { connect: { id: secondary.id } },
+      team: { connect: { id: s.teamId } },
+    },
+  })
+  await prisma.agentBinding.create({ data: { agentId: s.agentId, channelId: secChannel.id } })
+  const secThread = await prisma.thread.create({ data: { channelId: secChannel.id, title: 'Secondary work' } })
+  const secBoard = await prisma.board.create({
+    data: { projectId: secondary.id, organizationId: s.organizationId, name: 'Sec', isDefault: true, position: 0 },
+  })
+  const secTask = await prisma.task.create({
+    data: { organizationId: s.organizationId, projectId: secondary.id, boardId: secBoard.id, title: 'Sec ticket' },
+  })
+  const secWork = await prisma.agentTicketWork.create({
+    data: {
+      organizationId: s.organizationId, projectId: secondary.id, taskId: secTask.id, triggerId: s.triggerId,
+      agentId: s.agentId, threadId: secThread.id, status: 'active',
+    },
+  })
+  const baseUser = {
+    organizationId: s.organizationId, teamId: s.teamId, projectId: secondary.id, channelId: secChannel.id,
+    ownerType: 'user' as const, ownerId: s.editorId, skipExtraction: true,
   }
   const projectThought = await captureThought({
-    ...base, audienceType: 'project', audienceId: s.projectId, visibility: 'project',
+    ...baseUser, audienceType: 'project', audienceId: secondary.id, visibility: 'project',
     content: 'Deployment canary rule: keep ticket work on Maxis.',
   }, capture)
+  const anchorProjectThought = await captureThought({
+    ...baseUser, projectId: s.projectId, channelId: s.channelId,
+    audienceType: 'project', audienceId: s.projectId, visibility: 'project',
+    content: 'Deployment canary rule: anchor project only.',
+  }, capture)
   const channelThought = await captureThought({
-    ...base, audienceType: 'channel', audienceId: s.channelId, visibility: 'channel',
+    organizationId: s.organizationId, teamId: s.teamId, projectId: secondary.id, channelId: secChannel.id,
+    ownerType: 'agent', ownerId: s.agentId, audienceType: 'channel', audienceId: secChannel.id,
+    visibility: 'channel', skipExtraction: true,
     content: 'Deployment canary rule: unverified channel reply.',
   }, capture)
   const teamThought = await captureThought({
-    ...base, audienceType: 'team', audienceId: s.teamId, visibility: 'team',
+    ...baseUser, audienceType: 'team', audienceId: s.teamId, visibility: 'team',
     content: 'Deployment canary rule: team-wide memo.',
   }, capture)
   const orgThought = await captureThought({
-    ...base, audienceType: 'organization', audienceId: s.organizationId, visibility: 'organization',
+    ...baseUser, audienceType: 'organization', audienceId: s.organizationId, visibility: 'organization',
     content: 'Deployment canary rule: org-wide memo.',
   }, capture)
   const privateDerived = await captureThought({
-    ...base, audienceType: 'project', audienceId: s.projectId, visibility: 'project',
+    ...baseUser, audienceType: 'project', audienceId: secondary.id, visibility: 'project',
     content: 'Deployment canary rule: private-source project note.',
-    privateConversationSources: [{ sourceChannelId: s.channelId, sourceAuthorUserId: s.editorId }],
+    privateConversationSources: [{ sourceChannelId: secChannel.id, sourceAuthorUserId: s.editorId }],
   }, capture)
   const runRow = await prisma.run.create({ data: {
-    threadId: work.threadId, agentId: s.agentId, ticketWorkId: work.id, triggerId: s.triggerId, status: 'running',
+    threadId: secWork.threadId, agentId: s.agentId, ticketWorkId: secWork.id, triggerId: s.triggerId, status: 'running',
   } })
-  const makeCtx = (ticketWorkId: string) => {
+  const makeCtx = (ticketWorkId: string | undefined) => {
     const sink = createConsumedSourceSink()
-    const baseCtx = ticketWorkToolContext(prisma, s, { ...work, id: ticketWorkId })
+    const baseCtx = ticketWorkToolContext(prisma, s, { id: ticketWorkId ?? work.id, threadId: secWork.threadId })
+    const actorContext = {
+      ...baseCtx.actorContext,
+      actionContext: {
+        ...baseCtx.actorContext.actionContext,
+        ...(ticketWorkId ? { ticketWorkId } : { ticketWorkId: undefined }),
+      },
+    }
     const runContext = {
       agent: { id: s.agentId, agentKind: 'shared', systemSlug: null },
-      channel: { id: s.channelId, dmKey: null, organizationId: s.organizationId, owningTeamId: s.teamId,
-        projectId: s.projectId, systemChannelType: null, teamId: s.teamId, visibility: 'public' },
+      channel: { id: secChannel.id, dmKey: null, organizationId: s.organizationId, owningTeamId: s.teamId,
+        projectId: secondary.id, systemChannelType: null, teamId: s.teamId, visibility: 'public' },
       consumedSources: sink,
       emailTriggerReply: false,
-      run: { id: runRow.id, threadId: work.threadId, personalInferenceSnapshot: null },
-      task: { id: task.id },
+      run: { id: runRow.id, threadId: secWork.threadId, personalInferenceSnapshot: null },
+      task: { id: secTask.id },
     }
     return {
       sink, runContext,
-      ctx: { ...baseCtx, consumedSources: sink, memoryCaptureConfig: { modelClient, pool, lexicalOnly: true },
-        run: { id: runRow.id, messageId: randomUUID(), threadId: work.threadId }, runContext,
+      ctx: {
+        ...baseCtx, actorContext, consumedSources: sink,
+        channel: { id: secChannel.id, organizationId: s.organizationId, owningTeamId: s.teamId, projectId: secondary.id },
+        memoryCaptureConfig: { modelClient, pool, lexicalOnly: true },
+        run: { id: runRow.id, messageId: randomUUID(), threadId: secWork.threadId }, runContext,
       } as unknown as Parameters<typeof runMemorySearchTool>[0],
     }
   }
 
-  const live = makeCtx(work.id)
+  const live = makeCtx(secWork.id)
   const found = await runMemorySearchTool(live.ctx, { query: 'Deployment canary rule', limit: 10 })
   assert.match(found, /within this project/)
   assert.ok(found.includes(projectThought.id), found)
-  for (const excluded of [channelThought.id, teamThought.id, orgThought.id, privateDerived.id]) {
+  for (const excluded of [anchorProjectThought.id, channelThought.id, teamThought.id, orgThought.id, privateDerived.id]) {
     assert.ok(!found.includes(excluded), `unexpected memory ${excluded} in: ${found}`)
   }
   const lineage = await outgoingTicketLineage({
-    prisma, organizationId: s.organizationId, teamId: s.teamId, projectId: s.projectId, selfAgentId: s.agentId,
+    prisma, organizationId: s.organizationId, teamId: s.teamId, projectId: secondary.id, selfAgentId: s.agentId,
   }, live.sink)
-  assert.deepEqual(lineage.basis, [{ scopeType: 'project', scopeId: s.projectId }])
+  assert.deepEqual(lineage.basis, [{ scopeType: 'project', scopeId: secondary.id }])
 
   const readOk = await runMemoryReadTool(live.ctx, { id: projectThought.id })
   assert.ok(readOk.includes('keep ticket work on Maxis'))
   await assert.rejects(runMemoryReadTool(live.ctx, { id: channelThought.id }), /unavailable|not readable/)
   await outgoingTicketLineage({
-    prisma, organizationId: s.organizationId, teamId: s.teamId, projectId: s.projectId, selfAgentId: s.agentId,
+    prisma, organizationId: s.organizationId, teamId: s.teamId, projectId: secondary.id, selfAgentId: s.agentId,
   }, live.sink)
 
   const proof = live.sink.admittedVersions?.().find(v => v.kind === 'thought' && v.id === projectThought.id)
@@ -321,8 +366,18 @@ runDatabaseTest(
     /withdrawn|no longer readable/,
   )
 
-  const missingWork = makeCtx(randomUUID())
-  const closed = await runMemorySearchTool(missingWork.ctx, { query: 'Deployment canary rule', limit: 10 })
-  assert.match(closed, /No memory search ran/)
-  assert.deepEqual(missingWork.sink.list(), [])
+  // Before host output is read, non-fromComment memory_save is refused so it cannot write unreachable room memories.
+  const preHostSave = await executeBuiltinTool(
+    'memory_save', { content: 'Keep ticket work on Maxis.' }, live.ctx as never,
+  )
+  assert.equal(preHostSave.success, false)
+  assert.ok(preHostSave.output.endsWith(TICKET_RULE_HINT))
+
+  for (const badWorkId of [randomUUID(), undefined]) {
+    const closedCtx = makeCtx(badWorkId)
+    const closed = await runMemorySearchTool(closedCtx.ctx, { query: 'Deployment canary rule', limit: 10 })
+    assert.match(closed, /No memory search ran/)
+    assert.deepEqual(closedCtx.sink.list(), [])
+  }
+  void task
 })
