@@ -36,9 +36,12 @@ runDatabaseTest('per-project autonomous drive pulls unblocked backlog up to cap,
   const epicType = await prisma.taskType.create({
     data: {
       organizationId: s.organizationId,
+      projectId: s.projectId,
       boardId: s.boardId,
       name: 'Epic',
+      normalizedName: 'epic',
       role: 'epic',
+      icon: 'epic',
       position: 99,
     },
     select: { id: true },
