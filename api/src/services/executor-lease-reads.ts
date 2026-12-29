@@ -1,9 +1,9 @@
 import type { PrismaClient } from '@prisma/client'
-import { selectedTeamIdOf } from '@nessie/db'
+import { channelInTeamWhere, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 import {
   ExecutorError,
   EXECUTOR_ERROR_CODES,
-  executorLeaseExpiresAt,
+  executorLeaseExpiresAt, executorInSelectedTeamWhere,
   getExecutorForManagement,
 } from '@nessie/executor-manage'
 import { buildAccessibleThreadWhere, buildAgentEntitlementWhere } from '@nessie/team-admin'
@@ -49,6 +49,8 @@ export const listOwnExecutorConversationLeases = async (
       actorUserId: actor.actor.actorId,
       organizationId: actor.tenant.organizationId,
       threadId: input.threadId,
+      executor: { is: await executorInSelectedTeamWhere(prisma, actor.tenant) },
+      thread: { channel: { is: channelInTeamWhere(selectedTeamIdOf(actor.tenant), teamViewerOf(actor)) } },
       ...liveAt(now),
     },
     orderBy: { createdAt: 'desc' },
@@ -93,7 +95,8 @@ export const listExecutorMachineLeases = async (
   const organizationId = actor.tenant.organizationId
   const userId = actor.actor.actorId
   const rows = await prisma.executorConversationLease.findMany({
-    where: { executorId, organizationId, ...liveAt(now) },
+    where: { executorId, organizationId, ...liveAt(now),
+      thread: { channel: { is: channelInTeamWhere(selectedTeamIdOf(actor.tenant), teamViewerOf(actor)) } } },
     orderBy: { lastUsedAt: 'desc' },
     select: {
       absoluteExpiresAt: true, actorUserId: true, agentId: true, createdAt: true, endedAt: true, id: true,

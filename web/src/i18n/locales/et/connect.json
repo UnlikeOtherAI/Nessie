@@ -1,4 +1,5 @@
 {
+  "devWork": "Küsige rakenduselt, millised arendustööd ootavad, millised CI kontrollid nurjusid või kui suur on arvuti koormus. Kui lubate rakendusel ka arendust ja arvuteid hallata, saab see valida tööde jaoks arvuti, peatada töö, jagada arvuteid ning ühendada või eemaldada T3 keskkondi. Ühendamine võib anda meeskonna agentidele juurdepääsu.",
   "codingLaunch": "Ühendatud rakendus saab kuvada sinu T3 Code'i kodeerimisseansside loendi kõigis sinu arvutites ja neid lugeda. Kui lubad sellel ka kodeerimistööd juhtida, saab ta seansile saata sõnumi, vastata selle küsimusele, seansi peatada või alustada uut seanssi. Arvuti peab olema sisse lülitatud ning seal peavad töötama Nessie Computer ja T3 Code. Enne kui rakendus saab arvutis seansse alustada, ühenda seal T3 Code jaotises Dev → Machines. Käsud kinnitad ise ja salajased andmed sisestad ise.",
   "approvals": {
     "heading": "Kinnitamise õigused",

@@ -14,60 +14,21 @@ import type { RouteDeps } from './types.js'
 export function registerDevEnvironmentRoutes(app: FastifyInstance, deps: RouteDeps) {
   const { prisma, requireActorContext, requireUserActor } = deps
   const resolver = createMcpSecretResolver(prisma, deps.encryptionKeyRing)
-  const viewerFor = async (actor: AuthorizedActionContext) => {
-    const teamId = selectedTeamIdOf(actor.tenant)
-    if (!actor.tenant.teamId || actor.actionContext.teamId && actor.actionContext.teamId !== teamId) return null
-    const admission = await consumeActorHumanAuthority(prisma, actor)
-    if (admission?.status !== 'allowed' || (admission.entitlements.kind === 'uoa'
-      && !admission.entitlements.teamIds.includes(teamId))) return null
-    if (admission.entitlements.kind === 'local' && !await prisma.teamMember.count({
-      where: { teamId, userId: actor.actor.actorId },
-    })) return null
-    return { organizationId: actor.tenant.organizationId, teamId, userId: actor.actor.actorId,
-      uoaMembershipVerified: admission.entitlements.kind === 'uoa' }
-  }
-  const devViewerFor = async (actor: AuthorizedActionContext, reply: FastifyReply) => {
-    const viewer = await viewerFor(actor)
-    if (!viewer) {
-      sendApiError(reply, 403, 'FORBIDDEN', 'Membership in the selected team is required.')
-      return null
-    }
-    if (!await memberCanUseTeamSection(prisma, viewer.teamId, viewer.userId, 'dev')) {
-      sendApiError(reply, 403, 'FORBIDDEN', 'Ask a team administrator for access to Dev.')
-      return null
-    }
-    return viewer
-  }
-
   app.get('/api/v1/executors/dev/environments', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
-    const viewer = await devViewerFor(actor, reply)
-    if (!viewer) return reply
+    const { viewer, error } = await devViewerFor(prisma, actor)
+    if (!viewer) return sendApiError(reply, 403, 'FORBIDDEN', error)
     return createApiResponse(DevEnvironmentsResponseSchema.parse(await devEnvironments(prisma, resolver, viewer)))
   })
 
   const mutate = async (actor: AuthorizedActionContext, reply: FastifyReply,
     change: Parameters<typeof changeEnvironment>[2]) => {
-    const viewer = await devViewerFor(actor, reply)
-    if (!viewer) return reply
-    if (change.action !== 'delete' && change.machineId
-      && !await getExecutorForManagement(prisma, actor, change.machineId)) {
-      return sendApiError(reply, 404, 'NOT_FOUND', 'Computer not found.')
-    }
+    const { viewer, error } = await devViewerFor(prisma, actor)
+    if (!viewer) return sendApiError(reply, 403, 'FORBIDDEN', error)
     try {
-      const row = await prisma.$transaction(tx => changeEnvironment(tx, viewer, change))
-      if (!row) return reply.code(204).send()
-      if (change.action === 'create' && row.instanceId) {
-        const granted = await grantPreapprovedDevEnvironmentAgents(prisma, viewer, row.instanceId)
-        for (const agentId of granted) {
-          await deps.realtimeHub?.publishWs(
-            await agentRealtimeScopes(prisma, { agentId, organizationId: viewer.organizationId }),
-            { data: { agentId }, event: 'agent.updated' },
-          )
-        }
-      }
-      return createApiResponse(DevEnvironmentSchema.parse(await presentEnvironment(prisma, resolver, row, viewer)))
+      const result = await updateEnvironment(prisma, resolver, actor, viewer, change, deps.realtimeHub)
+      return result ? createApiResponse(result) : reply.code(204).send()
     } catch (error) {
       if (!(error instanceof DevAccessError)) throw error
       if (error.code === 'REGISTRATION_UNAVAILABLE') return sendApiError(reply, 409, error.code,
@@ -104,4 +65,48 @@ export function registerDevEnvironmentRoutes(app: FastifyInstance, deps: RouteDe
     if (!path.success) return sendApiError(reply, 404, 'NOT_FOUND', 'Environment not found.')
     return mutate(actor, reply, { action: 'delete', ...path.data })
   })
+}
+
+export async function devViewerFor(prisma: RouteDeps['prisma'], actor: AuthorizedActionContext) {
+  const viewerFor = async (actor: AuthorizedActionContext) => {
+    const teamId = selectedTeamIdOf(actor.tenant)
+    if (!actor.tenant.teamId || actor.actionContext.teamId && actor.actionContext.teamId !== teamId) return null
+    const admission = await consumeActorHumanAuthority(prisma, actor)
+    if (admission?.status !== 'allowed' || (admission.entitlements.kind === 'uoa'
+      && !admission.entitlements.teamIds.includes(teamId))) return null
+    if (admission.entitlements.kind === 'local' && !await prisma.teamMember.count({
+      where: { teamId, userId: actor.actor.actorId },
+    })) return null
+    return { organizationId: actor.tenant.organizationId, teamId, userId: actor.actor.actorId,
+      uoaMembershipVerified: admission.entitlements.kind === 'uoa' }
+  }
+  const viewer = await viewerFor(actor)
+  if (!viewer) return { error: 'Membership in the selected team is required.' }
+  if (!await memberCanUseTeamSection(prisma, viewer.teamId, viewer.userId, 'dev')) {
+    return { error: 'Ask a team administrator for access to Dev.' }
+  }
+  return { viewer }
+}
+
+export async function updateEnvironment(
+  prisma: RouteDeps['prisma'], resolver: ReturnType<typeof createMcpSecretResolver>, actor: AuthorizedActionContext,
+  viewer: import('../services/dev-environments.js').DevViewer, change: Parameters<typeof changeEnvironment>[2],
+  realtime?: Pick<RouteDeps['realtimeHub'], 'publishWs'> | null,
+) {
+  if (change.action !== 'delete' && change.machineId
+    && !await getExecutorForManagement(prisma, actor, change.machineId)) {
+    throw new DevAccessError('NOT_FOUND')
+  }
+  const row = await prisma.$transaction(tx => changeEnvironment(tx, viewer, change))
+  if (!row) return null
+  if (change.action === 'create' && row.instanceId) {
+    const granted = await grantPreapprovedDevEnvironmentAgents(prisma, viewer, row.instanceId)
+    for (const agentId of granted) {
+      await realtime?.publishWs(
+        await agentRealtimeScopes(prisma, { agentId, organizationId: viewer.organizationId }),
+        { data: { agentId }, event: 'agent.updated' },
+      )
+    }
+  }
+  return DevEnvironmentSchema.parse(await presentEnvironment(prisma, resolver, row, viewer))
 }

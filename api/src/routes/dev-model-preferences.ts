@@ -1,5 +1,5 @@
+import { previewDevModels } from '../services/dev-model-preview.js'
 import {
-  compileDevModelPreferencesPrompt,
   DevModelPreferencesPreviewBodySchema,
   DevModelPreferencesUpdateBodySchema,
 } from '@nessie/schemas/dev-model-preferences'
@@ -12,20 +12,6 @@ import {
   writeDevModelPreferences,
 } from '../services/dev-model-preferences.js'
 import type { RouteDeps } from './types.js'
-
-/** The compiler's catalog: the response's own catalogModels, or built from the available models. */
-const catalogForCompiler = (view: Awaited<ReturnType<typeof readDevModelPreferences>>) =>
-  view.catalogModels && Object.keys(view.catalogModels).length > 0
-    ? view.catalogModels
-    : Object.fromEntries(view.availableModels.map((model) => [model.slug, {
-      slug: model.slug,
-      displayName: model.displayName,
-      vendor: model.vendor,
-      kind: model.kind,
-      efforts: model.efforts,
-      lastSeenAt: model.lastSeenAt,
-      ...(model.where ? { where: model.where } : {}),
-    }]))
 
 export function registerDevModelPreferencesRoutes(app: FastifyInstance, deps: RouteDeps): void {
   const serviceDeps = {
@@ -58,9 +44,8 @@ export function registerDevModelPreferencesRoutes(app: FastifyInstance, deps: Ro
     if (!body) return reply
     try {
       const view = await readDevModelPreferences(serviceDeps, actor, { persistCatalog: false })
-      const compiled = compileDevModelPreferencesPrompt(body.rows, catalogForCompiler(view))
       reply.header('Cache-Control', 'no-store')
-      return createApiResponse({ prompt: compiled.prompt })
+      return createApiResponse(previewDevModels(view, body))
     } catch (error) {
       if (error instanceof DevModelPreferencesError) {
         return sendApiError(reply, error.status, error.code, error.message)

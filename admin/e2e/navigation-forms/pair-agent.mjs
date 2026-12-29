@@ -65,6 +65,7 @@ try {
     await dialog.getByText('Fixture pairing program', { exact: true }).waitFor()
     assert.equal(await dialog.getByRole('button', { name: 'Allow', exact: true }).isEnabled(), true)
     assert.equal(await dialog.getByRole('button', { name: 'Don’t allow', exact: true }).isEnabled(), true)
+    await dialog.getByText(/Manage Dev work and computers/).first().waitFor()
     await capture('typed')
 
     await fields.nth(2).click()

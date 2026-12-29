@@ -932,8 +932,8 @@
       "mailRead": "Číst vybrané schránky",
       "separator": ", ",
       "websiteTools": "nástroje webů",
-      "codingSessionsRead": "Číst konverzace o programování",
-      "codingSessionsExecute": "Řídit programátorskou práci",
+      "codingSessionsRead": "Číst práci ve Vývoji a údaje o počítačích",
+      "codingSessionsExecute": "Spravovat vývoj a počítače",
       "agentsRead": "Čtení agentů",
       "agentsWrite": "Vytváření a úpravy agentů",
       "calendarRead": "Čtení kalendáře",
@@ -1034,12 +1034,12 @@
         "detail": "Číst a ovládat registrované weby prostřednictvím hostovaných prohlížečů, které smíte ovládat. Akce na stránce mohou změnit nebo smazat data webu. Toto oprávnění neposkytuje prohlížeč ani přihlášení."
       },
       "coding_sessions_read": {
-        "label": "Číst konverzace o programování",
-        "detail": "Číst konverzace o programování a povolené soubory na připojených počítačích. Přístup ke každé konverzaci se ověřuje samostatně."
+        "label": "Číst práci ve Vývoji a údaje o počítačích",
+        "detail": "Číst programátorské konverzace a povolené soubory, tikety a protokoly vývoje, kontroly CI, využití počítačů, přístup a sdílení. Přístup ke každé konverzaci se ověřuje zvlášť."
       },
       "coding_sessions_execute": {
-        "label": "Řídit programátorskou práci",
-        "detail": "Vytvářet konverzace o programování, zadávat pokyny a řídit práci, ke které máte oprávnění. Může to měnit soubory nebo spouštět příkazy. Čtení historie vyžaduje samostatné oprávnění."
+        "label": "Spravovat vývoj a počítače",
+        "detail": "Spouštět a řídit relace, spouštět příkazy a měnit soubory. Vybírat počítače pro tikety, pozastavit práci, sdílet počítače a připojit nebo odebrat prostředí. Připojení může dát přístup týmovým agentům. Čtení historie vyžaduje samostatné oprávnění."
       },
       "agents_read": {
         "label": "Číst agenty",

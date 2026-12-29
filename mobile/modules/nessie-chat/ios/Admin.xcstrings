@@ -289802,49 +289802,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Control coding work"
+            "value": "Manage Dev work and computers"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Řídit programátorskou práci"
+            "value": "Spravovat vývoj a počítače"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Programmierarbeiten steuern"
+            "value": "Entwicklung und Computer verwalten"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Control coding work"
+            "value": "Manage Dev work and computers"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Control coding work"
+            "value": "Manage Dev work and computers"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Controlar trabajos de programación"
+            "value": "Gestionar desarrollo y equipos"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Contrôler les travaux de programmation"
+            "value": "Gérer le développement et les ordinateurs"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Controllare i lavori di programmazione"
+            "value": "Gestire sviluppo e computer"
           }
         }
       }
@@ -289854,49 +289854,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Read coding conversations"
+            "value": "Read Dev work and computers"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Číst konverzace o programování"
+            "value": "Číst práci ve Vývoji a údaje o počítačích"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Programmiergespräche lesen"
+            "value": "Entwicklung und Computer einsehen"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Read coding conversations"
+            "value": "Read Dev work and computers"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Read coding conversations"
+            "value": "Read Dev work and computers"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Leer conversaciones de programación"
+            "value": "Consultar desarrollo y equipos"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lire les conversations de programmation"
+            "value": "Consulter le développement et les ordinateurs"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Leggere le conversazioni di programmazione"
+            "value": "Consultare sviluppo e computer"
           }
         }
       }
@@ -291778,49 +291778,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Create coding conversations, send instructions and control work you may operate. This can change files or run commands. Reading history requires its own permission."
+            "value": "Start and control sessions, run commands and change files. Choose where tickets run, pause work, share computers and connect or remove environments. Connecting can grant team agents access. Reading history needs separate permission."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vytvářet konverzace o programování, zadávat pokyny a řídit práci, ke které máte oprávnění. Může to měnit soubory nebo spouštět příkazy. Čtení historie vyžaduje samostatné oprávnění."
+            "value": "Spouštět a řídit relace, spouštět příkazy a měnit soubory. Vybírat počítače pro tikety, pozastavit práci, sdílet počítače a připojit nebo odebrat prostředí. Připojení může dát přístup týmovým agentům. Čtení historie vyžaduje samostatné oprávnění."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Programmiergespräche erstellen, Anweisungen senden und Arbeiten steuern, für die Sie berechtigt sind. Dabei können Dateien geändert oder Befehle ausgeführt werden. Zum Lesen des Verlaufs ist eine eigene Berechtigung erforderlich."
+            "value": "Sitzungen starten und steuern, Befehle ausführen und Dateien ändern. Computer für Tickets auswählen, Arbeit pausieren, Computer freigeben und Umgebungen verbinden oder entfernen. Das Verbinden kann Teamagenten Zugriff geben. Für den Verlauf ist eine eigene Berechtigung nötig."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Create coding conversations, send instructions and control work you may operate. This can change files or run commands. Reading history requires its own permission."
+            "value": "Start and control sessions, run commands and change files. Choose where tickets run, pause work, share computers and connect or remove environments. Connecting can grant team agents access. Reading history needs separate permission."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Create coding conversations, send instructions and control work you may operate. This can change files or run commands. Reading history requires its own permission."
+            "value": "Start and control sessions, run commands and change files. Choose where tickets run, pause work, share computers and connect or remove environments. Connecting can grant team agents access. Reading history needs separate permission."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Crear conversaciones de programación, enviar instrucciones y controlar trabajos para los que tienes permiso. Esto puede modificar archivos o ejecutar comandos. Leer el historial requiere un permiso independiente."
+            "value": "Iniciar y controlar sesiones, ejecutar comandos y modificar archivos. Elegir equipos para los tickets, pausar el trabajo, compartir equipos y conectar o quitar entornos. La conexión puede dar acceso a los agentes del equipo. Leer el historial requiere otro permiso."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Créer des conversations de programmation, envoyer des instructions et contrôler les travaux que vous êtes autorisé à gérer. Cela peut modifier des fichiers ou exécuter des commandes. La lecture de l’historique nécessite une autorisation distincte."
+            "value": "Démarrer et contrôler des sessions, exécuter des commandes et modifier des fichiers. Choisir les ordinateurs pour les tickets, suspendre le travail, partager des ordinateurs et connecter ou retirer des environnements. La connexion peut donner accès aux agents de l’équipe. Lire l’historique nécessite une autorisation distincte."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Creare conversazioni di programmazione, inviare istruzioni e controllare i lavori per cui hai l’autorizzazione. Questo può modificare file o eseguire comandi. La lettura della cronologia richiede un’autorizzazione separata."
+            "value": "Avviare e controllare sessioni, eseguire comandi e modificare file. Scegliere i computer per i ticket, sospendere il lavoro, condividere computer e collegare o rimuovere ambienti. Il collegamento può dare accesso agli agenti del team. Per leggere la cronologia serve un’autorizzazione separata."
           }
         }
       }
@@ -291830,49 +291830,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Control coding work"
+            "value": "Manage Dev work and computers"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Řídit programátorskou práci"
+            "value": "Spravovat vývoj a počítače"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Programmierarbeiten steuern"
+            "value": "Entwicklung und Computer verwalten"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Control coding work"
+            "value": "Manage Dev work and computers"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Control coding work"
+            "value": "Manage Dev work and computers"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Controlar trabajos de programación"
+            "value": "Gestionar desarrollo y equipos"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Contrôler les travaux de programmation"
+            "value": "Gérer le développement et les ordinateurs"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Controllare i lavori di programmazione"
+            "value": "Gestire sviluppo e computer"
           }
         }
       }
@@ -291882,49 +291882,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Read coding conversations and permitted files on connected computers. Access to each conversation is checked separately."
+            "value": "Read coding conversations and permitted files, Dev tickets and logs, CI checks, computer usage, access and sharing. Access to each conversation is checked separately."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Číst konverzace o programování a povolené soubory na připojených počítačích. Přístup ke každé konverzaci se ověřuje samostatně."
+            "value": "Číst programátorské konverzace a povolené soubory, tikety a protokoly vývoje, kontroly CI, využití počítačů, přístup a sdílení. Přístup ke každé konverzaci se ověřuje zvlášť."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Programmiergespräche und freigegebene Dateien auf verbundenen Computern lesen. Der Zugriff auf jedes Gespräch wird separat geprüft."
+            "value": "Programmiergespräche, erlaubte Dateien, Entwicklungstickets, Protokolle, CI-Prüfungen sowie Auslastung, Zugriff und Freigaben der Computer einsehen. Der Zugriff wird für jedes Gespräch einzeln geprüft."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Read coding conversations and permitted files on connected computers. Access to each conversation is checked separately."
+            "value": "Read coding conversations and permitted files, Dev tickets and logs, CI checks, computer usage, access and sharing. Access to each conversation is checked separately."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Read coding conversations and permitted files on connected computers. Access to each conversation is checked separately."
+            "value": "Read coding conversations and permitted files, Dev tickets and logs, CI checks, computer usage, access and sharing. Access to each conversation is checked separately."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Leer conversaciones de programación y archivos permitidos en los ordenadores conectados. El acceso a cada conversación se comprueba por separado."
+            "value": "Leer conversaciones de programación, archivos permitidos, tickets y registros de desarrollo, comprobaciones de CI, uso, acceso y uso compartido de los equipos. El acceso se comprueba por separado para cada conversación."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lire les conversations de programmation et les fichiers autorisés sur les ordinateurs connectés. L’accès à chaque conversation est vérifié séparément."
+            "value": "Lire les conversations de programmation, les fichiers autorisés, les tickets et journaux de développement, les contrôles CI, l’utilisation, les accès et le partage des ordinateurs. L’accès est vérifié pour chaque conversation."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Leggere le conversazioni di programmazione e i file consentiti sui computer collegati. L’accesso a ogni conversazione viene verificato separatamente."
+            "value": "Leggere conversazioni di programmazione, file consentiti, ticket e registri di sviluppo, controlli CI, utilizzo, accesso e condivisione dei computer. L’accesso viene verificato per ogni conversazione."
           }
         }
       }
@@ -291934,49 +291934,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Read coding conversations"
+            "value": "Read Dev work and computers"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Číst konverzace o programování"
+            "value": "Číst práci ve Vývoji a údaje o počítačích"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Programmiergespräche lesen"
+            "value": "Entwicklung und Computer einsehen"
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Read coding conversations"
+            "value": "Read Dev work and computers"
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Read coding conversations"
+            "value": "Read Dev work and computers"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Leer conversaciones de programación"
+            "value": "Consultar desarrollo y equipos"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lire les conversations de programmation"
+            "value": "Consulter le développement et les ordinateurs"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Leggere le conversazioni di programmazione"
+            "value": "Consultare sviluppo e computer"
           }
         }
       }

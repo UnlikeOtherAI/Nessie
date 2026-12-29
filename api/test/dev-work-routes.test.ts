@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
+import { buildNessieMcpServer } from '../src/mcp/server.js'
+import type { McpToolContext } from '../src/mcp/tool-context.js'
 import { after, before, describe, it } from 'node:test'
 import { DEV_T3_CATALOG_ID, DevWorkDetailSchema, DevWorkListSchema, TicketActivityPageSchema } from '@nessie/schemas'
 import {
@@ -20,6 +24,12 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
   const organizationId = randomUUID(), userId = randomUUID(), projectId = randomUUID(), teamId = randomUUID()
   const taskId = randomUUID(), sessionId = randomUUID()
   let origin: string
+  const client = new Client({ name: 'dev-work', version: '1' })
+  let server: ReturnType<typeof buildNessieMcpServer>
+  const paired = async (name: string, input: Record<string, unknown>, effect = 'read') => {
+    const reply = await client.callTool({ name: 'nessie_tool_run_' + effect, arguments: { name, arguments: input } })
+    return JSON.parse((reply.content as { text: string }[])[0]!.text)
+  }
   let selectedTeamId = teamId
   let accessibleProjectIds: string[] = [projectId]
   before(async () => {
@@ -52,6 +62,17 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
       personDisplays: authority.personDisplays, taskVisibilityFor: async () => ({
         teamId, actorUserId: userId, accessibleProjectIds,
       }) } as never
+    const scopes: McpToolContext['scopes'] = ['coding_sessions_read', 'coding_sessions_execute']
+    server = buildNessieMcpServer({ teams: [], scopes, contextIn: async () => ({
+      context: { prisma, encryptionKeyRing: 'test', scopes, ...authority,
+        actorContext: { actor: { actorType: 'user', actorId: userId, roles: ['member'] },
+          actionContext: { requestId: randomUUID() }, tenant: { organizationId, teamId: selectedTeamId } },
+        taskVisibilityFor: async () => ({ teamId: selectedTeamId, actorUserId: userId, accessibleProjectIds }),
+      } as unknown as McpToolContext,
+    }) })
+    const [local, remote] = InMemoryTransport.createLinkedPair()
+    await server.connect(remote)
+    await client.connect(local)
     registerDevWorkRoutes(app, deps)
     registerTriggerReadRoutes(app, deps)
     registerTicketHistoryRoutes(app, deps)
@@ -60,6 +81,8 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
     origin = await app.listen({ host: '127.0.0.1', port: 0 })
   })
   after(async () => {
+    await client.close()
+    await server?.close()
     await app.close()
     try {
       await prisma.organization.deleteMany({ where: { id: organizationId } })
@@ -108,6 +131,12 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
     const register = (machineId: string | null) => app.inject({ method: 'POST', url, payload: { instanceId: instance.id, machineId } })
     try {
       assert.equal((await register(wrong.id)).json().error.code, 'HOST_NOT_VERIFIED')
+      const rename = () => paired('nessie_computer_update',
+        { executorId: matching.id, action: 'rename', label: 'Library desk' }, 'write')
+      assert.deepEqual(await rename(), { label: 'Library desk' })
+      const directory = await paired('nessie_computers_list', { page: true, ownership: 'mine' })
+      assert.ok(directory.data.some((row: { id: string }) => row.id === matching.id))
+      assert.equal((await paired('nessie_computer_get', { executorId: matching.id })).label, 'Library desk')
       const first = await register(matching.id)
       assert.equal(first.statusCode, 200, first.body)
       assert.equal(first.json().data.machineId, matching.id)
@@ -118,7 +147,9 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
         data: { t3ConnectObservedAt: new Date(+now - 600_000) } })
       assert.equal((await app.inject({ method: 'GET', url })).json().data.environments[0].machineId, null)
       selectedTeamId = other.id
+      assert.ok((await rename()).error, 'a different selected team cannot manage this computer')
       const listing = (await app.inject({ method: 'GET', url })).json().data
+      assert.deepEqual(await paired('nessie_dev_environments_list', {}), listing)
       assert.deepEqual(listing.environments, [])
       assert.deepEqual(listing.unregistered.map((row: { instanceId: string }) => row.instanceId), [instance.id])
       const second = await register(null)
@@ -154,6 +185,11 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
       cacheReadTokens: 4_000_000_000n, outputTokens: 12n, observedAt: new Date() } })
     const counted = await app.inject({ method: 'GET', url: '/api/v1/executors/dev/work/' + taskId })
     const [row] = DevWorkDetailSchema.parse(counted.json().data).usage!.rows
+    const work = await paired('nessie_dev_work_list', { limit: 1 })
+    assert.equal(work.items[0].taskId, taskId)
+    const detailViaMcp = await paired('nessie_dev_work_get', { taskId, includeBuilds: false })
+    assert.equal(detailViaMcp.stage, read.stage)
+    assert.deepEqual(detailViaMcp.usage, counted.json().data.usage)
     assert.equal(row?.inputTokens, 5_000_000_000)
     assert.equal(row?.cacheWriteTokens, null)
     assert.doesNotMatch(counted.body, /private-run/)

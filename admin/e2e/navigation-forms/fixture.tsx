@@ -73,7 +73,8 @@ const client = {
       const code = new URLSearchParams(path.split('?')[1]).get('code')
       if (code !== 'WXYZ2345') throw new ApiClientError('Invalid code', 'PAIRING_CODE_INVALID', 404)
       return { clientName: 'Fixture pairing program', credentialExpiresAt: '2027-01-01T10:00:00Z',
-        requestedScopes: ['boards_read', 'boards_write', 'documents_read', 'documents_write'] }
+        requestedScopes: ['boards_read', 'boards_write', 'documents_read', 'documents_write',
+          'coding_sessions_read', 'coding_sessions_execute'] }
     }
     if (path === '/api/v1/integrations/mcp/agent-access/credentials') return { credentials: [] }
     throw new Error(`Unhandled ${path}`)

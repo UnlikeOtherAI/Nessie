@@ -1,3 +1,7 @@
+import { computersSkill } from './skills/computers.js'
+import { devWorkSkill } from './skills/dev-work.js'
+import { computerTools } from './tools/computers.js'
+import { devWorkTools } from './tools/dev-work.js'
 import type { ConfigurableTeamSection } from '@nessie/schemas'
 import type { T3CatalogToolServices } from '@nessie/executor-manage'
 import type { CodingSessionToolGateway } from '@nessie/executor-manage/coding-session-tools'
@@ -236,6 +240,14 @@ export const nessieMcpToolSections = (
     tools: [
       ...calendarTools(),
     ],
+  },
+  {
+    id: 'dev-work', domain: 'coding-sessions', access: 'dev', title: devWorkSkill.title,
+    skill: devWorkSkill, workflows: [], tools: devWorkTools,
+  },
+  {
+    id: 'computers', domain: 'coding-sessions', access: 'dev', title: computersSkill.title,
+    skill: computersSkill, workflows: [], tools: computerTools,
   },
   {
     id: 'builds', domain: 'coding-sessions', access: 'dev', title: buildsSkill.title,

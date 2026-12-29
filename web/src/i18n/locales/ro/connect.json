@@ -1,4 +1,5 @@
 {
+  "devWork": "Întrebați aplicația ce tichete de dezvoltare așteaptă, ce verificări CI au eșuat sau cât de solicitat este un computer. Dacă îi permiteți să gestioneze și dezvoltarea și computerele, poate alege unde se execută tichetele, întrerupe lucrul, partaja computere și conecta sau elimina medii T3. Conectarea poate da acces agenților echipei.",
   "codingLaunch": "O aplicație conectată poate vedea lista sesiunilor dvs. T3 Code de pe toate calculatoarele dvs. și le poate citi. Dacă îi permiteți și să controleze lucrul la cod, poate trimite unei sesiuni un mesaj, poate răspunde la întrebarea ei, o poate opri sau poate porni o sesiune nouă. Calculatorul trebuie să fie pornit, cu Nessie Computer și T3 Code în funcțiune. Înainte ca o aplicație să poată porni sesiuni pe un calculator, conectați T3 Code pe acel calculator, în Dev → Machines. Comenzile le aprobați și datele secrete le introduceți dvs. personal.",
   "approvals": {
     "heading": "Permisiuni de aprobare",

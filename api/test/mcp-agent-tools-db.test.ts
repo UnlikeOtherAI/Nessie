@@ -34,7 +34,11 @@ test('agent tools check their scope before reading or changing anything', async 
   const tools = nessieMcpTools()
   const args = { agentId: randomUUID(), name: 'Nobody', purpose: 'Nothing.', subAgentId: randomUUID(),
     template: 'researcher', visibility: 'private' }
-  assert.equal(tools.some(tool => tool.name === 'nessie_agent_core_reconcile'), false)
+  const reconcile = tools.find(tool => tool.name === 'nessie_agent_core_reconcile')
+  assert.ok(reconcile)
+  for (const scope of ['agents_write', 'approvals_write']) {
+    await assert.rejects(() => reconcile.run({ scopes: [scope] } as never, args), McpScopeError)
+  }
   for (const name of [...READS, ...WRITES]) {
     const tool = tools.find((entry) => entry.name === name)
     assert.ok(tool, `${name} is registered`)

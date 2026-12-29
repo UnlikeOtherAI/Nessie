@@ -1,4 +1,5 @@
 {
+  "devWork": "Spýtajte sa aplikácie, ktoré vývojové úlohy čakajú, čo zlyhalo v CI alebo ako je počítač vyťažený. Ak jej povolíte aj správu vývoja a počítačov, môže vyberať počítače pre úlohy, pozastaviť prácu, zdieľať počítače a pripojiť alebo odstrániť prostredia T3. Pripojením môžu získať prístup agenti tímu.",
   "codingLaunch": "Pripojená aplikácia môže zobraziť zoznam vašich relácií T3 Code na všetkých vašich počítačoch a čítať ich. Ak jej povolíte aj riadenie kódovacej práce, môže relácii poslať správu, odpovedať na jej otázku, zastaviť ju alebo spustiť novú reláciu. Počítač musí byť zapnutý a musia bežať Nessie Computer a T3 Code. Skôr než aplikácia môže spúšťať relácie na počítači, pripojte na ňom T3 Code v časti Dev → Stroje. Príkazy schvaľujete a tajné údaje zadávate sami.",
   "approvals": {
     "heading": "Oprávnenia na schvaľovanie",

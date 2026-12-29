@@ -159,6 +159,8 @@ test('every MCP tool that only looks is declared a read', async () => {
   // Contact counts and signup form properties only read what the People list and form editor show.
   // Document search and the version list read what the Documents search box and page history show.
   const readNamesWithoutReadSuffix = new Set([
+    'workflow_validate', 'workflow_diff', 'workflow_binding_resolve', 'workflow_simulate',
+    'workflow_context_preview', 'workflow_model_resolve', 'workflow_plan_validate', 'workflow_decision_explain',
     'nessie_clients_task_search', 'nessie_clients_task_people', 'nessie_clients_crm_profile_review',
     'nessie_clients_email_media_check',
     'nessie_clients_sms_directory', 'nessie_clients_sms_team_numbers',

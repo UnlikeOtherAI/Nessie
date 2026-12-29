@@ -1,4 +1,5 @@
 {
+  "devWork": "Pitajte aplikaciju koji razvojni zadaci čekaju, koje CI provjere nisu prošle ili koliko je računalo opterećeno. Ako joj dopustite i upravljanje razvojem i računalima, može birati gdje se zadaci izvršavaju, privremeno zaustaviti rad, dijeliti računala i povezivati ili uklanjati T3 okruženja. Povezivanje može omogućiti pristup agentima tima.",
   "codingLaunch": "Povezana aplikacija može prikazati popis vaših T3 Code sesija na svim vašim računalima i čitati ih. Ako joj dopustite i upravljanje radom na kodu, može sesiji poslati poruku, odgovoriti na njezino pitanje, zaustaviti je ili pokrenuti novu sesiju. Računalo mora biti uključeno, a na njemu moraju raditi Nessie Computer i T3 Code. Prije nego što aplikacija može pokretati sesije na računalu, na njemu povežite T3 Code u Dev → Strojevi. Naredbe odobravate vi, a tajne podatke unosite sami.",
   "approvals": {
     "heading": "Dozvole za odobravanje",

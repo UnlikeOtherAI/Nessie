@@ -26,6 +26,12 @@ A paired person with current Admin access in the selected team and platform supe
 - **Your settings › Security › Nessie MCP** toggle (**Let paired apps use my access**, signed-in session only) lets ordinary device-paired credentials use the person's live permissions in the connected team (off restores original grants next call; revoke ends access).
 - OAuth tokens keep issued scopes (including narrower refresh scopes). Resource-bound tokens keep existing grants. Connections with effective `mail_read` reach supported private mailboxes under this setting (rechecking credential, team, setting, mailbox per read).
 
+## Dev and Computers on `POST /mcp`
+
+See [Dev and Computers](paired-agents/dev-and-computers.md) for ticket work, logs, placement, CI,
+environments, session history, sharing, leases and the actions that stay with the person.
+These sections use the existing coding scopes and the selected team's Dev access.
+
 ## Coding conversation permissions
 
 - **T3 sessions, the everyday tools** (`api/src/mcp/tools/t3-sessions.ts`): `nessie_t3_session_{list,get}` and `nessie_t3_computer_list` read; `nessie_t3_session_{start,send,answer,stop}` change. They stand on the live list and signed bridge behind Dev's T3 Sessions ([dev-section](dev-section.md#session-sources)), so they need no `environmentId`, launch grant or agent, and reach exactly the person's own private computers in the selected team.
@@ -156,6 +162,10 @@ Explicit opt-in `finance_read` / `finance_write` (never granted by empty scopes 
 - Answers commit to audit chain before release, then re-prove resources, sources, credential, scopes, team, and person (`ConsumedSourceSink` rules unchanged for native Finance).
 
 ## Tool sections
+
+All new tools must use section discovery. There is no limit on the number of section tools.
+Keep the handshake and indexes small as the registry grows. Clients discover the section, choose a tool,
+then request only the named schemas they need. The response size limits below apply to the full registry.
 
 `tools/list` exposes discovery + runner tools only, byte-identical across credentials/scopes/teams (MC-S2).
 

@@ -19,16 +19,18 @@ test('MC-S1: discovery answers stay under their ceilings on the full registry', 
     const mcp = await connectFullRegistry({ teams, scopes: ['boards_read'] })
     try {
       const instructions = mcp.client.getInstructions() ?? ''
+      t.diagnostic(`Handshake with ${teams} team(s): ${instructions.length} characters`)
       assert.ok(instructions.length <= CEILINGS.instructions,
         `instructions are ${instructions.length} characters with ${teams} team(s)`)
       for (const { id } of sections) assert.ok(instructions.includes(id), `the instructions name ${id}`)
 
-      // There were 582 before they were consolidated. The tools added since brought the count to 448, and the
-      // code reviews section added 13. The rest is room for a few single tools; a new section has to raise this.
-      assert.ok(toolNames.length <= 470, `expected <= 470 section tools, got ${toolNames.length}`)
+      const advertised = (await mcp.client.listTools()).tools.map(tool => tool.name)
+      assert.deepEqual(toolNames.filter(name => advertised.includes(name)), [],
+        'Section tools must be discovered on demand, never advertised in tools/list')
 
       const list = await mcp.call('nessie_tool_section_list')
       assert.equal(list.isError, false)
+      t.diagnostic(`Section list with ${teams} team(s): ${list.text.length} characters`)
       assert.ok(list.text.length <= CEILINGS.sectionList, `the section list is ${list.text.length} characters`)
       const domains = list.payload.domains as { id: string; sections: string[] }[]
       assert.ok(domains.length >= 10, 'domains index is returned')
@@ -51,9 +53,11 @@ test('MC-S1: discovery answers stay under their ceilings on the full registry', 
       assert.ok(!searched.text.includes('inputSchema'), 'query search returns no schemas')
       assert.ok((searched.payload.tools as { name: string }[]).some(({ name }) => name === 'nessie_finance_document_pdf_prepare'))
 
+      let largest = 0
       for (const section of sections) {
         const got = await mcp.call('nessie_tool_section_get', { section: section.id })
         assert.equal(got.isError, false)
+        largest = Math.max(largest, got.text.length)
         assert.ok(got.text.length <= CEILINGS.sectionGet,
           `nessie_tool_section_get ${section.id} is ${got.text.length} characters`)
         assert.ok(!got.text.includes('inputSchema'), `${section.id} returns no schemas`)
@@ -66,6 +70,7 @@ test('MC-S1: discovery answers stay under their ceilings on the full registry', 
         const index = await mcp.call('nessie_tool_section_list', { section: section.id })
         assert.deepEqual(index.payload.tools, got.payload.tools)
       }
+      t.diagnostic(`Largest section with ${teams} team(s): ${largest} characters`)
     } finally {
       await mcp.close()
     }

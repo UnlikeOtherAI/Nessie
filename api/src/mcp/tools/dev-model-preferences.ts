@@ -1,6 +1,7 @@
+import { previewDevModels } from '../../services/dev-model-preview.js'
 import { prepareActorHumanAuthority } from '@nessie/runtime'
 import {
-  DevModelPreferencesUpdateBodySchema,
+  DevModelPreferencesPreviewBodySchema, DevModelPreferencesUpdateBodySchema,
 } from '@nessie/schemas/dev-model-preferences'
 
 import {
@@ -63,15 +64,16 @@ export const devModelPreferencesTools = (): McpToolDefinition[] => [
   {
     name: 'nessie_dev_model_preferences_get',
     title: 'Read Dev model preferences',
-    description: 'Read the selected team’s Dev model & effort preference table, live discovered models from connected computers, and the compiled prompt table.',
+    description: 'Read team model and effort preferences, available models and prompt, or preview unsaved rows.',
     effect: 'read',
     requiredScope: 'coding_sessions_read',
-    inputSchema: {},
-    async run(context) {
+    inputSchema: { preview: DevModelPreferencesPreviewBodySchema.optional() },
+    async run(context, input) {
       requireScope(context.scopes, 'coding_sessions_read')
       return handlePreferencesCall(async () => {
         const actor = await prepareActor(context, false)
-        return readDevModelPreferences(serviceDepsOf(context), actor, { persistCatalog: false })
+        const view = await readDevModelPreferences(serviceDepsOf(context), actor, { persistCatalog: false })
+        return input.preview ? previewDevModels(view, DevModelPreferencesPreviewBodySchema.parse(input.preview)) : view
       })
     },
   },

@@ -1,4 +1,5 @@
 {
+  "devWork": "Pyeteni aplikacionin se cilat detyra zhvillimi po presin, cilat kontrolle CI dështuan ose sa i ngarkuar është një kompjuter. Nëse e lejoni të menaxhojë edhe zhvillimin dhe kompjuterët, mund të zgjedhë ku të kryhen detyrat, të pezullojë punën, të ndajë kompjuterët dhe të lidhë ose heqë mjedise T3. Lidhja mund t’u japë qasje agjentëve të ekipit.",
   "codingLaunch": "Një aplikacion i lidhur mund t’i shohë sesionet tuaja T3 Code në të gjithë kompjuterët tuaj dhe t’i lexojë ato. Nëse i lejoni edhe të kontrollojë punën e kodimit, mund t’i dërgojë një sesioni një mesazh, t’i përgjigjet pyetjes së tij, ta ndalojë ose të nisë një sesion të ri. Kompjuteri duhet të jetë i ndezur, me Nessie Computer dhe T3 Code që punojnë. Para se një aplikacion të mund të nisë sesione në një kompjuter, lidhni T3 Code në atë kompjuter, te Dev → Makinat. Komandat i miratoni vetë, dhe të dhënat sekrete i vendosni vetë.",
   "approvals": {
     "heading": "Lejet për miratim",

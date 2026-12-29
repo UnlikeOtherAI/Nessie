@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Check Dev work and manage computers from a paired app",
+  "changes": [
+    "Apps with coding read access can check ticket progress, session logs, token use, CI and computer load.",
+    "Apps with coding control can choose where tickets run, pause work, share computers and manage T3 environments.",
+    "Review existing app permissions in Settings under Security before sharing access to a computer."
+  ]
+}

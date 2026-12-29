@@ -1,4 +1,5 @@
 {
+  "devWork": "Pregunta a l’aplicació quins tiquets de desenvolupament estan en espera, quines comprovacions de CI han fallat o quina càrrega té un ordinador. Si també li permets gestionar el desenvolupament i els ordinadors, pot triar on s’executen els tiquets, posar la feina en pausa, compartir ordinadors i connectar o eliminar entorns T3. La connexió pot donar accés als agents de l’equip.",
   "codingLaunch": "Una aplicació connectada pot llistar les teves sessions de T3 Code a tots els teus ordinadors i llegir-les. Si també li permets controlar la feina de programació, pot enviar un missatge a una sessió, respondre’n una pregunta, aturar-la o iniciar una sessió nova. L’ordinador ha d’estar encès, amb Nessie Computer i T3 Code en marxa. Abans que una aplicació pugui iniciar sessions en un ordinador, connecta-hi T3 Code des de Dev → Machines. Aprovaràs tu les ordres i introduiràs tu mateix les dades secretes.",
   "approvals": {
     "heading": "Permisos d’aprovació",

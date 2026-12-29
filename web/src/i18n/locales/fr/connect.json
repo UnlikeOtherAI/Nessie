@@ -1,4 +1,5 @@
 {
+  "devWork": "Demandez à l’application quels tickets de développement sont en attente, quels contrôles CI ont échoué ou quelle est la charge d’un ordinateur. Si vous l’autorisez aussi à gérer le développement et les ordinateurs, elle peut choisir où exécuter les tickets, suspendre le travail, partager des ordinateurs et connecter ou retirer des environnements T3. La connexion peut donner accès aux agents de l’équipe.",
   "codingLaunch": "Une application connectée peut afficher la liste de vos sessions T3 Code sur tous vos ordinateurs et les lire. Si vous lui permettez aussi de contrôler les travaux de programmation, elle peut envoyer un message à une session, répondre à sa question, l’arrêter ou en démarrer une nouvelle. L’ordinateur doit être allumé, avec Nessie Computer et T3 Code en cours d’exécution. Avant qu’une application puisse démarrer des sessions sur un ordinateur, connectez T3 Code sur celui-ci dans Dev → Machines. Vous approuvez les commandes et saisissez vous-même les données confidentielles.",
   "approvals": {
     "heading": "Autorisations d’approbation",

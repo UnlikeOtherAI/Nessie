@@ -27,8 +27,8 @@ const UuidSchema = z.string().uuid()
  * refetch still converges.
  */
 export const notifyExecutorLeaseChanges = async (
-  deps: Pick<RouteDeps, 'realtimeHub'>,
-  log: FastifyBaseLogger,
+  deps: { realtimeHub: Pick<RouteDeps['realtimeHub'], 'publishWs'> },
+  log: Pick<FastifyBaseLogger, 'error'>,
   leases: readonly ExecutorLeaseRef[],
 ): Promise<void> => {
   if (leases.length === 0) return

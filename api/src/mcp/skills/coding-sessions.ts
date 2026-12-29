@@ -4,7 +4,7 @@ export const codingSessionsSkill: SectionSkill = {
   id: 'coding-sessions',
   section: 'coding-sessions',
   title: 'Coding sessions',
-  when: 'List, read, start, message, answer, stop and organize T3 sessions on every computer, and model preferences.',
+  when: 'List, read and manage T3 sessions, imports and model preferences.',
   scopes: { read: ['coding_sessions_read'], change: ['coding_sessions_execute', 'coding_sessions_read'] },
   things: [
     'computer `executorId`, session `threadId` ← nessie_t3_session_list',
@@ -14,7 +14,7 @@ export const codingSessionsSkill: SectionSkill = {
       + 'nessie_retained_issuer_enrollment_request',
     'import grant `grantId` ← nessie_retained_import_grants_list',
     'model preferences `rows`, `expectedRevision` ← nessie_dev_model_preferences_get',
-    'retro trace `projectId` ← nessie_project_list (Projects) · `agentId` ← nessie_agent_list (Agents)',
+    'retro trace `projectId` ← nessie_dev_work_get · `agentId` ← nessie_agent_list (Agents)',
   ],
   links: ['These are T3 sessions. Native Codex and Claude conversations are separate, with their own sources and ids.'],
   rules: [
@@ -29,8 +29,9 @@ export const codingSessionsSkill: SectionSkill = {
       + 'source: only for what the tools above lack. Read nessie_coding_session_schema_get before `arguments`.',
   ],
   elsewhere: [
-    { section: 'agents', for: 'Computers and agents (nessie_agent_list, nessie_agent_config_get)' },
-    { section: 'projects', for: 'Projects, quality readiness and remembered corrections (nessie_project_list)' },
+    { section: 'agents', for: 'Agent ids (nessie_agent_list)' },
+    { section: 'computers', for: 'Find executorId with nessie_computers_list' },
+    { section: 'dev-work', for: 'Find the Dev registration environmentId with nessie_dev_environments_list' },
   ],
   toolSetHash: '27c9c566cc156a5e',
 }

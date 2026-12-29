@@ -118,7 +118,8 @@ export const agentTriggerTools = (): McpToolDefinition[] => [
     effectForInput: ({ action }) => action === 'delete' ? 'delete' : 'write',
     description: 'Create (`action`: create with `agentId` and trigger fields), update (`action`: update with '
       + '`triggerId` and changed fields), or delete (`action`: delete with `triggerId`, uses the delete runner; '
-      + 'repository triggers retain history and require separate removal of the named host webhook). ' + CONFIG_HELP,
+      + 'repository triggers retain history and require separate removal of the named host webhook). '
+      + 'To change visibility, open the trigger in Nessie. ' + CONFIG_HELP,
     inputSchema: {
       action: TriggerActionSchema,
       agentId: agentId.optional(),

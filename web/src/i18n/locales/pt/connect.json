@@ -1,4 +1,5 @@
 {
+  "devWork": "Pergunte à aplicação que pedidos de desenvolvimento estão em espera, que verificações de CI falharam ou qual é a carga de um computador. Se também permitir que faça a gestão do desenvolvimento e dos computadores, pode escolher onde executar os pedidos, pausar o trabalho, partilhar computadores e ligar ou remover ambientes T3. A ligação pode dar acesso aos agentes da equipa.",
   "codingLaunch": "Uma aplicação ligada pode listar as suas sessões de T3 Code em todos os seus computadores e lê-las. Se também lhe permitir controlar o trabalho de programação, pode enviar uma mensagem a uma sessão, responder à pergunta dela, pará-la ou iniciar uma nova sessão. O computador tem de estar ligado, com o Nessie Computer e o T3 Code em execução. Antes de uma aplicação poder iniciar sessões num computador, ligue o T3 Code nesse computador em Dev → Machines. Aprove os comandos e introduza os dados confidenciais pessoalmente.",
   "approvals": {
     "heading": "Permissões de aprovação",

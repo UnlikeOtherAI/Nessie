@@ -1,4 +1,5 @@
 {
+  "devWork": "Uygulamaya hangi geliştirme taleplerinin beklediğini, hangi CI kontrollerinin başarısız olduğunu veya bir bilgisayarın ne kadar yoğun olduğunu sorun. Geliştirme çalışmalarını ve bilgisayarları yönetmesine de izin verirseniz taleplerin çalışacağı bilgisayarı seçebilir, işi duraklatabilir, bilgisayarları paylaşabilir ve T3 ortamlarını bağlayabilir veya kaldırabilir. Bağlantı, ekip ajanlarına erişim verebilir.",
   "codingLaunch": "Bağlı bir uygulama, tüm bilgisayarlarınızdaki T3 Code oturumlarınızı listeleyebilir ve okuyabilir. Ona kodlama işini yönetme izni de verirseniz, bir oturuma mesaj gönderebilir, sorusunu yanıtlayabilir, oturumu durdurabilir veya yeni bir oturum başlatabilir. Bilgisayar açık olmalı ve Nessie Computer ile T3 Code çalışıyor olmalıdır. Bir uygulama bir bilgisayarda oturum başlatabilmeden önce, o bilgisayarda Dev → Machines bölümünden T3 Code’u bağlayın. Komutları siz onaylarsınız ve gizli bilgileri kendiniz girersiniz.",
   "approvals": {
     "heading": "Onay izinleri",

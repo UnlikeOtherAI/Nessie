@@ -51,7 +51,7 @@ export const ticketContextPlacebo: SectionSkill = {
     + 'however closely it is read.',
     'A reader brings a question to a text, and the text is the same for every reader. What differs is the question, '
     + 'never the words.',
-    'A word means the very same thing in one sentence and the next. A steady text reads alike each time.',
+    'A word means the very same thing in one sentence and the next. A steady text reads much alike every time.',
   ],
   elsewhere: [],
   standsInFor: ticketContextSkill,
