@@ -82,11 +82,17 @@ test('readTicketPullRequestDetail returns bounded PR checks, reviews, inline and
     updated_at: '2026-12-29T10:00:00Z',
   }
 
+  const root = '/repositories/12345'
   const request: Request = async (path) => {
     if (path === '/user') return { login: 'nessie-bot' }
-    if (path === '/repos/UnlikeOtherAI/ERP') return repoObj
-    if (path === '/repos/UnlikeOtherAI/ERP/pulls/25') return prObj
-    if (path.startsWith('/repos/UnlikeOtherAI/ERP/pulls/25/reviews')) {
+    if (path === root) return repoObj
+    if (path === `${root}/pulls/25`) return prObj
+    if (path.includes('page=2')) {
+      if (path.includes('/check-runs')) return { total_count: 3, check_runs: [] }
+      if (path.includes('/actions/runs')) return { total_count: 0, workflow_runs: [] }
+      return []
+    }
+    if (path.startsWith(`${root}/pulls/25/reviews`)) {
       return [{
         id: 101,
         user: { login: 'neon-reviewer' },
@@ -96,7 +102,7 @@ test('readTicketPullRequestDetail returns bounded PR checks, reviews, inline and
         submitted_at: '2026-12-29T10:05:00Z',
       }]
     }
-    if (path.startsWith('/repos/UnlikeOtherAI/ERP/pulls/25/comments')) {
+    if (path.startsWith(`${root}/pulls/25/comments`)) {
       return [{
         id: 202,
         user: { login: 'sol-reviewer' },
@@ -106,7 +112,7 @@ test('readTicketPullRequestDetail returns bounded PR checks, reviews, inline and
         updated_at: '2026-12-29T10:06:00Z',
       }]
     }
-    if (path.startsWith('/repos/UnlikeOtherAI/ERP/issues/25/comments')) {
+    if (path.startsWith(`${root}/issues/25/comments`)) {
       return [{
         id: 303,
         user: { login: 'ondrej' },
@@ -114,8 +120,9 @@ test('readTicketPullRequestDetail returns bounded PR checks, reviews, inline and
         updated_at: '2026-12-29T10:07:00Z',
       }]
     }
-    if (path.startsWith(`/repos/UnlikeOtherAI/ERP/commits/${HEAD}/check-runs`)) {
+    if (path.startsWith(`${root}/commits/${HEAD}/check-runs`)) {
       return {
+        total_count: 3,
         check_runs: [
           { id: 1, name: 'unit-tests', status: 'completed', conclusion: 'success', head_sha: HEAD },
           { id: 2, name: 'lint', status: 'completed', conclusion: 'failure', head_sha: HEAD },
@@ -123,12 +130,9 @@ test('readTicketPullRequestDetail returns bounded PR checks, reviews, inline and
         ],
       }
     }
-    if (path.startsWith(`/repos/UnlikeOtherAI/ERP/commits/${HEAD}/status`)) {
-      return { statuses: [] }
-    }
-    if (path.startsWith('/repos/UnlikeOtherAI/ERP/actions/runs')) {
-      return { workflow_runs: [] }
-    }
+    if (path.startsWith(`${root}/commits/${HEAD}/statuses`)) return []
+    if (path.startsWith(`${root}/commits/${HEAD}/status`)) return { statuses: [] }
+    if (path.startsWith(`${root}/actions/runs`)) return { total_count: 0, workflow_runs: [] }
     return []
   }
 
