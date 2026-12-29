@@ -1,0 +1,51 @@
+import {
+  absoluteFilePathMatches, extractInlineCodeSpans, extractMarkdownLinkHrefs, inlineCodeFileLinkRegexFor,
+  isInlineCodeFileLink, resolveMarkdownLinkPresentation, safeDecodeURIComponent,
+} from '../upstream/t3.js'
+
+/** A file named in a message, drawn as its icon and a short name. `bare` stands in the text without a link or code. */
+export type PathChip = { readonly label: string; readonly icon: string; readonly bare?: true }
+/** Keyed by the link's address without its escapes, or by the code or the words that name the file. */
+export type Paths = Readonly<Record<string, PathChip>>
+
+const CODE = inlineCodeFileLinkRegexFor(undefined)
+const chip = (href: string): PathChip | null => {
+  const link = resolveMarkdownLinkPresentation(href)
+  return link.kind === 'file' ? { label: link.label, icon: link.icon } : null
+}
+
+export type Named = { readonly paths?: Paths }
+
+/** The files T3 would draw as chips in this Markdown. */
+export const pathsIn = (markdown: string): Named => {
+  const found = new Map<string, PathChip>()
+  const add = (key: string, href: string, bare = false): void => {
+    const file = found.has(key) ? null : chip(href)
+    if (file) found.set(key, bare ? { ...file, bare: true } : file)
+  }
+  for (const href of extractMarkdownLinkHrefs(markdown)) add(safeDecodeURIComponent(href), href)
+  for (const code of extractInlineCodeSpans(markdown)) if (isInlineCodeFileLink(code, CODE)) add(code, code)
+  // A link's own address is not words in the text.
+  for (const { href, path } of absoluteFilePathMatches(markdown)) {
+    if (!found.has(safeDecodeURIComponent(path))) add(path, href, true)
+  }
+  return found.size ? { paths: Object.fromEntries(found) } : {}
+}
+
+/** Reads each text once: a session is drawn again for every word that arrives. */
+export class PathReader {
+  private known = new Map<string, Named>()
+  private used = new Map<string, Named>()
+
+  readonly read = (markdown: string): Named => {
+    const named = this.known.get(markdown) ?? pathsIn(markdown)
+    this.used.set(markdown, named)
+    return named
+  }
+
+  /** Forgets the texts no row has had since the last call. */
+  settle(): void {
+    this.known = this.used
+    this.used = new Map()
+  }
+}

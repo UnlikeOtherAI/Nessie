@@ -3,7 +3,8 @@ import { observeDevThread, t3TurnBusy, type DevT3Client } from '@nessie/mcp-mana
 import { authorizeDevThread, hasDevTicketLaunchTool } from './dev-thread-authority.js'
 import { handoffTarget, rebindTicketSession } from './dev-ticket-handoff.js'
 import { confirmImport, discoverImports, selectImport, type Discovery } from './dev-ticket-import.js'
-import { identity, idlePage, importReference, pendingRun, pullLinks, type Page } from './dev-ticket-import-proof.js'
+import { identity, idlePage, importReference, observedRun, pendingRun, pullLinks,
+  type Page } from './dev-ticket-import-proof.js'
 import { findTicketMerge, verifiedTicketMerge } from './dev-ticket-linked-pulls.js'
 import { publisher } from './dev-ticket-pull-request.js'
 import { canRecordMerge, storeVerifiedMerge } from './dev-ticket-record-merge.js'
@@ -12,11 +13,6 @@ import { writerPullRequestUrl } from './repository-feedback-changes.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
 const denied = () => new Error('Recheck the confirmed T3 move, settled destination and merged PR. Do not resend.')
-
-// A missing run list cannot rule out a queued turn. Require the recorded
-// latest run as well as the idle header before reporting either end idle.
-const observedRun = (page: Page) => page.thread.activeRunId === null
-  && page.recentRuns?.some(run => run.runId === page.thread.latestRunId && run.startedAt)
 
 // The send was overtaken by a move. T3 already settled the destination before
 // Nessie could follow it. Only the ticket agent can confirm the original's

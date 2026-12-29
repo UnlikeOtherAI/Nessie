@@ -13,10 +13,14 @@ const tool = (id: string, label: string, summary: string, description: string | 
   parameters: { type: 'object', properties, required },
 })
 
-const modelSelection = { type: 'object', required: ['choiceId', 'model'], properties: {
+const alternative = { type: 'object', required: ['choiceId', 'model'], properties: {
   choiceId: { type: 'string', description: 'Opaque provider instance handle from dev_machines.' },
   model: { type: 'string' }, effort: { type: 'string', description: 'One advertised effort. Omit its option ID from options when using this field.' }, options: { type: 'array', items: { type: 'object', required: ['id', 'value'],
     properties: { id: { type: 'string' }, value: { anyOf: [{ type: 'string' }, { type: 'boolean' }] } } } },
+} }
+const modelSelection = { ...alternative, properties: { ...alternative.properties,
+  pinAccount: { type: 'boolean', enum: [true],
+    description: 'Only for an explicit account restriction. Omit alternatives. Exhausted accounts cannot start.' },
 } }
 export const DEV_THREAD_TOOLS = [
   tool('dev_thread_start', 'Start ticket thread',
@@ -37,7 +41,9 @@ export const DEV_THREAD_TOOLS = [
         description: 'Use ui only when the agreed ticket needs a mockup. The coordinator assigns specialists before source work.' },
       selectionReason: { type: 'string' }, observedAt: { type: 'string' },
       platform: { type: 'string', enum: ['linux', 'macos', 'windows'] }, requires: { type: 'array', items: { type: 'string' } },
-      alternatives: { type: 'array', items: modelSelection, description: 'Comparable, authorised alternatives only on confirmed quota exhaustion. Omit for a pinned choice.' },
+      alternatives: { type: 'array', items: alternative, description: 'Comparable, authorised alternatives only on confirmed quota exhaustion. Omit for a pinned choice.' },
+      requireEnvironment: { type: 'boolean', enum: [true],
+        description: 'Only for a required Computer. Compare eligible accounts there and keep all ticket placement rules.' },
       projectGroup: { type: 'boolean', enum: [false], description: 'Only when this project’s instructions or a person ask to leave its sessions ungrouped.' } },
     ['taskId', 'environmentId', 't3ProjectId', 'requestKey', 'message', 'title', 'role', 'workspaceStrategy',
       'selectionReason', 'modelSelection'], false),
@@ -108,7 +114,8 @@ export const DEV_THREAD_TOOLS = [
     'Tell the ticket session what to do next: a fix, a test, a review. Read it first. A message interrupts a working '
     + 'session, so leave one that makes progress alone and do not ask it for reports. For a review, have it launch the '
     + 'reviewer as its own subagent with the model and effort your instructions name, read-only on the pushed commit, fix '
-    + 'the real findings and verify the new head. Default to one Neon high reviewer and escalate after three rounds.',
+    + 'the real findings and verify the new head. Default to one Neon high reviewer. At three rounds the CTO decides '
+    + 'on further focused review within explicit limits and budget. The count alone never requires user approval.',
     { sessionId, requestKey, message, sourceDelegationIds }, ['sessionId', 'requestKey', 'message'], false),
   tool('dev_thread_configure', 'Switch ticket thread provider or model',
     'Switch the provider, model or effort of an idle ticket thread in place.',
@@ -141,9 +148,12 @@ export const DEV_THREAD_TOOLS = [
     + 'evidence separately. In a project conversation use dev_t3_readiness with projectId and ticketStatus:true. '
     + 'In a ticket run, list its sessions and shared status references with references:true '
     + 'and optional after from the previous page. Other modes require sessionId. Never steer a statusOnly reference. '
+    + 'For checkTransfers read the owning session with transfers:true separately after merge and settlement. '
+    + 'Check every original Computer for a confirmed receipt. '
     + 'An archiveOnly row lets the owner check settlement without opening a transcript. '
     + 'projectGroupPending marks an open session to group once with dev_thread_group and project.',
     { sessionId, references: { type: 'boolean', enum: [true] }, imports: { type: 'boolean' }, importRef, mergedEvidence: { type: 'boolean' },
+      transfers: { type: 'boolean', enum: [true] },
       before: { type: 'string' }, after: { type: 'string' }, limit: { type: 'integer', minimum: 1, maximum: 100 } },
     [], true),
   tool('dev_thread_wait', 'Wait for ticket thread', 'Wait up to 30 seconds for a linked ticket thread.', null,
@@ -154,9 +164,12 @@ export const DEV_THREAD_TOOLS = [
     + 'Use reference or unreference with sessionId and ticketId to share status with another active ticket '
     + 'under the same assignment rule. Only the owning ticket can manage the session. '
     + 'Snooze requires snoozedUntil. Use retire only to settle or archive an explicitly superseded writer. '
+    + 'For an unconfirmed transfer source after merge, pass its current transferRef, sessionId, action settle '
+    + 'and retire:true. This records settlement at the source and preserves its archive state. Read transfers again. '
     + 'For archiveOnly, verify its replacement and any holds, then use settle with retire:true and recheck references.',
     { sessionId, workUnitId: { type: 'string', format: 'uuid', description: 'Required when the session is linked to a work unit.' },
       ticketId: { type: 'string', format: 'uuid' },
+      transferRef: { type: 'string', description: 'Source reference from transfers:true. Only with settle and retire.' },
       action: { type: 'string', enum: ['reference', 'unreference', 'pin', 'unpin', 'snooze', 'unsnooze', 'settle', 'unsettle', 'archive', 'unarchive'] },
       snoozedUntil: { type: 'string', format: 'date-time' }, retire: { type: 'boolean', enum: [true] } },
     ['sessionId', 'action'], false),

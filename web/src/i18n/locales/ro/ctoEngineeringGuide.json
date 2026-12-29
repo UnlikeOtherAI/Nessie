@@ -22,7 +22,7 @@
     "title": "Cum trece munca de la idee la o lansare verificată",
     "text": [
       "Un agent CTO lucrează cel mai bine când urmează o singură buclă clară în loc să sară direct la editări. Tu rămâi în control asupra direcției produsului, merge-urilor riscante și regulilor pe termen lung; agentul se ocupă de explorare, implementare, verificări și pregătirea recenziei.",
-      "Un tichet poate controla mai multe sesiuni T3. Alte tichete le pot urmări starea. La fiecare oră, Nessie verifică dacă există întârzieri în activitatea în curs sau dacă lipsesc confirmări de încheiere a sesiunilor. O cerere de permisiune poate declanșa verificarea mai devreme. Acțiunile protejate trebuie aprobate de proprietarul conexiunii."
+      "Un tichet poate controla mai multe sesiuni T3. Alte tichete le pot urmări starea. La fiecare oră, Nessie verifică dacă există întârzieri în activitatea în curs sau dacă lipsesc confirmări de încheiere a sesiunilor. O cerere de permisiune poate declanșa verificarea mai devreme. Acțiunile protejate trebuie aprobate de proprietarul conexiunii. Tichetele închise aflate în revizuire care așteaptă persoane sau un alt tichet reduc verificările la 12 ore (sau până la 24 de ore când sunt programate) și revin la verificări orare dacă sunt redeschise."
     ],
     "legend": [
       "<strong>Idee și Clarificare</strong>: testează o cerere brută cu întrebări scurte și țintite înainte ca cineva să scrie cod.",

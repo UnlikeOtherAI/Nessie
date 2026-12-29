@@ -4,6 +4,7 @@ import {
   CHECK_BACK_IN_MINUTES,
   TICKET_WORK_ACTIVE_SESSION_CHECK_BACK_MIN_MINUTES,
   TICKET_WORK_CHECK_BACK_MAX_MINUTES,
+  TICKET_WORK_IDLE_REVIEW_CHECK_BACK_MINUTES,
 } from '@nessie/schemas'
 
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
@@ -127,8 +128,9 @@ export const CHECK_BACK_IN_TOOL_DEFINITION: BuiltinToolDefinition = {
     + 'Active coding sessions wake you automatically on turn end, failure, close, or 15 minutes of quiet, so while '
     + `a ticket's coding session is working a check-back is at least ${TICKET_WORK_ACTIVE_SESSION_CHECK_BACK_MIN_MINUTES} minutes. `
     + 'It replaces this ticket\'s pending reminder. In ticket work every reminder that fires counts as '
-    + `one of the ticket's wakes, and a wait longer than ${TICKET_WORK_CHECK_BACK_MAX_MINUTES} minutes is shortened `
-    + 'to that: an assigned ticket is checked at least hourly. Outside ticket work you wake as yourself, with nobody behind the run, '
+    + `one of the ticket's wakes. Active ticket work is checked at least hourly (waits longer than ${TICKET_WORK_CHECK_BACK_MAX_MINUTES} minutes `
+    + `are shortened to that); settled Review tickets with no active coding session may wait up to ${CHECK_BACK_IN_MINUTES.max} minutes `
+    + `(and back off automatically to ${TICKET_WORK_IDLE_REVIEW_CHECK_BACK_MINUTES} minutes). Outside ticket work you wake as yourself, with nobody behind the run, `
     + `and a conversation holds at most ${AGENT_REMINDER_PENDING_PER_THREAD} pending reminders; it is `
     + 'refused in a direct conversation with the Personal Assistant or the Agent Designer.',
   parameters: {

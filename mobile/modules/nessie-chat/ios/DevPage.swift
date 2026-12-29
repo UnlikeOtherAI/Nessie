@@ -35,7 +35,7 @@ struct DevPage: View {
 
   @ViewBuilder private func session(_ machine: String, _ identifier: String, source: String?) -> some View {
     if source == "local-t3" {
-      DevT3SessionDetailPage(api: api, executorID: machine, threadID: identifier, navigate: navigate)
+      T3SessionScreen(api: api, executorID: machine, threadID: identifier, navigate: navigate)
     } else {
       DevComputerSession(api: api, machine: machine, session: identifier, source: source, navigate: navigate)
     }
@@ -69,7 +69,7 @@ struct DevPage: View {
         DevMonitor(api: api, machine: route.value(2), navigate: navigate)
       }
     case .t3Session:
-      DevT3SessionDetailPage(
+      T3SessionScreen(
         api: api,
         executorID: route.value(2),
         threadID: route.value(3),

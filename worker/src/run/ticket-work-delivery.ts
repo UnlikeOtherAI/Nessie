@@ -32,6 +32,7 @@ export const deliveryReceipt = z.object({
   appliedSerial: z.number().int().optional(),
   generation: z.string().optional(),
   reviewKey: z.string().uuid().optional(),
+  reviewAccount: z.string().min(1).max(200).optional(),
   reviewSessionId: z.string().optional(),
   t3Review: z.object({ writerId: z.string().uuid(), sessionId: z.string().uuid(), threadId: z.string(),
     runId: z.string(), head: sha, repositoryId: z.string(), number: z.number().int().positive() }).optional(),
@@ -92,6 +93,7 @@ export const invalidateReview = (receipt: DeliveryReceipt) => {
   withdrawApproval(receipt)
   delete receipt.t3Review
   delete receipt.reviewSessionId
+  delete receipt.reviewAccount
   receipt.reviewKey = randomUUID()
 }
 

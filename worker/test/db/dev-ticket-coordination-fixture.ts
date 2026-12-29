@@ -63,6 +63,8 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
   const routes = async () => [route]
   const calls: Calls = []
   const remote = { latest: null as string | null, terminal: 'completed', active: false, archived: false,
+    carry: null as { prior: string; privateInput: boolean } | null,
+    historyPage: null as ((id: string, args: Record<string, unknown>) => Record<string, unknown>) | null,
     queued: null as string | null, earlierCancellation: null as string | null, cancelled: false, queueStarted: false,
     heldRun: null as 'queued' | 'running' | null, quietChild: false,
     updatedAt: null as string | null, background: false, blocked: false, hasMore: false,
@@ -104,6 +106,9 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
         structuredContent: { code: 'invalid_request', message: 'Unknown approved branch' } }
       if (kind === 'ordinary') {
         assert.match(String(args.message), /resolve conflicts/i)
+        assert.match(String(args.message), /After three rounds the CTO decides on further focused reviews/)
+        assert.match(String(args.message), /once checks, Evals and review pass/)
+        assert.doesNotMatch(String(args.message), /Escalate remaining blockers after three/)
         remote.latest = randomUUID()
         remote.active = true
       } else assert.equal(args.message, undefined)
@@ -145,6 +150,14 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
       })), hasMore: false, nextPosition: null,
     })
     assert.equal(args.threadId, threadId)
+    if (name === 't3_thread_wait' && remote.carry) return response({
+      threadId, runId: args.runId ?? remote.queued, status: 'running', timedOut: true,
+    })
+    const older = args.beforePosition === 7
+    const continuation = remote.carry && !args.itemId
+      ? (older ? [[remote.carry.prior, 'checkpoint'], ['between', remote.carry.privateInput
+        ? 'user_message' : 'notification'], ['between', 'command_execution']]
+        : [[remote.latest, 'notification'], [remote.queued, 'user_message']]) : []
     if (name === 't3_thread_read' && remote.failRead) throw new Error('Read interrupted')
     if (name === 't3_thread_read') return response({
       thread: { threadId, projectId: 'demo', title: 'Coordinated writer', archived: remote.archived, settled: false,
@@ -170,10 +183,17 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
           providerInstanceId: 'codex', model: 'fixture' }] : []),
         { runId: remote.latest, status: remote.active ? 'running' : remote.terminal,
         startedAt: at, providerInstanceId: 'codex', model: 'fixture' },
+        ...(remote.carry ? ['between', remote.carry.prior].map(runId => ({
+          runId, status: 'completed', startedAt: at, providerInstanceId: 'codex', model: 'fixture',
+        })) : []),
         ...(remote.heldRun ? [{ runId: 'held', status: remote.heldRun,
           startedAt: remote.heldRun === 'queued' ? null : at, providerInstanceId: 'codex', model: 'fixture',
         }] : [])] : [],
-      items: [...((remote.completedChild && !args.itemId)
+      items: [...continuation.map(([runId, type], i) => ({
+        sourceThreadId: threadId, visibility: 'local', itemId: 'carry-' + runId + i, runId, type,
+        position: (older ? 4 : 7) + i, status: 'completed', title: null, updatedAt: at,
+        text: type === 'user_message' ? 'withheld input' : 'continuation', textTruncated: false,
+      })), ...((remote.completedChild && !args.itemId)
         || (remote.priorChild && args.itemId === 'turn-item:delegated-task:command%3Afixture') ? [{
         sourceThreadId: threadId, visibility: 'local', itemId: 'turn-item:delegated-task:command%3Afixture',
         subagentId: 'node:delegated-task:command%3Afixture', runId: remote.childOrigin ?? remote.latest,
@@ -204,7 +224,9 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
       ...(remote.protectedItem ? [{ sourceThreadId: threadId, itemId: remote.protectedItem, runId: remote.latest,
         position: 1, visibility: 'local', status: 'pending', type: remote.protectedType, title: null,
         text: 'protected prompt text', textTruncated: false, updatedAt: at }] : [])],
-      hasMore: remote.hasMore, nextPosition: remote.position,
+      earlierPosition: continuation.length && !older ? 7 : undefined,
+      hasMore: older || remote.hasMore, nextPosition: continuation.length ? older ? 6 : 8 : remote.position,
+      ...(!args.itemId && remote.historyPage ? remote.historyPage(threadId, args) : {}),
     })
     if (name === 't3_thread_send') {
       assert.equal(args.mode, kind === 'ordinary' ? undefined : 'queue')

@@ -205,7 +205,7 @@ test('loadDevModelPreferencesPrompt enforces team scope, preview parity, and cor
 })
 
 test('buildModelPrompt injects compiled Dev model preferences into initial system prompt only when supplied', () => {
-  const prompt = "Use this table as the team's model & effort preference by work type.\n\n| Priority | Model |"
+  const prompt = "Use this table as the team's starting model & effort guidance by work type, not a hard boundary.\n\n| Priority | Model |"
   const withPrefs = buildModelPrompt([], makeContext('CTO'), 'Ship ticket #42', null, { devModelPreferences: prompt })
   const withoutPrefs = buildModelPrompt([], makeContext('Sales'), 'Send quote', null)
 

@@ -524,6 +524,7 @@
     "tickets": "Tikety v práci",
     "ticket": "{{title}}, {{status}}",
     "deepTest": "DeepTest",
+    "sessions": "Relace",
     "t3Sessions": "Relace T3",
     "t3Off": "Relace T3 jsou vypnuté. Zapněte je u počítače, abyste je zde viděli."
   },
@@ -1150,12 +1151,13 @@
     "errors": {
       "sendUndelivered": "Zprávu se nepodařilo doručit do relace T3. Koncept byl zachován.",
       "sendFailed": "Zprávu nelze odeslat. Koncept byl zachován.",
-      "interruptFailed": "Běžící krok se nepodařilo zastavit."
+      "interruptFailed": "Běžící krok se nepodařilo zastavit.",
+      "favoriteFailed": "Oblíbený model se nepodařilo uložit. Zkuste to znovu."
     }
   },
   "modelPreferences": {
     "title": "Předvolby modelů",
-    "lead": "Vyberte, který model mají agenti vašeho týmu používat pro jednotlivé druhy programovací práce a jaké úsilí mají nasadit.",
+    "lead": "Nastavte výchozí doporučení, jaké modely a úroveň úsilí mají agenti vašeho týmu upřednostňovat pro jednotlivé druhy programovací práce. Agenti mohou podle vlastního technického úsudku zvolit i jiný dostupný model nebo vyzkoušet nově přidané.",
     "readOnlyLead": "Tabulku mohou měnit jen lidé, kteří spravují tento tým.",
     "loadError": "Předvolby modelů se nepodařilo načíst.",
     "save": {

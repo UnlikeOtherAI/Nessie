@@ -395,6 +395,14 @@ private fun devAtRest(row: JSONObject) {
     if (row.text("status") in setOf("working", "preparing", "waiting")) row.put("status", "ready")
 }
 
+/** Which model catalogue came with a session, or nothing when it has none. */
+internal fun devHeldCatalog(detail: JSONObject): String =
+    if (detail.isNull("catalog")) "" else detail.text("catalogKey")
+
+/** The computer sends its model catalogue only when it is not the one held here. */
+internal fun devSessionAddress(session: PageSession, path: String): String =
+    path + "?catalog=" + segment(DevSnapshots.cachedSync(session, path)?.let(::devHeldCatalog).orEmpty())
+
 internal fun devRefresh(path: String, previous: JSONObject?, next: JSONObject): JSONObject {
     if (previous == null) return next
     if (path.endsWith("/log")) {
@@ -437,6 +445,9 @@ internal fun devRefresh(path: String, previous: JSONObject?, next: JSONObject): 
     if (!next.isNull("snapshotSequence") && next.optLong("snapshotSequence") < previous.optLong("snapshotSequence") &&
         next.optBoolean("bridgeReady")) return display(previous) as JSONObject
     next.put("expandedItems", previous.opt("expandedItems"))
+    if (next.isNull("catalog") && devHeldCatalog(previous).let { it.isNotEmpty() && it == next.text("catalogKey") }) {
+        next.put("catalog", previous.opt("catalog"))
+    }
     return devMergeT3History(previous, next)
 }
 

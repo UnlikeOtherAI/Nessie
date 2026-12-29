@@ -67,6 +67,8 @@ export const APP_PAGES: readonly AppPage[] = [
     does: 'Tickets in development, the ones that need you first, with their pull requests.' },
   { path: '/dev/machines', name: 'Machines', menu: 'Dev › Machines', guide: 'dev#machines',
     does: 'Which computers can take coding work now. Start a coding session or pause work here.' },
+  { path: '/dev/sessions', name: 'Sessions', menu: 'Dev › Sessions', guide: 'dev#sessions',
+    does: 'Every T3 Code session on your computers: read it, answer it, choose its model and send the next message.' },
   { path: '/dev/builderella', name: 'Builderella', menu: 'Dev › Builderella', guide: 'dev#builderella',
     does: 'Open the Builderella dashboard of a controller running on your Nessie Computer.' },
   { path: '/dev/failing-ci', name: 'Failing CI', menu: 'Dev › Failing CI', guide: 'dev#failing-ci',

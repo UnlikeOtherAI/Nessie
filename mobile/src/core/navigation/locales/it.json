@@ -143,6 +143,7 @@
     "title": "Dev",
     "work": "Lavoro",
     "machines": "Macchine",
+    "sessions": "Sessioni",
     "builderella": "Builderella",
     "ci": "Controlli CI non riusciti",
     "deepTest": "DeepTest",
@@ -182,10 +183,8 @@
       "queued": "In coda",
       "pinned_elsewhere": "Per questo ticket è scelta un’altra macchina"
     },
-    "t3Sessions": "Sessioni T3",
     "untitled": "Sessione senza titolo",
     "t3": {
-      "tools": "Lavoro e strumenti",
       "search": "Cerca sessioni",
       "computers": "Tutti i computer",
       "projects": "Tutti i progetti",

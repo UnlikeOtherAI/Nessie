@@ -109,21 +109,25 @@ export async function approvedT3Projects(routes: TicketWorkspace[], client: Proj
 export const digest = (value: unknown) => createHash('sha256').update(canonicalExecutorJson(value)).digest('hex')
 const byOptionId = (left: { id: string }, right: { id: string }) =>
   left.id < right.id ? -1 : left.id === right.id ? 0 : 1
-export const writerSelection = z.object({
+const selection = z.object({
   choiceId: field, model: field, effort: field.refine(text => text.length <= 64).optional(), options: z.array(z.object({
     id: field, value: z.union([field, z.boolean()]),
   }).strict()).max(32).default([]),
-}).strict().transform(choice => ({ ...choice, options: [...choice.options].sort(byOptionId) }))
+}).strict()
+const ordered = <T extends z.infer<typeof selection>>(choice: T) =>
+  ({ ...choice, options: [...choice.options].sort(byOptionId) })
+export const writerSelection = selection.extend({ pinAccount: z.literal(true).optional() })
+  .transform(choice => ordered(choice))
 export const startArgs = z.object({
   workUnitId: id.optional(),
   taskId: id, environmentId: id, t3ProjectId: field, requestKey: id, role: z.literal('implementer'),
   title: z.string().trim().min(1).max(300), message: z.string().trim().min(1).max(20_000),
-  modelSelection: writerSelection, alternatives: z.array(writerSelection).max(8).default([]),
+  modelSelection: writerSelection, alternatives: z.array(selection.transform(ordered)).max(8).default([]),
   selectionReason: z.string().trim().min(1).max(300), observedAt: z.string().datetime().optional(),
   workspaceStrategy: z.object({ type: z.literal('worktree') }).strict(),
   platform: DevPlatformSchema.optional(), requires: labels.default([]),
   coordination: z.enum(['ui', 'backend']).optional(), sourceDelegationIds: specialistSourceIds.optional(),
-  projectGroup: z.literal(false).optional(),
+  projectGroup: z.literal(false).optional(), requireEnvironment: z.literal(true).optional(),
 }).strict()
 export type StartArgs = z.infer<typeof startArgs>
 export type Choice = z.infer<typeof writerSelection>
@@ -163,10 +167,11 @@ export function offeredModels(route: TicketWorkspace, capabilities: Catalogue, e
     nextModelOffset: modelOffset !== undefined && modelOffset + 1 < total ? modelOffset + 1 : undefined }
 }
 
+export type EquivalentAccount = { choice: Choice; instance: string; driver: string }
 export async function verifyChoice(route: TicketWorkspace, client: DevT3Client,
-  input: Pick<StartArgs, 'environmentId' | 't3ProjectId' | 'selectionReason'>, choice: Choice, encryption: EncryptionKeyRingInput) {
+  input: Pick<StartArgs, 'environmentId' | 't3ProjectId' | 'selectionReason'>, choice: Choice, encryption: EncryptionKeyRingInput,
+  compare?: (accounts: EquivalentAccount[]) => Choice | void) {
   if (isFableModel(choice.model)) throw new Error('Fable is reserved for the design specialist.')
-  const scope = choiceScope(route, encryption)
   const [owner, name] = route.repository.repository.split('/')
   const [project, capabilities] = await Promise.all([
     client.projectRead(input.t3ProjectId, { host: route.repository.host, owner: owner!, repository: name! }),
@@ -174,7 +179,39 @@ export async function verifyChoice(route: TicketWorkspace, client: DevT3Client,
   ])
   if (!project.repositoryMatches) throw new Error('The T3 project does not match the approved repository.')
   const at = new Date()
+  const scope = choiceScope(route, encryption)
   const report = devT3Readiness(scope, capabilities, at, null)
+  const check = (option: Choice) =>
+    validateWorkspaceChoice(route, capabilities, project.id, input, option, encryption, at, report)
+  const selected = check(choice)
+  if (compare && ['codex', 'claudeAgent'].includes(selected.driver)) {
+    const accounts: EquivalentAccount[] = [
+      { instance: selected.modelSelection.instanceId, driver: selected.driver, choice },
+    ]
+    for (const instance of providersFor(route, capabilities)) {
+      if (instance === selected.modelSelection.instanceId) continue
+      const other = { ...choice, choiceId: devT3ChoiceId(scope, instance) }
+      if (!report.choices.some(p => p.choiceId === other.choiceId && p.driverKind === selected.driver)) continue
+      try {
+        const peer = check(other)
+        if (peer.driver === selected.driver) accounts.push({ instance, driver: peer.driver, choice: other })
+      } catch { /* This account cannot run the same model and options. */ }
+    }
+    const replacement = compare(accounts)
+    if (replacement) {
+      if (!accounts.some(account => account.choice === replacement)) throw new Error('Account unavailable.')
+      return check(replacement)
+    }
+  }
+  return selected
+}
+
+// Compare accounts against the very same project and provider catalogue that
+// validated the selected model. A second network read could race a sign-out.
+function validateWorkspaceChoice(route: TicketWorkspace, capabilities: Catalogue, projectId: string,
+  input: Pick<StartArgs, 'environmentId' | 't3ProjectId' | 'selectionReason'>, choice: Choice,
+  encryption: EncryptionKeyRingInput, at: Date, report: ReturnType<typeof devT3Readiness>) {
+  const scope = choiceScope(route, encryption)
   const provider = report.choices.find(p => p.choiceId === choice.choiceId)
   const model = provider?.models.find(m => m.model === choice.model)
   const optionEffort = choice.options.find(o => o.id === model?.effortOptionId)
@@ -182,7 +219,7 @@ export async function verifyChoice(route: TicketWorkspace, client: DevT3Client,
   const checked = validateDevT3Selection({ environmentId: input.environmentId, t3ProjectId: input.t3ProjectId,
     choiceId: choice.choiceId, reason: input.selectionReason, model: choice.model,
     ...(typeof effort === 'string' ? { effort } : {}), observedAt: report.observedAt },
-  { ...report, projectConfirmed: project.id === route.t3ProjectId, t3ProjectId: route.t3ProjectId }, at)
+  { ...report, projectConfirmed: projectId === route.t3ProjectId, t3ProjectId: route.t3ProjectId }, at)
   if (!checked.catalogMatch) throw new Error(checked.refusal)
   const matches = providersFor(route, capabilities).filter(id => devT3ChoiceId(scope, id) === choice.choiceId)
   const instanceId = matches[0]

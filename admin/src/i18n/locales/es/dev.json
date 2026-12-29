@@ -519,6 +519,7 @@
     "tickets": "Tickets en curso",
     "ticket": "{{title}}, {{status}}",
     "deepTest": "DeepTest",
+    "sessions": "Sesiones",
     "t3Sessions": "Sesiones T3",
     "t3Off": "Las sesiones de T3 están desactivadas. Actívalas en un equipo para verlas aquí."
   },
@@ -1144,12 +1145,13 @@
     "errors": {
       "sendUndelivered": "No se pudo entregar el mensaje a la sesión T3. Se conservó tu borrador.",
       "sendFailed": "No se pudo enviar el mensaje. Se conservó tu borrador.",
-      "interruptFailed": "No se pudo detener el turno en curso."
+      "interruptFailed": "No se pudo detener el turno en curso.",
+      "favoriteFailed": "No se pudo guardar el favorito. Inténtalo de nuevo."
     }
   },
   "modelPreferences": {
     "title": "Preferencias de modelos",
-    "lead": "Elige qué modelo usan los agentes de tu equipo para cada tipo de trabajo de programación y cuánto esfuerzo dedican.",
+    "lead": "Define una guía inicial sobre qué modelos y niveles de esfuerzo priorizan los agentes de tu equipo para cada tipo de trabajo de programación. Los agentes pueden seguir usando su criterio técnico para elegir otro modelo disponible o evaluar modelos nuevos.",
     "readOnlyLead": "Solo las personas que gestionan este equipo pueden cambiar la tabla.",
     "loadError": "No se pudieron cargar las preferencias de modelos.",
     "save": {

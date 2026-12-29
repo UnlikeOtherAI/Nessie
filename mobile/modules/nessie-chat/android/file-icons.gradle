@@ -1,0 +1,10 @@
+// The file-type icons of the coding sessions are the files the iOS app ships (`ios/T3/FileIcons`). Package them once
+// more for Android, under `file-icons/`, with their licence.
+def icons = new File(buildscript.sourceFile.parentFile, '../ios/T3/FileIcons')
+def packagedIcons = layout.buildDirectory.dir('generated/fileIcons')
+def packageFileIcons = tasks.register('packageFileIcons', Sync) {
+    from(icons) { include '*.png', '*.txt' }
+    into packagedIcons.map { it.dir('file-icons') }
+}
+android.sourceSets.main.assets.srcDir(packagedIcons)
+tasks.named('preBuild').configure { dependsOn packageFileIcons }

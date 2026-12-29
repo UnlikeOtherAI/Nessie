@@ -220,6 +220,8 @@ public enum NessieIconName: String, CaseIterable, Sendable {
   case collapse
   case soundOn
   case soundOff
+  case hammer
+  case wrench
 
   /// The system symbol that draws this icon.
   public var symbol: String {
@@ -441,6 +443,8 @@ public enum NessieIconName: String, CaseIterable, Sendable {
     case .collapse: return "arrow.down.right.and.arrow.up.left"
     case .soundOn: return "speaker.wave.2"
     case .soundOff: return "speaker.slash"
+    case .hammer: return "hammer"
+    case .wrench: return "wrench"
     }
   }
 }

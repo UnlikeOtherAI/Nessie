@@ -29,6 +29,19 @@ The first one that applies wins.
 | `not_started` | It is assigned to an agent that never started | 1 hour |
 | `quiet` | Nothing at all has happened on it, whatever its agent plans | 3 days |
 
+If the ticket agent's Computer just went offline before a run started, the
+worker can wait up to three minutes from the run's creation. It rechecks the
+same pending job every 30 seconds. A delayed job gets only the time left.
+The agent still needs an active assignment, a usable team grant and a fresh
+model report before the run starts. Paused work and previous attempts are
+ineligible. After the deadline the usual offline notice applies.
+
+When a Computer reconnects before picking up an agent's local CLI request,
+the first failed run can bring the automatic check forward to one minute.
+This check reads the current status. It cannot replay the interrupted request,
+replace an explicit reminder or bypass a hold. Consecutive failures keep the
+usual hourly limit.
+
 An agent that looks at its own ticket is not movement. The automatic hourly check
 ([reminders](ticket-work-reminders.md)) is not a plan, and a wake by a reminder and
 the run it starts are not activity: only what the agent then does is, such as a
@@ -65,8 +78,7 @@ the lead agent never counts it.
 
 ## What the ticket's agent is told
 
-Active assignments get an hourly check. Parked work waits for a person and cancels its reminders. A `ticket.work` run that ends
-without a check-back gets one 60 minutes out (`ensureTicketWorkCheckBack`). When
+Active assignments get an hourly check (`ensureTicketWorkCheckBack`). When a ticket sits in `Review` with no active coding session and its coding session is already settled (or it is awaiting a human answer), automatic fallback checks back off to 12 hours (`TICKET_WORK_IDLE_REVIEW_CHECK_BACK_MINUTES`) and explicit `check_back_in` intervals up to 24 hours are honoured while event wakes still fire immediately. Parked work waits for a person and cancels its reminders. When
 that check, or one the agent set itself, wakes the agent on a ticket that is not
 moving, the kickoff says so with the reason and since when, and asks it to
 continue, ask the person who can unblock it, or move the ticket

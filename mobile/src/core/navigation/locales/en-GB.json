@@ -143,6 +143,7 @@
     "title": "Dev",
     "work": "Work",
     "machines": "Machines",
+    "sessions": "Sessions",
     "builderella": "Builderella",
     "ci": "Failing CI",
     "deepTest": "DeepTest",
@@ -182,10 +183,8 @@
       "queued": "Queued",
       "pinned_elsewhere": "Another machine is chosen for it"
     },
-    "t3Sessions": "T3 Sessions",
     "untitled": "Untitled session",
     "t3": {
-      "tools": "Work and tools",
       "search": "Search sessions",
       "computers": "All computers",
       "projects": "All projects",

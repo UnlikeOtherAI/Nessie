@@ -7,9 +7,11 @@ import {
 /** A visited address. `missing` draws the app's own "can't open this here" screen. */
 export type NavEntry = CoreEntry & { missing: boolean }
 
-/** Sections whose phone root is a list the core or the section draws from a menu model. */
-export const MENU_ROOTS = ['/channels', '/comms', '/dev', '/admin', '/settings'] as const
+/** Lists the core or the section draws from a menu model: the phone roots, and Dev's list of sessions. */
+export const MENU_ROOTS = ['/channels', '/comms', '/dev', '/dev/sessions', '/admin', '/settings'] as const
 const menuRoots: ReadonlySet<string> = new Set(MENU_ROOTS)
+/** Lists that are a screen of their own on every layout, not the column beside one. */
+const listScreens: ReadonlySet<string> = new Set(['/channels', '/dev/sessions'])
 
 const isSheet = (address: string, layout: CoreLayout): boolean =>
   // SwiftUI writes a new message in a sheet; Compose gives it a screen of its own.
@@ -21,7 +23,7 @@ export const presenterOf = (address: string, shell: CoreLayout): Presenter | nul
   const layout = layoutAt(address, shell)
   if (isSheet(address, layout)) return 'sheet'
   const path = pathnameOf(address)
-  if (menuRoots.has(path) && (!layout.besideList || path === '/channels')) return 'menu'
+  if (menuRoots.has(path) && (!layout.besideList || listScreens.has(path))) return 'menu'
   if (!isComposePage(address, layout.besideList)) return null
   return NATIVE_ROOM_RE.test(path) ? 'chat' : 'page'
 }

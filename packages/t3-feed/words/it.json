@@ -1,0 +1,6865 @@
+{
+ "\"Add a Bitbucket token in Settings → Source control & issues.\"": "Aggiungi un token Bitbucket in Impostazioni → Controllo del codice e issue.",
+ "\"Add your Bitbucket server URL and an HTTP access token in Settings → Source control & issues.\"": "Aggiungi l'URL del server Bitbucket e un token di accesso HTTP in Impostazioni → Controllo del codice e issue.",
+ "\"Agent\"": "Agente",
+ "\"Agents\"": "Agenti",
+ "\"Allow commands and edits without prompts.\"": "Consenti comandi e modifiche senza chiedere conferma.",
+ "\"Answer pending questions\"": "Rispondere alle domande in sospeso",
+ "\"Approval requested\"": "Approvazione richiesta",
+ "\"Ask anything\"": "Chiedi qualsiasi cosa",
+ "\"Ask before commands and file changes.\"": "Chiedi prima di eseguire comandi e modificare file.",
+ "\"Ask for a secret\"": "Chiedere un segreto",
+ "\"Ask to link an environment\"": "Chiedere di collegare un ambiente",
+ "\"Assistant message\"": "Messaggio dell'assistente",
+ "\"Auto\"": "Automatico",
+ "\"Auto-accept edits\"": "Accetta automaticamente le modifiche",
+ "\"Auto-approve edits, ask before other actions.\"": "Approva automaticamente le modifiche, chiedi prima delle altre azioni.",
+ "\"Auto-compacted before cache expiry\"": "Compattato automaticamente prima della scadenza della cache",
+ "\"Before the cache expires (beta)\"": "Prima della scadenza della cache (beta)",
+ "\"Branch\"": "Branch",
+ "\"Cancel a delegated task\"": "Annullare un'attività delegata",
+ "\"Cancel a queued run\"": "Annullare un'esecuzione in coda",
+ "\"Cancelled\"": "Annullato",
+ "\"Change an issue's state\"": "Modificare lo stato di una issue",
+ "\"Check linked issues\"": "Controllare le issue collegate",
+ "\"Check linked pull requests\"": "Controllare le pull request collegate",
+ "\"Check out files\"": "Estrai i file",
+ "\"Check project and base branch\"": "Controlla il progetto e il branch di base",
+ "\"Checked linked issues\"": "Issue collegate controllate",
+ "\"Checked linked pull requests\"": "Pull request collegate controllate",
+ "\"Checking out files\"": "Estrazione dei file",
+ "\"Checkpoint captured\"": "Checkpoint acquisito",
+ "\"Checkpoint skipped: over 256 MB of new data in a project folder. Its changes in this turn can't be shown as a diff, and a rewind may not restore it. To save checkpoints again, add large build or cache folders to .gitignore.\"": "Checkpoint saltato: oltre 256 MB di nuovi dati in una cartella del progetto. Le modifiche di questo turno non possono essere mostrate come diff e un ripristino potrebbe non recuperarle. Per salvare di nuovo i checkpoint, aggiungi a .gitignore le cartelle grandi di build o di cache.",
+ "\"Choose an option in the preview browser\"": "Scegliere un'opzione nel browser di anteprima",
+ "\"Choose model\"": "Scegli il modello",
+ "\"Click in the preview browser\"": "Fare clic nel browser di anteprima",
+ "\"Clone a repository\"": "Clonare un repository",
+ "\"Close a device\"": "Chiudere un dispositivo",
+ "\"Close a preview tab\"": "Chiudere una scheda di anteprima",
+ "\"Command\"": "Comando",
+ "\"Comment on an issue\"": "Commentare una issue",
+ "\"Compacting before the cache expires…\"": "Compattazione prima della scadenza della cache…",
+ "\"Compacting context\"": "Compattazione del contesto",
+ "\"Compacting…\"": "Compattazione…",
+ "\"Completed\"": "Completato",
+ "\"Computer use\"": "Uso del computer",
+ "\"Connecting\"": "Connessione",
+ "\"Context compacted before sending\"": "Contesto compattato prima dell'invio",
+ "\"Context compacted\"": "Contesto compattato",
+ "\"Context compaction failed\"": "Compattazione del contesto non riuscita",
+ "\"Context compaction stopped\"": "Compattazione del contesto interrotta",
+ "\"Context compaction\"": "Compattazione del contesto",
+ "\"Context handed off\"": "Contesto passato",
+ "\"Context handoff pending\"": "Passaggio del contesto in attesa",
+ "\"Context handoff\"": "Passaggio del contesto",
+ "\"Continued\"": "Ripreso",
+ "\"Copied\"": "Copiato",
+ "\"Copy message\"": "Copia messaggio",
+ "\"Counting objects\"": "Conteggio degli oggetti",
+ "\"Create T3 threads\"": "Creare thread T3",
+ "\"Declined command\"": "Comando rifiutato",
+ "\"Declined\"": "Rifiutato",
+ "\"Default\"": "Predefinito",
+ "\"Delegate a child task\"": "Delegare un'attività secondaria",
+ "\"Delete a project\"": "Eliminare un progetto",
+ "\"Delete a scheduled task\"": "Eliminare un'attività pianificata",
+ "\"Discard a pending attachment\"": "Eliminare un allegato in sospeso",
+ "\"Drag in the preview browser\"": "Trascinare nel browser di anteprima",
+ "\"Earlier work\"": "Lavoro precedente",
+ "\"Edit a queued message\"": "Modificare un messaggio in coda",
+ "\"Evaluate script in the preview browser\"": "Eseguire uno script nel browser di anteprima",
+ "\"Failed command\"": "Comando non riuscito",
+ "\"Failed\"": "Non riuscito",
+ "\"Favorites\"": "Preferiti",
+ "\"Feedback for the T3 team\"": "Feedback per il team di T3",
+ "\"Fetch base branch\"": "Recupera il branch di base",
+ "\"File an issue\"": "Aprire una issue",
+ "\"File change\"": "Modifica di un file",
+ "\"File search\"": "Ricerca di file",
+ "\"Find a model\"": "Trova un modello",
+ "\"Forget a linked environment\"": "Dimenticare un ambiente collegato",
+ "\"Fork this thread\"": "Creare un fork di questo thread",
+ "\"Found no failed checks to re-run\"": "Nessun controllo non riuscito da rieseguire",
+ "\"Full access\"": "Accesso completo",
+ "\"Get delegated task status\"": "Leggere lo stato dell'attività delegata",
+ "\"Get orchestration capabilities\"": "Leggere le capacità di orchestrazione",
+ "\"Get preview browser status\"": "Leggere lo stato del browser di anteprima",
+ "\"Get thread worktree status\"": "Leggere lo stato del worktree del thread",
+ "\"Give T3 Code Full Disk Access in System Settings → Privacy & Security, then retry.\"": "Concedi a T3 Code l'accesso completo al disco in Impostazioni di Sistema → Privacy e sicurezza, poi riprova.",
+ "\"Goal blocked\"": "Obiettivo bloccato",
+ "\"Goal complete\"": "Obiettivo completato",
+ "\"Goal hit a usage limit\"": "L'obiettivo ha raggiunto un limite di utilizzo",
+ "\"Goal paused\"": "Obiettivo in pausa",
+ "\"Goal reached its token budget\"": "L'obiettivo ha esaurito il budget di token",
+ "\"Hand off thread to a git worktree\"": "Passare il thread a un worktree Git",
+ "\"Handle pending questions\"": "Gestire le domande in sospeso",
+ "\"Hover in the preview browser\"": "Passare il mouse nel browser di anteprima",
+ "\"Idle\"": "Inattivo",
+ "\"Importing from this browser isn't possible on this platform.\"": "Su questa piattaforma non è possibile importare da questo browser.",
+ "\"Init submodules\"": "Inizializza i sottomoduli",
+ "\"Input requested\"": "Input richiesto",
+ "\"Interrupt a T3 thread\"": "Interrompere un thread T3",
+ "\"Interrupt requested\"": "Interruzione richiesta",
+ "\"Interrupted\"": "Interrotto",
+ "\"Launch a project thread\"": "Avviare un thread di progetto",
+ "\"Legacy\"": "Precedente",
+ "\"Link a pull request\"": "Collegare una pull request",
+ "\"Link an issue\"": "Collegare una issue",
+ "\"Link pull requests\"": "Collegare pull request",
+ "\"Linked pull requests\"": "Pull request collegate",
+ "\"List MCP servers\"": "Elencare i server MCP",
+ "\"List T3 threads\"": "Elencare i thread T3",
+ "\"List issues\"": "Elencare le issue",
+ "\"List linked environments\"": "Elencare gli ambienti collegati",
+ "\"List pending questions\"": "Elencare le domande in sospeso",
+ "\"List preview tabs\"": "Elencare le schede di anteprima",
+ "\"List projects\"": "Elencare i progetti",
+ "\"List pull requests\"": "Elenca le pull request",
+ "\"List queued messages\"": "Elencare i messaggi in coda",
+ "\"List scheduled tasks\"": "Elencare le attività pianificate",
+ "\"List simulators and emulators\"": "Elencare simulatori ed emulatori",
+ "\"List workspace branches\"": "Elencare i branch dell'area di lavoro",
+ "\"Manage queued messages\"": "Gestire i messaggi in coda",
+ "\"Merge a pull request\"": "Unisci una pull request",
+ "\"Merge thread context\"": "Unire il contesto del thread",
+ "\"Move this thread\"": "Sposta questo thread",
+ "\"Navigate the preview browser\"": "Navigare nel browser di anteprima",
+ "\"Needs Keychain access to read its cookies.\"": "Serve l'accesso al Portachiavi per leggere i cookie.",
+ "\"Never\"": "Mai",
+ "\"No available models\"": "Nessun modello disponibile",
+ "\"No encryption key in your Keychain. Sign in to that browser once, then retry.\"": "Nessuna chiave di crittografia nel Portachiavi. Accedi una volta a quel browser, poi riprova.",
+ "\"No favorite models\"": "Nessun modello preferito",
+ "\"No matching models\"": "Nessun modello corrispondente",
+ "\"No output.\"": "Nessun output.",
+ "\"None selected\"": "Nessuna selezione",
+ "\"Normal\"": "Normale",
+ "\"Not installed on this machine.\"": "Non installato su questo computer.",
+ "\"Not sent\"": "Non inviato",
+ "\"Open a device in the Device panel\"": "Aprire un dispositivo nel pannello Dispositivo",
+ "\"Open a page in the preview browser\"": "Aprire una pagina nel browser di anteprima",
+ "\"Open a pull request\"": "Apri una pull request",
+ "\"Open thread\"": "Apri thread",
+ "\"Options\"": "Opzioni",
+ "\"Organize a thread\"": "Organizzare un thread",
+ "\"Originally queued, then promoted to steer the active turn\"": "In coda in origine, poi usato per guidare il turno attivo",
+ "\"Plan updated\"": "Piano aggiornato",
+ "\"Prepare an attachment upload\"": "Preparare il caricamento di un allegato",
+ "\"Press a key in the preview browser\"": "Premere un tasto nel browser di anteprima",
+ "\"Preview an HTML page\"": "Mostrare l'anteprima di una pagina HTML",
+ "\"Project\"": "Progetto",
+ "\"Proposed plan\"": "Piano proposto",
+ "\"Provider error\"": "Errore del provider",
+ "\"Pursuing goal\"": "Obiettivo in corso",
+ "\"Quit the browser first so its cookie database can be read.\"": "Chiudi prima il browser, così il suo database dei cookie può essere letto.",
+ "\"Ran command\"": "Comando eseguito",
+ "\"Re-run CI\"": "Riesegui la CI",
+ "\"Read CI logs\"": "Leggi i log della CI",
+ "\"Read a T3 thread\"": "Leggere un thread T3",
+ "\"Read a project\"": "Leggere un progetto",
+ "\"Read a pull request\"": "Leggi una pull request",
+ "\"Read a queued message\"": "Leggere un messaggio in coda",
+ "\"Read a review guide\"": "Leggere una guida alla revisione",
+ "\"Read aloud\"": "Leggi ad alta voce",
+ "\"Read an issue\"": "Leggere una issue",
+ "\"Read environment preferences\"": "Leggere le preferenze dell'ambiente",
+ "\"Read file\"": "Leggi file",
+ "\"Read pending questions\"": "Leggere le domande in sospeso",
+ "\"Read themes\"": "Leggere i temi",
+ "\"Read thread configuration\"": "Leggere la configurazione del thread",
+ "\"Read thread transfers\"": "Leggere i trasferimenti dei thread",
+ "\"Receiving objects\"": "Ricezione degli oggetti",
+ "\"Register a project\"": "Registrare un progetto",
+ "\"Remove an MCP server\"": "Rimuovere un server MCP",
+ "\"Render an HTML page\"": "Renderizzare una pagina HTML",
+ "\"Reorder a queued run\"": "Riordinare un'esecuzione in coda",
+ "\"Resize the preview browser\"": "Ridimensionare il browser di anteprima",
+ "\"Resolving deltas\"": "Risoluzione dei delta",
+ "\"Respond on a pull request\"": "Rispondi a una pull request",
+ "\"Respond to a preview browser dialog\"": "Rispondere a una finestra di dialogo del browser di anteprima",
+ "\"Review a pull request\"": "Revisiona una pull request",
+ "\"Run JavaScript\"": "Esegui JavaScript",
+ "\"Run a scheduled task\"": "Eseguire un'attività pianificata",
+ "\"Run interrupted\"": "Esecuzione interrotta",
+ "\"Run setup script\"": "Esegui lo script di configurazione",
+ "\"Running command\"": "Comando in esecuzione",
+ "\"Runtime\"": "Autorizzazioni",
+ "\"Schedule a task\"": "Pianificare un'attività",
+ "\"Scheduled task\"": "Attività pianificata",
+ "\"Scroll the preview browser\"": "Scorrere nel browser di anteprima",
+ "\"Scroll to end\"": "Scorri fino alla fine",
+ "\"Search pull requests\"": "Cercare nelle pull request",
+ "\"Search thread content\"": "Cercare nel contenuto dei thread",
+ "\"Searched files\"": "File cercati",
+ "\"Searched the web\"": "Ricerca sul web eseguita",
+ "\"Send a message\"": "Inviare un messaggio",
+ "\"Send attachments\"": "Inviare gli allegati",
+ "\"Send to a T3 thread\"": "Inviare a un thread T3",
+ "\"Sent by T3 Code\"": "Inviato da T3 Code",
+ "\"Set preview browser appearance\"": "Impostare l'aspetto del browser di anteprima",
+ "\"Set the theme\"": "Impostare il tema",
+ "\"Set up an MCP server\"": "Configurare un server MCP",
+ "\"Share response\"": "Condividi risposta",
+ "\"Show full message\"": "Mostra tutto il messaggio",
+ "\"Show less\"": "Mostra meno",
+ "\"Show more\"": "Mostra altro",
+ "\"Snapshot the preview page\"": "Acquisire un'istantanea della pagina di anteprima",
+ "\"Start a T3 thread\"": "Avviare un thread T3",
+ "\"Start agent\"": "Avvia l'agente",
+ "\"Start recording the preview browser\"": "Avviare la registrazione del browser di anteprima",
+ "\"Started writing review guides\"": "Scrittura delle guide alla revisione avviata",
+ "\"Starting\"": "Avvio",
+ "\"Steer waiting for the agent to read it after the running command finishes\"": "La guida attende che l'agente la legga al termine del comando in esecuzione",
+ "\"Steer with a queued message\"": "Guidare con un messaggio in coda",
+ "\"Steer · waiting to be read\"": "Guida · in attesa di lettura",
+ "\"Steer\"": "Guida",
+ "\"Steered the active turn\"": "Turno attivo guidato",
+ "\"Stop a workflow\"": "Arrestare un flusso di lavoro",
+ "\"Stop agent\"": "Ferma l'agente",
+ "\"Stop reading\"": "Interrompi la lettura",
+ "\"Stop recording the preview browser\"": "Arrestare la registrazione del browser di anteprima",
+ "\"Stop watching a pull request\"": "Smettere di monitorare una pull request",
+ "\"Stopped before the agent confirmed reading this. It may not have been delivered.\"": "Interrotto prima che l'agente confermasse la lettura. Il messaggio potrebbe non essere stato consegnato.",
+ "\"Stopped by the provider\"": "Interrotto dal provider",
+ "\"Stopped by user\"": "Interrotto dall'utente",
+ "\"Stopped command\"": "Comando interrotto",
+ "\"Subagent\"": "Sottoagente",
+ "\"Supervised\"": "Supervisionato",
+ "\"Supported providers approve routine actions; others still ask.\"": "I provider supportati approvano le azioni di routine; gli altri continuano a chiedere.",
+ "\"Take a screenshot of the device\"": "Acquisire uno screenshot del dispositivo",
+ "\"That browser is no longer available to import from.\"": "Non è più possibile importare da quel browser.",
+ "\"That browser profile no longer exists.\"": "Quel profilo del browser non esiste più.",
+ "\"The browser's cookie database could not be read.\"": "Impossibile leggere il database dei cookie del browser.",
+ "\"The cookies were imported, but the new profile couldn't be saved. Try again.\"": "I cookie sono stati importati, ma non è stato possibile salvare il nuovo profilo. Riprova.",
+ "\"The system keyring could not be accessed. Make sure your desktop keyring is running and unlocked, then retry.\"": "Impossibile accedere al portachiavi di sistema. Verifica che sia in esecuzione e sbloccato, poi riprova.",
+ "\"The target profile could not be opened.\"": "Impossibile aprire il profilo di destinazione.",
+ "\"Thinking\"": "Sta pensando",
+ "\"Thought\"": "Ragionamento",
+ "\"Thread created\"": "Thread creato",
+ "\"Thread forked\"": "Fork del thread creato",
+ "\"Thread moved\"": "Thread spostato",
+ "\"Tool call\"": "Chiamata a uno strumento",
+ "\"Tool\"": "Strumento",
+ "\"Tried to check linked issues\"": "Tentativo di controllare le issue collegate",
+ "\"Tried to check linked pull requests\"": "Tentativo di controllare le pull request collegate",
+ "\"Tried to link pull requests\"": "Tentativo di collegare pull request",
+ "\"Tried to start writing review guides\"": "Tentativo di avviare la scrittura delle guide alla revisione",
+ "\"Tried to unlink pull requests\"": "Tentativo di scollegare pull request",
+ "\"Type in the preview browser\"": "Digitare nel browser di anteprima",
+ "\"Unavailable\"": "Non disponibile",
+ "\"Unlink a pull request\"": "Scollegare una pull request",
+ "\"Unlink an issue\"": "Scollegare una issue",
+ "\"Unlink pull requests by state\"": "Scollegare le pull request per stato",
+ "\"Unlinked pull requests\"": "Pull request scollegate",
+ "\"Update T3 thread metadata\"": "Aggiornare i metadati del thread T3",
+ "\"Update a project\"": "Aggiornare un progetto",
+ "\"Update a pull request\"": "Aggiorna una pull request",
+ "\"Update a scheduled task\"": "Aggiornare un'attività pianificata",
+ "\"Update background waits\"": "Aggiornare le attese in background",
+ "\"Update environment preferences\"": "Aggiornare le preferenze dell'ambiente",
+ "\"Upload files to the preview browser\"": "Caricare file nel browser di anteprima",
+ "\"Usage limit reached\"": "Limite di utilizzo raggiunto",
+ "\"Usage limit reached.\"": "Limite di utilizzo raggiunto.",
+ "\"Use default\"": "Usa predefinito",
+ "\"Use the preview browser\"": "Usare il browser di anteprima",
+ "\"Use thread model settings\"": "Usare le impostazioni del modello del thread",
+ "\"Use thread transfers\"": "Usare i trasferimenti dei thread",
+ "\"User message\"": "Messaggio dell'utente",
+ "\"Wait for a T3 thread\"": "Attendere un thread T3",
+ "\"Wait for the preview page\"": "Attendere la pagina di anteprima",
+ "\"Waiting on a subagent\"": "In attesa di un sottoagente",
+ "\"Waiting\"": "In attesa",
+ "\"Watch a pull request\"": "Monitorare una pull request",
+ "\"Web search\"": "Ricerca sul web",
+ "\"When you return\"": "Al tuo ritorno",
+ "\"Worked\"": "Lavoro terminato",
+ "\"Working\"": "Al lavoro",
+ "\"Workspace\"": "Area di lavoro",
+ "\"Write review guides\"": "Scrivere le guide alla revisione",
+ "\"You stopped this response\"": "Hai interrotto questa risposta",
+ "\"You've reached the profile limit. Delete a profile or import into an existing one.\"": "Hai raggiunto il limite di profili. Elimina un profilo o importa in uno esistente.",
+ "\"a machine\"": "un computer",
+ "\"background task\"": "attività in background",
+ "\"command\"": "comando",
+ "\"monitor\"": "monitor",
+ "\"subagent\"": "sottoagente",
+ "[\"Add to favorites: \",[\"provider\"],\", \",[\"model\"]]": [
+  "Aggiungi ai preferiti: ",
+  [
+   "provider"
+  ],
+  ", ",
+  [
+   "model"
+  ]
+ ],
+ "[\"Changed \",[\"fileName\"]]": [
+  "Modificato ",
+  [
+   "fileName"
+  ]
+ ],
+ "[\"Context compacted \",[\"before\"],\" → \",[\"after\"],\" tokens\"]": [
+  "Contesto compattato ",
+  [
+   "before"
+  ],
+  " → ",
+  [
+   "after"
+  ],
+  " token"
+ ],
+ "[\"Context compacted after \",[\"age\"],\" idle\"]": [
+  "Contesto compattato dopo ",
+  [
+   "age"
+  ],
+  " di inattività"
+ ],
+ "[\"Continued for \",[\"duration\"]]": [
+  "Ripreso per ",
+  [
+   "duration"
+  ]
+ ],
+ "[\"Created \",[\"label\"]]": [
+  "Creato: ",
+  [
+   "label"
+  ]
+ ],
+ "[\"Creating \",[\"label\"]]": [
+  "Creazione: ",
+  [
+   "label"
+  ]
+ ],
+ "[\"Declined \",[\"program\"]]": [
+  "Rifiutato: ",
+  [
+   "program"
+  ]
+ ],
+ "[\"Declined · \",[\"label\"]]": [
+  "Rifiutato · ",
+  [
+   "label"
+  ]
+ ],
+ "[\"Declined · \",[\"path\"]]": [
+  "Rifiutato · ",
+  [
+   "path"
+  ]
+ ],
+ "[\"Edited \",[\"label\"]]": [
+  "Modificato: ",
+  [
+   "label"
+  ]
+ ],
+ "[\"Editing \",[\"label\"]]": [
+  "Modifica: ",
+  [
+   "label"
+  ]
+ ],
+ "[\"Failed \",[\"program\"]]": [
+  "Non riuscito: ",
+  [
+   "program"
+  ]
+ ],
+ "[\"Failed to create \",[\"label\"]]": [
+  "Impossibile creare: ",
+  [
+   "label"
+  ]
+ ],
+ "[\"Failed to edit \",[\"label\"]]": [
+  "Impossibile modificare: ",
+  [
+   "label"
+  ]
+ ],
+ "[\"Failed · \",[\"label\"]]": [
+  "Non riuscito · ",
+  [
+   "label"
+  ]
+ ],
+ "[\"Install \",[\"fj\"],\" 0.6 or later from \",[\"fjUrl\"],\" and run \",[\"fjLogin\"],\", or install \",[\"gt\"],\" 2.0 or later from \",[\"gtUrl\"],\" and run \",[\"gtLogin\"],\" for each Forgejo or Gitea server.\"]": [
+  "Installa ",
+  [
+   "fj"
+  ],
+  " 0.6 o successivo da ",
+  [
+   "fjUrl"
+  ],
+  " ed esegui ",
+  [
+   "fjLogin"
+  ],
+  ", oppure installa ",
+  [
+   "gt"
+  ],
+  " 2.0 o successivo da ",
+  [
+   "gtUrl"
+  ],
+  " ed esegui ",
+  [
+   "gtLogin"
+  ],
+  " per ogni server Forgejo o Gitea."
+ ],
+ "[\"Install Git from \",[\"url\"],\" or with your package manager.\"]": [
+  "Installa Git da ",
+  [
+   "url"
+  ],
+  " o con il tuo gestore di pacchetti."
+ ],
+ "[\"Install Jujutsu with \",[\"command\"],\" or from \",[\"url\"],\".\"]": [
+  "Installa Jujutsu con ",
+  [
+   "command"
+  ],
+  " o da ",
+  [
+   "url"
+  ],
+  "."
+ ],
+ "[\"Install the Azure command-line tools (\",[\"cli\"],\"), then enable Azure DevOps support with \",[\"command\"],\".\"]": [
+  "Installa gli strumenti da riga di comando di Azure (",
+  [
+   "cli"
+  ],
+  "), poi abilita il supporto per Azure DevOps con ",
+  [
+   "command"
+  ],
+  "."
+ ],
+ "[\"Install the GitCafe CLI with \",[\"install\"],\", then run \",[\"login\"],\", save a token in Settings, or set \",[\"variable\"],\" on the server.\"]": [
+  "Installa la CLI di GitCafe con ",
+  [
+   "install"
+  ],
+  ", poi esegui ",
+  [
+   "login"
+  ],
+  ", salva un token nelle Impostazioni o imposta ",
+  [
+   "variable"
+  ],
+  " sul server."
+ ],
+ "[\"Install the GitHub command-line tool (\",[\"cli\"],\") via \",[\"url\"],\" or your package manager (for example \",[\"command\"],\").\"]": [
+  "Installa lo strumento da riga di comando di GitHub (",
+  [
+   "cli"
+  ],
+  ") da ",
+  [
+   "url"
+  ],
+  " o con il tuo gestore di pacchetti (ad esempio ",
+  [
+   "command"
+  ],
+  ")."
+ ],
+ "[\"Install the GitLab command-line tool (\",[\"cli\"],\") from \",[\"url\"],\" or your package manager (for example \",[\"command\"],\").\"]": [
+  "Installa lo strumento da riga di comando di GitLab (",
+  [
+   "cli"
+  ],
+  ") da ",
+  [
+   "url"
+  ],
+  " o con il tuo gestore di pacchetti (ad esempio ",
+  [
+   "command"
+  ],
+  ")."
+ ],
+ "[\"Install the Origin CLI with \",[\"install\"],\", then run \",[\"login\"],\".\"]": [
+  "Installa la CLI di Origin con ",
+  [
+   "install"
+  ],
+  ", poi esegui ",
+  [
+   "login"
+  ],
+  "."
+ ],
+ "[\"Install the TanStack Source CLI with \",[\"install\"],\", then run \",[\"login\"],\", save a token in Settings, or set \",[\"variable\"],\" on the server.\"]": [
+  "Installa la CLI di TanStack Source con ",
+  [
+   "install"
+  ],
+  ", poi esegui ",
+  [
+   "login"
+  ],
+  ", salva un token nelle Impostazioni o imposta ",
+  [
+   "variable"
+  ],
+  " sul server."
+ ],
+ "[\"Link \",[\"target\"]]": [
+  "Collega ",
+  [
+   "target"
+  ]
+ ],
+ "[\"Linked \",[\"target\"],\" · \",[\"access\"]]": [
+  "Collegato: ",
+  [
+   "target"
+  ],
+  " · ",
+  [
+   "access"
+  ]
+ ],
+ "[\"Linked \",[\"target\"]]": [
+  "Collegato: ",
+  [
+   "target"
+  ]
+ ],
+ "[\"Prepare context while the agent works with \",[\"providers\"],\". For \",[\"openCode\"],\", changes apply the next time T3 Code starts the server. In Codex tests, pauses fell from 7–8 seconds to about 20 ms. Codex requires remote compaction v2 and applies changes on the next turn.\"]": [
+  "Prepara il contesto mentre l'agente lavora con ",
+  [
+   "providers"
+  ],
+  ". Per ",
+  [
+   "openCode"
+  ],
+  ", le modifiche si applicano al prossimo avvio del server da parte di T3 Code. Nei test con Codex le pause sono scese da 7–8 secondi a circa 20 ms. Codex richiede la compattazione remota v2 e applica le modifiche al turno successivo."
+ ],
+ "[\"Provider retry stopped (\",[\"progress\"],\")\"]": [
+  "Nuovi tentativi del provider interrotti (",
+  [
+   "progress"
+  ],
+  ")"
+ ],
+ "[\"Ran \",[\"program\"]]": [
+  "Eseguito: ",
+  [
+   "program"
+  ]
+ ],
+ "[\"Read \",[\"path\"],\" +\",[\"count\"],\" more\"]": [
+  "Letto ",
+  [
+   "path"
+  ],
+  " e altri ",
+  [
+   "count"
+  ]
+ ],
+ "[\"Read \",[\"path\"]]": [
+  "Letto ",
+  [
+   "path"
+  ]
+ ],
+ "[\"Read file +\",[\"count\"],\" more\"]": [
+  "Letto un file e altri ",
+  [
+   "count"
+  ]
+ ],
+ "[\"Remove from favorites: \",[\"provider\"],\", \",[\"model\"]]": [
+  "Rimuovi dai preferiti: ",
+  [
+   "provider"
+  ],
+  ", ",
+  [
+   "model"
+  ]
+ ],
+ "[\"Retrying provider (\",[\"progress\"],\")\"]": [
+  "Nuovo tentativo con il provider (",
+  [
+   "progress"
+  ],
+  ")"
+ ],
+ "[\"Running \",[\"groups\"]]": [
+  "In esecuzione: ",
+  [
+   "groups"
+  ]
+ ],
+ "[\"Running \",[\"program\"]]": [
+  "In esecuzione: ",
+  [
+   "program"
+  ]
+ ],
+ "[\"Running · \",[\"label\"]]": [
+  "In esecuzione · ",
+  [
+   "label"
+  ]
+ ],
+ "[\"Searched \",[\"query\"],\" in \",[\"target\"]]": [
+  "Cercato ",
+  [
+   "query"
+  ],
+  " in ",
+  [
+   "target"
+  ]
+ ],
+ "[\"Searched \",[\"query\"]]": [
+  "Cercato ",
+  [
+   "query"
+  ]
+ ],
+ "[\"Searched files \",[\"glob\"],\" in \",[\"target\"]]": [
+  "Cercati i file ",
+  [
+   "glob"
+  ],
+  " in ",
+  [
+   "target"
+  ]
+ ],
+ "[\"Searched files \",[\"glob\"]]": [
+  "Cercati i file ",
+  [
+   "glob"
+  ]
+ ],
+ "[\"Searched in \",[\"target\"]]": [
+  "Cercato in ",
+  [
+   "target"
+  ]
+ ],
+ "[\"Skill: \",[\"name\"]]": [
+  "Skill: ",
+  [
+   "name"
+  ]
+ ],
+ "[\"Starting \",[\"provider\"],\" MCP servers\"]": [
+  "Avvio dei server MCP di ",
+  [
+   "provider"
+  ]
+ ],
+ "[\"Starting \",[\"provider\"]]": [
+  "Avvio di ",
+  [
+   "provider"
+  ]
+ ],
+ "[\"Stopped \",[\"program\"]]": [
+  "Interrotto: ",
+  [
+   "program"
+  ]
+ ],
+ "[\"Stopped · \",[\"label\"]]": [
+  "Interrotto · ",
+  [
+   "label"
+  ]
+ ],
+ "[\"Stopped · \",[\"path\"]]": [
+  "Interrotto · ",
+  [
+   "path"
+  ]
+ ],
+ "[\"Thought (×\",[\"count\"],\")\"]": [
+  "Ragionamento (×",
+  [
+   "count"
+  ],
+  ")"
+ ],
+ "[\"Used \",[\"names\"]]": [
+  "Usato: ",
+  [
+   "names"
+  ]
+ ],
+ "[\"Using \",[\"names\"],\" requires \",[\"providerName\"],\" \",[\"version\"],\" or newer, but the claude-code Homebrew cask only has \",[\"latestVersion\"],\". Switch to the claude-code@latest cask: \",[\"command\"]]": [
+  "Per usare ",
+  [
+   "names"
+  ],
+  " serve ",
+  [
+   "providerName"
+  ],
+  " ",
+  [
+   "version"
+  ],
+  " o successivo, ma il cask claude-code di Homebrew ha solo ",
+  [
+   "latestVersion"
+  ],
+  ". Passa al cask claude-code@latest: ",
+  [
+   "command"
+  ]
+ ],
+ "[\"Waiting \",[\"delay\"],\"ms before retry.\"]": [
+  "Attesa di ",
+  [
+   "delay"
+  ],
+  " ms prima di riprovare."
+ ],
+ "[\"Waiting \",[\"delay\"],\"s before retry.\"]": [
+  "Attesa di ",
+  [
+   "delay"
+  ],
+  " s prima di riprovare."
+ ],
+ "[\"Waiting on \",[\"groups\"]]": [
+  "In attesa di: ",
+  [
+   "groups"
+  ]
+ ],
+ "[\"Worked for \",[\"duration\"]]": [
+  "Ha lavorato per ",
+  [
+   "duration"
+  ]
+ ],
+ "[\"Working for \",[\"duration\"]]": [
+  "Al lavoro da ",
+  [
+   "duration"
+  ]
+ ],
+ "[\"You stopped after \",[\"duration\"]]": [
+  "Hai interrotto dopo ",
+  [
+   "duration"
+  ]
+ ],
+ "[[\"attachments\",\"plural\",{\"one\":[\"Sent \",[\"attachments\"],\" attachment to \",[\"threads\",\"plural\",{\"one\":[[\"threads\"],\" thread\"],\"other\":[[\"threads\"],\" threads\"]}]],\"other\":[\"Sent \",[\"attachments\"],\" attachments to \",[\"threads\",\"plural\",{\"one\":[[\"threads\"],\" thread\"],\"other\":[[\"threads\"],\" threads\"]}]]}]]": [
+  [
+   "attachments",
+   "plural",
+   {
+    "one": [
+     "Inviato ",
+     [
+      "attachments"
+     ],
+     " allegato"
+    ],
+    "other": [
+     "Inviati ",
+     [
+      "attachments"
+     ],
+     " allegati"
+    ]
+   }
+  ],
+  " ",
+  "a ",
+  [
+   "threads",
+   "plural",
+   {
+    "one": [
+     [
+      "threads"
+     ],
+     " thread"
+    ],
+    "other": [
+     [
+      "threads"
+     ],
+     " thread"
+    ]
+   }
+  ]
+ ],
+ "[[\"attachments\",\"plural\",{\"one\":[\"Sent \",[\"attachments\"],\" attachment\"],\"other\":[\"Sent \",[\"attachments\"],\" attachments\"]}]]": [
+  [
+   "attachments",
+   "plural",
+   {
+    "one": [
+     "Inviato ",
+     [
+      "attachments"
+     ],
+     " allegato"
+    ],
+    "other": [
+     "Inviati ",
+     [
+      "attachments"
+     ],
+     " allegati"
+    ]
+   }
+  ]
+ ],
+ "[[\"attachments\",\"plural\",{\"one\":[\"Tried to send \",[\"attachments\"],\" attachment to \",[\"threads\",\"plural\",{\"one\":[[\"threads\"],\" thread\"],\"other\":[[\"threads\"],\" threads\"]}]],\"other\":[\"Tried to send \",[\"attachments\"],\" attachments to \",[\"threads\",\"plural\",{\"one\":[[\"threads\"],\" thread\"],\"other\":[[\"threads\"],\" threads\"]}]]}]]": [
+  "Tentativo di inviare ",
+  [
+   "attachments",
+   "plural",
+   {
+    "one": [
+     [
+      "attachments"
+     ],
+     " allegato"
+    ],
+    "other": [
+     [
+      "attachments"
+     ],
+     " allegati"
+    ]
+   }
+  ],
+  " ",
+  "a ",
+  [
+   "threads",
+   "plural",
+   {
+    "one": [
+     [
+      "threads"
+     ],
+     " thread"
+    ],
+    "other": [
+     [
+      "threads"
+     ],
+     " thread"
+    ]
+   }
+  ]
+ ],
+ "[[\"attachments\",\"plural\",{\"one\":[\"Tried to send \",[\"attachments\"],\" attachment\"],\"other\":[\"Tried to send \",[\"attachments\"],\" attachments\"]}]]": [
+  "Tentativo di inviare ",
+  [
+   "attachments",
+   "plural",
+   {
+    "one": [
+     [
+      "attachments"
+     ],
+     " allegato"
+    ],
+    "other": [
+     [
+      "attachments"
+     ],
+     " allegati"
+    ]
+   }
+  ]
+ ],
+ "[[\"attempt\",\"plural\",{\"one\":[\"Provider error after \",[\"progress\"],\" retry\"],\"other\":[\"Provider error after \",[\"progress\"],\" retries\"]}]]": [
+  "Errore del provider dopo nuovi tentativi (",
+  [
+   "progress"
+  ],
+  ")"
+ ],
+ "[[\"attempt\",\"plural\",{\"one\":[\"Provider recovered (\",[\"progress\"],\" retry)\"],\"other\":[\"Provider recovered (\",[\"progress\"],\" retries)\"]}]]": [
+  "Provider ripristinato (nuovi tentativi: ",
+  [
+   "progress"
+  ],
+  ")"
+ ],
+ "[[\"attempt\",\"plural\",{\"one\":[\"Usage limit reached after \",[\"progress\"],\" retry\"],\"other\":[\"Usage limit reached after \",[\"progress\"],\" retries\"]}]]": [
+  "Limite di utilizzo raggiunto dopo nuovi tentativi (",
+  [
+   "progress"
+  ],
+  ")"
+ ],
+ "[[\"changeRequest\"],\" #\",[\"number\"],\" already closed\"]": [
+  [
+   "changeRequest"
+  ],
+  " #",
+  [
+   "number"
+  ],
+  " già chiusa"
+ ],
+ "[[\"changeRequest\"],\" #\",[\"number\"],\" already merged\"]": [
+  [
+   "changeRequest"
+  ],
+  " #",
+  [
+   "number"
+  ],
+  " già unita"
+ ],
+ "[[\"completed\"],\"/\",[\"total\"],\" completed\"]": [
+  [
+   "completed"
+  ],
+  "/",
+  [
+   "total"
+  ],
+  " completati"
+ ],
+ "[[\"count\",\"plural\",{\"=1\":\"Checked linked pull requests\",\"other\":[\"Checked linked pull requests \",[\"count\"],\" times\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "=1": "Pull request collegate controllate",
+    "other": [
+     "Pull request collegate controllate (",
+     [
+      "count"
+     ],
+     "×)"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"=1\":\"Searched pull requests\",\"other\":[\"Searched pull requests \",[\"count\"],\" times\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "=1": "Pull request cercate",
+    "other": [
+     "Pull request cercate (",
+     [
+      "count"
+     ],
+     "×)"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"=1\":\"Tried to search pull requests\",\"other\":[\"Tried to search pull requests \",[\"count\"],\" times\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "=1": "Tentativo di cercare nelle pull request",
+    "other": [
+     "Tentativo di cercare nelle pull request (",
+     [
+      "count"
+     ],
+     "×)"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"=1\":\"Waiting on a subagent\",\"other\":[\"Waiting on \",[\"count\"],\" subagents\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "=1": "In attesa di un sottoagente",
+    "other": [
+     "In attesa di ",
+     [
+      "count"
+     ],
+     " sottoagenti"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"=1\":[\"Used \",[\"names\"],\" integration\"],\"other\":[\"Used \",[\"names\"],\" integrations\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "=1": [
+     "Usata l'integrazione ",
+     [
+      "names"
+     ]
+    ],
+    "other": [
+     "Usate le integrazioni ",
+     [
+      "names"
+     ]
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Answered \",[\"count\"],\" pending question request\"],\"other\":[\"Answered \",[\"count\"],\" pending question requests\"]}]]": [
+  [
+   "Risposto a: ",
+   [
+    "count",
+    "plural",
+    {
+     "one": [
+      [
+       "count"
+      ],
+      " richiesta con domande"
+     ],
+     "other": [
+      [
+       "count"
+      ],
+      " richieste con domande"
+     ]
+    }
+   ]
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Asked for \",[\"count\"],\" secret\"],\"other\":[\"Asked for \",[\"count\"],\" secrets\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Richiesto ",
+     [
+      "count"
+     ],
+     " segreto"
+    ],
+    "other": [
+     "Richiesti ",
+     [
+      "count"
+     ],
+     " segreti"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Asked to link \",[\"count\"],\" environment\"],\"other\":[\"Asked to link \",[\"count\"],\" environments\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Richiesto ",
+     [
+      "count"
+     ],
+     " collegamento di ambiente"
+    ],
+    "other": [
+     "Richiesti ",
+     [
+      "count"
+     ],
+     " collegamenti di ambienti"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Changed \",[\"count\"],\" file\"],\"other\":[\"Changed \",[\"count\"],\" files\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Modificato ",
+     [
+      "count"
+     ],
+     " file"
+    ],
+    "other": [
+     "Modificati ",
+     [
+      "count"
+     ],
+     " file"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Changed the state of \",[\"count\"],\" issue\"],\"other\":[\"Changed the state of \",[\"count\"],\" issues\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Modificato ",
+     [
+      "count"
+     ],
+     " stato di issue"
+    ],
+    "other": [
+     "Modificati ",
+     [
+      "count"
+     ],
+     " stati di issue"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Checked MCP servers \",[\"count\"],\" time\"],\"other\":[\"Checked MCP servers \",[\"count\"],\" times\"]}]]": [
+  "Server MCP elencati (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Checked environment preferences \",[\"count\"],\" time\"],\"other\":[\"Checked environment preferences \",[\"count\"],\" times\"]}]]": [
+  "Preferenze dell'ambiente lette (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Checked linked issues \",[\"count\"],\" time\"],\"other\":[\"Checked linked issues \",[\"count\"],\" times\"]}]]": [
+  "Issue collegate controllate (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Checked linked pull requests \",[\"count\"],\" time\"],\"other\":[\"Checked linked pull requests \",[\"count\"],\" times\"]}]]": [
+  "Pull request collegate controllate (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Checked orchestration capabilities \",[\"count\"],\" time\"],\"other\":[\"Checked orchestration capabilities \",[\"count\"],\" times\"]}]]": [
+  "Capacità di orchestrazione lette (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Checked task status \",[\"count\"],\" time\"],\"other\":[\"Checked task status \",[\"count\"],\" times\"]}]]": [
+  "Stato dell'attività delegata letto (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Checked themes \",[\"count\"],\" time\"],\"other\":[\"Checked themes \",[\"count\"],\" times\"]}]]": [
+  "Temi letti (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Checked thread configuration \",[\"count\"],\" time\"],\"other\":[\"Checked thread configuration \",[\"count\"],\" times\"]}]]": [
+  "Configurazione del thread letta (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Checked thread transfers \",[\"count\"],\" time\"],\"other\":[\"Checked thread transfers \",[\"count\"],\" times\"]}]]": [
+  "Trasferimenti dei thread letti (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Checked worktree status \",[\"count\"],\" time\"],\"other\":[\"Checked worktree status \",[\"count\"],\" times\"]}]]": [
+  "Stato del worktree del thread letto (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Cloned \",[\"count\"],\" repository\"],\"other\":[\"Cloned \",[\"count\"],\" repositories\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Clonato ",
+     [
+      "count"
+     ],
+     " repository"
+    ],
+    "other": [
+     "Clonati ",
+     [
+      "count"
+     ],
+     " repository"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Commented on \",[\"count\"],\" issue\"],\"other\":[\"Commented on \",[\"count\"],\" issues\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Commentata ",
+     [
+      "count"
+     ],
+     " issue"
+    ],
+    "other": [
+     "Commentate ",
+     [
+      "count"
+     ],
+     " issue"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Could not re-run \",[\"count\"],\" check\"],\"other\":[\"Could not re-run \",[\"count\"],\" checks\"]}]]": [
+  "Tentativo di rieseguire ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " controllo"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " controlli"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Created \",[\"count\"],\" thread\"],\"other\":[\"Created \",[\"count\"],\" threads\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Creato ",
+     [
+      "count"
+     ],
+     " thread"
+    ],
+    "other": [
+     "Creati ",
+     [
+      "count"
+     ],
+     " thread"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Delegated \",[\"count\"],\" task\"],\"other\":[\"Delegated \",[\"count\"],\" tasks\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Delegata ",
+     [
+      "count"
+     ],
+     " attività"
+    ],
+    "other": [
+     "Delegate ",
+     [
+      "count"
+     ],
+     " attività"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Deleted \",[\"count\"],\" project\"],\"other\":[\"Deleted \",[\"count\"],\" projects\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Eliminato ",
+     [
+      "count"
+     ],
+     " progetto"
+    ],
+    "other": [
+     "Eliminati ",
+     [
+      "count"
+     ],
+     " progetti"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Deleted a Home Screen widget \",[\"count\"],\" time\"],\"other\":[\"Deleted Home Screen widgets \",[\"count\"],\" times\"]}]]": [
+  "Widget della schermata Home eliminato (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Did not watch \",[\"count\"],\" pull request\"],\"other\":[\"Did not watch \",[\"count\"],\" pull requests\"]}]]": [
+  "Tentativo di monitorare ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " pull request"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " pull request"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Discarded \",[\"count\"],\" pending attachment\"],\"other\":[\"Discarded \",[\"count\"],\" pending attachments\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Eliminato ",
+     [
+      "count"
+     ],
+     " allegato in sospeso"
+    ],
+    "other": [
+     "Eliminati ",
+     [
+      "count"
+     ],
+     " allegati in sospeso"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Edited \",[\"count\"],\" queued message\"],\"other\":[\"Edited \",[\"count\"],\" queued messages\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Modificato ",
+     [
+      "count"
+     ],
+     " messaggio in coda"
+    ],
+    "other": [
+     "Modificati ",
+     [
+      "count"
+     ],
+     " messaggi in coda"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Filed \",[\"count\"],\" issue\"],\"other\":[\"Filed \",[\"count\"],\" issues\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Aperta ",
+     [
+      "count"
+     ],
+     " issue"
+    ],
+    "other": [
+     "Aperte ",
+     [
+      "count"
+     ],
+     " issue"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Forgot \",[\"count\"],\" linked environment\"],\"other\":[\"Forgot \",[\"count\"],\" linked environments\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Rimosso ",
+     [
+      "count"
+     ],
+     " ambiente collegato"
+    ],
+    "other": [
+     "Rimossi ",
+     [
+      "count"
+     ],
+     " ambienti collegati"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Found \",[\"count\"],\" open pull request\"],\"other\":[\"Found \",[\"count\"],\" open pull requests\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Trovata ",
+     [
+      "count"
+     ],
+     " pull request aperta"
+    ],
+    "other": [
+     "Trovate ",
+     [
+      "count"
+     ],
+     " pull request aperte"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Handed off to \",[\"count\"],\" worktree\"],\"other\":[\"Handed off to \",[\"count\"],\" worktrees\"]}]]": [
+  "Passato a ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " worktree"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " worktree"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Kicked off \",[\"count\"],\" subagent\"],\"other\":[\"Kicked off \",[\"count\"],\" subagents\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Avviato ",
+     [
+      "count"
+     ],
+     " sottoagente"
+    ],
+    "other": [
+     "Avviati ",
+     [
+      "count"
+     ],
+     " sottoagenti"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Linked \",[\"count\"],\" issue\"],\"other\":[\"Linked \",[\"count\"],\" issues\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Collegata ",
+     [
+      "count"
+     ],
+     " issue"
+    ],
+    "other": [
+     "Collegate ",
+     [
+      "count"
+     ],
+     " issue"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Linked \",[\"count\"],\" pull request\"],\"other\":[\"Linked \",[\"count\"],\" pull requests\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Collegata ",
+     [
+      "count"
+     ],
+     " pull request"
+    ],
+    "other": [
+     "Collegate ",
+     [
+      "count"
+     ],
+     " pull request"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Listed Home Screen widgets \",[\"count\"],\" time\"],\"other\":[\"Listed Home Screen widgets \",[\"count\"],\" times\"]}]]": [
+  "Widget della schermata Home elencati (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Listed issues \",[\"count\"],\" time\"],\"other\":[\"Listed issues \",[\"count\"],\" times\"]}]]": [
+  "Issue elencate (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Listed linked environments \",[\"count\"],\" time\"],\"other\":[\"Listed linked environments \",[\"count\"],\" times\"]}]]": [
+  "Ambienti collegati elencati (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Listed pending questions \",[\"count\"],\" time\"],\"other\":[\"Listed pending questions \",[\"count\"],\" times\"]}]]": [
+  "Domande in sospeso elencate (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Listed projects \",[\"count\"],\" time\"],\"other\":[\"Listed projects \",[\"count\"],\" times\"]}]]": [
+  "Progetti elencati (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Listed pull requests \",[\"count\"],\" time\"],\"other\":[\"Listed pull requests \",[\"count\"],\" times\"]}]]": [
+  "Pull request elencate (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Listed queued messages \",[\"count\"],\" time\"],\"other\":[\"Listed queued messages \",[\"count\"],\" times\"]}]]": [
+  "Messaggi in coda elencati (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Listed scheduled tasks \",[\"count\"],\" time\"],\"other\":[\"Listed scheduled tasks \",[\"count\"],\" times\"]}]]": [
+  "Attività pianificate elencate (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Listed threads \",[\"count\"],\" time\"],\"other\":[\"Listed threads \",[\"count\"],\" times\"]}]]": [
+  "Thread elencati (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Listed workspace branches \",[\"count\"],\" time\"],\"other\":[\"Listed workspace branches \",[\"count\"],\" times\"]}]]": [
+  "Branch dell'area di lavoro elencati (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Merged \",[\"count\"],\" pull request\"],\"other\":[\"Merged \",[\"count\"],\" pull requests\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Unita ",
+     [
+      "count"
+     ],
+     " pull request"
+    ],
+    "other": [
+     "Unite ",
+     [
+      "count"
+     ],
+     " pull request"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Opened \",[\"count\"],\" pull request\"],\"other\":[\"Opened \",[\"count\"],\" pull requests\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Aperta ",
+     [
+      "count"
+     ],
+     " pull request"
+    ],
+    "other": [
+     "Aperte ",
+     [
+      "count"
+     ],
+     " pull request"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Organized threads \",[\"count\"],\" time\"],\"other\":[\"Organized threads \",[\"count\"],\" times\"]}]]": [
+  "Thread organizzati (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Performed \",[\"count\"],\" other action\"],\"other\":[\"Performed \",[\"count\"],\" other actions\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Eseguita ",
+     [
+      "count"
+     ],
+     " altra azione"
+    ],
+    "other": [
+     "Eseguite ",
+     [
+      "count"
+     ],
+     " altre azioni"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Prepared \",[\"count\"],\" attachment upload\"],\"other\":[\"Prepared \",[\"count\"],\" attachment uploads\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Preparato ",
+     [
+      "count"
+     ],
+     " caricamento di allegato"
+    ],
+    "other": [
+     "Preparati ",
+     [
+      "count"
+     ],
+     " caricamenti di allegati"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Previewed \",[\"count\"],\" HTML page\"],\"other\":[\"Previewed \",[\"count\"],\" HTML pages\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Mostrata ",
+     [
+      "count"
+     ],
+     " pagina HTML"
+    ],
+    "other": [
+     "Mostrate ",
+     [
+      "count"
+     ],
+     " pagine HTML"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Queued \",[\"count\"],\" pull request to merge\"],\"other\":[\"Queued \",[\"count\"],\" pull requests to merge\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Messa in coda per l'unione ",
+     [
+      "count"
+     ],
+     " pull request"
+    ],
+    "other": [
+     "Messe in coda per l'unione ",
+     [
+      "count"
+     ],
+     " pull request"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Ran \",[\"count\"],\" command\"],\"other\":[\"Ran \",[\"count\"],\" commands\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Eseguito ",
+     [
+      "count"
+     ],
+     " comando"
+    ],
+    "other": [
+     "Eseguiti ",
+     [
+      "count"
+     ],
+     " comandi"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Ran \",[\"count\"],\" subagent\"],\"other\":[\"Ran \",[\"count\"],\" subagents\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Eseguito ",
+     [
+      "count"
+     ],
+     " sottoagente"
+    ],
+    "other": [
+     "Eseguiti ",
+     [
+      "count"
+     ],
+     " sottoagenti"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Re-ran \",[\"count\"],\" check\"],\"other\":[\"Re-ran \",[\"count\"],\" checks\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Rieseguito ",
+     [
+      "count"
+     ],
+     " controllo"
+    ],
+    "other": [
+     "Rieseguiti ",
+     [
+      "count"
+     ],
+     " controlli"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Re-ran CI \",[\"count\"],\" time\"],\"other\":[\"Re-ran CI \",[\"count\"],\" times\"]}]]": [
+  "CI rieseguita (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Read \",[\"count\"],\" file\"],\"other\":[\"Read \",[\"count\"],\" files\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Letto ",
+     [
+      "count"
+     ],
+     " file"
+    ],
+    "other": [
+     "Letti ",
+     [
+      "count"
+     ],
+     " file"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Read \",[\"count\"],\" issue\"],\"other\":[\"Read \",[\"count\"],\" issues\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Letta ",
+     [
+      "count"
+     ],
+     " issue"
+    ],
+    "other": [
+     "Lette ",
+     [
+      "count"
+     ],
+     " issue"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Read \",[\"count\"],\" pending question request\"],\"other\":[\"Read \",[\"count\"],\" pending question requests\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Letta ",
+     [
+      "count"
+     ],
+     " richiesta con domande"
+    ],
+    "other": [
+     "Lette ",
+     [
+      "count"
+     ],
+     " richieste con domande"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Read \",[\"count\"],\" project\"],\"other\":[\"Read \",[\"count\"],\" projects\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Letto ",
+     [
+      "count"
+     ],
+     " progetto"
+    ],
+    "other": [
+     "Letti ",
+     [
+      "count"
+     ],
+     " progetti"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Read \",[\"count\"],\" pull request\"],\"other\":[\"Read \",[\"count\"],\" pull requests\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Letta ",
+     [
+      "count"
+     ],
+     " pull request"
+    ],
+    "other": [
+     "Lette ",
+     [
+      "count"
+     ],
+     " pull request"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Read \",[\"count\"],\" queued message\"],\"other\":[\"Read \",[\"count\"],\" queued messages\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Letto ",
+     [
+      "count"
+     ],
+     " messaggio in coda"
+    ],
+    "other": [
+     "Letti ",
+     [
+      "count"
+     ],
+     " messaggi in coda"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Read \",[\"count\"],\" review guide\"],\"other\":[\"Read \",[\"count\"],\" review guides\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Letta ",
+     [
+      "count"
+     ],
+     " guida alla revisione"
+    ],
+    "other": [
+     "Lette ",
+     [
+      "count"
+     ],
+     " guide alla revisione"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Read \",[\"count\"],\" thread\"],\"other\":[\"Read \",[\"count\"],\" threads\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Letto ",
+     [
+      "count"
+     ],
+     " thread"
+    ],
+    "other": [
+     "Letti ",
+     [
+      "count"
+     ],
+     " thread"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Read CI logs \",[\"count\"],\" time\"],\"other\":[\"Read CI logs \",[\"count\"],\" times\"]}]]": [
+  "Log della CI letti (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Read threads \",[\"count\"],\" time\"],\"other\":[\"Read threads \",[\"count\"],\" times\"]}]]": [
+  "Thread letti (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Received \",[\"count\"],\" update\"],\"other\":[\"Received \",[\"count\"],\" updates\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Ricevuto ",
+     [
+      "count"
+     ],
+     " aggiornamento"
+    ],
+    "other": [
+     "Ricevuti ",
+     [
+      "count"
+     ],
+     " aggiornamenti"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Registered \",[\"count\"],\" project\"],\"other\":[\"Registered \",[\"count\"],\" projects\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Registrato ",
+     [
+      "count"
+     ],
+     " progetto"
+    ],
+    "other": [
+     "Registrati ",
+     [
+      "count"
+     ],
+     " progetti"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Removed \",[\"count\"],\" MCP server\"],\"other\":[\"Removed \",[\"count\"],\" MCP servers\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Rimosso ",
+     [
+      "count"
+     ],
+     " server MCP"
+    ],
+    "other": [
+     "Rimossi ",
+     [
+      "count"
+     ],
+     " server MCP"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Rendered \",[\"count\"],\" HTML page\"],\"other\":[\"Rendered \",[\"count\"],\" HTML pages\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Renderizzata ",
+     [
+      "count"
+     ],
+     " pagina HTML"
+    ],
+    "other": [
+     "Renderizzate ",
+     [
+      "count"
+     ],
+     " pagine HTML"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Reordered \",[\"count\"],\" queued run\"],\"other\":[\"Reordered \",[\"count\"],\" queued runs\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Riordinata ",
+     [
+      "count"
+     ],
+     " esecuzione in coda"
+    ],
+    "other": [
+     "Riordinate ",
+     [
+      "count"
+     ],
+     " esecuzioni in coda"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Requested \",[\"count\"],\" context merge\"],\"other\":[\"Requested \",[\"count\"],\" context merges\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Richiesta ",
+     [
+      "count"
+     ],
+     " unione di contesto"
+    ],
+    "other": [
+     "Richieste ",
+     [
+      "count"
+     ],
+     " unioni di contesto"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Requested \",[\"count\"],\" scheduled task run\"],\"other\":[\"Requested \",[\"count\"],\" scheduled task runs\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Richiesta ",
+     [
+      "count"
+     ],
+     " esecuzione di attività pianificata"
+    ],
+    "other": [
+     "Richieste ",
+     [
+      "count"
+     ],
+     " esecuzioni di attività pianificate"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Requested \",[\"count\"],\" thread fork\"],\"other\":[\"Requested \",[\"count\"],\" thread forks\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Richiesto ",
+     [
+      "count"
+     ],
+     " fork di thread"
+    ],
+    "other": [
+     "Richiesti ",
+     [
+      "count"
+     ],
+     " fork di thread"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Requested cancellation of \",[\"count\"],\" queued run\"],\"other\":[\"Requested cancellation of \",[\"count\"],\" queued runs\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Richiesto ",
+     [
+      "count"
+     ],
+     " annullamento di esecuzione in coda"
+    ],
+    "other": [
+     "Richiesti ",
+     [
+      "count"
+     ],
+     " annullamenti di esecuzioni in coda"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Requested cancellation of \",[\"count\"],\" task\"],\"other\":[\"Requested cancellation of \",[\"count\"],\" tasks\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Richiesto ",
+     [
+      "count"
+     ],
+     " annullamento di attività"
+    ],
+    "other": [
+     "Richiesti ",
+     [
+      "count"
+     ],
+     " annullamenti di attività"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Requested deletion of \",[\"count\"],\" scheduled task\"],\"other\":[\"Requested deletion of \",[\"count\"],\" scheduled tasks\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Richiesta ",
+     [
+      "count"
+     ],
+     " eliminazione di attività pianificata"
+    ],
+    "other": [
+     "Richieste ",
+     [
+      "count"
+     ],
+     " eliminazioni di attività pianificate"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Requested interrupts for \",[\"count\"],\" thread\"],\"other\":[\"Requested interrupts for \",[\"count\"],\" threads\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Richiesta ",
+     [
+      "count"
+     ],
+     " interruzione di thread"
+    ],
+    "other": [
+     "Richieste ",
+     [
+      "count"
+     ],
+     " interruzioni di thread"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Requested steering with \",[\"count\"],\" queued message\"],\"other\":[\"Requested steering with \",[\"count\"],\" queued messages\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Richiesta ",
+     [
+      "count"
+     ],
+     " guida con messaggio in coda"
+    ],
+    "other": [
+     "Richieste ",
+     [
+      "count"
+     ],
+     " guide con messaggi in coda"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Requested stops for \",[\"count\"],\" workflow\"],\"other\":[\"Requested stops for \",[\"count\"],\" workflows\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Richiesto ",
+     [
+      "count"
+     ],
+     " arresto di flusso di lavoro"
+    ],
+    "other": [
+     "Richiesti ",
+     [
+      "count"
+     ],
+     " arresti di flussi di lavoro"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Requested thread creation \",[\"count\"],\" time\"],\"other\":[\"Requested thread creation \",[\"count\"],\" times\"]}]]": [
+  "Richiesta la creazione di un thread (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Responded on pull requests \",[\"count\"],\" time\"],\"other\":[\"Responded on pull requests \",[\"count\"],\" times\"]}]]": [
+  "Risposto alle pull request (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Reviewed \",[\"count\"],\" pull request\"],\"other\":[\"Reviewed \",[\"count\"],\" pull requests\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Revisionata ",
+     [
+      "count"
+     ],
+     " pull request"
+    ],
+    "other": [
+     "Revisionate ",
+     [
+      "count"
+     ],
+     " pull request"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Scheduled \",[\"count\"],\" task\"],\"other\":[\"Scheduled \",[\"count\"],\" tasks\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Pianificata ",
+     [
+      "count"
+     ],
+     " attività"
+    ],
+    "other": [
+     "Pianificate ",
+     [
+      "count"
+     ],
+     " attività"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Searched T3 tools \",[\"count\"],\" time\"],\"other\":[\"Searched T3 tools \",[\"count\"],\" times\"]}]]": [
+  "Strumenti T3 cercati (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Searched code \",[\"count\"],\" time\"],\"other\":[\"Searched code \",[\"count\"],\" times\"]}]]": [
+  "Codice cercato (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Searched the web \",[\"count\"],\" time\"],\"other\":[\"Searched the web \",[\"count\"],\" times\"]}]]": [
+  "Ricerca sul web (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Searched threads \",[\"count\"],\" time\"],\"other\":[\"Searched threads \",[\"count\"],\" times\"]}]]": [
+  "Thread cercati (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Sent \",[\"count\"],\" message\"],\"other\":[\"Sent \",[\"count\"],\" messages\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Inviato ",
+     [
+      "count"
+     ],
+     " messaggio"
+    ],
+    "other": [
+     "Inviati ",
+     [
+      "count"
+     ],
+     " messaggi"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Sent attachments \",[\"count\"],\" time\"],\"other\":[\"Sent attachments \",[\"count\"],\" times\"]}]]": [
+  "Allegati inviati (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Sent attachments to \",[\"threads\",\"plural\",{\"one\":[[\"threads\"],\" thread\"],\"other\":[[\"threads\"],\" threads\"]}],\" \",[\"count\"],\" time\"],\"other\":[\"Sent attachments to \",[\"threads\",\"plural\",{\"one\":[[\"threads\"],\" thread\"],\"other\":[[\"threads\"],\" threads\"]}],\" \",[\"count\"],\" times\"]}]]": [
+  "Allegati inviati ",
+  "a ",
+  [
+   "threads",
+   "plural",
+   {
+    "one": [
+     [
+      "threads"
+     ],
+     " thread"
+    ],
+    "other": [
+     [
+      "threads"
+     ],
+     " thread"
+    ]
+   }
+  ],
+  " (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Set a Home Screen widget \",[\"count\"],\" time\"],\"other\":[\"Set Home Screen widgets \",[\"count\"],\" times\"]}]]": [
+  "Widget della schermata Home impostato (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Set the theme \",[\"count\"],\" time\"],\"other\":[\"Set the theme \",[\"count\"],\" times\"]}]]": [
+  "Tema impostato (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Set thread model \",[\"count\"],\" time\"],\"other\":[\"Set thread model \",[\"count\"],\" times\"]}]]": [
+  "Modello del thread impostato (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Set up \",[\"count\"],\" MCP server\"],\"other\":[\"Set up \",[\"count\"],\" MCP servers\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Configurato ",
+     [
+      "count"
+     ],
+     " server MCP"
+    ],
+    "other": [
+     "Configurati ",
+     [
+      "count"
+     ],
+     " server MCP"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Show \",[\"count\"],\" more\"],\"other\":[\"Show \",[\"count\"],\" more\"]}]]": [
+  "Mostra altri ",
+  [
+   "count"
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Started writing review guides \",[\"count\"],\" time\"],\"other\":[\"Started writing review guides \",[\"count\"],\" times\"]}]]": [
+  "Scrittura delle guide alla revisione avviata (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Stopped watching \",[\"count\"],\" pull request\"],\"other\":[\"Stopped watching \",[\"count\"],\" pull requests\"]}]]": [
+  "Terminato il monitoraggio di ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " pull request"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " pull request"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to answer \",[\"count\"],\" pending question request\"],\"other\":[\"Tried to answer \",[\"count\"],\" pending question requests\"]}]]": [
+  "Tentativo di evadere ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " richiesta con domande"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " richieste con domande"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to ask for \",[\"count\"],\" secret\"],\"other\":[\"Tried to ask for \",[\"count\"],\" secrets\"]}]]": [
+  "Tentativo di chiedere ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " segreto"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " segreti"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to ask to link \",[\"count\"],\" environment\"],\"other\":[\"Tried to ask to link \",[\"count\"],\" environments\"]}]]": [
+  "Tentativo di chiedere ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " collegamento di ambiente"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " collegamenti di ambienti"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to cancel \",[\"count\"],\" queued run\"],\"other\":[\"Tried to cancel \",[\"count\"],\" queued runs\"]}]]": [
+  "Tentativo di annullare ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " esecuzione in coda"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " esecuzioni in coda"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to cancel \",[\"count\"],\" task\"],\"other\":[\"Tried to cancel \",[\"count\"],\" tasks\"]}]]": [
+  "Tentativo di annullare ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " attività"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " attività"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to change \",[\"count\"],\" file\"],\"other\":[\"Tried to change \",[\"count\"],\" files\"]}]]": [
+  "Tentativo di modificare ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " file"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " file"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to change the state of \",[\"count\"],\" issue\"],\"other\":[\"Tried to change the state of \",[\"count\"],\" issues\"]}]]": [
+  "Tentativo di modificare ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " stato di issue"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " stati di issue"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to check MCP servers \",[\"count\"],\" time\"],\"other\":[\"Tried to check MCP servers \",[\"count\"],\" times\"]}]]": [
+  "Tentativo di elencare i server MCP (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to check environment preferences \",[\"count\"],\" time\"],\"other\":[\"Tried to check environment preferences \",[\"count\"],\" times\"]}]]": [
+  "Tentativo di leggere le preferenze dell'ambiente (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to check linked issues \",[\"count\"],\" time\"],\"other\":[\"Tried to check linked issues \",[\"count\"],\" times\"]}]]": [
+  "Tentativo di controllare le issue collegate (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to check linked pull requests \",[\"count\"],\" time\"],\"other\":[\"Tried to check linked pull requests \",[\"count\"],\" times\"]}]]": [
+  "Tentativo di controllare le pull request collegate (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to check orchestration capabilities \",[\"count\"],\" time\"],\"other\":[\"Tried to check orchestration capabilities \",[\"count\"],\" times\"]}]]": [
+  "Tentativo di leggere le capacità di orchestrazione (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to check task status \",[\"count\"],\" time\"],\"other\":[\"Tried to check task status \",[\"count\"],\" times\"]}]]": [
+  "Tentativo di leggere lo stato dell'attività delegata (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to check themes \",[\"count\"],\" time\"],\"other\":[\"Tried to check themes \",[\"count\"],\" times\"]}]]": [
+  "Tentativo di leggere i temi (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to check thread configuration \",[\"count\"],\" time\"],\"other\":[\"Tried to check thread configuration \",[\"count\"],\" times\"]}]]": [
+  "Tentativo di leggere la configurazione del thread (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to check thread transfers \",[\"count\"],\" time\"],\"other\":[\"Tried to check thread transfers \",[\"count\"],\" times\"]}]]": [
+  "Tentativo di leggere i trasferimenti dei thread (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to check worktree status \",[\"count\"],\" time\"],\"other\":[\"Tried to check worktree status \",[\"count\"],\" times\"]}]]": [
+  "Tentativo di leggere lo stato del worktree del thread (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to clone \",[\"count\"],\" repository\"],\"other\":[\"Tried to clone \",[\"count\"],\" repositories\"]}]]": [
+  "Tentativo di clonare ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " repository"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " repository"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to comment on \",[\"count\"],\" issue\"],\"other\":[\"Tried to comment on \",[\"count\"],\" issues\"]}]]": [
+  "Tentativo di commentare ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " issue"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " issue"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to delegate \",[\"count\"],\" task\"],\"other\":[\"Tried to delegate \",[\"count\"],\" tasks\"]}]]": [
+  "Tentativo di delegare ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " attività"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " attività"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to delete \",[\"count\"],\" project\"],\"other\":[\"Tried to delete \",[\"count\"],\" projects\"]}]]": [
+  "Tentativo di eliminare ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " progetto"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " progetti"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to delete \",[\"count\"],\" scheduled task\"],\"other\":[\"Tried to delete \",[\"count\"],\" scheduled tasks\"]}]]": [
+  "Tentativo di eliminare ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " attività pianificata"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " attività pianificate"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to delete a Home Screen widget \",[\"count\"],\" time\"],\"other\":[\"Tried to delete Home Screen widgets \",[\"count\"],\" times\"]}]]": [
+  "Tentativo di eliminare un widget della schermata Home (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to discard \",[\"count\"],\" pending attachment\"],\"other\":[\"Tried to discard \",[\"count\"],\" pending attachments\"]}]]": [
+  "Tentativo di eliminare ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " allegato in sospeso"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " allegati in sospeso"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to edit \",[\"count\"],\" queued message\"],\"other\":[\"Tried to edit \",[\"count\"],\" queued messages\"]}]]": [
+  "Tentativo di modificare ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " messaggio in coda"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " messaggi in coda"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to file \",[\"count\"],\" issue\"],\"other\":[\"Tried to file \",[\"count\"],\" issues\"]}]]": [
+  "Tentativo di aprire ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " issue"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " issue"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to forget \",[\"count\"],\" linked environment\"],\"other\":[\"Tried to forget \",[\"count\"],\" linked environments\"]}]]": [
+  "Tentativo di dimenticare ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " ambiente collegato"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " ambienti collegati"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to hand off to \",[\"count\"],\" worktree\"],\"other\":[\"Tried to hand off to \",[\"count\"],\" worktrees\"]}]]": [
+  "Tentativo di passare a ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " worktree"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " worktree"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to interrupt \",[\"count\"],\" thread\"],\"other\":[\"Tried to interrupt \",[\"count\"],\" threads\"]}]]": [
+  "Tentativo di interrompere ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " thread"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " thread"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to link \",[\"count\"],\" issue\"],\"other\":[\"Tried to link \",[\"count\"],\" issues\"]}]]": [
+  "Tentativo di collegare ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " issue"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " issue"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to link \",[\"count\"],\" pull request\"],\"other\":[\"Tried to link \",[\"count\"],\" pull requests\"]}]]": [
+  "Tentativo di collegare ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " pull request"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " pull request"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to list Home Screen widgets \",[\"count\"],\" time\"],\"other\":[\"Tried to list Home Screen widgets \",[\"count\"],\" times\"]}]]": [
+  "Tentativo di elencare i widget della schermata Home (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to list issues \",[\"count\"],\" time\"],\"other\":[\"Tried to list issues \",[\"count\"],\" times\"]}]]": [
+  "Tentativo di elencare le issue (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to list linked environments \",[\"count\"],\" time\"],\"other\":[\"Tried to list linked environments \",[\"count\"],\" times\"]}]]": [
+  "Tentativo di elencare gli ambienti collegati (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to list pending questions \",[\"count\"],\" time\"],\"other\":[\"Tried to list pending questions \",[\"count\"],\" times\"]}]]": [
+  "Tentativo di elencare le domande in sospeso (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to list projects \",[\"count\"],\" time\"],\"other\":[\"Tried to list projects \",[\"count\"],\" times\"]}]]": [
+  "Tentativo di elencare i progetti (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to list pull requests \",[\"count\"],\" time\"],\"other\":[\"Tried to list pull requests \",[\"count\"],\" times\"]}]]": [
+  "Tentativo di elencare le pull request (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to list queued messages \",[\"count\"],\" time\"],\"other\":[\"Tried to list queued messages \",[\"count\"],\" times\"]}]]": [
+  "Tentativo di elencare i messaggi in coda (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to list scheduled tasks \",[\"count\"],\" time\"],\"other\":[\"Tried to list scheduled tasks \",[\"count\"],\" times\"]}]]": [
+  "Tentativo di elencare le attività pianificate (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to list threads \",[\"count\"],\" time\"],\"other\":[\"Tried to list threads \",[\"count\"],\" times\"]}]]": [
+  "Tentativo di elencare i thread (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to list workspace branches \",[\"count\"],\" time\"],\"other\":[\"Tried to list workspace branches \",[\"count\"],\" times\"]}]]": [
+  "Tentativo di elencare i branch dell'area di lavoro (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to merge \",[\"count\"],\" pull request\"],\"other\":[\"Tried to merge \",[\"count\"],\" pull requests\"]}]]": [
+  "Tentativo di unire ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " pull request"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " pull request"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to open \",[\"count\"],\" pull request\"],\"other\":[\"Tried to open \",[\"count\"],\" pull requests\"]}]]": [
+  "Tentativo di aprire ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " pull request"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " pull request"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to organize threads \",[\"count\"],\" time\"],\"other\":[\"Tried to organize threads \",[\"count\"],\" times\"]}]]": [
+  "Tentativo di organizzare i thread (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to prepare \",[\"count\"],\" attachment upload\"],\"other\":[\"Tried to prepare \",[\"count\"],\" attachment uploads\"]}]]": [
+  "Tentativo di preparare ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " caricamento di allegato"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " caricamenti di allegati"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to preview \",[\"count\"],\" HTML page\"],\"other\":[\"Tried to preview \",[\"count\"],\" HTML pages\"]}]]": [
+  "Tentativo di mostrare ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " pagina HTML"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " pagine HTML"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to re-run CI \",[\"count\"],\" time\"],\"other\":[\"Tried to re-run CI \",[\"count\"],\" times\"]}]]": [
+  "Tentativo di rieseguire la CI (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to read \",[\"count\"],\" issue\"],\"other\":[\"Tried to read \",[\"count\"],\" issues\"]}]]": [
+  "Tentativo di leggere ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " issue"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " issue"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to read \",[\"count\"],\" pending question request\"],\"other\":[\"Tried to read \",[\"count\"],\" pending question requests\"]}]]": [
+  "Tentativo di leggere ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " richiesta con domande"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " richieste con domande"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to read \",[\"count\"],\" project\"],\"other\":[\"Tried to read \",[\"count\"],\" projects\"]}]]": [
+  "Tentativo di leggere ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " progetto"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " progetti"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to read \",[\"count\"],\" pull request\"],\"other\":[\"Tried to read \",[\"count\"],\" pull requests\"]}]]": [
+  "Tentativo di leggere ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " pull request"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " pull request"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to read \",[\"count\"],\" queued message\"],\"other\":[\"Tried to read \",[\"count\"],\" queued messages\"]}]]": [
+  "Tentativo di leggere ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " messaggio in coda"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " messaggi in coda"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to read \",[\"count\"],\" review guide\"],\"other\":[\"Tried to read \",[\"count\"],\" review guides\"]}]]": [
+  "Tentativo di leggere ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " guida alla revisione"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " guide alla revisione"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to read \",[\"count\"],\" thread\"],\"other\":[\"Tried to read \",[\"count\"],\" threads\"]}]]": [
+  "Tentativo di leggere ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " thread"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " thread"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to read CI logs \",[\"count\"],\" time\"],\"other\":[\"Tried to read CI logs \",[\"count\"],\" times\"]}]]": [
+  "Tentativo di leggere i log della CI (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to read threads \",[\"count\"],\" time\"],\"other\":[\"Tried to read threads \",[\"count\"],\" times\"]}]]": [
+  "Tentativo di leggere i thread (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to register \",[\"count\"],\" project\"],\"other\":[\"Tried to register \",[\"count\"],\" projects\"]}]]": [
+  "Tentativo di registrare ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " progetto"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " progetti"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to remove \",[\"count\"],\" MCP server\"],\"other\":[\"Tried to remove \",[\"count\"],\" MCP servers\"]}]]": [
+  "Tentativo di rimuovere ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " server MCP"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " server MCP"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to render \",[\"count\"],\" HTML page\"],\"other\":[\"Tried to render \",[\"count\"],\" HTML pages\"]}]]": [
+  "Tentativo di renderizzare ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " pagina HTML"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " pagine HTML"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to reorder \",[\"count\"],\" queued run\"],\"other\":[\"Tried to reorder \",[\"count\"],\" queued runs\"]}]]": [
+  "Tentativo di riordinare ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " esecuzione in coda"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " esecuzioni in coda"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to request \",[\"count\"],\" context merge\"],\"other\":[\"Tried to request \",[\"count\"],\" context merges\"]}]]": [
+  "Tentativo di richiedere ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " unione di contesto"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " unioni di contesto"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to request \",[\"count\"],\" scheduled task run\"],\"other\":[\"Tried to request \",[\"count\"],\" scheduled task runs\"]}]]": [
+  "Tentativo di richiedere ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " esecuzione di attività pianificata"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " esecuzioni di attività pianificate"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to request \",[\"count\"],\" thread fork\"],\"other\":[\"Tried to request \",[\"count\"],\" thread forks\"]}]]": [
+  "Tentativo di richiedere ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " fork di thread"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " fork di thread"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to respond on pull requests \",[\"count\"],\" time\"],\"other\":[\"Tried to respond on pull requests \",[\"count\"],\" times\"]}]]": [
+  "Tentativo di rispondere alle pull request (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to review \",[\"count\"],\" pull request\"],\"other\":[\"Tried to review \",[\"count\"],\" pull requests\"]}]]": [
+  "Tentativo di revisionare ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " pull request"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " pull request"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to run \",[\"count\"],\" command\"],\"other\":[\"Tried to run \",[\"count\"],\" commands\"]}]]": [
+  "Tentativo di eseguire ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " comando"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " comandi"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to schedule \",[\"count\"],\" task\"],\"other\":[\"Tried to schedule \",[\"count\"],\" tasks\"]}]]": [
+  "Tentativo di pianificare ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " attività"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " attività"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to search T3 tools \",[\"count\"],\" time\"],\"other\":[\"Tried to search T3 tools \",[\"count\"],\" times\"]}]]": [
+  "Tentativo di cercare negli strumenti T3 (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to search threads \",[\"count\"],\" time\"],\"other\":[\"Tried to search threads \",[\"count\"],\" times\"]}]]": [
+  "Tentativo di cercare nei thread (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to send \",[\"count\"],\" message\"],\"other\":[\"Tried to send \",[\"count\"],\" messages\"]}]]": [
+  "Tentativo di inviare ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " messaggio"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " messaggi"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to send attachments \",[\"count\"],\" time\"],\"other\":[\"Tried to send attachments \",[\"count\"],\" times\"]}]]": [
+  "Tentativo di inviare gli allegati (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to send attachments to \",[\"threads\",\"plural\",{\"one\":[[\"threads\"],\" thread\"],\"other\":[[\"threads\"],\" threads\"]}],\" \",[\"count\"],\" time\"],\"other\":[\"Tried to send attachments to \",[\"threads\",\"plural\",{\"one\":[[\"threads\"],\" thread\"],\"other\":[[\"threads\"],\" threads\"]}],\" \",[\"count\"],\" times\"]}]]": [
+  "Tentativo di inviare allegati ",
+  "a ",
+  [
+   "threads",
+   "plural",
+   {
+    "one": [
+     [
+      "threads"
+     ],
+     " thread"
+    ],
+    "other": [
+     [
+      "threads"
+     ],
+     " thread"
+    ]
+   }
+  ],
+  " (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to set a Home Screen widget \",[\"count\"],\" time\"],\"other\":[\"Tried to set Home Screen widgets \",[\"count\"],\" times\"]}]]": [
+  "Tentativo di impostare un widget della schermata Home (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to set the theme \",[\"count\"],\" time\"],\"other\":[\"Tried to set the theme \",[\"count\"],\" times\"]}]]": [
+  "Tentativo di impostare il tema (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to set thread model \",[\"count\"],\" time\"],\"other\":[\"Tried to set thread model \",[\"count\"],\" times\"]}]]": [
+  "Tentativo di impostare il modello del thread (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to set up \",[\"count\"],\" MCP server\"],\"other\":[\"Tried to set up \",[\"count\"],\" MCP servers\"]}]]": [
+  "Tentativo di configurare ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " server MCP"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " server MCP"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to start writing review guides \",[\"count\"],\" time\"],\"other\":[\"Tried to start writing review guides \",[\"count\"],\" times\"]}]]": [
+  "Tentativo di avviare la scrittura delle guide alla revisione (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to steer with \",[\"count\"],\" queued message\"],\"other\":[\"Tried to steer with \",[\"count\"],\" queued messages\"]}]]": [
+  "Tentativo di guidare con ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " messaggio in coda"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " messaggi in coda"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to stop \",[\"count\"],\" workflow\"],\"other\":[\"Tried to stop \",[\"count\"],\" workflows\"]}]]": [
+  "Tentativo di arrestare ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " flusso di lavoro"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " flussi di lavoro"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to stop watching \",[\"count\"],\" pull request\"],\"other\":[\"Tried to stop watching \",[\"count\"],\" pull requests\"]}]]": [
+  "Tentativo di smettere di monitorare ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " pull request"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " pull request"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to unlink \",[\"count\"],\" issue\"],\"other\":[\"Tried to unlink \",[\"count\"],\" issues\"]}]]": [
+  "Tentativo di scollegare ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " issue"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " issue"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to unlink \",[\"count\"],\" pull request\"],\"other\":[\"Tried to unlink \",[\"count\"],\" pull requests\"]}]]": [
+  "Tentativo di scollegare ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " pull request"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " pull request"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to update \",[\"count\"],\" project\"],\"other\":[\"Tried to update \",[\"count\"],\" projects\"]}]]": [
+  "Tentativo di aggiornare ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " progetto"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " progetti"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to update \",[\"count\"],\" pull request\"],\"other\":[\"Tried to update \",[\"count\"],\" pull requests\"]}]]": [
+  "Tentativo di aggiornare ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " pull request"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " pull request"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to update \",[\"count\"],\" scheduled task\"],\"other\":[\"Tried to update \",[\"count\"],\" scheduled tasks\"]}]]": [
+  "Tentativo di aggiornare ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " attività pianificata"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " attività pianificate"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to update \",[\"count\"],\" thread\"],\"other\":[\"Tried to update \",[\"count\"],\" threads\"]}]]": [
+  "Tentativo di aggiornare ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " thread"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " thread"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to update background waits \",[\"count\"],\" time\"],\"other\":[\"Tried to update background waits \",[\"count\"],\" times\"]}]]": [
+  "Tentativo di aggiornare le attese in background (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to update environment preferences \",[\"count\"],\" time\"],\"other\":[\"Tried to update environment preferences \",[\"count\"],\" times\"]}]]": [
+  "Tentativo di aggiornare le preferenze dell'ambiente (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to use browser \",[\"count\"],\" time\"],\"other\":[\"Tried to use browser \",[\"count\"],\" times\"]}]]": [
+  "Tentativo di usare il browser (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to use device controls \",[\"count\"],\" time\"],\"other\":[\"Tried to use device controls \",[\"count\"],\" times\"]}]]": [
+  "Tentativo di usare i controlli del dispositivo (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to wait on \",[\"count\"],\" thread\"],\"other\":[\"Tried to wait on \",[\"count\"],\" threads\"]}]]": [
+  "Tentativo di attendere ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " thread"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " thread"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to wait on threads \",[\"count\"],\" time\"],\"other\":[\"Tried to wait on threads \",[\"count\"],\" times\"]}]]": [
+  "Tentativo di attendere i thread (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to watch \",[\"count\"],\" pull request\"],\"other\":[\"Tried to watch \",[\"count\"],\" pull requests\"]}]]": [
+  "Tentativo di monitorare ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " pull request"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " pull request"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to write \",[\"count\"],\" T3 feedback report\"],\"other\":[\"Tried to write \",[\"count\"],\" T3 feedback reports\"]}]]": [
+  "Tentativo di scrivere ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " segnalazione per T3"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " segnalazioni per T3"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Unlinked \",[\"count\"],\" issue\"],\"other\":[\"Unlinked \",[\"count\"],\" issues\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Scollegata ",
+     [
+      "count"
+     ],
+     " issue"
+    ],
+    "other": [
+     "Scollegate ",
+     [
+      "count"
+     ],
+     " issue"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Unlinked \",[\"count\"],\" pull request\"],\"other\":[\"Unlinked \",[\"count\"],\" pull requests\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Scollegata ",
+     [
+      "count"
+     ],
+     " pull request"
+    ],
+    "other": [
+     "Scollegate ",
+     [
+      "count"
+     ],
+     " pull request"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Updated \",[\"count\"],\" project\"],\"other\":[\"Updated \",[\"count\"],\" projects\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Aggiornato ",
+     [
+      "count"
+     ],
+     " progetto"
+    ],
+    "other": [
+     "Aggiornati ",
+     [
+      "count"
+     ],
+     " progetti"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Updated \",[\"count\"],\" pull request\"],\"other\":[\"Updated \",[\"count\"],\" pull requests\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Aggiornata ",
+     [
+      "count"
+     ],
+     " pull request"
+    ],
+    "other": [
+     "Aggiornate ",
+     [
+      "count"
+     ],
+     " pull request"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Updated \",[\"count\"],\" scheduled task\"],\"other\":[\"Updated \",[\"count\"],\" scheduled tasks\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Aggiornata ",
+     [
+      "count"
+     ],
+     " attività pianificata"
+    ],
+    "other": [
+     "Aggiornate ",
+     [
+      "count"
+     ],
+     " attività pianificate"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Updated \",[\"count\"],\" thread\"],\"other\":[\"Updated \",[\"count\"],\" threads\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Aggiornato ",
+     [
+      "count"
+     ],
+     " thread"
+    ],
+    "other": [
+     "Aggiornati ",
+     [
+      "count"
+     ],
+     " thread"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Updated background waits \",[\"count\"],\" time\"],\"other\":[\"Updated background waits \",[\"count\"],\" times\"]}]]": [
+  "Attese in background aggiornate (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Updated environment preferences \",[\"count\"],\" time\"],\"other\":[\"Updated environment preferences \",[\"count\"],\" times\"]}]]": [
+  "Preferenze dell'ambiente aggiornate (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Used \",[\"count\"],\" tool\"],\"other\":[\"Used \",[\"count\"],\" tools\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Usato ",
+     [
+      "count"
+     ],
+     " strumento"
+    ],
+    "other": [
+     "Usati ",
+     [
+      "count"
+     ],
+     " strumenti"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Used browser \",[\"count\"],\" time\"],\"other\":[\"Used browser \",[\"count\"],\" times\"]}]]": [
+  "Browser usato (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Used device controls \",[\"count\"],\" time\"],\"other\":[\"Used device controls \",[\"count\"],\" times\"]}]]": [
+  "Controlli del dispositivo usati (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Waited on \",[\"count\"],\" thread\"],\"other\":[\"Waited on \",[\"count\"],\" threads\"]}]]": [
+  "Attesa di ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " thread"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " thread"
+    ]
+   }
+  ],
+  " terminata"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Waited on threads \",[\"count\"],\" time\"],\"other\":[\"Waited on threads \",[\"count\"],\" times\"]}]]": [
+  "Attesa dei thread (",
+  [
+   "count"
+  ],
+  "×)"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Watching \",[\"count\"],\" pull request\"],\"other\":[\"Watching \",[\"count\"],\" pull requests\"]}]]": [
+  "Monitoraggio di ",
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " pull request"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " pull request"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Wrote \",[\"count\"],\" T3 feedback report\"],\"other\":[\"Wrote \",[\"count\"],\" T3 feedback reports\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Scritta ",
+     [
+      "count"
+     ],
+     " segnalazione per T3"
+    ],
+    "other": [
+     "Scritte ",
+     [
+      "count"
+     ],
+     " segnalazioni per T3"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[[\"count\"],\" active agent\"],\"other\":[[\"count\"],\" active agents\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " agente attivo"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " agenti attivi"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[[\"count\"],\" agent\"],\"other\":[[\"count\"],\" agents\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " agente"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " agenti"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[[\"count\"],\" background task\"],\"other\":[[\"count\"],\" background tasks\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " attività in background"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " attività in background"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[[\"count\"],\" changed file\"],\"other\":[[\"count\"],\" changed files\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " file modificato"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " file modificati"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[[\"count\"],\" check\"],\"other\":[[\"count\"],\" checks\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " controllo"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " controlli"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[[\"count\"],\" command\"],\"other\":[[\"count\"],\" commands\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " comando"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " comandi"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[[\"count\"],\" monitor\"],\"other\":[[\"count\"],\" monitors\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " monitor"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " monitor"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[[\"count\"],\" subagent\"],\"other\":[[\"count\"],\" subagents\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " sottoagente"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " sottoagenti"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\"],\" done\"]": [
+  [
+   "count"
+  ],
+  " completati"
+ ],
+ "[[\"count\"],\" failed\"]": [
+  [
+   "count"
+  ],
+  " non riusciti"
+ ],
+ "[[\"count\"],\" idle\"]": [
+  [
+   "count"
+  ],
+  " inattivi"
+ ],
+ "[[\"count\"],\" stopped\"]": [
+  [
+   "count"
+  ],
+  " interrotti"
+ ],
+ "[[\"count\"],\" working\"]": [
+  [
+   "count"
+  ],
+  " al lavoro"
+ ],
+ "[[\"failed\",\"plural\",{\"one\":[\"Could not start \",[\"failed\"],\" review guide\"],\"other\":[\"Could not start \",[\"failed\"],\" review guides\"]}]]": [
+  "Tentativo di avviare ",
+  [
+   "failed",
+   "plural",
+   {
+    "one": [
+     [
+      "failed"
+     ],
+     " guida alla revisione"
+    ],
+    "other": [
+     [
+      "failed"
+     ],
+     " guide alla revisione"
+    ]
+   }
+  ]
+ ],
+ "[[\"first\"],\" and \",[\"second\"]]": [
+  [
+   "first"
+  ],
+  " e ",
+  [
+   "second"
+  ]
+ ],
+ "[[\"first\"],\", \",[\"rest\"]]": [
+  [
+   "first"
+  ],
+  ", ",
+  [
+   "rest"
+  ]
+ ],
+ "[[\"first\"],\", and \",[\"last\"]]": [
+  [
+   "first"
+  ],
+  " e ",
+  [
+   "last"
+  ]
+ ],
+ "[[\"hours\"],\"h \",[\"minutes\"],\"m \",[\"seconds\"],\"s\"]": [
+  [
+   "hours"
+  ],
+  "h ",
+  [
+   "minutes"
+  ],
+  "m ",
+  [
+   "seconds"
+  ],
+  "s"
+ ],
+ "[[\"hours\"],\"h \",[\"seconds\"],\"s\"]": [
+  [
+   "hours"
+  ],
+  "h ",
+  [
+   "seconds"
+  ],
+  "s"
+ ],
+ "[[\"hours\"],\"h\"]": [
+  [
+   "hours"
+  ],
+  "h"
+ ],
+ "[[\"items\"],\" and \",[\"last\"]]": [
+  [
+   "items"
+  ],
+  " e ",
+  [
+   "last"
+  ]
+ ],
+ "[[\"label\"],\" \",[\"elapsed\"]]": [
+  [
+   "label"
+  ],
+  " ",
+  [
+   "elapsed"
+  ]
+ ],
+ "[[\"label\"],\" Off\"]": [
+  [
+   "label"
+  ],
+  ": disattivato"
+ ],
+ "[[\"label\"],\" On\"]": [
+  [
+   "label"
+  ],
+  ": attivato"
+ ],
+ "[[\"label\"],\" in \",[\"elapsed\"]]": [
+  [
+   "label"
+  ],
+  " in ",
+  [
+   "elapsed"
+  ]
+ ],
+ "[[\"merged\",\"plural\",{\"one\":[\"Merged \",[\"merged\"],\" pull request, queued \",[\"queued\"]],\"other\":[\"Merged \",[\"merged\"],\" pull requests, queued \",[\"queued\"]]}]]": [
+  [
+   "merged",
+   "plural",
+   {
+    "one": [
+     "Unita ",
+     [
+      "merged"
+     ],
+     " pull request"
+    ],
+    "other": [
+     "Unite ",
+     [
+      "merged"
+     ],
+     " pull request"
+    ]
+   }
+  ],
+  ", in coda: ",
+  [
+   "queued"
+  ]
+ ],
+ "[[\"messages\",\"plural\",{\"one\":[\"Sent \",[\"messages\"],\" message to \",[\"threads\",\"plural\",{\"one\":[[\"threads\"],\" thread\"],\"other\":[[\"threads\"],\" threads\"]}]],\"other\":[\"Sent \",[\"messages\"],\" messages to \",[\"threads\",\"plural\",{\"one\":[[\"threads\"],\" thread\"],\"other\":[[\"threads\"],\" threads\"]}]]}]]": [
+  [
+   "messages",
+   "plural",
+   {
+    "one": [
+     "Inviato ",
+     [
+      "messages"
+     ],
+     " messaggio"
+    ],
+    "other": [
+     "Inviati ",
+     [
+      "messages"
+     ],
+     " messaggi"
+    ]
+   }
+  ],
+  " ",
+  "a ",
+  [
+   "threads",
+   "plural",
+   {
+    "one": [
+     [
+      "threads"
+     ],
+     " thread"
+    ],
+    "other": [
+     [
+      "threads"
+     ],
+     " thread"
+    ]
+   }
+  ]
+ ],
+ "[[\"messages\",\"plural\",{\"one\":[\"Tried to send \",[\"messages\"],\" message to \",[\"threads\",\"plural\",{\"one\":[[\"threads\"],\" thread\"],\"other\":[[\"threads\"],\" threads\"]}]],\"other\":[\"Tried to send \",[\"messages\"],\" messages to \",[\"threads\",\"plural\",{\"one\":[[\"threads\"],\" thread\"],\"other\":[[\"threads\"],\" threads\"]}]]}]]": [
+  "Tentativo di inviare ",
+  [
+   "messages",
+   "plural",
+   {
+    "one": [
+     [
+      "messages"
+     ],
+     " messaggio"
+    ],
+    "other": [
+     [
+      "messages"
+     ],
+     " messaggi"
+    ]
+   }
+  ],
+  " ",
+  "a ",
+  [
+   "threads",
+   "plural",
+   {
+    "one": [
+     [
+      "threads"
+     ],
+     " thread"
+    ],
+    "other": [
+     [
+      "threads"
+     ],
+     " thread"
+    ]
+   }
+  ]
+ ],
+ "[[\"minutes\"],\"m \",[\"seconds\"],\"s\"]": [
+  [
+   "minutes"
+  ],
+  "m ",
+  [
+   "seconds"
+  ],
+  "s"
+ ],
+ "[[\"ms\"],\"ms\"]": [
+  [
+   "ms"
+  ],
+  "ms"
+ ],
+ "[[\"opened\",\"plural\",{\"one\":[\"Opened \",[\"opened\"],\" pull request, found \",[\"existing\"],\" open\"],\"other\":[\"Opened \",[\"opened\"],\" pull requests, found \",[\"existing\"],\" open\"]}]]": [
+  [
+   "opened",
+   "plural",
+   {
+    "one": [
+     "Aperta ",
+     [
+      "opened"
+     ],
+     " pull request"
+    ],
+    "other": [
+     "Aperte ",
+     [
+      "opened"
+     ],
+     " pull request"
+    ]
+   }
+  ],
+  ", già aperte: ",
+  [
+   "existing"
+  ]
+ ],
+ "[[\"path\"],\" +\",[\"count\"],\" more\"]": [
+  [
+   "path"
+  ],
+  " e altri ",
+  [
+   "count"
+  ]
+ ],
+ "[[\"rerun\",\"plural\",{\"one\":[\"Re-ran \",[\"rerun\"],\" check, \",[\"refused\"],\" refused\"],\"other\":[\"Re-ran \",[\"rerun\"],\" checks, \",[\"refused\"],\" refused\"]}]]": [
+  [
+   "rerun",
+   "plural",
+   {
+    "one": [
+     "Rieseguito ",
+     [
+      "rerun"
+     ],
+     " controllo"
+    ],
+    "other": [
+     "Rieseguiti ",
+     [
+      "rerun"
+     ],
+     " controlli"
+    ]
+   }
+  ],
+  ", rifiutati: ",
+  [
+   "refused"
+  ]
+ ],
+ "[[\"runtime\",\"select\",{\"codex\":[\"Update the Codex CLI to \",[\"version\"],\" or newer to use \",[\"names\"],\".\"],\"other\":[\"Update \",[\"providerName\"],\" to \",[\"version\"],\" or newer to use \",[\"names\"],\".\"]}]]": [
+  [
+   "runtime",
+   "select",
+   {
+    "codex": [
+     "Aggiorna la CLI di Codex alla versione ",
+     [
+      "version"
+     ],
+     " o successiva per usare ",
+     [
+      "names"
+     ],
+     "."
+    ],
+    "other": [
+     "Aggiorna ",
+     [
+      "providerName"
+     ],
+     " alla versione ",
+     [
+      "version"
+     ],
+     " o successiva per usare ",
+     [
+      "names"
+     ],
+     "."
+    ]
+   }
+  ]
+ ],
+ "[[\"runtime\",\"select\",{\"codex\":[\"Using \",[\"names\"],\" requires the Codex CLI \",[\"version\"],\" or newer, but the newest this install can update to is \",[\"latestVersion\"],\". Install the Codex CLI another way or wait for a newer release.\"],\"other\":[\"Using \",[\"names\"],\" requires \",[\"providerName\"],\" \",[\"version\"],\" or newer, but the newest this install can update to is \",[\"latestVersion\"],\". Install \",[\"providerName\"],\" another way or wait for a newer release.\"]}]]": [
+  [
+   "runtime",
+   "select",
+   {
+    "codex": [
+     "Per usare ",
+     [
+      "names"
+     ],
+     " serve la CLI di Codex ",
+     [
+      "version"
+     ],
+     " o successiva, ma questa installazione può arrivare solo alla ",
+     [
+      "latestVersion"
+     ],
+     ". Installa la CLI di Codex in un altro modo o attendi una versione più recente."
+    ],
+    "other": [
+     "Per usare ",
+     [
+      "names"
+     ],
+     " serve ",
+     [
+      "providerName"
+     ],
+     " ",
+     [
+      "version"
+     ],
+     " o successivo, ma questa installazione può arrivare solo alla ",
+     [
+      "latestVersion"
+     ],
+     ". Installa ",
+     [
+      "providerName"
+     ],
+     " in un altro modo o attendi una versione più recente."
+    ]
+   }
+  ]
+ ],
+ "[[\"seconds\"],\"s\"]": [
+  [
+   "seconds"
+  ],
+  "s"
+ ],
+ "[[\"started\",\"plural\",{\"one\":[\"Started \",[\"started\"],\" review guide\"],\"other\":[\"Started \",[\"started\"],\" review guides\"]}]]": [
+  [
+   "started",
+   "plural",
+   {
+    "one": [
+     "Avviata ",
+     [
+      "started"
+     ],
+     " guida alla revisione"
+    ],
+    "other": [
+     "Avviate ",
+     [
+      "started"
+     ],
+     " guide alla revisione"
+    ]
+   }
+  ]
+ ],
+ "[[\"started\",\"plural\",{\"one\":[\"Started \",[\"started\"],\" review guide, \",[\"failed\"],\" failed\"],\"other\":[\"Started \",[\"started\"],\" review guides, \",[\"failed\"],\" failed\"]}]]": [
+  [
+   "started",
+   "plural",
+   {
+    "one": [
+     "Avviata ",
+     [
+      "started"
+     ],
+     " guida alla revisione"
+    ],
+    "other": [
+     "Avviate ",
+     [
+      "started"
+     ],
+     " guide alla revisione"
+    ]
+   }
+  ],
+  ", non riuscite: ",
+  [
+   "failed"
+  ]
+ ],
+ "[[\"started\",\"plural\",{\"one\":[\"Tried to start \",[\"started\"],\" review guide\"],\"other\":[\"Tried to start \",[\"started\"],\" review guides\"]}]]": [
+  "Tentativo di avviare ",
+  [
+   "started",
+   "plural",
+   {
+    "one": [
+     [
+      "started"
+     ],
+     " guida alla revisione"
+    ],
+    "other": [
+     [
+      "started"
+     ],
+     " guide alla revisione"
+    ]
+   }
+  ]
+ ],
+ "[[\"started\",\"plural\",{\"one\":[\"Tried to start \",[\"started\"],\" review guide, \",[\"failed\"],\" failed\"],\"other\":[\"Tried to start \",[\"started\"],\" review guides, \",[\"failed\"],\" failed\"]}]]": [
+  "Tentativo di avviare ",
+  [
+   "started",
+   "plural",
+   {
+    "one": [
+     [
+      "started"
+     ],
+     " guida alla revisione"
+    ],
+    "other": [
+     [
+      "started"
+     ],
+     " guide alla revisione"
+    ]
+   }
+  ],
+  ", non riuscite: ",
+  [
+   "failed"
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Answering pending questions\",\"completed\":\"Answered pending questions\",\"failed\":\"Failed to answer pending questions\",\"declined\":\"Declined to answer pending questions\",\"stopped\":\"Stopped answering pending questions\",\"other\":\"Answering pending questions\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Risposta alle domande in sospeso",
+    "completed": "Risposto alle domande in sospeso",
+    "failed": "Impossibile rispondere alle domande in sospeso",
+    "declined": "Rifiutato: risposta alle domande in sospeso",
+    "stopped": "Interrotto: risposta alle domande in sospeso",
+    "other": "Risposta alle domande in sospeso"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Asking for a secret\",\"completed\":\"Asked for a secret\",\"failed\":\"Failed to ask for a secret\",\"declined\":\"Declined to ask for a secret\",\"stopped\":\"Stopped asking for a secret\",\"other\":\"Asking for a secret\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Richiesta di un segreto",
+    "completed": "Segreto richiesto",
+    "failed": "Impossibile chiedere un segreto",
+    "declined": "Rifiutato: richiesta di un segreto",
+    "stopped": "Interrotto: richiesta di un segreto",
+    "other": "Richiesta di un segreto"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Asking to link an environment\",\"completed\":\"Asked to link an environment\",\"failed\":\"Failed to ask to link an environment\",\"declined\":\"Declined to ask to link an environment\",\"stopped\":\"Stopped asking to link an environment\",\"other\":\"Asking to link an environment\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Richiesta di collegare un ambiente",
+    "completed": "Richiesto il collegamento di un ambiente",
+    "failed": "Impossibile chiedere di collegare un ambiente",
+    "declined": "Rifiutato: richiesta di collegare un ambiente",
+    "stopped": "Interrotto: richiesta di collegare un ambiente",
+    "other": "Richiesta di collegare un ambiente"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Canceling a delegated task\",\"completed\":\"Requested cancellation of a delegated task\",\"failed\":\"Failed to cancel a delegated task\",\"declined\":\"Declined to cancel a delegated task\",\"stopped\":\"Stopped canceling a delegated task\",\"other\":\"Canceling a delegated task\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Annullamento di un'attività delegata",
+    "completed": "Richiesto l'annullamento di un'attività delegata",
+    "failed": "Impossibile annullare un'attività delegata",
+    "declined": "Rifiutato: annullamento di un'attività delegata",
+    "stopped": "Interrotto: annullamento di un'attività delegata",
+    "other": "Annullamento di un'attività delegata"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Canceling a queued run\",\"completed\":\"Requested cancellation of a queued run\",\"failed\":\"Failed to cancel a queued run\",\"declined\":\"Declined to cancel a queued run\",\"stopped\":\"Stopped canceling a queued run\",\"other\":\"Canceling a queued run\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Annullamento di un'esecuzione in coda",
+    "completed": "Richiesto l'annullamento di un'esecuzione in coda",
+    "failed": "Impossibile annullare un'esecuzione in coda",
+    "declined": "Rifiutato: annullamento di un'esecuzione in coda",
+    "stopped": "Interrotto: annullamento di un'esecuzione in coda",
+    "other": "Annullamento di un'esecuzione in coda"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Changing an issue's state\",\"completed\":\"Changed an issue's state\",\"failed\":\"Failed to change an issue's state\",\"declined\":\"Declined to change an issue's state\",\"stopped\":\"Stopped changing an issue's state\",\"other\":\"Changing an issue's state\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Modifica dello stato di una issue",
+    "completed": "Stato della issue modificato",
+    "failed": "Impossibile modificare lo stato di una issue",
+    "declined": "Rifiutato: modifica dello stato di una issue",
+    "stopped": "Interrotto: modifica dello stato di una issue",
+    "other": "Modifica dello stato di una issue"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Checking linked issues\",\"completed\":\"Checked linked issues\",\"failed\":\"Failed to check linked issues\",\"declined\":\"Declined to check linked issues\",\"stopped\":\"Stopped checking linked issues\",\"other\":\"Checking linked issues\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Controllo delle issue collegate",
+    "completed": "Issue collegate controllate",
+    "failed": "Impossibile controllare le issue collegate",
+    "declined": "Rifiutato: controllo delle issue collegate",
+    "stopped": "Interrotto: controllo delle issue collegate",
+    "other": "Controllo delle issue collegate"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Checking linked pull requests\",\"completed\":\"Checked linked pull requests\",\"failed\":\"Failed to check linked pull requests\",\"declined\":\"Declined to check linked pull requests\",\"stopped\":\"Stopped checking linked pull requests\",\"other\":\"Checking linked pull requests\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Controllo delle pull request collegate",
+    "completed": "Pull request collegate controllate",
+    "failed": "Impossibile controllare le pull request collegate",
+    "declined": "Rifiutato: controllo delle pull request collegate",
+    "stopped": "Interrotto: controllo delle pull request collegate",
+    "other": "Controllo delle pull request collegate"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Choosing an option in the preview browser\",\"completed\":\"Chose an option in the preview browser\",\"failed\":\"Failed to choose an option in the preview browser\",\"declined\":\"Declined to choose an option in the preview browser\",\"stopped\":\"Stopped choosing an option in the preview browser\",\"other\":\"Choosing an option in the preview browser\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Scelta di un'opzione nel browser di anteprima",
+    "completed": "Opzione scelta nel browser di anteprima",
+    "failed": "Impossibile scegliere un'opzione nel browser di anteprima",
+    "declined": "Rifiutato: scelta di un'opzione nel browser di anteprima",
+    "stopped": "Interrotto: scelta di un'opzione nel browser di anteprima",
+    "other": "Scelta di un'opzione nel browser di anteprima"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Clicking in the preview browser\",\"completed\":\"Clicked in the preview browser\",\"failed\":\"Failed to click in the preview browser\",\"declined\":\"Declined to click in the preview browser\",\"stopped\":\"Stopped clicking in the preview browser\",\"other\":\"Clicking in the preview browser\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Clic nel browser di anteprima",
+    "completed": "Clic eseguito nel browser di anteprima",
+    "failed": "Impossibile fare clic nel browser di anteprima",
+    "declined": "Rifiutato: clic nel browser di anteprima",
+    "stopped": "Interrotto: clic nel browser di anteprima",
+    "other": "Clic nel browser di anteprima"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Cloning a repository\",\"completed\":\"Cloned a repository\",\"failed\":\"Failed to clone a repository\",\"declined\":\"Declined to clone a repository\",\"stopped\":\"Stopped cloning a repository\",\"other\":\"Cloning a repository\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Clonazione di un repository",
+    "completed": "Repository clonato",
+    "failed": "Impossibile clonare un repository",
+    "declined": "Rifiutato: clonazione di un repository",
+    "stopped": "Interrotto: clonazione di un repository",
+    "other": "Clonazione di un repository"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Closing a device\",\"completed\":\"Closed a device\",\"failed\":\"Failed to close a device\",\"declined\":\"Declined to close a device\",\"stopped\":\"Stopped closing a device\",\"other\":\"Closing a device\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Chiusura di un dispositivo",
+    "completed": "Dispositivo chiuso",
+    "failed": "Impossibile chiudere un dispositivo",
+    "declined": "Rifiutato: chiusura di un dispositivo",
+    "stopped": "Interrotto: chiusura di un dispositivo",
+    "other": "Chiusura di un dispositivo"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Closing a preview tab\",\"completed\":\"Closed a preview tab\",\"failed\":\"Failed to close a preview tab\",\"declined\":\"Declined to close a preview tab\",\"stopped\":\"Stopped closing a preview tab\",\"other\":\"Closing a preview tab\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Chiusura di una scheda di anteprima",
+    "completed": "Scheda di anteprima chiusa",
+    "failed": "Impossibile chiudere una scheda di anteprima",
+    "declined": "Rifiutato: chiusura di una scheda di anteprima",
+    "stopped": "Interrotto: chiusura di una scheda di anteprima",
+    "other": "Chiusura di una scheda di anteprima"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Commenting on an issue\",\"completed\":\"Commented on an issue\",\"failed\":\"Failed to comment on an issue\",\"declined\":\"Declined to comment on an issue\",\"stopped\":\"Stopped commenting on an issue\",\"other\":\"Commenting on an issue\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Commento a una issue",
+    "completed": "Issue commentata",
+    "failed": "Impossibile commentare una issue",
+    "declined": "Rifiutato: commento a una issue",
+    "stopped": "Interrotto: commento a una issue",
+    "other": "Commento a una issue"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Creating T3 threads\",\"completed\":\"Created T3 threads\",\"failed\":\"Failed to create T3 threads\",\"declined\":\"Declined to create T3 threads\",\"stopped\":\"Stopped creating T3 threads\",\"other\":\"Creating T3 threads\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Creazione di thread T3",
+    "completed": "Thread T3 creati",
+    "failed": "Impossibile creare thread T3",
+    "declined": "Rifiutato: creazione di thread T3",
+    "stopped": "Interrotto: creazione di thread T3",
+    "other": "Creazione di thread T3"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Delegating a child task\",\"completed\":\"Delegated a child task\",\"failed\":\"Failed to delegate a child task\",\"declined\":\"Declined to delegate a child task\",\"stopped\":\"Stopped delegating a child task\",\"other\":\"Delegating a child task\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Delega di un'attività secondaria",
+    "completed": "Attività secondaria delegata",
+    "failed": "Impossibile delegare un'attività secondaria",
+    "declined": "Rifiutato: delega di un'attività secondaria",
+    "stopped": "Interrotto: delega di un'attività secondaria",
+    "other": "Delega di un'attività secondaria"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Deleting a project\",\"completed\":\"Deleted a project\",\"failed\":\"Failed to delete a project\",\"declined\":\"Declined to delete a project\",\"stopped\":\"Stopped deleting a project\",\"other\":\"Deleting a project\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Eliminazione di un progetto",
+    "completed": "Progetto eliminato",
+    "failed": "Impossibile eliminare un progetto",
+    "declined": "Rifiutato: eliminazione di un progetto",
+    "stopped": "Interrotto: eliminazione di un progetto",
+    "other": "Eliminazione di un progetto"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Deleting a scheduled task\",\"completed\":\"Requested deletion of a scheduled task\",\"failed\":\"Failed to delete a scheduled task\",\"declined\":\"Declined to delete a scheduled task\",\"stopped\":\"Stopped deleting a scheduled task\",\"other\":\"Deleting a scheduled task\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Eliminazione di un'attività pianificata",
+    "completed": "Richiesta l'eliminazione di un'attività pianificata",
+    "failed": "Impossibile eliminare un'attività pianificata",
+    "declined": "Rifiutato: eliminazione di un'attività pianificata",
+    "stopped": "Interrotto: eliminazione di un'attività pianificata",
+    "other": "Eliminazione di un'attività pianificata"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Discarding a pending attachment\",\"completed\":\"Discarded a pending attachment\",\"failed\":\"Failed to discard a pending attachment\",\"declined\":\"Declined to discard a pending attachment\",\"stopped\":\"Stopped discarding a pending attachment\",\"other\":\"Discarding a pending attachment\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Eliminazione di un allegato in sospeso",
+    "completed": "Allegato in sospeso eliminato",
+    "failed": "Impossibile eliminare un allegato in sospeso",
+    "declined": "Rifiutato: eliminazione di un allegato in sospeso",
+    "stopped": "Interrotto: eliminazione di un allegato in sospeso",
+    "other": "Eliminazione di un allegato in sospeso"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Dragging in the preview browser\",\"completed\":\"Dragged in the preview browser\",\"failed\":\"Failed to drag in the preview browser\",\"declined\":\"Declined to drag in the preview browser\",\"stopped\":\"Stopped dragging in the preview browser\",\"other\":\"Dragging in the preview browser\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Trascinamento nel browser di anteprima",
+    "completed": "Trascinamento eseguito nel browser di anteprima",
+    "failed": "Impossibile trascinare nel browser di anteprima",
+    "declined": "Rifiutato: trascinamento nel browser di anteprima",
+    "stopped": "Interrotto: trascinamento nel browser di anteprima",
+    "other": "Trascinamento nel browser di anteprima"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Editing a queued message\",\"completed\":\"Edited a queued message\",\"failed\":\"Failed to edit a queued message\",\"declined\":\"Declined to edit a queued message\",\"stopped\":\"Stopped editing a queued message\",\"other\":\"Editing a queued message\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Modifica di un messaggio in coda",
+    "completed": "Messaggio in coda modificato",
+    "failed": "Impossibile modificare un messaggio in coda",
+    "declined": "Rifiutato: modifica di un messaggio in coda",
+    "stopped": "Interrotto: modifica di un messaggio in coda",
+    "other": "Modifica di un messaggio in coda"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Evaluating script in the preview browser\",\"completed\":\"Evaluated script in the preview browser\",\"failed\":\"Failed to evaluate script in the preview browser\",\"declined\":\"Declined to evaluate script in the preview browser\",\"stopped\":\"Stopped evaluating script in the preview browser\",\"other\":\"Evaluating script in the preview browser\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Esecuzione di uno script nel browser di anteprima",
+    "completed": "Script eseguito nel browser di anteprima",
+    "failed": "Impossibile eseguire uno script nel browser di anteprima",
+    "declined": "Rifiutato: esecuzione di uno script nel browser di anteprima",
+    "stopped": "Interrotto: esecuzione di uno script nel browser di anteprima",
+    "other": "Esecuzione di uno script nel browser di anteprima"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Filing an issue\",\"completed\":\"Filed an issue\",\"failed\":\"Failed to file an issue\",\"declined\":\"Declined to file an issue\",\"stopped\":\"Stopped filing an issue\",\"other\":\"Filing an issue\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Apertura di una issue",
+    "completed": "Issue aperta",
+    "failed": "Impossibile aprire una issue",
+    "declined": "Rifiutato: apertura di una issue",
+    "stopped": "Interrotto: apertura di una issue",
+    "other": "Apertura di una issue"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Forgetting a linked environment\",\"completed\":\"Forgot a linked environment\",\"failed\":\"Failed to forget a linked environment\",\"declined\":\"Declined to forget a linked environment\",\"stopped\":\"Stopped forgetting a linked environment\",\"other\":\"Forgetting a linked environment\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Rimozione di un ambiente collegato",
+    "completed": "Ambiente collegato rimosso",
+    "failed": "Impossibile dimenticare un ambiente collegato",
+    "declined": "Rifiutato: rimozione di un ambiente collegato",
+    "stopped": "Interrotto: rimozione di un ambiente collegato",
+    "other": "Rimozione di un ambiente collegato"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Forking this thread\",\"completed\":\"Requested a fork of this thread\",\"failed\":\"Failed to fork this thread\",\"declined\":\"Declined to fork this thread\",\"stopped\":\"Stopped forking this thread\",\"other\":\"Forking this thread\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Fork di questo thread",
+    "completed": "Richiesto un fork di questo thread",
+    "failed": "Impossibile creare un fork di questo thread",
+    "declined": "Rifiutato: fork di questo thread",
+    "stopped": "Interrotto: fork di questo thread",
+    "other": "Fork di questo thread"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Getting delegated task status\",\"completed\":\"Got delegated task status\",\"failed\":\"Failed to get delegated task status\",\"declined\":\"Declined to get delegated task status\",\"stopped\":\"Stopped getting delegated task status\",\"other\":\"Getting delegated task status\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Lettura dello stato dell'attività delegata",
+    "completed": "Stato dell'attività delegata letto",
+    "failed": "Impossibile leggere lo stato dell'attività delegata",
+    "declined": "Rifiutato: lettura dello stato dell'attività delegata",
+    "stopped": "Interrotto: lettura dello stato dell'attività delegata",
+    "other": "Lettura dello stato dell'attività delegata"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Getting orchestration capabilities\",\"completed\":\"Got orchestration capabilities\",\"failed\":\"Failed to get orchestration capabilities\",\"declined\":\"Declined to get orchestration capabilities\",\"stopped\":\"Stopped getting orchestration capabilities\",\"other\":\"Getting orchestration capabilities\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Lettura delle capacità di orchestrazione",
+    "completed": "Capacità di orchestrazione lette",
+    "failed": "Impossibile leggere le capacità di orchestrazione",
+    "declined": "Rifiutato: lettura delle capacità di orchestrazione",
+    "stopped": "Interrotto: lettura delle capacità di orchestrazione",
+    "other": "Lettura delle capacità di orchestrazione"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Getting preview browser status\",\"completed\":\"Got preview browser status\",\"failed\":\"Failed to get preview browser status\",\"declined\":\"Declined to get preview browser status\",\"stopped\":\"Stopped getting preview browser status\",\"other\":\"Getting preview browser status\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Lettura dello stato del browser di anteprima",
+    "completed": "Stato del browser di anteprima letto",
+    "failed": "Impossibile leggere lo stato del browser di anteprima",
+    "declined": "Rifiutato: lettura dello stato del browser di anteprima",
+    "stopped": "Interrotto: lettura dello stato del browser di anteprima",
+    "other": "Lettura dello stato del browser di anteprima"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Getting thread worktree status\",\"completed\":\"Got thread worktree status\",\"failed\":\"Failed to get thread worktree status\",\"declined\":\"Declined to get thread worktree status\",\"stopped\":\"Stopped getting thread worktree status\",\"other\":\"Getting thread worktree status\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Lettura dello stato del worktree del thread",
+    "completed": "Stato del worktree del thread letto",
+    "failed": "Impossibile leggere lo stato del worktree del thread",
+    "declined": "Rifiutato: lettura dello stato del worktree del thread",
+    "stopped": "Interrotto: lettura dello stato del worktree del thread",
+    "other": "Lettura dello stato del worktree del thread"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Handing off thread to a git worktree\",\"completed\":\"Handed off thread to a git worktree\",\"failed\":\"Failed to hand off thread to a git worktree\",\"declined\":\"Declined to hand off thread to a git worktree\",\"stopped\":\"Stopped handing off thread to a git worktree\",\"other\":\"Handing off thread to a git worktree\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Passaggio del thread a un worktree Git",
+    "completed": "Thread passato a un worktree Git",
+    "failed": "Impossibile passare il thread a un worktree Git",
+    "declined": "Rifiutato: passaggio del thread a un worktree Git",
+    "stopped": "Interrotto: passaggio del thread a un worktree Git",
+    "other": "Passaggio del thread a un worktree Git"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Handling pending questions\",\"completed\":\"Handled pending questions\",\"failed\":\"Failed to handle pending questions\",\"declined\":\"Declined to handle pending questions\",\"stopped\":\"Stopped handling pending questions\",\"other\":\"Handling pending questions\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Gestione delle domande in sospeso",
+    "completed": "Domande in sospeso gestite",
+    "failed": "Impossibile gestire le domande in sospeso",
+    "declined": "Rifiutato: gestione delle domande in sospeso",
+    "stopped": "Interrotto: gestione delle domande in sospeso",
+    "other": "Gestione delle domande in sospeso"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Hovering in the preview browser\",\"completed\":\"Hovered in the preview browser\",\"failed\":\"Failed to hover in the preview browser\",\"declined\":\"Declined to hover in the preview browser\",\"stopped\":\"Stopped hovering in the preview browser\",\"other\":\"Hovering in the preview browser\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Passaggio del mouse nel browser di anteprima",
+    "completed": "Mouse passato nel browser di anteprima",
+    "failed": "Impossibile passare il mouse nel browser di anteprima",
+    "declined": "Rifiutato: passaggio del mouse nel browser di anteprima",
+    "stopped": "Interrotto: passaggio del mouse nel browser di anteprima",
+    "other": "Passaggio del mouse nel browser di anteprima"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Interrupting a T3 thread\",\"completed\":\"Requested an interrupt of a T3 thread\",\"failed\":\"Failed to interrupt a T3 thread\",\"declined\":\"Declined to interrupt a T3 thread\",\"stopped\":\"Stopped interrupting a T3 thread\",\"other\":\"Interrupting a T3 thread\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Interruzione di un thread T3",
+    "completed": "Richiesta l'interruzione di un thread T3",
+    "failed": "Impossibile interrompere un thread T3",
+    "declined": "Rifiutato: interruzione di un thread T3",
+    "stopped": "Interrotto: interruzione di un thread T3",
+    "other": "Interruzione di un thread T3"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Launching a project thread\",\"completed\":\"Launched a project thread\",\"failed\":\"Failed to launch a project thread\",\"declined\":\"Declined to launch a project thread\",\"stopped\":\"Stopped launching a project thread\",\"other\":\"Launching a project thread\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Avvio di un thread di progetto",
+    "completed": "Thread di progetto avviato",
+    "failed": "Impossibile avviare un thread di progetto",
+    "declined": "Rifiutato: avvio di un thread di progetto",
+    "stopped": "Interrotto: avvio di un thread di progetto",
+    "other": "Avvio di un thread di progetto"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Linking a pull request\",\"completed\":\"Linked a pull request\",\"failed\":\"Failed to link a pull request\",\"declined\":\"Declined to link a pull request\",\"stopped\":\"Stopped linking a pull request\",\"other\":\"Linking a pull request\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Collegamento di una pull request",
+    "completed": "Pull request collegata",
+    "failed": "Impossibile collegare una pull request",
+    "declined": "Rifiutato: collegamento di una pull request",
+    "stopped": "Interrotto: collegamento di una pull request",
+    "other": "Collegamento di una pull request"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Linking an issue\",\"completed\":\"Linked an issue\",\"failed\":\"Failed to link an issue\",\"declined\":\"Declined to link an issue\",\"stopped\":\"Stopped linking an issue\",\"other\":\"Linking an issue\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Collegamento di una issue",
+    "completed": "Issue collegata",
+    "failed": "Impossibile collegare una issue",
+    "declined": "Rifiutato: collegamento di una issue",
+    "stopped": "Interrotto: collegamento di una issue",
+    "other": "Collegamento di una issue"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Linking pull requests\",\"completed\":\"Linked pull requests\",\"failed\":\"Failed to link pull requests\",\"declined\":\"Declined to link pull requests\",\"stopped\":\"Stopped linking pull requests\",\"other\":\"Linking pull requests\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Collegamento di pull request",
+    "completed": "Pull request collegate",
+    "failed": "Impossibile collegare pull request",
+    "declined": "Rifiutato: collegamento di pull request",
+    "stopped": "Interrotto: collegamento di pull request",
+    "other": "Collegamento di pull request"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Listing MCP servers\",\"completed\":\"Listed MCP servers\",\"failed\":\"Failed to list MCP servers\",\"declined\":\"Declined to list MCP servers\",\"stopped\":\"Stopped listing MCP servers\",\"other\":\"Listing MCP servers\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Elenco dei server MCP",
+    "completed": "Server MCP elencati",
+    "failed": "Impossibile elencare i server MCP",
+    "declined": "Rifiutato: elenco dei server MCP",
+    "stopped": "Interrotto: elenco dei server MCP",
+    "other": "Elenco dei server MCP"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Listing T3 threads\",\"completed\":\"Listed T3 threads\",\"failed\":\"Failed to list T3 threads\",\"declined\":\"Declined to list T3 threads\",\"stopped\":\"Stopped listing T3 threads\",\"other\":\"Listing T3 threads\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Elenco dei thread T3",
+    "completed": "Thread T3 elencati",
+    "failed": "Impossibile elencare i thread T3",
+    "declined": "Rifiutato: elenco dei thread T3",
+    "stopped": "Interrotto: elenco dei thread T3",
+    "other": "Elenco dei thread T3"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Listing issues\",\"completed\":\"Listed issues\",\"failed\":\"Failed to list issues\",\"declined\":\"Declined to list issues\",\"stopped\":\"Stopped listing issues\",\"other\":\"Listing issues\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Elenco delle issue",
+    "completed": "Issue elencate",
+    "failed": "Impossibile elencare le issue",
+    "declined": "Rifiutato: elenco delle issue",
+    "stopped": "Interrotto: elenco delle issue",
+    "other": "Elenco delle issue"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Listing linked environments\",\"completed\":\"Listed linked environments\",\"failed\":\"Failed to list linked environments\",\"declined\":\"Declined to list linked environments\",\"stopped\":\"Stopped listing linked environments\",\"other\":\"Listing linked environments\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Elenco degli ambienti collegati",
+    "completed": "Ambienti collegati elencati",
+    "failed": "Impossibile elencare gli ambienti collegati",
+    "declined": "Rifiutato: elenco degli ambienti collegati",
+    "stopped": "Interrotto: elenco degli ambienti collegati",
+    "other": "Elenco degli ambienti collegati"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Listing pending questions\",\"completed\":\"Listed pending questions\",\"failed\":\"Failed to list pending questions\",\"declined\":\"Declined to list pending questions\",\"stopped\":\"Stopped listing pending questions\",\"other\":\"Listing pending questions\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Elenco delle domande in sospeso",
+    "completed": "Domande in sospeso elencate",
+    "failed": "Impossibile elencare le domande in sospeso",
+    "declined": "Rifiutato: elenco delle domande in sospeso",
+    "stopped": "Interrotto: elenco delle domande in sospeso",
+    "other": "Elenco delle domande in sospeso"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Listing preview tabs\",\"completed\":\"Listed preview tabs\",\"failed\":\"Failed to list preview tabs\",\"declined\":\"Declined to list preview tabs\",\"stopped\":\"Stopped listing preview tabs\",\"other\":\"Listing preview tabs\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Elenco delle schede di anteprima",
+    "completed": "Schede di anteprima elencate",
+    "failed": "Impossibile elencare le schede di anteprima",
+    "declined": "Rifiutato: elenco delle schede di anteprima",
+    "stopped": "Interrotto: elenco delle schede di anteprima",
+    "other": "Elenco delle schede di anteprima"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Listing projects\",\"completed\":\"Listed projects\",\"failed\":\"Failed to list projects\",\"declined\":\"Declined to list projects\",\"stopped\":\"Stopped listing projects\",\"other\":\"Listing projects\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Elenco dei progetti",
+    "completed": "Progetti elencati",
+    "failed": "Impossibile elencare i progetti",
+    "declined": "Rifiutato: elenco dei progetti",
+    "stopped": "Interrotto: elenco dei progetti",
+    "other": "Elenco dei progetti"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Listing queued messages\",\"completed\":\"Listed queued messages\",\"failed\":\"Failed to list queued messages\",\"declined\":\"Declined to list queued messages\",\"stopped\":\"Stopped listing queued messages\",\"other\":\"Listing queued messages\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Elenco dei messaggi in coda",
+    "completed": "Messaggi in coda elencati",
+    "failed": "Impossibile elencare i messaggi in coda",
+    "declined": "Rifiutato: elenco dei messaggi in coda",
+    "stopped": "Interrotto: elenco dei messaggi in coda",
+    "other": "Elenco dei messaggi in coda"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Listing scheduled tasks\",\"completed\":\"Listed scheduled tasks\",\"failed\":\"Failed to list scheduled tasks\",\"declined\":\"Declined to list scheduled tasks\",\"stopped\":\"Stopped listing scheduled tasks\",\"other\":\"Listing scheduled tasks\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Elenco delle attività pianificate",
+    "completed": "Attività pianificate elencate",
+    "failed": "Impossibile elencare le attività pianificate",
+    "declined": "Rifiutato: elenco delle attività pianificate",
+    "stopped": "Interrotto: elenco delle attività pianificate",
+    "other": "Elenco delle attività pianificate"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Listing simulators and emulators\",\"completed\":\"Listed simulators and emulators\",\"failed\":\"Failed to list simulators and emulators\",\"declined\":\"Declined to list simulators and emulators\",\"stopped\":\"Stopped listing simulators and emulators\",\"other\":\"Listing simulators and emulators\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Elenco di simulatori ed emulatori",
+    "completed": "Simulatori ed emulatori elencati",
+    "failed": "Impossibile elencare simulatori ed emulatori",
+    "declined": "Rifiutato: elenco di simulatori ed emulatori",
+    "stopped": "Interrotto: elenco di simulatori ed emulatori",
+    "other": "Elenco di simulatori ed emulatori"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Listing workspace branches\",\"completed\":\"Listed workspace branches\",\"failed\":\"Failed to list workspace branches\",\"declined\":\"Declined to list workspace branches\",\"stopped\":\"Stopped listing workspace branches\",\"other\":\"Listing workspace branches\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Elenco dei branch dell'area di lavoro",
+    "completed": "Branch dell'area di lavoro elencati",
+    "failed": "Impossibile elencare i branch dell'area di lavoro",
+    "declined": "Rifiutato: elenco dei branch dell'area di lavoro",
+    "stopped": "Interrotto: elenco dei branch dell'area di lavoro",
+    "other": "Elenco dei branch dell'area di lavoro"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Managing queued messages\",\"completed\":\"Managed queued messages\",\"failed\":\"Failed to manage queued messages\",\"declined\":\"Declined to manage queued messages\",\"stopped\":\"Stopped managing queued messages\",\"other\":\"Managing queued messages\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Gestione dei messaggi in coda",
+    "completed": "Messaggi in coda gestiti",
+    "failed": "Impossibile gestire i messaggi in coda",
+    "declined": "Rifiutato: gestione dei messaggi in coda",
+    "stopped": "Interrotto: gestione dei messaggi in coda",
+    "other": "Gestione dei messaggi in coda"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Merging thread context\",\"completed\":\"Requested a merge of thread context\",\"failed\":\"Failed to merge thread context\",\"declined\":\"Declined to merge thread context\",\"stopped\":\"Stopped merging thread context\",\"other\":\"Merging thread context\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Unione del contesto del thread",
+    "completed": "Richiesta l'unione del contesto del thread",
+    "failed": "Impossibile unire il contesto del thread",
+    "declined": "Rifiutato: unione del contesto del thread",
+    "stopped": "Interrotto: unione del contesto del thread",
+    "other": "Unione del contesto del thread"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Navigating the preview browser\",\"completed\":\"Navigated the preview browser\",\"failed\":\"Failed to navigate the preview browser\",\"declined\":\"Declined to navigate the preview browser\",\"stopped\":\"Stopped navigating the preview browser\",\"other\":\"Navigating the preview browser\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Navigazione nel browser di anteprima",
+    "completed": "Pagina raggiunta nel browser di anteprima",
+    "failed": "Impossibile navigare nel browser di anteprima",
+    "declined": "Rifiutato: navigazione nel browser di anteprima",
+    "stopped": "Interrotto: navigazione nel browser di anteprima",
+    "other": "Navigazione nel browser di anteprima"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Opening a device in the Device panel\",\"completed\":\"Opened a device in the Device panel\",\"failed\":\"Failed to open a device in the Device panel\",\"declined\":\"Declined to open a device in the Device panel\",\"stopped\":\"Stopped opening a device in the Device panel\",\"other\":\"Opening a device in the Device panel\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Apertura di un dispositivo nel pannello Dispositivo",
+    "completed": "Dispositivo aperto nel pannello Dispositivo",
+    "failed": "Impossibile aprire un dispositivo nel pannello Dispositivo",
+    "declined": "Rifiutato: apertura di un dispositivo nel pannello Dispositivo",
+    "stopped": "Interrotto: apertura di un dispositivo nel pannello Dispositivo",
+    "other": "Apertura di un dispositivo nel pannello Dispositivo"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Opening a page in the preview browser\",\"completed\":\"Opened a page in the preview browser\",\"failed\":\"Failed to open a page in the preview browser\",\"declined\":\"Declined to open a page in the preview browser\",\"stopped\":\"Stopped opening a page in the preview browser\",\"other\":\"Opening a page in the preview browser\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Apertura di una pagina nel browser di anteprima",
+    "completed": "Pagina aperta nel browser di anteprima",
+    "failed": "Impossibile aprire una pagina nel browser di anteprima",
+    "declined": "Rifiutato: apertura di una pagina nel browser di anteprima",
+    "stopped": "Interrotto: apertura di una pagina nel browser di anteprima",
+    "other": "Apertura di una pagina nel browser di anteprima"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Organizing a thread\",\"completed\":\"Organized a thread\",\"failed\":\"Failed to organize a thread\",\"declined\":\"Declined to organize a thread\",\"stopped\":\"Stopped organizing a thread\",\"other\":\"Organizing a thread\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Organizzazione di un thread",
+    "completed": "Thread organizzato",
+    "failed": "Impossibile organizzare un thread",
+    "declined": "Rifiutato: organizzazione di un thread",
+    "stopped": "Interrotto: organizzazione di un thread",
+    "other": "Organizzazione di un thread"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Preparing an attachment upload\",\"completed\":\"Prepared an attachment upload\",\"failed\":\"Failed to prepare an attachment upload\",\"declined\":\"Declined to prepare an attachment upload\",\"stopped\":\"Stopped preparing an attachment upload\",\"other\":\"Preparing an attachment upload\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Preparazione del caricamento di un allegato",
+    "completed": "Caricamento di un allegato preparato",
+    "failed": "Impossibile preparare il caricamento di un allegato",
+    "declined": "Rifiutato: preparazione del caricamento di un allegato",
+    "stopped": "Interrotto: preparazione del caricamento di un allegato",
+    "other": "Preparazione del caricamento di un allegato"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Pressing a key in the preview browser\",\"completed\":\"Pressed a key in the preview browser\",\"failed\":\"Failed to press a key in the preview browser\",\"declined\":\"Declined to press a key in the preview browser\",\"stopped\":\"Stopped pressing a key in the preview browser\",\"other\":\"Pressing a key in the preview browser\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Pressione di un tasto nel browser di anteprima",
+    "completed": "Tasto premuto nel browser di anteprima",
+    "failed": "Impossibile premere un tasto nel browser di anteprima",
+    "declined": "Rifiutato: pressione di un tasto nel browser di anteprima",
+    "stopped": "Interrotto: pressione di un tasto nel browser di anteprima",
+    "other": "Pressione di un tasto nel browser di anteprima"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Previewing an HTML page\",\"completed\":\"Previewed an HTML page\",\"failed\":\"Failed to preview an HTML page\",\"declined\":\"Declined to preview an HTML page\",\"stopped\":\"Stopped previewing an HTML page\",\"other\":\"Previewing an HTML page\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Anteprima di una pagina HTML",
+    "completed": "Anteprima di una pagina HTML mostrata",
+    "failed": "Impossibile mostrare l'anteprima di una pagina HTML",
+    "declined": "Rifiutato: anteprima di una pagina HTML",
+    "stopped": "Interrotto: anteprima di una pagina HTML",
+    "other": "Anteprima di una pagina HTML"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Reading a T3 thread\",\"completed\":\"Read a T3 thread\",\"failed\":\"Failed to read a T3 thread\",\"declined\":\"Declined to read a T3 thread\",\"stopped\":\"Stopped reading a T3 thread\",\"other\":\"Reading a T3 thread\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Lettura di un thread T3",
+    "completed": "Thread T3 letto",
+    "failed": "Impossibile leggere un thread T3",
+    "declined": "Rifiutato: lettura di un thread T3",
+    "stopped": "Interrotto: lettura di un thread T3",
+    "other": "Lettura di un thread T3"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Reading a project\",\"completed\":\"Read a project\",\"failed\":\"Failed to read a project\",\"declined\":\"Declined to read a project\",\"stopped\":\"Stopped reading a project\",\"other\":\"Reading a project\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Lettura di un progetto",
+    "completed": "Progetto letto",
+    "failed": "Impossibile leggere un progetto",
+    "declined": "Rifiutato: lettura di un progetto",
+    "stopped": "Interrotto: lettura di un progetto",
+    "other": "Lettura di un progetto"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Reading a queued message\",\"completed\":\"Read a queued message\",\"failed\":\"Failed to read a queued message\",\"declined\":\"Declined to read a queued message\",\"stopped\":\"Stopped reading a queued message\",\"other\":\"Reading a queued message\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Lettura di un messaggio in coda",
+    "completed": "Messaggio in coda letto",
+    "failed": "Impossibile leggere un messaggio in coda",
+    "declined": "Rifiutato: lettura di un messaggio in coda",
+    "stopped": "Interrotto: lettura di un messaggio in coda",
+    "other": "Lettura di un messaggio in coda"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Reading a review guide\",\"completed\":\"Read a review guide\",\"failed\":\"Failed to read a review guide\",\"declined\":\"Declined to read a review guide\",\"stopped\":\"Stopped reading a review guide\",\"other\":\"Reading a review guide\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Lettura di una guida alla revisione",
+    "completed": "Guida alla revisione letta",
+    "failed": "Impossibile leggere una guida alla revisione",
+    "declined": "Rifiutato: lettura di una guida alla revisione",
+    "stopped": "Interrotto: lettura di una guida alla revisione",
+    "other": "Lettura di una guida alla revisione"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Reading an issue\",\"completed\":\"Read an issue\",\"failed\":\"Failed to read an issue\",\"declined\":\"Declined to read an issue\",\"stopped\":\"Stopped reading an issue\",\"other\":\"Reading an issue\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Lettura di una issue",
+    "completed": "Issue letta",
+    "failed": "Impossibile leggere una issue",
+    "declined": "Rifiutato: lettura di una issue",
+    "stopped": "Interrotto: lettura di una issue",
+    "other": "Lettura di una issue"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Reading environment preferences\",\"completed\":\"Read environment preferences\",\"failed\":\"Failed to read environment preferences\",\"declined\":\"Declined to read environment preferences\",\"stopped\":\"Stopped reading environment preferences\",\"other\":\"Reading environment preferences\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Lettura delle preferenze dell'ambiente",
+    "completed": "Preferenze dell'ambiente lette",
+    "failed": "Impossibile leggere le preferenze dell'ambiente",
+    "declined": "Rifiutato: lettura delle preferenze dell'ambiente",
+    "stopped": "Interrotto: lettura delle preferenze dell'ambiente",
+    "other": "Lettura delle preferenze dell'ambiente"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Reading pending questions\",\"completed\":\"Read pending questions\",\"failed\":\"Failed to read pending questions\",\"declined\":\"Declined to read pending questions\",\"stopped\":\"Stopped reading pending questions\",\"other\":\"Reading pending questions\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Lettura delle domande in sospeso",
+    "completed": "Domande in sospeso lette",
+    "failed": "Impossibile leggere le domande in sospeso",
+    "declined": "Rifiutato: lettura delle domande in sospeso",
+    "stopped": "Interrotto: lettura delle domande in sospeso",
+    "other": "Lettura delle domande in sospeso"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Reading themes\",\"completed\":\"Read themes\",\"failed\":\"Failed to read themes\",\"declined\":\"Declined to read themes\",\"stopped\":\"Stopped reading themes\",\"other\":\"Reading themes\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Lettura dei temi",
+    "completed": "Temi letti",
+    "failed": "Impossibile leggere i temi",
+    "declined": "Rifiutato: lettura dei temi",
+    "stopped": "Interrotto: lettura dei temi",
+    "other": "Lettura dei temi"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Reading thread configuration\",\"completed\":\"Read thread configuration\",\"failed\":\"Failed to read thread configuration\",\"declined\":\"Declined to read thread configuration\",\"stopped\":\"Stopped reading thread configuration\",\"other\":\"Reading thread configuration\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Lettura della configurazione del thread",
+    "completed": "Configurazione del thread letta",
+    "failed": "Impossibile leggere la configurazione del thread",
+    "declined": "Rifiutato: lettura della configurazione del thread",
+    "stopped": "Interrotto: lettura della configurazione del thread",
+    "other": "Lettura della configurazione del thread"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Reading thread transfers\",\"completed\":\"Read thread transfers\",\"failed\":\"Failed to read thread transfers\",\"declined\":\"Declined to read thread transfers\",\"stopped\":\"Stopped reading thread transfers\",\"other\":\"Reading thread transfers\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Lettura dei trasferimenti dei thread",
+    "completed": "Trasferimenti dei thread letti",
+    "failed": "Impossibile leggere i trasferimenti dei thread",
+    "declined": "Rifiutato: lettura dei trasferimenti dei thread",
+    "stopped": "Interrotto: lettura dei trasferimenti dei thread",
+    "other": "Lettura dei trasferimenti dei thread"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Registering a project\",\"completed\":\"Registered a project\",\"failed\":\"Failed to register a project\",\"declined\":\"Declined to register a project\",\"stopped\":\"Stopped registering a project\",\"other\":\"Registering a project\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Registrazione di un progetto",
+    "completed": "Progetto registrato",
+    "failed": "Impossibile registrare un progetto",
+    "declined": "Rifiutato: registrazione di un progetto",
+    "stopped": "Interrotto: registrazione di un progetto",
+    "other": "Registrazione di un progetto"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Removing an MCP server\",\"completed\":\"Removed an MCP server\",\"failed\":\"Failed to remove an MCP server\",\"declined\":\"Declined to remove an MCP server\",\"stopped\":\"Stopped removing an MCP server\",\"other\":\"Removing an MCP server\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Rimozione di un server MCP",
+    "completed": "Server MCP rimosso",
+    "failed": "Impossibile rimuovere un server MCP",
+    "declined": "Rifiutato: rimozione di un server MCP",
+    "stopped": "Interrotto: rimozione di un server MCP",
+    "other": "Rimozione di un server MCP"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Rendering an HTML page\",\"completed\":\"Rendered an HTML page\",\"failed\":\"Failed to render an HTML page\",\"declined\":\"Declined to render an HTML page\",\"stopped\":\"Stopped rendering an HTML page\",\"other\":\"Rendering an HTML page\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Rendering di una pagina HTML",
+    "completed": "Pagina HTML renderizzata",
+    "failed": "Impossibile renderizzare una pagina HTML",
+    "declined": "Rifiutato: rendering di una pagina HTML",
+    "stopped": "Interrotto: rendering di una pagina HTML",
+    "other": "Rendering di una pagina HTML"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Reordering a queued run\",\"completed\":\"Reordered a queued run\",\"failed\":\"Failed to reorder a queued run\",\"declined\":\"Declined to reorder a queued run\",\"stopped\":\"Stopped reordering a queued run\",\"other\":\"Reordering a queued run\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Riordino di un'esecuzione in coda",
+    "completed": "Esecuzione in coda riordinata",
+    "failed": "Impossibile riordinare un'esecuzione in coda",
+    "declined": "Rifiutato: riordino di un'esecuzione in coda",
+    "stopped": "Interrotto: riordino di un'esecuzione in coda",
+    "other": "Riordino di un'esecuzione in coda"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Resizing the preview browser\",\"completed\":\"Resized the preview browser\",\"failed\":\"Failed to resize the preview browser\",\"declined\":\"Declined to resize the preview browser\",\"stopped\":\"Stopped resizing the preview browser\",\"other\":\"Resizing the preview browser\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Ridimensionamento del browser di anteprima",
+    "completed": "Browser di anteprima ridimensionato",
+    "failed": "Impossibile ridimensionare il browser di anteprima",
+    "declined": "Rifiutato: ridimensionamento del browser di anteprima",
+    "stopped": "Interrotto: ridimensionamento del browser di anteprima",
+    "other": "Ridimensionamento del browser di anteprima"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Responding to a preview browser dialog\",\"completed\":\"Responded to a preview browser dialog\",\"failed\":\"Failed to respond to a preview browser dialog\",\"declined\":\"Declined to respond to a preview browser dialog\",\"stopped\":\"Stopped responding to a preview browser dialog\",\"other\":\"Responding to a preview browser dialog\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Risposta a una finestra di dialogo del browser di anteprima",
+    "completed": "Risposto a una finestra di dialogo del browser di anteprima",
+    "failed": "Impossibile rispondere a una finestra di dialogo del browser di anteprima",
+    "declined": "Rifiutato: risposta a una finestra di dialogo del browser di anteprima",
+    "stopped": "Interrotto: risposta a una finestra di dialogo del browser di anteprima",
+    "other": "Risposta a una finestra di dialogo del browser di anteprima"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Running a scheduled task\",\"completed\":\"Requested a run of a scheduled task\",\"failed\":\"Failed to run a scheduled task\",\"declined\":\"Declined to run a scheduled task\",\"stopped\":\"Stopped running a scheduled task\",\"other\":\"Running a scheduled task\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Esecuzione di un'attività pianificata",
+    "completed": "Richiesta l'esecuzione di un'attività pianificata",
+    "failed": "Impossibile eseguire un'attività pianificata",
+    "declined": "Rifiutato: esecuzione di un'attività pianificata",
+    "stopped": "Interrotto: esecuzione di un'attività pianificata",
+    "other": "Esecuzione di un'attività pianificata"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Scheduling a task\",\"completed\":\"Scheduled a task\",\"failed\":\"Failed to schedule a task\",\"declined\":\"Declined to schedule a task\",\"stopped\":\"Stopped scheduling a task\",\"other\":\"Scheduling a task\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Pianificazione di un'attività",
+    "completed": "Attività pianificata",
+    "failed": "Impossibile pianificare un'attività",
+    "declined": "Rifiutato: pianificazione di un'attività",
+    "stopped": "Interrotto: pianificazione di un'attività",
+    "other": "Pianificazione di un'attività"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Scrolling the preview browser\",\"completed\":\"Scrolled the preview browser\",\"failed\":\"Failed to scroll the preview browser\",\"declined\":\"Declined to scroll the preview browser\",\"stopped\":\"Stopped scrolling the preview browser\",\"other\":\"Scrolling the preview browser\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Scorrimento nel browser di anteprima",
+    "completed": "Pagina fatta scorrere nel browser di anteprima",
+    "failed": "Impossibile scorrere nel browser di anteprima",
+    "declined": "Rifiutato: scorrimento nel browser di anteprima",
+    "stopped": "Interrotto: scorrimento nel browser di anteprima",
+    "other": "Scorrimento nel browser di anteprima"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Searching T3 tools\",\"completed\":\"Searched T3 tools\",\"failed\":\"Failed to search T3 tools\",\"declined\":\"Declined to search T3 tools\",\"stopped\":\"Stopped searching T3 tools\",\"other\":\"Searching T3 tools\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Ricerca negli strumenti T3",
+    "completed": "Strumenti T3 cercati",
+    "failed": "Impossibile cercare negli strumenti T3",
+    "declined": "Rifiutato: ricerca negli strumenti T3",
+    "stopped": "Interrotto: ricerca negli strumenti T3",
+    "other": "Ricerca negli strumenti T3"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Searching pull requests\",\"completed\":\"Searched pull requests\",\"failed\":\"Failed to search pull requests\",\"declined\":\"Declined to search pull requests\",\"stopped\":\"Stopped searching pull requests\",\"other\":\"Searching pull requests\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Ricerca nelle pull request",
+    "completed": "Pull request cercate",
+    "failed": "Impossibile cercare nelle pull request",
+    "declined": "Rifiutato: ricerca nelle pull request",
+    "stopped": "Interrotto: ricerca nelle pull request",
+    "other": "Ricerca nelle pull request"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Searching thread content\",\"completed\":\"Searched thread content\",\"failed\":\"Failed to search thread content\",\"declined\":\"Declined to search thread content\",\"stopped\":\"Stopped searching thread content\",\"other\":\"Searching thread content\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Ricerca nel contenuto dei thread",
+    "completed": "Contenuto dei thread cercato",
+    "failed": "Impossibile cercare nel contenuto dei thread",
+    "declined": "Rifiutato: ricerca nel contenuto dei thread",
+    "stopped": "Interrotto: ricerca nel contenuto dei thread",
+    "other": "Ricerca nel contenuto dei thread"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Sending a message\",\"completed\":\"Sent a message\",\"failed\":\"Failed to send a message\",\"declined\":\"Declined to send a message\",\"stopped\":\"Stopped sending a message\",\"other\":\"Sending a message\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Invio di un messaggio",
+    "completed": "Messaggio inviato",
+    "failed": "Impossibile inviare un messaggio",
+    "declined": "Rifiutato: invio di un messaggio",
+    "stopped": "Interrotto: invio di un messaggio",
+    "other": "Invio di un messaggio"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Sending attachments\",\"completed\":\"Sent attachments\",\"failed\":\"Failed to send attachments\",\"declined\":\"Declined to send attachments\",\"stopped\":\"Stopped sending attachments\",\"other\":\"Sending attachments\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Invio degli allegati",
+    "completed": "Allegati inviati",
+    "failed": "Impossibile inviare gli allegati",
+    "declined": "Rifiutato: invio degli allegati",
+    "stopped": "Interrotto: invio degli allegati",
+    "other": "Invio degli allegati"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Sending to a T3 thread\",\"completed\":\"Sent to a T3 thread\",\"failed\":\"Failed to send to a T3 thread\",\"declined\":\"Declined to send to a T3 thread\",\"stopped\":\"Stopped sending to a T3 thread\",\"other\":\"Sending to a T3 thread\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Invio a un thread T3",
+    "completed": "Inviato a un thread T3",
+    "failed": "Impossibile inviare a un thread T3",
+    "declined": "Rifiutato: invio a un thread T3",
+    "stopped": "Interrotto: invio a un thread T3",
+    "other": "Invio a un thread T3"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Setting preview browser appearance\",\"completed\":\"Set preview browser appearance\",\"failed\":\"Failed to set preview browser appearance\",\"declined\":\"Declined to set preview browser appearance\",\"stopped\":\"Stopped setting preview browser appearance\",\"other\":\"Setting preview browser appearance\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Impostazione dell'aspetto del browser di anteprima",
+    "completed": "Aspetto del browser di anteprima impostato",
+    "failed": "Impossibile impostare l'aspetto del browser di anteprima",
+    "declined": "Rifiutato: impostazione dell'aspetto del browser di anteprima",
+    "stopped": "Interrotto: impostazione dell'aspetto del browser di anteprima",
+    "other": "Impostazione dell'aspetto del browser di anteprima"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Setting the theme\",\"completed\":\"Set the theme\",\"failed\":\"Failed to set the theme\",\"declined\":\"Declined to set the theme\",\"stopped\":\"Stopped setting the theme\",\"other\":\"Setting the theme\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Impostazione del tema",
+    "completed": "Tema impostato",
+    "failed": "Impossibile impostare il tema",
+    "declined": "Rifiutato: impostazione del tema",
+    "stopped": "Interrotto: impostazione del tema",
+    "other": "Impostazione del tema"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Setting up an MCP server\",\"completed\":\"Set up an MCP server\",\"failed\":\"Failed to set up an MCP server\",\"declined\":\"Declined to set up an MCP server\",\"stopped\":\"Stopped setting up an MCP server\",\"other\":\"Setting up an MCP server\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Configurazione di un server MCP",
+    "completed": "Server MCP configurato",
+    "failed": "Impossibile configurare un server MCP",
+    "declined": "Rifiutato: configurazione di un server MCP",
+    "stopped": "Interrotto: configurazione di un server MCP",
+    "other": "Configurazione di un server MCP"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Starting a T3 thread\",\"completed\":\"Started a T3 thread\",\"failed\":\"Failed to start a T3 thread\",\"declined\":\"Declined to start a T3 thread\",\"stopped\":\"Stopped starting a T3 thread\",\"other\":\"Starting a T3 thread\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Avvio di un thread T3",
+    "completed": "Thread T3 avviato",
+    "failed": "Impossibile avviare un thread T3",
+    "declined": "Rifiutato: avvio di un thread T3",
+    "stopped": "Interrotto: avvio di un thread T3",
+    "other": "Avvio di un thread T3"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Starting recording the preview browser\",\"completed\":\"Started recording the preview browser\",\"failed\":\"Failed to start recording the preview browser\",\"declined\":\"Declined to start recording the preview browser\",\"stopped\":\"Stopped starting recording the preview browser\",\"other\":\"Starting recording the preview browser\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Avvio della registrazione del browser di anteprima",
+    "completed": "Registrazione del browser di anteprima avviata",
+    "failed": "Impossibile avviare la registrazione del browser di anteprima",
+    "declined": "Rifiutato: avvio della registrazione del browser di anteprima",
+    "stopped": "Interrotto: avvio della registrazione del browser di anteprima",
+    "other": "Avvio della registrazione del browser di anteprima"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Steering with a queued message\",\"completed\":\"Requested steering with a queued message\",\"failed\":\"Failed to steer with a queued message\",\"declined\":\"Declined to steer with a queued message\",\"stopped\":\"Stopped steering with a queued message\",\"other\":\"Steering with a queued message\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Guida con un messaggio in coda",
+    "completed": "Richiesta la guida con un messaggio in coda",
+    "failed": "Impossibile guidare con un messaggio in coda",
+    "declined": "Rifiutato: guida con un messaggio in coda",
+    "stopped": "Interrotto: guida con un messaggio in coda",
+    "other": "Guida con un messaggio in coda"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Stopping a workflow\",\"completed\":\"Requested a stop for a workflow\",\"failed\":\"Failed to stop a workflow\",\"declined\":\"Declined to stop a workflow\",\"stopped\":\"Stopped stopping a workflow\",\"other\":\"Stopping a workflow\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Arresto di un flusso di lavoro",
+    "completed": "Richiesto l'arresto di un flusso di lavoro",
+    "failed": "Impossibile arrestare un flusso di lavoro",
+    "declined": "Rifiutato: arresto di un flusso di lavoro",
+    "stopped": "Interrotto: arresto di un flusso di lavoro",
+    "other": "Arresto di un flusso di lavoro"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Stopping recording the preview browser\",\"completed\":\"Stopped recording the preview browser\",\"failed\":\"Failed to stop recording the preview browser\",\"declined\":\"Declined to stop recording the preview browser\",\"stopped\":\"Stopped stopping recording the preview browser\",\"other\":\"Stopping recording the preview browser\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Arresto della registrazione del browser di anteprima",
+    "completed": "Registrazione del browser di anteprima arrestata",
+    "failed": "Impossibile arrestare la registrazione del browser di anteprima",
+    "declined": "Rifiutato: arresto della registrazione del browser di anteprima",
+    "stopped": "Interrotto: arresto della registrazione del browser di anteprima",
+    "other": "Arresto della registrazione del browser di anteprima"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Taking a screenshot of the device\",\"completed\":\"Took a screenshot of the device\",\"failed\":\"Failed to take a screenshot of the device\",\"declined\":\"Declined to take a screenshot of the device\",\"stopped\":\"Stopped taking a screenshot of the device\",\"other\":\"Taking a screenshot of the device\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Acquisizione di uno screenshot del dispositivo",
+    "completed": "Screenshot del dispositivo acquisito",
+    "failed": "Impossibile acquisire uno screenshot del dispositivo",
+    "declined": "Rifiutato: acquisizione di uno screenshot del dispositivo",
+    "stopped": "Interrotto: acquisizione di uno screenshot del dispositivo",
+    "other": "Acquisizione di uno screenshot del dispositivo"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Taking a snapshot of the preview page\",\"completed\":\"Took a snapshot of the preview page\",\"failed\":\"Failed to take a snapshot of the preview page\",\"declined\":\"Declined to take a snapshot of the preview page\",\"stopped\":\"Stopped taking a snapshot of the preview page\",\"other\":\"Taking a snapshot of the preview page\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Acquisizione di un'istantanea della pagina di anteprima",
+    "completed": "Istantanea della pagina di anteprima acquisita",
+    "failed": "Impossibile acquisire un'istantanea della pagina di anteprima",
+    "declined": "Rifiutato: acquisizione di un'istantanea della pagina di anteprima",
+    "stopped": "Interrotto: acquisizione di un'istantanea della pagina di anteprima",
+    "other": "Acquisizione di un'istantanea della pagina di anteprima"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Typing in the preview browser\",\"completed\":\"Typed in the preview browser\",\"failed\":\"Failed to type in the preview browser\",\"declined\":\"Declined to type in the preview browser\",\"stopped\":\"Stopped typing in the preview browser\",\"other\":\"Typing in the preview browser\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Digitazione nel browser di anteprima",
+    "completed": "Testo digitato nel browser di anteprima",
+    "failed": "Impossibile digitare nel browser di anteprima",
+    "declined": "Rifiutato: digitazione nel browser di anteprima",
+    "stopped": "Interrotto: digitazione nel browser di anteprima",
+    "other": "Digitazione nel browser di anteprima"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Unlinking a pull request\",\"completed\":\"Unlinked a pull request\",\"failed\":\"Failed to unlink a pull request\",\"declined\":\"Declined to unlink a pull request\",\"stopped\":\"Stopped unlinking a pull request\",\"other\":\"Unlinking a pull request\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Scollegamento di una pull request",
+    "completed": "Pull request scollegata",
+    "failed": "Impossibile scollegare una pull request",
+    "declined": "Rifiutato: scollegamento di una pull request",
+    "stopped": "Interrotto: scollegamento di una pull request",
+    "other": "Scollegamento di una pull request"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Unlinking an issue\",\"completed\":\"Unlinked an issue\",\"failed\":\"Failed to unlink an issue\",\"declined\":\"Declined to unlink an issue\",\"stopped\":\"Stopped unlinking an issue\",\"other\":\"Unlinking an issue\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Scollegamento di una issue",
+    "completed": "Issue scollegata",
+    "failed": "Impossibile scollegare una issue",
+    "declined": "Rifiutato: scollegamento di una issue",
+    "stopped": "Interrotto: scollegamento di una issue",
+    "other": "Scollegamento di una issue"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Unlinking pull requests by state\",\"completed\":\"Unlinked pull requests by state\",\"failed\":\"Failed to unlink pull requests by state\",\"declined\":\"Declined to unlink pull requests by state\",\"stopped\":\"Stopped unlinking pull requests by state\",\"other\":\"Unlinking pull requests by state\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Scollegamento delle pull request per stato",
+    "completed": "Pull request scollegate per stato",
+    "failed": "Impossibile scollegare le pull request per stato",
+    "declined": "Rifiutato: scollegamento delle pull request per stato",
+    "stopped": "Interrotto: scollegamento delle pull request per stato",
+    "other": "Scollegamento delle pull request per stato"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Unwatching a pull request\",\"completed\":\"Stopped watching a pull request\",\"failed\":\"Failed to stop watching a pull request\",\"declined\":\"Declined to stop watching a pull request\",\"stopped\":\"Stopped unwatching a pull request\",\"other\":\"Unwatching a pull request\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Fine del monitoraggio di una pull request",
+    "completed": "Monitoraggio di una pull request terminato",
+    "failed": "Impossibile smettere di monitorare una pull request",
+    "declined": "Rifiutato: fine del monitoraggio di una pull request",
+    "stopped": "Interrotto: fine del monitoraggio di una pull request",
+    "other": "Fine del monitoraggio di una pull request"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Updating T3 thread metadata\",\"completed\":\"Updated T3 thread metadata\",\"failed\":\"Failed to update T3 thread metadata\",\"declined\":\"Declined to update T3 thread metadata\",\"stopped\":\"Stopped updating T3 thread metadata\",\"other\":\"Updating T3 thread metadata\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Aggiornamento dei metadati del thread T3",
+    "completed": "Metadati del thread T3 aggiornati",
+    "failed": "Impossibile aggiornare i metadati del thread T3",
+    "declined": "Rifiutato: aggiornamento dei metadati del thread T3",
+    "stopped": "Interrotto: aggiornamento dei metadati del thread T3",
+    "other": "Aggiornamento dei metadati del thread T3"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Updating a project\",\"completed\":\"Updated a project\",\"failed\":\"Failed to update a project\",\"declined\":\"Declined to update a project\",\"stopped\":\"Stopped updating a project\",\"other\":\"Updating a project\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Aggiornamento di un progetto",
+    "completed": "Progetto aggiornato",
+    "failed": "Impossibile aggiornare un progetto",
+    "declined": "Rifiutato: aggiornamento di un progetto",
+    "stopped": "Interrotto: aggiornamento di un progetto",
+    "other": "Aggiornamento di un progetto"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Updating a scheduled task\",\"completed\":\"Updated a scheduled task\",\"failed\":\"Failed to update a scheduled task\",\"declined\":\"Declined to update a scheduled task\",\"stopped\":\"Stopped updating a scheduled task\",\"other\":\"Updating a scheduled task\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Aggiornamento di un'attività pianificata",
+    "completed": "Attività pianificata aggiornata",
+    "failed": "Impossibile aggiornare un'attività pianificata",
+    "declined": "Rifiutato: aggiornamento di un'attività pianificata",
+    "stopped": "Interrotto: aggiornamento di un'attività pianificata",
+    "other": "Aggiornamento di un'attività pianificata"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Updating background waits\",\"completed\":\"Updated background waits\",\"failed\":\"Failed to update background waits\",\"declined\":\"Declined to update background waits\",\"stopped\":\"Stopped updating background waits\",\"other\":\"Updating background waits\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Aggiornamento delle attese in background",
+    "completed": "Attese in background aggiornate",
+    "failed": "Impossibile aggiornare le attese in background",
+    "declined": "Rifiutato: aggiornamento delle attese in background",
+    "stopped": "Interrotto: aggiornamento delle attese in background",
+    "other": "Aggiornamento delle attese in background"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Updating environment preferences\",\"completed\":\"Updated environment preferences\",\"failed\":\"Failed to update environment preferences\",\"declined\":\"Declined to update environment preferences\",\"stopped\":\"Stopped updating environment preferences\",\"other\":\"Updating environment preferences\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Aggiornamento delle preferenze dell'ambiente",
+    "completed": "Preferenze dell'ambiente aggiornate",
+    "failed": "Impossibile aggiornare le preferenze dell'ambiente",
+    "declined": "Rifiutato: aggiornamento delle preferenze dell'ambiente",
+    "stopped": "Interrotto: aggiornamento delle preferenze dell'ambiente",
+    "other": "Aggiornamento delle preferenze dell'ambiente"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Uploading files to the preview browser\",\"completed\":\"Uploaded files to the preview browser\",\"failed\":\"Failed to upload files to the preview browser\",\"declined\":\"Declined to upload files to the preview browser\",\"stopped\":\"Stopped uploading files to the preview browser\",\"other\":\"Uploading files to the preview browser\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Caricamento di file nel browser di anteprima",
+    "completed": "File caricati nel browser di anteprima",
+    "failed": "Impossibile caricare file nel browser di anteprima",
+    "declined": "Rifiutato: caricamento di file nel browser di anteprima",
+    "stopped": "Interrotto: caricamento di file nel browser di anteprima",
+    "other": "Caricamento di file nel browser di anteprima"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Using the preview browser\",\"completed\":\"Used the preview browser\",\"failed\":\"Failed to use the preview browser\",\"declined\":\"Declined to use the preview browser\",\"stopped\":\"Stopped using the preview browser\",\"other\":\"Using the preview browser\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Uso del browser di anteprima",
+    "completed": "Browser di anteprima usato",
+    "failed": "Impossibile usare il browser di anteprima",
+    "declined": "Rifiutato: uso del browser di anteprima",
+    "stopped": "Interrotto: uso del browser di anteprima",
+    "other": "Uso del browser di anteprima"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Using thread model settings\",\"completed\":\"Used thread model settings\",\"failed\":\"Failed to use thread model settings\",\"declined\":\"Declined to use thread model settings\",\"stopped\":\"Stopped using thread model settings\",\"other\":\"Using thread model settings\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Uso delle impostazioni del modello del thread",
+    "completed": "Impostazioni del modello del thread usate",
+    "failed": "Impossibile usare le impostazioni del modello del thread",
+    "declined": "Rifiutato: uso delle impostazioni del modello del thread",
+    "stopped": "Interrotto: uso delle impostazioni del modello del thread",
+    "other": "Uso delle impostazioni del modello del thread"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Using thread transfers\",\"completed\":\"Used thread transfers\",\"failed\":\"Failed to use thread transfers\",\"declined\":\"Declined to use thread transfers\",\"stopped\":\"Stopped using thread transfers\",\"other\":\"Using thread transfers\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Uso dei trasferimenti dei thread",
+    "completed": "Trasferimenti dei thread usati",
+    "failed": "Impossibile usare i trasferimenti dei thread",
+    "declined": "Rifiutato: uso dei trasferimenti dei thread",
+    "stopped": "Interrotto: uso dei trasferimenti dei thread",
+    "other": "Uso dei trasferimenti dei thread"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Waiting for a T3 thread\",\"completed\":\"Waited for a T3 thread\",\"failed\":\"Failed to wait for a T3 thread\",\"declined\":\"Declined to wait for a T3 thread\",\"stopped\":\"Stopped waiting for a T3 thread\",\"other\":\"Waiting for a T3 thread\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Attesa di un thread T3",
+    "completed": "Attesa di un thread T3 terminata",
+    "failed": "Impossibile attendere un thread T3",
+    "declined": "Rifiutato: attesa di un thread T3",
+    "stopped": "Interrotto: attesa di un thread T3",
+    "other": "Attesa di un thread T3"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Waiting for the preview page\",\"completed\":\"Waited for the preview page\",\"failed\":\"Failed to wait for the preview page\",\"declined\":\"Declined to wait for the preview page\",\"stopped\":\"Stopped waiting for the preview page\",\"other\":\"Waiting for the preview page\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Attesa della pagina di anteprima",
+    "completed": "Attesa della pagina di anteprima terminata",
+    "failed": "Impossibile attendere la pagina di anteprima",
+    "declined": "Rifiutato: attesa della pagina di anteprima",
+    "stopped": "Interrotto: attesa della pagina di anteprima",
+    "other": "Attesa della pagina di anteprima"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Watching a pull request\",\"completed\":\"Watching a pull request\",\"failed\":\"Failed to watch a pull request\",\"declined\":\"Declined to watch a pull request\",\"stopped\":\"Stopped watching a pull request\",\"other\":\"Watching a pull request\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Monitoraggio di una pull request",
+    "completed": "Pull request monitorata",
+    "failed": "Impossibile monitorare una pull request",
+    "declined": "Rifiutato: monitoraggio di una pull request",
+    "stopped": "Interrotto: monitoraggio di una pull request",
+    "other": "Monitoraggio di una pull request"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Writing T3 feedback\",\"completed\":\"Wrote T3 feedback\",\"failed\":\"Failed to write T3 feedback\",\"declined\":\"Declined to write T3 feedback\",\"stopped\":\"Stopped writing T3 feedback\",\"other\":\"Writing T3 feedback\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Scrittura del feedback per T3",
+    "completed": "Feedback per T3 scritto",
+    "failed": "Impossibile scrivere il feedback per T3",
+    "declined": "Rifiutato: scrittura del feedback per T3",
+    "stopped": "Interrotto: scrittura del feedback per T3",
+    "other": "Scrittura del feedback per T3"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":\"Writing review guides\",\"completed\":\"Started writing review guides\",\"failed\":\"Failed to write review guides\",\"declined\":\"Declined to write review guides\",\"stopped\":\"Stopped writing review guides\",\"other\":\"Writing review guides\"}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": "Scrittura delle guide alla revisione",
+    "completed": "Scrittura delle guide alla revisione avviata",
+    "failed": "Impossibile scrivere le guide alla revisione",
+    "declined": "Rifiutato: scrittura delle guide alla revisione",
+    "stopped": "Interrotto: scrittura delle guide alla revisione",
+    "other": "Scrittura delle guide alla revisione"
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":[\"Linking \",[\"changeRequest\"],\" #\",[\"number\"]],\"completed\":[\"Linked \",[\"changeRequest\"],\" #\",[\"number\"]],\"failed\":[\"Failed to link \",[\"changeRequest\"],\" #\",[\"number\"]],\"declined\":[\"Declined to link \",[\"changeRequest\"],\" #\",[\"number\"]],\"stopped\":[\"Stopped linking \",[\"changeRequest\"],\" #\",[\"number\"]],\"other\":[\"Linking \",[\"changeRequest\"],\" #\",[\"number\"]]}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": [
+     "Collegamento di ",
+     [
+      "changeRequest"
+     ],
+     " #",
+     [
+      "number"
+     ]
+    ],
+    "completed": [
+     [
+      "changeRequest"
+     ],
+     " #",
+     [
+      "number"
+     ],
+     ": collegamento eseguito"
+    ],
+    "failed": [
+     "Impossibile collegare ",
+     [
+      "changeRequest"
+     ],
+     " #",
+     [
+      "number"
+     ]
+    ],
+    "declined": [
+     "Rifiutato: collegamento di ",
+     [
+      "changeRequest"
+     ],
+     " #",
+     [
+      "number"
+     ]
+    ],
+    "stopped": [
+     "Interrotto: collegamento di ",
+     [
+      "changeRequest"
+     ],
+     " #",
+     [
+      "number"
+     ]
+    ],
+    "other": [
+     "Collegamento di ",
+     [
+      "changeRequest"
+     ],
+     " #",
+     [
+      "number"
+     ]
+    ]
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":[\"Unlinking \",[\"changeRequest\"],\" #\",[\"number\"]],\"completed\":[\"Unlinked \",[\"changeRequest\"],\" #\",[\"number\"]],\"failed\":[\"Failed to unlink \",[\"changeRequest\"],\" #\",[\"number\"]],\"declined\":[\"Declined to unlink \",[\"changeRequest\"],\" #\",[\"number\"]],\"stopped\":[\"Stopped unlinking \",[\"changeRequest\"],\" #\",[\"number\"]],\"other\":[\"Unlinking \",[\"changeRequest\"],\" #\",[\"number\"]]}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": [
+     "Scollegamento di ",
+     [
+      "changeRequest"
+     ],
+     " #",
+     [
+      "number"
+     ]
+    ],
+    "completed": [
+     [
+      "changeRequest"
+     ],
+     " #",
+     [
+      "number"
+     ],
+     ": collegamento rimosso"
+    ],
+    "failed": [
+     "Impossibile scollegare ",
+     [
+      "changeRequest"
+     ],
+     " #",
+     [
+      "number"
+     ]
+    ],
+    "declined": [
+     "Rifiutato: scollegamento di ",
+     [
+      "changeRequest"
+     ],
+     " #",
+     [
+      "number"
+     ]
+    ],
+    "stopped": [
+     "Interrotto: scollegamento di ",
+     [
+      "changeRequest"
+     ],
+     " #",
+     [
+      "number"
+     ]
+    ],
+    "other": [
+     "Scollegamento di ",
+     [
+      "changeRequest"
+     ],
+     " #",
+     [
+      "number"
+     ]
+    ]
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":[\"Unwatching \",[\"changeRequest\"],\" #\",[\"number\"]],\"completed\":[\"Stopped watching \",[\"changeRequest\"],\" #\",[\"number\"]],\"failed\":[\"Failed to stop watching \",[\"changeRequest\"],\" #\",[\"number\"]],\"declined\":[\"Declined to stop watching \",[\"changeRequest\"],\" #\",[\"number\"]],\"stopped\":[\"Stopped unwatching \",[\"changeRequest\"],\" #\",[\"number\"]],\"other\":[\"Unwatching \",[\"changeRequest\"],\" #\",[\"number\"]]}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": [
+     "Fine del monitoraggio di ",
+     [
+      "changeRequest"
+     ],
+     " #",
+     [
+      "number"
+     ]
+    ],
+    "completed": [
+     [
+      "changeRequest"
+     ],
+     " #",
+     [
+      "number"
+     ],
+     ": monitoraggio terminato"
+    ],
+    "failed": [
+     "Impossibile smettere di monitorare ",
+     [
+      "changeRequest"
+     ],
+     " #",
+     [
+      "number"
+     ]
+    ],
+    "declined": [
+     "Rifiutato: fine del monitoraggio di ",
+     [
+      "changeRequest"
+     ],
+     " #",
+     [
+      "number"
+     ]
+    ],
+    "stopped": [
+     "Interrotto: fine del monitoraggio di ",
+     [
+      "changeRequest"
+     ],
+     " #",
+     [
+      "number"
+     ]
+    ],
+    "other": [
+     "Fine del monitoraggio di ",
+     [
+      "changeRequest"
+     ],
+     " #",
+     [
+      "number"
+     ]
+    ]
+   }
+  ]
+ ],
+ "[[\"status\",\"select\",{\"inProgress\":[\"Watching \",[\"changeRequest\"],\" #\",[\"number\"]],\"completed\":[\"Watching \",[\"changeRequest\"],\" #\",[\"number\"]],\"failed\":[\"Failed to watch \",[\"changeRequest\"],\" #\",[\"number\"]],\"declined\":[\"Declined to watch \",[\"changeRequest\"],\" #\",[\"number\"]],\"stopped\":[\"Stopped watching \",[\"changeRequest\"],\" #\",[\"number\"]],\"other\":[\"Watching \",[\"changeRequest\"],\" #\",[\"number\"]]}]]": [
+  [
+   "status",
+   "select",
+   {
+    "inProgress": [
+     "Monitoraggio di ",
+     [
+      "changeRequest"
+     ],
+     " #",
+     [
+      "number"
+     ]
+    ],
+    "completed": [
+     "Monitoraggio di ",
+     [
+      "changeRequest"
+     ],
+     " #",
+     [
+      "number"
+     ]
+    ],
+    "failed": [
+     "Impossibile monitorare ",
+     [
+      "changeRequest"
+     ],
+     " #",
+     [
+      "number"
+     ]
+    ],
+    "declined": [
+     "Rifiutato: monitoraggio di ",
+     [
+      "changeRequest"
+     ],
+     " #",
+     [
+      "number"
+     ]
+    ],
+    "stopped": [
+     "Interrotto: monitoraggio di ",
+     [
+      "changeRequest"
+     ],
+     " #",
+     [
+      "number"
+     ]
+    ],
+    "other": [
+     "Monitoraggio di ",
+     [
+      "changeRequest"
+     ],
+     " #",
+     [
+      "number"
+     ]
+    ]
+   }
+  ]
+ ],
+ "[[\"threads\",\"plural\",{\"one\":[\"Sent messages to \",[\"threads\"],\" thread\"],\"other\":[\"Sent messages to \",[\"threads\"],\" threads\"]}]]": [
+  "Messaggi inviati ",
+  "a ",
+  [
+   "threads",
+   "plural",
+   {
+    "one": [
+     [
+      "threads"
+     ],
+     " thread"
+    ],
+    "other": [
+     [
+      "threads"
+     ],
+     " thread"
+    ]
+   }
+  ]
+ ],
+ "[[\"threads\",\"plural\",{\"one\":[\"Tried to send messages to \",[\"threads\"],\" thread\"],\"other\":[\"Tried to send messages to \",[\"threads\"],\" threads\"]}]]": [
+  "Tentativo di inviare messaggi ",
+  "a ",
+  [
+   "threads",
+   "plural",
+   {
+    "one": [
+     [
+      "threads"
+     ],
+     " thread"
+    ],
+    "other": [
+     [
+      "threads"
+     ],
+     " thread"
+    ]
+   }
+  ]
+ ],
+ "[[\"title\"],\" \",[\"before\"],\" → \",[\"after\"],\" tokens\"]": [
+  [
+   "title"
+  ],
+  " ",
+  [
+   "before"
+  ],
+  " → ",
+  [
+   "after"
+  ],
+  " token"
+ ],
+ "[[\"used\"],\" / \",[\"budget\"],\" tokens\"]": [
+  [
+   "used"
+  ],
+  " / ",
+  [
+   "budget"
+  ],
+  " token"
+ ],
+ "[[\"used\"],\" tokens\"]": [
+  [
+   "used"
+  ],
+  " token"
+ ],
+ "[[\"watching\",\"plural\",{\"one\":[\"Watching \",[\"watching\"],\" pull request, \",[\"unwatched\"],\" not watched\"],\"other\":[\"Watching \",[\"watching\"],\" pull requests, \",[\"unwatched\"],\" not watched\"]}]]": [
+  "Monitoraggio di ",
+  [
+   "watching",
+   "plural",
+   {
+    "one": [
+     [
+      "watching"
+     ],
+     " pull request"
+    ],
+    "other": [
+     [
+      "watching"
+     ],
+     " pull request"
+    ]
+   }
+  ],
+  ", non monitorate: ",
+  [
+   "unwatched"
+  ]
+ ]
+}

@@ -299,6 +299,14 @@ export const CHECK_BACK_IN_MINUTES = { min: 5, max: 1440 } as const
 export const TICKET_WORK_CHECK_BACK_MAX_MINUTES = 60
 
 /**
+ * When live ticket work sits in Review with no active coding session and its
+ * coding session is already settled (or it is awaiting a human answer),
+ * automatic fallback checks back off to this interval (12 hours) instead of
+ * polling hourly. Event wakes (comments, moves, edits, docs) still fire at once.
+ */
+export const TICKET_WORK_IDLE_REVIEW_CHECK_BACK_MINUTES = 720
+
+/**
  * When a ticket's T3 coding session is actively working, Nessie wakes the
  * agent automatically when the turn ends, fails, closes, or goes quiet for
  * 15 minutes. Any shorter `check_back_in` poll while a session is working is

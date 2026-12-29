@@ -22,7 +22,7 @@
     "title": "Comment le travail passe de l’idée à une version vérifiée",
     "text": [
       "Un agent CTO donne les meilleurs résultats lorsqu’il suit une boucle claire au lieu de se jeter directement sur le code. Vous gardez la main sur la direction produit, les fusions risquées et les règles durables ; l’agent s’occupe de l’exploration, de l’implémentation, des vérifications et de la préparation de la revue.",
-      "Un ticket peut piloter plusieurs sessions T3. D’autres tickets peuvent suivre leur état. Toutes les heures, Nessie vérifie si le travail en cours a pris du retard ou si des confirmations de clôture de session manquent. Une demande d’autorisation peut déclencher ce contrôle plus tôt. Le titulaire de la connexion doit approuver les actions protégées."
+      "Un ticket peut piloter plusieurs sessions T3. D’autres tickets peuvent suivre leur état. Toutes les heures, Nessie vérifie si le travail en cours a pris du retard ou si des confirmations de clôture de session manquent. Une demande d’autorisation peut déclencher ce contrôle plus tôt. Le titulaire de la connexion doit approuver les actions protégées. Les tickets réglés en revue qui attendent une personne ou un autre ticket espacent les vérifications à 12 heures (ou jusqu’à 24 heures sur planification) et reviennent à un contrôle horaire s’ils sont rouverts."
     ],
     "legend": [
       "<strong>Idée et cadrage</strong> : mettez une demande brute à l’épreuve avec des questions courtes et ciblées avant que quiconque n’écrive de code.",

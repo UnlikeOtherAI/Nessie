@@ -3,6 +3,7 @@ import type { MenuSlot } from './menu-slots'
 import { adminMenu, settingsMenu } from './menus/admin'
 import { clientsMenu } from './menus/clients'
 import { devMenu } from './menus/dev'
+import { sessionsMenu } from './menus/dev-sessions'
 
 /**
  * What fills each slot. `read` asks the API, `draw` writes the rows, and the
@@ -13,6 +14,7 @@ import { devMenu } from './menus/dev'
 export const MENU_SOURCES: Readonly<Record<MenuSlot, MenuSource>> = {
   '/comms': clientsMenu,
   '/dev': devMenu,
+  '/dev/sessions': sessionsMenu,
   '/admin': adminMenu,
   '/settings': settingsMenu,
 }

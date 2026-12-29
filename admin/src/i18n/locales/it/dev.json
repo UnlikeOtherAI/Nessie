@@ -519,6 +519,7 @@
     "tickets": "Ticket in corso",
     "ticket": "{{title}}, {{status}}",
     "deepTest": "DeepTest",
+    "sessions": "Sessioni",
     "t3Sessions": "Sessioni T3",
     "t3Off": "Le sessioni T3 sono disattivate. Attivale su un computer per vederle qui."
   },
@@ -1144,12 +1145,13 @@
     "errors": {
       "sendUndelivered": "Impossibile recapitare il messaggio alla sessione T3. La bozza è stata conservata.",
       "sendFailed": "Impossibile inviare il messaggio. La bozza è stata conservata.",
-      "interruptFailed": "Impossibile interrompere il turno in corso."
+      "interruptFailed": "Impossibile interrompere il turno in corso.",
+      "favoriteFailed": "Impossibile salvare il preferito. Riprova."
     }
   },
   "modelPreferences": {
     "title": "Preferenze modelli",
-    "lead": "Scegli quale modello usano gli agenti del tuo team per ogni tipo di lavoro di sviluppo e quanto sforzo applicano.",
+    "lead": "Imposta una guida iniziale sui modelli e sui livelli di sforzo che gli agenti del tuo team privilegiano per ogni tipo di lavoro di sviluppo. Gli agenti possono comunque usare il proprio giudizio tecnico per scegliere un altro modello disponibile o valutare quelli nuovi.",
     "readOnlyLead": "Solo chi gestisce questo team può modificare la tabella.",
     "loadError": "Impossibile caricare le preferenze dei modelli.",
     "save": {

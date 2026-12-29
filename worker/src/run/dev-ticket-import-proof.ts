@@ -23,6 +23,11 @@ export const pullLinks = (t: Header) => digest((t.pullRequests ?? []).map(p => [
 export const pendingRun = (page: Page) => !!page.recentRuns?.some(r =>
   ['preparing', 'queued', 'starting', 'running', 'waiting'].includes(r.status)
   || r.runId === page.thread.latestRunId && !r.startedAt)
+// A missing run list cannot rule out a queued turn. Require the recorded
+// latest run as well as the idle header before reporting either end idle.
+export const observedRun = (page: Page) => page.thread.activeRunId === null
+  && page.recentRuns?.some(run => run.runId === page.thread.latestRunId && run.startedAt)
+
 export const idlePage = (page: Page) => !page.thread.archived && inactivePage(page)
 export const inactivePage = (page: Page) => !pendingRun(page) && idle(page.thread)
 const idle = (t: Header) => t.activeRunId === null && !t3TurnBusy(t) && !t.readOnly

@@ -11,6 +11,7 @@ import { createConversationRunAuthority } from './nested-manual-authority.js'
 import { lockPresencePublication, presenceSourceFor } from './shared-presence-authority.js'
 import { admitContextAgentCore } from './agent-core-admission.js'
 import { admitRunSkills } from './run-skill-admission.js'
+import { TicketHostReconnecting } from './ticket-host-reconnect.js'
 import { admitRunFunding } from './run-funding-admission.js'
 import { observeRunBudget } from './budget-alert.js'
 import { admitOrganisationModelWindow } from './organisation-model.js'
@@ -288,7 +289,9 @@ const runJobUnderFence = async (
       onLoopResult: (result) => { state.loopResult = result }, onSetupDone: stageClock.markSetupDone,
     })
   } catch (caughtError) {
-    if (caughtError instanceof TicketQuestionClaimBusy) throw caughtError
+    if (caughtError instanceof TicketQuestionClaimBusy || caughtError instanceof TicketHostReconnecting) {
+      throw caughtError
+    }
     // A stale funding read gets a fresh admission, within the original job budget.
     if (caughtError instanceof RunFundingChanged && (!refreshed || queueAttempt.attempt < queueAttempt.maxAttempts)) {
       throw caughtError

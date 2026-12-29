@@ -4,6 +4,7 @@ import type { Prisma } from '@prisma/client'
 import {
   TICKET_WORK_ACTIVE_SESSION_CHECK_BACK_MIN_MINUTES,
   TICKET_WORK_CHECK_BACK_MAX_MINUTES,
+  TICKET_WORK_IDLE_REVIEW_CHECK_BACK_MINUTES,
   TICKET_WORK_TERMINAL_STATUSES,
   TicketChangedStoredConfigSchema,
   TicketTriggerInstructionsSchema,
@@ -230,7 +231,8 @@ const waitingLines = (facts: TicketWorkKickoffFacts): string[] => {
         ? ['On follow-up wakes, read only what changed: pass order="newest" with a small limit on ticket_comment_list '
           + 'and read a short tail on dev_thread_read. Skip re-reading unchanged docs or posting status-only comments when nothing changed.']
         : []),
-      `While the work is live Nessie checks progress at least every ${TICKET_WORK_CHECK_BACK_MAX_MINUTES} minutes. When woken, `
+      `While the work is live Nessie checks progress at least every ${TICKET_WORK_CHECK_BACK_MAX_MINUTES} minutes `
+        + `(settled Review tickets with no active writer back off to ${TICKET_WORK_IDLE_REVIEW_CHECK_BACK_MINUTES} minutes and allow longer check_back_in delays). When woken, `
         + 'check the coding session, the pull request and its checks, and unblock whatever is stuck: restart a session, '
         + 'switch coding agent or computer, or ask on the ticket.',
     ]),

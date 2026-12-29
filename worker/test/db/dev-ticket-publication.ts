@@ -8,6 +8,7 @@ import { Prisma, type DevThreadLink, type PrismaClient } from '@prisma/client'
 import { PublicationRejected, reconcilePublication, publishTicket, reconcilePull, verifiedTransfer } from '../../src/run/dev-ticket-pull-request.js'
 import { pullRequestMarker, readWriter, type TicketWriter } from '../../src/run/dev-ticket-writer.js'
 import { digest, type TicketWorkspace } from '../../src/run/dev-ticket-workspace.js'
+import { accountSample } from './dev-verified-host.js'
 
 function fixtureHost(writer: TicketWriter, route: TicketWorkspace) {
   const github = route.repository.provider === 'github'
@@ -77,7 +78,8 @@ async function checkWorkingSession(db: PrismaClient, writer: TicketWriter, link:
     data: { pullRequestUrl: null, lastPrState: null, prSeenAt: null, deliveryReceipt: Prisma.DbNull } })
 }
 
-export async function checkPublication(db: PrismaClient, writer: TicketWriter, route: TicketWorkspace) {
+export async function checkPublication(db: PrismaClient, writer: TicketWriter, route: TicketWorkspace,
+  ctx: import('../../src/run/tool-types.js').BuiltinToolRuntimeContext) {
   const link = await db.devThreadLink.findUniqueOrThrow({ where: { id: writer.id } })
   const { request, state, url } = fixtureHost(writer, route)
   const publish = async (head = 'a'.repeat(40), pullRequestUrl?: string) => publishTicket(db,
@@ -139,11 +141,14 @@ export async function checkPublication(db: PrismaClient, writer: TicketWriter, r
   let wrong = true
   let key = ''
   let branch = ''
+  const launches: string[] = []
   const reviewer = new DevT3Client(async (name, args) => {
     const ok = (structuredContent: Record<string, unknown>) => ({ isError: false, content: [], structuredContent })
-    if (name === 'orchestrator_capabilities') return ok({ providers: [{ providerInstanceId: 'codex',
-      driverKind: 'codex', models: [{ id: 'reviewer' }], constraints: [], canRunChildTask: true }] })
+    if (name === 'orchestrator_capabilities') return ok({ providers: ['codex', 'second'].map(providerInstanceId => ({
+      providerInstanceId, driverKind: 'codex', models: [{ id: 'reviewer' }], constraints: [], canRunChildTask: true,
+    })) })
     if (name === 't3_thread_launch') {
+      launches.push((args.modelSelection as { instanceId: string }).instanceId)
       key = String(args.clientRequestId).split('/').at(-1)!
       branch = 'nessie-review/' + key
       assert.match(String(args.title), /^[^:]+: Review [^[]+$/)
@@ -158,10 +163,11 @@ export async function checkPublication(db: PrismaClient, writer: TicketWriter, r
     assert.equal(name, 't3_thread_read')
     const now = new Date().toISOString()
     const threadId = 'review-' + key
+    const providerInstanceId = launches.at(-1)
     return ok({ thread: { threadId, projectId: 'demo', archived: false, title: 'Review', settled: false,
       status: 'completed', pendingRequestCount: 0, latestRunId: 'review-run', activeRunId: null, branch,
-      worktreePath: '/review', providerInstanceId: 'codex', runtimeMode: 'approval-required', model: 'reviewer',
-      updatedAt: now }, recentRuns: [{ runId: 'review-run', providerInstanceId: 'codex', model: 'reviewer',
+      worktreePath: '/review', providerInstanceId, runtimeMode: 'approval-required', model: 'reviewer',
+      updatedAt: now }, recentRuns: [{ runId: 'review-run', providerInstanceId, model: 'reviewer',
         status: 'completed', startedAt: now }], items: [{ runId: 'review-run', status: 'completed',
         sourceThreadId: threadId, itemId: 'answer', type: 'assistant_message', textTruncated: false,
         updatedAt: now, position: 1, title: null, visibility: 'local', text: JSON.stringify({ key,
@@ -171,11 +177,42 @@ export async function checkPublication(db: PrismaClient, writer: TicketWriter, r
   const group = { id: 'fixture', name: 'Fixture' }
   const beside = { ...link, groupState: { choice: 'grouped', group } }
   const review = async () => reviewTicket(db, (await readWriter(db, writer.id))!, beside, state.head, link.runId,
-    async () => [route], async () => {}, reviewer, async () => request, undefined, true)
-  await assert.rejects(review(), /policy changed/)
-  wrong = false
-  const first = await review()
-  assert.ok(first.approved)
+    async () => [route], async () => {}, reviewer, async () => request, undefined, true, ctx)
+  const readSelection = async () => {
+    const row = await db.agentTicketWork.findUniqueOrThrow({ where: { id: writer.workId } })
+    return (row.deliveryReceipt as { reviewAccount?: string }).reviewAccount
+  }
+  const host = { id: route.machineId }
+  const env = { id: route.environmentId }
+  const previous = await db.executor.findUniqueOrThrow({ where: host, select: {
+    monitorCiphertext: true, devMonitorCiphertext: true,
+  } })
+  const { remoteEnvironmentId } = await db.devEnvironment.findUniqueOrThrow({ where: env })
+  const remote = remoteEnvironmentId ?? randomUUID()
+  const { data, reading } = accountSample(remote, new Date())
+  const allowances = (main: number, other: number) => db.executor.update({ where: host,
+    data: data([reading('codex', main), reading('second', other)]) })
+  let first: Awaited<ReturnType<typeof review>>
+  await db.devEnvironment.update({ where: env, data: { remoteEnvironmentId: remote } })
+  try {
+    await allowances(0, 0)
+    await assert.rejects(review(), /No eligible reviewer account/)
+    assert.equal(launches.length, 0)
+    assert.equal(await readSelection(), undefined)
+    await allowances(12, 73)
+    await assert.rejects(review(), /policy changed/)
+    const frozen = await readSelection()
+    assert.ok(frozen && !['codex', 'second'].includes(frozen))
+    await allowances(92, 1)
+    wrong = false
+    first = await review()
+    assert.ok(first.approved)
+    assert.equal(await readSelection(), frozen)
+    assert.deepEqual(launches, ['second', 'second'])
+  } finally {
+    await db.devEnvironment.update({ where: env, data: { remoteEnvironmentId } })
+    await db.executor.update({ where: host, data: previous })
+  }
   assert.deepEqual(placed, [{ threadId: 'review-' + key, action: 'group', group }],
     'a separate reviewer starts in the group of its writer, once')
   assert.deepEqual(await db.devUsageThread.findMany({ where: { taskId: link.taskId, role: 'reviewer' },
@@ -201,6 +238,7 @@ export async function checkPublication(db: PrismaClient, writer: TicketWriter, r
   assert.equal(deliveryReceipt.parse((await db.agentTicketWork.findUniqueOrThrow({
     where: { id: writer.workId } })).deliveryReceipt).reviewSessionId, undefined)
   const second = await review()
+  assert.equal(launches.at(-1), 'codex', 'a new head permits a fresh account choice')
   assert.equal(await gate(second.sessionId), false)
   assert.notEqual(first.sessionId, second.sessionId)
   assert.equal(state.posts, 1)

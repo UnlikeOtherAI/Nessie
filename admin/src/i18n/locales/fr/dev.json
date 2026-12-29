@@ -519,6 +519,7 @@
     "tickets": "Tickets en cours",
     "ticket": "{{title}}, {{status}}",
     "deepTest": "DeepTest",
+    "sessions": "Sessions",
     "t3Sessions": "Sessions T3",
     "t3Off": "Les sessions T3 sont désactivées. Activez-les sur un ordinateur pour les voir ici."
   },
@@ -1144,12 +1145,13 @@
     "errors": {
       "sendUndelivered": "Le message n’a pas pu être remis à la session T3. Votre brouillon a été conservé.",
       "sendFailed": "Impossible d’envoyer le message. Votre brouillon a été conservé.",
-      "interruptFailed": "Impossible d’arrêter le tour en cours."
+      "interruptFailed": "Impossible d’arrêter le tour en cours.",
+      "favoriteFailed": "Impossible d’enregistrer le favori. Réessayez."
     }
   },
   "modelPreferences": {
     "title": "Préférences de modèles",
-    "lead": "Choisissez quel modèle les agents de votre équipe utilisent pour chaque type de tâche de code, et avec quel niveau d’effort.",
+    "lead": "Définissez des recommandations de départ sur les modèles et niveaux d’effort privilégiés par les agents de votre équipe pour chaque type de tâche de code. Les agents gardent leur jugement technique pour choisir un autre modèle disponible ou évaluer les nouveaux.",
     "readOnlyLead": "Seules les personnes qui gèrent cette équipe peuvent modifier ce tableau.",
     "loadError": "Impossible de charger les préférences de modèles.",
     "save": {

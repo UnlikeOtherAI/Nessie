@@ -519,6 +519,7 @@
     "tickets": "Tickets in Arbeit",
     "ticket": "{{title}}, {{status}}",
     "deepTest": "DeepTest",
+    "sessions": "Sitzungen",
     "t3Sessions": "T3-Sitzungen",
     "t3Off": "T3-Sitzungen sind ausgeschaltet. Schalten Sie sie für einen Computer ein, um sie hier zu sehen."
   },
@@ -1144,12 +1145,13 @@
     "errors": {
       "sendUndelivered": "Nachricht konnte nicht an die T3-Sitzung zugestellt werden. Ihr Entwurf wurde behalten.",
       "sendFailed": "Nachricht konnte nicht gesendet werden. Ihr Entwurf wurde behalten.",
-      "interruptFailed": "Der laufende Durchlauf konnte nicht gestoppt werden."
+      "interruptFailed": "Der laufende Durchlauf konnte nicht gestoppt werden.",
+      "favoriteFailed": "Der Favorit konnte nicht gespeichert werden. Versuchen Sie es erneut."
     }
   },
   "modelPreferences": {
     "title": "Modellpräferenzen",
-    "lead": "Legen Sie fest, welches Modell die Agenten Ihres Teams für jede Art von Entwicklungsarbeit nutzen und wie viel Aufwand es einsetzt.",
+    "lead": "Legen Sie Startempfehlungen fest, welche Modelle und Aufwandsstufen die Agenten Ihres Teams für die jeweilige Entwicklungsarbeit bevorzugen. Agenten können nach technischem Ermessen weiterhin andere verfügbare Modelle wählen oder neu hinzugekommene prüfen.",
     "readOnlyLead": "Nur Personen, die dieses Team verwalten, können die Tabelle ändern.",
     "loadError": "Modellpräferenzen konnten nicht geladen werden.",
     "save": {

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { readT3Window, type T3ReadWindow } from './dev-t3-history.js'
 import type { GitHubRepository } from './github-repository.js'
 import { isT3GroupAction, t3OrganizeCall, T3ThreadGroupSchema, T3ThreadOrganizeSchema, t3RemoteMatches,
   type T3ThreadGroup, type T3ThreadOrganize } from '@nessie/schemas'
@@ -111,10 +112,12 @@ const outputs = {
     runtimeMode: z.string().optional(), interactionMode: z.string().optional() }),
   t3_thread_read: z.object({ thread, recentRuns: z.array(z.object({
     runId: id, status: runStatus, startedAt: z.string().datetime().nullable(),
+    ordinal: position.optional().catch(undefined),
     providerInstanceId: id, model: id, effort: id.nullish(),
     executedModel: id.nullish().catch(undefined), executedEffort: id.nullish().catch(undefined),
   })).max(50).optional(), items: z.array(timeline).max(100),
-    nextPosition: position.nullable(), hasMore: z.boolean() }).transform(({ thread: raw, ...page }) => {
+    nextPosition: position.nullable(), earlierPosition: position.nullish(),
+    hasMore: z.boolean() }).transform(({ thread: raw, ...page }) => {
     const { pendingBackgroundTasks, ...t } = raw
     const waiting = t.activeRunId === null && t.status === 'waiting' ? page.recentRuns : undefined
     return { ...page, thread: { ...t, ...backgroundActivity(pendingBackgroundTasks, t.latestRunId, waiting) } }
@@ -130,6 +133,8 @@ const outputs = {
     status: z.enum(['no_active_run', 'interrupt_requested', 'completed', 'failed', 'cancelled',
       'interrupted', 'rolled_back']) }),
 }
+
+export type DevT3ReadPage = z.output<typeof outputs.t3_thread_read>
 
 export class DevT3Error extends Error {
   constructor(readonly state: 'signed_out' | 'unreachable' | 'invalid_response') {
@@ -262,7 +267,6 @@ export class DevT3Client {
       .filter(item => safeDevT3Field(item.id)).slice(0, 50)
     return { projects, projectsTruncated: page.nextCursor !== null || projects.length < page.projects.length }
   }
-
   async projects() {
     const projects: z.infer<typeof project>[] = []
     let cursor = 0
@@ -305,33 +309,11 @@ export class DevT3Client {
   readonly priorTicketChildren = this.reviewers.prior
   readonly childApprovalKeys = this.reviewers.approvals
 
-  async read(threadId: string,
-    args: { limit: number; beforePosition?: number; afterPosition?: number; messages?: boolean },
-    maxCharsPerItem = 20_000, timeoutMs?: number) {
-    // The T3 transport only supports afterPosition. For a backwards read,
-    // retain a bounded tail while walking forwards, including redacted positions.
-    const backwards = args.beforePosition !== undefined
-    const read = (after?: number) => this.request('t3_thread_read', {
+  async read(threadId: string, args: T3ReadWindow, maxCharsPerItem = 20_000, timeoutMs?: number) {
+    return readT3Window(threadId, args, cursor => this.request('t3_thread_read', {
       threadId, view: args.messages ? 'messages' : 'activity', maxCharsPerItem, runLimit: 50,
-      limit: backwards ? 100 : args.limit,
-      ...(after === undefined ? {} : { afterPosition: after }),
-    }, outputs.t3_thread_read, timeoutMs)
-    let page = await read(args.afterPosition)
-    let items: typeof page.items = []
-    let earlier = false
-    for (;;) {
-      if (page.thread.threadId !== threadId) throw new DevT3Error('invalid_response')
-      items.push(...page.items.filter(row => args.beforePosition === undefined || row.position < args.beforePosition))
-      if (items.length > args.limit) { earlier = true; items = items.slice(-args.limit) }
-      if (!backwards || !page.hasMore || (page.nextPosition ?? -1) >= args.beforePosition!) break
-      if (page.nextPosition === null) throw new DevT3Error('invalid_response')
-      const cursor = page.nextPosition
-      page = await read(cursor)
-      if (page.hasMore && (page.nextPosition ?? -1) <= cursor) throw new DevT3Error('invalid_response')
-    }
-    return { ...page, earlierPosition: earlier ? items[0]?.position ?? null : null,
-      nextPosition: backwards ? items.at(-1)?.position ?? null : page.nextPosition,
-      items: items.filter(item => item.sourceThreadId === threadId && item.visibility === 'local') }
+      limit: args.beforePosition !== undefined ? 100 : args.limit, ...cursor,
+    }, outputs.t3_thread_read, timeoutMs), () => new DevT3Error('invalid_response'))
   }
 
   async send(threadId: string, message: string, clientRequestId: string, mode?: 'queue') {
@@ -385,10 +367,9 @@ export class DevT3Client {
       z.object({ sequence: position }))
   }
 
-  async wait(threadId: string, timeoutMs: number) {
-    const result = await this.request('t3_thread_wait', { threadId, timeoutMs: Math.min(30_000, Math.max(1,
-      timeoutMs)) },
-      outputs.t3_thread_wait)
+  async wait(threadId: string, timeoutMs: number, runId?: string) {
+    const result = await this.request('t3_thread_wait', { threadId, ...(runId ? { runId } : {}),
+      timeoutMs: Math.min(30_000, Math.max(1, timeoutMs)) }, outputs.t3_thread_wait)
     if (result.threadId !== threadId) throw new DevT3Error('invalid_response')
     return result
   }
@@ -441,25 +422,26 @@ export class DevT3Client {
     return matches.length === 1 ? matches[0]! : null
   }
 
-  /** Never interpret a partial or ambiguous scan as permission to launch. */
-  async branchThreads(projectId: string, branch: string, strict = true, observe?: (writers: string[]) => void) {
+  /** History lookup needs settled roots too. It never grants access by name or branch. */
+  async listedThreadIds(projectId: string, mode: 'all-roots' | 'unsettled', strict = true) {
     const listed: string[] = []
-    let cursor = 0
-    let truncated = false
-    while (listed.length < 200) {
-      const page = await this.request('t3_thread_list', { projectId, settled: false, cursor,
-        limit: Math.min(50, 200 - listed.length) }, outputs.t3_thread_list)
+    const roots = mode === 'all-roots'
+    const max = roots ? 2000 : 200
+    for (let cursor = 0; cursor < max;) {
+      const page = await this.request('t3_thread_list', { projectId, cursor, limit: Math.min(50, max - cursor),
+        ...(roots ? { includeSubagents: false } : { settled: false }) }, outputs.t3_thread_list)
       if (page.projectId !== projectId) throw new DevT3Error('invalid_response')
-      for (const row of page.threads) {
-        if (row.projectId === projectId) listed.push(row.threadId)
-      }
-      if (page.nextCursor === null) { truncated = false; break }
+      for (const row of page.threads) if (row.projectId === projectId) listed.push(row.threadId)
+      if (page.nextCursor === null) return listed
       if (!page.threads.length || page.nextCursor <= cursor) throw new DevT3Error('invalid_response')
       cursor = page.nextCursor
-      truncated = true
     }
-    if (truncated && !strict) return []
-    if (truncated) throw new DevT3Error('invalid_response')
+    if (strict) throw new DevT3Error('invalid_response')
+    return []
+  }
+  /** Never interpret a partial or ambiguous scan as permission to launch. */
+  async branchThreads(projectId: string, branch: string, strict = true, observe?: (writers: string[]) => void) {
+    const listed = await this.listedThreadIds(projectId, 'unsettled', strict)
     const matches: Awaited<ReturnType<DevT3Client['read']>>[] = []
     const worktrees = new Set<string>()
     const shared = new Set<string>()
@@ -486,7 +468,6 @@ export class DevT3Client {
       .filter(p => !p.thread.readOnly && p.thread.threadId !== excludeThreadId)
     return rows.length === 1 ? rows[0]! : null
   }
-
   async interrupt(threadId: string, clientRequestId: string, timeout?: number) {
     const result = await this.request('t3_thread_interrupt', { threadId, clientRequestId }, outputs.t3_thread_interrupt, timeout)
     if (result.threadId !== threadId) throw new DevT3Error('invalid_response')

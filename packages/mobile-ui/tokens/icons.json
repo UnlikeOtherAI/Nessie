@@ -809,11 +809,6 @@
     "material": "redo",
     "codepoint": "e15a"
   },
-  "redo": {
-    "sf": "arrow.uturn.forward",
-    "material": "redo",
-    "codepoint": "e15a"
-  },
   "refresh": {
     "sf": "arrow.clockwise",
     "material": "refresh",
@@ -1088,5 +1083,15 @@
     "sf": "speaker.slash",
     "material": "volume-off",
     "codepoint": "e04f"
+  },
+  "hammer": {
+    "sf": "hammer",
+    "material": "hardware",
+    "codepoint": "ea59"
+  },
+  "wrench": {
+    "sf": "wrench",
+    "material": "build",
+    "codepoint": "e869"
   }
 }

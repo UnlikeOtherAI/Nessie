@@ -1,0 +1,33 @@
+# Settling the source of a transfer
+
+A transfer starts a separate T3 thread on the destination and moves the controlling link.
+The previous thread can remain unsettled even after T3 archives it. The owning agent sees
+`checkTransfers` in its session inventory. Shared references confer no authority. This is a
+machine-only operation inside the existing ticket tools. It gives the agent no new access
+to the person's T3 transcript or general session controls.
+
+**Check earlier Computers after a transfer.** Keep every source on the hourly checklist after the destination takes over. After a verified merge and destination settlement, when `checkTransfers` is present, make a separate `dev_thread_read` call with just the owning `sessionId` and `transfers: true`. Require a complete check. For each verified idle source without other work, a hold or a confirmed receipt, call `dev_thread_organize` with that `sessionId`, the current `transferRef`, `action: settle` and `retire: true`. Repeat the separate read after each action. Require `incomplete: false` and `confirmed: true` for every source before Done. Read again after a lost reply. Never repeat an ambiguous action or undo a reopening. If tools are unavailable or proof is incomplete, keep the ticket in Review, record the blocker and responsible owner or rollout dependency once, and recheck within an hour. Never infer settlement from archival or use a shared reference to control a session.
+
+Require a live assignment, current grants on every Computer, the original repository and branch,
+the exact merged head on the base branch and a settled, archived destination. Block cleanup on
+a hold, delivery policy, competing writer, open PR, pending request or changed turn. Check the
+source against its saved departure and the recorded binding. For a legacy move without a departure,
+require exactly one direct transfer, both actual bindings, the original MCP launch and the ticket's
+recorded last source turn with project lineage. If the first heartbeat missed the source,
+look up its exact recorded fingerprint among the authorised project's visible roots, including
+settled sessions. An inaccessible archive, a title, a matching branch or a manually entered
+association cannot qualify. Separate team grants may belong to different people for a transfer.
+Native imports still require the same owner.
+
+Moving back to a previous Computer does not erase its earlier sessions. Require a separate
+recorded departure for each additional visible writer on that branch, even on the destination.
+If any earlier Computer is unreachable, any source is reopened after confirmation or a sibling
+has other work, withhold all actions until every source is verified.
+An exact departure stamp can verify a recorded turn without reading its contents. A placement pin
+or platform preference applies to new work. Settlement still respects the Computer owner's pause,
+the live grant, the ticket assignment, goal pauses and pending delivery decisions.
+
+For each action reserve the exact step before dispatch. Recheck the source and destination under
+lock. Temporarily unarchive an archived source to settle it, then restore the archive. Leave a
+visible source visible. Read back the result before recording confirmation. After an ambiguous
+reply, continue only from a proven later step. Never repeat the same action or undo a reopening.

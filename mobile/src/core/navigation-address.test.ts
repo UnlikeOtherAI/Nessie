@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { ANDROID_PHONE, id, IPAD, IPHONE, room } from './core-fixtures'
-import { callIn, canonicalAddress, isFullScreenTaskRoute, messageIn, publicAddress } from './navigation/address'
+import {
+  callIn, canonicalAddress, isFullScreenTaskRoute, messageIn, publicAddress, wearsT3,
+} from './navigation/address'
 import { presenterOf, resolveAddress } from './navigation/presenter'
 import { replacesEntry } from './navigation/replace'
 import { confirmedAddress, creationAddress, messageAddress } from './navigation/requests'
@@ -79,6 +81,8 @@ test('a message is named by either of its two parameters, and by an id only', ()
 test('each address has one presenter for the platform and its layout', () => {
   assert.equal(presenterOf('/channels', IPHONE), 'menu')
   assert.equal(presenterOf('/comms', IPHONE), 'menu')
+  // Dev's sessions are a list screen of their own, also where Dev's menu has a column.
+  for (const layout of [IPHONE, IPAD, ANDROID_PHONE]) assert.equal(presenterOf('/dev/sessions', layout), 'menu')
   assert.equal(presenterOf(room(1), IPHONE), 'chat')
   assert.equal(presenterOf('/comms/inbox?view=all', IPHONE), 'page')
   assert.equal(presenterOf('/compose/project', IPHONE), 'sheet')
@@ -196,4 +200,16 @@ test('a prepared message takes the whole phone and leaves a tablet its navigatio
     assert.equal(isFullScreenTaskRoute(path, false), false, path)
   }
   for (const tablet of [true, false]) assert.equal(isFullScreenTaskRoute('/channels/new', tablet), true)
+})
+
+test('a coding session takes the whole phone, on T3 paper, and its list keeps the tabs', () => {
+  const sessions = ['/dev/t3/one/two', '/dev/one/two?source=local-t3', '/admin/computers/one/sessions/two?source=local-t3']
+  for (const path of sessions) {
+    assert.deepEqual([isFullScreenTaskRoute(path, false), wearsT3(path, false)], [true, true], path)
+    assert.deepEqual([isFullScreenTaskRoute(path, true), wearsT3(path, true)], [false, false], path)
+  }
+  assert.deepEqual([isFullScreenTaskRoute('/dev/sessions', false), wearsT3('/dev/sessions', false)], [false, true])
+  for (const path of ['/dev', '/dev/machines', '/dev/one/two?source=codex', '/dev/computers/one?view=sessions']) {
+    assert.deepEqual([isFullScreenTaskRoute(path, false), wearsT3(path, false)], [false, false], path)
+  }
 })

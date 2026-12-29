@@ -8,10 +8,10 @@ import { deliveryReceipt, invalidateReview, reviewBlocksDelivery, sha } from './
 import { currentWriter, readWriter, type TicketWriter } from './dev-ticket-writer.js'
 import { trackDevUsageThread } from '@nessie/executor-manage'
 import { keepAwake, t3GroupStateOf } from './dev-project-group.js'
-import { digest, type WorkspaceReader } from './dev-ticket-workspace.js'
-import type { DevT3Client } from '@nessie/mcp-manage'
-import { providersFor } from './dev-ticket-workspace.js'
-import { monitorProvider } from './dev-ticket-placement.js'
+import { choiceScope, digest, providersFor, type WorkspaceReader } from './dev-ticket-workspace.js'
+import { devT3ChoiceId, type DevT3Client } from '@nessie/mcp-manage'
+import { bestAccount, exhausted, monitorProvider, writerAccountReadings } from './dev-ticket-accounts.js'
+import type { BuiltinToolRuntimeContext } from './tool-types.js'
 import { publisher, reconcilePull } from './dev-ticket-pull-request.js'
 
 export const reviewInput = z.object({
@@ -29,7 +29,7 @@ const stale = () => new Error('The published ticket head or independent review p
 // caller-supplied verdict participates in a review.
 export async function reviewTicket(db: PrismaClient, writer: TicketWriter, link: DevThreadLink, head: string,
   runId: string, routes: WorkspaceReader, revalidate: () => Promise<void>, client: DevT3Client, forge = publisher,
-  workflow?: ReviewRequest, mayGroup = false) {
+  workflow?: ReviewRequest, mayGroup = false, ctx?: BuiltinToolRuntimeContext) {
   const number = writer.prNumber
   if (!number || writer.prHead !== head || writer.pendingTurn) throw stale()
   const route = await currentWriter(db, writer, link, routes)
@@ -64,7 +64,7 @@ export async function reviewTicket(db: PrismaClient, writer: TicketWriter, link:
   }
   const pending = await transaction()
   const policy = pending.deliveryPolicy!
-  const slot = workflow && await selectWorkflowReview(workflow, writer, client, route, policy)
+  const slot = workflow && await selectWorkflowReview(workflow, writer, client, route, routes, policy)
   const key = workflow?.id ?? pending.reviewKey!
   const target = slot ?? policy
   const catalogue = await client.capabilities()
@@ -73,8 +73,32 @@ export async function reviewTicket(db: PrismaClient, writer: TicketWriter, link:
     && (!slot || slot.instanceId === p.providerInstanceId)
     && monitorProvider(p.driverKind) === target.provider && !p.constraints.length
     && p.models.some(model => model?.id === target.model))
-  const instanceId = candidates[0]?.providerInstanceId
-  if (!instanceId || candidates.length !== 1) throw stale()
+  if (!candidates.length) throw stale()
+  let instanceId = candidates.length === 1 ? candidates[0]?.providerInstanceId : undefined
+  if (!slot && ctx?.executorCommandEncryptionSecret) {
+    const scope = choiceScope(route, ctx.executorCommandEncryptionSecret)
+    const accounts = candidates.flatMap(p => p ? [{ instance: p.providerInstanceId, driver: p.driverKind,
+      handle: devT3ChoiceId(scope, p.providerInstanceId) }] : [])
+    if (new Set(accounts.map(a => a.handle)).size !== accounts.length) throw stale()
+    // A lost reply can only reuse the already frozen account. Keep its
+    // opaque handle with the launch key, even if another seat now ranks first.
+    let handle = pending.reviewAccount
+    if (!handle) {
+      const usage = await writerAccountReadings(ctx, route, writer.taskId, routes)
+      const chosen = bestAccount(accounts, usage, a =>
+        exhausted(a.driver, route.quotaSources?.[a.instance] ?? a.instance, usage.readings, usage.all))
+      if (!chosen) throw new Error('No eligible reviewer account has remaining allowance.')
+      const frozen = await transaction(async receipt => {
+        if (receipt.reviewKey !== key || receipt.reviewSessionId || digest(receipt.deliveryPolicy) !== digest(policy)) {
+          throw stale()
+        }
+        receipt.reviewAccount ??= chosen.handle
+      })
+      handle = frozen.reviewAccount
+    }
+    instanceId = accounts.find(a => a.handle === handle)?.instance
+  }
+  if (!instanceId) throw stale()
   const branch = 'nessie-review/' + key
   const task = await db.task.findUniqueOrThrow({ where: { id: writer.taskId },
     select: { number: true, project: { select: { name: true, abbreviation: true } } } })

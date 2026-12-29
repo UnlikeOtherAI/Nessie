@@ -25,7 +25,8 @@ try {
     here('FleetRoundTrip.swift'), '-o', fleet], { stdio: 'inherit' })
   await checkFleetExchange(fleet)
 
-  const screens = readdirSync(ios).filter(name => /^Dev\w*\.swift$/.test(name)).map(name => join(ios, name))
+  const screens = readdirSync(ios, { recursive: true })
+    .filter(name => /^(?:Dev\w*|T3\/T3[\w+]*)\.swift$/.test(name)).map(name => join(ios, name))
 
   // Every key a screen names is in the catalogue. A key built from a code the server
   // sends is checked by its prefix, since the code is not known until it arrives.
