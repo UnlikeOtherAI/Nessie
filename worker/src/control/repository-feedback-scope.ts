@@ -122,7 +122,7 @@ export async function readFeedbackScope(db: Prisma.TransactionClient, claim: Fee
   const workTriggerId = claim.workTriggerId
   if (!workTriggerId || !writer?.sessionId || !writer.prNumber || !writer.branch
     || writer.withdrawnAt || writer.releasedAt) return
-  const [state, repository, work, link, incompleteBlockers] = await Promise.all([
+  const [state, repository, work, link] = await Promise.all([
     db.devTicketWriter.findFirst({ where: { id: claim.id, feedbackClaim: claim.token, noWork: false },
       select: { feedbackState: true } }),
     readFeedbackRepository(db, claim, writer),
@@ -135,9 +135,6 @@ export async function readFeedbackScope(db: Prisma.TransactionClient, claim: Fee
       task: { select: { status: true } },
       trigger: { select: { config: true, launchRevision: true, targetChannelId: true } } } }),
     db.devThreadLink.findUnique({ where: { id: claim.id } }),
-    db.taskDependency.count({
-      where: { taskId: writer.taskId, dependsOn: { archivedAt: null, status: { not: 'done' } } },
-    }),
   ])
   if (!state || !repository || !work?.trigger || !link?.threadId || link.role !== 'implementer'
     || !scopedLink(writer, link) || !await db.run.count({ where: { id: link.runId, agentId: writer.agentId,
@@ -147,11 +144,12 @@ export async function readFeedbackScope(db: Prisma.TransactionClient, claim: Fee
   if (!['active', 'parked', 'waiting_machine'].includes(work.status)) return
   const route = work.status === 'active' ? await currentWriter(db, writer, link, routes)
     : await currentWorkspace(db, writer, link, routes)
-  const snoozedUntil = DevSessionOrganizeStateSchema.safeParse(link.organizeState).data?.snoozedUntil
-  const snoozed = typeof snoozedUntil === 'string' && Date.parse(snoozedUntil) > Date.now()
+  const organized = DevSessionOrganizeStateSchema.safeParse(link.organizeState).data
+  const snoozed = organized?.snoozed !== false
+    && typeof organized?.snoozedUntil === 'string' && Date.parse(organized.snoozedUntil) > Date.now()
   const parked = work.status !== 'active' || work.task.status === 'awaiting_approval' || !!work.awaitingAnswerAt
     || !!deliveryReceipt.parse(work.deliveryReceipt ?? {}).hold
-    || snoozed || incompleteBlockers > 0
+    || snoozed
     || !goalAllowsTicketWake(writer.workId, work.status, work.goalMetadata)
   return { writer, link, route, ...repository, parked, state: state.feedbackState,
     workRevision: work.trigger.launchRevision, workTrigger: { agentId: writer.agentId, config: config.data,

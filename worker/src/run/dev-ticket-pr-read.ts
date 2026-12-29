@@ -127,39 +127,34 @@ export async function readTicketPullRequestDetail(writer: TicketWriter, request:
   const failingNames: string[] = []
   const pendingNames: string[] = []
   const checkRuns = z.object({ check_runs: z.array(CheckRunRowSchema) }).safeParse(rawCheckRuns).data?.check_runs ?? []
-  const classifyNamedRun = (name: string, status: string, conclusion: string | null | undefined) => {
+  const recordNamedRun = (name: string, status: string, conclusion: string | null | undefined) => {
     const state = (conclusion ?? status).toLowerCase()
     if (['failure', 'timed_out', 'action_required', 'startup_failure', 'cancelled'].includes(state)) {
       if (failingNames.length < MAX_CHECK_NAMES) failingNames.push(`${name} (${state})`)
-      return 'failed' as const
-    }
-    if (['queued', 'in_progress', 'waiting', 'pending', 'requested'].includes(state)) {
+    } else if (['queued', 'in_progress', 'waiting', 'pending', 'requested'].includes(state)) {
       if (pendingNames.length < MAX_CHECK_NAMES) pendingNames.push(`${name} (${state})`)
-      return 'pending' as const
     }
-    if (state === 'success') return 'passed' as const
-    return 'neutral' as const
   }
   for (const run of checkRuns) {
-    classifyNamedRun(run.name, run.status, run.conclusion)
+    recordNamedRun(run.name, run.status, run.conclusion)
   }
-  let actionJobCounts: { total: number; passed: number; failed: number; pending: number; neutral: number } | null = null
   if (github && checkRuns.length === 0) {
-    const actionRunIds = [...new Set(checkStates.filter((c) => c.kind === 'action').map((c) => c.id))]
-      .slice(0, MAX_ACTION_JOB_RUNS)
+    // Prioritize failing and pending workflow runs so bounded job lookups never
+    // miss a failure behind earlier passing workflows. Keep snapshot counts authoritative.
+    const priority = { failed: 0, pending: 1, unknown: 2, neutral: 3, passed: 4 } as const
+    const actionRunIds = [...new Map(
+      checkStates
+        .filter((c) => c.kind === 'action')
+        .sort((a, b) => priority[a.state] - priority[b.state])
+        .map((c) => [c.id, c.id] as const),
+    ).keys()].slice(0, MAX_ACTION_JOB_RUNS)
     if (actionRunIds.length > 0) {
       const rawJobsList = await Promise.all(
         actionRunIds.map((runId) => request(`${root}/actions/runs/${runId}/jobs?per_page=50`).catch(() => null)),
       )
-      const jobs = rawJobsList.flatMap(
-        (raw) => z.object({ jobs: z.array(ActionJobRowSchema) }).safeParse(raw).data?.jobs ?? [],
-      )
-      if (jobs.length > 0) {
-        const counts = { total: jobs.length, passed: 0, failed: 0, pending: 0, neutral: 0 }
-        for (const job of jobs) {
-          counts[classifyNamedRun(job.name, job.status, job.conclusion)]++
-        }
-        actionJobCounts = counts
+      for (const raw of rawJobsList) {
+        const jobs = z.object({ jobs: z.array(ActionJobRowSchema) }).safeParse(raw).data?.jobs ?? []
+        for (const job of jobs) recordNamedRun(job.name, job.status, job.conclusion)
       }
     }
   }
@@ -189,11 +184,11 @@ export async function readTicketPullRequestDetail(writer: TicketWriter, request:
     queue: snapshot.queue,
     mergeCommit: snapshot.mergeCommit,
     checks: {
-      total: actionJobCounts?.total ?? checkStates.length,
-      passed: actionJobCounts?.passed ?? checkStates.filter((c) => c.state === 'passed').length,
-      failed: actionJobCounts?.failed ?? checkStates.filter((c) => c.state === 'failed').length,
-      pending: actionJobCounts?.pending ?? checkStates.filter((c) => c.state === 'pending').length,
-      neutral: actionJobCounts?.neutral ?? checkStates.filter((c) => c.state === 'neutral').length,
+      total: checkStates.length,
+      passed: checkStates.filter((c) => c.state === 'passed').length,
+      failed: checkStates.filter((c) => c.state === 'failed').length,
+      pending: checkStates.filter((c) => c.state === 'pending').length,
+      neutral: checkStates.filter((c) => c.state === 'neutral').length,
       failingNames,
       pendingNames,
     },

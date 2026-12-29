@@ -18,10 +18,18 @@ export function retainUnverified(current: Snapshot, previous?: Snapshot): Snapsh
 }
 
 /** The notice still describes the current read. Keep prior known values only
- * in the comparison baseline, so an outage cannot turn a resolution silent. */
+ * in the comparison baseline, so an outage or rerun cannot turn a resolution silent. */
 export function retainNotifiedFeedback(current: Snapshot, previous?: Snapshot): Snapshot {
   const retained = retainUnverified(current, previous)
-  return { ...retained, conflicts: retained.conflicts === 'unknown'
+  const checks = { ...retained.checks }
+  if (previous?.head === current.head) {
+    for (const [key, prevCheck] of Object.entries(previous.checks)) {
+      if (prevCheck.state === 'failed' && checks[key]?.state === 'pending') {
+        checks[key] = prevCheck
+      }
+    }
+  }
+  return { ...retained, checks, conflicts: retained.conflicts === 'unknown'
     ? previous?.conflicts ?? 'unknown' : retained.conflicts,
   queue: retained.queue === 'unknown' ? previous?.queue ?? 'unknown' : retained.queue }
 }
@@ -31,14 +39,18 @@ type Changes = {
   objections: FeedbackDiscussion[]; removedDiscussion: number; removedChecks: number; count: number
 }
 export function feedbackChanges(current: Snapshot, prior: Snapshot | undefined,
-  originalHead: string | null, assignedAt: Date, verifiedInline: ReadonlySet<string> = new Set()): Changes {
+  assignedAt: Date, verifiedInline: ReadonlySet<string> = new Set()): Changes {
   const missing = new Set(current.incomplete)
   const significant = (before: string, now: string) => before !== now && now !== 'unknown'
     && !(before === 'unknown' && now === 'clear')
-  // Do not wake the coding session purely for its own commit push (head),
-  // a conflict-free base branch advance, or a draft toggle.
+  // Do not wake the coding session purely for a clean commit push (head),
+  // a conflict-free base branch advance, or a draft toggle. Still wake if an
+  // unresolved conflict persists across a new head or base.
+  const repeatedConflict = Boolean(
+    prior && current.conflicts === 'present' && (current.head !== prior.head || current.base !== prior.base),
+  )
   const candidate = prior
-    ? current.state !== prior.state || current.mergeCommit !== prior.mergeCommit
+    ? current.state !== prior.state || current.mergeCommit !== prior.mergeCommit || repeatedConflict
       || significant(prior.conflicts, current.conflicts) || significant(prior.queue, current.queue)
     : current.state !== 'open' || current.conflicts === 'present' || current.queue === 'queued'
   const human: FeedbackDiscussion[] = []
@@ -61,7 +73,8 @@ export function feedbackChanges(current: Snapshot, prior: Snapshot | undefined,
   const checks = Object.entries(current.checks).filter(([key, entry]) => !missing.has(checkLane[entry.kind])
     && (prior?.head === current.head
       ? prior.checks[key]?.state !== entry.state
-        && (entry.state === 'failed' || prior.checks[key]?.state === 'failed')
+        && (entry.state === 'failed'
+          || (prior.checks[key]?.state === 'failed' && entry.state === 'passed'))
       : entry.state === 'failed'))
     .map(([, entry]) => entry)
   const currentRevisions = new Set(Object.values(current.discussion).filter(isReplayable).map(revisionKey))

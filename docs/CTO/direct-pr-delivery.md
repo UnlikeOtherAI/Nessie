@@ -63,6 +63,10 @@ page or permission is unavailable, the delivery history marks the observation
 partial or unverified. Forgejo queue membership is unknown without a readable
 queue API. Closing a PR records that PR's state independently of any other PR.
 An open PR remains eligible for read-only reconciliation after its writer retires.
+Clean commit pushes, conflict-free base advances, draft toggles and
+pending-to-passed checks do not trigger a redundant coding turn; snoozing a
+linked session also parks automatic feedback turns while continuing read-only
+status and merge reconciliation.
 
 A confirmed change is recorded in **Triggers**, ticket **Activity** and **Dev →
 Work**. Activity and Dev Work use the original project and selected team for

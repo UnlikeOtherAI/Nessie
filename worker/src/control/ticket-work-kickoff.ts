@@ -308,6 +308,7 @@ export const loadTicketWorkKickoffFacts = async (
   const work = await prisma.agentTicketWork.findUniqueOrThrow({
     where: { id: input.workId },
     select: {
+      organizationId: true,
       status: true,
       stateReason: true,
       startedAt: true,
@@ -324,6 +325,7 @@ export const loadTicketWorkKickoffFacts = async (
           priority: true,
           status: true,
           projectId: true,
+          teamId: true,
           boardId: true,
           archivedAt: true,
           externalLink: { select: { externalKey: true } },
@@ -379,6 +381,8 @@ export const loadTicketWorkKickoffFacts = async (
     live
       ? loadTicketWorkDigest(prisma, {
           taskId: work.task.id,
+          organizationId: work.organizationId,
+          teamId: work.task.teamId,
           projectId: work.task.projectId,
           workId: input.workId,
         })

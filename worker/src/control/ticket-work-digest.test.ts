@@ -5,7 +5,7 @@ import test from 'node:test'
 import { TicketChangedStoredConfigSchema } from '@nessie/schemas'
 
 import { decideTicketTrigger } from './ticket-trigger-decision.js'
-import { renderTicketWorkDigest } from './ticket-work-digest.js'
+import { loadTicketWorkDigest, renderTicketWorkDigest } from './ticket-work-digest.js'
 import { renderPlan } from '../run/execute/run-work-log-render.js'
 import { emptyWorkState } from '../run/execute/run-work-state.js'
 
@@ -136,4 +136,95 @@ test('decideTicketTrigger wakes live work on human evals_updated and on agent/sy
 
 test('renderPlan renders neutral empty plan without nudging extra context_view calls', () => {
   assert.equal(renderPlan(emptyWorkState()), 'Plan: none.')
+})
+
+test('loadTicketWorkDigest scopes spend, includes subagents, drops cancelled blockers, checks snooze', async () => {
+  let capturedUsageWhere: unknown = null
+  const fakeDb = {
+    taskEval: { findMany: async () => [] },
+    taskChecklist: { findUnique: async () => null },
+    taskDependency: {
+      findMany: async () => [
+        {
+          dependsOn: {
+            id: 'b-open', projectId: 'proj-1', status: 'review', archivedAt: null, number: 17,
+            title: 'Stock movements',
+            agentWork: [{ pullRequestUrl: 'https://github.com/ImagePrintCz/ERP/pull/24', lastPrState: 'OPEN' }],
+          },
+        },
+        {
+          dependsOn: {
+            id: 'b-cancelled', projectId: 'proj-1', status: 'cancelled', archivedAt: null, number: 18,
+            title: 'Dropped ticket', agentWork: [],
+          },
+        },
+        {
+          dependsOn: {
+            id: 'b-other', projectId: 'proj-2', status: 'in_progress', archivedAt: null, number: 99,
+            title: 'Secret title',
+            agentWork: [{ pullRequestUrl: 'https://github.com/org/other/pull/9', lastPrState: 'OPEN' }],
+          },
+        },
+      ],
+      count: async () => 1,
+    },
+    taskComment: { findMany: async () => [] },
+    devTicketWriter: {
+      findMany: async () => [
+        {
+          id: 'w-1', branch: 't3/ie-24', prNumber: 25, prHead: 'abcdef123456', pendingTurn: null,
+          releasedAt: null, withdrawnAt: null, intent: { choice: { model: 'gpt-6.3-astra' } },
+          configured: null, coordination: [],
+        },
+        {
+          id: 'w-2', branch: 't3/old', prNumber: null, prHead: null, pendingTurn: null,
+          releasedAt: null, withdrawnAt: null, intent: null, configured: null, coordination: [],
+        },
+      ],
+    },
+    devThreadLink: {
+      findMany: async () => [
+        { id: 'w-1', state: 'idle', organizeState: { snoozed: true, snoozedUntil: '2099-01-01T00:00:00Z' } },
+        { id: 'w-2', state: 'idle', organizeState: { snoozed: false, snoozedUntil: '2099-01-01T00:00:00Z' } },
+      ],
+    },
+    agentTicketWork: {
+      findUnique: async () => ({ lastPrState: 'OPEN', lastChecks: { passed: 6, failed: 2, pending: 0 } }),
+    },
+    devRunUsage: {
+      aggregate: async (args: { where: unknown }) => {
+        capturedUsageWhere = args.where
+        return {
+          _count: { _all: 12 },
+          _sum: {
+            inputTokens: 1_000_000n, otherInputTokens: 500_000n,
+            outputTokens: 20_000n, otherOutputTokens: 5_000n,
+          },
+        }
+      },
+    },
+  } as unknown as Parameters<typeof loadTicketWorkDigest>[0]
+
+  const digest = await loadTicketWorkDigest(fakeDb, {
+    taskId: 'task-1', organizationId: 'org-1', teamId: 'team-1', projectId: 'proj-1', workId: 'work-1',
+  })
+  assert.ok(digest)
+  assert.deepEqual(capturedUsageWhere, {
+    taskId: 'task-1',
+    status: { not: 'not_started' },
+    thread: { organizationId: 'org-1', teamId: 'team-1', projectId: 'proj-1' },
+  })
+  assert.deepEqual(digest.codingUsage, { runs: 12, inputTokens: 1_500_000, outputTokens: 25_000 })
+  assert.equal(digest.dependencies.incompleteBlockers.length, 2)
+  assert.equal(digest.dependencies.incompleteBlockers[0]?.prNumber, 24)
+  assert.equal(digest.dependencies.incompleteBlockers[1]?.title, null)
+  assert.equal(digest.dependencies.incompleteBlockers[1]?.prNumber, null)
+  assert.equal(digest.sessions[0]?.snoozedUntil, '2099-01-01T00:00:00Z')
+  assert.equal(digest.sessions[1]?.snoozedUntil, null)
+
+  const unknownSpendText = renderTicketWorkDigest({
+    ...digest,
+    codingUsage: { runs: 3, inputTokens: null, outputTokens: null },
+  }).join('\n')
+  assert.match(unknownSpendText, /3 runs, token counts unavailable\./)
 })

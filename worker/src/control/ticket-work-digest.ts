@@ -36,8 +36,8 @@ export type TicketWorkDigest = {
   } | null
   codingUsage?: {
     runs: number
-    inputTokens: number
-    outputTokens: number
+    inputTokens: number | null
+    outputTokens: number | null
   } | null
   recentComments: Array<{
     id: string
@@ -108,11 +108,22 @@ const extractModel = (intent: unknown, configured: unknown): string | null => {
  */
 export const loadTicketWorkDigest = async (
   prisma: Prisma.TransactionClient,
-  input: { taskId: string; projectId: string | null; workId: string },
+  input: {
+    taskId: string
+    organizationId?: string | null
+    teamId?: string | null
+    projectId: string | null
+    workId: string
+  },
 ): Promise<TicketWorkDigest | null> => {
   const db = prisma as Partial<Prisma.TransactionClient>
   if (!db.taskEval || !db.taskChecklist || !db.taskDependency || !db.taskComment || !db.devTicketWriter) {
     return null
+  }
+  const usageThreadScope = {
+    ...(input.organizationId ? { organizationId: input.organizationId } : {}),
+    ...(input.teamId ? { teamId: input.teamId } : {}),
+    ...(input.projectId ? { projectId: input.projectId } : {}),
   }
   const [evalRows, checklist, blockerRows, dependentCount, commentRows, writerRows, workRow, usageAgg] =
     await Promise.all([
@@ -142,7 +153,10 @@ export const loadTicketWorkDigest = async (
             number: true,
             title: true,
             agentWork: {
-              where: { status: { in: ['active', 'parked', 'waiting_machine'] } },
+              where: {
+                status: { in: ['active', 'parked', 'waiting_machine'] },
+                pullRequestUrl: { not: null },
+              },
               orderBy: { updatedAt: 'desc' },
               take: 1,
               select: { pullRequestUrl: true, lastPrState: true },
@@ -196,9 +210,18 @@ export const loadTicketWorkDigest = async (
       : Promise.resolve(null),
     db.devRunUsage
       ? db.devRunUsage.aggregate({
-          where: { taskId: input.taskId },
+          where: {
+            taskId: input.taskId,
+            status: { not: 'not_started' },
+            ...(Object.keys(usageThreadScope).length > 0 ? { thread: usageThreadScope } : {}),
+          },
           _count: { _all: true },
-          _sum: { inputTokens: true, outputTokens: true },
+          _sum: {
+            inputTokens: true,
+            outputTokens: true,
+            otherInputTokens: true,
+            otherOutputTokens: true,
+          },
         })
       : Promise.resolve(null),
   ])
@@ -235,7 +258,7 @@ export const loadTicketWorkDigest = async (
 
   const incompleteBlockers = blockerRows
     .map((row) => row.dependsOn)
-    .filter((dep) => dep.archivedAt === null && dep.status !== 'done')
+    .filter((dep) => dep.archivedAt === null && dep.status !== 'done' && dep.status !== 'cancelled')
     .map((dep) => {
       const sameProject = Boolean(input.projectId && dep.projectId === input.projectId)
       const blockerWork = sameProject ? dep.agentWork?.[0] : undefined
@@ -261,8 +284,10 @@ export const loadTicketWorkDigest = async (
   const nowMs = Date.now()
   const sessions = writerRows.map((row) => {
     const link = linkById.get(row.id)
-    const rawSnooze = DevSessionOrganizeStateSchema.safeParse(link?.organizeState).data?.snoozedUntil
-    const snoozedUntil = typeof rawSnooze === 'string' && Date.parse(rawSnooze) > nowMs ? rawSnooze : null
+    const organized = DevSessionOrganizeStateSchema.safeParse(link?.organizeState).data
+    const rawSnooze = organized?.snoozedUntil
+    const snoozedUntil = organized?.snoozed !== false
+      && typeof rawSnooze === 'string' && Date.parse(rawSnooze) > nowMs ? rawSnooze : null
     return {
       sessionId: row.id,
       state: link?.state ?? (row.releasedAt ? 'released' : row.withdrawnAt ? 'withdrawn' : 'unknown'),
@@ -282,11 +307,13 @@ export const loadTicketWorkDigest = async (
     ? { state: workRow.lastPrState ?? null, checks: parsedChecks }
     : null
   const runs = usageAgg?._count._all ?? 0
+  const sumOptional = (a: bigint | null | undefined, b: bigint | null | undefined): number | null =>
+    a == null && b == null ? null : Number((a ?? 0n) + (b ?? 0n))
   const codingUsage = runs > 0
     ? {
         runs,
-        inputTokens: Number(usageAgg?._sum.inputTokens ?? 0n),
-        outputTokens: Number(usageAgg?._sum.outputTokens ?? 0n),
+        inputTokens: sumOptional(usageAgg?._sum.inputTokens, usageAgg?._sum.otherInputTokens),
+        outputTokens: sumOptional(usageAgg?._sum.outputTokens, usageAgg?._sum.otherOutputTokens),
       }
     : null
 
@@ -347,11 +374,12 @@ export const renderTicketWorkDigest = (digest: TicketWorkDigest): string[] => {
   }
 
   if (digest.codingUsage && digest.codingUsage.runs > 0) {
-    lines.push(
-      `Coding session spend (this ticket): ${digest.codingUsage.runs} runs, `
-      + `${formatTokens(digest.codingUsage.inputTokens)} input / `
-      + `${formatTokens(digest.codingUsage.outputTokens)} output tokens.`,
-    )
+    const { inputTokens, outputTokens } = digest.codingUsage
+    const tokenPart = inputTokens !== null || outputTokens !== null
+      ? `, ${inputTokens !== null ? formatTokens(inputTokens) : 'unknown'} input / `
+        + `${outputTokens !== null ? formatTokens(outputTokens) : 'unknown'} output tokens`
+      : ', token counts unavailable'
+    lines.push(`Coding session spend (this ticket): ${digest.codingUsage.runs} runs${tokenPart}.`)
   }
 
   if (digest.sessions.length > 0) {

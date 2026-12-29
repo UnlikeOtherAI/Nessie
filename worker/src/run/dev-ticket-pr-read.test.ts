@@ -176,7 +176,7 @@ test('readTicketPullRequestDetail falls back to GitHub Actions job names when ch
       throw new Error('403 Forbidden')
     }
     if (path.startsWith(`/repositories/12345/commits/${HEAD}/status`)) return { statuses: [] }
-    if (path.startsWith('/repositories/12345/actions/runs/52583848912/jobs')) {
+    if (path.startsWith('/repositories/12345/actions/runs/52583848914/jobs')) {
       return {
         jobs: [
           { name: 'build', status: 'completed', conclusion: 'success' },
@@ -185,10 +185,17 @@ test('readTicketPullRequestDetail falls back to GitHub Actions job names when ch
         ],
       }
     }
+    if (path.startsWith('/repositories/12345/actions/runs/52583848915/jobs')) {
+      throw new Error('502 Bad Gateway')
+    }
     if (path.startsWith('/repositories/12345/actions/runs')) {
       return {
         workflow_runs: [
-          { id: 52583848912, workflow_id: 77, status: 'completed', conclusion: 'failure', head_sha: HEAD },
+          { id: 52583848911, workflow_id: 71, status: 'completed', conclusion: 'success', head_sha: HEAD },
+          { id: 52583848912, workflow_id: 72, status: 'completed', conclusion: 'success', head_sha: HEAD },
+          { id: 52583848913, workflow_id: 73, status: 'completed', conclusion: 'success', head_sha: HEAD },
+          { id: 52583848914, workflow_id: 74, status: 'completed', conclusion: 'failure', head_sha: HEAD },
+          { id: 52583848915, workflow_id: 75, status: 'completed', conclusion: 'failure', head_sha: HEAD },
         ],
       }
     }
@@ -196,10 +203,12 @@ test('readTicketPullRequestDetail falls back to GitHub Actions job names when ch
   }
 
   const detail = await readTicketPullRequestDetail(writer, request)
-  assert.equal(detail.checks.total, 3)
-  assert.equal(detail.checks.passed, 1)
-  assert.equal(detail.checks.failed, 1)
-  assert.equal(detail.checks.pending, 1)
+  // Authoritative snapshot counts are never masked by bounded or partial /jobs lookups.
+  assert.equal(detail.checks.total, 5)
+  assert.equal(detail.checks.passed, 3)
+  assert.equal(detail.checks.failed, 2)
+  assert.equal(detail.checks.pending, 0)
+  // Failed workflow runs after the 3rd are prioritized and return exact job names.
   assert.deepEqual(detail.checks.failingNames, ['browser (office) (failure)'])
   assert.deepEqual(detail.checks.pendingNames, ['browser (localization) (in_progress)'])
 })
