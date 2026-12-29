@@ -73,7 +73,7 @@ export async function recordFeedbackObservation(deps: FeedbackDeps, claim: Feedb
     const previous = state.snapshot
     const verifiedInline = remote.forgejoInlineCursor !== undefined
       ? new Set(Object.keys(remote.discussion).filter(key => key.startsWith('inline:'))) : undefined
-    const changes = feedbackChanges(snapshot, state.notified, live.writer.prHead, claim.createdAt, verifiedInline)
+    const changes = feedbackChanges(snapshot, state.notified, claim.createdAt, verifiedInline)
     const deliveredSnapshot = retainNotifiedFeedback(remote, state.notified)
     if (live.parked) await wakeForBlockedConflict(tx, live.writer, snapshot, state)
     if (snapshot.conflicts === 'clear') delete state.conflictWake
@@ -91,13 +91,18 @@ export async function recordFeedbackObservation(deps: FeedbackDeps, claim: Feedb
         { snapshot, changed: changes.count, objections: changes.objections.length }), changes.count > 0)
     }
     if (changed || state.status !== 'confirmed' || (live.writer.intent.repository.provider === 'forgejo' && remote.state === 'merged')) {
-      const verified = Object.values(remote.checks)
+      const verified = Object.values(snapshot.checks)
       const counts = {
         passed: verified.filter(check => check.state === 'passed').length,
         failed: verified.filter(check => check.state === 'failed').length,
         pending: verified.filter(check => check.state === 'pending' || check.state === 'unknown').length,
       }
-      const incompleteCI = snapshot.incomplete.some(lane => ['actions', 'statuses', 'checks'].includes(lane))
+      const hasActionsCoverage = live.writer.intent.repository.provider === 'github'
+        && !snapshot.incomplete.includes('actions')
+        && !snapshot.incomplete.includes('statuses')
+        && verified.some(check => check.kind === 'action')
+      const incompleteCI = snapshot.incomplete.some(lane =>
+        lane === 'actions' || lane === 'statuses' || (lane === 'checks' && !hasActionsCoverage))
       const data = {
         lastPrState: snapshot.state.toUpperCase(), prSeenAt: new Date(),
         lastChecks: incompleteCI && !counts.failed ? Prisma.DbNull : counts,

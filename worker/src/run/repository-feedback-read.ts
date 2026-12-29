@@ -44,7 +44,8 @@ export const repositoryFeedbackSnapshot = z.object({
     path: z.enum(['comment', 'review', 'inline']), id, at: z.string().nullable(),
   })), checks: z.record(z.string(), z.object({ id, kind: z.enum(['status', 'check', 'action']), state: z.enum([
     'pending', 'passed', 'failed', 'neutral', 'unknown',
-  ]) })), incomplete: z.array(z.enum(['comments', 'reviews', 'inline', 'statuses', 'checks', 'actions', 'queue'])),
+  ]), rerun: z.boolean().optional() })),
+  incomplete: z.array(z.enum(['comments', 'reviews', 'inline', 'statuses', 'checks', 'actions', 'queue'])),
 })
 export type RepositoryFeedbackSnapshot = z.infer<typeof repositoryFeedbackSnapshot>
 export type FeedbackDiscussion = RepositoryFeedbackSnapshot['discussion'][string]

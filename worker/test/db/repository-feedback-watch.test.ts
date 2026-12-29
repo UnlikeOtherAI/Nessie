@@ -32,6 +32,7 @@ for (const { provider, delivery } of cases) {
         payload: { path: ['devThreadLinkId'], equals: writer.id }, status: 'delivered',
       } })
       host.state.pull.head.sha = OTHER_HEAD
+      host.state.check = 'failure'
       // Neither a held queue entry nor a silent run has to replace the shell's latest or active run.
       for (const state of ['completed', 'idle', 'waiting']) {
         transport.status = state
@@ -103,3 +104,40 @@ for (const { provider, delivery } of cases) {
       assert.deepEqual(interruptions, [])
     })
 }
+
+test('snoozed sessions park feedback while expired or unsnoozed sessions resume and Actions preserves lastChecks',
+  { skip: !process.env.DATABASE_URL }, async t => {
+    const { db, work, writer, host, sweep, notices } = await feedbackRoutingFixture(t, 'github')
+    host.state.checkRunsReadFails = true
+    await sweep()
+    assert.equal(notices.length, 0)
+    const initialWork = await db.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })
+    assert.deepEqual(initialWork.lastChecks, { passed: 2, failed: 0, pending: 0 })
+
+    // Active snooze suppresses automatic feedback turns until snooze expires or is cleared.
+    const futureSnooze = new Date(Date.now() + 3_600_000).toISOString()
+    await db.devThreadLink.update({
+      where: { id: writer.id },
+      data: { organizeState: { snoozedUntil: futureSnooze, snoozed: true } },
+    })
+    host.state.comment = 'Feedback while snoozed'
+    await sweep()
+    assert.equal(notices.length, 0)
+
+    // Expired snooze fails open and resumes feedback delivery.
+    await db.devThreadLink.update({
+      where: { id: writer.id },
+      data: { organizeState: { snoozedUntil: new Date(Date.now() - 60_000).toISOString(), snoozed: true } },
+    })
+    await sweep()
+    assert.equal(notices.length, 1)
+
+    // Future snoozedUntil with snoozed:false also fails open.
+    await db.devThreadLink.update({
+      where: { id: writer.id },
+      data: { organizeState: { snoozedUntil: futureSnooze, snoozed: false } },
+    })
+    host.state.comment = 'Feedback after unsnooze'
+    await sweep()
+    assert.equal(notices.length, 2)
+  })

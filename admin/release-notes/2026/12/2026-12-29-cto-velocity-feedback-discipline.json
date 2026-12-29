@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Stop zero-value PR feedback wakes and enrich CTO ticket wake telemetry",
+  "changes": [
+    "Repository feedback no longer wakes coding sessions solely for clean commit pushes, conflict-free base advances, draft toggles, or pending-to-passed CI transitions, while preserving unresolved conflict wakes, failed-to-passed check recoveries across reruns, and parking automatic coding turns when a session is snoozed.",
+    "GitHub PR detail reads (`dev_thread_read` with `pullRequest: true`) fall back to prioritized GitHub Actions workflow job names when `/check-runs` is unavailable while keeping snapshot check counts authoritative, and GitHub Actions coverage preserves retained `lastChecks` instead of clearing them.",
+    "Ticket wake snapshots now include PR check counts, same-project upstream blocker PR status, scoped coding-session run and token spend, and active snooze timestamps."
+  ]
+}

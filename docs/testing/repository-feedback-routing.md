@@ -29,8 +29,10 @@ ticket wakes, unchanged checks and a terminal observation for a retired writer.
 
 For the PR watch case, keep T3's watch active on the writer's only open PR.
 Check that the current recorded turn finished and the matching watch is the
-only task it awaits. Change the PR head. The existing delivery record should
-show one ticket wake and one writer notice, even after a lost response.
+only task it awaits. Change the PR head with an actionable change (such as a
+failing check). The existing delivery record should show one ticket wake and
+one writer notice, even after a lost response. Clean head pushes without
+actionable changes stay quiet, and snoozed sessions park automatic delivery.
 Check that the watch stays active and that the session remains unsettled.
 Repeat with another task, a thread wait, a pending request, a held queue
 entry, a silent run or an uncertain turn or PR identity. Check recent runs

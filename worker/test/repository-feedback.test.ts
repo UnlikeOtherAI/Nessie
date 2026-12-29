@@ -66,13 +66,13 @@ for (const provider of ['forgejo', 'github'] as const) {
   test(`${provider} confirms current pages and preserves an objection when a read is partial`, async () => {
     const host = feedbackHost(writer)
     const baseline = await readRepositoryFeedback(writer, host.request)
-    assert.equal(feedbackChanges(baseline, undefined, HEAD, new Date()).count, 0)
+    assert.equal(feedbackChanges(baseline, undefined, new Date()).count, 0)
     Object.assign(host.state, { review: 'Review from the app', inline: true, comment: injection,
       objection: true, secondPage: true, check: 'failure', queue: true })
     const current = await readRepositoryFeedback(writer, host.request)
     assert.ok(host.calls.some(path => path.includes('/comments?') && path.includes('page=2')))
     assert.equal(current.queue, provider === 'github' ? 'queued' : 'unknown')
-    const changes = feedbackChanges(current, baseline, HEAD, new Date())
+    const changes = feedbackChanges(current, baseline, new Date())
     assert.deepEqual(changes.bots.map(item => item.id), provider === 'github' ? ['115', '119'] : [])
     if (provider === 'forgejo') assert.ok(changes.human.some(item => item.id === '115'))
     assert.ok(changes.human.some(item => item.id === '90'))
@@ -82,32 +82,32 @@ for (const provider of ['forgejo', 'github'] as const) {
     assert.match(message, /original ticket/)
     assert.ok(!JSON.stringify(current).includes(injection) && !message.includes(injection))
     const repeated = await readRepositoryFeedback(writer, host.request)
-    assert.equal(feedbackChanges(repeated, current, HEAD, new Date()).count, 0)
+    assert.equal(feedbackChanges(repeated, current, new Date()).count, 0)
     if (provider === 'forgejo') {
       host.state.reviewReplay = true
       const replay = await readRepositoryFeedback(writer, host.request)
       assert.ok(replay.discussion['review:512'])
-      assert.deepEqual(feedbackChanges(replay, current, HEAD, new Date()).human.map(item => item.id), ['512'])
-      assert.equal(feedbackChanges(current, replay, HEAD, new Date()).removedDiscussion, 1)
+      assert.deepEqual(feedbackChanges(replay, current, new Date()).human.map(item => item.id), ['512'])
+      assert.equal(feedbackChanges(current, replay, new Date()).removedDiscussion, 1)
       host.state.reviewReplay = false
       host.state.objectionAgain = true
       const secondObjection = await readRepositoryFeedback(writer, host.request)
-      const objections = feedbackChanges(secondObjection, current, HEAD, new Date())
+      const objections = feedbackChanges(secondObjection, current, new Date())
       assert.deepEqual(objections.human.map(item => item.id), ['517'])
       assert.deepEqual(objections.objections.map(item => item.id), ['517'])
       host.state.objectionAgain = false
     } else {
       repeated.discussion['review:512'] = { ...current.discussion['review:115']!, id: '512' }
-      assert.equal(feedbackChanges(repeated, current, HEAD, new Date()).count, 0)
+      assert.equal(feedbackChanges(repeated, current, new Date()).count, 0)
     }
     host.state.comment = 'An edited objection'
     const edit = await readRepositoryFeedback(writer, host.request)
-    assert.deepEqual(feedbackChanges(edit, current, HEAD, new Date()).human.map(item => item.id), ['90'])
+    assert.deepEqual(feedbackChanges(edit, current, new Date()).human.map(item => item.id), ['90'])
     host.state.pull.head.sha = OTHER_HEAD
     host.state.reviewReadFails = true
     const partial = retainUnverified(await readRepositoryFeedback(writer, host.request), edit)
     assert.ok(partial.incomplete.includes('reviews'))
-    assert.equal(feedbackChanges(partial, edit, HEAD, new Date()).objections[0]?.id, '116')
+    assert.equal(feedbackChanges(partial, edit, new Date()).objections[0]?.id, '116')
   })
 
   test(`${provider} rejects a different writer or repository and keeps closure scoped to one PR`, async () => {
@@ -124,7 +124,7 @@ for (const provider of ['forgejo', 'github'] as const) {
     const moved = await readRepositoryFeedback(writer, host.request)
     assert.equal(moved.conflicts, 'present')
     assert.equal(moved.base, OTHER_HEAD)
-    assert.ok(feedbackChanges(moved, baseline, HEAD, new Date()).candidate)
+    assert.ok(feedbackChanges(moved, baseline, new Date()).candidate)
     host.state.pull.state = 'closed'
     if (provider === 'forgejo') {
       host.state.pull.head.ref = 'refs/pull/12/head'
@@ -133,7 +133,7 @@ for (const provider of ['forgejo', 'github'] as const) {
     const closed = await readRepositoryFeedback(writer, host.request)
     assert.equal(closed.state, 'closed')
     assert.equal(closed.mergeCommit, null)
-    assert.ok(feedbackChanges(closed, baseline, HEAD, new Date()).candidate)
+    assert.ok(feedbackChanges(closed, baseline, new Date()).candidate)
     const otherWriter = { ...writer, id: randomUUID(), taskId: randomUUID(), prNumber: 14 }
     const other = feedbackHost(otherWriter)
     other.state.pull.state = 'closed'
@@ -150,11 +150,11 @@ test('a clear conflict and queue refinement is quiet while a verified removal st
   const host = feedbackHost(writer)
   const clear = await readRepositoryFeedback(writer, host.request)
   const unknown = { ...clear, conflicts: 'unknown', queue: 'unknown' } as const
-  assert.equal(feedbackChanges(clear, unknown, HEAD, new Date()).count, 0)
+  assert.equal(feedbackChanges(clear, unknown, new Date()).count, 0)
   const conflictKnown = retainNotifiedFeedback(unknown, { ...clear, conflicts: 'present' })
   const queueKnown = retainNotifiedFeedback(unknown, { ...clear, queue: 'queued' })
-  assert.equal(feedbackChanges(clear, conflictKnown, HEAD, new Date()).count, 1)
-  assert.equal(feedbackChanges(clear, queueKnown, HEAD, new Date()).count, 1)
+  assert.equal(feedbackChanges(clear, conflictKnown, new Date()).count, 1)
+  assert.equal(feedbackChanges(clear, queueKnown, new Date()).count, 1)
 })
 
 test('large Forgejo review feeds preserve the CI budget and advance inline reads', async () => {
@@ -188,7 +188,7 @@ test('a capped feed follows next pages and never infers removal from a partial l
   host.state.totalHeader = false
   const partial = await readRepositoryFeedback(writer, host.request)
   assert.ok(partial.incomplete.includes('comments'))
-  assert.equal(feedbackChanges(partial, full, HEAD, new Date()).removedDiscussion, 0)
+  assert.equal(feedbackChanges(partial, full, new Date()).removedDiscussion, 0)
 })
 
 test('the final PR confirmation shares the host read deadline', async t => {
@@ -222,4 +222,50 @@ test('a provider rate-limit reset stops the remaining reads and reports when to 
   }, { onRateLimit: until => backoff.push(until.getTime()) }), /paused reads/)
   assert.deepEqual(backoff, [reset * 1000])
   assert.ok(!host.calls.some(path => path.includes('/reviews')))
+})
+
+test('clean head/base/draft and non-failure checks stay quiet while conflicts and recoveries wake', async () => {
+  const writer = { id: randomUUID(), taskId: randomUUID(), branch: 'ticket/quiet', prNumber: 25, prHead: HEAD,
+    intent: { repository: { repositoryId: '987', repository: 'demo/app', publisher: 'publisher', provider: 'github',
+      host: 'github.com', base: 'main' } } } as TicketWriter
+  const host = feedbackHost(writer)
+  const baseline = await readRepositoryFeedback(writer, host.request)
+  const selfPush = { ...baseline, head: OTHER_HEAD }
+  assert.equal(feedbackChanges(selfPush, baseline, new Date()).count, 0)
+  const cleanBaseMove = { ...baseline, base: OTHER_HEAD }
+  assert.equal(feedbackChanges(cleanBaseMove, baseline, new Date()).count, 0)
+  const draftToggle = { ...baseline, draft: !baseline.draft }
+  assert.equal(feedbackChanges(draftToggle, baseline, new Date()).count, 0)
+  // Unresolved conflicts across a new push or base move must still wake, even via unknown.
+  const firstConflict = { ...baseline, conflicts: 'present' as const }
+  const stillConflictingAfterPush = { ...firstConflict, head: OTHER_HEAD }
+  assert.equal(feedbackChanges(stillConflictingAfterPush, firstConflict, new Date()).candidate, true)
+  const stillConflictingAfterBase = { ...firstConflict, base: OTHER_HEAD }
+  assert.equal(feedbackChanges(stillConflictingAfterBase, firstConflict, new Date()).candidate, true)
+  const recalculatingAfterPush = retainNotifiedFeedback(
+    { ...baseline, head: OTHER_HEAD, conflicts: 'unknown' as const },
+    firstConflict,
+  )
+  assert.equal(recalculatingAfterPush.conflicts, 'unknown')
+  assert.equal(feedbackChanges(stillConflictingAfterPush, recalculatingAfterPush, new Date()).candidate, true)
+  // Pending-to-passed stays quiet; failed -> pending stays quiet while waking on both recovery and repeat failure.
+  const mkCheck = (state: 'pending' | 'passed' | 'failed', id = '1') => ({
+    ...baseline,
+    checks: { 'action:a': { id, kind: 'action' as const, state } },
+  })
+  const pendingCheck = mkCheck('pending')
+  const passedCheck = mkCheck('passed')
+  const failedCheck = mkCheck('failed')
+  assert.equal(feedbackChanges(pendingCheck, baseline, new Date()).count, 0)
+  assert.equal(feedbackChanges(passedCheck, pendingCheck, new Date()).count, 0)
+  assert.equal(feedbackChanges(failedCheck, pendingCheck, new Date()).count, 1)
+  assert.equal(feedbackChanges(pendingCheck, failedCheck, new Date()).count, 0)
+  const retainedAfterRerun = retainNotifiedFeedback(pendingCheck, failedCheck)
+  assert.equal(retainedAfterRerun.checks['action:a']?.state, 'failed')
+  assert.equal(retainedAfterRerun.checks['action:a']?.rerun, true)
+  assert.equal(feedbackChanges(passedCheck, retainedAfterRerun, new Date()).count, 1)
+  assert.equal(feedbackChanges(failedCheck, retainedAfterRerun, new Date()).count, 1)
+  assert.equal(feedbackChanges(mkCheck('failed', '2'), retainedAfterRerun, new Date()).count, 1)
+  // Direct same-state repost without an intervening pending stays quiet so status reposts cannot loop.
+  assert.equal(feedbackChanges(mkCheck('failed', '2'), failedCheck, new Date()).count, 0)
 })

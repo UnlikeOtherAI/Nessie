@@ -1,3 +1,4 @@
+import { DevSessionOrganizeStateSchema } from '@nessie/schemas'
 import type { Prisma } from '@prisma/client'
 
 const MAX_OPEN_EVALS = 10
@@ -24,9 +25,20 @@ export type TicketWorkDigest = {
       sameProject: boolean
       number: number | null
       title: string | null
+      prNumber?: number | null
+      prState?: string | null
     }>
     dependentCount: number
   }
+  prStatus?: {
+    state: string | null
+    checks: { passed: number; failed: number; pending: number } | null
+  } | null
+  codingUsage?: {
+    runs: number
+    inputTokens: number | null
+    outputTokens: number | null
+  } | null
   recentComments: Array<{
     id: string
     author: string
@@ -43,6 +55,7 @@ export type TicketWorkDigest = {
     pendingTurn: boolean
     released: boolean
     openQuestions: number
+    snoozedUntil?: string | null
   }>
 }
 
@@ -50,6 +63,27 @@ const compactPreview = (text: string, max: number): string => {
   const single = text.replace(/\s+/g, ' ').trim()
   if (single.length <= max) return single
   return `${single.slice(0, max - 1)}…`
+}
+
+const formatTokens = (count: number): string => {
+  if (count >= 1_000_000) return `${(count / 1_000_000).toFixed(1)}M`
+  if (count >= 1_000) return `${Math.round(count / 1_000)}k`
+  return String(count)
+}
+
+const parsePrNumber = (url: string | null | undefined): number | null => {
+  if (!url) return null
+  const match = /\/pulls?\/(\d+)(?:$|[/?#])/.exec(url)
+  return match ? Number(match[1]) : null
+}
+
+const parseCheckCounts = (raw: unknown): { passed: number; failed: number; pending: number } | null => {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
+  const rec = raw as Record<string, unknown>
+  if (typeof rec['passed'] !== 'number' || typeof rec['failed'] !== 'number' || typeof rec['pending'] !== 'number') {
+    return null
+  }
+  return { passed: rec['passed'], failed: rec['failed'], pending: rec['pending'] }
 }
 
 const extractModel = (intent: unknown, configured: unknown): string | null => {
@@ -74,13 +108,25 @@ const extractModel = (intent: unknown, configured: unknown): string | null => {
  */
 export const loadTicketWorkDigest = async (
   prisma: Prisma.TransactionClient,
-  input: { taskId: string; projectId: string | null; workId: string },
+  input: {
+    taskId: string
+    organizationId?: string | null
+    teamId?: string | null
+    projectId: string | null
+    workId: string
+  },
 ): Promise<TicketWorkDigest | null> => {
   const db = prisma as Partial<Prisma.TransactionClient>
   if (!db.taskEval || !db.taskChecklist || !db.taskDependency || !db.taskComment || !db.devTicketWriter) {
     return null
   }
-  const [evalRows, checklist, blockerRows, dependentCount, commentRows, writerRows] = await Promise.all([
+  const usageThreadScope = {
+    ...(input.organizationId ? { organizationId: input.organizationId } : {}),
+    ...(input.teamId ? { teamId: input.teamId } : {}),
+    ...(input.projectId ? { projectId: input.projectId } : {}),
+  }
+  const [evalRows, checklist, blockerRows, dependentCount, commentRows, writerRows, workRow, usageAgg] =
+    await Promise.all([
     db.taskEval.findMany({
       where: { taskId: input.taskId },
       orderBy: { sequence: 'asc' },
@@ -99,7 +145,23 @@ export const loadTicketWorkDigest = async (
       where: { taskId: input.taskId },
       select: {
         dependsOn: {
-          select: { id: true, projectId: true, status: true, archivedAt: true, number: true, title: true },
+          select: {
+            id: true,
+            projectId: true,
+            status: true,
+            archivedAt: true,
+            number: true,
+            title: true,
+            agentWork: {
+              where: {
+                status: { in: ['active', 'parked', 'waiting_machine'] },
+                pullRequestUrl: { not: null },
+              },
+              orderBy: { updatedAt: 'desc' },
+              take: 1,
+              select: { pullRequestUrl: true, lastPrState: true },
+            },
+          },
         },
       },
       take: 25,
@@ -140,16 +202,38 @@ export const loadTicketWorkDigest = async (
         },
       },
     }),
+    db.agentTicketWork
+      ? db.agentTicketWork.findUnique({
+          where: { id: input.workId },
+          select: { lastPrState: true, lastChecks: true },
+        })
+      : Promise.resolve(null),
+    db.devRunUsage
+      ? db.devRunUsage.aggregate({
+          where: {
+            taskId: input.taskId,
+            coverage: { not: 'not_started' },
+            ...(Object.keys(usageThreadScope).length > 0 ? { thread: usageThreadScope } : {}),
+          },
+          _count: { _all: true },
+          _sum: {
+            inputTokens: true,
+            outputTokens: true,
+            otherInputTokens: true,
+            otherOutputTokens: true,
+          },
+        })
+      : Promise.resolve(null),
   ])
 
   const writerIds = writerRows.map((row) => row.id)
   const links = writerIds.length > 0 && db.devThreadLink
     ? await db.devThreadLink.findMany({
         where: { id: { in: writerIds } },
-        select: { id: true, state: true },
+        select: { id: true, state: true, organizeState: true },
       })
     : []
-  const linkStateById = new Map(links.map((link) => [link.id, link.state]))
+  const linkById = new Map(links.map((link) => [link.id, link]))
 
   const ticked = evalRows.filter((row) => row.checkedAt !== null).length
   const openEvals = evalRows
@@ -174,16 +258,19 @@ export const loadTicketWorkDigest = async (
 
   const incompleteBlockers = blockerRows
     .map((row) => row.dependsOn)
-    .filter((dep) => dep.archivedAt === null && dep.status !== 'done')
+    .filter((dep) => dep.archivedAt === null && dep.status !== 'done' && dep.status !== 'cancelled')
     .map((dep) => {
       const sameProject = Boolean(input.projectId && dep.projectId === input.projectId)
+      const blockerWork = sameProject ? dep.agentWork?.[0] : undefined
       return {
         id: dep.id,
         status: dep.status,
         sameProject,
-        // Never leak titles of tickets from another project across project disclosure boundaries.
+        // Never leak titles or PRs of tickets from another project across project disclosure boundaries.
         number: sameProject ? dep.number : null,
         title: sameProject && dep.title ? compactPreview(dep.title, 80) : null,
+        prNumber: sameProject ? parsePrNumber(blockerWork?.pullRequestUrl) : null,
+        prState: sameProject ? (blockerWork?.lastPrState ?? null) : null,
       }
     })
 
@@ -194,22 +281,48 @@ export const loadTicketWorkDigest = async (
     preview: compactPreview(row.body, MAX_COMMENT_CHARS),
   }))
 
-  const sessions = writerRows.map((row) => ({
-    sessionId: row.id,
-    state: linkStateById.get(row.id) ?? (row.releasedAt ? 'released' : row.withdrawnAt ? 'withdrawn' : 'unknown'),
-    branch: row.branch,
-    model: extractModel(row.intent, row.configured),
-    prNumber: row.prNumber,
-    prHead: row.prHead,
-    pendingTurn: Boolean(row.pendingTurn),
-    released: Boolean(row.releasedAt),
-    openQuestions: row.coordination.length,
-  }))
+  const nowMs = Date.now()
+  const sessions = writerRows.map((row) => {
+    const link = linkById.get(row.id)
+    const organized = DevSessionOrganizeStateSchema.safeParse(link?.organizeState).data
+    const rawSnooze = organized?.snoozedUntil
+    const snoozedUntil = organized?.snoozed !== false
+      && typeof rawSnooze === 'string' && Date.parse(rawSnooze) > nowMs ? rawSnooze : null
+    return {
+      sessionId: row.id,
+      state: link?.state ?? (row.releasedAt ? 'released' : row.withdrawnAt ? 'withdrawn' : 'unknown'),
+      branch: row.branch,
+      model: extractModel(row.intent, row.configured),
+      prNumber: row.prNumber,
+      prHead: row.prHead,
+      pendingTurn: Boolean(row.pendingTurn),
+      released: Boolean(row.releasedAt),
+      openQuestions: row.coordination.length,
+      snoozedUntil,
+    }
+  })
+
+  const parsedChecks = parseCheckCounts(workRow?.lastChecks)
+  const prStatus = workRow && (workRow.lastPrState || parsedChecks)
+    ? { state: workRow.lastPrState ?? null, checks: parsedChecks }
+    : null
+  const runs = usageAgg?._count._all ?? 0
+  const sumOptional = (a: bigint | null | undefined, b: bigint | null | undefined): number | null =>
+    a == null && b == null ? null : Number((a ?? 0n) + (b ?? 0n))
+  const codingUsage = runs > 0
+    ? {
+        runs,
+        inputTokens: sumOptional(usageAgg?._sum.inputTokens, usageAgg?._sum.otherInputTokens),
+        outputTokens: sumOptional(usageAgg?._sum.outputTokens, usageAgg?._sum.otherOutputTokens),
+      }
+    : null
 
   return {
     evals: { total: evalRows.length, ticked, open: openEvals },
     checklist: checklistDigest,
     dependencies: { incompleteBlockers, dependentCount },
+    prStatus,
+    codingUsage,
     recentComments,
     sessions,
   }
@@ -241,11 +354,32 @@ export const renderTicketWorkDigest = (digest: TicketWorkDigest): string[] => {
 
   if (digest.dependencies.incompleteBlockers.length > 0 || digest.dependencies.dependentCount > 0) {
     const blockers = digest.dependencies.incompleteBlockers.length > 0
-      ? digest.dependencies.incompleteBlockers.map((b) => (b.sameProject
-          ? `${b.number ? `#${b.number} ` : ''}${JSON.stringify(b.title ?? b.id)} [${b.status}]`
-          : `cross-project blocker [${b.status}]`)).join('; ')
+      ? digest.dependencies.incompleteBlockers.map((b) => {
+          if (!b.sameProject) return `cross-project blocker [${b.status}]`
+          const prPart = b.prNumber ? `, PR #${b.prNumber}${b.prState ? ` ${b.prState}` : ''}` : ''
+          return `${b.number ? `#${b.number} ` : ''}${JSON.stringify(b.title ?? b.id)} [${b.status}${prPart}]`
+        }).join('; ')
       : 'none'
     lines.push(`Dependencies: blockers=${blockers}; waiting dependents=${digest.dependencies.dependentCount}.`)
+  }
+
+  if (digest.prStatus) {
+    const parts: string[] = []
+    if (digest.prStatus.state) parts.push(`state=${digest.prStatus.state}`)
+    if (digest.prStatus.checks) {
+      const c = digest.prStatus.checks
+      parts.push(`checks=${c.passed} passed, ${c.failed} failed, ${c.pending} pending`)
+    }
+    if (parts.length > 0) lines.push(`PR status: ${parts.join('; ')}.`)
+  }
+
+  if (digest.codingUsage && digest.codingUsage.runs > 0) {
+    const { inputTokens, outputTokens } = digest.codingUsage
+    const tokenPart = inputTokens !== null || outputTokens !== null
+      ? `, ${inputTokens !== null ? formatTokens(inputTokens) : 'unknown'} input / `
+        + `${outputTokens !== null ? formatTokens(outputTokens) : 'unknown'} output tokens`
+      : ', token counts unavailable'
+    lines.push(`Coding session spend (this ticket): ${digest.codingUsage.runs} runs${tokenPart}.`)
   }
 
   if (digest.sessions.length > 0) {
@@ -260,6 +394,7 @@ export const renderTicketWorkDigest = (digest: TicketWorkDigest): string[] => {
         ...(s.pendingTurn ? ['pendingTurn=true'] : []),
         ...(s.released ? ['released=true'] : []),
         ...(s.openQuestions > 0 ? [`openQuestions=${s.openQuestions}`] : []),
+        ...(s.snoozedUntil ? [`snoozedUntil=${shortTime(new Date(s.snoozedUntil))}`] : []),
       ]
       lines.push(`- ${parts.join(', ')}`)
     }

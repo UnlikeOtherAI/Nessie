@@ -18,11 +18,20 @@ export function retainUnverified(current: Snapshot, previous?: Snapshot): Snapsh
 }
 
 /** The notice still describes the current read. Keep prior known values only
- * in the comparison baseline, so an outage cannot turn a resolution silent. */
+ * in the comparison baseline, so an outage or rerun cannot turn a resolution silent. */
 export function retainNotifiedFeedback(current: Snapshot, previous?: Snapshot): Snapshot {
   const retained = retainUnverified(current, previous)
-  return { ...retained, conflicts: retained.conflicts === 'unknown'
-    ? previous?.conflicts ?? 'unknown' : retained.conflicts,
+  const checks = { ...retained.checks }
+  if (previous?.head === current.head) {
+    for (const [key, prevCheck] of Object.entries(previous.checks)) {
+      if (prevCheck.state === 'failed' && checks[key]?.state === 'pending') {
+        checks[key] = { ...prevCheck, rerun: true }
+      }
+    }
+  }
+  const sameCandidate = previous?.head === current.head && previous?.base === current.base
+  return { ...retained, checks, conflicts: retained.conflicts === 'unknown'
+    ? (sameCandidate ? previous?.conflicts ?? 'unknown' : 'unknown') : retained.conflicts,
   queue: retained.queue === 'unknown' ? previous?.queue ?? 'unknown' : retained.queue }
 }
 
@@ -31,14 +40,20 @@ type Changes = {
   objections: FeedbackDiscussion[]; removedDiscussion: number; removedChecks: number; count: number
 }
 export function feedbackChanges(current: Snapshot, prior: Snapshot | undefined,
-  originalHead: string | null, assignedAt: Date, verifiedInline: ReadonlySet<string> = new Set()): Changes {
+  assignedAt: Date, verifiedInline: ReadonlySet<string> = new Set()): Changes {
   const missing = new Set(current.incomplete)
   const significant = (before: string, now: string) => before !== now && now !== 'unknown'
     && !(before === 'unknown' && now === 'clear')
-  const candidate = prior ? current.head !== prior.head || current.base !== prior.base || current.state !== prior.state
-    || current.draft !== prior.draft || current.mergeCommit !== prior.mergeCommit
-    || significant(prior.conflicts, current.conflicts) || significant(prior.queue, current.queue)
-    : current.head !== originalHead || current.state !== 'open' || current.conflicts === 'present' || current.queue === 'queued'
+  // Do not wake the coding session purely for a clean commit push (head),
+  // a conflict-free base branch advance, or a draft toggle. Still wake if an
+  // unresolved conflict persists across a new head or base.
+  const repeatedConflict = Boolean(
+    prior && current.conflicts === 'present' && (current.head !== prior.head || current.base !== prior.base),
+  )
+  const candidate = prior
+    ? current.state !== prior.state || current.mergeCommit !== prior.mergeCommit || repeatedConflict
+      || significant(prior.conflicts, current.conflicts) || significant(prior.queue, current.queue)
+    : current.state !== 'open' || current.conflicts === 'present' || current.queue === 'queued'
   const human: FeedbackDiscussion[] = []
   const bots: FeedbackDiscussion[] = []
   const objections: FeedbackDiscussion[] = []
@@ -56,9 +71,15 @@ export function feedbackChanges(current: Snapshot, prior: Snapshot | undefined,
     if (entry.bot) bots.push(entry)
     else human.push(entry)
   }
-  const checks = Object.entries(current.checks).filter(([key, entry]) => !missing.has(checkLane[entry.kind])
-    && (prior?.head === current.head ? prior.checks[key]?.state !== entry.state : entry.state === 'failed'))
-    .map(([, entry]) => entry)
+  const checks = Object.entries(current.checks).filter(([key, entry]) => {
+    if (missing.has(checkLane[entry.kind])) return false
+    if (prior?.head !== current.head) return entry.state === 'failed'
+    const priorCheck = prior.checks[key]
+    if (entry.state === 'failed') {
+      return priorCheck?.state !== 'failed' || priorCheck.rerun === true
+    }
+    return priorCheck?.state === 'failed' && entry.state === 'passed'
+  }).map(([, entry]) => entry)
   const currentRevisions = new Set(Object.values(current.discussion).filter(isReplayable).map(revisionKey))
   const removedDiscussion = Object.entries(prior?.discussion ?? {}).filter(([key, entry]) =>
     !current.discussion[key] && !missing.has(discussionLane[entry.path])

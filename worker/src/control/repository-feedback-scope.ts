@@ -1,7 +1,12 @@
 import { randomUUID } from 'node:crypto'
 import { Prisma, type DevThreadLink, type PrismaClient } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
-import { readRepositorySource, repositoryVerified, TicketChangedStoredConfigSchema } from '@nessie/schemas'
+import {
+  DevSessionOrganizeStateSchema,
+  readRepositorySource,
+  repositoryVerified,
+  TicketChangedStoredConfigSchema,
+} from '@nessie/schemas'
 import { currentWriter, currentWorkspace, readWriter, type TicketWriter } from '../run/dev-ticket-writer.js'
 import { deliveryReceipt } from '../run/ticket-work-delivery.js'
 import type { WorkspaceReader } from '../run/dev-ticket-workspace.js'
@@ -139,8 +144,12 @@ export async function readFeedbackScope(db: Prisma.TransactionClient, claim: Fee
   if (!['active', 'parked', 'waiting_machine'].includes(work.status)) return
   const route = work.status === 'active' ? await currentWriter(db, writer, link, routes)
     : await currentWorkspace(db, writer, link, routes)
+  const organized = DevSessionOrganizeStateSchema.safeParse(link.organizeState).data
+  const snoozed = organized?.snoozed !== false
+    && typeof organized?.snoozedUntil === 'string' && Date.parse(organized.snoozedUntil) > Date.now()
   const parked = work.status !== 'active' || work.task.status === 'awaiting_approval' || !!work.awaitingAnswerAt
     || !!deliveryReceipt.parse(work.deliveryReceipt ?? {}).hold
+    || snoozed
     || !goalAllowsTicketWake(writer.workId, work.status, work.goalMetadata)
   return { writer, link, route, ...repository, parked, state: state.feedbackState,
     workRevision: work.trigger.launchRevision, workTrigger: { agentId: writer.agentId, config: config.data,

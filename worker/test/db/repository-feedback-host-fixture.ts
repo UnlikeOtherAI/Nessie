@@ -21,7 +21,8 @@ export function feedbackHost(writer: TicketWriter) {
       base: { ref: writer.intent.repository.base, sha: BASE, repo: { ...repository } },
       head: { ref: writer.branch, label: writer.branch, sha: HEAD, repo: { ...repository } } },
     comment: '', review: '', objection: false, inline: false, secondPage: false, check: 'success',
-    queue: false, queueReadFails: false, partial: false, reviewReadFails: false, pageCap: 50, morePages: false,
+    queue: false, queueReadFails: false, partial: false, reviewReadFails: false, checkRunsReadFails: false,
+    pageCap: 50, morePages: false,
     totalHeader: false, reviewReplay: false, retryAfter: null as string | null,
     followUps: [] as Record<string, unknown>[], objectionAgain: false, reviewCount: 0,
     mergeCommit: null as string | null,
@@ -110,8 +111,11 @@ export function feedbackHost(writer: TicketWriter) {
         ...(!github ? { position: 4, path: 'code.ts', user: { id: 115, login: 'review-service' } } : {}) }] : []
     if (relative.endsWith('/statuses')) return page > 1 ? [] : [{ id: 108, context: 'unit',
       [github ? 'state' : 'status']: state.check }]
-    if (relative.endsWith('/check-runs')) return { total_count: 1, check_runs: page > 1 ? [] : [{ id: 109, name: 'lint',
-      status: 'completed', conclusion: state.check, head_sha: state.pull.head.sha, app: { id: 80 } }] }
+    if (relative.endsWith('/check-runs')) {
+      if (state.checkRunsReadFails) throw new Error('Check runs forbidden')
+      return { total_count: 1, check_runs: page > 1 ? [] : [{ id: 109, name: 'lint',
+        status: 'completed', conclusion: state.check, head_sha: state.pull.head.sha, app: { id: 80 } }] }
+    }
     if (relative === '/actions/runs') return { total_count: 1, workflow_runs: page > 1 ? [] : [{ id: 110, workflow_id: 'unit.yml',
       status: state.check, head_sha: state.pull.head.sha }] }
     throw new Error('Unexpected host request ' + path)

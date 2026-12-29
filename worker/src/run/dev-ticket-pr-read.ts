@@ -10,6 +10,7 @@ const MAX_ITEMS = 15
 const MAX_REVIEW_BODY = 500
 const MAX_COMMENT_BODY = 400
 const MAX_CHECK_NAMES = 20
+const MAX_ACTION_JOB_RUNS = 3
 
 const sha = z.string().regex(/^[a-f0-9]{40,64}$/)
 const id = z.union([z.number().int().positive().safe(), z.string().regex(/^[1-9]\d{0,19}$/)]).transform(String)
@@ -46,6 +47,12 @@ const IssueCommentRowSchema = z.object({
 })
 
 const CheckRunRowSchema = z.object({
+  name: z.string(),
+  status: z.string(),
+  conclusion: z.string().nullish(),
+})
+
+const ActionJobRowSchema = z.object({
   name: z.string(),
   status: z.string(),
   conclusion: z.string().nullish(),
@@ -120,12 +127,35 @@ export async function readTicketPullRequestDetail(writer: TicketWriter, request:
   const failingNames: string[] = []
   const pendingNames: string[] = []
   const checkRuns = z.object({ check_runs: z.array(CheckRunRowSchema) }).safeParse(rawCheckRuns).data?.check_runs ?? []
-  for (const run of checkRuns) {
-    const state = (run.conclusion ?? run.status).toLowerCase()
-    if (['failure', 'timed_out', 'action_required', 'startup_failure', 'cancelled'].includes(state)) {
-      if (failingNames.length < MAX_CHECK_NAMES) failingNames.push(`${run.name} (${state})`)
+  const recordNamedRun = (name: string, status: string, conclusion: string | null | undefined) => {
+    const state = (conclusion ?? status).toLowerCase()
+    if (['failure', 'timed_out', 'action_required', 'startup_failure'].includes(state)) {
+      if (failingNames.length < MAX_CHECK_NAMES) failingNames.push(`${name} (${state})`)
     } else if (['queued', 'in_progress', 'waiting', 'pending', 'requested'].includes(state)) {
-      if (pendingNames.length < MAX_CHECK_NAMES) pendingNames.push(`${run.name} (${state})`)
+      if (pendingNames.length < MAX_CHECK_NAMES) pendingNames.push(`${name} (${state})`)
+    }
+  }
+  for (const run of checkRuns) {
+    recordNamedRun(run.name, run.status, run.conclusion)
+  }
+  if (github && checkRuns.length === 0) {
+    // Prioritize failing and pending workflow runs so bounded job lookups never
+    // miss a failure behind earlier passing workflows. Keep snapshot counts authoritative.
+    const priority = { failed: 0, pending: 1, unknown: 2, neutral: 3, passed: 4 } as const
+    const actionRunIds = [...new Map(
+      checkStates
+        .filter((c) => c.kind === 'action')
+        .sort((a, b) => priority[a.state] - priority[b.state])
+        .map((c) => [c.id, c.id] as const),
+    ).keys()].slice(0, MAX_ACTION_JOB_RUNS)
+    if (actionRunIds.length > 0) {
+      const rawJobsList = await Promise.all(
+        actionRunIds.map((runId) => request(`${root}/actions/runs/${runId}/jobs?per_page=50`).catch(() => null)),
+      )
+      for (const raw of rawJobsList) {
+        const jobs = z.object({ jobs: z.array(ActionJobRowSchema) }).safeParse(raw).data?.jobs ?? []
+        for (const job of jobs) recordNamedRun(job.name, job.status, job.conclusion)
+      }
     }
   }
   const statusRows = github
