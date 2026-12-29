@@ -4,10 +4,12 @@ import { PrismaClient } from '@prisma/client'
 import {
   readProjectAutonomousDrive,
   setProjectAutonomousDrive,
+  transitionProjectTask,
 } from '@nessie/team-admin'
 
 import { sweepProjectAutonomousDrives } from '../../src/control/project-autonomous-drive.js'
 import { executeBuiltinTool } from '../../src/run/tools.js'
+import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
 import { runDatabaseTest } from './support.js'
 import {
   drainTicketJobs, finishRuns, move, newTask, seedTicketWork, ticketWorkToolContext,
@@ -15,6 +17,7 @@ import {
 
 runDatabaseTest('per-project autonomous drive pulls unblocked backlog up to cap, ignores Review slots, respects throttle and access loss', async (t) => {
   const prisma = new PrismaClient()
+  const humanAuthorityAdmission = localFixtureAdmission(prisma)
   const s = await seedTicketWork(prisma)
   t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
   const seen = new Set<string>()
@@ -36,12 +39,22 @@ runDatabaseTest('per-project autonomous drive pulls unblocked backlog up to cap,
   const epicType = await prisma.taskType.create({
     data: {
       organizationId: s.organizationId,
+      projectId: s.projectId,
       boardId: s.boardId,
       name: 'Epic',
+      normalizedName: 'epic',
       role: 'epic',
+      icon: 'epic',
       position: 99,
     },
     select: { id: true },
+  })
+  const cancelledBlocker = await newTask(prisma, s, { title: 'Cancelled blocker' })
+  await prisma.task.update({ where: { id: cancelledBlocker.id }, data: { status: 'cancelled' } })
+  const unblockedByCancel = await newTask(prisma, s, { title: 'Unblocked by cancelled dep' })
+  await prisma.task.update({ where: { id: unblockedByCancel.id }, data: { priority: 'low' } })
+  await prisma.taskDependency.create({
+    data: { taskId: unblockedByCancel.id, dependsOnTaskId: cancelledBlocker.id },
   })
   const epicTask = await newTask(prisma, s, { title: 'Unpullable epic' })
   await prisma.task.update({ where: { id: epicTask.id }, data: { typeId: epicType.id, priority: 'urgent' } })
@@ -55,12 +68,14 @@ runDatabaseTest('per-project autonomous drive pulls unblocked backlog up to cap,
   assert.ok(initialSummary)
   assert.equal(initialSummary.mode, 'off')
   assert.equal(initialSummary.effectiveMaxParallel, 0)
-  // High, medium, and blocker are eligible; blockedUrgent and epicTask are excluded.
-  assert.equal(initialSummary.unblockedBacklog, 3)
+  // High, medium, blocker, and unblockedByCancel are eligible;
+  // blockedUrgent, cancelledBlocker, and epicTask are excluded.
+  assert.equal(initialSummary.unblockedBacklog, 4)
 
   const offSweep = await sweepProjectAutonomousDrives(prisma, {
     projectId: s.projectId,
     agentId: s.agentId,
+    humanAuthorityAdmission,
   })
   assert.equal(offSweep.pulled.length, 0)
 
@@ -81,6 +96,7 @@ runDatabaseTest('per-project autonomous drive pulls unblocked backlog up to cap,
   const firstPull = await sweepProjectAutonomousDrives(prisma, {
     projectId: s.projectId,
     agentId: s.agentId,
+    humanAuthorityAdmission,
   })
   assert.equal(firstPull.pulled.length, 1)
   assert.equal(firstPull.pulled[0]!.taskId, highTask.id)
@@ -89,6 +105,7 @@ runDatabaseTest('per-project autonomous drive pulls unblocked backlog up to cap,
   const cappedPull = await sweepProjectAutonomousDrives(prisma, {
     projectId: s.projectId,
     agentId: s.agentId,
+    humanAuthorityAdmission,
   })
   assert.equal(cappedPull.pulled.length, 0)
   assert.ok(cappedPull.skipped.some((row) => row.reason === 'at_cap'))
@@ -114,11 +131,12 @@ runDatabaseTest('per-project autonomous drive pulls unblocked backlog up to cap,
   const secondPull = await sweepProjectAutonomousDrives(prisma, {
     projectId: s.projectId,
     agentId: s.agentId,
+    humanAuthorityAdmission,
   })
   assert.equal(secondPull.pulled.length, 1)
   assert.equal(secondPull.pulled[0]!.taskId, medTask.id)
 
-  // Completing blocker unblocks blockedUrgent; bumping cap to 4 pulls blockedUrgent immediately.
+  // Completing blocker unblocks blockedUrgent; bumping cap to 4 pulls blockedUrgent and unblockedByCancel.
   await move(prisma, s, blocker.id, s.columns.done)
   await setProjectAutonomousDrive(prisma, {
     organizationId: s.organizationId,
@@ -132,9 +150,11 @@ runDatabaseTest('per-project autonomous drive pulls unblocked backlog up to cap,
   const unblockedPull = await sweepProjectAutonomousDrives(prisma, {
     projectId: s.projectId,
     agentId: s.agentId,
+    humanAuthorityAdmission,
   })
-  assert.equal(unblockedPull.pulled.length, 1)
+  assert.equal(unblockedPull.pulled.length, 2)
   assert.equal(unblockedPull.pulled[0]!.taskId, blockedUrgent.id)
+  assert.equal(unblockedPull.pulled[1]!.taskId, unblockedByCancel.id)
 
   // Throttling back to off stops future pulls without aborting live work.
   await setProjectAutonomousDrive(prisma, {
@@ -150,12 +170,13 @@ runDatabaseTest('per-project autonomous drive pulls unblocked backlog up to cap,
   const pausedPull = await sweepProjectAutonomousDrives(prisma, {
     projectId: s.projectId,
     agentId: s.agentId,
+    humanAuthorityAdmission,
   })
   assert.equal(pausedPull.pulled.length, 0)
   const stillLive = await prisma.agentTicketWork.count({
     where: { projectId: s.projectId, status: 'active' },
   })
-  assert.equal(stillLive, 3)
+  assert.equal(stillLive, 4)
 
   // Re-enabling drive after authorizer is deactivated fails closed.
   await setProjectAutonomousDrive(prisma, {
@@ -173,9 +194,90 @@ runDatabaseTest('per-project autonomous drive pulls unblocked backlog up to cap,
   const revokedPull = await sweepProjectAutonomousDrives(prisma, {
     projectId: s.projectId,
     agentId: s.agentId,
+    humanAuthorityAdmission,
   })
   assert.equal(revokedPull.pulled.length, 0)
   assert.ok(revokedPull.skipped.some((row) => row.reason === 'authorizer_denied'))
   const extraRow = await prisma.task.findUniqueOrThrow({ where: { id: extraTask.id }, select: { status: true } })
   assert.notEqual(extraRow.status, 'in_progress')
+})
+
+runDatabaseTest('dependency_unblocked fires on done or cancel only when all prerequisites close', async (t) => {
+  const prisma = new PrismaClient()
+  const s = await seedTicketWork(prisma)
+  t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
+
+  const dependent = await newTask(prisma, s, { title: 'Dependent live ticket' })
+  const thread = await prisma.thread.create({ data: { channelId: s.channelId, agentId: s.agentId } })
+  await prisma.agentTicketWork.create({
+    data: {
+      organizationId: s.organizationId,
+      agentId: s.agentId,
+      projectId: s.projectId,
+      taskId: dependent.id,
+      threadId: thread.id,
+      status: 'active',
+      triggerId: s.triggerId,
+    },
+  })
+
+  // Case 1: cancelling one prerequisite while another stays open emits nothing.
+  const depA = await newTask(prisma, s, { title: 'Blocker A' })
+  const depB = await newTask(prisma, s, { title: 'Blocker B' })
+  await prisma.taskDependency.createMany({
+    data: [
+      { taskId: dependent.id, dependsOnTaskId: depA.id },
+      { taskId: dependent.id, dependsOnTaskId: depB.id },
+    ],
+  })
+  const cancelledA = await transitionProjectTask(prisma, {
+    taskId: depA.id,
+    organizationId: s.organizationId,
+    status: 'cancelled',
+    actorId: s.editorId,
+    origin: { kind: 'session' },
+  })
+  assert.ok(!('error' in cancelledA))
+  assert.equal(await prisma.taskEvent.count({
+    where: { taskId: dependent.id, eventType: 'dependency_unblocked' },
+  }), 0)
+
+  // Case 2: completing the remaining prerequisite while depA is cancelled emits done unblock.
+  await move(prisma, s, depB.id, s.columns.done)
+  const afterDone = await prisma.taskEvent.findMany({
+    where: { taskId: dependent.id, eventType: 'dependency_unblocked' },
+    orderBy: { createdAt: 'asc' },
+  })
+  assert.equal(afterDone.length, 1)
+  assert.deepEqual(
+    {
+      unblockedByTaskId: (afterDone[0]!.payload as Record<string, unknown>)['unblockedByTaskId'],
+      unblockedByStatus: (afterDone[0]!.payload as Record<string, unknown>)['unblockedByStatus'],
+    },
+    { unblockedByTaskId: depB.id, unblockedByStatus: 'done' },
+  )
+
+  // Case 3: cancelling the sole remaining open prerequisite emits cancelled unblock.
+  const depC = await newTask(prisma, s, { title: 'Blocker C' })
+  await prisma.taskDependency.create({ data: { taskId: dependent.id, dependsOnTaskId: depC.id } })
+  const cancelledC = await transitionProjectTask(prisma, {
+    taskId: depC.id,
+    organizationId: s.organizationId,
+    status: 'cancelled',
+    actorId: s.editorId,
+    origin: { kind: 'session' },
+  })
+  assert.ok(!('error' in cancelledC))
+  const afterCancel = await prisma.taskEvent.findMany({
+    where: { taskId: dependent.id, eventType: 'dependency_unblocked' },
+    orderBy: { createdAt: 'asc' },
+  })
+  assert.equal(afterCancel.length, 2)
+  assert.deepEqual(
+    {
+      unblockedByTaskId: (afterCancel[1]!.payload as Record<string, unknown>)['unblockedByTaskId'],
+      unblockedByStatus: (afterCancel[1]!.payload as Record<string, unknown>)['unblockedByStatus'],
+    },
+    { unblockedByTaskId: depC.id, unblockedByStatus: 'cancelled' },
+  )
 })

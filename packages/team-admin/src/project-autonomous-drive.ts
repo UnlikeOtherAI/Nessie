@@ -1,5 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
+  CLOSED_DEPENDENCY_STATUSES,
   effectiveAutonomousDriveParallel,
   ProjectAutonomousDriveModeSchema,
   TICKET_WORK_LIVE_STATUSES,
@@ -166,8 +167,12 @@ export const findEligibleAutonomousBacklogTasks = async (
         // Skip externally mirrored Linear/source-owned tickets to avoid breaking write-back.
         { externalLink: null },
         { agentWork: { none: { status: { in: [...TICKET_WORK_LIVE_STATUSES] } } } },
-        // Unblocked: every non-archived prerequisite must already be done.
-        { dependencies: { none: { dependsOn: { archivedAt: null, status: { not: 'done' } } } } },
+        // Unblocked: every non-archived prerequisite must already be done or cancelled.
+        {
+          dependencies: {
+            none: { dependsOn: { archivedAt: null, status: { notIn: [...CLOSED_DEPENDENCY_STATUSES] } } },
+          },
+        },
       ],
     },
     select: {

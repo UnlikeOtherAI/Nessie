@@ -244,6 +244,13 @@ const describeTaskEvent = async (
       }
     }
     case 'dependency_unblocked': {
+      if (payload['unblockedByStatus'] === 'cancelled') {
+        return {
+          text: 'A blocking prerequisite ticket was cancelled, leaving this ticket unblocked. '
+            + 'Review the Live Snapshot before continuing; do not assume the cancelled ticket\'s work exists.',
+          summary: 'blocking prerequisite cancelled — ticket unblocked',
+        }
+      }
       return {
         text: 'A blocking prerequisite ticket just completed, leaving this ticket unblocked. Review the Live Snapshot and continue delivery.',
         summary: 'blocking prerequisite completed — ticket unblocked',

@@ -251,7 +251,7 @@ test('clean head/base/draft and non-failure checks stay quiet while conflicts an
   // Pending-to-passed stays quiet; failed -> pending stays quiet while waking on both recovery and repeat failure.
   const mkCheck = (state: 'pending' | 'passed' | 'failed', id = '1') => ({
     ...baseline,
-    checks: { 'action:a': { id, kind: 'action' as const, state } },
+    checks: { ...baseline.checks, 'action:a': { id, kind: 'action' as const, state } },
   })
   const pendingCheck = mkCheck('pending')
   const passedCheck = mkCheck('passed')

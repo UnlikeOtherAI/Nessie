@@ -1,5 +1,10 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { TASK_DEPENDENCY_LIMIT, ticketKey, type TaskDependencyRefusal } from '@nessie/schemas'
+import {
+  CLOSED_DEPENDENCY_STATUSES,
+  TASK_DEPENDENCY_LIMIT,
+  ticketKey,
+  type TaskDependencyRefusal,
+} from '@nessie/schemas'
 
 import { findAccessibleTask, isUuid, taskEventAuthorship, type TaskActor } from './task-access.js'
 import { recordTaskEvent, type TaskEventScope } from './task-event-dispatch.js'
@@ -206,4 +211,47 @@ export const changeTaskDependencies = async (
     }
     return { taskId: target.id, projectId: locked.projectId, added, removed }
   })
+}
+
+/**
+ * Notify live agent-owned tickets that depended on `taskId` once closing it
+ * (`done` or `cancelled`) leaves them with zero remaining open prerequisites.
+ */
+export const emitDependencyUnblockedEvents = async (
+  tx: Prisma.TransactionClient,
+  input: {
+    organizationId: string
+    taskId: string
+    closingStatus: 'done' | 'cancelled'
+    authorship: Record<string, unknown>
+  },
+): Promise<void> => {
+  const dependents = await tx.taskDependency.findMany({
+    where: {
+      dependsOnTaskId: input.taskId,
+      task: {
+        organizationId: input.organizationId,
+        archivedAt: null,
+        agentWork: { some: { status: { in: ['active', 'queued', 'waiting_machine'] } } },
+        dependencies: {
+          none: { dependsOn: { archivedAt: null, status: { notIn: [...CLOSED_DEPENDENCY_STATUSES] } } },
+        },
+      },
+    },
+    select: { task: { select: { id: true, projectId: true } } },
+    take: 25,
+  })
+  for (const dep of dependents) {
+    if (!dep.task.projectId) continue
+    await recordTaskEvent(tx, {
+      taskId: dep.task.id,
+      eventType: 'dependency_unblocked',
+      payload: {
+        ...input.authorship,
+        unblockedByTaskId: input.taskId,
+        unblockedByStatus: input.closingStatus,
+      },
+      scope: { organizationId: input.organizationId, projectId: dep.task.projectId },
+    })
+  }
 }

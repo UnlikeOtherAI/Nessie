@@ -43,7 +43,10 @@ import {
   type TaskHierarchyError,
 } from './task-hierarchy.js'
 import {
-  linkNewTaskDependencies, lockNewTaskDependencies, refuseUnreadableDependencies,
+  emitDependencyUnblockedEvents,
+  linkNewTaskDependencies,
+  lockNewTaskDependencies,
+  refuseUnreadableDependencies,
 } from './task-dependencies.js'
 import { isLiveCompletionDenied, type LiveVerificationTransport } from './ticket-live-verification-state.js'
 import { isProjectTaskTransitionValid, requiresTicketDelivery } from './project-task-status.js'
@@ -466,6 +469,14 @@ export const transitionProjectTask = async (
       toColumnId: await resolveHomeColumnId(tx, { ...current, status: input.status }),
       authorship,
     })
+    if (existing.status !== input.status && (input.status === 'done' || input.status === 'cancelled')) {
+      await emitDependencyUnblockedEvents(tx, {
+        organizationId: input.organizationId,
+        taskId: input.taskId,
+        closingStatus: input.status,
+        authorship,
+      })
+    }
     return tx.task.findFirst({ where: { id: input.taskId }, include: projectTaskInclude })
   })
   if (task && 'error' in task) return task
