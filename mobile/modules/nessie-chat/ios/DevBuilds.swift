@@ -261,6 +261,24 @@ enum DevBuildWords {
     ])
   }
 
+  static func externalResources(_ value: ChatValue) -> String {
+    var parts: [String] = []
+    if let cpu = number(value["cpu"]), cpu > 0 {
+      parts.append(metric(cpu) + " " + devText("monitor.cpu"))
+    }
+    if let mem = number(value["memory"]), mem > 0 {
+      parts.append(devText("build.memoryAmount", ["value": memory(value["memory"])]))
+    }
+    if let disk = number(value["disk"]), disk > 0 {
+      parts.append(devText("build.external.disk", ["value": memory(value["disk"])]))
+    }
+    if parts.isEmpty {
+      return metric(0) + " " + devText("monitor.cpu") + " · "
+        + devText("build.memoryAmount", ["value": metric(0)])
+    }
+    return parts.joined(separator: " · ")
+  }
+
   static func externalShare(_ reservation: ChatValue) -> String {
     let share = reservation["share"]
     if reservation["exclusive"].yes || share["kind"].text == "whole" {
@@ -269,18 +287,32 @@ enum DevBuildWords {
     if share["kind"].text == "percent" {
       let cpu = Int(number(share["cpuPercent"]) ?? 0)
       let mem = Int(number(share["memoryPercent"]) ?? 0)
+      var parts: [String] = []
       if cpu == mem && cpu > 0 {
-        return devText("build.external.shareBoth", ["percent": String(cpu)])
+        parts.append(devText("build.external.shareBoth", ["percent": String(cpu)]))
+      } else if cpu > 0 || mem > 0 {
+        parts.append(devText("build.external.shareSplit", ["cpu": String(cpu), "memory": String(mem)]))
       }
-      return devText("build.external.shareSplit", ["cpu": String(cpu), "memory": String(mem)])
+      if let disk = number(share["disk"]), disk > 0 {
+        parts.append(devText("build.external.disk", ["value": memory(share["disk"])]))
+      }
+      if !parts.isEmpty { return parts.joined(separator: " · ") }
+      return devText("build.external.shareSplit", ["cpu": "0", "memory": "0"])
     }
-    return metric(number(share["cpu"])) + " " + devText("monitor.cpu") + " · "
-      + devText("build.memoryAmount", ["value": memory(share["memory"])])
+    return externalResources(share)
   }
 
   static func externalReservations(_ worker: ChatValue, observedAt: Double) -> [String] {
-    worker["externalReservations"].items.map { item in
+    var lines: [String] = []
+    if !worker["externalExclusive"].yes, let disk = number(worker["externalReserved"]["disk"]), disk > 0 {
+      lines.append(devDetails(
+        devText("build.external.label"),
+        devText("build.external.disk", ["value": memory(worker["externalReserved"]["disk"])])))
+    }
+    lines.append(contentsOf: worker["externalReservations"].items.map { item in
       let share = externalShare(item)
+      let withheldText = item["exclusive"].yes ? "" : externalResources(item["reserved"])
+      let withheld = withheldText == share ? "" : withheldText
       let expiry: String
       if let expiresAt = number(item["expiresAt"]) {
         let remaining = expiresAt - observedAt
@@ -291,15 +323,17 @@ enum DevBuildWords {
         expiry = devText("build.external.indefinite")
       }
       let reason = item["reason"].text.isEmpty ? devText("build.external.noReason") : item["reason"].text
-      return devDetails(devText("build.external.title"), share, item["owner"].text, reason, expiry)
-    }
+      return devDetails(devText("build.external.title"), share, withheld, item["owner"].text, reason, expiry)
+    })
+    return lines
   }
 
   static func worker(_ worker: ChatValue) -> String {
     let enrollment = worker["enrollment"].text
     let disconnected = enrollment == "offline" || enrollment == "stale"
     let state = worker["state"].text
-    let externallyReserved = state == "reserved" || worker["externalExclusive"].yes
+    let primaryReserved = state == "reserved"
+    let externalExclusive = worker["externalExclusive"].yes
     let free = worker["free"]
     let full = free != .null && (number(free["cpu"]) == 0 || number(free["memory"]) == 0)
     var parts: [String] = []
@@ -310,15 +344,19 @@ enum DevBuildWords {
     if let builds = number(worker["visibleBuilds"]), builds > 0 {
       parts.append(devText("machines.columns.builds") + " · " + metric(builds))
     }
-    parts.append(externallyReserved ? devText("build.worker.reserved")
+    parts.append(primaryReserved ? devText("build.worker.reserved")
       : full ? devText("build.full")
       : disconnected ? devWord("build.enrollment", enrollment)
       : devWord("build.worker", state.isEmpty ? "unchecked" : state))
     let externalItems = worker["externalReservations"].items
-    if !externallyReserved && !externalItems.isEmpty {
-      parts.append(externalItems.count == 1
-        ? devText("build.external.label") + " · " + externalShare(externalItems[0])
-        : devText("build.external.label") + " · " + String(externalItems.count))
+    if !primaryReserved {
+      if externalExclusive {
+        parts.append(devText("build.worker.reserved"))
+      } else if !externalItems.isEmpty {
+        parts.append(externalItems.count == 1
+          ? devText("build.external.label") + " · " + externalShare(externalItems[0])
+          : devText("build.external.label") + " · " + String(externalItems.count))
+      }
     }
     if !enrollment.isEmpty && !disconnected { parts.append(devWord("build.enrollment", enrollment)) }
     let stale = ["offline", "silent", "unknown", "stopped", "absent", "unjoined"].contains(state)

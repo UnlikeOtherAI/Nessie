@@ -54,6 +54,7 @@ private struct DevMonitorBoard: View {
   @State private var readings: [String: DevMonitorReading] = [:]
   @State private var workers: [ChatValue] = []
   @State private var jobs: [ChatValue] = []
+  @State private var observedAt: Double = 0
 
   private struct Key: Equatable {
     let ids: [String]
@@ -64,7 +65,7 @@ private struct DevMonitorBoard: View {
     ForEach(computers, id: \.id) { computer in
       DevMonitorMachine(computer: computer, reading: readings[computer.id] ?? DevMonitorReading(),
                         worker: workers.first { $0["executorId"].text == computer.id }, jobs: jobs,
-                        detail: detail, navigate: navigate)
+                        observedAt: observedAt, detail: detail, navigate: navigate)
     }
     DevMonitorAccounts(computers: computers, readings: readings)
       .task(id: visible && phase == .active ? Key(ids: computers.map(\.id), revision: revision) : nil) {
@@ -83,6 +84,7 @@ private struct DevMonitorBoard: View {
     if let report = try? await api.get(devRoot + "/builds"), api.isActive {
       workers = report["workers"].items
       jobs = report["jobs"].items
+      observedAt = DevBuildWords.number(report["observedAt"]) ?? 0
     }
     await withTaskGroup(of: (String, ChatValue?, Int?).self) { group in
       for computer in computers {
@@ -119,6 +121,7 @@ private struct DevMonitorMachine: View {
   let reading: DevMonitorReading
   let worker: ChatValue?
   let jobs: [ChatValue]
+  let observedAt: Double
   let detail: Bool
   let navigate: (String) -> Void
 
@@ -166,16 +169,25 @@ private struct DevMonitorMachine: View {
       }
       NessieListRow(devText("machines.columns.builds"), subtitle: builds,
                     accessory: .chevron, subtitleLines: 6) { navigate("/dev/machines?view=builds") }
+      if detail, let worker {
+        let own = jobs.filter { $0["machineId"].text == worker.id && !$0["released"].yes }
+        if let baseline = DevBuildWords.baselineReserve(worker) { DevNote(text: baseline) }
+        ForEach(DevBuildWords.capacity(worker, jobs: own), id: \.self) { DevNote(text: $0) }
+        ForEach(DevBuildWords.externalReservations(worker, observedAt: observedAt), id: \.self) { DevNote(text: $0) }
+        let free = worker["free"]
+        if free != .null {
+          DevNote(text: devDetails(
+            devText("build.free"),
+            DevBuildWords.metric(DevBuildWords.number(free["cpu"])) + " " + devText("monitor.cpu"),
+            devText("build.memoryAmount", ["value": DevBuildWords.memory(free["memory"])])))
+        }
+      }
     }
   }
 
-  /// The computer's own page also says what its builds hold of it and use.
+  /// Build summary for the machine card; detailed capacity and reservations appear in dedicated rows below.
   private var builds: String? {
-    worker.map { worker in
-      let own = jobs.filter { $0["machineId"].text == worker.id && !$0["released"].yes }
-      return ([DevBuildWords.worker(worker)] + (detail ? DevBuildWords.capacity(worker, jobs: own) : []))
-        .joined(separator: "\n")
-    }
+    worker.map(DevBuildWords.worker)
   }
 
   @ViewBuilder private var figures: some View {

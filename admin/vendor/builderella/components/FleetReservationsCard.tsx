@@ -2,7 +2,13 @@
 // Overview (read-only), Machines, and Settings / Admin.
 
 import { Link } from 'react-router-dom';
-import { useNow, useReleaseReservation, useRenewReservation, useWhoAmI } from '../api/hooks';
+import {
+  useNow,
+  useReleaseReservation,
+  useRenewReservation,
+  useReservationManagementSupport,
+  useWhoAmI,
+} from '../api/hooks';
 import type { FleetOverview } from '../api/schemas';
 import { MachineLink } from './bits';
 import { Card, Chip, Empty, ErrorPanel } from './ui';
@@ -33,6 +39,8 @@ export function FleetReservationsCard({
 
   const isAdmin = who.data?.role === 'admin';
   const canReserve = who.data?.role === 'developer' || isAdmin;
+  const support = useReservationManagementSupport(interactive && canReserve);
+  const mutationsSupported = support.data === 'supported';
 
   return (
     <Card
@@ -47,12 +55,32 @@ export function FleetReservationsCard({
       }
       flush={rows.length > 0}
     >
+      {interactive && canReserve && support.data === 'proxy_unsupported' ? (
+        <p className="note" style={rows.length > 0 ? { margin: '12px 16px' } : undefined}>
+          Managing external reservations in Dev requires updating Nessie Computer on the controller host. Active
+          reservations are still shown read-only.
+        </p>
+      ) : null}
+      {interactive && canReserve && support.data === 'controller_unsupported' ? (
+        <p className="note" style={rows.length > 0 ? { margin: '12px 16px' } : undefined}>
+          This Builderella controller does not support external reservation management yet.
+        </p>
+      ) : null}
       {interactive && renew.error ? <ErrorPanel error={renew.error} /> : null}
       {interactive && release.error ? <ErrorPanel error={release.error} /> : null}
       {rows.length === 0 ? (
         <Empty title="No active external reservations" icon="machines">
-          Open any machine on the <Link to="/machines">Machines</Link> page (or run{' '}
-          <code>bella reserve create</code>) to withhold a share or whole host for external workloads.
+          {interactive && support.data === 'proxy_unsupported' ? (
+            <>
+              Run <code>bella reserve create</code> on a configured machine, or update Nessie Computer on the
+              controller host to manage reservations here.
+            </>
+          ) : (
+            <>
+              Open any machine on the <Link to="/machines">Machines</Link> page (or run{' '}
+              <code>bella reserve create</code>) to withhold a share or whole host for external workloads.
+            </>
+          )}
         </Empty>
       ) : (
         <div className="table-wrap">
@@ -75,7 +103,8 @@ export function FleetReservationsCard({
               {rows.map(({ machine, reservation: r }) => {
                 const rem = effectiveRemainingCapacity(machine);
                 const expiry = formatExpiry(r.expires_at, now);
-                const canManage = interactive && (isAdmin || (canReserve && who.data?.principal_id === r.owner_id));
+                const canManage =
+                  interactive && mutationsSupported && (isAdmin || (canReserve && who.data?.principal_id === r.owner_id));
                 return (
                   <tr key={r.id}>
                     <th scope="row" data-label="Machine">

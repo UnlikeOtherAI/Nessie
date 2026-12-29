@@ -6,6 +6,7 @@ import { BellaRevisionBinding, BellaTrustedCheck } from './build-revision.js'
 const id = (prefix: string) => z.string().regex(new RegExp('^' + prefix + '_[0-9a-f]{32}$'))
 const stamp = z.number().int().nonnegative().safe()
 const vector = z.object({ cpu_milli: stamp, memory_bytes: stamp })
+const externalVector = z.object({ cpu_milli: stamp, memory_bytes: stamp, disk_bytes: stamp.default(0) })
 const reservationShare = z.union([
   z.object({ kind: z.literal('whole') }),
   z.object({ kind: z.literal('percent'), cpu_percent: stamp.default(0), memory_percent: stamp.default(0), disk_bytes: stamp.default(0) }),
@@ -14,7 +15,7 @@ const reservationShare = z.union([
 ])
 const externalReservation = z.object({
   id: id('rsv'), owner_name: z.string().default(''), share: reservationShare,
-  exclusive: z.boolean().default(false), resources: vector, reason: z.string().default(''),
+  exclusive: z.boolean().default(false), resources: externalVector, reason: z.string().default(''),
   created_at: stamp, expires_at: stamp.nullish(),
 })
 const attempt = z.object({
@@ -51,7 +52,7 @@ export const BellaFleet = z.object({
       foreground_memory_min_bytes: stamp,
     }).optional(),
     external_reservations: z.array(externalReservation).optional(),
-    external_reserved: vector.optional(),
+    external_reserved: externalVector.optional(),
     external_exclusive: z.boolean().optional(),
   })),
 })

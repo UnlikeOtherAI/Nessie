@@ -16,27 +16,46 @@ export type BuildScope = {
 const resources = (v: { cpu_milli: number; memory_bytes: number }) =>
   ({ cpu: v.cpu_milli / 1000, memory: v.memory_bytes })
 
+const externalResources = (v: { cpu_milli: number; memory_bytes: number; disk_bytes?: number }) => ({
+  cpu: v.cpu_milli / 1000,
+  memory: v.memory_bytes,
+  ...(v.disk_bytes && v.disk_bytes > 0 ? { disk: v.disk_bytes } : {}),
+})
+
 const clipped = (text: string, limit: number) => text.slice(0, limit).replace(/[\uD800-\uDBFF]$/u, '')
 const cleanText = (text: string, limit: number) =>
   clipped(text.replace(/[\u0000-\u001F\u007F]+/g, ' ').replace(/\s+/g, ' ').trim(), limit)
 
 const projectShare = (
   share: NonNullable<BellaFleet['machines'][number]['external_reservations']>[number]['share'],
-  reserved: { cpu: number; memory: number },
+  reserved: { cpu: number; memory: number; disk?: number },
   exclusive: boolean,
 ): NonNullable<BuildWorker['externalReservations']>[number]['share'] => {
   if (share.kind === 'whole' || exclusive) return { kind: 'whole' }
   if (share.kind === 'percent' && 'cpu_percent' in share && 'memory_percent' in share) {
+    const disk = 'disk_bytes' in share && share.disk_bytes > 0 ? share.disk_bytes : undefined
     return {
       kind: 'percent',
       cpuPercent: Math.min(100, share.cpu_percent),
       memoryPercent: Math.min(100, share.memory_percent),
+      ...(disk !== undefined ? { disk } : {}),
     }
   }
   if (share.kind === 'resources' && 'cpu_milli' in share && 'memory_bytes' in share) {
-    return { kind: 'resources', cpu: share.cpu_milli / 1000, memory: share.memory_bytes }
+    const disk = 'disk_bytes' in share && share.disk_bytes > 0 ? share.disk_bytes : undefined
+    return {
+      kind: 'resources',
+      cpu: share.cpu_milli / 1000,
+      memory: share.memory_bytes,
+      ...(disk !== undefined ? { disk } : {}),
+    }
   }
-  return { kind: 'resources', cpu: reserved.cpu, memory: reserved.memory }
+  return {
+    kind: 'resources',
+    cpu: reserved.cpu,
+    memory: reserved.memory,
+    ...(reserved.disk ? { disk: reserved.disk } : {}),
+  }
 }
 
 export const projectWorkers = (scope: BuildScope, fleet?: BellaFleet) => {
@@ -76,11 +95,13 @@ export const projectWorkers = (scope: BuildScope, fleet?: BellaFleet) => {
     const reserved = resources(worker.reserved)
     const budget = worker.effective_budget ? resources(worker.effective_budget) : null
     const externalReserved = worker.external_reserved
-      && (worker.external_reserved.cpu_milli > 0 || worker.external_reserved.memory_bytes > 0)
-      ? resources(worker.external_reserved) : undefined
+      && (worker.external_reserved.cpu_milli > 0
+        || worker.external_reserved.memory_bytes > 0
+        || (worker.external_reserved.disk_bytes ?? 0) > 0)
+      ? externalResources(worker.external_reserved) : undefined
     const externalReservations = worker.external_reservations?.length
       ? worker.external_reservations.slice(0, 16).map(r => {
-          const withheld = resources(r.resources)
+          const withheld = externalResources(r.resources)
           return {
             id: r.id,
             share: projectShare(r.share, withheld, r.exclusive),

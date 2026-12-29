@@ -7,6 +7,7 @@ export const BUILD_EVIDENCE_HEADER = 'x-nessie-build-evidence'
 const stamp = z.number().int().nonnegative()
 const number = z.number().finite().nonnegative()
 const resources = z.object({ cpu: number, memory: number }).strict()
+const externalResources = z.object({ cpu: number, memory: number, disk: number.optional() }).strict()
 const step = z.object({
   name: z.string().max(80), status: z.enum(['pending', 'running', 'ready', 'succeeded', 'failed', 'timed_out', 'skipped', 'stopped']),
   start: stamp.nullable(), end: stamp.nullable(),
@@ -51,15 +52,16 @@ const externalReservationShare = z.discriminatedUnion('kind', [
     kind: z.literal('percent'),
     cpuPercent: z.number().int().min(0).max(100),
     memoryPercent: z.number().int().min(0).max(100),
+    disk: number.optional(),
   }).strict(),
-  z.object({ kind: z.literal('resources'), cpu: number, memory: number }).strict(),
+  z.object({ kind: z.literal('resources'), cpu: number, memory: number, disk: number.optional() }).strict(),
 ])
 
 export const WorkerExternalReservationSchema = z.object({
   id: z.string().regex(/^rsv_[0-9a-f]{32}$/),
   share: externalReservationShare,
   exclusive: z.boolean(),
-  reserved: resources,
+  reserved: externalResources,
   owner: z.string().max(80),
   reason: z.string().max(120),
   createdAt: stamp,
@@ -74,7 +76,7 @@ export const BuildWorkerSchema = z.object({
   ceiling: resources.nullable(), reserved: resources.nullable(), free: resources.nullable(), advisory: z.boolean(),
   baselineReserve: baselineReserve.optional(),
   externalExclusive: z.boolean().optional(),
-  externalReserved: resources.optional(),
+  externalReserved: externalResources.optional(),
   externalReservations: z.array(WorkerExternalReservationSchema).max(16).optional(),
 }).strict()
 export const DevBuildReportSchema = z.object({

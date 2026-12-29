@@ -30,19 +30,39 @@ export const metric = (value: number | null, locale: string, memory = false) => 
 export const allocation = (job: DevBuild, locale: string, t: Words) =>
   `${metric(job.reserved.cpu, locale)} ${t('monitor.cpu')} · ${t('build.memoryAmount', { value: metric(job.reserved.memory, locale, true) })}`
 
+export const reservationResourcesLabel = (
+  res: { cpu: number; memory: number; disk?: number }, locale: string, t: Words,
+): string => {
+  const parts: string[] = []
+  if (res.cpu > 0) parts.push(`${metric(res.cpu, locale)} ${t('monitor.cpu')}`)
+  if (res.memory > 0) parts.push(t('build.memoryAmount', { value: metric(res.memory, locale, true) }))
+  if (res.disk && res.disk > 0) parts.push(t('build.external.disk', { value: metric(res.disk, locale, true) }))
+  if (!parts.length) {
+    return `${metric(0, locale)} ${t('monitor.cpu')} · ${t('build.memoryAmount', { value: metric(0, locale, true) })}`
+  }
+  return parts.join(' · ')
+}
+
 export const reservationShareLabel = (
   reservation: WorkerExternalReservation, locale: string, t: Words,
 ): string => {
   if (reservation.exclusive || reservation.share.kind === 'whole') return t('build.external.whole')
   if (reservation.share.kind === 'percent') {
+    const parts: string[] = []
     if (reservation.share.cpuPercent === reservation.share.memoryPercent && reservation.share.cpuPercent > 0) {
-      return t('build.external.shareBoth', { percent: reservation.share.cpuPercent })
+      parts.push(t('build.external.shareBoth', { percent: reservation.share.cpuPercent }))
+    } else if (reservation.share.cpuPercent > 0 || reservation.share.memoryPercent > 0) {
+      parts.push(t('build.external.shareSplit', {
+        cpu: reservation.share.cpuPercent, memory: reservation.share.memoryPercent,
+      }))
     }
-    return t('build.external.shareSplit', {
-      cpu: reservation.share.cpuPercent, memory: reservation.share.memoryPercent,
-    })
+    if (reservation.share.disk && reservation.share.disk > 0) {
+      parts.push(t('build.external.disk', { value: metric(reservation.share.disk, locale, true) }))
+    }
+    if (parts.length) return parts.join(' · ')
+    return t('build.external.shareSplit', { cpu: 0, memory: 0 })
   }
-  return `${metric(reservation.share.cpu, locale)} ${t('monitor.cpu')} · ${t('build.memoryAmount', { value: metric(reservation.share.memory, locale, true) })}`
+  return reservationResourcesLabel(reservation.share, locale, t)
 }
 
 export const reservationExpiryLabel = (
@@ -81,20 +101,23 @@ export const BuildSummary = ({ worker }: { worker?: BuildWorker }) => {
   const locale = i18n.language
   const enrollment = worker?.enrollment
   const disconnected = enrollment === 'offline' || enrollment === 'stale'
-  const externallyReserved = worker?.state === 'reserved' || worker?.externalExclusive === true
+  const primaryReserved = worker?.state === 'reserved'
+  const externalExclusive = worker?.externalExclusive === true
   const externalCount = worker?.externalReservations?.length ?? 0
   return <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
     {worker?.reserved && worker.ceiling ? <span className="tabular-nums">
       {metric(worker.reserved.cpu, locale)} / {metric(worker.ceiling.cpu, locale)} {t('monitor.cpu')}</span> : null}
     {worker?.visibleBuilds ? <span>{t('machines.columns.builds')} · {worker.visibleBuilds}</span> : null}
-    {externallyReserved ? <Pill tone="warning" size="sm">{t('build.worker.reserved')}</Pill>
+    {primaryReserved ? <Pill tone="warning" size="sm">{t('build.worker.reserved')}</Pill>
       : <span>{worker?.free && (!worker.free.cpu || !worker.free.memory)
         ? t('build.full') : disconnected ? t(`build.enrollment.${enrollment}`)
           : t(`build.worker.${worker?.state ?? 'unchecked'}`)}</span>}
-    {!externallyReserved && externalCount > 0 ? <Pill tone="warning" size="sm">
-      {externalCount === 1
-        ? `${t('build.external.label')} · ${reservationShareLabel(worker!.externalReservations![0]!, locale, t)}`
-        : `${t('build.external.label')} · ${externalCount}`}
+    {!primaryReserved && (externalExclusive || externalCount > 0) ? <Pill tone="warning" size="sm">
+      {externalExclusive
+        ? t('build.worker.reserved')
+        : externalCount === 1
+          ? `${t('build.external.label')} · ${reservationShareLabel(worker!.externalReservations![0]!, locale, t)}`
+          : `${t('build.external.label')} · ${externalCount}`}
     </Pill> : null}
     {enrollment && !disconnected
       ? <span>{t(`build.enrollment.${enrollment}`)}</span> : null}
@@ -191,12 +214,15 @@ export const WorkerBuilds = ({ worker, jobs, detail = false, observedAt }: {
             allocations={rows.map(j => ({ id: j.id, value: j.reserved[key] }))} />
         </div>
       }) : null}
+      {worker.externalReserved?.disk && !worker.externalExclusive ? <p className="text-xs tabular-nums text-[color:var(--tx2)]">
+        {t('build.external.label')} · {t('build.external.disk', { value: metric(worker.externalReserved.disk, locale, true) })}
+      </p> : null}
       {reservations.length > 0 ? <div className="grid gap-1.5 rounded-md border border-[color:var(--warning-border)] bg-[color:var(--warning-soft)] px-3 py-2 text-xs">
         <strong className="font-semibold text-[color:var(--warning-text)]">{t('build.external.title')}</strong>
         {reservations.map(r => {
           const share = reservationShareLabel(r, locale, t)
-          const withheld = r.exclusive ? null
-            : `${metric(r.reserved.cpu, locale)} ${t('monitor.cpu')} · ${t('build.memoryAmount', { value: metric(r.reserved.memory, locale, true) })}`
+          const withheldText = r.exclusive ? null : reservationResourcesLabel(r.reserved, locale, t)
+          const withheld = withheldText && withheldText !== share ? withheldText : null
           const expiry = reservationExpiryLabel(r, now, t)
           return <div key={r.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 [overflow-wrap:anywhere]">
             <Pill tone="warning" size="sm">{share}</Pill>

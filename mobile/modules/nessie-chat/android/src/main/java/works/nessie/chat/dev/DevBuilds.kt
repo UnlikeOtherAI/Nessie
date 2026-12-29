@@ -219,6 +219,20 @@ internal fun devBuildBaselineReserve(session: PageSession, worker: JSONObject): 
     )
 }
 
+internal fun devBuildExternalResources(session: PageSession, value: JSONObject): String {
+    val parts = buildList {
+        val cpu = value.optDouble("cpu", 0.0)
+        if (!cpu.isNaN() && cpu > 0.0) add("${devMetric(session, cpu)} ${session.dev("monitor.cpu")}")
+        val mem = value.optDouble("memory", 0.0)
+        if (!mem.isNaN() && mem > 0.0) add(session.dev("build.memoryAmount", "value" to devGib(session, mem)))
+        val disk = value.optDouble("disk", 0.0)
+        if (!disk.isNaN() && disk > 0.0) add(session.dev("build.external.disk", "value" to devGib(session, disk)))
+    }
+    return if (parts.isNotEmpty()) parts.joinToString(" · ")
+    else "${devMetric(session, 0.0)} ${session.dev("monitor.cpu")} · " +
+        session.dev("build.memoryAmount", "value" to devMetric(session, 0.0))
+}
+
 internal fun devBuildExternalShare(session: PageSession, reservation: JSONObject): String {
     val share = reservation.obj("share")
     if (reservation.optBoolean("exclusive") || share.text("kind") == "whole") {
@@ -227,16 +241,27 @@ internal fun devBuildExternalShare(session: PageSession, reservation: JSONObject
     if (share.text("kind") == "percent") {
         val cpu = share.optInt("cpuPercent")
         val mem = share.optInt("memoryPercent")
-        return if (cpu == mem && cpu > 0) session.dev("build.external.shareBoth", "percent" to cpu)
-        else session.dev("build.external.shareSplit", "cpu" to cpu, "memory" to mem)
+        val disk = share.optDouble("disk", 0.0)
+        val parts = buildList {
+            if (cpu == mem && cpu > 0) add(session.dev("build.external.shareBoth", "percent" to cpu))
+            else if (cpu > 0 || mem > 0) add(session.dev("build.external.shareSplit", "cpu" to cpu, "memory" to mem))
+            if (!disk.isNaN() && disk > 0.0) add(session.dev("build.external.disk", "value" to devGib(session, disk)))
+        }
+        return if (parts.isNotEmpty()) parts.joinToString(" · ")
+        else session.dev("build.external.shareSplit", "cpu" to 0, "memory" to 0)
     }
-    return devMetric(session, share.optDouble("cpu")) + " " + session.dev("monitor.cpu") + " · " +
-        session.dev("build.memoryAmount", "value" to devGib(session, share.optDouble("memory")))
+    return devBuildExternalResources(session, share)
 }
 
-internal fun devBuildExternalReservations(session: PageSession, worker: JSONObject, observedAt: Long): List<String> =
-    worker.rows("externalReservations").map { item ->
+internal fun devBuildExternalReservations(session: PageSession, worker: JSONObject, observedAt: Long): List<String> = buildList {
+    val extDisk = worker.optJSONObject("externalReserved")?.optDouble("disk", 0.0) ?: 0.0
+    if (!worker.optBoolean("externalExclusive") && !extDisk.isNaN() && extDisk > 0.0) {
+        add(devDetails(session.dev("build.external.label"), session.dev("build.external.disk", "value" to devGib(session, extDisk))))
+    }
+    worker.rows("externalReservations").forEach { item ->
         val share = devBuildExternalShare(session, item)
+        val withheldText = if (item.optBoolean("exclusive")) "" else devBuildExternalResources(session, item.obj("reserved"))
+        val withheld = if (withheldText == share) "" else withheldText
         val expiry = if (item.isNull("expiresAt")) session.dev("build.external.indefinite")
         else {
             val remaining = item.optLong("expiresAt") - observedAt
@@ -244,14 +269,16 @@ internal fun devBuildExternalReservations(session: PageSession, worker: JSONObje
             else session.dev("build.external.expiring")
         }
         val reason = item.text("reason").ifEmpty { session.dev("build.external.noReason") }
-        devDetails(session.dev("build.external.title"), share, item.text("owner"), reason, expiry)
+        add(devDetails(session.dev("build.external.title"), share, withheld, item.text("owner"), reason, expiry))
     }
+}
 
 internal fun devBuildWorker(session: PageSession, worker: JSONObject): String {
     val enrollment = worker.text("enrollment")
     val disconnected = enrollment == "offline" || enrollment == "stale"
     val state = worker.text("state")
-    val externallyReserved = state == "reserved" || worker.optBoolean("externalExclusive")
+    val primaryReserved = state == "reserved"
+    val externalExclusive = worker.optBoolean("externalExclusive")
     val free = worker.optJSONObject("free")
     val full = free != null && (free.optDouble("cpu") == 0.0 || free.optDouble("memory") == 0.0)
     val held = worker.optJSONObject("reserved")
@@ -264,14 +291,18 @@ internal fun devBuildWorker(session: PageSession, worker: JSONObject): String {
         if (worker.optInt("visibleBuilds") == 0) ""
         else "${session.dev("machines.columns.builds")} · ${worker.optInt("visibleBuilds")}",
         when {
-            externallyReserved -> session.dev("build.worker.reserved")
+            primaryReserved -> session.dev("build.worker.reserved")
             full -> session.dev("build.full")
             disconnected -> session.devWord("build.enrollment", enrollment)
             else -> session.devWord("build.worker", state.ifEmpty { "unchecked" })
         },
-        if (externallyReserved || externalRows.isEmpty()) ""
-        else if (externalRows.size == 1) "${session.dev("build.external.label")} · ${devBuildExternalShare(session, externalRows[0])}"
-        else "${session.dev("build.external.label")} · ${externalRows.size}",
+        when {
+            primaryReserved -> ""
+            externalExclusive -> session.dev("build.worker.reserved")
+            externalRows.isEmpty() -> ""
+            externalRows.size == 1 -> "${session.dev("build.external.label")} · ${devBuildExternalShare(session, externalRows[0])}"
+            else -> "${session.dev("build.external.label")} · ${externalRows.size}"
+        },
         if (enrollment.isEmpty() || disconnected) "" else session.devWord("build.enrollment", enrollment),
         if (!stale || worker.isNull("reportedAt")) "" else session.copy.date(
             java.time.Instant.ofEpochMilli(worker.optLong("reportedAt")).toString()),

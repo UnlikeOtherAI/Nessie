@@ -3,7 +3,12 @@
 // capacity, and creation/renewal/release controls.
 
 import { useState, type FormEvent } from 'react';
-import { useCreateReservation, useReleaseReservation, useRenewReservation } from '../api/hooks';
+import {
+  useCreateReservation,
+  useReleaseReservation,
+  useRenewReservation,
+  useReservationManagementSupport,
+} from '../api/hooks';
 import type { CreateReservationRequest, MachineView, WhoAmI } from '../api/schemas';
 import { Card, Chip, ErrorPanel, Fact, Facts, Field, NumberField } from './ui';
 import { formatBytes, formatCpu, formatResources } from '../lib/format';
@@ -47,6 +52,8 @@ export function ExternalReservationsCard({
   const canReserve = who?.role === 'developer' || who?.role === 'admin';
   const isAdmin = who?.role === 'admin';
   const retired = machine.lifecycle === 'retired' || machine.lifecycle === 'revoked';
+  const support = useReservationManagementSupport(canReserve);
+  const mutationsSupported = support.data === 'supported';
   const hw = machine.inventory.hardware;
 
   const buildRequest = (): CreateReservationRequest | string => {
@@ -121,7 +128,7 @@ export function ExternalReservationsCard({
       title="External reservations"
       description="Capacity withheld from Builderella for workloads running outside the fleet (local dev, containers, fuzzing, DeepTest)."
       actions={
-        canReserve && !retired ? (
+        canReserve && !retired && mutationsSupported ? (
           <button
             type="button"
             className={showForm ? 'btn btn-small' : 'btn btn-small btn-primary'}
@@ -135,7 +142,18 @@ export function ExternalReservationsCard({
         ) : null
       }
     >
-      {showForm ? (
+      {canReserve && support.data === 'proxy_unsupported' ? (
+        <p className="note">
+          Managing external reservations in Dev requires updating Nessie Computer on the controller host. Active
+          reservations are still shown below.
+        </p>
+      ) : null}
+      {canReserve && support.data === 'controller_unsupported' ? (
+        <p className="note">
+          This Builderella controller does not support external reservation management yet.
+        </p>
+      ) : null}
+      {showForm && mutationsSupported ? (
         <form onSubmit={submit} className="form" style={{ marginBottom: machine.external_reservations.length > 0 ? '16px' : 0 }}>
           <fieldset disabled={create.isPending}>
             <legend className="sr-only">Reserve capacity on {machine.name} for external work</legend>
@@ -297,7 +315,7 @@ export function ExternalReservationsCard({
             </thead>
             <tbody>
               {machine.external_reservations.map((r) => {
-                const canManage = isAdmin || (canReserve && who?.principal_id === r.owner_id);
+                const canManage = mutationsSupported && (isAdmin || (canReserve && who?.principal_id === r.owner_id));
                 const expiry = formatExpiry(r.expires_at, now);
                 return (
                   <tr key={r.id}>

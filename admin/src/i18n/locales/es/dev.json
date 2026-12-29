@@ -936,6 +936,7 @@
       "whole": "Máquina completa",
       "shareBoth": "{{percent}} % CPU y memoria",
       "shareSplit": "{{cpu}} % CPU · {{memory}} % memoria",
+      "disk": "{{value}} GiB de disco",
       "expiresIn": "Expira en {{time}}",
       "expiring": "Expirando",
       "indefinite": "Indefinida",

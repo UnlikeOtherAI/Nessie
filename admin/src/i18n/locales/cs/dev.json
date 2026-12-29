@@ -942,6 +942,7 @@
       "whole": "Celý počítač",
       "shareBoth": "{{percent}} % CPU a paměti",
       "shareSplit": "{{cpu}} % CPU · {{memory}} % paměti",
+      "disk": "{{value}} GiB disku",
       "expiresIn": "Vyprší za {{time}}",
       "expiring": "Vyprší každou chvíli",
       "indefinite": "Bez omezení",

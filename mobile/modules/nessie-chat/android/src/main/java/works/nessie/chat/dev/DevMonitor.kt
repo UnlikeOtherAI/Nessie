@@ -51,6 +51,7 @@ private fun DevMonitorBoard(session: PageSession, computers: List<JSONObject>, d
     var readings by remember { mutableStateOf(emptyMap<String, DevMonitorReading>()) }
     var workers by remember { mutableStateOf(emptyList<JSONObject>()) }
     var jobs by remember { mutableStateOf(emptyList<JSONObject>()) }
+    var observedAt by remember { mutableStateOf(0L) }
     val ids = computers.map { it.id }
     val visible = visibleReadKey()
     LaunchedEffect(ids, visible, version) {
@@ -60,6 +61,7 @@ private fun DevMonitorBoard(session: PageSession, computers: List<JSONObject>, d
             devAttempt { session.get("$DEV_API/builds") }.getOrNull()?.let {
                 workers = it.rows("workers")
                 jobs = it.rows("jobs")
+                observedAt = it.optLong("observedAt")
             }
             readings = coroutineScope {
                 ids.map { id -> async { id to devMonitorRead(session, id, readings[id]) } }.awaitAll().toMap()
@@ -70,7 +72,7 @@ private fun DevMonitorBoard(session: PageSession, computers: List<JSONObject>, d
     computers.forEach { computer ->
         key(computer.id) {
             DevMonitorMachine(session, computer, readings[computer.id] ?: DevMonitorReading(),
-                workers.find { it.text("executorId") == computer.id }, jobs, detail)
+                workers.find { it.text("executorId") == computer.id }, jobs, observedAt, detail)
         }
     }
     DevMonitorAccounts(session, computers, readings)
@@ -105,7 +107,7 @@ internal fun devPercent(value: Double) = if (value.isNaN()) "—" else "${Math.r
 @Composable
 private fun DevMonitorMachine(
     session: PageSession, computer: JSONObject, reading: DevMonitorReading, worker: JSONObject?,
-    jobs: List<JSONObject>, detail: Boolean,
+    jobs: List<JSONObject>, observedAt: Long, detail: Boolean,
 ) {
     val snapshot = reading.snapshot
     val label = computer.text("label")
@@ -135,15 +137,23 @@ private fun DevMonitorMachine(
             NessieNotice(session.dev(if (reading.online) "monitor.unavailable" else "dashboard.offlineComputer",
                 "computer" to label))
         }
-        // The computer's own page also says what its builds hold of it and use.
-        val builds = worker?.let { row ->
-            val own = jobs.filter { it.text("machineId") == row.id && !it.optBoolean("released") }
-            val capacity = if (detail) devBuildCapacity(session, row, own) else emptyList()
-            (listOf(devBuildWorker(session, row)) + capacity).joinToString("\n")
-        }
+        // Build summary on the card; detailed capacity, baseline reserve and external reservations appear below.
         NessieListRow(session.dev("machines.columns.builds"),
-            subtitle = builds, subtitleLines = 6, accessory = NessieRowAccessory.Chevron,
+            subtitle = worker?.let { devBuildWorker(session, it) }, subtitleLines = 6,
+            accessory = NessieRowAccessory.Chevron,
             onClick = { session.open("/dev/machines?view=builds") })
+        if (detail && worker != null) {
+            val own = jobs.filter { it.text("machineId") == worker.id && !it.optBoolean("released") }
+            devBuildBaselineReserve(session, worker)?.let { CardText(it) }
+            devBuildCapacity(session, worker, own).forEach { CardText(it) }
+            devBuildExternalReservations(session, worker, observedAt).forEach { CardText(it) }
+            worker.optJSONObject("free")?.let { free ->
+                CardText(devDetails(
+                    session.dev("build.free"),
+                    devMetric(session, free.optDouble("cpu")) + " " + session.dev("monitor.cpu"),
+                    session.dev("build.memoryAmount", "value" to devGib(session, free.optDouble("memory")))))
+            }
+        }
     }
 }
 
