@@ -29,6 +29,13 @@ The first one that applies wins.
 | `not_started` | It is assigned to an agent that never started | 1 hour |
 | `quiet` | Nothing at all has happened on it, whatever its agent plans | 3 days |
 
+If the ticket agent's Computer just went offline before a run started, the
+worker can wait up to three minutes from the run's creation. It rechecks the
+same pending job every 30 seconds. A delayed job gets only the time left.
+The agent still needs an active assignment, a usable team grant and a fresh
+model report before the run starts. Paused work and previous attempts are
+ineligible. After the deadline the usual offline notice applies.
+
 When a Computer reconnects before picking up an agent's local CLI request,
 the first failed run can bring the automatic check forward to one minute.
 This check reads the current status. It cannot replay the interrupted request,

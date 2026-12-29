@@ -38,7 +38,8 @@ export type RunLocalInferenceBinding = {
 export type RunLocalInferenceResolution =
   | { kind: 'not-local' }
   | { binding: RunLocalInferenceBinding; kind: 'local' }
-  | { kind: 'unavailable'; reason: string; remedy?: LocalInferenceRemedy; ownerStep?: string }
+  | { kind: 'unavailable'; reason: string; remedy?: LocalInferenceRemedy; ownerStep?: string
+      offlineCliLastSeenAt?: Date }
 
 /**
  * What fixes a refused local model, so the notice names the one action that
@@ -142,7 +143,8 @@ const resolveLocalInferenceBinding = async (
       select: {
         connectionEpoch: true, custodianUserId: true, id: true, inventory: true,
         inventoryObservedAt: true, lastSeenAt: true,
-        pausedAt: true, revokedAt: true, role: true, cliEngine: true, cliWithdrawnReason: true, executorId: true,
+        pausedAt: true, revokedAt: true, role: true, cliEngine: true, cliWithdrawnReason: true, cliWithdrawnAt: true,
+        executorId: true,
       },
     })
     : null
@@ -165,23 +167,22 @@ const resolveLocalInferenceBinding = async (
   }
   // Turned off on the computer, or signed out or gone there: said instead of
   // "offline", which a withdrawn engine also is.
+  const now = new Date()
+  const offline = !receiptOnly && !freshHost(host.lastSeenAt, now)
   const model = receiptOnly ? null : selectedLocalModel({
     inventory: host.inventory,
     inventoryObservedAt: host.inventoryObservedAt,
     manifestDigest: binding.manifestDigest,
     modelName: binding.modelName,
-    now: new Date(),
+    now,
     cliEngine: cli?.engine ?? null,
   })
   const cliRefusal = cli && !receiptOnly ? localCliEngineRefusal(cli, { withdrawnReason: host.cliWithdrawnReason,
     signedOut: model?.cliEngineState === 'signed_out' }) : null
-  if (!cliRefusal && !receiptOnly && !freshHost(host.lastSeenAt, new Date())) {
-    return {
-      kind: 'unavailable',
-      reason: 'The selected local host is offline',
-    }
+  if (offline && !cliRefusal && (!cli || !context.run.ticketWorkId)) {
+    return { kind: 'unavailable', reason: 'The selected local host is offline' }
   }
-  if (!cliRefusal && !receiptOnly && !model) {
+  if (!cliRefusal && !offline && !receiptOnly && !model) {
     return {
       kind: 'unavailable',
       reason: 'The selected local model is no longer available',
@@ -203,6 +204,17 @@ const resolveLocalInferenceBinding = async (
   }
   // Named only to those who may use the computer: its owner, or a teammate it is shared with.
   if (cliRefusal) return { kind: 'unavailable', ...cliRefusal, remedy: 'computer' }
+  if (offline) {
+    // The last report can justify a brief wait, never an inference call. A fresh
+    // inventory and current authority are still required to admit the job.
+    const last = cli && host.lastSeenAt && !host.cliWithdrawnAt && host.inventoryObservedAt
+      && +host.inventoryObservedAt >= +host.lastSeenAt - 60_000
+      ? selectedLocalModel({ inventory: host.inventory, inventoryObservedAt: host.inventoryObservedAt,
+        manifestDigest: binding.manifestDigest, modelName: binding.modelName, cliEngine: cli.engine,
+        now: host.inventoryObservedAt }) : null
+    return { kind: 'unavailable', reason: 'The selected local host is offline',
+      ...(last?.cliEngineState === 'ready' && host.lastSeenAt ? { offlineCliLastSeenAt: host.lastSeenAt } : {}) }
+  }
   let original: Awaited<ReturnType<typeof prepareRunLocalInferenceSource>>
   try {
     original = await prepareRunLocalInferenceSource(deps, context, { bindingId: binding.id, ownerUserId, teamId,

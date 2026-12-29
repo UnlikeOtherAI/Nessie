@@ -3,13 +3,21 @@ import { randomUUID } from 'node:crypto'
 import type { TestContext } from 'node:test'
 import { Prisma, PrismaClient } from '@prisma/client'
 import { LOCAL_CLI_RECONNECTED_BEFORE_PICKUP } from '@nessie/runtime'
+import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
 import { ensureTicketWorkCheckBack, setAgentReminder } from '@nessie/team-admin'
 
 import { sweepDueAgentReminders } from '../../src/control/agent-reminder-fire.js'
 import { LocalInferenceDispatchError } from '../../src/run/execute/local-inference-dispatch-error.js'
+import { deferOfflineTicketStart, TicketHostReconnecting } from '../../src/run/execute/ticket-host-reconnect.js'
 import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
 import { runDatabaseTest } from './support.js'
 import { drainTicketJobs, move, newTask, seedTicketWork } from './ticket-work-fixture.js'
+
+process.env['NESSIE_MODEL_PROVIDER'] = 'openai'
+process.env['NESSIE_MODEL_API_KEY'] = 'unavailable-ticket-fixture'
+process.env['OPENAI_API_KEY'] = 'unavailable-ticket-fixture'
+process.env['NESSIE_MODEL_BASE_URL'] = 'http://127.0.0.1:9/v1'
+process.env['NESSIE_DB_URL'] = process.env['DATABASE_URL'] ?? ''
 
 async function fixture(t: TestContext) {
   const prisma = new PrismaClient()
@@ -157,4 +165,92 @@ runDatabaseTest('an explicit check stays put and cancelling it does not silence 
   const hourly = await pending()
   assert.ok(hourly.automaticCheck)
   assert.equal(hourly.createdByRunId, later.id)
+})
+
+runDatabaseTest('an offline CLI defers only the original unstarted ticket job until its deadline', async t => {
+  const { prisma, work, task, s, run, now, fail } = await fixture(t)
+  const job = await prisma.queueJob.findFirstOrThrow({
+    where: { topic: 'run.execute', payload: { path: ['runId'], equals: run.id } },
+  })
+  const payload = RunExecuteJobPayloadSchema.parse(job.payload)
+  const seen = new Date(+run.createdAt - 90_000)
+  const retry = (ms: number) => deferOfflineTicketStart(prisma, payload, seen, new Date(+run.createdAt + ms))
+  for (const [ms, delay] of [[0, 30_000], [60_000, 30_000], [179_000, 1_000]] as const) {
+    await assert.rejects(retry(ms), error => error instanceof TicketHostReconnecting && error.delayMs === delay
+      && error.expiresAt?.getTime() === +run.createdAt + 180_000)
+  }
+  await retry(180_000)
+  await deferOfflineTicketStart(prisma, { ...payload, interactive: true }, seen, now)
+  await deferOfflineTicketStart(prisma, payload, new Date(+run.createdAt - 300_001), now)
+  assert.deepEqual(await prisma.run.findUniqueOrThrow({ where: { id: run.id } }), run)
+  assert.equal(await prisma.localInferenceAttempt.count({ where: { runId: run.id } }), 0)
+  assert.equal(await prisma.run.count({ where: { ticketWorkId: work.id } }), 1)
+  const where = { id: work.id }
+  await prisma.agentTicketWork.update({ where, data: { awaitingAnswerAt: now } })
+  await retry(10)
+  await prisma.agentTicketWork.update({ where, data: { awaitingAnswerAt: null, deliveryReceipt: { hold: {} } } })
+  await retry(20)
+  await prisma.agentTicketWork.update({ where, data: { deliveryReceipt: Prisma.DbNull, status: 'parked' } })
+  await retry(30)
+  await prisma.agentTicketWork.update({ where, data: { status: 'active' } })
+  await prisma.task.update({ where: { id: task.id }, data: { assigneeAgentId: null, assigneeUserId: s.editorId } })
+  await retry(40)
+  await prisma.task.update({ where: { id: task.id }, data: { assigneeAgentId: work.agentId, assigneeUserId: null } })
+  const runKey = { id: run.id }
+  await prisma.run.update({ where: runKey, data: { cancelRequestedAt: now } })
+  await retry(50)
+  await prisma.run.update({ where: runKey, data: { cancelRequestedAt: null, startedAt: now, status: 'running' } })
+  await retry(60)
+  await fail(run.id)
+  await prisma.run.update({ where: runKey, data: { startedAt: null, status: 'pending' } })
+  await retry(70)
+})
+
+runDatabaseTest('the run executor returns the unclaimed job to the queue and rechecks a pause on delivery', async t => {
+  const { startMockPipeline } = await import('../../test-harness/pipeline.js')
+  const { executeRunJob } = await import('../../src/run/execute.js')
+  const { prisma, run, s } = await fixture(t)
+  const pipeline = await startMockPipeline({ workers: 0 })
+  try {
+    const job = await prisma.queueJob.findFirstOrThrow({
+      where: { topic: 'run.execute', payload: { path: ['runId'], equals: run.id } },
+    })
+    const payload = RunExecuteJobPayloadSchema.parse(job.payload)
+    const organizationId = s.organizationId
+    const agentId = s.agentId
+    const owner = await prisma.user.findUniqueOrThrow({ where: { id: s.editorId } })
+    const agent = await prisma.agent.update({ where: { id: agentId },
+      data: { ownerUserId: owner.id, visibility: 'private', provider: 'local/ollama' } })
+    const executor = await prisma.executor.create({ data: { organizationId, scopeKind: 'private',
+      pairingOwnerUserId: owner.id, pairingTeamId: s.teamId, label: 'Ticket Computer', status: 'online' } })
+    const seen = new Date(+run.createdAt - 90_000)
+    const manifestDigest = 'c'.repeat(64)
+    const host = await prisma.localInferenceHost.create({ data: {
+      organizationId, custodianUserId: owner.id, displayLabel: executor.label, transport: 'executor',
+      executorId: executor.id, lastSeenAt: seen, inventoryObservedAt: seen, role: 'local_cli', cliEngine: 'codex',
+      inventory: [{ capabilities: ['text'], manifestDigest, name: 'cli:codex', numCtxCap: null,
+        cliEngine: 'codex', cliEngineState: 'ready', identitySource: 'owner_configuration',
+        remoteHost: null, remoteModel: null, reportedAt: seen.toISOString(), sizeBytes: null }],
+    } })
+    const binding = await prisma.agentLocalInferenceBinding.create({ data: {
+      organizationId, agentId, hostId: host.id, modelName: 'cli:codex', manifestDigest, numCtx: 8192,
+      policyVersion: 0, capabilitySnapshot: { cliEngine: 'codex' }, agentEditRevision: agent.updatedAt,
+      status: 'active', preparedEditorUserId: owner.id, preparedEditorTokenVersion: owner.tokenVersion,
+    } })
+    await prisma.scopedSetting.create({ data: { organizationId, scope: 'organization',
+      key: 'inference.localAgents.enabled', value: true, updatedByUserId: owner.id } })
+    await prisma.agent.update({ where: { id: agent.id }, data: { localInferenceBindingId: binding.id } })
+    const deliver = (attempt: number) => executeRunJob(pipeline.deps, payload, { attempt, maxAttempts: 3 })
+    const current = () => prisma.run.findUniqueOrThrow({ where: { id: run.id } })
+    await assert.rejects(deliver(1), TicketHostReconnecting)
+    assert.equal((await current()).status, 'pending')
+    assert.equal((await current()).startedAt, null)
+    await prisma.localInferenceHost.update({ where: { id: host.id }, data: { pausedAt: new Date() } })
+    await deliver(2)
+    assert.equal((await current()).status, 'failed')
+    assert.equal(await prisma.localInferenceAttempt.count({ where: { runId: run.id } }), 0)
+    assert.equal(await prisma.toolCall.count({ where: { runId: run.id } }), 0)
+  } finally {
+    await pipeline.stop()
+  }
 })
