@@ -10,5 +10,6 @@
     "Choose a model from T3’s own list, with your favorites, accounts and each model’s options. Favorites and options need the latest Nessie Computer.",
     "Write in T3’s composer. Send steers a running agent. Hold Send to queue a message for the next turn.",
     "A short loss of signal no longer disturbs an open session: the running turn, a waiting question and what you are typing stay."
-  ]
+  ],
+  "pullRequest": 2130
 }
