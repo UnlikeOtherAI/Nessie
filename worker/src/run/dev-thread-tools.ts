@@ -4,6 +4,7 @@ import { coordinateTicketThread } from './dev-ticket-coordination-tools.js'
 import { reviewInput, reviewTicket } from './dev-ticket-review.js'
 import { launchConversationScope } from './executor-host-output.js'
 import type { DevThreadLink, Prisma } from '@prisma/client'
+import { inspectTransfers, settleTransfer } from './dev-ticket-transfer.js'
 import { inspectImports, relinkImport } from './dev-ticket-import-tools.js'
 import { recoverTicketThread } from './dev-ticket-recovery.js'
 import { provisionDecision } from './dev-ticket-provision.js'
@@ -46,13 +47,16 @@ const relinkArgs = linkArgs.extend({ ...importSelector, settleOnly: z.literal(tr
   followUp: followUp.optional() })
   .refine(input => !input.followUp || !!input.importRef && !input.settleOnly)
   .refine(input => !!input.importRef !== !!input.importToken)
+const transferArgs = linkArgs.extend({ action: z.literal('settle'), retire: z.literal(true), transferRef: importRef })
 const readArgs = linkArgs.extend({
+  transfers: z.literal(true).optional(),
   limit: z.number().int().min(1).max(100).default(15), before: z.string().optional(), after: z.string().optional(),
   mergedEvidence: z.boolean().optional(), imports: z.boolean().optional(), ...importSelector,
 }).refine(input => !(input.importToken && input.importRef), 'Select only one copy.')
   .refine(input => !(input.importRef || input.importToken) || input.imports, 'Use importRef with imports:true.')
   .refine(input => !(input.imports && input.mergedEvidence), 'Check imports and merged evidence separately.')
-  .refine(input => !(input.imports || input.mergedEvidence)
+  .refine(input => !input.transfers || !(input.imports || input.mergedEvidence), 'Check transfers separately.')
+  .refine(input => !(input.imports || input.mergedEvidence || input.transfers)
     || (input.before === undefined && input.after === undefined),
     'Use before and after only for activity pages.')
 
@@ -67,7 +71,9 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
     if (name === 'dev_thread_organize' && 'action' in args
       && (args.action === 'reference' || args.action === 'unreference')) return changeTicketReference(ctx, args)
   }
-  if (name === 'dev_thread_organize' || name === 'dev_thread_group') {
+  const transfer = name === 'dev_thread_organize' && args && typeof args === 'object' && 'transferRef' in args
+    ? transferArgs.parse(args) : undefined
+  if (name === 'dev_thread_organize' && !transfer || name === 'dev_thread_group') {
     return runDevThreadOrganize(name, args, ctx, connect, readRoutes, host)
   }
   const { prisma, mcpSecrets } = ctx
@@ -98,7 +104,8 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
   if (auth.teamId !== link.teamId || auth.projectId !== link.projectId || auth.workId && link.agentId !== ctx.agentId
     || writer && writer.workId !== auth.workId || !await prisma.run.count({ where: {
       id: link.runId, agentId: link.agentId, ticketWorkId: auth.workId } })) throw new Error('Stale ticket session.')
-  const ended = (name === 'dev_thread_read' || name === 'dev_thread_recover' || name === 'dev_thread_publish') && !!writer?.withdrawnAt
+  const ended = !!writer?.withdrawnAt && (!!transfer || name === 'dev_thread_read'
+    || name === 'dev_thread_recover' || name === 'dev_thread_publish')
   let route: TicketWorkspace | undefined
   const revalidate = async () => {
     await authorizeDevThread(ctx, link.environmentId, link.taskId)
@@ -118,7 +125,7 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
     ctx.consumedSources.addHostOutputScope(launchConversationScope(ctx.channel.id))
     return evidence
   }
-  if (name === 'dev_thread_recover' || read?.imports) {
+  if (name === 'dev_thread_recover' || read?.imports || read?.transfers || transfer) {
     if (!writer || !ctx.consumedSources || !ctx.executorCommandEncryptionSecret || !auth.triggerId) {
       throw new Error('Ticket import verification requires an authorized ticket session.')
     }
@@ -126,6 +133,8 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       route: await currentWorkspace(prisma, writer, link, readRoutes), triggerId: auth.triggerId,
       ownerUserId: auth.ownerUserId, encryption: ctx.executorCommandEncryptionSecret }
     ctx.consumedSources.addHostOutputScope(launchConversationScope(ctx.channel.id))
+    if (read?.transfers) return inspectTransfers(ctx, deps, host)
+    if (transfer) return settleTransfer(ctx, deps, transfer.transferRef, host)
     if (name === 'dev_thread_recover' && relink.success) {
       const relinked = await relinkImport(ctx, deps, relink.data.importRef ?? relink.data.importToken!,
         relink.data.settleOnly, relink.data.followUp, host)
@@ -256,7 +265,7 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       if (page.thread.activeRunId === undefined || t3TurnBusy(page.thread)) throw new Error('Wait for the writer to finish.')
       const result = await reviewTicket(prisma, writer, link, input.head, ctx.run.id, readRoutes,
         revalidate, client, undefined, input.workflowRequestId ? { id: input.workflowRequestId, ctx } : undefined,
-        mayGroupDevThreads(ctx.resolvedBuiltinToolIds))
+        mayGroupDevThreads(ctx.resolvedBuiltinToolIds), ctx)
       ctx.consumedSources!.addHostOutputScope(launchConversationScope(ctx.channel.id))
       return result
     }

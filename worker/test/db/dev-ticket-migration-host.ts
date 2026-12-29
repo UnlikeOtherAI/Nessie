@@ -36,6 +36,7 @@ export async function computerHeartbeat(db: PrismaClient, ids: [string, string])
 
 type ProviderSpec = { instanceId: string; driver: string; models: { id: string; efforts?: string[] }[] }
 export type MockThread = {
+  observedUpdate?: string
   group?: { id: string; name: string }
   queued?: boolean
   omitRuns?: boolean
@@ -130,7 +131,7 @@ export function createMockHost(spec: {
           pinned: t.pinned, ...(labs.groups && t.group ? { group: t.group } : {}),
           ...(t.readOnly ? { readOnly: true } : {}),
           branch: t.branch, worktreePath: t.worktreePath, latestRunId: t.latestRunId, activeRunId: t.activeRunId,
-          providerInstanceId: t.providerInstanceId, model: t.model, updatedAt: at,
+          providerInstanceId: t.providerInstanceId, model: t.model, updatedAt: t.observedUpdate ?? at,
           link: `t3-thread://v2/env/${t.threadId}` },
         recentRuns: t.omitRuns ? undefined : (t.queued ? [...runIds, 'future'] : runIds).map(runId => ({
           runId, startedAt: runId === 'future' ? null : at,

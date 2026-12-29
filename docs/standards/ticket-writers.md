@@ -38,6 +38,8 @@ Stores opaque ref to encrypted MCP secret sealed by SPKI public key to reviewed 
 
 ## Start, resume and publish
 
+See [choosing a T3 account](ticket-accounts.md) for eligible accounts, quota comparisons, pins and retries.
+
 - `dev_machines`: approved target, exact model/options (checks grants, placement, OS, tool labels, availability, live models, load, slots); suggests healthier equivalent (explicit reselect; never a Computer the run already tried for that ticket); approved alternatives only on confirmed exhaustion in cycle; unknown != quota proof; T3 snapshot final.
 - Lost launch reply→pass `dev_machines` key to `dev_thread_recover` (seals request until T3 thread ID; drops after). Durable reservation+remote request ID survive restarts; different selection/registration/grant/generation cannot adopt. Ambiguous start/follow-up/pause/disconnect keeps reservation. Withdrawal retries cleanup until T3 confirms archived+no active run (lost reply checks saved title, project and issued branch; ambiguity keeps the reservation).
 - `dev_thread_interrupt` w/ `retire`: retires writer (protects primary for other ticket). `dev_thread_organize`: pin/snooze/settle/archive (`workUnitId` for units; active primary blocked in In progress/Review even w/ `retire`; `retire: true` for superseded pre-Done). `dev_thread_group`: `project` ([project groups](dev-section.md#organizing-t3-sessions)), assign/create/clear. Dev Machines displays ticket writers only; Nessie cannot revoke OS Git creds; old threads blocked until original connection confirms archive; native starts use command receipt+server closure (missing heartbeat never releases).
@@ -100,6 +102,8 @@ access, sends no input and never counts as a settlement receipt. An ordinary rea
 for a private follow-up. A changed turn needs a fresh decision.
 
 An external receipt records a past observation. Recheck copy and branch for later work.
+
+For a transfer, [check and settle the earlier Computer](ticket-transfers.md) after the destination settles.
 
 ## Session access and waiting sessions
 

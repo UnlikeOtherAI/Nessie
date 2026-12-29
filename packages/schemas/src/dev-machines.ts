@@ -243,7 +243,10 @@ export const DevCapacityEnvironmentSchema = DevEnvironmentSchema.pick({ id: true
   workspaces: z.array(z.object({
     t3ProjectId: z.string(), installed: z.array(z.string()), choicesOmitted: omitted,
     nextModelOffset: omitted, choices: z.array(z.object({
-      driver: z.string(), choiceId: z.string(), modelsOmitted: omitted, models: z.array(z.object({
+      driver: z.string(), choiceId: z.string(), modelsOmitted: omitted,
+      allowance: z.enum(['unknown', 'exhausted', 'remaining']).optional(),
+      allowanceRank: z.number().int().positive().optional(),
+      models: z.array(z.object({
         model: z.string(), effortOptionId: z.string().nullable(), efforts: z.array(z.string()),
         options: z.array(z.object({ id: z.string(), values: z.array(z.union([z.string(), z.boolean()])) })).optional(),
         optionsOmitted: omitted,

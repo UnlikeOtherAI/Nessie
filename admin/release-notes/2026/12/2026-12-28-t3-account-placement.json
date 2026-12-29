@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Compare T3 accounts before starting ticket work",
+  "changes": [
+    "The CTO can see which eligible account has more allowance left on the chosen Computer. The comparison keeps the requested model, effort and tools.",
+    "Nessie asks for a fresh reading when comparable accounts have missing or expired limits. It keeps the original account when recovering an unanswered launch.",
+    "After a transfer, the CTO can check and settle the earlier session once the PR has merged and the destination has settled."
+  ]
+}
