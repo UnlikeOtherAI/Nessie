@@ -213,7 +213,7 @@ dbTest('tracks provider driver, discovers same-team delegated child threads, and
     } })
     peerInstanceId = peerInstance.id
     const otherTeam = await f.db.team.create({ data: {
-      organizationId: f.ticket.organizationId, name: `other-${randomUUID().slice(0, 8)}`,
+      projectId: f.ticket.projectId, name: `other-${randomUUID().slice(0, 8)}`,
     } })
     otherTeamId = otherTeam.id
     // Unpolled env with the same remoteEnvironmentId must be skipped in favour of the polled one.
