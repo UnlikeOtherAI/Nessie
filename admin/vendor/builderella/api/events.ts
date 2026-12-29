@@ -214,7 +214,8 @@ export function staleKeys(event: EventRecord): string[][] {
   if (job) keys.push(['job', job], ['artifacts', job]);
   switch (event.entity) {
     case 'machine':
-      keys.push(['fleet'], ['queue']);
+    case 'reservation':
+      keys.push(['fleet'], ['queue'], ['fleet-compatibility']);
       break;
     case 'job':
     case 'attempt':

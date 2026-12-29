@@ -47,6 +47,10 @@ const workerSummary = (w: BuildWorker, evidence: boolean) => ({
   ...(evidence && w.enrollment ? { enrollment: w.enrollment } : {}),
   reportedAt: w.reportedAt, visibleBuilds: w.visibleBuilds,
   ceiling: w.ceiling, reserved: w.reserved, free: w.free, advisory: w.advisory,
+  ...(w.baselineReserve ? { baselineReserve: w.baselineReserve } : {}),
+  ...(w.externalExclusive ? { externalExclusive: w.externalExclusive } : {}),
+  ...(w.externalReserved ? { externalReserved: w.externalReserved } : {}),
+  ...(w.externalReservations?.length ? { externalReservations: w.externalReservations } : {}),
 })
 const fits = (value: unknown) => {
   const json = JSON.stringify(value)
@@ -55,7 +59,8 @@ const fits = (value: unknown) => {
 const base = (report: DevBuildReport, evidence: boolean) => ({
   status: report.status, observedAt: report.observedAt,
   ...(evidence && report.coverage ? { coverage: report.coverage } : {}),
-  ...(evidence && report.setupNeed ? { setupNeed: report.setupNeed } : {}), untrustedFields: ['name', 'project', 'label', 'steps[].name'],
+  ...(evidence && report.setupNeed ? { setupNeed: report.setupNeed } : {}),
+  untrustedFields: ['name', 'project', 'label', 'steps[].name', 'workers[].externalReservations[].reason', 'workers[].externalReservations[].owner'],
   ...(report.status === 'unconfigured' ? { next: 'Ask an administrator to connect Builderella in this team.' }
     : report.status === 'restricted' ? { next: 'Ask the administrator for project, computer and Builderella read access.' }
       : report.status === 'unavailable' ? { next: 'Check the team reader and controller connection, then retry.' } : {}),

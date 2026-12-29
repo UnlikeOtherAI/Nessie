@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "See Builderella external machine reservations and baseline reserves in Dev",
+  "changes": [
+    "Show active external machine reservations (share, withheld CPU/RAM, owner, reason, and expiry) and baseline foreground reserves alongside remaining build capacity in Dev Machines, Live Load, Builds, and mobile Dev screens.",
+    "Update the embedded Builderella dashboard in Dev to surface active external reservations and baseline policy reserves across Overview, Machines, Machine Detail, and Settings."
+  ]
+}

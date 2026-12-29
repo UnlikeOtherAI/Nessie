@@ -5,6 +5,7 @@ import { useEnvironments, useFleet, useJobs, useNow, useQueue } from '../api/hoo
 import { useActivity } from '../api/live';
 import type { FleetOverview, JobView, QueueView } from '../api/schemas';
 import { Icon, type IconName } from '../components/icons';
+import { FleetReservationsCard } from '../components/FleetReservationsCard';
 import { Card, ErrorPanel, Loadable, PageHeader } from '../components/ui';
 import { formatDuration } from '../lib/format';
 import { attemptRows, attentionItems, failuresSince, longestWait } from '../lib/overview';
@@ -35,6 +36,7 @@ export function OverviewView() {
       <PageHeader title="Overview" description="Your build fleet at a glance: machines, what runs, what waits." />
       <Attention items={attention} />
       <Headlines fleet={fleet} queue={queue} recent={recent} active={active} />
+      {fleet.data ? <FleetReservationsCard fleet={fleet.data} interactive={false} showEmpty={false} /> : null}
 
       <div className="grid-2 overview-grid">
         <div className="stack-gap">
@@ -213,7 +215,14 @@ function Headlines({
   const online = statuses.filter(isOnline).length;
   const stale = statuses.filter((s) => s.key === 'stale').length;
   const offline = statuses.filter((s) => s.key === 'offline').length;
-  const down = [stale ? `${stale} stale` : '', offline ? `${offline} offline` : ''].filter(Boolean).join(', ');
+  const extReserved = machines.filter((m) => m.external_reservations.length > 0).length;
+  const down = [
+    stale ? `${stale} stale` : '',
+    offline ? `${offline} offline` : '',
+    extReserved ? `${extReserved} externally reserved` : '',
+  ]
+    .filter(Boolean)
+    .join(', ');
 
   const stuck = (queue.data?.entries ?? []).filter((e) => queueLine(e.job.queue_reason).stuck).length;
   const longest = queue.data ? longestWait(queue.data) : undefined;

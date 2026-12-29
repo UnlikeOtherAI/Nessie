@@ -46,6 +46,7 @@ const SessionId = id('ses');
 export const JobId = id('job');
 export const AttemptId = id('att');
 export const EnvironmentId = id('env');
+export const ReservationId = id('rsv');
 const ArtifactId = id('art');
 const Digest = z.string().regex(/^[0-9a-f]{64}$/, 'expected a sha-256 digest');
 export const SnapshotId = Digest;
@@ -296,6 +297,7 @@ export const QueueReasonCode = openEnum([
   'missing_capability',
   'machine_too_small',
   'foreground_protection',
+  'external_reservation',
   'memory_pressure',
   'disk_low',
   'stale_telemetry',

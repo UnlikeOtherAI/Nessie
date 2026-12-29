@@ -6,6 +6,17 @@ import { BellaRevisionBinding, BellaTrustedCheck } from './build-revision.js'
 const id = (prefix: string) => z.string().regex(new RegExp('^' + prefix + '_[0-9a-f]{32}$'))
 const stamp = z.number().int().nonnegative().safe()
 const vector = z.object({ cpu_milli: stamp, memory_bytes: stamp })
+const reservationShare = z.union([
+  z.object({ kind: z.literal('whole') }),
+  z.object({ kind: z.literal('percent'), cpu_percent: stamp.default(0), memory_percent: stamp.default(0), disk_bytes: stamp.default(0) }),
+  z.object({ kind: z.literal('resources'), cpu_milli: stamp.default(0), memory_bytes: stamp.default(0), disk_bytes: stamp.default(0) }),
+  z.object({ kind: z.string() }),
+])
+const externalReservation = z.object({
+  id: id('rsv'), owner_name: z.string().default(''), share: reservationShare,
+  exclusive: z.boolean().default(false), resources: vector, reason: z.string().default(''),
+  created_at: stamp, expires_at: stamp.nullish(),
+})
 const attempt = z.object({
   id: id('att'), machine_id: id('mch'), generation: stamp, uncertain: z.boolean(),
   reserved: vector, started_at: stamp.optional(), released_at: stamp.optional(), exited_at: stamp.optional(),
@@ -34,6 +45,14 @@ export const BellaFleet = z.object({
     flags: z.array(z.string()), local_control: z.object({ paused: z.boolean(), draining: z.boolean() }),
     managed_ceiling: vector, effective_budget: vector.optional(), reserved: vector,
     enforcement: z.object({ cpu: z.string(), memory: z.string() }),
+    policy: z.object({
+      foreground_cpu_percent: stamp,
+      foreground_memory_percent: stamp,
+      foreground_memory_min_bytes: stamp,
+    }).optional(),
+    external_reservations: z.array(externalReservation).optional(),
+    external_reserved: vector.optional(),
+    external_exclusive: z.boolean().optional(),
   })),
 })
 export type BellaFleet = z.infer<typeof BellaFleet>

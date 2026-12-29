@@ -33,18 +33,49 @@ export const DevBuildSchema = z.object({
   requested: z.boolean(), released: z.boolean(),
   cleanup: z.enum(['not_started', 'requested', 'worker_acknowledged', 'processes_stopped', 'cleanup_complete', 'released', 'quarantined']),
   steps: z.array(step).max(32), reasons: z.array(z.object({
-    kind: z.enum(['capacity', 'platform', 'size', 'placement', 'dependency', 'paused', 'other']), permanent: z.boolean(),
+    kind: z.enum(['capacity', 'platform', 'size', 'placement', 'dependency', 'paused', 'reserved', 'other']), permanent: z.boolean(),
   }).strict()),
   stop: BuildStopProof.nullable(), subscription: z.boolean(),
   revision: DevBuildRevision.optional(), revisions: z.array(DevBuildRevision).max(32).optional(),
 }).strict()
 
+const baselineReserve = z.object({
+  cpuPercent: z.number().int().min(0).max(100),
+  memoryPercent: z.number().int().min(0).max(100),
+  memoryMinBytes: stamp,
+}).strict()
+
+const externalReservationShare = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('whole') }).strict(),
+  z.object({
+    kind: z.literal('percent'),
+    cpuPercent: z.number().int().min(0).max(100),
+    memoryPercent: z.number().int().min(0).max(100),
+  }).strict(),
+  z.object({ kind: z.literal('resources'), cpu: number, memory: number }).strict(),
+])
+
+export const WorkerExternalReservationSchema = z.object({
+  id: z.string().regex(/^rsv_[0-9a-f]{32}$/),
+  share: externalReservationShare,
+  exclusive: z.boolean(),
+  reserved: resources,
+  owner: z.string().max(80),
+  reason: z.string().max(120),
+  createdAt: stamp,
+  expiresAt: stamp.nullable(),
+}).strict()
+
 export const BuildWorkerSchema = z.object({
   id: z.string(), executorId: z.string().nullable(), label: z.string(), reportedAt: stamp.nullable(),
   visibleBuilds: stamp.nullable(),
-  state: z.enum(['unchecked', 'absent', 'unjoined', 'stopped', 'unknown', 'silent', 'offline', 'paused', 'draining', 'limited', 'ready']),
+  state: z.enum(['unchecked', 'absent', 'unjoined', 'stopped', 'unknown', 'silent', 'offline', 'paused', 'draining', 'reserved', 'limited', 'ready']),
   enrollment: z.enum(['unchecked', 'installed', 'enrolled', 'stale', 'offline']).optional(),
   ceiling: resources.nullable(), reserved: resources.nullable(), free: resources.nullable(), advisory: z.boolean(),
+  baselineReserve: baselineReserve.optional(),
+  externalExclusive: z.boolean().optional(),
+  externalReserved: resources.optional(),
+  externalReservations: z.array(WorkerExternalReservationSchema).max(16).optional(),
 }).strict()
 export const DevBuildReportSchema = z.object({
   status: z.enum(['unconfigured', 'restricted', 'unavailable', 'live', 'partial']),
@@ -58,5 +89,6 @@ export const DevBuildReportSchema = z.object({
 
 export type DevBuild = z.infer<typeof DevBuildSchema>
 export type BuildWorker = z.infer<typeof BuildWorkerSchema>
+export type WorkerExternalReservation = z.infer<typeof WorkerExternalReservationSchema>
 export type DevBuildReport = z.infer<typeof DevBuildReportSchema>
 export type DevBuildStop = z.infer<typeof DevBuildStopInput>

@@ -372,3 +372,76 @@ test('legacy build tool arguments keep evidence fields out of list and detail re
   assert.equal(optedIn.coverage?.head, revision.head)
   assert.equal(buildDetail(report, job, null, true).job.revision?.status, 'verified')
 })
+
+test('external reservations and baseline policy reserves reduce free capacity cleanly and sanitize reason text', () => {
+  const GIB = 1024 ** 3
+  const rsvId = id('rsv')
+  const baseMachine = fleet.machines[0]!
+  const partialFleet = BellaFleet.parse({
+    ...fleet,
+    machines: [{
+      ...baseMachine,
+      managed_ceiling: { cpu_milli: 12_000, memory_bytes: 48 * GIB },
+      effective_budget: { cpu_milli: 10_000, memory_bytes: 40 * GIB },
+      reserved: { cpu_milli: 2000, memory_bytes: 8 * GIB },
+      policy: {
+        foreground_cpu_percent: 15,
+        foreground_memory_percent: 20,
+        foreground_memory_min_bytes: 4 * GIB,
+      },
+      external_exclusive: false,
+      external_reserved: { cpu_milli: 4000, memory_bytes: 16 * GIB },
+      external_reservations: [{
+        id: rsvId,
+        owner_name: 'ondrej\n\tdev',
+        share: { kind: 'percent', cpu_percent: 25, memory_percent: 25, disk_bytes: 0 },
+        exclusive: false,
+        resources: { cpu_milli: 4000, memory_bytes: 16 * GIB },
+        reason: '  DeepTest2\r\nsession\u0007  ',
+        created_at: now - 60_000,
+        expires_at: now + 3_600_000,
+      }],
+    }],
+  })
+  const [partial] = projectWorkers(scope, partialFleet)
+  assert.equal(partial?.state, 'ready')
+  assert.deepEqual(partial?.baselineReserve, { cpuPercent: 15, memoryPercent: 20, memoryMinBytes: 4 * GIB })
+  assert.deepEqual(partial?.externalReserved, { cpu: 4, memory: 16 * GIB })
+  // effectiveCeiling = (12 - 4 = 8 CPU, 48 - 16 = 32 GiB); min(8, 10) - 2 = 6 CPU; min(32, 40) - 8 = 24 GiB
+  assert.deepEqual(partial?.free, { cpu: 6, memory: 24 * GIB })
+  assert.equal(partial?.externalReservations?.[0]?.owner, 'ondrej dev')
+  assert.equal(partial?.externalReservations?.[0]?.reason, 'DeepTest2 session')
+  assert.deepEqual(partial?.externalReservations?.[0]?.share, { kind: 'percent', cpuPercent: 25, memoryPercent: 25 })
+
+  const exclusiveFleet = BellaFleet.parse({
+    ...partialFleet,
+    machines: [{
+      ...partialFleet.machines[0]!,
+      external_exclusive: true,
+      external_reservations: [{
+        ...partialFleet.machines[0]!.external_reservations![0]!,
+        share: { kind: 'whole' },
+        exclusive: true,
+        expires_at: null,
+      }],
+    }],
+  })
+  const [exclusive] = projectWorkers(scope, exclusiveFleet)
+  assert.equal(exclusive?.state, 'reserved')
+  assert.equal(exclusive?.externalExclusive, true)
+  assert.deepEqual(exclusive?.free, { cpu: 0, memory: 0 })
+  assert.equal(exclusive?.externalReservations?.[0]?.expiresAt, null)
+
+  const queuedForExt = {
+    ...job,
+    phase: 'queued' as const,
+    attempts: [],
+    queue_reason: { code: 'external_reservation', blockers: [{ code: 'external_reservation', permanent: false }] },
+  }
+  assert.deepEqual(projectJob(scope, exclusiveFleet, null, [exclusive!], queuedForExt, true)?.reasons, [
+    { kind: 'reserved', permanent: false },
+  ])
+  const page = buildListPage({ status: 'live', observedAt: now, workers: [partial!], jobs: [] }, {})
+  assert.equal(page.workers[0]?.baselineReserve?.cpuPercent, 15)
+  assert.equal(page.workers[0]?.externalReservations?.[0]?.reason, 'DeepTest2 session')
+})

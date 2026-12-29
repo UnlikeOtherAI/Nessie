@@ -57,12 +57,15 @@ private fun DevBuildFleet(session: PageSession, data: JSONObject) {
             "${session.dev("build.sign.waiting")} · ${waiting.size}",
             devBuildReserved(session, data)))
     } else if (data.text("status") == "live") NessieNotice(session.dev("build.empty"))
+    val observedAt = data.optLong("observedAt")
     workers.forEach { worker ->
         key(worker.id) {
             val own = jobs.filter { it.text("machineId") == worker.id && !it.optBoolean("released") }
             NessieSection(title = worker.text("label")) {
                 CardText(devBuildWorker(session, worker))
+                devBuildBaselineReserve(session, worker)?.let { CardText(it) }
                 devBuildCapacity(session, worker, own).forEach { CardText(it) }
+                devBuildExternalReservations(session, worker, observedAt).forEach { CardText(it) }
                 if (worker.isNull("executorId")) CardText(session.dev("build.unlinked"))
                 worker.optJSONObject("free")?.let { free ->
                     CardText(devDetails(
@@ -168,7 +171,7 @@ private fun devBuildReserved(session: PageSession, data: JSONObject): String {
     val workers = data.rows("workers")
     val current = data.text("status") == "live" && workers.isNotEmpty() && workers.all {
         !it.isNull("ceiling") && !it.isNull("reserved") &&
-            it.text("state") in setOf("ready", "limited", "paused", "draining")
+            it.text("state") in setOf("ready", "limited", "paused", "draining", "reserved")
     }
     if (!current) return ""
     val total = workers.sumOf { it.obj("ceiling").optDouble("cpu") }
@@ -190,23 +193,70 @@ internal fun devBuildCapacity(session: PageSession, worker: JSONObject, jobs: Li
         val inUse = if (jobs.isEmpty() || jobs.any { it.isNull(key) }) Double.NaN
         else jobs.sumOf { it.optDouble(key) }
         val total = shown(ceiling.optDouble(key))
-        listOf(
-            session.dev(if (isMemory) "monitor.memory" else "monitor.cpu"),
-            "${session.dev("build.reserved")} ${shown(held.optDouble(key))} / " +
-                if (isMemory) session.dev("build.memoryAmount", "value" to total) else total,
-            "${session.dev("build.inUse")} ${shown(inUse)}",
-        ).joinToString(" · ")
+        val extVal = if (worker.optBoolean("externalExclusive")) ceiling.optDouble(key)
+        else worker.optJSONObject("externalReserved")?.optDouble(key) ?: 0.0
+        buildList {
+            add(session.dev(if (isMemory) "monitor.memory" else "monitor.cpu"))
+            add("${session.dev("build.reserved")} ${shown(held.optDouble(key))} / " +
+                if (isMemory) session.dev("build.memoryAmount", "value" to total) else total)
+            if (!extVal.isNaN() && extVal > 0.0) {
+                val extText = shown(extVal)
+                add("${session.dev("build.external.label")} " +
+                    if (isMemory) session.dev("build.memoryAmount", "value" to extText) else extText)
+            }
+            add("${session.dev("build.inUse")} ${shown(inUse)}")
+        }.joinToString(" · ")
     }
 }
+
+internal fun devBuildBaselineReserve(session: PageSession, worker: JSONObject): String? {
+    val base = worker.optJSONObject("baselineReserve") ?: return null
+    return session.dev(
+        "build.baselineReserve",
+        "cpu" to base.optInt("cpuPercent"),
+        "memory" to base.optInt("memoryPercent"),
+        "min" to devGib(session, base.optDouble("memoryMinBytes")),
+    )
+}
+
+internal fun devBuildExternalShare(session: PageSession, reservation: JSONObject): String {
+    val share = reservation.obj("share")
+    if (reservation.optBoolean("exclusive") || share.text("kind") == "whole") {
+        return session.dev("build.external.whole")
+    }
+    if (share.text("kind") == "percent") {
+        val cpu = share.optInt("cpuPercent")
+        val mem = share.optInt("memoryPercent")
+        return if (cpu == mem && cpu > 0) session.dev("build.external.shareBoth", "percent" to cpu)
+        else session.dev("build.external.shareSplit", "cpu" to cpu, "memory" to mem)
+    }
+    return devMetric(session, share.optDouble("cpu")) + " " + session.dev("monitor.cpu") + " · " +
+        session.dev("build.memoryAmount", "value" to devGib(session, share.optDouble("memory")))
+}
+
+internal fun devBuildExternalReservations(session: PageSession, worker: JSONObject, observedAt: Long): List<String> =
+    worker.rows("externalReservations").map { item ->
+        val share = devBuildExternalShare(session, item)
+        val expiry = if (item.isNull("expiresAt")) session.dev("build.external.indefinite")
+        else {
+            val remaining = item.optLong("expiresAt") - observedAt
+            if (remaining > 0L) session.dev("build.external.expiresIn", "time" to devDuration(session, remaining))
+            else session.dev("build.external.expiring")
+        }
+        val reason = item.text("reason").ifEmpty { session.dev("build.external.noReason") }
+        devDetails(session.dev("build.external.title"), share, item.text("owner"), reason, expiry)
+    }
 
 internal fun devBuildWorker(session: PageSession, worker: JSONObject): String {
     val enrollment = worker.text("enrollment")
     val disconnected = enrollment == "offline" || enrollment == "stale"
     val state = worker.text("state")
+    val externallyReserved = state == "reserved" || worker.optBoolean("externalExclusive")
     val free = worker.optJSONObject("free")
     val full = free != null && (free.optDouble("cpu") == 0.0 || free.optDouble("memory") == 0.0)
     val held = worker.optJSONObject("reserved")
     val ceiling = worker.optJSONObject("ceiling")
+    val externalRows = worker.rows("externalReservations")
     val stale = state in setOf("offline", "silent", "unknown", "stopped", "absent", "unjoined")
     return devDetails(
         if (held == null || ceiling == null) "" else devMetric(session, held.optDouble("cpu")) + " / " +
@@ -214,10 +264,14 @@ internal fun devBuildWorker(session: PageSession, worker: JSONObject): String {
         if (worker.optInt("visibleBuilds") == 0) ""
         else "${session.dev("machines.columns.builds")} · ${worker.optInt("visibleBuilds")}",
         when {
+            externallyReserved -> session.dev("build.worker.reserved")
             full -> session.dev("build.full")
             disconnected -> session.devWord("build.enrollment", enrollment)
             else -> session.devWord("build.worker", state.ifEmpty { "unchecked" })
         },
+        if (externallyReserved || externalRows.isEmpty()) ""
+        else if (externalRows.size == 1) "${session.dev("build.external.label")} · ${devBuildExternalShare(session, externalRows[0])}"
+        else "${session.dev("build.external.label")} · ${externalRows.size}",
         if (enrollment.isEmpty() || disconnected) "" else session.devWord("build.enrollment", enrollment),
         if (!stale || worker.isNull("reportedAt")) "" else session.copy.date(
             java.time.Instant.ofEpochMilli(worker.optLong("reportedAt")).toString()),

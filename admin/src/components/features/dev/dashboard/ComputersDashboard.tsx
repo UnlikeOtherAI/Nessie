@@ -90,7 +90,7 @@ export const ComputersDashboard = ({ computerId }: { computerId?: string }) => {
         </section>
         <QuotaPanel readings={readings} layout={layout} now={now} />
       </div> : null}
-      {computerId && worker && report ? <div className="mt-6"><WorkerBuilds worker={worker} jobs={report.jobs} detail /></div> : null}
+      {computerId && worker && report ? <div className="mt-6"><WorkerBuilds worker={worker} jobs={report.jobs} detail observedAt={report.observedAt} /></div> : null}
       {computerId && readings[0] && (readings[0].snapshot || readings[0].loading) ? <div className="mt-6">
         <ComputerProcesses processes={readings[0].snapshot?.processes ?? []}
           loading={readings[0].loading && !readings[0].snapshot} os={readings[0].snapshot?.os} /></div> : null}

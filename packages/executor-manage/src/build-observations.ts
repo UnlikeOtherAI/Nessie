@@ -62,7 +62,8 @@ export const buildReasons = (job: BellaJob): DevBuild['reasons'] => {
     const kind = code === 'waiting_for_capacity' ? 'capacity' : code === 'wrong_platform' ? 'platform'
       : code === 'machine_too_small' ? 'size' : code === 'placement_constraint' ? 'placement'
         : code === 'missing_capability' || code === 'missing_dependency' ? 'dependency'
-          : code === 'machine_paused' || code === 'machine_draining' ? 'paused' : 'other'
+          : code === 'external_reservation' ? 'reserved'
+            : code === 'machine_paused' || code === 'machine_draining' ? 'paused' : 'other'
     results.set(kind + String(permanent), { kind, permanent })
   }
   return [...results.values()]
