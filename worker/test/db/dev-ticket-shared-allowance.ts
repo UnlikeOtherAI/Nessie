@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { devT3ChoiceId, DevT3Error, type devT3Connection } from '@nessie/mcp-manage'
+import { devT3ChoiceId, DevT3Client, DevT3Error, type devT3Connection } from '@nessie/mcp-manage'
 import { TicketPlacementCatalogueSchema, type DevMachinesInput } from '@nessie/schemas'
 import { encryptExecutorCommandJson } from '../../../packages/executor-manage/src/executor-command-codec.js'
 import { runDevMachines } from '../../src/run/dev-machine-tools.js'
@@ -13,7 +13,8 @@ import { accountSample } from './dev-verified-host.js'
 // Two independent T3 grants, one verified subscription. The peer's local
 // monitor can be healthy even while its T3 server cannot be reached.
 export async function checkSharedAllowance(ctx: BuiltinToolRuntimeContext, connect: typeof devT3Connection,
-  source: TicketWorkspace, destination: TicketWorkspace, peerInstanceId: string, taskId: string, sessionId: string) {
+  source: TicketWorkspace, destination: TicketWorkspace, peerInstanceId: string, taskId: string, sessionId: string,
+  createExtraPeer?: () => Promise<{ env: { id: string }; machine: { id: string }; instance: { id: string } }>) {
   const { prisma } = ctx
   const saved = await prisma.executor.findMany({
     where: { id: { in: [source.machineId, destination.machineId] } },
@@ -226,6 +227,39 @@ export async function checkSharedAllowance(ctx: BuiltinToolRuntimeContext, conne
       assert.equal(stayedOver1Pct.choice.choiceId, choice(destination, 'codex'))
       await writeMonitorOnly(source, 57, 'ws-200', 10, true)
       await writeMonitorOnly(destination, 78, 'ws-500', 40, true)
+      if (createExtraPeer) {
+        const extra = await createExtraPeer()
+        try {
+          const offlineRoute: TicketWorkspace = {
+            ...destination, environmentId: extra.env.id, machineId: extra.machine.id, t3ProjectId: '',
+          }
+          await writeMonitorOnly(source, 57, 'ws-200', 10, true)
+          await writeMonitorOnly(destination, 85, 'ws-500', 40, true)
+          await writeMonitorOnly(offlineRoute, 78, 'ws-offline', 20, true)
+          const failingClient = new DevT3Client(async () => {
+            throw new DevT3Error('peer_offline')
+          }, async () => {})
+          const withOfflinePeer: typeof devT3Connection = async (...args) =>
+            args[3] === extra.instance.id
+              ? { client: failingClient, credentialDigest: 'cred-offline' }
+              : connect(...args)
+          await assert.rejects(
+            planTicketLaunch(fresh, codexProposal, local, [source, destination, offlineRoute], withOfflinePeer, false),
+            (error: Error) => {
+              const parsed = JSON.parse(error.message)
+              assert.equal(parsed.reason, 'prefer_available_computer')
+              assert.equal(parsed.environmentId, destination.environmentId)
+              return true
+            },
+          )
+        } finally {
+          await prisma.devEnvironment.deleteMany({ where: { id: extra.env.id } })
+          await prisma.executor.update({
+            where: { id: extra.machine.id }, data: { removedAt: new Date(), status: 'revoked' },
+          })
+          await writeMonitorOnly(destination, 78, 'ws-500', 40, true)
+        }
+      }
       const pinnedCodex = await planTicketLaunch(fresh, {
         ...codexProposal, requireEnvironment: true,
       }, local, await routes(), connect, false)

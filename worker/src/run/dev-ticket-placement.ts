@@ -1,5 +1,5 @@
 import { readDevAgentCapacity, liveDevThreadStates } from '@nessie/executor-manage'
-import { devT3Connection, devT3ChoiceId } from '@nessie/mcp-manage'
+import { devT3Connection, devT3ChoiceId, DevT3Error } from '@nessie/mcp-manage'
 import { DevPlacementSchema } from '@nessie/schemas'
 import { ACCOUNT_UNKNOWN_MIN_PP, accountAdvantage, accountDecision, bestHostAllowance, effectiveAllowance,
   monitorProvider, requireAccount, ticketAccountCapacity, type AccountReadings } from './dev-ticket-accounts.js'
@@ -165,9 +165,16 @@ export async function planTicketLaunch(ctx: BuiltinToolRuntimeContext, input: St
       const client = await connect(prisma, mcpSecrets.resolver, route.organizationId, auth.env.instanceId,
         auth.triggerId).catch(() => null)
       if (!client) continue
-      const ids = other.isolation === 'stock' ? (await client.client.projects()).map(project => project.id) : []
-      const projects = await matchingProjects(other, client.client, ids)
-      const capabilities = await client.client.capabilities()
+      let projects: TicketWorkspace[]
+      let capabilities: Awaited<ReturnType<typeof client.client.capabilities>>
+      try {
+        const ids = other.isolation === 'stock' ? (await client.client.projects()).map(project => project.id) : []
+        projects = await matchingProjects(other, client.client, ids)
+        capabilities = await client.client.capabilities()
+      } catch (error) {
+        if (ctx.signal?.aborted || !(error instanceof DevT3Error)) throw error
+        continue
+      }
       const peerHostDriverCount = capabilities.providers.filter(p => p?.driverKind === checked.driver).length
       const peerSingle = peerHostDriverCount === 1
       const peerSaturated = pressure(peer.machine) >= 2

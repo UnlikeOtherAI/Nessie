@@ -182,7 +182,7 @@ export async function moveTicketThread(
       mode: 'adopted', state: moved.link.state, choice: moved.writer.intent.choice }
   }
   // Adoption of an existing import starts no turn. Only a new continuation spends allowance.
-  if (accounts.length) verifyAccount(targetRoute, usage)(accounts)
+  if (accounts.length) verifyAccount(targetRoute, usage)(accounts, selected.hostDriverCount)
   // Bind the original to the grant, sign-in and exact last turn before
   // rebind replaces them. This proof never appears in the agent's receipt.
   const remoteId = sourceAuth.env.remoteEnvironmentId

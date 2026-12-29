@@ -105,7 +105,7 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
     projectId: 'proj-b', remoteUrl: 'git@github.com:acme/app.git', rejectOriginBranch: () => !originBranchPushed,
     groups: true, providers: [
       { instanceId: 'claudeAgent', driver: 'claudeAgent', models: [{ id: 'claude-sonnet-4-6', efforts: ['high'] }] },
-      { instanceId: 'codex', driver: 'codex', models: [{ id: 'gpt-5' }] },
+      { instanceId: 'codex', driver: 'codex', models: [{ id: 'gpt-5', efforts: ['medium', 'high'] }] },
     ],
   })
   const connect = async (_db: unknown, _resolver: unknown, _org: string, instanceId: string) => {
@@ -234,7 +234,8 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
     runDevThread('dev_thread_move', moveReq, ctx, connect, routes),
     /Wait for the current T3 turn on the source Computer/)
   Object.assign(threadA, { status: 'completed', activeRunId: null })
-  await checkSharedAllowance(ctx, connect, routeOf(envA), routeOf(envB), envB.instance.id, task.id, sessionId)
+  await checkSharedAllowance(ctx, connect, routeOf(envA), routeOf(envB), envB.instance.id, task.id, sessionId,
+    () => createGrantedEnv(prisma, seed, 't3-env-offline-c', 'linux'))
   await assert.rejects(runDevThread('dev_thread_move', moveReq, ctx, connect, routes), /commit and push/)
   assert.equal(threadA.archived, false)
   // Placement / platform / private-source guards.
