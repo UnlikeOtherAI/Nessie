@@ -41,6 +41,10 @@ dbTest('Dev HTTP settings, timed pause, resume and placement retain board and te
     const preference = { platform: 'windows', pinnedMachineId: world.executorId }
     assert.equal((await app.inject({ url: url + '/dev-settings', method: 'PUT',
       payload: { maxSessions: 2 } })).json().data.maxSessions, 2)
+    const expired = await app.inject({ url: url + '/dev-pause', method: 'POST',
+      payload: { until: new Date(0).toISOString() } })
+    assert.equal(expired.statusCode, 400, expired.body)
+    assert.equal(expired.json().error.code, 'PAUSE_DEADLINE_PASSED')
     const paused = await app.inject({ url: url + '/dev-pause', method: 'POST',
       payload: { until: new Date(Date.now() + 60_000).toISOString() } })
     assert.equal(paused.statusCode, 200, paused.body)
