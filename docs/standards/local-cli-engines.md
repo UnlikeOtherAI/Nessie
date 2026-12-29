@@ -61,6 +61,13 @@ Nessie's side of it (contract tranche D3).
 
 ## Attempts and refusals
 
+- A CLI poll can only pick up prompts pinned to that connection. When a new
+  connection sees an earlier unissued prompt, it fails that prompt before
+  admission and wakes the worker. The new connection cannot replay an old
+  poll. Existing leases, results and termination receipts keep their identities.
+  An active ticket can request a fresh check after a minute. It reads current
+  status under the normal assignment and tool checks before taking action.
+
 - `localInferenceRequestIdentity` (worker) sends a CLI attempt without
   `maxOutputTokens`, `inferenceSource` or `thinking`, with `reasoningEffort`
   when it is `low`, `medium` or `high` on every turn, and only text content.

@@ -6,7 +6,7 @@ import {
   sameExecutorInferenceSource, type ExecutorInferenceSource,
 } from '@nessie/schemas'
 import {
-  claimLocalInferenceAttemptAdmission, inspectLocalInferenceAttemptLifecycle,
+  claimLocalInferenceAttemptAdmission, inspectLocalInferenceAttemptLifecycle, LOCAL_CLI_RECONNECTED_BEFORE_PICKUP,
   hashJsonValue, notifyLocalInferenceAttempt, openLocalInferenceAttempt, type EncryptionKeyRingInput,
 } from '@nessie/runtime'
 
@@ -62,6 +62,11 @@ export const pollLocalInferenceAttempt = async (tx: Prisma.TransactionClient, in
   const previous = await tx.localInferenceAttempt.findUnique({ where: { pollRequestId: input.requestId } })
   if (previous) {
     if (previous.hostId !== input.hostId || !previous.encryptedRequest || !previous.resourceAdmissionId) return null
+    // Replaying a poll is scoped to the original CLI connection. A late
+    // result or termination uses its own receipt path, never a new claim.
+    if (input.connectionEpoch !== undefined && previous.hostEpoch !== input.connectionEpoch
+      && (await tx.localInferenceHost.findFirst({ where: { id: input.hostId }, select: { role: true } }))
+        ?.role === 'local_cli') return null
     if (!await authorizeBoardResearchAttemptDelivery(tx, { hostId: input.hostId, attemptId: previous.id,
       prepared: input.boardResearch })) return null
     const source = ExecutorInferenceSourceSchema.parse(previous.inferenceSource ?? { kind: 'local_weights' })
@@ -83,9 +88,9 @@ export const pollLocalInferenceAttempt = async (tx: Prisma.TransactionClient, in
     }
   }
   const active = await tx.localInferenceHost.findFirst({
-    where: hostWhere, select: { inferenceResourceId: true },
+    where: hostWhere, select: { inferenceResourceId: true, role: true, connectionEpoch: true, cliWithdrawnAt: true },
   })
-  if (!active?.inferenceResourceId) return null
+  if (!active?.inferenceResourceId || (active.role === 'local_cli' && active.cliWithdrawnAt)) return null
   const candidates = await tx.localInferenceAttempt.findMany({
     where: { hostId: input.hostId, state: { in: ['queued', 'leased'] } },
     orderBy: { createdAt: 'asc' }, select: { id: true }, take: 100,
@@ -101,6 +106,26 @@ export const pollLocalInferenceAttempt = async (tx: Prisma.TransactionClient, in
     if (state !== 'active' || !attempt?.encryptedRequest || attempt.resourceAdmissionId) continue
     const source = ExecutorInferenceSourceSchema.parse(attempt.inferenceSource ?? { kind: 'local_weights' })
     if (!sameExecutorInferenceSource(input.inferenceSource, source)) continue
+    if (active.role === 'local_cli' && attempt.hostEpoch !== active.connectionEpoch) {
+      // The run and attempt are locked. Never edit the signed pin or give
+      // this connection old bytes. Only an unissued prompt can fail here.
+      if (input.connectionEpoch === active.connectionEpoch && attempt.hostEpoch < active.connectionEpoch
+        && attempt.dispatchFence === 1
+        && attempt.inferenceSource == null && attempt.personalAuthority == null
+        && attempt.boardResearchInputAuthority == null) {
+        const ended = await tx.localInferenceAttempt.updateMany({
+          where: { id: attempt.id, hostId: input.hostId, hostEpoch: attempt.hostEpoch, state: 'queued',
+            dispatchFence: attempt.dispatchFence, pollRequestId: null, resourceAdmissionId: null,
+            leasedAt: null, leaseExpiresAt: null, acceptedAt: null, firstFrameAt: null, terminalAt: null,
+            encryptedResult: null, resultDigest: null, failureReason: null },
+          data: { state: 'failed', failureReason: LOCAL_CLI_RECONNECTED_BEFORE_PICKUP, terminalAt: new Date() },
+        })
+        if (ended.count) await notifyLocalInferenceAttempt(tx, {
+          attemptId: attempt.id, event: 'cancelled', hostId: input.hostId, resourceId: active.inferenceResourceId,
+        })
+      }
+      continue
+    }
     const admission = await claimLocalInferenceAttemptAdmission(tx, {
       attemptId: attempt.id, resourceId: active.inferenceResourceId, runId: attempt.runId, inferenceSource: source,
     })

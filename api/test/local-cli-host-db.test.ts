@@ -1,11 +1,14 @@
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import test from 'node:test'
+import { LOCAL_CLI_RECONNECTED_BEFORE_PICKUP, sealLocalInferenceAttempt } from '@nessie/runtime'
 
 import { LocalInferenceHostListViewSchema } from '../src/contracts/local-inference.js'
 import {
   authorizeLocalInferenceDaemon, executorLocalInferenceDaemonStillAuthorized,
 } from '../src/services/local-inference-daemon-auth.js'
+import { pollLocalInferenceAttempt } from '../src/services/local-inference-attempt-poll.js'
+import { KEY_RING, machineKeys } from './local-inference-socket-harness.js'
 import { codexModel, seedCliWorld } from './local-cli-host.fixture.js'
 
 /**
@@ -136,4 +139,64 @@ dbTest('the owner\'s host list names the engine and why it is not offered', asyn
 
   w.actor.userId = w.teammateId
   assert.deepEqual(await list(), [], 'a host is listed to its owner only')
+})
+
+dbTest('a reconnect fences unissued CLI prompts before admission and leaves earlier claims alone', async t => {
+  const w = await seedCliWorld(t)
+  const { prisma, organizationId, ownerId, project, team } = w
+  const offered = await w.register({})
+  assert.equal(offered.statusCode, 200, offered.body)
+  const hostId = offered.json().data.hostId as string
+  const publicKey = machineKeys().publicKey
+  const resource = await prisma.localInferenceResource.create({ data: { organizationId, custodianUserId: ownerId,
+    publicKey, publicKeyFingerprint: createHash('sha256').update(publicKey).digest('hex') } })
+  w.uoa.cleanup = async () => {
+    await prisma.localInferenceAttempt.deleteMany({ where: { hostId } })
+    await prisma.inferenceResourceAdmission.deleteMany({ where: { resourceId: resource.id } })
+    await prisma.localInferenceHost.update({ where: { id: hostId }, data: { inferenceResourceId: null } })
+    await prisma.localInferenceResource.delete({ where: { id: resource.id } })
+  }
+  const { connectionEpoch: original } = await prisma.localInferenceHost.update({ where: { id: hostId },
+    data: { inferenceResourceId: resource.id } })
+  const channel = await prisma.channel.create({ data: { label: 'CLI', slug: 'cli', organizationId,
+    projectId: project.id, teamId: team.id } })
+  const thread = await prisma.thread.create({ data: { channelId: channel.id } })
+  const agent = await prisma.agent.create({ data: { name: 'CLI', ownerUserId: ownerId,
+    organizationId, projectId: project.id, teamId: team.id } })
+  const queue = async (hostEpoch: number, createdAt: Date) => {
+    const run = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id, status: 'running' } })
+    const id = randomUUID()
+    return prisma.localInferenceAttempt.create({ data: {
+      id, hostEpoch, hostId, createdAt, organizationId, runId: run.id, runFence: randomUUID(),
+      invocationId: randomUUID(), bindingId: randomUUID(), deadlineAt: new Date(Date.now() + 300_000),
+      modelDigest: 'a'.repeat(64), requestDigest: 'b'.repeat(64),
+      encryptedRequest: Uint8Array.from(sealLocalInferenceAttempt(KEY_RING, { attemptId: id, hostEpoch })),
+    } })
+  }
+  const poll = (connectionEpoch: number, requestId: string) => prisma.$transaction(tx =>
+    pollLocalInferenceAttempt(tx, { hostId, requestId, connectionEpoch, encryptionKeyRing: KEY_RING }))
+  const old = await queue(original, new Date(Date.now() - 5_000))
+  const current = original + 1
+  const fresh = await queue(current, new Date())
+  await prisma.localInferenceHost.update({ where: { id: hostId }, data: { connectionEpoch: current } })
+  assert.equal(await poll(original, randomUUID()), null, 'a superseded socket cannot claim or fence')
+  const get = (id: string) => prisma.localInferenceAttempt.findUniqueOrThrow({ where: { id } })
+  assert.equal((await get(old.id)).state, 'queued')
+  const id = randomUUID()
+  const claimed = await poll(current, id)
+  assert.deepEqual(claimed?.request, { attemptId: fresh.id, hostEpoch: current })
+  const ended = await get(old.id)
+  assert.ok(ended.terminalAt)
+  assert.deepEqual([ended.state, ended.failureReason, ended.resourceAdmissionId, ended.leasedAt, ended.pollRequestId],
+    ['failed', LOCAL_CLI_RECONNECTED_BEFORE_PICKUP, null, null, null])
+  assert.deepEqual(ended.encryptedRequest, old.encryptedRequest)
+  assert.deepEqual(await poll(current, id), claimed, 'lost replies replay only to this connection')
+  const live = await prisma.localInferenceAttempt.update({ where: { id: fresh.id },
+    data: { state: 'accepted', acceptedAt: new Date() } })
+  await prisma.localInferenceHost.update({ where: { id: hostId }, data: { connectionEpoch: current + 1 } })
+  assert.equal(await poll(current + 1, id), null)
+  assert.equal(await poll(current + 1, randomUUID()), null)
+  assert.deepEqual(await get(fresh.id), live)
+  assert.deepEqual(await get(old.id), ended)
+  assert.equal(await prisma.inferenceResourceAdmission.count({ where: { resourceId: resource.id } }), 1)
 })

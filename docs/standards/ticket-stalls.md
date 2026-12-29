@@ -29,6 +29,12 @@ The first one that applies wins.
 | `not_started` | It is assigned to an agent that never started | 1 hour |
 | `quiet` | Nothing at all has happened on it, whatever its agent plans | 3 days |
 
+When a Computer reconnects before picking up an agent's local CLI request,
+the first failed run can bring the automatic check forward to one minute.
+This check reads the current status. It cannot replay the interrupted request,
+replace an explicit reminder or bypass a hold. Consecutive failures keep the
+usual hourly limit.
+
 An agent that looks at its own ticket is not movement. The automatic hourly check
 ([reminders](ticket-work-reminders.md)) is not a plan, and a wake by a reminder and
 the run it starts are not activity: only what the agent then does is, such as a

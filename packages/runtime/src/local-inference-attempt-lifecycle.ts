@@ -2,6 +2,9 @@ import type { LocalInferenceAttempt, Prisma, RunStatus } from '@prisma/client'
 
 import { NOTIFY_PAYLOAD_LIMIT_BYTES } from './realtime-publish.js'
 
+/** A newer Computer connection found this prompt before any lease was issued. */
+export const LOCAL_CLI_RECONNECTED_BEFORE_PICKUP = 'local_cli_reconnected_before_pickup'
+
 type Tx = Prisma.TransactionClient
 export type LocalInferenceAttemptLifecycle = 'active' | 'completed' | 'cancelled' | 'expired' | 'fenced'
 
