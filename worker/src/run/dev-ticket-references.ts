@@ -3,6 +3,7 @@ import { eligible, referenceEdges, supersededSession } from '../control/ticket-s
 import { z } from 'zod'
 import { ticketWriterFence } from '@nessie/executor-manage'
 import { projectGroupPending } from './dev-project-group.js'
+import { transferRequests } from './dev-ticket-transfer-proof.js'
 import { archiveAuthority } from './dev-ticket-archive.js'
 import { DevThreadDenied, authorizeDevThread, devCapacityTicket, devRunTeam, hasDevTicketLaunchTool,
   mayGroupDevThreads } from './dev-thread-authority.js'
@@ -104,6 +105,9 @@ export async function ticketReferences(ctx: BuiltinToolRuntimeContext, raw: unkn
         superseded: !!writer.releasedAt && await supersededSession(prisma, id),
         // This is an instruction to check, independent of whether a private copy even exists.
         checkImports: !!writer.releasedAt && !writer.workUnitId && !!writer.prNumber && !writer.intent.importSuccessor,
+        ...(!archiveOnly && !!writer.releasedAt && !!writer.prNumber && !writer.intent.importSuccessor
+          && (await transferRequests(prisma, writer)).length
+          ? { checkTransfers: true } : {}),
         transferredToFollowUp: !!writer.intent.importSuccessor,
         ...(mayGroupDevThreads(ctx.resolvedBuiltinToolIds) && !writer.releasedAt && !writer.withdrawnAt
           && !observed?.archived && !observed?.settled && projectGroupPending(link)

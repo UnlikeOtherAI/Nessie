@@ -5,7 +5,8 @@ import { devT3ChoiceId, safeDevT3Field, t3TurnBusy, type DevT3Client } from '@ne
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import { z } from 'zod'
 import { isFableModel } from './dev-ticket-model-role.js'
-import { monitorProvider } from './dev-ticket-placement.js'
+import { monitorProvider, verifyAccount } from './dev-ticket-placement.js'
+import { writerAccountReadings } from './dev-ticket-accounts.js'
 import {
   choiceScope, verifyChoice, writerSelection,
   type Choice, type TicketWorkspace, type WorkspaceReader,
@@ -153,11 +154,12 @@ export async function configureTicketThread(
     throw new Error('Wait for the current T3 turn to finish before changing the provider or model.')
   }
   const route = await currentWriter(prisma, writer, link, readRoutes)
+  const usage = await writerAccountReadings(ctx, route, writer.taskId, readRoutes)
   const selected = await verifyChoice(route, client, {
     environmentId: link.environmentId,
     t3ProjectId: link.remoteProjectId,
     selectionReason: input.selectionReason,
-  }, input.modelSelection, ring)
+  }, input.modelSelection, ring, verifyAccount(route, usage))
   const configured = await client.configure(link.threadId, selected.modelSelection)
   if (!selectionsMatch(configured.modelSelection, selected.modelSelection)) {
     throw new Error('T3 did not accept the requested provider or model configuration.')

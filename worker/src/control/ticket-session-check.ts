@@ -7,7 +7,7 @@ import { lockRetainedTicketTrigger, lockTicketWake } from './ticket-wake-lock.js
 type Scope = { organizationId: string; projectId: string; taskId: string; agentId: string; workId: string }
 type Facts = { review: boolean; state: string; released: boolean; merged: boolean | null; settled: boolean;
   importPending: boolean | null; pendingSend?: boolean; watched?: boolean; overdue?: boolean; stale?: boolean
-  movedMerge?: boolean; archivedUnsettled?: boolean
+  transferPending?: boolean; movedMerge?: boolean; archivedUnsettled?: boolean
   personal?: boolean; protectedRequest?: boolean; progressing?: boolean }
 
 /** A hint for an existing reminder, never authority to move a ticket or settle a session. */
@@ -28,6 +28,11 @@ export function sessionCheckNote(facts: Facts): string {
   if (facts.personal) return ''
   if (!facts.released && facts.watched) return 'A possible T3 move is unresolved. Verify the destination and access.'
   if (facts.merged && !facts.settled) return 'The merged PR has no matching T3 settlement receipt.'
+  if (facts.merged && facts.settled && facts.released && facts.transferPending) {
+    return 'A transfer source lacks a receipt. Before Done, read transfers:true on the owning session. '
+      + 'For each verified idle source with no other work, use dev_thread_organize with its transferRef, '
+      + 'action:settle and retire:true. Confirm every receipt on readback. Keep blocked work in Review.'
+  }
   if (facts.merged && facts.importPending) return 'The original settled. Verify the missing T3 import receipt. '
     + 'Read imports:true on the original session. For a proven idle copy with no other work use its current '
     + 'importRef with dev_thread_recover and settleOnly:true. Confirm the receipt on readback.'
@@ -86,6 +91,12 @@ async function comparison(db: Prisma.TransactionClient, scope: Scope) {
         AND d.feedback_state#>>'{snapshot,state}' = 'merged'
         AND d.feedback_state#>>'{snapshot,mergeCommit}' = d.feedback_state->>'mergeWake' AS merged,
       d.feedback_state->>'settledMerge' IS NOT DISTINCT FROM d.feedback_state->>'mergeWake' AS settled,
+      d.intent ? 'originalEnvironmentId' AND d.work_unit_id IS NULL AND w.awaiting_answer_at IS NULL
+        AND d.intent->>'importSuccessor' IS NULL AND d.pr_number IS NOT NULL AND EXISTS (
+          SELECT 1 FROM dev_ticket_turns x WHERE x.writer_id = d.id AND x.receipt->>'mode' = 'transferred'
+          AND (d.intent->'transferSettlements'->(x.request_key::text)->>'sha' IS DISTINCT FROM d.feedback_state->>'mergeWake'
+            OR d.intent->'transferSettlements'->(x.request_key::text)->>'step' IS DISTINCT FROM 'confirmed')
+        ) AS "transferPending",
       (d.intent->>'importToken' IS NOT NULL OR d.intent->'importAttempt'->>'token' IS NOT NULL
         OR d.intent->>'unsettledImportAt' > to_char(now() AT TIME ZONE 'UTC' - interval '1 hour',
           'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'))

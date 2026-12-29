@@ -174,6 +174,7 @@ export const reportExecutorHeartbeat = async (
   t3ThreadOrganizeSupported?: true
   monitorRequest?: { expiresAt: string } | null
   devMonitorSupported?: true
+  t3AllowancesSupported?: true
   codingSessionClose?: Array<{ ownerKey: string; reason: string; sessionId?: string }>
   connectionEpoch: string
   status: string
@@ -256,7 +257,8 @@ export const reportExecutorHeartbeat = async (
       ? await exchangeTicketWatch(tx, executor.id, input.t3TicketAttention, now, grants) : undefined
     const t3ThreadUsageRequest = dashboardAllowed
       ? await exchangeDevUsage(tx, executor.id, input.t3ThreadUsage, observedAt, now) : undefined
-    const monitor = prepareExecutorMonitorHeartbeat(executor, input, now, monitorEncryption)
+    const monitor = prepareExecutorMonitorHeartbeat(executor, input, now, monitorEncryption,
+      dashboardAllowed && !input.t3SessionsServiceOnly && !executor.ownerPausedAt)
     const dev = input.monitor?.dev
     const sampled = dev && new Date(dev.capturedAt)
     const complete = dev?.activeT3ThreadIds && dev.activeT3ThreadIds.length === dev.activeT3Sessions
