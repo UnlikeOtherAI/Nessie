@@ -37,7 +37,13 @@ const onRealRun = async (
 const pendingOf = (prisma: PrismaClient, workId: string) =>
   prisma.agentReminder.findMany({ where: { workId, status: 'pending' } })
 
-runDatabaseTest('settled Review tickets back off automatic fallback wakes to 12 hours and allow longer check_back_in', async (t) => {
+const clearPending = (prisma: PrismaClient, workId: string) =>
+  prisma.agentReminder.updateMany({
+    where: { workId, status: 'pending' },
+    data: { status: 'cancelled', cancelledReason: 'replaced' },
+  })
+
+runDatabaseTest('settled Review tickets back off to 12h, guard unsettled receipts, and shorten when moved back to In progress', async (t) => {
   const prisma = new PrismaClient()
   const s = await seedTicketWork(prisma)
   t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
@@ -47,33 +53,49 @@ runDatabaseTest('settled Review tickets back off automatic fallback wakes to 12 
   // Review with an active unreleased writer stays on the 60-minute cap.
   await move(prisma, s, task.id, s.columns.review)
   const writerId = randomUUID()
+  const requestKey = randomUUID()
   await prisma.$executeRaw`
     INSERT INTO dev_ticket_writers (
       id, task_id, work_id, agent_id, project_id, team_id, organization_id,
-      assignment_revision, generation, source, request_key, pr_number
+      assignment_revision, generation, source, request_key, intent, pr_number
     ) VALUES (
       ${writerId}::uuid, ${task.id}::uuid, ${work.id}::uuid, ${s.agentId}::uuid,
       ${s.projectId}::uuid, ${s.teamId}::uuid, ${s.organizationId}::uuid,
-      1, 1, 't3', ${`req-${writerId}`}, 42
+      1, 1, 't3', ${requestKey}::uuid, '{}'::jsonb, 42
     )`
   const activeLong = await executeBuiltinTool('check_back_in', { minutes: 480, note: 'still open' }, context)
   assert.equal(activeLong.success, true, activeLong.output)
   assert.match(activeLong.output, /checked at least hourly, so this is 60 minutes, not 480/)
-  await prisma.agentReminder.updateMany({ where: { workId: work.id, status: 'pending' },
-    data: { status: 'cancelled', cancelledReason: 'replaced' } })
+  await clearPending(prisma, work.id)
 
-  // Released writer without settlement (shutdown IS NULL) stays on the 60-minute hourly safety net.
+  // Withdrawn but not yet released stays on the 60-minute safety net.
   await prisma.$executeRaw`
-    UPDATE dev_ticket_writers SET released_at = now(), withdrawn_at = now() WHERE id = ${writerId}::uuid`
+    UPDATE dev_ticket_writers SET withdrawn_at = now() WHERE id = ${writerId}::uuid`
   assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id }), true)
-  const [unsettled] = await pendingOf(prisma, work.id)
-  assert.equal(unsettled!.note, TICKET_WORK_HOURLY_CHECK_NOTE)
-  await prisma.agentReminder.updateMany({ where: { workId: work.id, status: 'pending' },
-    data: { status: 'cancelled', cancelledReason: 'replaced' } })
+  assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_HOURLY_CHECK_NOTE)
+  await clearPending(prisma, work.id)
 
-  // Settled writer (released + shutdown receipt) in Review with zero active writers backs off to 12 hours.
+  // Released writer without settlement (or with missing=true or unsettled mergeWake) stays hourly.
   await prisma.$executeRaw`
-    UPDATE dev_ticket_writers SET shutdown = '{"archived":true}'::jsonb WHERE id = ${writerId}::uuid`
+    UPDATE dev_ticket_writers SET released_at = now(),
+      shutdown = '{"archived":true,"missing":true}'::jsonb
+    WHERE id = ${writerId}::uuid`
+  assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id }), true)
+  assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_HOURLY_CHECK_NOTE)
+  await clearPending(prisma, work.id)
+
+  await prisma.$executeRaw`
+    UPDATE dev_ticket_writers SET shutdown = '{"archived":true}'::jsonb,
+      feedback_state = '{"mergeWake":"abc123"}'::jsonb
+    WHERE id = ${writerId}::uuid`
+  assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id }), true)
+  assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_HOURLY_CHECK_NOTE)
+  await clearPending(prisma, work.id)
+
+  // Cleanly settled writer (released + archived + settledMerge matches mergeWake) backs off to 12 hours.
+  await prisma.$executeRaw`
+    UPDATE dev_ticket_writers SET feedback_state = '{"mergeWake":"abc123","settledMerge":"abc123"}'::jsonb
+    WHERE id = ${writerId}::uuid`
   const beforeIdle = Date.now()
   assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id }), true)
   const [idleFallback] = await pendingOf(prisma, work.id)
@@ -81,7 +103,17 @@ runDatabaseTest('settled Review tickets back off automatic fallback wakes to 12 
   const idleMinutes = (idleFallback!.dueAt.getTime() - beforeIdle) / 60_000
   assert.ok(idleMinutes > 719 && idleMinutes <= 720.5, `expected ~720m idle fallback, got ${idleMinutes}`)
 
-  // Explicit longer check_back_in is honoured without shortening to 60m, while 60m remains allowed.
+  // Moving back to In progress pulls a pending 12h automatic reminder back inside 60 minutes.
+  await move(prisma, s, task.id, s.columns.inProgress)
+  const beforePullAuto = Date.now()
+  assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id }), true)
+  const [pulledAuto] = await pendingOf(prisma, work.id)
+  assert.equal(pulledAuto!.note, TICKET_WORK_HOURLY_CHECK_NOTE)
+  const pulledAutoMinutes = (pulledAuto!.dueAt.getTime() - beforePullAuto) / 60_000
+  assert.ok(pulledAutoMinutes > 59 && pulledAutoMinutes <= 60.5, `expected <=60m, got ${pulledAutoMinutes}`)
+
+  // Back in Review: explicit 480m check_back_in is honoured, and moving to In progress pulls it back to 60m.
+  await move(prisma, s, task.id, s.columns.review)
   const beforeExplicit = Date.now()
   const explicit = await executeBuiltinTool('check_back_in', { minutes: 480, note: 'waiting on UAT' }, context)
   assert.equal(explicit.success, true, explicit.output)
@@ -89,4 +121,12 @@ runDatabaseTest('settled Review tickets back off automatic fallback wakes to 12 
   const [explicitRow] = await pendingOf(prisma, work.id)
   const explicitMinutes = (explicitRow!.dueAt.getTime() - beforeExplicit) / 60_000
   assert.ok(explicitMinutes > 479 && explicitMinutes < 481, `expected 480m, got ${explicitMinutes}`)
+
+  await move(prisma, s, task.id, s.columns.inProgress)
+  const beforePullExplicit = Date.now()
+  assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id }), true)
+  const [pulledExplicit] = await pendingOf(prisma, work.id)
+  assert.equal(pulledExplicit!.note, 'waiting on UAT')
+  const pulledExplicitMinutes = (pulledExplicit!.dueAt.getTime() - beforePullExplicit) / 60_000
+  assert.ok(pulledExplicitMinutes > 59 && pulledExplicitMinutes <= 60.5, `expected <=60m, got ${pulledExplicitMinutes}`)
 })

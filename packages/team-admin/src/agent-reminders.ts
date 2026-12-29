@@ -69,22 +69,60 @@ const isIdleSettledReviewWork = async (
 ): Promise<boolean> => {
   const work = await tx.agentTicketWork.findUnique({
     where: { id: workId },
-    select: {
-      awaitingAnswerAt: true,
-      task: { select: { status: true, column: { select: { category: true } } } },
-    },
+    select: { awaitingAnswerAt: true, task: { select: { status: true } } },
   })
-  const inReview = work?.task?.status === 'review' || work?.task?.column?.category === 'review'
-  if (!work || !inReview) return false
-  const [counts] = await tx.$queryRaw<Array<{ activeWriters: bigint; settledWriters: bigint }>>(Prisma.sql`
+  if (!work || work.task?.status !== 'review') return false
+  const [counts] = await tx.$queryRaw<Array<{
+    unreleased: bigint; settledOk: bigint; pendingSettlement: bigint
+  }>>(Prisma.sql`
     SELECT
-      count(*) FILTER (WHERE released_at IS NULL AND withdrawn_at IS NULL) AS "activeWriters",
-      count(*) FILTER (WHERE released_at IS NOT NULL AND shutdown IS NOT NULL) AS "settledWriters"
-    FROM dev_ticket_writers
-    WHERE work_id = ${workId}::uuid
+      count(*) FILTER (WHERE d.released_at IS NULL) AS unreleased,
+      count(*) FILTER (
+        WHERE d.released_at IS NOT NULL
+          AND d.shutdown->>'archived' = 'true'
+          AND d.shutdown->>'missing' IS NULL
+      ) AS "settledOk",
+      count(*) FILTER (
+        WHERE d.released_at IS NOT NULL AND (
+          (d.feedback_state ? 'mergeWake'
+            AND d.feedback_state->>'settledMerge' IS DISTINCT FROM d.feedback_state->>'mergeWake')
+          OR (d.pr_number IS NOT NULL
+            AND (d.shutdown IS NULL OR d.shutdown->>'archived' IS DISTINCT FROM 'true'
+              OR d.shutdown->>'missing' IS NOT NULL))
+          OR (d.intent ? 'originalEnvironmentId' AND d.work_unit_id IS NULL
+            AND d.intent->>'importSuccessor' IS NULL AND d.pr_number IS NOT NULL
+            AND EXISTS (
+              SELECT 1 FROM dev_ticket_turns x
+              WHERE x.writer_id = d.id AND x.receipt->>'mode' = 'transferred'
+                AND (d.intent->'transferSettlements'->(x.request_key::text)->>'sha'
+                    IS DISTINCT FROM d.feedback_state->>'mergeWake'
+                  OR d.intent->'transferSettlements'->(x.request_key::text)->>'step'
+                    IS DISTINCT FROM 'confirmed')
+            ))
+          OR ((d.intent->>'importToken' IS NOT NULL
+              OR d.intent->'importAttempt'->>'token' IS NOT NULL
+              OR d.intent->>'unsettledImportAt' > to_char(now() AT TIME ZONE 'UTC' - interval '1 hour',
+                'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'))
+            AND d.intent->>'importSuccessor' IS NULL
+            AND (d.intent#>>'{importSettlement,sha}' IS DISTINCT FROM d.feedback_state->>'mergeWake'
+              OR d.intent#>>'{importSettlement,token}' IS DISTINCT FROM
+                COALESCE(d.intent#>>'{importAttempt,token}', d.intent->>'importToken')))
+          OR (d.pr_number IS NULL AND d.publication IS NULL AND d.pending_turn IS NULL
+            AND d.worktree IS NOT NULL AND d.branch IS NOT NULL
+            AND NOT (d.intent ? 'importWatch')
+            AND EXISTS (
+              SELECT 1 FROM dev_thread_links l
+              WHERE l.id = d.id
+                AND l.organize_state->>'archived' = 'true'
+                AND l.organize_state->>'settled' = 'false'
+            ))
+        )
+      ) AS "pendingSettlement"
+    FROM dev_ticket_writers d
+    WHERE d.work_id = ${workId}::uuid
   `)
-  if (!counts || Number(counts.activeWriters) > 0) return false
-  return Number(counts.settledWriters) > 0 || work.awaitingAnswerAt !== null
+  if (!counts || Number(counts.unreleased) > 0 || Number(counts.pendingSettlement) > 0) return false
+  return Number(counts.settledOk) > 0 || work.awaitingAnswerAt !== null
 }
 
 const setTicketWorkReminder = async (
@@ -321,7 +359,6 @@ export const ensureTicketWorkCheckBack = async (
   if (!work?.threadId || work.status === 'parked'
     || !(TICKET_WORK_LIVE_STATUSES as readonly string[]).includes(work.status)) return false
   const pending = await tx.agentReminder.findFirst({ where: { workId: input.workId, status: 'pending' } })
-  if (pending && !pending.automaticCheck) return false
   const last = work.reminders[0]
   if (!pending && last?.cancelledReason === 'person' && (!input.runId || last.createdByRunId === input.runId)) {
     return false
@@ -331,6 +368,34 @@ export const ensureTicketWorkCheckBack = async (
     && await reconnectCheck(tx, { workId: input.workId, runId: input.runId, agentId: work.agentId,
       threadId: work.threadId, now })
   const idleReview = !recover && await isIdleSettledReviewWork(tx, input.workId)
+  const hourlyDueAt = new Date(+now + TICKET_WORK_CHECK_BACK_MAX_MINUTES * 60_000)
+  if (pending) {
+    if (recover && pending.automaticCheck) {
+      const dueAt = pending.dueAt < new Date(+now + 60_000) ? pending.dueAt : new Date(+now + 60_000)
+      const advanced = await tx.agentReminder.updateMany({
+        where: { id: pending.id, status: 'pending', automaticCheck: true, dueAt: pending.dueAt },
+        data: {
+          automaticCheck: false, dueAt, createdByRunId: recover,
+          note: 'The Computer reconnected before pickup. Check current ticket, session and PR status before acting. '
+            + 'Verify prior effects and never repeat an action on a missing reply alone.',
+        },
+      })
+      return advanced.count === 1
+    }
+    // Work left idle Review (e.g. moved back to In progress or started a new writer):
+    // pull any >60m pending reminder back inside the hourly safety net.
+    if (!recover && !idleReview && pending.dueAt > hourlyDueAt) {
+      const pulled = await tx.agentReminder.updateMany({
+        where: { id: pending.id, status: 'pending', dueAt: pending.dueAt },
+        data: {
+          dueAt: hourlyDueAt,
+          ...(pending.automaticCheck ? { note: TICKET_WORK_HOURLY_CHECK_NOTE } : {}),
+        },
+      })
+      return pulled.count === 1
+    }
+    return false
+  }
   const fallbackMinutes = idleReview
     ? TICKET_WORK_IDLE_REVIEW_CHECK_BACK_MINUTES
     : TICKET_WORK_CHECK_BACK_MAX_MINUTES
@@ -342,15 +407,6 @@ export const ensureTicketWorkCheckBack = async (
     automaticCheck: true, dueAt: new Date(+now + fallbackMinutes * 60_000),
     note: idleReview ? TICKET_WORK_IDLE_REVIEW_CHECK_NOTE : TICKET_WORK_HOURLY_CHECK_NOTE,
     createdByRunId: input.runId,
-  }
-  if (pending) {
-    if (!recover) return false
-    if (pending.dueAt < check.dueAt) check.dueAt = pending.dueAt
-    // A concurrent cancellation wins. Preserve the one pending row and its delivery identity.
-    const advanced = await tx.agentReminder.updateMany({
-      where: { id: pending.id, status: 'pending', automaticCheck: true, dueAt: pending.dueAt }, data: check,
-    })
-    return advanced.count === 1
   }
   await tx.agentReminder.create({
     data: {

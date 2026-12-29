@@ -18,6 +18,25 @@ import { requireDelegatedExecutorSurface } from './pa-tools/executor-human-surfa
 import { devMachineReport } from './dev-machine-report.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from './tool-types.js'
 
+const DEV_MACHINES_PROBE_CONCURRENCY = 4
+
+const mapBounded = async <T, R>(
+  items: readonly T[],
+  limit: number,
+  worker: (item: T) => Promise<R>,
+): Promise<R[]> => {
+  const results = new Array<R>(items.length)
+  let next = 0
+  const run = async () => {
+    while (next < items.length) {
+      const index = next++
+      results[index] = await worker(items[index]!)
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, run))
+  return results
+}
+
 export const runDevMachines = async (context: BuiltinToolRuntimeContext,
   connect = devT3Connection,
   readRoutes: WorkspaceReader = ticketWorkspaces(context.prisma), projectId?: string, input: DevMachinesInput = {},
@@ -47,7 +66,7 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
     if (setup) {
       const { environments: registrations } = await devReadinessEnvironments(context, setup, signal, environmentId)
       const routes = setup.projectId ? await readRoutes({ ...setup, projectId: setup.projectId }, registrations) : []
-      const probed = await Promise.all(registrations.map(async (row) => {
+      const probed = await mapBounded(registrations, DEV_MACHINES_PROBE_CONCURRENCY, async (row) => {
         const machineId = row.machineId
           && await verifiedDevEnvironmentMachine(context.prisma, row, row.instanceId, row.machineId)
         if (!details(row.id, machineId)) return null
@@ -67,7 +86,7 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
           if (item.projects.length) item.repositoryCheckout = 'matched'
         } catch (error) { if (!(error instanceof DevT3Error)) throw error }
         return { machineId, item }
-      }))
+      })
       for (const entry of probed) if (entry) environments.push(entry)
     }
   }
@@ -76,7 +95,7 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
       organizationId: work.organizationId, teamId, projectId: work.projectId }) : []
     const rows = await context.prisma.devEnvironment.findMany({ where: { teamId,
       organizationId: actor.tenant.organizationId, instanceId: { not: null } }, orderBy: { id: 'asc' } })
-    const probed = await Promise.all(rows.map(async (row) => {
+    const probed = await mapBounded(rows, DEV_MACHINES_PROBE_CONCURRENCY, async (row) => {
       if (!await allowsExternalTicketLaunch(context.prisma, work?.projectId ?? context.channel.projectId,
         row.id, row.machineId)) return null
       let auth
@@ -122,11 +141,6 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
         const { client } = await connect(context.prisma, context.mcpSecrets!.resolver,
           auth.organizationId, auth.env.instanceId, auth.triggerId)
         if (work && routesOnHost.length) {
-          // Overlap capabilities with project discovery on the same host to halve per-host RTT.
-          const capabilitiesResult = client.capabilities().then(
-            value => ({ ok: true as const, value }),
-            error => ({ ok: false as const, error }),
-          )
           const ids = t3ProjectId ? [t3ProjectId] : routesOnHost.some(route => route.isolation === 'stock')
             ? (await client.projects()).map(project => project.id) : []
           const workspaces = (await Promise.all(routesOnHost.map(async route => {
@@ -138,9 +152,7 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
           item.projects = workspaces.slice(0, 200).map(w => ({ id: w.t3ProjectId, title: w.repository.repository }))
           if (workspaces.length > item.projects.length) item.projectsOmitted = workspaces.length - item.projects.length
           if (workspaces.length) {
-            const cap = await capabilitiesResult
-            if (!cap.ok) throw cap.error
-            const capabilities = cap.value
+            const capabilities = await client.capabilities()
             item.workspaces = workspaces.map(w => ({ t3ProjectId: w.t3ProjectId, installed: w.installed,
               ...offeredModels(w, capabilities, executorCommandEncryptionSecret, modelOffset) }))
             if (observation) {
@@ -162,7 +174,7 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
         }
       } catch (error) { if (!(error instanceof DevT3Error)) throw error }
       return { environment: { machineId, item }, observation, usageCallbacks }
-    }))
+    })
     for (const entry of probed) {
       if (!entry) continue
       if (entry.observation) observations.push(entry.observation)
