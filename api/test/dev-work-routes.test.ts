@@ -5,7 +5,8 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { buildNessieMcpServer } from '../src/mcp/server.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
 import { after, before, describe, it } from 'node:test'
-import { DEV_T3_CATALOG_ID, DevWorkDetailSchema, DevWorkListSchema, TicketActivityPageSchema } from '@nessie/schemas'
+import { DEV_T3_CATALOG_ID, DevWorkDetailSchema, DevWorkListSchema, TICKET_USAGE_DETAIL_HEADER,
+  TicketActivityPageSchema } from '@nessie/schemas'
 import {
   DEV_T3_GRANT, devThreadGrantees, projectMcpToolDescriptors, setAgentToolPolicyForRegistryEntry,
 } from '@nessie/mcp-manage'
@@ -189,15 +190,23 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
     assert.equal(detail.statusCode, 200, detail.body)
     const read = DevWorkDetailSchema.parse(detail.json().data)
     assert.equal(read.stage, 'working')
-    assert.deepEqual(read.usage, { rows: [], missingRuns: 0 }, 'a T3 session nobody has counted yet')
+    assert.deepEqual(detail.json().data.usage, { rows: [], missingRuns: 0 }, 'legacy client omits new keys')
+    assert.deepEqual(read.usage, { rows: [], agentRows: [], missingRuns: 0 }, 'a T3 session nobody has counted yet')
     const { environmentId } = await prisma.devThreadLink.findUniqueOrThrow({ where: { id: sessionId } })
     const thread = await prisma.devUsageThread.create({ data: { organizationId, teamId, projectId, taskId,
       environmentId, threadId: 'thread', role: 'implementer' } })
     await prisma.devRunUsage.create({ data: { taskId, runId: 'private-run', usageThreadId: thread.id, ordinal: 1,
-      status: 'completed', attempts: 1, models: ['actual'], effort: 'high', coverage: 'complete', inputTokens: 5_000_000_000n,
-      cacheReadTokens: 4_000_000_000n, outputTokens: 12n, observedAt: new Date() } })
-    const counted = await app.inject({ method: 'GET', url: '/api/v1/executors/dev/work/' + taskId })
+      status: 'completed', attempts: 1, provider: 'codex', models: ['actual'], effort: 'high', coverage: 'complete',
+      inputTokens: 5_000_000_000n, cacheReadTokens: 4_000_000_000n, outputTokens: 12n, observedAt: new Date() } })
+    const counted = await app.inject({
+      method: 'GET', url: '/api/v1/executors/dev/work/' + taskId,
+      headers: { [TICKET_USAGE_DETAIL_HEADER]: '1' },
+    })
     const [row] = DevWorkDetailSchema.parse(counted.json().data).usage!.rows
+    assert.equal(row?.provider, 'codex')
+    const legacyCounted = await app.inject({ method: 'GET', url: '/api/v1/executors/dev/work/' + taskId })
+    assert.equal('agentRows' in legacyCounted.json().data.usage, false)
+    assert.equal('provider' in legacyCounted.json().data.usage.rows[0], false)
     const work = await paired('nessie_dev_work_list', { limit: 1 })
     assert.equal(work.items[0].taskId, taskId)
     const detailViaMcp = await paired('nessie_dev_work_get', { taskId, includeBuilds: false })

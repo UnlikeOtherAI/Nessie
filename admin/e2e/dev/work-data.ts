@@ -231,19 +231,24 @@ const histories: Record<string, Pick<DevWorkDetail, 'threadPath' | 'events' | 'u
       event('413-3', '2026-12-07T09:12:00.000Z', 'session_progress', implementer.id, 'Updated the menu model.'),
       event('413-2', '2026-12-07T08:45:00.000Z', 'session_started', implementer.id, 'Implementation started.'),
       event('413-1', startedAt, 'started', null, 'CTO picked up the ticket.'),
-    ], usage: { missingRuns: 4, rows: [
-      { role: 'implementer', models: ['gpt-6.2-astra'], effort: 'high', runs: 6, failedRuns: 1, restarts: 2, incompleteRuns: 0,
-        inputTokens: 18_432_120, cacheReadTokens: 16_904_448, cacheWriteTokens: null, outputTokens: 96_310,
-        subagentInputTokens: null, subagentOutputTokens: null },
-      { role: 'reviewer', models: ['claude-opus-5-5'], effort: 'medium', runs: 2, failedRuns: 0, restarts: 0, incompleteRuns: 1,
-        inputTokens: 2_140_900, cacheReadTokens: 1_880_200, cacheWriteTokens: 201_000, outputTokens: 18_240,
-        subagentInputTokens: null, subagentOutputTokens: null },
-      { role: 'implementer', models: ['grok-code'], effort: null, runs: 1, failedRuns: 0, restarts: 0, incompleteRuns: 1,
-        inputTokens: null, cacheReadTokens: null, cacheWriteTokens: null, outputTokens: null,
+    ], usage: { missingRuns: 4, agentRows: [
+      { billing: 'billed', provider: 'anthropic', model: 'claude-sonnet-4-5', calls: 5,
+        inputTokens: 420_000, cacheReadTokens: 310_000, cacheWriteTokens: 40_000, outputTokens: 8_400 },
+      { billing: 'local', provider: 'openai-compatible', model: 'cli:codex', calls: 12,
+        inputTokens: 980_000, cacheReadTokens: null, cacheWriteTokens: null, outputTokens: 11_200 },
+    ], rows: [
+      { role: 'implementer', provider: 'codex', models: ['gpt-6.2-astra'], effort: 'high', runs: 6, failedRuns: 1,
+        restarts: 2, incompleteRuns: 0, inputTokens: 18_432_120, cacheReadTokens: 16_904_448, cacheWriteTokens: null,
+        outputTokens: 96_310, subagentInputTokens: null, subagentOutputTokens: null },
+      { role: 'reviewer', provider: 'claudeAgent', models: ['claude-opus-5-5'], effort: 'medium', runs: 2,
+        failedRuns: 0, restarts: 0, incompleteRuns: 1, inputTokens: 2_140_900, cacheReadTokens: 1_880_200,
+        cacheWriteTokens: 201_000, outputTokens: 18_240, subagentInputTokens: null, subagentOutputTokens: null },
+      { role: 'implementer', provider: null, models: ['grok-code'], effort: null, runs: 1, failedRuns: 0, restarts: 0,
+        incompleteRuns: 1, inputTokens: null, cacheReadTokens: null, cacheWriteTokens: null, outputTokens: null,
         subagentInputTokens: null, subagentOutputTokens: null },
     ] } },
   [needsApproval.taskId]: {
-    threadPath: '/channels/platform/threads/cleanup-migration', usage: { rows: [], missingRuns: 0 }, events: [
+    threadPath: '/channels/platform/threads/cleanup-migration', usage: { rows: [], agentRows: [], missingRuns: 0 }, events: [
       event('414-6', '2026-12-07T09:58:00.000Z', 'approval_requested', approval.id, 'Approve the reviewed migration.'),
       event('414-5', '2026-12-07T09:43:00.000Z', 'session_progress', approval.id, 'Checked the rollback plan.'),
       event('414-4', '2026-12-07T09:25:00.000Z', 'session_progress', approval.id, 'Migration rehearsal passed.'),

@@ -3,6 +3,7 @@ import { displayBuildReport } from './builds'
 import { devSnapshot } from '../../lib/dev-snapshots'
 import {
   BUILD_EVIDENCE_HEADER,
+  TICKET_USAGE_DETAIL_HEADER,
   DevEnvironmentSchema,
   T3ComputersSchema,
   DevEnvironmentsResponseSchema,
@@ -53,7 +54,7 @@ export const useDevTicket = (taskId: string) => {
   return useApiQuery({
     enabled: Boolean(taskId),
     queryFn: (api) => api.get(`/api/v1/executors/dev/work/${taskId}`, DevWorkDetailSchema,
-      { [BUILD_EVIDENCE_HEADER]: '1' }),
+      { [BUILD_EVIDENCE_HEADER]: '1', [TICKET_USAGE_DETAIL_HEADER]: '1' }),
     queryKey: devKeys.ticket(context, taskId),
     ...devSnapshot(devKeys.ticket(context, taskId), DevWorkDetailSchema, ticket => ({
       ...ticket, sessions: ticket.sessions.map(displaySession),

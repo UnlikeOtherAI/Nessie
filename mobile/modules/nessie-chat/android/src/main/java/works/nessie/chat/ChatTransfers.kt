@@ -47,13 +47,18 @@ internal fun Request.Builder.financeReadHeaders(method: String, target: HttpUrl)
 }
 
 private val BUILD_EVIDENCE_PATH = Regex("/api/v1/executors/dev/(?:builds(?:/[^/]+)?|work/[^/]+)")
+private val TICKET_WORK_DETAIL_PATH = Regex("/api/v1/executors/dev/work/[^/]+")
 
 /**
  * A build's report carries its revision, coverage and set-up only for an app that says it can read them
- * (`BUILD_EVIDENCE_HEADER` in `packages/schemas/src/dev-builds.ts`).
+ * (`BUILD_EVIDENCE_HEADER` in `packages/schemas/src/dev-builds.ts`). Ticket detail also opts into
+ * provider and Nessie-agent token breakdowns (`TICKET_USAGE_DETAIL_HEADER`).
  */
 internal fun Request.Builder.buildReadHeaders(method: String, target: HttpUrl) {
     if (method == "GET" && BUILD_EVIDENCE_PATH.matches(target.encodedPath)) header("x-nessie-build-evidence", "1")
+    if (method == "GET" && TICKET_WORK_DETAIL_PATH.matches(target.encodedPath)) {
+        header("x-nessie-ticket-usage-detail", "1")
+    }
 }
 
 /** A file a parent opens from a child's chat (`api/src/routes/member-supervision.ts`). */

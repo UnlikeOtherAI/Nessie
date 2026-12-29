@@ -4,7 +4,7 @@ import { routeParams } from '../lib/request-input.js'
 import { selectedTeamIdOf } from '@nessie/db'
 import { createMcpSecretResolver, DevT3Error, devT3Connection, linkedThreadLog } from '@nessie/mcp-manage'
 import { DevWorkListQuerySchema, DevWorkListSchema, DevWorkDetailSchema, DevSessionLogQuerySchema,
-  DevSessionLogSchema } from '@nessie/schemas'
+  DevSessionLogSchema, TICKET_USAGE_DETAIL_HEADER } from '@nessie/schemas'
 import { isUuid } from '@nessie/team-admin'
 import type { FastifyInstance } from 'fastify'
 import { createApiResponse, sendApiError } from '../lib/api.js'
@@ -36,7 +36,10 @@ export function registerDevWorkRoutes(app: FastifyInstance, deps: RouteDeps) {
     const actor = requireActorContext(request, reply)
     if (!actor || !requireUserActor(actor, reply)) return reply
     const { taskId } = routeParams(request.params, 'taskId')
-    const detail = await ticketDetail(deps, actor, taskId, wantsBuildEvidence(request.headers))
+    const detail = await ticketDetail(
+      deps, actor, taskId, wantsBuildEvidence(request.headers),
+      request.headers[TICKET_USAGE_DETAIL_HEADER] === '1',
+    )
     if (!detail) return sendApiError(reply, 404, 'NOT_FOUND', 'Ticket work not found.')
     reply.header('Cache-Control', 'no-store')
     return createApiResponse(detail)
@@ -53,7 +56,7 @@ export function registerDevWorkRoutes(app: FastifyInstance, deps: RouteDeps) {
 }
 
 export async function ticketDetail(deps: T3SessionDeps, actor: AuthorizedActionContext,
-  taskId: string, includeBuilds: boolean) {
+  taskId: string, includeBuilds: boolean, includeUsageDetail = true) {
   const { prisma, taskVisibilityFor } = deps
   const resolver = createMcpSecretResolver(prisma, deps.encryptionKeyRing)
   const detail = isUuid(taskId) && await readDevDetail(prisma, resolver, actor,
@@ -65,9 +68,21 @@ export async function ticketDetail(deps: T3SessionDeps, actor: AuthorizedActionC
     }) : undefined,
     withTicketT3Organize(deps, actor, detail.sessions),
   ])
-  return DevWorkDetailSchema.parse({ ...detail, sessions,
+  const parsed = DevWorkDetailSchema.parse({ ...detail, sessions,
     ...(builds && (builds.jobs.length || builds.coverage) ? { builds } : {}),
   })
+  if (includeUsageDetail || !parsed.usage) return parsed
+  // Legacy open browser tabs validate `DevTicketUsageSchema` strictly without `provider` or `agentRows`.
+  const hasT3 = parsed.sessions.some(session => session.source === 't3')
+  const { usage, ...rest } = parsed
+  if (!hasT3) return rest
+  return {
+    ...rest,
+    usage: {
+      missingRuns: usage.missingRuns,
+      rows: usage.rows.map(({ provider: _provider, ...row }) => row),
+    },
+  }
 }
 
 const failure = (status: number, code: string, error: string) => ({ status, code, error })

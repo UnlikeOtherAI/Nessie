@@ -76,11 +76,11 @@ Admission codes on tickets: `offline`, `turned_off`, `owner_paused`, `sessions_o
 ### Tokens used
 
 T3's MCP tools return no usage. The paired Nessie Computer reads the provider's exact per-turn counters from the local T3 app and answers in its signed heartbeat (`t3ThreadUsageRequest` → `t3ThreadUsage`); Nessie never estimates from text.
-- Asked for: `dev_usage_threads` lists the ticket's threads (session links on a heartbeat, a T3 reviewer at `reviewTicket` launch). Changed in last day → read every 5 min; quiet → daily.
+- Asked for: `dev_usage_threads` lists the ticket's threads (session links on a heartbeat, a T3 reviewer at `reviewTicket` launch, and up to 200 per ticket of `app_owned` delegated child threads discovered inside tracked sessions, including cross-computer children in the same org/team). Changed in last day → read every 5 min; quiet → daily.
 - Accepted: only threads Nessie asked for, from an unpaused private computer still the verified host of that T3 environment.
-- Stored: `dev_run_usage`, 1 row per ticket + finished T3 run (repeat reads/replicas count once). Later read replaces earlier, except partial never replaces complete.
-- Unknown stays unknown: omitted counter = null; `incompleteRuns` → shown as minimum; `missingRuns` = runs T3 already dropped. Threads a session started itself are not linked; T3 reports only what it folds into the parent run.
-- Read by: `usage` on `DevWorkDetail` (after ticket read rules) and `ticketUsage` in `dev_thread_read`, grouped by role/model/effort (no account names, balances, prices).
+- Stored: `dev_run_usage`, 1 row per ticket + finished T3 run (repeat reads/replicas count once, preserving known canonical `provider` driver slugs). Later read replaces earlier, except partial never replaces complete.
+- Unknown stays unknown: omitted counter = null; `incompleteRuns` → shown as minimum; `missingRuns` = runs T3 already dropped. `provider_native` subagents stay folded into parent `otherUsage`; `app_owned` delegated child threads are tracked individually.
+- Read by: `usage` on `DevWorkDetail` (after ticket read rules; `TICKET_USAGE_DETAIL_HEADER` opts into `provider` and `agentRows` so open legacy tabs keep parsing during deploys) and `ticketUsage` in `dev_thread_read`. Splits external coding harnesses (`rows`, grouped by role/provider/model/effort, not billed by Nessie) from Nessie's own agent inference (`agentRows`, from `token_ledger_events` for the ticket's task, work threads, runs and delegated specialist runs, normalized to inclusive input and split into `billed`, `subscription`, and `local`). No account names, balances, or prices.
 - A computer reports nothing until its Nessie Computer release has this field; until then the section says no counts have arrived.
 
 ## Native sessions (`ExecutorSessionWatch`)

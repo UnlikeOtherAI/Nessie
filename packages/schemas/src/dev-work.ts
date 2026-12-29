@@ -172,13 +172,37 @@ export type DevWorkEvent = z.infer<typeof DevWorkEventSchema>
 
 const tokens = z.number().int().nonnegative().safe().nullable()
 
+/** Opt-in header sent by clients that accept `provider` and `agentRows` on `DevTicketUsage`. */
+export const TICKET_USAGE_DETAIL_HEADER = 'x-nessie-ticket-usage-detail'
+
+/** Who paid for Nessie's own agent inference on this ticket, distinct from external coding harnesses. */
+export const DevTicketAgentBillingSchema = z.enum(['billed', 'subscription', 'local'])
+export type DevTicketAgentBilling = z.infer<typeof DevTicketAgentBillingSchema>
+
+export const DevTicketAgentUsageRowSchema = z.object({
+  billing: DevTicketAgentBillingSchema,
+  provider: z.string().max(120),
+  model: z.string().max(200),
+  calls: z.number().int().positive(),
+  /** Everything sent to the model: uncached input, cache reads and cache writes combined. */
+  inputTokens: tokens,
+  cacheReadTokens: tokens,
+  cacheWriteTokens: tokens,
+  outputTokens: tokens,
+}).strict()
+export type DevTicketAgentUsageRow = z.infer<typeof DevTicketAgentUsageRowSchema>
+
 /**
- * What a ticket's T3 Code threads used, by role, model and effort. A null count
- * is one nobody reported. With `incompleteRuns` the counts are a lower bound.
+ * What a ticket's coding harnesses (`rows`, T3 Code sessions and their
+ * delegated subagents, not billed by Nessie) and Nessie's own agents
+ * (`agentRows`, differentiated by billing source) used. A null count is one
+ * nobody reported. With `incompleteRuns` the counts are a lower bound.
  */
 export const DevTicketUsageSchema = z.object({
   rows: z.array(z.object({
     role: DevSessionRoleSchema,
+    /** Canonical T3 provider driver (e.g. `codex`, `claudeAgent`, `antigravity`), or null if unreported. */
+    provider: z.string().max(64).nullable().default(null),
     /** Empty when the provider named no model. */
     models: z.array(z.string().max(200)).max(8),
     effort: z.string().max(200).nullable(),
@@ -198,6 +222,8 @@ export const DevTicketUsageSchema = z.object({
     subagentInputTokens: tokens,
     subagentOutputTokens: tokens,
   }).strict()).max(50),
+  /** Nessie's own agent runs on this ticket (CTO, workers), split by billing source, provider and model. */
+  agentRows: z.array(DevTicketAgentUsageRowSchema).max(50).default([]),
   /** Earlier runs T3 no longer returned when Nessie first asked. */
   missingRuns: z.number().int().nonnegative(),
 }).strict()
