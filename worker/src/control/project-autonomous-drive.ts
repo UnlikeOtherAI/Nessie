@@ -151,7 +151,7 @@ const pullOneBacklogTicket = async (
         OR: [{ assigneeAgentId: null }, { assigneeAgentId: input.drive.agentId }],
         externalLink: null,
         agentWork: { none: { status: { in: [...TICKET_WORK_LIVE_STATUSES] } } },
-        dependencies: { none: { dependsOn: { archivedAt: null, status: { not: 'done' } } } },
+        dependencies: { none: { dependsOn: { archivedAt: null, status: { notIn: ['done', 'cancelled'] } } } },
       },
       select: { id: true, title: true, projectId: true },
     })

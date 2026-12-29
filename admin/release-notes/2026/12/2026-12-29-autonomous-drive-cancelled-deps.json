@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Treat cancelled dependencies as closed in autonomous drive and fix worker test fixtures",
+  "changes": [
+    "Per-project autonomous drive now treats cancelled prerequisites as closed alongside done prerequisites (matching isOpenDependency in @nessie/schemas).",
+    "Fixed the project-autonomous-drive DB test TaskType fixture and the repository-feedback and dev-ticket-pr-read unit test fixtures on main."
+  ]
+}

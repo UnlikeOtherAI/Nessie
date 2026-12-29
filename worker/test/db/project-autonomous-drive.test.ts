@@ -36,12 +36,22 @@ runDatabaseTest('per-project autonomous drive pulls unblocked backlog up to cap,
   const epicType = await prisma.taskType.create({
     data: {
       organizationId: s.organizationId,
+      projectId: s.projectId,
       boardId: s.boardId,
       name: 'Epic',
+      normalizedName: 'epic',
       role: 'epic',
+      icon: 'epic',
       position: 99,
     },
     select: { id: true },
+  })
+  const cancelledBlocker = await newTask(prisma, s, { title: 'Cancelled blocker' })
+  await prisma.task.update({ where: { id: cancelledBlocker.id }, data: { status: 'cancelled' } })
+  const unblockedByCancel = await newTask(prisma, s, { title: 'Unblocked by cancelled dep' })
+  await prisma.task.update({ where: { id: unblockedByCancel.id }, data: { priority: 'low' } })
+  await prisma.taskDependency.create({
+    data: { taskId: unblockedByCancel.id, dependsOnTaskId: cancelledBlocker.id },
   })
   const epicTask = await newTask(prisma, s, { title: 'Unpullable epic' })
   await prisma.task.update({ where: { id: epicTask.id }, data: { typeId: epicType.id, priority: 'urgent' } })
@@ -55,8 +65,9 @@ runDatabaseTest('per-project autonomous drive pulls unblocked backlog up to cap,
   assert.ok(initialSummary)
   assert.equal(initialSummary.mode, 'off')
   assert.equal(initialSummary.effectiveMaxParallel, 0)
-  // High, medium, and blocker are eligible; blockedUrgent and epicTask are excluded.
-  assert.equal(initialSummary.unblockedBacklog, 3)
+  // High, medium, blocker, and unblockedByCancel are eligible;
+  // blockedUrgent, cancelledBlocker, and epicTask are excluded.
+  assert.equal(initialSummary.unblockedBacklog, 4)
 
   const offSweep = await sweepProjectAutonomousDrives(prisma, {
     projectId: s.projectId,
@@ -118,7 +129,7 @@ runDatabaseTest('per-project autonomous drive pulls unblocked backlog up to cap,
   assert.equal(secondPull.pulled.length, 1)
   assert.equal(secondPull.pulled[0]!.taskId, medTask.id)
 
-  // Completing blocker unblocks blockedUrgent; bumping cap to 4 pulls blockedUrgent immediately.
+  // Completing blocker unblocks blockedUrgent; bumping cap to 4 pulls blockedUrgent and unblockedByCancel.
   await move(prisma, s, blocker.id, s.columns.done)
   await setProjectAutonomousDrive(prisma, {
     organizationId: s.organizationId,
@@ -133,8 +144,9 @@ runDatabaseTest('per-project autonomous drive pulls unblocked backlog up to cap,
     projectId: s.projectId,
     agentId: s.agentId,
   })
-  assert.equal(unblockedPull.pulled.length, 1)
+  assert.equal(unblockedPull.pulled.length, 2)
   assert.equal(unblockedPull.pulled[0]!.taskId, blockedUrgent.id)
+  assert.equal(unblockedPull.pulled[1]!.taskId, unblockedByCancel.id)
 
   // Throttling back to off stops future pulls without aborting live work.
   await setProjectAutonomousDrive(prisma, {
@@ -155,7 +167,7 @@ runDatabaseTest('per-project autonomous drive pulls unblocked backlog up to cap,
   const stillLive = await prisma.agentTicketWork.count({
     where: { projectId: s.projectId, status: 'active' },
   })
-  assert.equal(stillLive, 3)
+  assert.equal(stillLive, 4)
 
   // Re-enabling drive after authorizer is deactivated fails closed.
   await setProjectAutonomousDrive(prisma, {
