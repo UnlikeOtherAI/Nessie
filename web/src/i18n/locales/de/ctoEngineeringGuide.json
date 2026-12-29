@@ -22,7 +22,7 @@
     "title": "Wie Arbeit von der Idee zum geprüften Release gelangt",
     "text": [
       "Ein CTO-Agent arbeitet am besten, wenn er einem klaren Kreislauf folgt, statt sofort drauflos zu editieren. Sie behalten die Kontrolle über Produktentscheidungen, riskante Merges und langfristige Regeln; der Agent übernimmt Klärung, Umsetzung, Prüfungen und Review-Vorbereitung.",
-      "Ein Ticket kann mehrere T3-Sitzungen steuern. Andere Tickets können ihren Status verfolgen. Nessie prüft stündlich, ob sich laufende Arbeiten verzögern oder Bestätigungen für abgeschlossene Sitzungen fehlen. Eine Berechtigungsanfrage kann die Prüfung vorziehen. Geschützte Aktionen muss der Inhaber der Verbindung genehmigen."
+      "Ein Ticket kann mehrere T3-Sitzungen steuern. Andere Tickets können ihren Status verfolgen. Nessie prüft stündlich, ob sich laufende Arbeiten verzögern oder Bestätigungen für abgeschlossene Sitzungen fehlen. Eine Berechtigungsanfrage kann die Prüfung vorziehen. Geschützte Aktionen muss der Inhaber der Verbindung genehmigen. Abgeschlossene Tickets in der Prüfung, die auf Personen oder ein anderes Ticket warten, reduzieren die Prüfungen auf 12 Stunden (oder bis zu 24 Stunden bei Planung) und kehren bei Wiedereröffnung zu stündlichen Prüfungen zurück."
     ],
     "legend": [
       "<strong>Idee & Grill</strong>: prüfen Sie eine grobe Anfrage mit kurzen, gezielten Fragen, bevor jemand Code schreibt.",

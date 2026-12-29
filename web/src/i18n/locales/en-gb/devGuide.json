@@ -263,7 +263,7 @@
   },
   "modelPreferences": {
     "title": "Choose which models and efforts agents prefer",
-    "intro": "Open <strong>Dev → Model preferences</strong> — or press <strong>Model preferences</strong> at the top of <strong>Work</strong> or <strong>Machines</strong> — to set which model your team’s coding agents pick for each kind of work and how much effort they spend. Changes save automatically.",
+    "intro": "Open <strong>Dev → Model preferences</strong> — or press <strong>Model preferences</strong> at the top of <strong>Work</strong> or <strong>Machines</strong> — to set which model your team’s coding agents pick for each kind of work and how much effort they spend. Changes save automatically. Treat the table as starting guidance: agents may depart from it when a task’s risk, capability, or a newer available model calls for it.",
     "steps": [
       "Check <strong>Available models</strong> at the top to see which models your connected computers and local inference hosts report now, along with each model’s exact effort levels.",
       "Order the <strong>Priority</strong> table by dragging rows or using the up and down buttons. When two rows fit a task equally well, the higher row wins.",

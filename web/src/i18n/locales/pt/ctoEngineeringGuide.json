@@ -22,7 +22,7 @@
     "title": "Como o trabalho avança da ideia até ao lançamento verificado",
     "text": [
       "Um agente CTO trabalha melhor quando segue um ciclo claro em vez de saltar logo para edições. Você mantém a direção do produto, os merges de risco e as regras de longo prazo; o agente trata da descoberta, implementação, verificações e preparação da revisão.",
-      "Um pedido pode controlar várias sessões T3. Outros pedidos podem acompanhar o estado dessas sessões. A cada hora, o Nessie verifica se há atrasos no trabalho em curso ou se faltam confirmações de encerramento de sessões. Um pedido de permissão pode antecipar a verificação. O titular da ligação tem de aprovar as ações protegidas."
+      "Um pedido pode controlar várias sessões T3. Outros pedidos podem acompanhar o estado dessas sessões. A cada hora, o Nessie verifica se há atrasos no trabalho em curso ou se faltam confirmações de encerramento de sessões. Um pedido de permissão pode antecipar a verificação. O titular da ligação tem de aprovar as ações protegidas. Os tickets concluídos em revisão que aguardam pessoas ou outro ticket espaçam as verificações para 12 horas (ou até 24 horas quando agendado) e voltam às verificações horárias se forem reabertos."
     ],
     "legend": [
       "<strong>Ideia e Questionamento</strong>: teste um pedido inicial com perguntas curtas e focadas antes de alguém escrever código.",

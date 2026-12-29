@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Dev model preferences are now starting guidance, with faster machine checks and quieter settled reviews",
+  "changes": [
+    "Dev → Model preferences now frames the team table as starting guidance rather than a hard boundary, letting agents use engineering judgement to pick other live authorised models or evaluate newly introduced ones.",
+    "dev_machines now probes environments and host capabilities concurrently instead of serially, cutting multi-host capacity check latency.",
+    "Live tickets sitting in Review with all coding sessions settled (or waiting on a human answer with no active writer) now back off automatic fallback wakes to 12 hours and allow longer explicit check_back_in intervals while keeping immediate event wakes intact."
+  ]
+}

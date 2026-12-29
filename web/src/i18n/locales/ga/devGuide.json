@@ -263,7 +263,7 @@
   },
   "modelPreferences": {
     "title": "Roghnaigh na samhlacha agus leibhéil iarrachta is fearr le gníomhairí",
-    "intro": "Oscail <strong>Dev → Roghanna samhlacha</strong> — nó brúigh <strong>Roghhanna samhlacha</strong> ag barr <strong>Obair</strong> nó <strong>Meaisíní</strong> — chun a shocrú cén tsamhail agus cén leibhéal iarrachta a roghnaíonn gníomhairí códaithe d’fhoirne. Sábháiltear athruithe go huathoibríoch.",
+    "intro": "Oscail <strong>Dev → Roghanna samhlacha</strong> — nó brúigh <strong>Roghhanna samhlacha</strong> ag barr <strong>Obair</strong> nó <strong>Meaisíní</strong> — chun a shocrú cén tsamhail agus cén leibhéal iarrachta a roghnaíonn gníomhairí códaithe d’fhoirne. Sábháiltear athruithe go huathoibríoch. Caith leis an tábla mar threoir tosaigh: féadfaidh gníomhairí imeacht uaidh nuair a éilíonn riosca an taisc, cumas nó samhail níos nuaí atá ar fáil é.",
     "steps": [
       "Seiceáil <strong>Samhlacha ar fáil</strong> ag an mbarr chun na samhlacha agus na leibhéil iarrachta cruinne ó ríomhairí ceangailte agus óstaigh áitiúla a fheiceáil.",
       "Cuir an tábla <strong>Tosaíocht</strong> in ord trí shraitheanna a tharraingt nó na cnaipí suas agus síos a úsáid. Má oireann dhá shraith chomh maith céanna, buann an tsraith is airde.",

@@ -1148,7 +1148,7 @@
   },
   "modelPreferences": {
     "title": "Preferencias de modelos",
-    "lead": "Elige qué modelo usan los agentes de tu equipo para cada tipo de trabajo de programación y cuánto esfuerzo dedican.",
+    "lead": "Define una guía inicial sobre qué modelos y niveles de esfuerzo priorizan los agentes de tu equipo para cada tipo de trabajo de programación. Los agentes pueden seguir usando su criterio técnico para elegir otro modelo disponible o evaluar modelos nuevos.",
     "readOnlyLead": "Solo las personas que gestionan este equipo pueden cambiar la tabla.",
     "loadError": "No se pudieron cargar las preferencias de modelos.",
     "save": {

@@ -263,7 +263,7 @@
   },
   "modelPreferences": {
     "title": "Odaberite preferirane modele i razine napora za agente",
-    "intro": "Otvorite <strong>Dev → Postavke modela</strong> — ili pritisnite <strong>Postavke modela</strong> na vrhu stranice <strong>Posao</strong> ili <strong>Strojevi</strong> — kako biste odredili koji model i razinu napora koriste razvojni agenti vašeg tima. Promjene se spremaju automatski.",
+    "intro": "Otvorite <strong>Dev → Postavke modela</strong> — ili pritisnite <strong>Postavke modela</strong> na vrhu stranice <strong>Posao</strong> ili <strong>Strojevi</strong> — kako biste odredili koji model i razinu napora koriste razvojni agenti vašeg tima. Promjene se spremaju automatski. Tablicu smatrajte početnom smjernicom: agenti mogu odstupiti od nje kada to zahtijevaju rizik zadatka, mogućnosti ili noviji dostupni model.",
     "steps": [
       "Provjerite <strong>Dostupni modeli</strong> na vrhu za pregled modela i točnih razina napora koje prijavljuju povezana računala i lokalni hostovi.",
       "Poredajte tablicu <strong>Prioritet</strong> povlačenjem redaka ili gumbima gore i dolje. Kad dva retka jednako odgovaraju, pobjeđuje viši.",

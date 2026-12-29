@@ -263,7 +263,7 @@
   },
   "modelPreferences": {
     "title": "Alege modelele și nivelurile de efort preferate de agenți",
-    "intro": "Deschide <strong>Dev → Preferințe modele</strong> — sau apasă <strong>Preferințe modele</strong> în partea de sus a paginilor <strong>Lucru</strong> sau <strong>Mașini</strong> — pentru a stabili ce model și ce nivel de efort aleg agenții de programare ai echipei. Modificările se salvează automat.",
+    "intro": "Deschide <strong>Dev → Preferințe modele</strong> — sau apasă <strong>Preferințe modele</strong> în partea de sus a paginilor <strong>Lucru</strong> sau <strong>Mașini</strong> — pentru a stabili ce model și ce nivel de efort aleg agenții de programare ai echipei. Modificările se salvează automat. Priviți tabelul ca pe un ghid inițial: agenții se pot abate de la el când riscul sarcinii, capabilitățile sau un model mai nou disponibil o cer.",
     "steps": [
       "Verifică <strong>Modele disponibile</strong> sus pentru a vedea modelele și nivelurile exacte de efort raportate de computerele conectate și gazdele locale.",
       "Ordonează tabelul <strong>Prioritate</strong> trăgând rândurile sau folosind butoanele sus/jos. La potrivire egală câștigă rândul de mai sus.",

@@ -263,7 +263,7 @@
   },
   "modelPreferences": {
     "title": "Pasirinkite agentų pageidaujamus modelius ir pastangų lygius",
-    "intro": "Atidarykite <strong>Dev → Modelių nuostatos</strong> — arba paspauskite <strong>Modelių nuostatos</strong> puslapių <strong>Darbas</strong> ar <strong>Įrenginiai</strong> viršuje — kad nustatytumėte, kokį modelį ir pastangų lygį komandos kūrimo agentai renkasi kiekvienai užduočiai. Pakeitimai išsaugomi automatiškai.",
+    "intro": "Atidarykite <strong>Dev → Modelių nuostatos</strong> — arba paspauskite <strong>Modelių nuostatos</strong> puslapių <strong>Darbas</strong> ar <strong>Įrenginiai</strong> viršuje — kad nustatytumėte, kokį modelį ir pastangų lygį komandos kūrimo agentai renkasi kiekvienai užduočiai. Pakeitimai išsaugomi automatiškai. Laikykite lentelę pradinėmis gairėmis: agentai gali nuo jos nukrypti, kai to reikalauja užduoties rizika, galimybės arba naujesnis pasiekiamas modelis.",
     "steps": [
       "Viršuje esančioje skiltyje <strong>Galimi modeliai</strong> matysite prijungtų kompiuterių ir vietinių serverių pranešamus modelius bei tikslius jų pastangų lygius.",
       "Surikiuokite lentelę <strong>Prioritetas</strong> vilkdami eilutes arba mygtukais aukštyn/žemyn. Esant vienodam tinkamumui laimi aukštesnė eilutė.",

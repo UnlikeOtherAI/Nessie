@@ -22,7 +22,7 @@
     "title": "Si kalon puna nga ideja në një publikim të verifikuar",
     "text": [
       "Një agjent CTO punon më së miri kur ndjek një cikël të qartë në vend që të kalojë direkt te ndryshimet. Ju mbani drejtimin e produktit, bashkimet me rrezik dhe rregullat afatgjata; agjenti merret me hulumtimin, zbatimin, kontrollet dhe përgatitjen e rishikimit.",
-      "Një kërkesë pune mund të kontrollojë disa sesione të T3. Kërkesat e tjera mund të ndjekin gjendjen e tyre. Çdo orë Nessie kontrollon nëse ka vonesa në punën në vazhdim ose mungojnë konfirmimet për mbylljen e sesioneve. Një kërkesë për leje mund ta nisë kontrollin më herët. Veprimet e mbrojtura duhen miratuar nga pronari i lidhjes."
+      "Një kërkesë pune mund të kontrollojë disa sesione të T3. Kërkesat e tjera mund të ndjekin gjendjen e tyre. Çdo orë Nessie kontrollon nëse ka vonesa në punën në vazhdim ose mungojnë konfirmimet për mbylljen e sesioneve. Një kërkesë për leje mund ta nisë kontrollin më herët. Veprimet e mbrojtura duhen miratuar nga pronari i lidhjes. Kërkesat e mbyllura në shqyrtim që presin njerëz ose një kërkesë tjetër i rrallojnë kontrollet çdo 12 orë (ose deri në 24 orë kur planifikohet) dhe kthehen në kontrolle çdo orë nëse rihapen."
     ],
     "legend": [
       "<strong>Ideja dhe verifikimi</strong>: vini në provë një kërkesë të përafërt me pyetje të shkurtra e të fokusuara përpara se dikush të shkruajë kod.",

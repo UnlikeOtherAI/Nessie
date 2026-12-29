@@ -1148,7 +1148,7 @@
   },
   "modelPreferences": {
     "title": "Preferenze modelli",
-    "lead": "Scegli quale modello usano gli agenti del tuo team per ogni tipo di lavoro di sviluppo e quanto sforzo applicano.",
+    "lead": "Imposta una guida iniziale sui modelli e sui livelli di sforzo che gli agenti del tuo team privilegiano per ogni tipo di lavoro di sviluppo. Gli agenti possono comunque usare il proprio giudizio tecnico per scegliere un altro modello disponibile o valutare quelli nuovi.",
     "readOnlyLead": "Solo chi gestisce questo team può modificare la tabella.",
     "loadError": "Impossibile caricare le preferenze dei modelli.",
     "save": {

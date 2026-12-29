@@ -1148,7 +1148,7 @@
   },
   "modelPreferences": {
     "title": "Préférences de modèles",
-    "lead": "Choisissez quel modèle les agents de votre équipe utilisent pour chaque type de tâche de code, et avec quel niveau d’effort.",
+    "lead": "Définissez des recommandations de départ sur les modèles et niveaux d’effort privilégiés par les agents de votre équipe pour chaque type de tâche de code. Les agents gardent leur jugement technique pour choisir un autre modèle disponible ou évaluer les nouveaux.",
     "readOnlyLead": "Seules les personnes qui gèrent cette équipe peuvent modifier ce tableau.",
     "loadError": "Impossible de charger les préférences de modèles.",
     "save": {

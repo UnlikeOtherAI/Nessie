@@ -2,9 +2,14 @@
 
 This chapter of [ticket workflows](ticket-work.md) describes agent-chosen
 progress checks. The written workflow decides when to check again; there is no
-ticket-wide quiet timer, per-ticket wake ceiling or offline-hours gate. Live work
+ticket-wide quiet timer, per-ticket wake ceiling or offline-hours gate. Active work
 is checked at least hourly: a longer `check_back_in` is shortened to 60 minutes, and
-a run that ends without one gets one. When the ticket is not moving, the check says
+a run that ends without one gets one. When a ticket sits in `Review` with zero
+unreleased writers and all coding-session settlement receipts confirmed (or awaits
+a human answer with no active or unsettled writer), automatic fallback wakes back
+off to 12 hours (`720` minutes) and explicit `check_back_in` delays up to 24 hours
+(`1440` minutes) are honoured; moving back to active work pulls any pending reminder
+beyond 60 minutes back inside the hourly window. When the ticket is not moving, the check says
 so ([stalled tickets](ticket-stalls.md#what-the-tickets-agent-is-told)).
 [Active T3 writer supervision](workflow-designer.md#active-session-supervision)
 tracks a particular running turn separately. It never schedules a reminder.

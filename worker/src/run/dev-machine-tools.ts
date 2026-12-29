@@ -18,6 +18,25 @@ import { requireDelegatedExecutorSurface } from './pa-tools/executor-human-surfa
 import { devMachineReport } from './dev-machine-report.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from './tool-types.js'
 
+const DEV_MACHINES_PROBE_CONCURRENCY = 4
+
+const mapBounded = async <T, R>(
+  items: readonly T[],
+  limit: number,
+  worker: (item: T) => Promise<R>,
+): Promise<R[]> => {
+  const results = new Array<R>(items.length)
+  let next = 0
+  const run = async () => {
+    while (next < items.length) {
+      const index = next++
+      results[index] = await worker(items[index]!)
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, run))
+  return results
+}
+
 export const runDevMachines = async (context: BuiltinToolRuntimeContext,
   connect = devT3Connection,
   readRoutes: WorkspaceReader = ticketWorkspaces(context.prisma), projectId?: string, input: DevMachinesInput = {},
@@ -47,10 +66,10 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
     if (setup) {
       const { environments: registrations } = await devReadinessEnvironments(context, setup, signal, environmentId)
       const routes = setup.projectId ? await readRoutes({ ...setup, projectId: setup.projectId }, registrations) : []
-      for (const row of registrations) {
+      const probed = await mapBounded(registrations, DEV_MACHINES_PROBE_CONCURRENCY, async (row) => {
         const machineId = row.machineId
           && await verifiedDevEnvironmentMachine(context.prisma, row, row.instanceId, row.machineId)
-        if (!details(row.id, machineId)) continue
+        if (!details(row.id, machineId)) return null
         const item: z.infer<typeof DevCapacityEnvironmentSchema> = {
           id: row.id,
           ...(row.remoteEnvironmentId && safeDevT3Field(row.remoteEnvironmentId)
@@ -58,7 +77,7 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
           projects: [], repositoryCheckout: 'unknown',
         }
         try {
-          const { client } = await connect(context.prisma, context.mcpSecrets.resolver,
+          const { client } = await connect(context.prisma, context.mcpSecrets!.resolver,
             row.organizationId, row.instanceId, null)
           const candidates = routes.filter(route => route.environmentId === row.id && route.machineId === machineId)
           if (candidates.length) item.projects = (await approvedT3Projects(candidates, client,
@@ -66,8 +85,9 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
             .map(({ id, title }) => ({ id, title }))
           if (item.projects.length) item.repositoryCheckout = 'matched'
         } catch (error) { if (!(error instanceof DevT3Error)) throw error }
-        environments.push({ machineId, item })
-      }
+        return { machineId, item }
+      })
+      for (const entry of probed) if (entry) environments.push(entry)
     }
   }
   if (work && hasDevTicketLaunchTool(context.resolvedBuiltinToolIds) && context.mcpSecrets) {
@@ -75,12 +95,12 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
       organizationId: work.organizationId, teamId, projectId: work.projectId }) : []
     const rows = await context.prisma.devEnvironment.findMany({ where: { teamId,
       organizationId: actor.tenant.organizationId, instanceId: { not: null } }, orderBy: { id: 'asc' } })
-    for (const row of rows) {
+    const probed = await mapBounded(rows, DEV_MACHINES_PROBE_CONCURRENCY, async (row) => {
       if (!await allowsExternalTicketLaunch(context.prisma, work?.projectId ?? context.channel.projectId,
-        row.id, row.machineId)) continue
+        row.id, row.machineId)) return null
       let auth
       try { auth = await authorizeDevEnvironment(context, row.id, work?.taskId) }
-      catch (error) { if (error instanceof DevThreadDenied) continue; throw error }
+      catch (error) { if (error instanceof DevThreadDenied) return null; throw error }
       const machineId = row.machineId
         && await verifiedDevEnvironmentMachine(context.prisma, row, auth.env.instanceId, row.machineId)
       const routesOnHost = routes.filter(route => route.environmentId === row.id && route.machineId === machineId)
@@ -109,13 +129,16 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
       // can still be empty, even when that T3 server cannot be reached.
       const observation = machineId && machineId === auth.env.machineId && routesOnHost.length
         ? { ...await ticketAccountObserver(context, auth.env), routes: routesOnHost, local: false } : undefined
-      if (observation) observations.push(observation)
       if (!details(row.id, machineId)) {
-        if (item.writer) environments.push({ machineId, item })
-        continue
+        return {
+          environment: item.writer ? { machineId, item } : null,
+          observation,
+          usageCallbacks: [] as Array<() => void>,
+        }
       }
+      const usageCallbacks: Array<() => void> = []
       try {
-        const { client } = await connect(context.prisma, context.mcpSecrets.resolver,
+        const { client } = await connect(context.prisma, context.mcpSecrets!.resolver,
           auth.organizationId, auth.env.instanceId, auth.triggerId)
         if (work && routesOnHost.length) {
           const ids = t3ProjectId ? [t3ProjectId] : routesOnHost.some(route => route.isolation === 'stock')
@@ -139,7 +162,7 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
                 const scope = choiceScope(route, executorCommandEncryptionSecret)
                 const ids = new Map(providersFor(route, capabilities)
                   .map(id => [devT3ChoiceId(scope, id), id] as const))
-                reportUsage.push(() => {
+                usageCallbacks.push(() => {
                   const all = observations.flatMap(peer => peer.routes.some(r => sameAccountScope(r, route))
                     ? peer.usage.readings : [])
                   describeAllowances(workspace.choices, ids, observation.usage, route.quotaSources, all)
@@ -150,7 +173,13 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
           }
         }
       } catch (error) { if (!(error instanceof DevT3Error)) throw error }
-      environments.push({ machineId, item })
+      return { environment: { machineId, item }, observation, usageCallbacks }
+    })
+    for (const entry of probed) {
+      if (!entry) continue
+      if (entry.observation) observations.push(entry.observation)
+      if (entry.environment) environments.push(entry.environment)
+      reportUsage.push(...entry.usageCallbacks)
     }
   }
   const capacityActor = setup?.member.actorContext ?? actor

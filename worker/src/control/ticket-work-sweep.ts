@@ -1,11 +1,12 @@
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
+  TICKET_WORK_CHECK_BACK_MAX_MINUTES,
   TICKET_WORK_SESSION_TOPIC, TICKET_WORK_SWEEP_TOPIC, TICKET_WORK_THREAD_MESSAGE_TOPIC,
   TicketWorkSessionJobPayloadSchema, TicketWorkThreadMessageJobPayloadSchema,
   SupportDispatch, TRIGGER_TICKET_DISPATCH_TOPIC, TriggerTicketDispatchJobPayloadSchema, type TicketWorkSweepJobPayload,
 } from '@nessie/schemas'
-import { ensureTicketWorkCheckBack } from '@nessie/team-admin'
+import { ensureTicketWorkCheckBack, isIdleSettledReviewWork } from '@nessie/team-admin'
 
 import { dispatchSupportReport } from './support-triage.js'
 import { dispatchTicketThreadMessage } from './ticket-thread-message-dispatch.js'
@@ -110,6 +111,32 @@ export const restoreTicketWorkChecks = async (prisma: PrismaClient, now: Date): 
     } catch (error) {
       console.error('[worker.ticket-work-sweep] check restore failed', JSON.stringify({ workId: record.id }), error)
     }
+  }
+  // Active work holding a >60m reminder (set while idle settled Review) must
+  // drop back to the hourly cap as soon as it leaves idle Review, even when a
+  // move (e.g. token/agent/mirror origin) did not wake a run.
+  const maxDueAt = new Date(now.getTime() + TICKET_WORK_CHECK_BACK_MAX_MINUTES * 60_000)
+  for (let after: string | null = null; ;) {
+    const longChecks: Array<{ id: string; task: { status: string } | null }> = await prisma.agentTicketWork.findMany({
+      where: {
+        status: 'active', triggerId: { not: null },
+        reminders: { some: { status: 'pending', dueAt: { gt: maxDueAt } } },
+        runs: { none: { status: { in: ['pending', 'running', 'waiting_approval', 'waiting_input'] } } },
+        ...(after ? { id: { gt: after } } : {}),
+      },
+      orderBy: { id: 'asc' }, take: 200,
+      select: { id: true, task: { select: { status: true } } },
+    })
+    for (const record of longChecks) {
+      try {
+        if (record.task?.status === 'review' && await isIdleSettledReviewWork(prisma, record.id)) continue
+        if (await ensureTicketWorkCheckBack(prisma, { workId: record.id, runId: null, now })) restored += 1
+      } catch (error) {
+        console.error('[worker.ticket-work-sweep] long check tighten failed', JSON.stringify({ workId: record.id }), error)
+      }
+    }
+    if (longChecks.length < 200) break
+    after = longChecks[longChecks.length - 1]!.id
   }
   return restored
 }
