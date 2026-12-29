@@ -675,7 +675,7 @@
     },
     "usage": {
       "title": "Spotřebované tokeny",
-      "description": "Kolik toho každý model přečetl a napsal v relacích T3 Code pro tento tiket. Vstup z mezipaměti obvykle stojí mnohem méně.",
+      "description": "Tokeny spotřebované na tomto úkolu, rozdělené mezi vlastní agenty Nessie (s vyznačením, co Nessie účtuje) a externí kódovací nástroje.",
       "none": "Zatím žádné údaje. Posílá je aktuální Nessie Computer na stroji, kde běží T3 Code.",
       "input": "Vstup",
       "cached": "Z mezipaměti",
@@ -691,6 +691,28 @@
         "input": "Vstup: {{amount}}",
         "cached": "Z mezipaměti: {{amount}}",
         "output": "Výstup: {{amount}}"
+      },
+      "nessie": {
+        "title": "Agenti Nessie",
+        "description": "Orchestrace a běhy agentů spouštěné přímo v Nessie (např. CTO).",
+        "calls": "Volání: {{amount}}",
+        "billing": {
+          "billed": "Účtováno Nessie",
+          "subscription": "Osobní předplatné · neúčtováno",
+          "local": "Lokální počítač · neúčtováno"
+        }
+      },
+      "harnesses": {
+        "title": "Kódovací nástroje",
+        "description": "Relace T3 Code a jejich delegovaní subagenti. Běží na vašich připojených účtech a Nessie je neúčtuje."
+      },
+      "provider": {
+        "codex": "Codex",
+        "claudeAgent": "Claude",
+        "antigravity": "Antigravity",
+        "opencode": "OpenCode",
+        "gemini": "Gemini",
+        "cursor": "Cursor"
       }
     },
     "events": {

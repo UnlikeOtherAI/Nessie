@@ -13,27 +13,79 @@ export const trackDevUsageThread = async (db: Db, thread: {
   threadId: string; role: DevSessionRole
 }) => (await db.devUsageThread.createMany({ data: thread, skipDuplicates: true })).count > 0
 
-const recordRun = (tx: Prisma.TransactionClient, thread: { id: string; taskId: string }, run: T3RunUsage, at: Date) =>
+const MAX_USAGE_THREADS_PER_TICKET = 200
+
+const cleanProvider = (value: string | null | undefined) => {
+  const trimmed = typeof value === 'string' ? value.trim().slice(0, 60) : ''
+  return trimmed || null
+}
+
+const recordRun = (tx: Prisma.TransactionClient, thread: { id: string; taskId: string }, run: T3RunUsage, at: Date) => {
+  const provider = cleanProvider(run.provider)
   // The key counts a run once however often it is read. A later, thinner read of a
   // run T3 has already accounted for in full does not replace what is known.
-  tx.$queryRaw<Array<{ added: boolean }>>`
-    INSERT INTO dev_run_usage AS kept (task_id, run_id, usage_thread_id, ordinal, status, attempts, models, effort,
-      coverage, input_tokens, cache_read_tokens, cache_write_tokens, output_tokens, other_input_tokens,
+  return tx.$queryRaw<Array<{ added: boolean }>>`
+    INSERT INTO dev_run_usage AS kept (task_id, run_id, usage_thread_id, ordinal, status, attempts, provider, models,
+      effort, coverage, input_tokens, cache_read_tokens, cache_write_tokens, output_tokens, other_input_tokens,
       other_output_tokens, started_at, completed_at, observed_at)
     VALUES (${thread.taskId}::uuid, ${run.runId}, ${thread.id}::uuid, ${run.ordinal}, ${run.status}, ${run.attempts},
-      ${run.models}::text[], ${run.effort}, ${run.coverage}, ${run.inputTokens}::bigint, ${run.cacheReadTokens}::bigint,
-      ${run.cacheWriteTokens}::bigint, ${run.outputTokens}::bigint, ${run.otherInputTokens}::bigint,
-      ${run.otherOutputTokens}::bigint, ${run.startedAt === null ? null : new Date(run.startedAt)},
+      ${provider}, ${run.models}::text[], ${run.effort}, ${run.coverage}, ${run.inputTokens}::bigint,
+      ${run.cacheReadTokens}::bigint, ${run.cacheWriteTokens}::bigint, ${run.outputTokens}::bigint,
+      ${run.otherInputTokens}::bigint, ${run.otherOutputTokens}::bigint,
+      ${run.startedAt === null ? null : new Date(run.startedAt)},
       ${run.completedAt === null ? null : new Date(run.completedAt)}, ${at})
     ON CONFLICT (task_id, run_id) DO UPDATE SET status = excluded.status, attempts = excluded.attempts,
-      models = excluded.models, effort = excluded.effort, coverage = excluded.coverage,
-      input_tokens = excluded.input_tokens, cache_read_tokens = excluded.cache_read_tokens,
+      provider = COALESCE(excluded.provider, kept.provider), models = excluded.models, effort = excluded.effort,
+      coverage = excluded.coverage, input_tokens = excluded.input_tokens, cache_read_tokens = excluded.cache_read_tokens,
       cache_write_tokens = excluded.cache_write_tokens, output_tokens = excluded.output_tokens,
       other_input_tokens = excluded.other_input_tokens, other_output_tokens = excluded.other_output_tokens,
       started_at = excluded.started_at, completed_at = excluded.completed_at, observed_at = excluded.observed_at
     WHERE kept.usage_thread_id = excluded.usage_thread_id AND excluded.observed_at > kept.observed_at
       AND (kept.coverage <> 'complete' OR excluded.coverage = 'complete')
     RETURNING (xmax = 0) AS added`
+}
+
+async function trackDiscoveredChildren(
+  tx: Prisma.TransactionClient,
+  parent: { organizationId: string; teamId: string; projectId: string; taskId: string; environmentId: string },
+  children: ReadonlyArray<{ threadId: string; environmentId?: string }>,
+) {
+  if (!children.length) return
+  const existingCount = await tx.devUsageThread.count({ where: { taskId: parent.taskId } })
+  let remaining = MAX_USAGE_THREADS_PER_TICKET - existingCount
+  if (remaining <= 0) return
+  const remoteEnvIds = [...new Set(children.flatMap(child => child.environmentId ? [child.environmentId] : []))]
+  const remoteByKey = new Map<string, string>()
+  if (remoteEnvIds.length) {
+    // Only resolve linked environments inside the same org and team.
+    const matches = await tx.devEnvironment.findMany({
+      where: { organizationId: parent.organizationId, teamId: parent.teamId, remoteEnvironmentId: { in: remoteEnvIds } },
+      select: { id: true, remoteEnvironmentId: true },
+    })
+    for (const row of matches) {
+      if (row.remoteEnvironmentId && !remoteByKey.has(row.remoteEnvironmentId)) {
+        remoteByKey.set(row.remoteEnvironmentId, row.id)
+      }
+    }
+  }
+  const toInsert: Array<{
+    organizationId: string; teamId: string; projectId: string; taskId: string
+    environmentId: string; threadId: string; role: DevSessionRole
+  }> = []
+  for (const child of children) {
+    if (remaining <= 0) break
+    const targetEnvironmentId = child.environmentId ? remoteByKey.get(child.environmentId) : parent.environmentId
+    if (!targetEnvironmentId) continue
+    toInsert.push({
+      organizationId: parent.organizationId, teamId: parent.teamId, projectId: parent.projectId,
+      taskId: parent.taskId, environmentId: targetEnvironmentId, threadId: child.threadId, role: 'helper',
+    })
+    remaining -= 1
+  }
+  if (toInsert.length) {
+    await tx.devUsageThread.createMany({ data: toInsert, skipDuplicates: true })
+  }
+}
 
 /**
  * Called under the lock of a verified heartbeat. Records what the computer
@@ -52,12 +104,15 @@ export const exchangeDevUsage = async (tx: Prisma.TransactionClient, executorId:
   if (report) {
     for (const environment of environments.filter(row => row.remoteEnvironmentId === report.environmentId)) {
       if (!await proven(environment)) continue
-      for (const { threadId, runs } of report.threads) {
-        const thread = await tx.devUsageThread.findFirst({ select: { id: true, taskId: true },
-          where: { environmentId: environment.id, threadId, requestedAt: { not: null } } })
+      for (const { threadId, runs, childThreads } of report.threads) {
+        const thread = await tx.devUsageThread.findFirst({
+          select: { id: true, organizationId: true, teamId: true, projectId: true, taskId: true, environmentId: true },
+          where: { environmentId: environment.id, threadId, requestedAt: { not: null } },
+        })
         if (!thread) continue
         let added = false
         for (const run of runs) added = (await recordRun(tx, thread, run, observedAt))[0]?.added || added
+        if (childThreads?.length) await trackDiscoveredChildren(tx, thread, childThreads)
         await tx.devUsageThread.update({ where: { id: thread.id },
           data: { observedAt, ...(added ? { changedAt: observedAt } : {}) } })
       }
@@ -95,12 +150,65 @@ const plus = (values: Array<bigint | null>) => {
   return known.length ? Number(known.reduce((sum, value) => sum + value, 0n)) : null
 }
 
-/** What one ticket's T3 threads used. The caller has already checked that the ticket may be read. */
+const numOrNull = (value: bigint | number | null) => (value === null ? null : Number(value))
+
+/** What one ticket's coding harnesses and Nessie agents used. Caller has verified ticket read access. */
 export const readDevTicketUsage = async (db: Db, ticket: {
   organizationId: string; teamId: string; projectId: string; taskId: string
 }): Promise<DevTicketUsage> => {
-  const threads = await db.devUsageThread.findMany({ where: ticket,
-    select: { role: true, runs: { orderBy: { ordinal: 'asc' } } } })
+  const [threads, ledgerRows] = await Promise.all([
+    db.devUsageThread.findMany({
+      where: ticket,
+      select: { role: true, runs: { orderBy: { ordinal: 'asc' } } },
+    }),
+    db.$queryRaw<Array<{
+      billing: 'billed' | 'subscription' | 'local'
+      provider: string
+      model: string
+      calls: number
+      inputTokens: bigint | null
+      cacheReadTokens: bigint | null
+      cacheWriteTokens: bigint | null
+      outputTokens: bigint | null
+    }>>`
+      SELECT
+        CASE e.billing_source::text
+          WHEN 'ledger' THEN 'billed'
+          WHEN 'local_device' THEN 'local'
+          ELSE 'subscription'
+        END AS billing,
+        e.provider,
+        e.model,
+        COUNT(*)::int AS calls,
+        SUM(e.input_tokens)::bigint AS "inputTokens",
+        SUM(COALESCE(e.cache_read_tokens, e.cached_input_tokens))::bigint AS "cacheReadTokens",
+        SUM(e.cache_write_tokens)::bigint AS "cacheWriteTokens",
+        SUM(e.output_tokens)::bigint AS "outputTokens"
+      FROM token_ledger_events e
+      WHERE e.organization_id = ${ticket.organizationId}::uuid
+        AND e.team_id = ${ticket.teamId}::uuid
+        AND (
+          (e.task_id = ${ticket.taskId}::uuid
+            AND (e.project_id IS NULL OR e.project_id = ${ticket.projectId}::uuid))
+          OR e.thread_id IN (
+            SELECT w.thread_id FROM agent_ticket_work w
+            WHERE w.organization_id = ${ticket.organizationId}::uuid
+              AND w.project_id = ${ticket.projectId}::uuid
+              AND w.task_id = ${ticket.taskId}::uuid
+          )
+          OR e.run_id IN (
+            SELECT r.id FROM runs r
+            JOIN agent_ticket_work w ON w.id = r.ticket_work_id
+            WHERE w.organization_id = ${ticket.organizationId}::uuid
+              AND w.project_id = ${ticket.projectId}::uuid
+              AND w.task_id = ${ticket.taskId}::uuid
+          )
+        )
+      GROUP BY 1, e.provider, e.model
+      ORDER BY (CASE e.billing_source::text WHEN 'ledger' THEN 0 ELSE 1 END),
+        SUM(e.input_tokens) DESC NULLS LAST, COUNT(*) DESC, e.provider ASC, e.model ASC
+      LIMIT 50`,
+  ])
   const groups = new Map<string, Array<(typeof threads)[number]['runs'][number] & { role: string }>>()
   let missingRuns = 0
   for (const { role, runs } of threads) {
@@ -108,7 +216,7 @@ export const readDevTicketUsage = async (db: Db, ticket: {
     for (const run of runs) {
       // It never reached a model, so it says nothing about what the work costs.
       if (run.coverage === 'not_started') continue
-      const key = JSON.stringify([role, run.models, run.effort])
+      const key = JSON.stringify([role, run.provider ?? null, run.models, run.effort])
       groups.set(key, [...groups.get(key) ?? [], { ...run, role }])
     }
   }
@@ -118,7 +226,8 @@ export const readDevTicketUsage = async (db: Db, ticket: {
     const cache = (read: (run: (typeof runs)[number]) => bigint | null) =>
       reported.some(run => read(run) === null) ? null : plus(reported.map(read))
     return {
-      role: runs[0]!.role, models: runs[0]!.models, effort: runs[0]!.effort, runs: runs.length,
+      role: runs[0]!.role, provider: runs[0]!.provider ?? null, models: runs[0]!.models, effort: runs[0]!.effort,
+      runs: runs.length,
       failedRuns: runs.filter(run => run.status === 'failed').length,
       restarts: runs.reduce((sum, run) => sum + Math.max(0, run.attempts - 1), 0),
       incompleteRuns: runs.filter(run => run.coverage !== 'complete'
@@ -130,5 +239,15 @@ export const readDevTicketUsage = async (db: Db, ticket: {
       subagentOutputTokens: plus(reported.map(run => run.otherOutputTokens)),
     }
   }).sort((a, b) => (b.inputTokens ?? -1) - (a.inputTokens ?? -1)).slice(0, 50)
-  return DevTicketUsageSchema.parse({ rows, missingRuns })
+  const agentRows = ledgerRows.map(row => ({
+    billing: row.billing,
+    provider: row.provider.slice(0, 120),
+    model: row.model.slice(0, 200),
+    calls: row.calls,
+    inputTokens: numOrNull(row.inputTokens),
+    cacheReadTokens: numOrNull(row.cacheReadTokens),
+    cacheWriteTokens: numOrNull(row.cacheWriteTokens),
+    outputTokens: numOrNull(row.outputTokens),
+  }))
+  return DevTicketUsageSchema.parse({ rows, agentRows, missingRuns })
 }

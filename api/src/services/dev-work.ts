@@ -265,7 +265,7 @@ export async function readDevDetail(prisma: PrismaClient, resolver: SecretResolv
     return { ...item, agent, ticketPath, threadPath: null, events: [] }
   }
   const teamId = selectedTeamIdOf(actor.tenant)
-  const [work, liveEntitlements, events, usage] = await Promise.all([
+  const [work, liveEntitlements, events, measuredUsage] = await Promise.all([
     prisma.agentTicketWork.findFirst({ where: { taskId, organizationId, projectId: item.project.id },
       orderBy: { updatedAt: 'desc' },
       select: { threadId: true, thread: { select: { channelId: true } } } }),
@@ -273,10 +273,11 @@ export async function readDevDetail(prisma: PrismaClient, resolver: SecretResolv
     prisma.taskEvent.findMany({ where: { taskId,
       AND: [repositoryFeedbackEventWhere(item.project.id, teamId)] }, take: 200,
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }] }),
-    row.sessions.some(session => session.source === 't3')
-      ? readDevTicketUsage(prisma, { organizationId, teamId, projectId: item.project.id, taskId })
-      : undefined,
+    readDevTicketUsage(prisma, { organizationId, teamId, projectId: item.project.id, taskId }),
   ])
+  const usage = row.sessions.some(session => session.source === 't3')
+    || measuredUsage.rows.length > 0 || measuredUsage.agentRows.length > 0
+    ? measuredUsage : undefined
   const gate = work && await loadTicketWorkThreadGate(prisma, { threadId: work.threadId, organizationId,
     teamId, userId: actor.actor.actorId, uoaIdentity: actor.actionContext.uoaIdentity,
     isOrganizationAdmin: isAdminActor(actor), liveEntitlements })

@@ -22250,6 +22250,7 @@ model DevRunUsage {
   ordinal          Int
   status           String
   attempts         Int
+  provider         String?
   models           String[]
   effort           String?
   coverage         String

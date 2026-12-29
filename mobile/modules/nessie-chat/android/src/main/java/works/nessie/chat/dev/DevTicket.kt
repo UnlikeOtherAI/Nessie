@@ -129,32 +129,54 @@ internal fun DevTicket(session: PageSession, id: String) {
     }
 }
 
-/** What the ticket's T3 Code sessions used, by role, model and effort. A count nobody reported says so. */
+/** What the ticket used across Nessie agents (billed vs non-billed) and external coding harnesses. */
 @Composable
 private fun DevTicketUsage(session: PageSession, usage: JSONObject) {
-    fun amount(row: JSONObject, name: String): String {
+    fun amount(row: JSONObject, name: String, incomplete: Boolean): String {
         if (row.isNull(name)) return session.dev("ticket.usage.notReported")
         val compact = CompactDecimalFormat.getInstance(session.copy.locale, CompactDecimalFormat.CompactStyle.SHORT)
             .apply { maximumFractionDigits = 1 }.format(row.optLong(name))
-        return if (row.optInt("incompleteRuns") > 0) session.dev("ticket.usage.atLeast", "amount" to compact) else compact
+        return if (incomplete) session.dev("ticket.usage.atLeast", "amount" to compact) else compact
     }
     fun count(row: JSONObject, name: String, key: String) = row.optInt(name).takeIf { it > 0 }
         ?.let { session.dev("ticket.usage.$key", "amount" to it) }.orEmpty()
+    fun providerLabel(provider: String): String =
+        if (provider.isBlank()) "" else session.devWord("ticket.usage.provider", provider).ifBlank { provider }
     NessieCard {
         NessieCardHeader(session.dev("ticket.usage.title"))
         NessieText(session.dev("ticket.usage.description"))
+        val agentRows = usage.rows("agentRows")
+        if (agentRows.isNotEmpty()) {
+            NessieText(session.dev("ticket.usage.nessie.title"), role = NessieTextRole.Caption)
+            NessieText(session.dev("ticket.usage.nessie.description"), role = NessieTextRole.Caption)
+            agentRows.forEach { row ->
+                val billing = session.devWord("ticket.usage.nessie.billing", row.text("billing"))
+                NessieListRow(
+                    row.text("model").ifBlank { session.dev("ticket.usage.unknownModel") },
+                    subtitle = devDetails(billing, row.text("provider"),
+                        session.dev("ticket.usage.nessie.calls", "amount" to row.optInt("calls"))) + "\n" +
+                        devDetails(session.dev("ticket.usage.line.input", "amount" to amount(row, "inputTokens", false)),
+                            session.dev("ticket.usage.line.cached", "amount" to amount(row, "cacheReadTokens", false)),
+                            session.dev("ticket.usage.line.output", "amount" to amount(row, "outputTokens", false))),
+                    titleLines = 3, subtitleLines = 6)
+            }
+        }
+        NessieText(session.dev("ticket.usage.harnesses.title"), role = NessieTextRole.Caption)
+        NessieText(session.dev("ticket.usage.harnesses.description"), role = NessieTextRole.Caption)
         val rows = usage.rows("rows")
         if (rows.isEmpty()) NessieText(session.dev("ticket.usage.none"))
         rows.forEach { row ->
             val names = row.optJSONArray("models")
             val models = (0 until (names?.length() ?: 0)).joinToString(", ") { names!!.optString(it) }
+            val incomplete = row.optInt("incompleteRuns") > 0
             NessieListRow(
                 devDetails(models.ifBlank { session.dev("ticket.usage.unknownModel") }, row.text("effort")),
-                subtitle = devDetails(session.devWord("sessionRole", row.text("role")), count(row, "runs", "runs"),
+                subtitle = devDetails(session.devWord("sessionRole", row.text("role")),
+                    providerLabel(row.text("provider")), count(row, "runs", "runs"),
                     count(row, "failedRuns", "failed"), count(row, "restarts", "restarts")) + "\n" +
-                    devDetails(session.dev("ticket.usage.line.input", "amount" to amount(row, "inputTokens")),
-                        session.dev("ticket.usage.line.cached", "amount" to amount(row, "cacheReadTokens")),
-                        session.dev("ticket.usage.line.output", "amount" to amount(row, "outputTokens"))),
+                    devDetails(session.dev("ticket.usage.line.input", "amount" to amount(row, "inputTokens", incomplete)),
+                        session.dev("ticket.usage.line.cached", "amount" to amount(row, "cacheReadTokens", incomplete)),
+                        session.dev("ticket.usage.line.output", "amount" to amount(row, "outputTokens", incomplete))),
                 titleLines = 3, subtitleLines = 6)
         }
         val missing = usage.optInt("missingRuns")

@@ -116,12 +116,12 @@ dbTest('a run counts once however often and however concurrently it is reported'
     await f.beat(after(f.now, 5), f.report('reviewer', [run('v1', 1, { models: ['model-b'], effort: null, inputTokens: 5,
       cacheReadTokens: 0, cacheWriteTokens: null, outputTokens: 0 })]))
     const usage = await readDevTicketUsage(f.db, f.ticket)
-    assert.deepEqual(usage, { missingRuns: 2, rows: [
-      { role: 'implementer', models: ['model-a'], effort: 'high', runs: 2, failedRuns: 1, restarts: 2, incompleteRuns: 0,
-        inputTokens: 2100, cacheReadTokens: 1600, cacheWriteTokens: 100, outputTokens: 90,
+    assert.deepEqual(usage, { missingRuns: 2, agentRows: [], rows: [
+      { role: 'implementer', provider: null, models: ['model-a'], effort: 'high', runs: 2, failedRuns: 1, restarts: 2,
+        incompleteRuns: 0, inputTokens: 2100, cacheReadTokens: 1600, cacheWriteTokens: 100, outputTokens: 90,
         subagentInputTokens: 100, subagentOutputTokens: 10 },
-      { role: 'reviewer', models: ['model-b'], effort: null, runs: 1, failedRuns: 0, restarts: 0, incompleteRuns: 0,
-        inputTokens: 5, cacheReadTokens: 0, cacheWriteTokens: null, outputTokens: 0,
+      { role: 'reviewer', provider: null, models: ['model-b'], effort: null, runs: 1, failedRuns: 0, restarts: 0,
+        incompleteRuns: 0, inputTokens: 5, cacheReadTokens: 0, cacheWriteTokens: null, outputTokens: 0,
         subagentInputTokens: null, subagentOutputTokens: null },
     ] })
     const kept = await f.db.devThreadLink.findUniqueOrThrow({ where: { id: link.id } })
@@ -174,7 +174,8 @@ dbTest('a computer can only report the ticket threads that run on it', async () 
     await f.beat(after(f.now, 7), f.report('writer', [run('ok', 1)]))
     assert.equal((await readDevTicketUsage(f.db, f.ticket)).rows.length, 1)
     for (const other of [{ teamId: randomUUID() }, { projectId: randomUUID() }]) {
-      assert.deepEqual(await readDevTicketUsage(f.db, { ...f.ticket, ...other }), { rows: [], missingRuns: 0 })
+      assert.deepEqual(await readDevTicketUsage(f.db, { ...f.ticket, ...other }),
+        { rows: [], agentRows: [], missingRuns: 0 })
     }
   } finally { await f.cleanup() }
 })
@@ -195,6 +196,98 @@ dbTest('an active thread is read every five minutes and a quiet one once a day',
     assert.equal(await at(400, 0), true)
     assert.equal(await at(400, 100_000), false)
     assert.equal(await at(90_000, 100_000), true)
+  } finally { await f.cleanup() }
+})
+
+dbTest('tracks provider driver, discovers same-team delegated child threads, and separates billed Nessie agent usage', async () => {
+  const f = await seed()
+  try {
+    await f.link('writer')
+    const peerEnvRemote = randomUUID()
+    const peerEnv = await f.db.devEnvironment.create({ data: {
+      organizationId: f.ticket.organizationId, teamId: f.ticket.teamId, remoteEnvironmentId: peerEnvRemote,
+    } })
+    const otherTeamEnvRemote = randomUUID()
+    await f.db.devEnvironment.create({ data: {
+      organizationId: f.ticket.organizationId, teamId: randomUUID(), remoteEnvironmentId: otherTeamEnvRemote,
+    } })
+    await f.beat(f.now)
+    // Writer reports runs with provider driver + local, same-team remote, and cross-team remote children.
+    await f.beat(after(f.now, 1), {
+      t3ThreadUsage: {
+        environmentId: f.physical,
+        threads: [{
+          threadId: 'writer',
+          runs: [run('p1', 1, { provider: 'codex', models: ['gpt-6.3-astra'] })],
+          childThreads: [
+            { threadId: 'sub-local' },
+            { threadId: 'sub-peer', environmentId: peerEnvRemote },
+            { threadId: 'sub-other-team', environmentId: otherTeamEnvRemote },
+          ],
+        }],
+      },
+    })
+    const tracked = await f.db.devUsageThread.findMany({
+      where: { taskId: f.ticket.taskId },
+      select: { environmentId: true, threadId: true, role: true },
+      orderBy: { threadId: 'asc' },
+    })
+    assert.deepEqual(tracked, [
+      { environmentId: f.environment.id, threadId: 'sub-local', role: 'helper' },
+      { environmentId: peerEnv.id, threadId: 'sub-peer', role: 'helper' },
+      { environmentId: f.environment.id, threadId: 'writer', role: 'implementer' },
+    ])
+    // Next heartbeat requests the discovered local child thread and records its provider + model.
+    const nextAsk = await f.beat(after(f.now, 2))
+    assert.deepEqual(nextAsk.t3ThreadUsageRequest?.threadIds, ['sub-local'])
+    await f.beat(after(f.now, 3), f.report('sub-local', [
+      run('c1', 1, { provider: 'antigravity', models: ['gemini-neon'], effort: 'medium',
+        inputTokens: 500, cacheReadTokens: 300, cacheWriteTokens: 0, outputTokens: 25 }),
+    ]))
+    // Seed Nessie agent token_ledger_events: one billed (ledger) + one local_device + one personal_subscription.
+    const channel = await f.db.channel.create({ data: {
+      organizationId: f.ticket.organizationId, teamId: f.ticket.teamId, name: `ch-${randomUUID().slice(0, 8)}`,
+    } })
+    const workThread = await f.db.thread.create({ data: {
+      organizationId: f.ticket.organizationId, channelId: channel.id,
+    } })
+    await f.db.agentTicketWork.create({ data: {
+      organizationId: f.ticket.organizationId, projectId: f.ticket.projectId, taskId: f.ticket.taskId,
+      agentId: f.world.agentId, threadId: workThread.id, status: 'active',
+    } })
+    await f.db.tokenLedgerEvent.createMany({ data: [
+      {
+        occurredAt: f.now, organizationId: f.ticket.organizationId, teamId: f.ticket.teamId,
+        projectId: f.ticket.projectId, threadId: workThread.id, actorId: f.world.agentId,
+        requestId: randomUUID(), provider: 'anthropic', model: 'claude-sonnet-4-5', operationType: 'chat',
+        billingSource: 'ledger', inputTokens: 1200, cacheReadTokens: 900, cacheWriteTokens: 100, outputTokens: 80,
+      },
+      {
+        occurredAt: f.now, organizationId: f.ticket.organizationId, teamId: f.ticket.teamId,
+        projectId: f.ticket.projectId, threadId: workThread.id, actorId: f.world.agentId,
+        requestId: randomUUID(), provider: 'openai-compatible', model: 'cli:codex', operationType: 'chat',
+        billingSource: 'local_device', inputTokens: 3000, outputTokens: 150,
+      },
+      {
+        occurredAt: f.now, organizationId: f.ticket.organizationId, teamId: f.ticket.teamId,
+        projectId: f.ticket.projectId, taskId: f.ticket.taskId, actorId: f.world.agentId,
+        requestId: randomUUID(), provider: 'openai', model: 'gpt-5', operationType: 'chat',
+        billingSource: 'personal_subscription', inputTokens: 400, cachedInputTokens: 200, outputTokens: 40,
+      },
+    ] })
+    const usage = await readDevTicketUsage(f.db, f.ticket)
+    assert.deepEqual(usage.rows.map(r => [r.role, r.provider, r.models, r.inputTokens]), [
+      ['implementer', 'codex', ['gpt-6.3-astra'], 1000],
+      ['helper', 'antigravity', ['gemini-neon'], 500],
+    ])
+    assert.deepEqual(usage.agentRows, [
+      { billing: 'billed', provider: 'anthropic', model: 'claude-sonnet-4-5', calls: 1,
+        inputTokens: 1200, cacheReadTokens: 900, cacheWriteTokens: 100, outputTokens: 80 },
+      { billing: 'local', provider: 'openai-compatible', model: 'cli:codex', calls: 1,
+        inputTokens: 3000, cacheReadTokens: null, cacheWriteTokens: null, outputTokens: 150 },
+      { billing: 'subscription', provider: 'openai', model: 'gpt-5', calls: 1,
+        inputTokens: 400, cacheReadTokens: 200, cacheWriteTokens: null, outputTokens: 40 },
+    ])
   } finally { await f.cleanup() }
 })
 
