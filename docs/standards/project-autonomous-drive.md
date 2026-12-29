@@ -5,7 +5,7 @@ An agent with an active board pickup trigger (`ticket_changed`) can be throttled
 ## Doorways (Web, iOS, Android, MCP, API)
 
 - **Conversational doorway (all platforms):** `project_drive_get` and `project_drive_set` work in any chat conversation with the agent on Web, iOS, and Android. For agents with an active `ticket_changed` trigger, both tools are preloaded in live chat runs so requests are handled in a single turn.
-- **API & MCP:** `GET/PUT /api/v1/projects/:projectId/autonomous-drive` and `nessie_project_autonomous_drive_get` / `nessie_project_autonomous_drive_set` expose the exact same service under `boards_read` / `boards_write` and live `canActorEditProjectBoards`.
+- **API & MCP:** `GET/PUT /api/v1/tasks/projects/:projectId/autonomous-drive` and `nessie_project_autonomous_drive_get` / `nessie_project_autonomous_drive_set` expose the exact same service under `boards_read` / `boards_write` and live `canActorEditProjectBoards`.
 
 ## Modes and Effective Cap
 

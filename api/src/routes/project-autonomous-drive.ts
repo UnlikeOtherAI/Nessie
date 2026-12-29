@@ -30,7 +30,7 @@ export const registerProjectAutonomousDriveRoutes = (
 ): void => {
   const { prisma, requireActorContext } = deps
 
-  app.get('/api/v1/projects/:projectId/autonomous-drive', async (request, reply) => {
+  app.get('/api/v1/tasks/projects/:projectId/autonomous-drive', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -96,7 +96,7 @@ export const registerProjectAutonomousDriveRoutes = (
     })
   })
 
-  app.put('/api/v1/projects/:projectId/autonomous-drive', async (request, reply) => {
+  app.put('/api/v1/tasks/projects/:projectId/autonomous-drive', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 

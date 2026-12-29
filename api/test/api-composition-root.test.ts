@@ -107,8 +107,23 @@ test('a tables process serves health and the real Tables handlers only', async t
   }
 })
 
+test('tasks section registers every route under its section prefix without startup rejection', async t => {
+  const app = Fastify()
+  t.after(async () => { await app.close() })
+  registerApiErrorHandler(app)
+  const deps = {
+    lifecycle: createLifecycleState(),
+    config: { model: {} },
+  } as unknown as RouteDeps
+  registerApiRoutes(app, deps, { modelApiKey: '' }, parseEnabledApiSections('tasks'))
+  await app.ready()
+  assert.ok(app.hasRoute({ method: 'GET', url: '/api/v1/tasks/projects/:projectId/autonomous-drive' }))
+  assert.ok(app.hasRoute({ method: 'PUT', url: '/api/v1/tasks/projects/:projectId/autonomous-drive' }))
+})
+
 test('route ownership preserves team policy and write limits across sections', () => {
   assert.equal(sectionForApiRoute('/api/v1/tasks/search'), 'projects')
+  assert.equal(sectionForApiRoute('/api/v1/tasks/projects/:projectId/autonomous-drive'), 'projects')
   assert.equal(sectionForApiRoute('/api/v1/messaging/search'), 'search')
   assert.equal(sectionForApiRoute('/api/v1/integrations/dashboards/:id'), 'projects')
   assert.equal(sectionForApiRoute('/api/v1/comms/agents/:id/mailbox'), 'comms')
