@@ -265,7 +265,8 @@ dbTest('tracks provider driver, discovers same-team delegated child threads, and
     ]))
     // Seed Nessie agent token_ledger_events: direct work thread + cold miss + delegated specialist + task-scoped event.
     const channel = await f.db.channel.create({ data: {
-      organizationId: f.ticket.organizationId, teamId: f.ticket.teamId, label: `ch-${randomUUID().slice(0, 8)}`,
+      organizationId: f.ticket.organizationId, teamId: f.ticket.teamId, projectId: f.ticket.projectId,
+      label: `ch-${randomUUID().slice(0, 8)}`,
     } })
     const workThread = await f.db.thread.create({ data: { channelId: channel.id } })
     const specialistThread = await f.db.thread.create({ data: { channelId: channel.id } })
@@ -329,6 +330,8 @@ dbTest('tracks provider driver, discovers same-team delegated child threads, and
         inputTokens: 600, cacheReadTokens: 200, cacheWriteTokens: null, outputTokens: 40 },
     ])
   } finally {
+    await f.db.tokenLedgerEvent.deleteMany({ where: { organizationId: f.ticket.organizationId } })
+    await f.db.agentTicketWork.deleteMany({ where: { organizationId: f.ticket.organizationId } })
     await f.db.devEnvironment.deleteMany({ where: { organizationId: f.ticket.organizationId } })
     if (peerInstanceId) await f.db.mcpServerInstance.deleteMany({ where: { id: peerInstanceId } })
     if (otherTeamId) await f.db.team.deleteMany({ where: { id: otherTeamId } })
