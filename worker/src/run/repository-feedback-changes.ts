@@ -76,7 +76,7 @@ export function feedbackChanges(current: Snapshot, prior: Snapshot | undefined,
     if (prior?.head !== current.head) return entry.state === 'failed'
     const priorCheck = prior.checks[key]
     if (entry.state === 'failed') {
-      return priorCheck?.state !== 'failed' || priorCheck.rerun === true || priorCheck.id !== entry.id
+      return priorCheck?.state !== 'failed' || priorCheck.rerun === true
     }
     return priorCheck?.state === 'failed' && entry.state === 'passed'
   }).map(([, entry]) => entry)

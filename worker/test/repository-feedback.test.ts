@@ -265,5 +265,7 @@ test('clean head/base/draft and non-failure checks stay quiet while conflicts an
   assert.equal(retainedAfterRerun.checks['action:a']?.rerun, true)
   assert.equal(feedbackChanges(passedCheck, retainedAfterRerun, new Date()).count, 1)
   assert.equal(feedbackChanges(failedCheck, retainedAfterRerun, new Date()).count, 1)
-  assert.equal(feedbackChanges(mkCheck('failed', '2'), failedCheck, new Date()).count, 1)
+  assert.equal(feedbackChanges(mkCheck('failed', '2'), retainedAfterRerun, new Date()).count, 1)
+  // Direct same-state repost without an intervening pending stays quiet so status reposts cannot loop.
+  assert.equal(feedbackChanges(mkCheck('failed', '2'), failedCheck, new Date()).count, 0)
 })
