@@ -11,7 +11,7 @@ import { LocalInferenceDispatchError } from '../../src/run/execute/local-inferen
 import { deferOfflineTicketStart, TicketHostReconnecting } from '../../src/run/execute/ticket-host-reconnect.js'
 import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
 import { runDatabaseTest } from './support.js'
-import { drainTicketJobs, move, newTask, seedTicketWork } from './ticket-work-fixture.js'
+import { dispatchQueuedTicketEvents, drainTicketJobs, move, newTask, seedTicketWork } from './ticket-work-fixture.js'
 
 process.env['NESSIE_MODEL_PROVIDER'] = 'openai'
 process.env['NESSIE_MODEL_API_KEY'] = 'unavailable-ticket-fixture'
@@ -23,13 +23,30 @@ async function fixture(t: TestContext, teamAuthority = false) {
   const prisma = new PrismaClient()
   const s = await seedTicketWork(prisma, { teamAuthority })
   t.after(async () => {
-    await prisma.localInferenceAttempt.deleteMany({ where: { organizationId: s.organizationId } })
-    await s.cleanup()
-    await prisma.$disconnect()
+    try {
+      const organizationId = s.organizationId
+      await prisma.localInferenceAttempt.deleteMany({ where: { organizationId } })
+      if (teamAuthority) {
+        await prisma.agent.update({ where: { id: s.agentId }, data: { localInferenceBindingId: null } })
+        await prisma.agentLocalInferenceBinding.deleteMany({ where: { organizationId, agentId: s.agentId } })
+        await prisma.localInferenceHost.deleteMany({ where: { organizationId, custodianUserId: s.editorId } })
+        await prisma.executor.deleteMany({ where: { organizationId, pairingOwnerUserId: s.editorId } })
+      }
+      await s.cleanup()
+    } finally {
+      await prisma.$disconnect()
+    }
   })
-  const task = await newTask(prisma, s)
+  const task = await newTask(prisma, s, teamAuthority ? { assigneeAgentId: s.agentId } : {})
   await move(prisma, s, task.id, s.columns.inProgress)
-  await drainTicketJobs(prisma, s, new Set())
+  // The executor can pick up the run before the independent card worker runs.
+  // Leave the acknowledgement queued. Its recipient lookup needs a separate roster.
+  if (teamAuthority) {
+    await dispatchQueuedTicketEvents(prisma, s, new Set())
+    const assignment = await prisma.task.findUniqueOrThrow({ where: { id: task.id },
+      select: { assigneeAgentId: true, assigneeUserId: true } })
+    assert.deepEqual(assignment, { assigneeAgentId: s.agentId, assigneeUserId: null })
+  } else await drainTicketJobs(prisma, s, new Set())
   const work = await prisma.agentTicketWork.findFirstOrThrow({ where: { triggerId: s.triggerId, taskId: task.id } })
   const run = await prisma.run.findFirstOrThrow({ where: { ticketWorkId: work.id } })
   const now = new Date()

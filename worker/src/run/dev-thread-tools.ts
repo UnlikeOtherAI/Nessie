@@ -26,7 +26,7 @@ import {
 } from './dev-ticket-workspace.js'
 import { z } from 'zod'
 import { DevT3Error, DevT3Refusal, devT3Connection, linkedDevInterrupt, linkedThreadLog,
-  queuedBehindWriter, ticketChildApprovals, t3TurnBusy } from '@nessie/mcp-manage'
+  queuedBehindWriter, ticketChildApprovals, ticketTimeline, t3TurnBusy } from '@nessie/mcp-manage'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 import { settleDevThreadSend, settleRefusedSend } from './dev-thread-send-receipt.js'
 import { changeTicketReference, ticketReferences } from './dev-ticket-references.js'
@@ -339,13 +339,23 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
     }
     case 'dev_thread_wait': {
       const input = linkArgs.extend({ timeoutMs: z.number().int().min(1).max(30_000).default(10_000) }).parse(args)
+      const wait = async () => {
+        let target: string | undefined
+        if (writer && !writer.pendingTurn) {
+          const page = await follow(await readActiveThread())
+          if (writer.lastRunId && page.thread.activeRunId === writer.lastRunId && sessionMovedOn(writer, page.thread)
+            && queuedBehindWriter(await ticketTimeline(prisma, link, page), writer.lastRunId)) target = writer.lastRunId
+          await revalidate()
+        }
+        return client.wait(link.threadId!, input.timeoutMs, target)
+      }
       let result: Awaited<ReturnType<typeof client.wait>>
       try {
-        result = await client.wait(link.threadId!, input.timeoutMs)
+        result = await wait()
       } catch (error) {
         const lost = error instanceof DevT3Error || (error instanceof DevT3Refusal && error.code === 'thread_not_found')
         if (!lost || !await tryFollowHandoff()) throw error
-        result = await client.wait(link.threadId!, input.timeoutMs)
+        result = await wait()
       }
       await revalidate()
       if (writer && result.runId !== writer.lastRunId) await follow(await readActiveThread())

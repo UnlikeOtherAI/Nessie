@@ -232,7 +232,7 @@ const grantMachineAccess = async (
 export const newTask = async (
   prisma: PrismaClient,
   s: TicketWorkSeed,
-  input: { title?: string; detail?: string; origin?: TaskEventOrigin } = {},
+  input: { title?: string; detail?: string; origin?: TaskEventOrigin; assigneeAgentId?: string } = {},
 ) => {
   const created = await createProjectTask(prisma, {
     actorContext: s.actorContext,
@@ -240,6 +240,7 @@ export const newTask = async (
     createdByUserId: s.editorId,
     projectId: s.projectId,
     title: input.title ?? 'Fix login redirect',
+    ...(input.assigneeAgentId ? { assigneeAgentId: input.assigneeAgentId } : {}),
     ...(input.detail ? { detail: input.detail } : {}),
     origin: input.origin ?? SESSION,
   })
@@ -262,7 +263,7 @@ export const move = (
  * has not run yet, oldest first — the ticket events' and the work threads'
  * messages' alike — with the worker's own seam.
  */
-export const drainTicketJobs = async (prisma: PrismaClient, s: TicketWorkSeed, seen: Set<string>) => {
+export const dispatchQueuedTicketEvents = async (prisma: PrismaClient, s: TicketWorkSeed, seen: Set<string>) => {
   const jobs = await prisma.queueJob.findMany({
     where: {
       topic: { in: [TRIGGER_TICKET_DISPATCH_TOPIC, TICKET_WORK_THREAD_MESSAGE_TOPIC] },
@@ -281,6 +282,10 @@ export const drainTicketJobs = async (prisma: PrismaClient, s: TicketWorkSeed, s
         { humanAuthorityAdmission: s.authority?.admission ?? localFixtureAdmission(prisma) })
     }
   }
+}
+
+export const drainTicketJobs = async (prisma: PrismaClient, s: TicketWorkSeed, seen: Set<string>) => {
+  await dispatchQueuedTicketEvents(prisma, s, seen)
   // A start those dispatches made queued the agent's acknowledgement to its
   // starter: posted now, as the worker would right after the pickup commits.
   const acks = await prisma.queueJob.findMany({

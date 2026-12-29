@@ -114,7 +114,8 @@ export const DEV_THREAD_TOOLS = [
     'Tell the ticket session what to do next: a fix, a test, a review. Read it first. A message interrupts a working '
     + 'session, so leave one that makes progress alone and do not ask it for reports. For a review, have it launch the '
     + 'reviewer as its own subagent with the model and effort your instructions name, read-only on the pushed commit, fix '
-    + 'the real findings and verify the new head. Default to one Neon high reviewer and escalate after three rounds.',
+    + 'the real findings and verify the new head. Default to one Neon high reviewer. At three rounds the CTO decides '
+    + 'on further focused review within explicit limits and budget. The count alone never requires user approval.',
     { sessionId, requestKey, message, sourceDelegationIds }, ['sessionId', 'requestKey', 'message'], false),
   tool('dev_thread_configure', 'Switch ticket thread provider or model',
     'Switch the provider, model or effort of an idle ticket thread in place.',

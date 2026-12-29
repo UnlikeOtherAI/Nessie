@@ -143,27 +143,30 @@ Reservation txn checks active assignment+run, team, canonical host, numeric repo
 
 ### Delegated approvals
 
-Check up to eight direct subagents among the 100 newest running or waiting project sessions.
-While the parent waits, require T3's pending task to identify the child and the visible writer turn
-that started it. A completed writer can still have reviewers if every newer entry was cancelled
-before it started. Keep the actual latest run ID. During an active turn T3 omits the task list.
-Before reading a blocking child, match the exact local delegation item to the visible active run
-and the encoded command ID to the item, node and child thread. Withhold unproven approvals.
-Link verified reviewers even while a follow-up waits. The link alone never wakes the agent.
+An ordinary writer can resume behind a queued or cancelled message that never started.
+Follow and wait on the confirmed active run. Read up to 1,000 local activity items back
+to the recorded turn. Withhold private input, its continuations and unanchored turns.
+Coordinated and workflow writers retain their turn.
 
-A pending approval on a child's active turn wakes the ticket agent once, even with no parent requests.
-The wake identifies only the parent session. Commands, titles and secrets stay in T3. Group approvals
-by writer and turn. Send one private coding decision card to the eligible connection owner, using
-the latest saved web link or T3's hosted link for the bound environment and parent. Ordinary and
-coordinated writers work with the personal feed off. Acknowledgement never executes a command.
-Check `privateCardDelivered` in `dev_thread_coordinate` status. Only a message linked to the owner's
-alert proves delivery. A finished or superseded turn closes pending cards even when a coordinated
-writer cannot follow. Keep checking the visible writer while another turn is queued. An unstarted
-follow-up or inconclusive scan leaves the card open. If the cancelled queue remains after the
-reviewers finish, close the card and wake the ticket agent once on a complete, idle observation
-of the visible writer. Any queued or running entry in the history still blocks this check. The
-agent can read the outcome. A proven failure can stop a workflow unit. A cancellation cannot
-complete a dependency, undo a recorded completion or permit sending or settling.
+Check up to eight direct reviewers among the 100 newest running or waiting project sessions.
+For a waiting parent, match T3's pending child task to its visible origin. A finished writer
+may have reviewers behind unstarted cancellations. Keep the true latest run ID. Active turns
+omit the task list. Match the local delegation item to the visible active run and its encoded
+command ID to the item, node and child. Withhold unproven approvals. Link verified reviewers
+even behind a queue. A link alone never wakes the agent.
+
+A child's pending approval wakes the ticket agent once, even with no parent requests. Reveal
+only the parent. Commands, titles and secrets stay in T3. Send one private card per writer
+turn to the eligible connection owner. Use the saved web link or T3's hosted parent link
+for the bound environment. Both writer modes work with the personal feed off. Acknowledging
+executes nothing. Only the owner's message-linked alert proves delivery. Check
+`privateCardDelivered` in `dev_thread_coordinate` status.
+
+Close cards on completion or supersession, including coordinated turns. Keep them open on
+inconclusive scans or an unstarted follow-up. If a cancelled queue remains after review,
+close and wake once on complete, visible idle evidence. Any queued or running entry blocks
+this check. The agent can read the outcome. Proven failure can stop a workflow unit.
+Cancellation cannot complete dependencies, undo completion, or permit sending or settling.
 
 The machine-only `dev_thread_read` applies the same visibility checks as wakes. A positive result
 includes `childApprovalPending: true` and a notice. A bounded or offline scan can miss requests.
