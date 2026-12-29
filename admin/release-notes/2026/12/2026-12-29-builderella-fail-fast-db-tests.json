@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Fail fast before Docker DB suites in dev-t3-db and platform-skills-db recipes",
+  "changes": [
+    "Made the Builderella dev-t3-db test step depend on typecheck and eslint so failing static checks skip spinning up disposable Postgres and running the full DB test suite.",
+    "Made the Builderella platform-skills-db test step depend on typecheck so type errors fail fast before launching disposable Postgres tests."
+  ]
+}
