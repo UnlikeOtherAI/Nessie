@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Reuse fixed pnpm cache across workspace Builderella checks",
+  "changes": [
+    "Builderella admin, worker, API, workflow, spreadsheet, dev-work, and platform-skills recipes now use the shared fixed-path pnpm-hoisted-modules-fixed cache to eliminate multi-minute Windows reinstalls.",
+    "Raised Builderella worker-build memory reservation from 11 GiB to 12 GiB after observed 11.13 GiB peaks and api-build from 8 GiB to 11 GiB after observed 10.38 GiB peaks."
+  ]
+}
