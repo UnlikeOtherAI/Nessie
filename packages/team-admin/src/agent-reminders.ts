@@ -1,6 +1,8 @@
+import { LOCAL_CLI_RECONNECTED_BEFORE_PICKUP } from '@nessie/runtime'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   AgentReminderAuthorizationSchema,
+  GoalMetadataSchema, goalView,
   type AgentReminderAuthorization,
   AGENT_REMINDER_NOTE_ACCEPTED_CHARS,
   AGENT_REMINDER_NOTE_MAX_CHARS,
@@ -220,9 +222,58 @@ export const setAgentReminder = async (
 /** The note on the reminder a run gets when it ends live work without one. */
 export const TICKET_WORK_HOURLY_CHECK_NOTE = 'Hourly progress check: the ticket is still yours.'
 
+/** A fresh status check may reacquire authority. The failed run and its prompt never replay.
+ * Bound reconnect flapping to one early check per failure streak. */
+async function reconnectCheck(tx: Prisma.TransactionClient, input: {
+  workId: string; runId: string | null; agentId: string; threadId: string; now: Date
+}) {
+  const [last, prior] = await tx.run.findMany({
+    where: { ticketWorkId: input.workId }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 2,
+    select: { id: true, status: true, cancelRequestedAt: true, agentId: true, threadId: true },
+  })
+  if (last?.status !== 'failed' || last.cancelRequestedAt || prior?.status === 'failed'
+    || last.agentId !== input.agentId || last.threadId !== input.threadId
+    || (input.runId && last.id !== input.runId)) return null
+  const attempt = await tx.localInferenceAttempt.findFirst({
+    where: { runId: last.id }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    select: { id: true, state: true, failureReason: true, leasedAt: true, acceptedAt: true, firstFrameAt: true,
+      terminalAt: true, leaseExpiresAt: true,
+      pollRequestId: true, resourceAdmissionId: true, dispatchFence: true, resultDigest: true },
+  })
+  if (attempt?.state !== 'failed' || attempt.failureReason !== LOCAL_CLI_RECONNECTED_BEFORE_PICKUP
+    || attempt.dispatchFence !== 1 || attempt.pollRequestId || attempt.resourceAdmissionId
+    || attempt.leasedAt || attempt.leaseExpiresAt || attempt.acceptedAt || attempt.firstFrameAt || attempt.resultDigest
+    || !attempt.terminalAt || attempt.terminalAt > input.now
+    || +input.now - +attempt.terminalAt > 5 * 60_000) return null
+  if (!await tx.localInferenceAttempt.count({ where: { id: attempt.id, encryptedResult: null } })) return null
+  // This is a scheduling decision under the work lock. The trigger still
+  // rechecks the assignment, goal and authority when the reminder fires.
+  const work = await tx.agentTicketWork.findFirst({
+    where: { id: input.workId, status: 'active', endedAt: null, awaitingAnswerAt: null,
+      task: { status: { in: ['in_progress', 'review'] } },
+      trigger: { is: { agentId: input.agentId, enabled: true, status: 'active', retiredAt: null } } },
+    select: { goalMetadata: true, deliveryReceipt: true },
+  })
+  if (!work) return null
+  const receipt = work.deliveryReceipt
+  if (receipt !== null && (typeof receipt !== 'object' || Array.isArray(receipt) || 'hold' in receipt)) return null
+  if (work.goalMetadata != null) {
+    const goal = GoalMetadataSchema.safeParse(work.goalMetadata)
+    if (!goal.success || goal.data.pausedAt
+      || goalView({ kind: 'ticket_work', id: input.workId }, 'active', goal.data).state !== 'active') return null
+  }
+  const handled = await tx.agentReminder.findFirst({
+    where: { workId: input.workId, OR: [
+      { createdByRunId: last.id, automaticCheck: false },
+      { firedAt: { gte: attempt.terminalAt } },
+    ] }, select: { id: true },
+  })
+  return handled ? null : last.id
+}
+
 /**
  * A `ticket.work` run that leaves live, unparked work with no pending
- * reminder gets one `TICKET_WORK_CHECK_BACK_MAX_MINUTES` out, so an assigned
+ * reminder gets one within `TICKET_WORK_CHECK_BACK_MAX_MINUTES`, so an assigned
  * ticket is never left unchecked for more than an hour — a coding session that
  * hangs, CI that never reports, an agent that forgot to set one. Returns
  * whether it set one. Never fails the run it follows.
@@ -234,21 +285,45 @@ export const ensureTicketWorkCheckBack = async (
   await tx.$queryRaw(Prisma.sql`SELECT id FROM agent_ticket_work WHERE id = ${input.workId}::uuid FOR UPDATE`)
   const work = await tx.agentTicketWork.findUnique({
     where: { id: input.workId },
-    select: { agentId: true, threadId: true, status: true },
+    select: { agentId: true, threadId: true, status: true,
+      reminders: { orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 1,
+        select: { cancelledReason: true, createdByRunId: true } } },
   })
   if (!work?.threadId || work.status === 'parked'
     || !(TICKET_WORK_LIVE_STATUSES as readonly string[]).includes(work.status)) return false
-  const pending = await tx.agentReminder.count({ where: { workId: input.workId, status: 'pending' } })
-  if (pending > 0) return false
+  const pending = await tx.agentReminder.findFirst({ where: { workId: input.workId, status: 'pending' } })
+  if (pending && !pending.automaticCheck) return false
+  const last = work.reminders[0]
+  if (!pending && last?.cancelledReason === 'person' && (!input.runId || last.createdByRunId === input.runId)) {
+    return false
+  }
   const now = input.now ?? new Date()
+  const recover = work.status === 'active'
+    && await reconnectCheck(tx, { workId: input.workId, runId: input.runId, agentId: work.agentId,
+      threadId: work.threadId, now })
+  const check = recover ? {
+    automaticCheck: false, dueAt: new Date(+now + 60_000), createdByRunId: recover,
+    note: 'The Computer reconnected before pickup. Check current ticket, session and PR status before acting. '
+      + 'Verify prior effects and never repeat an action on a missing reply alone.',
+  } : {
+    automaticCheck: true, dueAt: new Date(+now + TICKET_WORK_CHECK_BACK_MAX_MINUTES * 60_000),
+    note: TICKET_WORK_HOURLY_CHECK_NOTE, createdByRunId: input.runId,
+  }
+  if (pending) {
+    if (!recover) return false
+    if (pending.dueAt < check.dueAt) check.dueAt = pending.dueAt
+    // A concurrent cancellation wins. Preserve the one pending row and its delivery identity.
+    const advanced = await tx.agentReminder.updateMany({
+      where: { id: pending.id, status: 'pending', automaticCheck: true, dueAt: pending.dueAt }, data: check,
+    })
+    return advanced.count === 1
+  }
   await tx.agentReminder.create({
     data: {
       agentId: work.agentId,
       threadId: work.threadId,
       workId: input.workId,
-      dueAt: new Date(now.getTime() + TICKET_WORK_CHECK_BACK_MAX_MINUTES * 60_000),
-      automaticCheck: true, note: TICKET_WORK_HOURLY_CHECK_NOTE,
-      createdByRunId: input.runId,
+      ...check,
     },
   })
   return true

@@ -1,9 +1,11 @@
+import { LOCAL_CLI_RECONNECTED_BEFORE_PICKUP } from '@nessie/runtime'
 import type { AgentFailureNotice, AgentFailureNoticeKey } from '@nessie/schemas'
 
 import type { LocalInferenceRecipientRefusal } from './local-inference-recipient.js'
 
 /** Closed host failures map to stable keys, never provider prose. */
 const HOST_FAILURE_NOTICES: Readonly<Record<string, { notice: AgentFailureNoticeKey; retryable: boolean }>> = {
+  [LOCAL_CLI_RECONNECTED_BEFORE_PICKUP]: { retryable: false, notice: 'local_connection_lost' },
   source_not_allowed: { retryable: false, notice: 'local_source_permission' },
   endpoint_unavailable: { retryable: true, notice: 'local_endpoint_unavailable' },
   endpoint_protocol_error: { retryable: false, notice: 'local_endpoint_protocol' },
