@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import type { devT3Connection } from '@nessie/mcp-manage'
+import { ticketLaunchGrants, type devT3Connection } from '@nessie/mcp-manage'
 import type { Prisma } from '@prisma/client'
 import { checkTicketSession } from '../../src/control/ticket-session-check.js'
+import { ticketPeerRegistration } from '../../src/run/dev-ticket-import.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import type { Request } from '../../src/run/dev-ticket-pull-request.js'
 import type { WorkspaceReader } from '../../src/run/dev-ticket-workspace.js'
@@ -23,9 +24,10 @@ type Inspection = { incomplete: boolean; transfers: { transferRef: string; confi
 // name, a shared status reference or a stale turn as permission to settle.
 export async function checkTransferSources(base: Ctx, seed: Seed, a: Host, b: Host, connect: typeof devT3Connection,
   routes: WorkspaceReader, first: string, next: string, choiceId: (id: string, provider: string) => string) {
-  for (const scenario of ['departure', 'legacy', 'return', 'repeat']) {
-    const legacy = scenario === 'legacy'
-    const { prisma: db } = base
+  const { prisma: db } = base
+  const peerEnv = await db.devEnvironment.findUniqueOrThrow({ where: { id: next } })
+  const run = async (scenario: 'departure' | 'legacy' | 'legacy-archive' | 'return' | 'repeat') => {
+    const legacy = scenario === 'legacy' || scenario === 'legacy-archive'
     const { organizationId, projectId, agentId, triggerId } = seed
     const task = await newTask(db, seed)
     await db.task.update({ where: { id: task.id }, data: { assigneeAgentId: agentId, status: 'in_progress' } })
@@ -46,6 +48,18 @@ export async function checkTransferSources(base: Ctx, seed: Seed, a: Host, b: Ho
     assert.ok('sessionId' in start && typeof start.sessionId === 'string')
     const sessionId = start.sessionId
     const original = (await readWriter(db, sessionId))!
+    if (scenario === 'legacy') {
+      // Both endpoints are valid for this team. Only a separate transfer
+      // may cross owners. The same peer cannot inherit a native transcript.
+      const link = await db.devThreadLink.findUniqueOrThrow({ where: { id: sessionId } })
+      const route = (await routes(seed)).find(r => r.environmentId === first)!
+      const deps = { db, writer: original, link, route, readRoutes: routes, resolver: ctx.mcpSecrets!.resolver,
+        connect, encryption: ctx.executorCommandEncryptionSecret!, triggerId, ownerUserId: null }
+      const peer = { id: next, instanceId: peerEnv.instanceId!, machineId: peerEnv.machineId!,
+        remoteEnvironmentId: peerEnv.remoteEnvironmentId! }
+      assert.ok(await ticketPeerRegistration(db, deps, peer, 'ticket-transfer'))
+      assert.equal(await ticketPeerRegistration(db, deps, peer, 'native-import'), undefined)
+    }
     const source = a.threads.get(original.sessionId!)!
     source.status = 'completed'
     source.activeRunId = null
@@ -54,7 +68,9 @@ export async function checkTransferSources(base: Ctx, seed: Seed, a: Host, b: Ho
       runId: source.latestRunId, text: 'private source launch' })
     await runDevThread('dev_thread_send', { sessionId, requestKey: randomUUID(),
       message: 'Finish the original turn.' }, ctx, connect, routes)
-    const requestKey = randomUUID()
+    // Keep the original first in the stable request ordering so a sibling
+    // cannot mask a bad result for the first source.
+    const requestKey = '00000000-0000-4000-8000-000000000001'
     const move = { sessionId, requestKey, environmentId: next, t3ProjectId: 'proj-b',
       modelSelection: { choiceId: choiceId(next, 'claudeAgent'), model: 'claude-sonnet-4-6', effort: 'high' },
       selectionReason: 'Move the next turn to the second Computer.' }
@@ -65,10 +81,17 @@ export async function checkTransferSources(base: Ctx, seed: Seed, a: Host, b: Ho
     const receipt = (await db.devTicketTurn.findUniqueOrThrow({ where })).receipt as Prisma.JsonObject
     assert.ok(receipt.departure)
     if (legacy) {
-      receipt.departure = null
+      if (scenario === 'legacy') delete receipt.departure
+      else receipt.departure = null
       await db.devTicketTurn.update({ where, data: { receipt } })
-      // The earlier Computer sometimes remained visible after a failed archive.
-      source.archived = false
+      if (scenario === 'legacy') {
+        // No Computer heartbeat recorded the session before the move.
+        const removed = await db.devUsageThread.deleteMany({ where: {
+          taskId: task.id, environmentId: first, threadId: source.threadId,
+        } })
+        assert.equal(removed.count, 1)
+        source.archived = false
+      }
     }
     const current = async (host: Host) => host.threads.get((await readWriter(db, sessionId))!.sessionId!)!
     const toolMove = (args: object) => runDevThread('dev_thread_move', args, ctx, connect, routes)
@@ -83,6 +106,7 @@ export async function checkTransferSources(base: Ctx, seed: Seed, a: Host, b: Ho
     }
     const roundTrip = scenario === 'return' || scenario === 'repeat'
     let dest = await current(b)
+    const intermediate = dest
     if (roundTrip) dest = await arrive(b, a, true)
     if (scenario === 'repeat') {
       // A second departure from A, with two old A sources left visible.
@@ -97,6 +121,12 @@ export async function checkTransferSources(base: Ctx, seed: Seed, a: Host, b: Ho
     if (!legacy) await db.devTicketTurn.updateMany({
       where: { writerId: sessionId, runId: source.latestRunId! }, data: { receipt: { resumeFollowUp: true } },
     })
+    if (legacy) {
+      const grants = await ticketLaunchGrants(db, writer, writer.intent.instanceId)
+      assert.ok(grants)
+      await db.$executeRaw`UPDATE dev_ticket_writers SET intent = jsonb_set(intent,
+        '{grant}', to_jsonb(${grants.revision}::text)) WHERE id = ${writer.id}::uuid`
+    }
     const sha = 'a'.repeat(40)
     const tip = 'b'.repeat(40)
     const repo = { id: 4201, full_name: 'acme/app' }
@@ -158,20 +188,58 @@ export async function checkTransferSources(base: Ctx, seed: Seed, a: Host, b: Ho
       assert.equal(firstRead.transfers.length, count)
       const duplicate = { ...source, threadId: 'foreign', worktreePath: '/wt/foreign', archived: false }
       a.threads.set(duplicate.threadId, duplicate)
-      assert.equal((await inspect()).incomplete, true, 'an unverified writer is never a sibling')
+      const originalRef = firstRead.transfers[0]!.transferRef
+      const refuseFamily = async () => {
+        const blocked = await inspect()
+        assert.equal(blocked.incomplete, true)
+        assert.deepEqual(blocked.transfers, [])
+        await assert.rejects(settle(originalRef))
+        assert.equal(actions().length, before)
+      }
+      await refuseFamily()
       a.threads.delete(duplicate.threadId)
+      b.threads.set('foreign', { ...duplicate, projectId: intermediate.projectId })
+      await refuseFamily()
+      b.threads.delete('foreign')
+      b.setOffline(true)
+      try { await refuseFamily() } finally { b.setOffline(false) }
+      intermediate.queued = true
+      await refuseFamily()
+      intermediate.queued = false
+      intermediate.pullRequests = [{ url: url.replace('/42', '/43'), state: null }]
+      await refuseFamily()
+      delete intermediate.pullRequests
       for (let i = 0; i < count; i++) {
         const scan = await inspect()
         assert.equal(scan.incomplete, false)
         assert.equal(scan.transfers.filter(t => t.confirmed).length, i)
-        await settle(scan.transfers.find(t => !t.confirmed)!.transferRef)
+        const pending = scan.transfers.find(t => !t.confirmed)!.transferRef
+        if (scenario === 'repeat' && i === 1) {
+          assert.ok(source.settled && !source.archived)
+          source.settled = false
+          assert.deepEqual((await inspect()).transfers, [])
+          for (const sibling of scan.transfers.filter(t => !t.confirmed)) await assert.rejects(settle(sibling.transferRef))
+          assert.equal(intermediate.settled, false)
+          source.settled = true
+        }
+        await settle(pending)
       }
       assert.equal((await inspect()).transfers.filter(t => t.confirmed).length, count)
       assert.equal(source.settled, true)
       assert.equal(source.archived, scenario === 'return')
       assert.deepEqual(actions().slice(before), scenario === 'return' ? ['unarchive', 'settle', 'archive'] : ['settle'])
+      assert.equal(intermediate.settled, true)
       assert.doesNotMatch(await hint(), /transfer source/)
-      continue
+      return
+    }
+    if (legacy) {
+      assert.ok(a.calls.some(c => c.tool === 't3_thread_read' && c.args.threadId === source.threadId
+        && c.args.view === 'messages' && c.args.afterPosition === -1 && c.args.limit === 1))
+      if (scenario === 'legacy') {
+        source.archived = true
+        assert.equal((await inspect()).incomplete, true, 'a missing usage row cannot identify a hidden archive')
+        source.archived = false
+      }
     }
     const stale = firstRead.transfers[0]!.transferRef
     source.observedUpdate = new Date(Date.now() + 10_000).toISOString()
@@ -201,6 +269,13 @@ export async function checkTransferSources(base: Ctx, seed: Seed, a: Host, b: Ho
       try { await assert.rejects(settle(ref)) } finally {
         await db.executor.update({ where: { id: original.machineId }, data: { devPausedAt: null } })
       }
+      await db.executor.update({ where: { id: original.machineId }, data: { ownerPausedAt: at } })
+      try { await assert.rejects(settle(ref)) } finally {
+        await db.executor.update({ where: { id: original.machineId }, data: { ownerPausedAt: null } })
+      }
+      await assert.rejects(runDevThread('dev_thread_organize',
+        { sessionId, retire: true, action: 'settle', transferRef: ref },
+        { ...ctx, agentId: randomUUID() }, connect, routes, async () => host))
       ctx.resolvedBuiltinToolIds = new Set(['dev_thread_start'])
       await assert.rejects(settle(ref))
       ctx.resolvedBuiltinToolIds = new Set(['dev_thread_start', 'dev_thread_move', 'dev_thread_organize'])
@@ -244,8 +319,9 @@ export async function checkTransferSources(base: Ctx, seed: Seed, a: Host, b: Ho
     }
     const nextRef = (await inspect()).transfers[0]!.transferRef
     await settle(nextRef)
-    assert.deepEqual(actions().slice(before), legacy ? ['settle'] : ['unarchive', 'settle', 'archive'])
-    assert.equal(source.archived, !legacy)
+    const visible = scenario === 'legacy'
+    assert.deepEqual(actions().slice(before), visible ? ['settle'] : ['unarchive', 'settle', 'archive'])
+    assert.equal(source.archived, !visible)
     assert.ok(source.settled && dest.settled && dest.archived)
     const checked = await inspect()
     assert.equal(checked.transfers[0]!.confirmed, true)
@@ -255,7 +331,26 @@ export async function checkTransferSources(base: Ctx, seed: Seed, a: Host, b: Ho
     source.settled = false
     await assert.rejects(settle(again))
     assert.equal((await inspect()).incomplete, true, 'never undo a deliberate reopening')
-    assert.equal(actions().length, before + (legacy ? 1 : 3))
+    assert.equal(actions().length, before + (visible ? 1 : 3))
     source.settled = true
+  }
+  await run('departure')
+  await run('return')
+  await run('legacy-archive')
+  // Two people lend their Computers to the same selected team and agent.
+  // The destination owner has a distinct signed endpoint and grant.
+  const member = { userId: seed.outsiderId, teamId: seed.teamId }
+  const change = async (userId: string) => db.$transaction([
+    db.mcpServerInstance.update({ where: { id: peerEnv.instanceId! }, data: { scopeId: userId, installedBy: userId } }),
+    db.executor.update({ where: { id: peerEnv.machineId! }, data: { pairingOwnerUserId: userId } }),
+  ])
+  const added = await db.teamMember.createMany({ data: [member], skipDuplicates: true })
+  try {
+    await change(seed.outsiderId)
+    await run('legacy')
+    await run('repeat')
+  } finally {
+    await change(seed.editorId)
+    if (added.count) await db.teamMember.deleteMany({ where: member })
   }
 }

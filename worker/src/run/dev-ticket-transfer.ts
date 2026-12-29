@@ -6,7 +6,7 @@ import type { Discovery } from './dev-ticket-import.js'
 import { verifiedTicketMerge } from './dev-ticket-linked-pulls.js'
 import type { publisher } from './dev-ticket-pull-request.js'
 import { dispatchRetirement, retirementStep, retirementSteps } from './dev-ticket-retirement-step.js'
-import { transferCandidate, transferChanged, transferRequests,
+import { proveTransfers, transferChanged,
   type TransferCandidate } from './dev-ticket-transfer-proof.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
@@ -26,45 +26,58 @@ function plan(c: TransferCandidate) {
   return { step, restoreArchive }
 }
 
-async function checkMerge(c: TransferCandidate, deps: Discovery, host: typeof publisher) {
-  const receipt = await verifiedTicketMerge(c.writer, c.pulls, await host(deps.route), c.target.head)
-  if (receipt.mergeCommit !== c.target.sha) throw transferChanged()
+async function checkedSources(ctx: BuiltinToolRuntimeContext, deps: Discovery, host: typeof publisher) {
+  const candidates = await proveTransfers(deps.db, ctx, deps)
+  const first = candidates[0]
+  if (!first) return candidates
+  for (const c of candidates) {
+    plan(c)
+    if (c.target.head !== first.target.head || c.target.sha !== first.target.sha) throw transferChanged()
+  }
+  // Every proof includes the destination links. Count a repeated link once,
+  // but never collapse two different reported states for the same URL.
+  const links = new Map(candidates.flatMap(c => c.pulls).map(p => [JSON.stringify([p.url, p.state]), p]))
+  const receipt = await verifiedTicketMerge(first.writer, [...links.values()],
+    await host(deps.route), first.target.head)
+  if (receipt.mergeCommit !== first.target.sha) throw transferChanged()
+  return candidates
 }
 
 // Do not expose a thread address, usage receipt, private messages or credentials.
 // A currently authorized history entry locates the original; it never grants control.
 export async function inspectTransfers(ctx: BuiltinToolRuntimeContext, deps: Discovery, host: typeof publisher) {
-  const transfers = []
-  let incomplete = false
-  for (const { requestKey } of await transferRequests(deps.db, deps.writer)) {
-    try {
-      const candidate = await transferCandidate(deps.db, ctx, deps, requestKey)
-      await checkMerge(candidate, deps, host)
+  try {
+    const candidates = await checkedSources(ctx, deps, host)
+    const transfers = candidates.map(candidate => {
       const { saved, transferRef, page: { thread } } = candidate
-      const { step } = plan(candidate)
-      const confirmed = !step && saved?.step === 'confirmed'
-      transfers.push({ transferRef, archived: thread.archived, settled: thread.settled, confirmed,
-        ...(confirmed ? { confirmedAt: saved.confirmedAt } : {}) })
-    } catch {
-      incomplete = true
-    }
+      const confirmed = !plan(candidate).step && saved?.step === 'confirmed'
+      return { transferRef, archived: thread.archived, settled: thread.settled, confirmed,
+        ...(confirmed ? { confirmedAt: saved.confirmedAt } : {}) }
+    })
+    return { sessionId: deps.writer.id, transfers, incomplete: false }
+  } catch {
+    return { sessionId: deps.writer.id, transfers: [], incomplete: true,
+      notice: 'Could not verify every source. Check the merge, destination settlement, access '
+        + 'and remaining work. Keep the ticket in Review.' }
   }
-  return { sessionId: deps.writer.id, transfers, incomplete,
-    ...(incomplete ? { notice: 'Could not verify every source. Check the merge, destination settlement, access '
-      + 'and remaining work. Keep the ticket in Review.' } : {}) }
 }
 
-async function locked(tx: Tx, ctx: BuiltinToolRuntimeContext, deps: Discovery, c: TransferCandidate) {
-  for (const threadId of [...new Set([c.physical.threadId, c.link.threadId!])].sort()) {
-    await lockT3PhysicalThread(tx, threadId)
-  }
-  for (const id of [...new Set([c.physical.registrationId, c.link.environmentId])].sort()) {
+async function locked(tx: Tx, ctx: BuiltinToolRuntimeContext, deps: Discovery, c: TransferCandidate,
+  sources: TransferCandidate[]) {
+  const threads = new Set([c.link.threadId!, ...sources.map(source => source.physical.threadId)])
+  const registrations = new Set([c.link.environmentId, ...sources.map(source => source.physical.registrationId)])
+  for (const threadId of [...threads].sort()) await lockT3PhysicalThread(tx, threadId)
+  for (const id of [...registrations].sort()) {
     await tx.$queryRaw`SELECT id FROM dev_environments WHERE id = ${id}::uuid FOR SHARE`
   }
   await lockT3WriterRows(tx, [c.writer])
   await tx.$queryRaw`SELECT id FROM dev_thread_links WHERE id = ${c.link.id}::uuid FOR UPDATE`
-  const fresh = await transferCandidate(tx, ctx, deps, c.requestKey, c.page.thread.projectId)
-  if (fresh.key !== c.key || fresh.snapshot !== c.snapshot) throw transferChanged()
+  const current = await proveTransfers(tx, ctx, deps, sources)
+  for (const other of current) {
+    if (other.requestKey !== c.requestKey) plan(other)
+  }
+  const fresh = current.find(source => source.requestKey === c.requestKey)
+  if (!fresh) throw transferChanged()
   return fresh
 }
 
@@ -86,22 +99,20 @@ export async function settleTransfer(ctx: BuiltinToolRuntimeContext, deps: Disco
   if (!hasDevTicketLaunchTool(ctx.resolvedBuiltinToolIds)
     || !ctx.resolvedBuiltinToolIds?.has('dev_thread_organize')) throw transferChanged()
   const { db, writer } = deps
-  const matches: TransferCandidate[] = []
-  for (const { requestKey } of await transferRequests(db, writer)) {
-    const c = await transferCandidate(db, ctx, deps, requestKey).catch(() => null)
-    if (c?.transferRef === ref) matches.push(c)
-  }
+  let sources = await checkedSources(ctx, deps, host)
+  const matches = sources.filter(c => c.transferRef === ref)
   const [first] = matches
   if (matches.length !== 1 || !first) throw transferChanged()
   for (let i = 0; i <= retirementSteps.length; i++) {
-    const c = i === 0 ? first : await transferCandidate(db, ctx, deps, first.requestKey)
+    if (i) sources = await checkedSources(ctx, deps, host)
+    const c = sources.find(row => row.requestKey === first.requestKey)
+    if (!c) throw transferChanged()
     if (c.key !== first.key || (i > 0 && !c.saved)) throw transferChanged()
     const { step, restoreArchive } = plan(c)
     if (step) await c.client.prepareOrganize({ action: step })
-    await checkMerge(c, deps, host)
     if (!step) {
       return db.$transaction(async tx => {
-        const fresh = await locked(tx, ctx, deps, c)
+        const fresh = await locked(tx, ctx, deps, c, sources)
         if (fresh.saved?.id !== c.saved?.id) throw transferChanged()
         const confirmedAt = fresh.saved?.confirmedAt ?? new Date().toISOString()
         if (fresh.saved?.step !== 'confirmed') await save(tx, fresh, {
@@ -114,12 +125,12 @@ export async function settleTransfer(ctx: BuiltinToolRuntimeContext, deps: Disco
     if (i === retirementSteps.length) throw transferChanged()
     const reserved = { id: randomUUID(), key: c.key, step, restoreArchive, sha: c.target.sha }
     await db.$transaction(async tx => {
-      const fresh = await locked(tx, ctx, deps, c)
+      const fresh = await locked(tx, ctx, deps, c, sources)
       if (fresh.saved?.id !== c.saved?.id) throw transferChanged()
       await save(tx, fresh, reserved)
     }, options)
     await dispatchRetirement(db, step, async tx => {
-      const fresh = await locked(tx, ctx, deps, c)
+      const fresh = await locked(tx, ctx, deps, c, sources)
       if (fresh.saved?.id !== reserved.id) throw transferChanged()
       const { threadId, projectId } = fresh.page.thread
       return { client: fresh.client, page: fresh.page,

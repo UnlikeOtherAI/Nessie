@@ -20,7 +20,7 @@ export async function checkSharedAllowance(ctx: BuiltinToolRuntimeContext, conne
     select: { id: true, monitorCiphertext: true, devMonitorCiphertext: true, monitorObservedAt: true,
       monitorRequestedUntil: true },
   })
-  const write = async (host: TicketWorkspace, balance: number, key = 'same-seat') => {
+  const write = async (host: TicketWorkspace, balance: number, key = 'same-seat', cpu = 10) => {
     const at = new Date()
     const capturedAt = at.toISOString()
     const { reading, data } = accountSample(host === source ? 't3-env-mac-a' : 't3-env-linux-b', at)
@@ -32,7 +32,7 @@ export async function checkSharedAllowance(ctx: BuiltinToolRuntimeContext, conne
     await prisma.executor.update({ where: { id: host.machineId }, data: {
       ...data([reading('codex', 75)]), monitorObservedAt: at, monitorRequestedUntil: null, lastSeenAt: at,
       monitorCiphertext: encryptExecutorCommandJson('dev-fixture', {
-        capturedAt, cpu: 10, memoryUsedBytes: 2 ** 30, memoryTotalBytes: 16 * 2 ** 30, cores: 8,
+        capturedAt, cpu, memoryUsedBytes: 2 ** 30, memoryTotalBytes: 16 * 2 ** 30, cores: 8,
         os: 'linux', processor: 'fixture', gpu: null, history: [], processes: [], diskUsedBytes: null,
         diskTotalBytes: null, uptimeSeconds: 20, subscriptions,
       }),
@@ -78,6 +78,11 @@ export async function checkSharedAllowance(ctx: BuiltinToolRuntimeContext, conne
       selectionReason: 'Use the same account.',
     })
     const local = { ...source, t3ProjectId: 'proj-a' }
+    const restricted = startArgs.parse({ ...input, requireEnvironment: true,
+      modelSelection: { ...input.modelSelection, pinAccount: undefined } })
+    const priorCalls = calls
+    await assert.rejects(planTicketLaunch(ctx, restricted, local, await routes(), offline, false), /exhausted/)
+    assert.equal(calls, priorCalls, 'the peer can report exhaustion without being a placement candidate')
     await assert.rejects(planTicketLaunch(ctx, input, local, await routes(), offline, false), /exhausted/)
     await assert.rejects(planTicketLaunch(ctx, input, local, await routes(), offline, false, undefined, true),
       /exhausted/)
@@ -90,6 +95,9 @@ export async function checkSharedAllowance(ctx: BuiltinToolRuntimeContext, conne
     await prisma.executor.update({ where: peerId, data: { devPausedAt: new Date() } })
     try {
       assert.equal(await status(focused), 'remaining', 'suspend the shared subscription with its Computer')
+      const approved = await planTicketLaunch(ctx, restricted, local, await routes(), offline, false)
+      assert.equal(approved.checked.modelSelection.instanceId, 'codex')
+      assert.equal(calls, priorCalls)
     } finally {
       await prisma.executor.update({ where: peerId, data: { devPausedAt: selected.devPausedAt } })
     }
@@ -99,6 +107,24 @@ export async function checkSharedAllowance(ctx: BuiltinToolRuntimeContext, conne
     assert.equal(await status(focused, async () => [source, renamed]), 'exhausted')
     await write(destination, 0, 'different-seat')
     assert.equal(await status(focused), 'remaining')
+    // A required Computer changes load balancing only. Placement and
+    // account admission must still apply when the chosen host is busy.
+    await write(source, 75, 'same-seat', 96)
+    await write(destination, 75, 'different-seat')
+    const proposal = { ...restricted, modelSelection: { ...claude(source), options: [] } }
+    const fresh = { ...ctx, runContext: undefined }
+    await assert.rejects(planTicketLaunch(fresh, { ...proposal, requireEnvironment: undefined }, local,
+      await routes(), connect, false), /prefer_available_computer/)
+    const onSource = await planTicketLaunch(fresh, proposal, local, await routes(), connect, false)
+    assert.equal(onSource.choice.choiceId, claude(source).choiceId)
+    await prisma.devTicketPlacement.create({ data: {
+      taskId, setByUserId: peer.pairingOwnerUserId!, pinnedMachineId: destination.machineId,
+    } })
+    try {
+      await assert.rejects(planTicketLaunch(fresh, proposal, local, await routes(), connect, false), /pinned_elsewhere/)
+    } finally {
+      await prisma.devTicketPlacement.delete({ where: { taskId } })
+    }
     await write(source, 0)
     await write(destination, 75)
     await assert.rejects(runDevThread('dev_thread_move', {

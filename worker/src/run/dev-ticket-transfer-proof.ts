@@ -53,7 +53,7 @@ async function ticketTurn(db: Db, writer: TicketWriter, runId: string | null | u
 // A departure never places or resumes work. Respect the owner's pause
 // and the current grant without taking a launch slot or a placement lock.
 async function transferGrant(db: Db, deps: Discovery, env: Parameters<typeof ticketPeerRegistration>[2]) {
-  if (!await ticketPeerRegistration(db, deps, env)) throw transferChanged()
+  if (!await ticketPeerRegistration(db, deps, env, 'ticket-transfer')) throw transferChanged()
   const machine = await db.executor.findUnique({ where: { id: env.machineId },
     select: { ownerPausedAt: true, devPausedAt: true, devPausedUntil: true, status: true,
       lastSeenAt: true, removedAt: true } })
@@ -67,7 +67,7 @@ async function transferGrant(db: Db, deps: Discovery, env: Parameters<typeof tic
 // native T3 import. Never use history as a grant, or look up a thread by title
 // or branch. Resolve a usage record only inside a newly authorised route.
 async function proveTransfer(db: Db, ctx: BuiltinToolRuntimeContext, deps: Discovery, requestKey: string,
-  pinnedProject?: string) {
+  previous?: { projectId: string; threadId: string }) {
   const writer = await readWriter(db, deps.writer.id)
   const link = await db.devThreadLink.findUniqueOrThrow({ where: { id: deps.link.id } })
   if (!writer?.releasedAt || !writer.withdrawnAt || !link.threadId || writer.agentId !== ctx.agentId
@@ -133,12 +133,26 @@ async function proveTransfer(db: Db, ctx: BuiltinToolRuntimeContext, deps: Disco
   const bases = (await deps.readRoutes(writer)).filter(r => r.environmentId === id && r.machineId === machineId
     && r.isolation === 'stock' && sameRepository(r.repository, route.repository))
   if (bases.length !== 1 || !bases[0]) throw transferChanged()
-  const pinned = departure?.projectId ?? pinnedProject
+  const pinned = departure?.projectId ?? previous?.projectId
   const ids = pinned ? [pinned] : (await remote.client.projects()).map(p => p.id)
   const usages = await db.devUsageThread.findMany({ where: { organizationId, teamId, projectId, taskId,
     environmentId: id, role: 'implementer' }, select: { threadId: true } })
   const matches = usages.flatMap(u => ids.filter(p => sessionHistoryKey(writer, remoteEnvironmentId, p, u.threadId)
     === sourceKey).map(project => ({ project, threadId: u.threadId })))
+  // A legacy move may have finished before its first usage heartbeat. Resolve
+  // the recorded physical binding, never a name or a claim by the caller.
+  // The locked recheck receives only addresses proved by this same scan.
+  if (!departure && !matches.length) {
+    for (const base of await matchingProjects(bases[0], remote.client, ids)) {
+      const project = base.t3ProjectId
+      const visible = previous ? [previous.threadId] : await remote.client.listedThreadIds(project, 'all-roots')
+      for (const threadId of visible) {
+        if (sessionHistoryKey(writer, remoteEnvironmentId, project, threadId) !== sourceKey) continue
+        if (await db.devUsageThread.count({ where: { environmentId: id, threadId } })) throw transferChanged()
+        matches.push({ project, threadId })
+      }
+    }
+  }
   const source = matches[0]
   if (!source || matches.length !== 1
     || currentAuth.env.remoteEnvironmentId === remoteEnvironmentId && source.threadId === dest.threadId) {
@@ -181,38 +195,51 @@ async function proveTransfer(db: Db, ctx: BuiltinToolRuntimeContext, deps: Disco
 
 export type TransferCandidate = Awaited<ReturnType<typeof proveTransfer>>
 
-// A return to a Computer may leave several visible old threads in this
-// project. Never excuse a match by branch or thread ID alone. Each sibling
-// needs its own recorded departure and the same proof as the selected one.
-export async function transferCandidate(db: Db, ctx: BuiltinToolRuntimeContext, deps: Discovery,
-  requestKey: string, pinnedProject?: string): Promise<TransferCandidate> {
-  const c = await proveTransfer(db, ctx, deps, requestKey, pinnedProject)
-  // Do the full branch scans and repository API calls outside row locks.
-  // The locked recheck only reads the two exact sessions and their grants.
-  if (pinnedProject) return c
-  const source = { ...c.physical, projectId: c.page.thread.projectId, client: c.client }
-  const dest = c.destination
-  const same = dest.environmentId === source.environmentId && dest.projectId === source.projectId
-  for (const scope of same ? [source] : [source, dest]) {
-    const pages = await scope.client.branchThreads(scope.projectId, c.writer.branch, true)
+// Treat every departure as part of the same check. A returned writer can
+// have two sources on A as well as one on B. An unreadable sibling cannot
+// be treated as evidence that the first source is safe to settle.
+export async function proveTransfers(db: Db, ctx: BuiltinToolRuntimeContext, deps: Discovery,
+  previous?: TransferCandidate[]) {
+  const requests = await transferRequests(db, deps.writer)
+  if (previous && requests.length !== previous.length) throw transferChanged()
+  const candidates: TransferCandidate[] = []
+  for (const { requestKey } of requests) {
+    const prior = previous?.find(row => row.requestKey === requestKey)
+    if (previous && !prior) throw transferChanged()
+    const next = await proveTransfer(db, ctx, deps, requestKey, prior?.page.thread)
+    if (prior && (next.key !== prior.key || next.snapshot !== prior.snapshot)) throw transferChanged()
+    candidates.push(next)
+  }
+  if (previous || !candidates.length) return candidates
+  const first = candidates[0]!
+  const scopes = new Map<string, typeof first.destination>()
+  const register = (scope: typeof first.destination) => {
+    const key = digest([scope.environmentId, scope.projectId])
+    const known = scopes.get(key)
+    if (known && known.registrationId !== scope.registrationId) throw transferChanged()
+    scopes.set(key, scope)
+  }
+  register(first.destination)
+  const siblings = new Map<string, Page['thread']>()
+  for (const c of candidates) {
+    const { thread } = c.page
+    register({ ...c.physical, client: c.client, projectId: thread.projectId })
+    const key = sessionHistoryKey(c.writer, c.physical.environmentId, thread.projectId, thread.threadId)
+    if (siblings.has(key)) throw transferChanged()
+    siblings.set(key, thread)
+  }
+  // Branch scans and publisher calls stay outside locks. Every exact source,
+  // including archived siblings omitted by T3's list, is reread under lock.
+  for (const scope of scopes.values()) {
+    const pages = await scope.client.branchThreads(scope.projectId, first.writer.branch, true)
     for (const page of pages) {
       const { thread } = page
-      if (scope === source && thread.threadId === source.threadId) {
-        if (identity(thread) !== identity(c.page.thread) || pullLinks(thread) !== pullLinks(c.page.thread)
-          || !inactivePage(page) || !observedRun(page) || thread.pinned) throw transferChanged()
-        continue
-      }
-      const key = sessionHistoryKey(c.writer, scope.environmentId, scope.projectId, thread.threadId)
-      const peers = await db.devTicketTurn.findMany({ where: { writerId: c.writer.id,
-        receipt: { path: ['departure', 'key'], equals: key } }, select: { requestKey: true }, take: 2 })
-      const peer = peers[0]
-      if (!peer || peers.length !== 1 || peer.requestKey === requestKey) throw transferChanged()
-      const sibling = await proveTransfer(db, ctx, deps, peer.requestKey, scope.projectId)
-      if (sibling.physical.registrationId !== scope.registrationId
-        || identity(sibling.page.thread) !== identity(thread)
-        || pullLinks(sibling.page.thread) !== pullLinks(thread)) throw transferChanged()
-      c.pulls.push(...(thread.pullRequests ?? []))
+      const key = sessionHistoryKey(first.writer, scope.environmentId, scope.projectId, thread.threadId)
+      const known = siblings.get(key)
+      if (!known || identity(thread) !== identity(known) || pullLinks(thread) !== pullLinks(known)
+        || thread.archived !== known.archived || thread.settled !== known.settled
+        || !inactivePage(page) || !observedRun(page) || thread.pinned) throw transferChanged()
     }
   }
-  return c
+  return candidates
 }

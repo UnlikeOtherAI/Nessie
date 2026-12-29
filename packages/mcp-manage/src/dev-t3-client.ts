@@ -262,7 +262,6 @@ export class DevT3Client {
       .filter(item => safeDevT3Field(item.id)).slice(0, 50)
     return { projects, projectsTruncated: page.nextCursor !== null || projects.length < page.projects.length }
   }
-
   async projects() {
     const projects: z.infer<typeof project>[] = []
     let cursor = 0
@@ -441,25 +440,26 @@ export class DevT3Client {
     return matches.length === 1 ? matches[0]! : null
   }
 
-  /** Never interpret a partial or ambiguous scan as permission to launch. */
-  async branchThreads(projectId: string, branch: string, strict = true, observe?: (writers: string[]) => void) {
+  /** History lookup needs settled roots too. It never grants access by name or branch. */
+  async listedThreadIds(projectId: string, mode: 'all-roots' | 'unsettled', strict = true) {
     const listed: string[] = []
-    let cursor = 0
-    let truncated = false
-    while (listed.length < 200) {
-      const page = await this.request('t3_thread_list', { projectId, settled: false, cursor,
-        limit: Math.min(50, 200 - listed.length) }, outputs.t3_thread_list)
+    const roots = mode === 'all-roots'
+    const max = roots ? 2000 : 200
+    for (let cursor = 0; cursor < max;) {
+      const page = await this.request('t3_thread_list', { projectId, cursor, limit: Math.min(50, max - cursor),
+        ...(roots ? { includeSubagents: false } : { settled: false }) }, outputs.t3_thread_list)
       if (page.projectId !== projectId) throw new DevT3Error('invalid_response')
-      for (const row of page.threads) {
-        if (row.projectId === projectId) listed.push(row.threadId)
-      }
-      if (page.nextCursor === null) { truncated = false; break }
+      for (const row of page.threads) if (row.projectId === projectId) listed.push(row.threadId)
+      if (page.nextCursor === null) return listed
       if (!page.threads.length || page.nextCursor <= cursor) throw new DevT3Error('invalid_response')
       cursor = page.nextCursor
-      truncated = true
     }
-    if (truncated && !strict) return []
-    if (truncated) throw new DevT3Error('invalid_response')
+    if (strict) throw new DevT3Error('invalid_response')
+    return []
+  }
+  /** Never interpret a partial or ambiguous scan as permission to launch. */
+  async branchThreads(projectId: string, branch: string, strict = true, observe?: (writers: string[]) => void) {
+    const listed = await this.listedThreadIds(projectId, 'unsettled', strict)
     const matches: Awaited<ReturnType<DevT3Client['read']>>[] = []
     const worktrees = new Set<string>()
     const shared = new Set<string>()
@@ -486,7 +486,6 @@ export class DevT3Client {
       .filter(p => !p.thread.readOnly && p.thread.threadId !== excludeThreadId)
     return rows.length === 1 ? rows[0]! : null
   }
-
   async interrupt(threadId: string, clientRequestId: string, timeout?: number) {
     const result = await this.request('t3_thread_interrupt', { threadId, clientRequestId }, outputs.t3_thread_interrupt, timeout)
     if (result.threadId !== threadId) throw new DevT3Error('invalid_response')

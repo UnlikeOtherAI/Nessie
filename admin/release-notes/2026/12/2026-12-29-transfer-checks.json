@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Check every Computer before settling a transferred ticket",
+  "changes": [
+    "The CTO checks all earlier sessions together. Reopened work, an unavailable Computer or a new pull request keeps the ticket in Review.",
+    "The CTO can identify a visible older session from its original ticket binding if the first usage update missed it.",
+    "When a project requires a specific Computer, the CTO can compare accounts there without getting suggestions for other Computers."
+  ]
+}

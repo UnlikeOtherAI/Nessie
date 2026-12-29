@@ -25,7 +25,8 @@ export type Candidate = {
   proof: NonNullable<Awaited<ReturnType<typeof importProof>>>
 } & Awaited<ReturnType<typeof devT3Connection>>
 
-export async function ticketPeerRegistration(tx: Prisma.TransactionClient, deps: Discovery, env: Env) {
+export async function ticketPeerRegistration(tx: Prisma.TransactionClient, deps: Discovery, env: Env,
+  kind: 'native-import' | 'ticket-transfer') {
   const { writer } = deps
   const { organizationId, teamId } = writer
   const row = await tx.devEnvironment.findFirst({ where: { ...env, organizationId, teamId } })
@@ -36,7 +37,10 @@ export async function ticketPeerRegistration(tx: Prisma.TransactionClient, deps:
     return app && app.installedBy === app.scopeId ? app.scopeId : null
   }
   const sourceOwner = await owner(writer.intent.instanceId)
-  if (!sourceOwner || await owner(env.instanceId) !== sourceOwner
+  const peerOwner = await owner(env.instanceId)
+  // A native import copies history. A ticket transfer is a separate launch
+  // on a team Computer with its own independent owner grant.
+  if (!sourceOwner || !peerOwner || kind === 'native-import' && peerOwner !== sourceOwner
     || !await verifiedDevEnvironmentMachine(tx, { organizationId, teamId }, env.instanceId, env.machineId)
     || !await allowsExternalTicketLaunch(tx, writer.projectId, env.id, env.machineId, deps.route.repository)) return
   return row
@@ -45,7 +49,7 @@ export async function ticketPeerRegistration(tx: Prisma.TransactionClient, deps:
 async function importAuthority(tx: Prisma.TransactionClient, deps: Discovery, env: Env) {
   if (env.id === deps.link.environmentId) return
   const { writer } = deps
-  const row = await ticketPeerRegistration(tx, deps, env)
+  const row = await ticketPeerRegistration(tx, deps, env, 'native-import')
   if (!row) return
   const reason = await devThreadAdmission(tx, deps.encryption, row, writer.taskId, deps.ownerUserId)
   if (reason && reason !== 'slots_full') return
