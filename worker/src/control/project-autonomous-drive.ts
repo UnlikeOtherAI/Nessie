@@ -14,7 +14,7 @@ import {
   findProjectDriveTrigger,
   recordTaskEvent,
 } from '@nessie/team-admin'
-import { Prisma, type PrismaClient, type TaskStatus } from '@prisma/client'
+import type { PrismaClient, TaskStatus } from '@prisma/client'
 
 import { createTicketWorkSeam } from './ticket-work.js'
 import type { TicketWorkSeam, TicketWorkTrigger } from './ticket-work-seam.js'
@@ -222,7 +222,7 @@ const pullOneBacklogTicket = async (
       deliveryId: delivery.id,
     })
 
-    if (started.outcome !== 'started') {
+    if (started.outcome !== 'started' && started.outcome !== 'woken') {
       throw new Error(`autonomous_drive_refused:${started.reason}`)
     }
     return { taskId: task.id, title: task.title, workId: started.workId }
