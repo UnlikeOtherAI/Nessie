@@ -5,10 +5,12 @@ import { workflowStarter } from '@nessie/schemas'
 import { ticketTimeline } from '@nessie/mcp-manage'
 import { readWriter, recordThreadEvidence } from '../../src/run/dev-ticket-writer.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
+import { registerContinuationHistoryTest } from './dev-ticket-continuation-history.js'
 import { coordinationFixture, type Parent } from './dev-ticket-coordination-fixture.js'
 import type { TicketWorkSeed } from './ticket-work-fixture.js'
 
 export function registerReviewerApprovalTests(fixture: () => { ctx: Parent; seed: TicketWorkSeed }) {
+  registerContinuationHistoryTest(fixture)
   it('recovers an earlier visible delegation behind the request cursor without reopening the reviewer', async () => {
     const { ctx, seed } = fixture()
     for (const permitted of [false, true]) {

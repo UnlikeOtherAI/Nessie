@@ -130,7 +130,8 @@ export function ticketReviewers(list: List, read: ReadActivity) {
     current: (parent: Parent, visible: TicketActivity[]) => localTicketChildren(parent, visible,
       (cursor, limit) => list({ projectId: parent.projectId, cursor, limit })),
     async prior(parent: Parent, cursor: number, allowed: ReadonlySet<string>,
-      known: (ids: string[]) => Promise<Set<string>>) {
+      known: (ids: string[]) => Promise<Set<string>>,
+      recovered?: ReadonlyMap<string, { runId: string; node: string }>) {
       const { projectId, threadId } = parent
       const page = await list({ projectId, cursor, limit: 50 })
       if (page.projectId !== projectId || (page.nextCursor !== null && page.nextCursor <= cursor)) {
@@ -149,7 +150,9 @@ export function ticketReviewers(list: List, read: ReadActivity) {
           || result.thread.threadId !== threadId || result.thread.movedTo != null
           || result.thread.latestRunId !== parent.latestRunId) return
         const item = result.items[0]!
-        if (item.runId && allowed.has(item.runId) && delegation(parent, item) === id) children.push(id)
+        const prior = recovered?.get(itemId)
+        if (item.runId && (allowed.has(item.runId) || prior?.runId === item.runId && prior.node === item.subagentId)
+          && delegation(parent, item) === id) children.push(id)
       }))
       return { children, next: missing[4] ? cursor + missing[4].index : page.nextCursor }
     },

@@ -3,6 +3,13 @@
 See [ticket coding sessions](ticket-writers.md#backfill-an-existing-ticket-inventory)
 for the automatic checks that run before an operator needs to fill a gap.
 
+An older worker may have missed a delegation when T3 returned only the newest part of a
+continuation. During its ordinary history check Nessie can recover a reference from a visible
+checkpoint followed by consecutive runs started by notifications. It checks each position,
+the exact delegation item and the child's parent and project. Missing positions or a person's
+message stop recovery. This machine-only check never changes a turn's audience, opens the
+reviewer's conversation, grants approval or settles a session.
+
 Before replacing a verified Computer binding, Nessie records the original and destination
 in the same transaction. Later moves keep the earlier parent. The operator import below fills
 older gaps and is machine-only. Read the selected project's active, settled and archived T3 sessions.

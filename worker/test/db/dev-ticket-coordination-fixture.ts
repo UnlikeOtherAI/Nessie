@@ -64,6 +64,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
   const calls: Calls = []
   const remote = { latest: null as string | null, terminal: 'completed', active: false, archived: false,
     carry: null as { prior: string; privateInput: boolean } | null,
+    historyPage: null as ((id: string, args: Record<string, unknown>) => Record<string, unknown>) | null,
     queued: null as string | null, earlierCancellation: null as string | null, cancelled: false, queueStarted: false,
     heldRun: null as 'queued' | 'running' | null, quietChild: false,
     updatedAt: null as string | null, background: false, blocked: false, hasMore: false,
@@ -222,6 +223,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
         text: 'protected prompt text', textTruncated: false, updatedAt: at }] : [])],
       earlierPosition: continuation.length && !older ? 7 : undefined,
       hasMore: older || remote.hasMore, nextPosition: continuation.length ? older ? 6 : 8 : remote.position,
+      ...(!args.itemId && remote.historyPage ? remote.historyPage(threadId, args) : {}),
     })
     if (name === 't3_thread_send') {
       assert.equal(args.mode, kind === 'ordinary' ? undefined : 'queue')

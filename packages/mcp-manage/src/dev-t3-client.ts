@@ -112,6 +112,7 @@ const outputs = {
     runtimeMode: z.string().optional(), interactionMode: z.string().optional() }),
   t3_thread_read: z.object({ thread, recentRuns: z.array(z.object({
     runId: id, status: runStatus, startedAt: z.string().datetime().nullable(),
+    ordinal: position.optional().catch(undefined),
     providerInstanceId: id, model: id, effort: id.nullish(),
     executedModel: id.nullish().catch(undefined), executedEffort: id.nullish().catch(undefined),
   })).max(50).optional(), items: z.array(timeline).max(100),

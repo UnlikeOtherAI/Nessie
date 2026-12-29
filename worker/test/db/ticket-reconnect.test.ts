@@ -23,9 +23,19 @@ async function fixture(t: TestContext, teamAuthority = false) {
   const prisma = new PrismaClient()
   const s = await seedTicketWork(prisma, { teamAuthority })
   t.after(async () => {
-    await prisma.localInferenceAttempt.deleteMany({ where: { organizationId: s.organizationId } })
-    await s.cleanup()
-    await prisma.$disconnect()
+    try {
+      const organizationId = s.organizationId
+      await prisma.localInferenceAttempt.deleteMany({ where: { organizationId } })
+      if (teamAuthority) {
+        await prisma.agent.update({ where: { id: s.agentId }, data: { localInferenceBindingId: null } })
+        await prisma.agentLocalInferenceBinding.deleteMany({ where: { organizationId, agentId: s.agentId } })
+        await prisma.localInferenceHost.deleteMany({ where: { organizationId, custodianUserId: s.editorId } })
+        await prisma.executor.deleteMany({ where: { organizationId, pairingOwnerUserId: s.editorId } })
+      }
+      await s.cleanup()
+    } finally {
+      await prisma.$disconnect()
+    }
   })
   const task = await newTask(prisma, s, teamAuthority ? { assigneeAgentId: s.agentId } : {})
   await move(prisma, s, task.id, s.columns.inProgress)
