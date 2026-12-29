@@ -18,8 +18,9 @@ export const TICKET_WORK_STARTUP_TOOL_IDS: readonly string[] = [
   'check_back_in',
   'kb_page_read', 'skill_read',
   'dev_thread_read', 'dev_thread_send', 'dev_thread_configure', 'dev_thread_move', 'dev_thread_publish',
-  'dev_thread_coordinate', 'dev_thread_review', 'dev_thread_organize',
+  'dev_thread_coordinate',
   'dev_thread_start', 'dev_thread_wait', 'dev_thread_recover', 'dev_machines',
+  'dev_thread_review', 'dev_thread_organize',
 ]
 
 /**

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "audience": "system",
+  "audience": "internal",
   "title": "Preload core ticket tools and hide unavailable tools in ticket work",
   "changes": [
     "Ticket work runs now preload ticket_list, dev_thread_review, and dev_thread_organize at startup so agents avoid mid-run catalog searches and prompt-cache invalidation.",

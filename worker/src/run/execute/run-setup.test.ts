@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { BUILTIN_TOOL_DEFINITIONS, EVENT_RESULT_SUBMIT_TOOL_ID, TODO_TOOL_DEFINITIONS, CAPABILITY_USE_TOOL_ID } from '@nessie/runtime'
-import { CLIENTS_SERVICE_RESULT_TOOL_ID } from '@nessie/schemas'
+import { CLIENTS_SERVICE_RESULT_TOOL_ID, TICKET_WORK_PURPOSE } from '@nessie/schemas'
 
 import { authorizeToolCall, resolveAgentTools } from '../tool-policy.js'
 import {
@@ -11,6 +11,7 @@ import {
   resolveProjectDelegatedToolIds,
   resolveWithheldRunToolIds,
 } from './run-tool-admission.js'
+import { ticketWorkToolRefusal } from './ticket-work-setup.js'
 
 const TODO_IDS = TODO_TOOL_DEFINITIONS.map((tool) => tool.id)
 
@@ -87,6 +88,9 @@ test('ticket.work runs withhold person-only app tools and unavailable dev build 
     assert.equal(onTicket.has(id), true, `${id} must be withheld in ticket.work`)
     assert.equal(outside.has(id), false, `${id} must remain available outside ticket.work`)
   }
+  const ticketActor = { actionContext: { purpose: TICKET_WORK_PURPOSE } }
+  assert.ok(ticketWorkToolRefusal('app_search', ticketActor))
+  assert.ok(ticketWorkToolRefusal('app_connect_request', ticketActor))
 })
 
 test('unattached scheduled runs get no outcome job setup or approval instructions', () => {
