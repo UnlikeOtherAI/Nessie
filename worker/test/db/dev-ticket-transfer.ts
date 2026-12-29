@@ -25,6 +25,7 @@ type Inspection = { incomplete: boolean; transfers: { transferRef: string; confi
 export async function checkTransferSources(base: Ctx, seed: Seed, a: Host, b: Host, connect: typeof devT3Connection,
   routes: WorkspaceReader, first: string, next: string, choiceId: (id: string, provider: string) => string) {
   const { prisma: db } = base
+  const peerEnv = await db.devEnvironment.findUniqueOrThrow({ where: { id: next } })
   const run = async (scenario: 'departure' | 'legacy' | 'legacy-archive' | 'return' | 'repeat') => {
     const legacy = scenario === 'legacy' || scenario === 'legacy-archive'
     const { organizationId, projectId, agentId, triggerId } = seed
@@ -54,8 +55,8 @@ export async function checkTransferSources(base: Ctx, seed: Seed, a: Host, b: Ho
       const route = (await routes(seed)).find(r => r.environmentId === first)!
       const deps = { db, writer: original, link, route, readRoutes: routes, resolver: ctx.mcpSecrets!.resolver,
         connect, encryption: ctx.executorCommandEncryptionSecret!, triggerId, ownerUserId: null }
-      const peer = { id: next, instanceId: dest.instanceId!, machineId: dest.machineId!,
-        remoteEnvironmentId: dest.remoteEnvironmentId! }
+      const peer = { id: next, instanceId: peerEnv.instanceId!, machineId: peerEnv.machineId!,
+        remoteEnvironmentId: peerEnv.remoteEnvironmentId! }
       assert.ok(await ticketPeerRegistration(db, deps, peer, 'ticket-transfer'))
       assert.equal(await ticketPeerRegistration(db, deps, peer, 'native-import'), undefined)
     }
@@ -338,11 +339,10 @@ export async function checkTransferSources(base: Ctx, seed: Seed, a: Host, b: Ho
   await run('legacy-archive')
   // Two people lend their Computers to the same selected team and agent.
   // The destination owner has a distinct signed endpoint and grant.
-  const dest = await db.devEnvironment.findUniqueOrThrow({ where: { id: next } })
   const member = { userId: seed.outsiderId, teamId: seed.teamId }
   const change = async (userId: string) => db.$transaction([
-    db.mcpServerInstance.update({ where: { id: dest.instanceId! }, data: { scopeId: userId, installedBy: userId } }),
-    db.executor.update({ where: { id: dest.machineId! }, data: { pairingOwnerUserId: userId } }),
+    db.mcpServerInstance.update({ where: { id: peerEnv.instanceId! }, data: { scopeId: userId, installedBy: userId } }),
+    db.executor.update({ where: { id: peerEnv.machineId! }, data: { pairingOwnerUserId: userId } }),
   ])
   const added = await db.teamMember.createMany({ data: [member], skipDuplicates: true })
   try {
